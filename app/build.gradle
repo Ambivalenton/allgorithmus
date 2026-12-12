@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+dependencies {
+    implementation 'androidx.activity:activity-compose:1.12.2'
+    implementation 'androidx.compose.material3:material3:1.5.0-alpha15'
+    implementation 'androidx.compose.foundation:foundation:1.11.2'
+    implementation 'androidx.compose.animation:animation:1.11.2'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.10.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0'
+    testImplementation 'androidx.compose.ui:ui-test-junit4:1.11.2'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.15.1'
+}
+android {
+    namespace 'de.tomczyk.quiz'
+    compileSdk 36
+    buildFeatures { compose = true }
+    testOptions { unitTests.includeAndroidResources = true }
+    kotlinOptions { jvmTarget = "17" }
+    defaultConfig {
+        applicationId 'de.tomczyk.quiz'
+        minSdk 26
+        targetSdk 36
+        versionCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName '1.0.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// An APK built with -PwithoutSample=true contains only the shared, empty schema.
+if (!providers.gradleProperty('withoutSample').map { it.toBoolean() }.getOrElse(false)) {
+    android.sourceSets.main.assets.srcDir('src/sample/assets')
+}
