@@ -12,7 +12,7 @@ import java.security.GeneralSecurityException
 
 enum class Page(val title: String) {
     HOME("Lernen"), BANK("Fragen"), STATS("Verlauf"), SETTINGS("Einstellungen"),
-    BUILDER("Runde planen"), PLAY("Training"), SERVER("Homelab")
+    BUILDER("Runde planen"), PLAY("Training"), SERVER("Homelab"), SURF("Wellenritt"), ATLAS("Atlas")
 }
 
 class Study(private val app: Application) : AndroidViewModel(app) {
@@ -44,7 +44,7 @@ class Study(private val app: Application) : AndroidViewModel(app) {
     var now by mutableLongStateOf(System.currentTimeMillis())
         private set
 
-    init { load() }
+
 
     fun tick() { now = System.currentTimeMillis() }
     fun appearance(value: String) {
@@ -136,6 +136,85 @@ class Study(private val app: Application) : AndroidViewModel(app) {
     fun advance() {
         val round = state.round ?: return
         if (state.checked != null) change { next(round) }
+    }
+    var pilot by mutableStateOf(Pilot.entries.firstOrNull { it.name==config.getString("pilot","") } ?: Pilot.FINN)
+        private set
+    var targetBoss by mutableStateOf(Boss.entries.firstOrNull { it.name==config.getString("boss","") })
+        private set
+    var atlasTab by mutableIntStateOf(0)
+    var showGhost by mutableStateOf(config.getBoolean("ghost",true))
+        private set
+    var calm by mutableStateOf(config.getBoolean("calm",false))
+        private set
+    init { load() }
+    fun choosePilot(value: Pilot) { pilot=value; config.edit { putString("pilot",value.name) } }
+    fun chooseBoss(value: Boss?) { targetBoss=value; config.edit { putString("boss",value?.name) } }
+    fun showPace(value: Boolean) { showGhost=value; config.edit { putBoolean("ghost",value) } }
+    fun calmSea(value: Boolean) { calm=value; config.edit { putBoolean("calm",value) } }
+    fun atlas(index: Int) { atlasTab=index; go(Page.ATLAS) }
+
+    // One small write per action. The deck, stats and history need no round-trip through SQLite.
+    private fun gameEdit(target: Page=page, edit: Progress.(LearningState) -> LearningState) = work {
+        val old=state
+        state=withContext(Dispatchers.IO) {
+            Progress(app,requireNotNull(old.scope)).use { db -> db.edit(old) }
+        }
+        page=target
+    }
+    val nextBoss: Boss get() {
+        targetBoss?.let { return it }
+        val book=state.book
+        // Cycle through the five seas and avoid an immediate repeat where possible.
+        val next=Boss.entries.indices.map { Boss.entries[(it+book.runs)%Boss.entries.size] }
+        return next.firstOrNull { it !in book.beaten && it!=book.ride?.boss } ?: next.first()
+    }
+    fun surf() {
+        val old=state.book.ride
+        if(old!=null && old.phase!=Phase.RESULT) { go(Page.SURF); return }
+        if(state.cards.count { it.format in formatsForRide }<12) {
+            note="Für den Wellenritt brauchst du zwölf eindeutig bewertbare Fragen."
+            return
+        }
+        val enemy=nextBoss
+        val captain=pilot
+        val fav=focus
+        gameEdit(Page.SURF) { s ->
+            val ride=Ride(uid(),course(s,System.currentTimeMillis(),fav,boss=enemy),0,emptyList(),
+                emptyList(),s.book.best,captain,enemy,ghost=s.book.ghost)
+            launchRide(ride)
+            s.copy(book=s.book.copy(ride=ride))
+        }
+    }
+    fun surfAnswer(ride: Ride, text: String, selected: Set<Int>) {
+        if(busy || state.book.ride!=ride || ride.phase!=Phase.QUESTION)return
+        val card=ride.cards[ride.index]
+        val score=grade(card,text,selected).score
+        gameEdit { s ->
+            val a=Attempt(uid(),card.key,System.currentTimeMillis(),score,-1,card.answerText(text,selected),
+                emptyList(),interval(s.history.lastOrNull { it.key==card.key },score,1),ride.id)
+            rideAnswer(ride,a)
+            val updated=ride.copy(attempts=ride.attempts+a)
+            s.copy(history=s.history+a,pending=s.pending+if(s.sample)0 else 1,
+                book=if(ride.index==11)logbook(updated) else s.book.copy(ride=updated))
+        }
+    }
+    fun nextWave(ride: Ride) {
+        if(ride==state.book.ride && ride.phase==Phase.FEEDBACK) gameEdit { s ->
+            advanceRide(ride)
+            s.copy(book=s.book.copy(ride=ride.copy(index=ride.index+1)))
+        }
+    }
+    fun choose(ride: Ride,power: Power) {
+        if(ride==state.book.ride && power in ride.nextChoices) gameEdit { s ->
+            takePower(ride,power)
+            s.copy(book=s.book.copy(ride=ride.copy(picks=ride.picks+power),seen=s.book.seen+power))
+        }
+    }
+    fun shuffle(ride: Ride) {
+        if(ride==state.book.ride && ride.phase==Phase.DRAFT && ride.redrawAt==0) gameEdit { s ->
+            redraw(ride)
+            s.copy(book=s.book.copy(ride=ride.copy(redrawAt=ride.index)))
+        }
     }
     fun clearTest() { if (state.sample) change { resetSample() } }
 

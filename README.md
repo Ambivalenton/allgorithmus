@@ -2,9 +2,25 @@
 
 Eine deutschsprachige Android-App für Lernrunden aus dem Homelab. Ab Android 8, mit Kotlin, Jetpack Compose, Material 3 Expressive und SQLite. Beim ersten Start ist kein Konto und kein Server erforderlich.
 
-## In zwei Minuten ausprobieren
+## APK herunterladen
 
-1. **Los geht’s** startet einen adaptiven Mix. **Runde planen** filtert nach Fach, Thema, Quelle, Fragetyp, Schwierigkeit und Markierung. Eine Runde enthält 1 bis 100 verschiedene Fragen.
+[Neueste signierte APK](https://github.com/Ambivalenton/quizapp/releases/latest/download/Lernwelle.apk) · [Alle Releases](https://github.com/Ambivalenton/quizapp/releases) · [Builds](https://github.com/Ambivalenton/quizapp/actions/workflows/android.yml)
+
+Bei einem Push auf main prüft GitHub Actions die App samt Testfragen und den Start ohne Beispieldaten. Ein eigener Job auf einem frischen Runner signiert den geprüften Release-Build mit dem geschützten Repository-Secret LERNWELLE_APK_SIGNER. Die Signatur, der öffentliche Zertifikatsfingerabdruck und die heruntergeladene APK werden geprüft. Die signierte Datei und eine SHA-256-Prüfsumme erscheinen in einem eigenen Release pro Build. Pull Requests und andere Branches veröffentlichen keine APK.
+
+Der private Schlüssel darf weder ersetzt noch in Git eingecheckt werden. Der feste Zertifikatsfingerabdruck steht im Workflow. Ältere lokale Debug-APKs haben eine andere Signatur. Android kann die GitHub-Version in diesem Fall nicht direkt darüber installieren. Vor einer Deinstallation den Lernstand sichern, da lokale Daten beim Löschen der App verloren gehen. Der separate Wellenritt-Prototyp verwendet einen anderen Paketnamen.
+
+## Wellenritt
+
+**Spielen** startet ein Quiz mit vier Wellen. Aus drei Angeboten wählst du nach jeder der ersten drei Wellen einen Joker. Einmal pro Lauf kannst du die Angebote austauschen. Nach zwölf Antworten siehst du die Punktekurve und kannst gezielt Fehler nachlernen.
+
+Über **Crew**, **Bosse** und **Joker** öffnest du den Atlas. Alle 20 Figuren sind von Beginn an spielbar. Jeder der 25 Bosse bringt eine eigene Folge von Fragetypen und eine optionale Aufgabe für einen Meisterstern mit. Im Jokerverzeichnis findest du 108 Effekte in neun Gruppen. Änderungen an der Crew oder am Boss gelten ab dem nächsten Lauf.
+
+**Mehr → Wellenritt** steuert die Geisterwelle und die Hintergrundanimationen. Der Verlauf zeigt die letzten zehn Läufe der aktiven Datenquelle. Die [Entwicklungsnotizen](docs/wellenritt.md) erklären Punkte, Auswahl, Speicherung, Design und Tests.
+
+## Weitere Lernmodi
+
+1. **Tagesmix** startet einen adaptiven Mix. **Runde planen** filtert nach Fach, Thema, Quelle, Fragetyp, Schwierigkeit und Markierung. Eine Runde enthält 1 bis 100 verschiedene Fragen.
 2. **Training** zeigt sofort eine Lösung. **Prüfung** sammelt die Antworten bis zum Ende. **Karteikarten** lassen sich aufdecken und selbst bewerten.
 3. **Fragen** durchsucht den aktiven Bestand und speichert Markierungen. **Verlauf** trennt ganze und anteilige Punkte, zeigt die Lernwoche und vergleicht Fächer oder Themen.
 4. Eine angefangene Runde lässt sich über die Startseite fortsetzen. Bereits abgegebene Antworten und der aktuelle Schritt werden nach jedem Versuch gespeichert. Bei einer neuen Kartenversion bleibt nur der passende Versionsstand für die Auswertung relevant.
@@ -55,6 +71,6 @@ python3 tools/verify.py app/build/outputs/apk/debug/app-debug.apk
 python3 tools/verify.py --empty app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Der zweite Build ersetzt die vorherige lokale Debug-APK am selben Pfad. Die CI kopiert die Testvariante vorher ins Build-Artefakt. Für aktualisierbare Installationen über mehrere Builds muss die gleiche Signatur verwendet werden. Debug-Schlüssel auf wechselnden CI-Rechnern sind dafür ungeeignet.
+Der zweite Build ersetzt die vorherige lokale Debug-APK am selben Pfad. GitHub bewahrt den Release-Build vor der Prüfung ohne Testdatenbank separat auf.
 
 Nach Änderungen an [der Fragenquelle](tools/questions.txt) erzeugt `python3 tools/build_sample.py` die Testbank neu. Die IDs sind deterministisch. Bei inhaltlichen Änderungen am echten Bestand die Kartenversion erhöhen, damit alte Bewertungen der passenden Fassung zugeordnet bleiben.

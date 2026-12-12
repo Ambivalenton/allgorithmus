@@ -148,7 +148,7 @@ private fun Question(m: Study, round: Round, card: Card, attempt: Attempt?) {
 }
 
 @Composable
-private fun Answer(letter: String, text: String, active: Boolean, single: Boolean, click: () -> Unit) {
+internal fun Answer(letter: String, text: String, active: Boolean, single: Boolean, click: () -> Unit) {
     val radius by animateDpAsState(if(active) 28.dp else 7.dp,motion.defaultSpatialSpec())
     val tone by animateColorAsState(if(active)c.primaryContainer else c.surfaceContainer,motion.defaultEffectsSpec())
     val dot by animateDpAsState(if(active) 13.dp else if(single) 18.dp else 6.dp,motion.fastSpatialSpec())
@@ -158,7 +158,7 @@ private fun Answer(letter: String, text: String, active: Boolean, single: Boolea
             horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(35.dp).clip(RoundedCornerShape(dot.coerceAtLeast(0.dp)))
                 .background(if(active)c.primary else c.surfaceContainerLowest), contentAlignment=Alignment.Center) {
-                if(active) Glyph(Mark.Check,tint=c.onPrimary) else Text(letter,fontWeight=FontWeight.Bold)
+                if(active) Glyph(Mark.Check,tint=c.onPrimary) else Text(letter,Modifier.clearAndSetSemantics { },fontWeight=FontWeight.Bold)
             }
             Text(text,Modifier.weight(1f),style=type.titleMedium,
                 color=if(active)c.onPrimaryContainer else c.onSurface)

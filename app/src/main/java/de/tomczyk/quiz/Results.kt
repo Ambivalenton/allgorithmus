@@ -129,6 +129,9 @@ fun History(m: Study) {
     val max = week.maxOf { dates[it]?:0 }.coerceAtLeast(1)
     val formatter = DateTimeFormatter.ofPattern("EE",Locale.GERMAN)
     LazyColumn(Modifier.fillMaxSize(),contentPadding=margins,verticalArrangement=Arrangement.spacedBy(13.dp)) {
+        if (s.book.runs>0) item {
+            RideHistory(m,s.book)
+        }
         if (s.history.isEmpty()) {
             item {
                 Banner("DEIN VERLAUF","Die erste\nRunde wartet","Zum Start") { m.go(Page.HOME) }

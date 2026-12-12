@@ -37,13 +37,10 @@ fun Home(m: Study) {
             Caption("Lade ein freigegebenes Fragenpaket vom Gateway. Danach kannst du auch offline lernen.")
             return@Sheet
         }
-        if (current != null) {
-            Banner(current.mode.label.uppercase(),"Frage ${current.index+1}\nvon ${current.cards.size}","Fortsetzen") {
+        if (s.cards.count { it.format in formatsForRide } >= 12) SurfHome(m)
+        if (current!=null) Stack {
+            Tile(Mark.History,"${current.mode.label} fortsetzen","Frage ${current.index+1} von ${current.cards.size}",lime) {
                 m.go(Page.PLAY)
-            }
-        } else {
-            Banner("DEIN TAGESMIX",if (size == 1) "Bereit für\neine Frage?" else "Bereit für\n$size Fragen?","Los geht’s") {
-                m.start()
             }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal=5.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -75,6 +72,7 @@ fun Home(m: Study) {
         }
         Section("Dein Training")
         Stack {
+            Tile(Mark.Wave,"Tagesmix",if(size==1) "Eine Frage" else "$size Fragen für dich",Color(0xFFA9E6DC)) { m.start() }
             Tile(Mark.Setup,"Runde planen","Fächer, Fragetypen und Umfang",lilac) { m.builder() }
             Tile(Mark.Cards,"Karteikarten","Aufdecken und selbst bewerten",peach) { m.builder(mode=Mode.FLASH) }
             Tile(Mark.Learn,"Prüfung","Auswertung am Schluss",lime) { m.builder(mode=Mode.EXAM) }

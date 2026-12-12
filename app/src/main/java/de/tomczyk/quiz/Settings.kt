@@ -42,6 +42,23 @@ fun Settings(m: Study) {
         Section("Darstellung")
         val themes = listOf("System","Hell","Dunkel")
         Choices(themes,themes.indexOf(m.theme)) { m.appearance(themes[it]) }
+        Section("Wellenritt")
+        Panel {
+            for ((name,desc,active) in listOf(
+                Triple("Geisterwelle","Vergleiche dich mit deinem besten Lauf.",m.showGhost),
+                Triple("Ruhige See","Stoppt das Wiegen und Blinzeln der Figuren und die Wellen im Hintergrund.",m.calm)
+            )) {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(name,fontWeight=FontWeight.Bold)
+                        Caption(desc)
+                    }
+                    Switch(active,{if(name=="Geisterwelle")m.showPace(it) else m.calmSea(it)},
+                        Modifier.semantics { contentDescription=name })
+                }
+            }
+        }
         Section("Lernplanung")
         Stack {
             Selector("Fokusfach",m.focus?:"Keins",listOf("Keins")+s.cards.map(Card::subject).distinct().sorted()) {
@@ -58,10 +75,10 @@ fun Settings(m: Study) {
                 Text("Nur die vollständig richtige Auswahl zählt. Bei Freitext gibt jeder erkannte Kernpunkt denselben Anteil. Prüfe deine Aussage anhand der Musterlösung.")
             }
         }
-        Caption("Lernwelle 1.0.0 · Lokaler Lernverlauf")
+        Caption("Lernwelle · 1.1 · Lokaler Lernverlauf")
     }
     if(reset) Confirm("Testfortschritt löschen?",
-        "Alle Testantworten, Markierungen und die laufende Testrunde gehen dauerhaft verloren. Die Fragen bleiben erhalten.",
+        "Alle Testantworten, Markierungen, Rekorde und laufenden Testrunden gehen dauerhaft verloren. Die Fragen bleiben erhalten.",
         "Löschen",{reset=false}) { reset=false; m.clearTest() }
 }
 

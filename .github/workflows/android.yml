@@ -2,6 +2,7 @@ name: Lernwelle
 
 on:
   push:
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -10,9 +11,13 @@ permissions:
 
 jobs:
   android:
+    name: Fragen, Spiel und Android prüfen
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -24,23 +29,93 @@ jobs:
       - uses: android-actions/setup-android@v4.0.3
         with:
           packages: 'platforms;android-36 build-tools;35.0.0'
-      - name: Testbank und Android prüfen
+      - name: Testbank, Spielregeln und Release prüfen
         run: |
           set -euo pipefail
           python3 tools/verify.py
-          ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
-          mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/Lernwelle-Test.apk
-          python3 tools/verify.py dist/Lernwelle-Test.apk
-      - name: Variante ohne Testbank prüfen
+          ./gradlew --no-daemon --max-workers=3 testDebugUnitTest lintDebug assembleRelease
+          install -D app/build/outputs/apk/release/app-release-unsigned.apk dist/unsigned.apk
+          python3 tools/verify.py dist/unsigned.apk
+      - name: Abgekoppelte Testbank prüfen
         run: |
           set -euo pipefail
-          ./gradlew --no-daemon -PwithoutSample=true assembleDebug testDebugUnitTest --tests "*FlowTest.firstStartReflectsBundledCatalog"
+          ./gradlew --no-daemon --max-workers=3 -PwithoutSample=true assembleDebug testDebugUnitTest --tests "*FlowTest.firstStartReflectsBundledCatalog"
           python3 tools/verify.py --empty app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lernwelle-Test
-          path: |
-            dist/Lernwelle-Test.apk
-            app/build/screens/*.png
+          name: Lernwelle-Ansichten
+          path: app/build/screens/*.png
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: gepruefter-build
+          path: dist/unsigned.apk
+          retention-days: 2
+          if-no-files-found: error
+
+  publish:
+    name: Signieren und unter Releases veröffentlichen
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: lernwelle-releases
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gepruefter-build
+      - uses: android-actions/setup-android@v4.0.3
+        with:
+          packages: 'build-tools;35.0.0'
+      - name: Signieren und Zertifikat prüfen
+        env:
+          SIGNER: ${{ secrets.LERNWELLE_APK_SIGNER }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          keydir=$(mktemp -d)
+          trap 'rm -rf -- "$keydir"' EXIT
+          python3 - "$keydir" <<'PY'
+          import base64, json, os, sys
+          from pathlib import Path
+          keydir = Path(sys.argv[1])
+          data = json.loads(os.environ["SIGNER"])
+          for name, field in [("key.pk8","pkcs8"), ("cert.der","certificate")]:
+              (keydir/name).write_bytes(base64.b64decode(data[field], validate=True))
+          PY
+          unset SIGNER
+          "$tools/apksigner" sign --key "$keydir/key.pk8" --cert "$keydir/cert.der" \
+              --out Lernwelle.apk unsigned.apk
+          "$tools/apksigner" verify --verbose --print-certs Lernwelle.apk | tee verify.txt
+          grep -Fq 'certificate SHA-256 digest: f7fb119b101c3cbe0775f35c68d84c083ccd86d855f2e6d9c0821781038cbdc3' verify.txt
+          sha256sum Lernwelle.apk > Lernwelle.apk.sha256
+      - name: Aktuellen Stand von main veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]]; then
+            echo "Ein neuerer Stand hat diesen Build abgelöst."
+            exit 0
+          fi
+          tag="vorschau-$GITHUB_RUN_NUMBER"
+          if ! gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
+            if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx true; then
+              gh release upload "$tag" Lernwelle.apk Lernwelle.apk.sha256 --clobber
+            else
+              gh release create "$tag" Lernwelle.apk Lernwelle.apk.sha256 --draft --target "$GITHUB_SHA" \
+                --title "Lernwelle · Build $GITHUB_RUN_NUMBER" \
+                --notes "Signierte Android-Vorschau mit Wellenritt und austauschbarer Testdatenbank. Die APK ist ab Android 8 installierbar. Stand $GITHUB_SHA."
+            fi
+            gh release edit "$tag" --draft=false --latest
+          fi
+          gh release view "$tag" --json url,assets --jq '[.url, .assets[].url] | .[]'
+          gh release download "$tag" --pattern Lernwelle.apk --dir verify
+          cmp Lernwelle.apk verify/Lernwelle.apk

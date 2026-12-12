@@ -75,7 +75,7 @@ data class Attempt(
     val response: String, val missing: List<String>, val interval: Long, val run: String,
     val self: Boolean = false
 ) {
-    val unsure get() = score < 100 || confidence < 2
+    val unsure get() = score < 100 || confidence in 0..1
     val date: LocalDate get() = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate()
 }
 
@@ -95,7 +95,7 @@ data class Memory(val recent: List<Attempt>) {
         val error = if (last == null) 0.0 else 1 - recent.takeLast(5).map { it.score }.average() / 100
         return (if (last == null) 52.0 else if (due!! <= now) 65.0 else 0.0) +
             35 * error + 3 * overdue + 12.0 / (1 + recent.size) +
-            (1 - (last?.confidence ?: 1)) * 8 + card.difficulty * 1.5 +
+            (1 - (last?.confidence?.takeIf { it >= 0 } ?: 1)) * 8 + card.difficulty * 1.5 +
             (if (card.subject == focus) 26 else 0)
     }
 }

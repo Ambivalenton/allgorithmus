@@ -17,30 +17,79 @@ data class Round(val id: String, val mode: Mode, val cards: List<Card>, val inde
 data class LearningState(
     val scope: String? = null, val cards: List<Card> = emptyList(),
     val history: List<Attempt> = emptyList(), val stars: Set<String> = emptySet(),
-    val round: Round? = null, val pending: Int = 0
+    val round: Round? = null, val pending: Int = 0, val book: Logbook = Logbook()
 ) {
-    val byKey = cards.associateBy(Card::key)
-    val memory = history.groupBy(Attempt::key).mapValues { Memory(it.value) }
-    val session = history.filter { it.run == round?.id }
-    val checked = session.lastOrNull()?.takeIf { it.key == round?.current?.key }
-    val retry = cards.filter { memory[it.key]?.last?.unsure == true }
+    val byKey by lazy { cards.associateBy(Card::key) }
+    val memory by lazy { history.groupBy(Attempt::key).mapValues { Memory(it.value) } }
+    val session by lazy { history.filter { it.run == round?.id } }
+    val checked by lazy { session.lastOrNull()?.takeIf { it.key == round?.current?.key } }
+    val retry by lazy { cards.filter { memory[it.key]?.last?.unsure == true } }
     val sample get() = scope == SAMPLE
     fun due(now: Long) = cards.filter { (memory[it.key]?.due ?: Long.MAX_VALUE) <= now }
 }
 
 // One file per catalog origin. Only the authenticated origin can obtain a sync payload.
 class Progress(context: Context, private val scope: String) :
-    SQLiteOpenHelper(context, "learning-$scope.db", null, 1) {
+    SQLiteOpenHelper(context, "learning-$scope.db", null, 2) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""CREATE TABLE answers(event TEXT PRIMARY KEY,device TEXT,card TEXT,version INTEGER,
           correct INTEGER,at INTEGER,score INTEGER,confidence INTEGER,response TEXT,missing TEXT,
           interval INTEGER,run TEXT,self INTEGER,sent INTEGER,UNIQUE(run,card))""")
+        createSurf(db)
         db.execSQL("CREATE TABLE stars(id TEXT PRIMARY KEY)")
         db.execSQL("CREATE TABLE session(id TEXT,mode TEXT,cards TEXT,position INTEGER)")
         db.execSQL("CREATE TABLE identity(device TEXT)")
         db.execSQL("INSERT INTO identity VALUES(?)", arrayOf(uid()))
     }
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = error("Unbekannte Version")
+    private fun createSurf(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE ride(id TEXT PRIMARY KEY,keys TEXT,position INTEGER,picks TEXT,oldBest INTEGER,pilot TEXT,boss TEXT,redraw INTEGER,ghost TEXT)")
+        db.execSQL("CREATE TABLE records(id TEXT PRIMARY KEY,points INTEGER,win INTEGER,pilot TEXT,boss TEXT,trail TEXT,master INTEGER)")
+        db.execSQL("CREATE INDEX record_high ON records(points DESC)")
+        db.execSQL("CREATE TABLE found(power TEXT PRIMARY KEY)")
+    }
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) createSurf(db)
+    }
+
+    fun launchRide(ride: Ride) = writableDatabase.atomic {
+        require(ride.cards.size == 12 && ride.cards.distinctBy { it.id }.size==12 && ride.cards.all { it.format in formatsForRide })
+        execSQL("DELETE FROM ride")
+        execSQL("INSERT INTO ride VALUES(?,?,0,'[]',?,?,?,0,?)",arrayOf<Any>(
+            ride.id,JSONArray(ride.cards.map { it.key }).toString(),ride.oldBest,
+            ride.pilot.name,ride.boss.name,JSONArray(ride.ghost).toString()))
+    }
+
+    fun redraw(ride: Ride) {
+        require(ride.phase==Phase.DRAFT && ride.redrawAt==0)
+        writableDatabase.execSQL("UPDATE ride SET redraw=position WHERE id=? AND position=? AND redraw=0",
+            arrayOf<Any>(ride.id,ride.index))
+    }
+
+    fun rideAnswer(ride: Ride, attempt: Attempt) = writableDatabase.atomic {
+        require(ride.phase == Phase.QUESTION && attempt.score in listOf(0,100))
+        val round = Round(ride.id,Mode.PRACTICE,ride.cards,ride.index)
+        submit(round,attempt,false)
+        if (ride.index==11) {
+            val result = ride.copy(attempts=ride.attempts+attempt)
+            execSQL("INSERT INTO records VALUES(?,?,?,?,?,?,?)",
+                arrayOf<Any>(ride.id,result.score.points,if(result.won)1 else 0,ride.pilot.name,
+                    ride.boss.name,JSONArray(result.trail.drop(1).map { it.points }).toString(),
+                    if(result.mastered)1 else 0))
+        }
+    }
+
+    fun advanceRide(ride: Ride) {
+        require(ride.phase == Phase.FEEDBACK)
+        writableDatabase.execSQL("UPDATE ride SET position=position+1 WHERE id=? AND position=?",
+            arrayOf<Any>(ride.id,ride.index))
+    }
+    fun takePower(ride: Ride, power: Power) = writableDatabase.atomic {
+        require(power in ride.nextChoices)
+        execSQL("UPDATE ride SET picks=? WHERE id=? AND position=? AND picks=?",
+            arrayOf<Any>(JSONArray((ride.picks+power).map { it.name }).toString(),ride.id,
+                ride.index,JSONArray(ride.picks.map { it.name }).toString()))
+        execSQL("INSERT OR IGNORE INTO found VALUES(?)",arrayOf(power.name))
+    }
 
     fun state(cards: List<Card>): LearningState {
         val db = readableDatabase
@@ -57,7 +106,32 @@ class Progress(context: Context, private val scope: String) :
                 keys.map(byKey::getValue), it.getInt(3)) else null
         }.singleOrNull()
         val pending = db.list("SELECT COUNT(*) FROM answers WHERE sent=0") { it.getInt(0) }.single()
-        return LearningState(scope,cards,history,stars,round,pending)
+        val activeRide = db.list("SELECT * FROM ride") {
+            val keys = JSONArray(it.getString(1)).strings()
+            val id = it.getString(0)
+            if (keys.all(byKey::containsKey)) Ride(id,keys.map(byKey::getValue),it.getInt(2),
+                JSONArray(it.getString(3)).strings().map(Power::valueOf),history.filter { a -> a.run==id },
+                it.getInt(4),Pilot.valueOf(it.getString(5)),Boss.valueOf(it.getString(6)),it.getInt(7),
+                JSONArray(it.getString(8)).numbers()) else null
+        }.singleOrNull()
+        return LearningState(scope,cards,history,stars,round,pending,logbook(activeRide))
+    }
+
+    private fun JSONArray.numbers() = List(length()) { getInt(it) }
+
+    fun logbook(active: Ride?): Logbook {
+        val db=readableDatabase
+        val found=db.list("SELECT power FROM found") { Power.valueOf(it.getString(0)) }.toSet()
+        val beaten=db.list("SELECT DISTINCT boss FROM records WHERE win=1") { Boss.valueOf(it.getString(0)) }.toSet()
+        val mastered=db.list("SELECT DISTINCT boss FROM records WHERE master=1") { Boss.valueOf(it.getString(0)) }.toSet()
+        val sailed=db.list("SELECT DISTINCT pilot FROM records") { Pilot.valueOf(it.getString(0)) }.toSet()
+        val best=db.list("SELECT trail FROM records ORDER BY points DESC,rowid LIMIT 1") {
+            JSONArray(it.getString(0)).numbers()
+        }.firstOrNull().orEmpty()
+        val latest=db.list("SELECT points FROM records ORDER BY rowid DESC LIMIT 10") { it.getInt(0) }
+        return db.list("SELECT COUNT(*),SUM(win) FROM records") {
+            Logbook(active,best.lastOrNull()?:0,it.getInt(0),it.getInt(1),found,beaten,sailed,best,latest,mastered)
+        }.single()
     }
 
     fun begin(round: Round) = writableDatabase.atomic {
@@ -84,6 +158,9 @@ class Progress(context: Context, private val scope: String) :
         if (value) "INSERT OR IGNORE INTO stars VALUES(?)" else "DELETE FROM stars WHERE id=?",arrayOf(id))
     fun resetSample() = writableDatabase.atomic {
         check(scope == SAMPLE)
+        execSQL("DELETE FROM ride")
+        execSQL("DELETE FROM records")
+        execSQL("DELETE FROM found")
         execSQL("DELETE FROM answers")
         execSQL("DELETE FROM session")
         execSQL("DELETE FROM stars")
