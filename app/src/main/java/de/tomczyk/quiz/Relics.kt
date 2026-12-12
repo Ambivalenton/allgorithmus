@@ -2,10 +2,11 @@ package de.tomczyk.quiz
 
 // One snapshot per hit. Time, joker points and self-assessments never affect the answer.
 class Beat(val cards: List<Card>, val i: Int, val bits: Int, val s: Int, val rescue: Boolean,
-           val bonusA: Int = 0, val bonusB: Int = 0, val slain: Boolean = false, val pickedAt: Int = 3) {
+           val bonusA: Int = 0, val bonusB: Int = 0, val slain: Boolean = false, val pickedAt: Int = 3,
+           voyageWave:Int=0, voyageBoss:Boolean=false, written:Boolean=false) {
     val wave = i / 3 + 1
     val pos = i % 3 + 1
-    val slot = i + 1
+    val slot = i + 1 + (voyageWave-1).coerceAtLeast(0)*3
     val n = bits.countOneBits()
     val w = (bits ushr (i/3*3)).countOneBits()
     val card = cards[i]
@@ -15,11 +16,11 @@ class Beat(val cards: List<Card>, val i: Int, val bits: Int, val s: Int, val res
     val number = kind == Format.NUMBER
     val single = kind == Format.SINGLE
     val multi = kind == Format.MULTI
-    val typed = term || number
+    val typed = term || number || written
     val level = card.difficulty
     val switched = prev != null && kind != prev.format
     val change = prev != null && card.subject != prev.subject
-    val finale = i >= 9
+    val finale = i >= 9 || voyageBoss
     val block get() = n - w
     fun hitAgo(diff: Int) = i>=diff && bits and (1 shl (i-diff)) != 0
     fun count(start: Int, end: Int) = ((bits ushr start) and ((1 shl (end-start))-1)).countOneBits()
@@ -86,7 +87,7 @@ enum class Power(val title: String, val rule: String, val symbol: String, val gr
     SHELL("Muschel","+25 für einen Treffer und +15 pro Schwierigkeitsstufe über 1.","M10 21Q-5 9 9 4Q20 0 22 12L14 21ZM6 9l5 8M12 5v12M18 9l-5 8",{10+15*level}),
     TORCH("Tauchlampe","+80 für eine Eingabe ab Stufe 3.","M3 8h9l5-4v16l-5-4H3ZM20 7l2-2m-2 7h2m-2 5 2 2",{if(typed && level>=3)80 else 0}),
     ORCA("Orca","+95 für eine Auswahl ab Stufe 3.","M2 14q3-7 11-7l-2-4q6 0 7 6l4 4Q16 23 2 14ZM7 12h1m5 3 4-2",{if(!typed && level>=3)95 else 0}),
-    LENS("Lupe","+110 ab Stufe 4.","M10 3a7 7 0 1 1 0 14 7 7 0 1 1 0-14M15 15l6 6M7 10q0-3 3-3",{if(level>=4)110 else 0}),
+    LENS("Lupe","+110 für Zahlen oder ab Stufe 3.","M10 3a7 7 0 1 1 0 14 7 7 0 1 1 0-14M15 15l6 6M7 10q0-3 3-3",{if(number || level>=3)110 else 0}),
     SLOPE("Gleitflug","+95, wenn die Schwierigkeit sinkt.","M2 5l20 7-20 7 5-7ZM7 12h14",{if(level<(prev?.difficulty?:0))95 else 0}),
     REEF("Riff","+75 für zwei gleich schwere Fragen hintereinander. Beide müssen sitzen.","M12 21V4M3 8v4q0 4 9 4m9-10v4q0 3-9 3M7 3v6q0 2 5 2",{if(hitAgo(1)&&level==prev?.difficulty)75 else 0}),
     EEL("Zitteraal","+65 für lange Fragen ab 70 Zeichen.","M2 16q0-6 7-4t7-4q0-6 6-4M7 21l4-5 4 3 6-6",{if(card.prompt.length>=70)65 else 0}),
@@ -103,8 +104,8 @@ enum class Power(val title: String, val rule: String, val symbol: String, val gr
     LOG("Logbuch","+55, wenn du in diesem Fach schon einen Treffer hattest.","M5 3h15v18H5ZM3 8h4m-4 8h4M10 9h6m-6 5h4",{if(repeatSubject>=2)55 else 0}),
     CAMPUS("Campus","+15 pro gelöstem Fach, bis +60 je Treffer.","M2 9l10-6 10 6ZM5 12v6m7-6v6m7-6v6M2 21h20",{15*minOf(4,distinctSubjects)}),
     TICKET("Fahrkarte","+60, wenn zwei verschiedene Fächer in Folge sitzen.","M3 5h18v5q-5 2 0 4v5H3v-5q5-2 0-4ZM13 6v3m0 4v4",{if(hitAgo(1)&&change)60 else 0}),
-    COMPASS("Kompass","+125, wenn das Fach der ersten Frage wiederkommt.","M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M16 7l-2 7-6 3 2-7Z",{if(card.subject==cards.first().subject)125 else 0}),
-    ORBIT("Umlaufbahn","+120, wenn das Fach von vor zwei Fragen wiederkommt.","M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M6 10Q-6 26 15 15T18 8",{if(i>=2 && card.subject==cards[i-2].subject)120 else 0}),
+    COMPASS("Kompass","+125, wenn das erste Fach wiederkommt oder die Frage eine Lücke hat.","M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M16 7l-2 7-6 3 2-7Z",{if(term || card.subject==cards.first().subject)125 else 0}),
+    ORBIT("Umlaufbahn","+120, wenn Fach oder Fragetyp von vor zwei Fragen wiederkommt.","M18 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0M6 10Q-6 26 15 15T18 8",{if(i>=2 && (card.subject==cards[i-2].subject || kind==cards[i-2].format))120 else 0}),
     GLOBE("Globus","+55 ab vier gelösten Fächern.","M2 12h20M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M12 2q-10 10 0 20 10-10 0-20",{if(distinctSubjects>=4)55 else 0}),
     WANDER("Wanderbuch","+90 für die erste Frage jedes Typs im Lauf.","M3 5l6-2h10v15H9l-6 3ZM9 3v15M12 11l2 2 3-5",{if((0 until i).none{cards[it].format==kind})90 else 0}),
     STAR("Sternkarte","+130 am Ende einer Welle mit drei verschiedenen Fächern.","M12 2l2 7 8 1-6 5 2 7-6-4-6 4 2-7-6-5 8-1Z",{if(pos==3 && (i-2..i).map{cards[it].subject}.distinct().size==3)130 else 0}),

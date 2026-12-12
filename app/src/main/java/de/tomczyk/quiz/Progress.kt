@@ -17,7 +17,8 @@ data class Round(val id: String, val mode: Mode, val cards: List<Card>, val inde
 data class LearningState(
     val scope: String? = null, val cards: List<Card> = emptyList(),
     val history: List<Attempt> = emptyList(), val stars: Set<String> = emptySet(),
-    val round: Round? = null, val pending: Int = 0, val book: Logbook = Logbook()
+    val round: Round? = null, val pending: Int = 0, val book: Logbook = Logbook(),
+    val trip: Expedition = Expedition()
 ) {
     val byKey by lazy { cards.associateBy(Card::key) }
     val memory by lazy { history.groupBy(Attempt::key).mapValues { Memory(it.value) } }
@@ -30,12 +31,13 @@ data class LearningState(
 
 // One file per catalog origin. Only the authenticated origin can obtain a sync payload.
 class Progress(context: Context, private val scope: String) :
-    SQLiteOpenHelper(context, "learning-$scope.db", null, 2) {
+    SQLiteOpenHelper(context, "learning-$scope.db", null, 3) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""CREATE TABLE answers(event TEXT PRIMARY KEY,device TEXT,card TEXT,version INTEGER,
           correct INTEGER,at INTEGER,score INTEGER,confidence INTEGER,response TEXT,missing TEXT,
           interval INTEGER,run TEXT,self INTEGER,sent INTEGER,UNIQUE(run,card))""")
         createSurf(db)
+        createVoyage(db)
         db.execSQL("CREATE TABLE stars(id TEXT PRIMARY KEY)")
         db.execSQL("CREATE TABLE session(id TEXT,mode TEXT,cards TEXT,position INTEGER)")
         db.execSQL("CREATE TABLE identity(device TEXT)")
@@ -47,8 +49,12 @@ class Progress(context: Context, private val scope: String) :
         db.execSQL("CREATE INDEX record_high ON records(points DESC)")
         db.execSQL("CREATE TABLE found(power TEXT PRIMARY KEY)")
     }
+    private fun createVoyage(db: SQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS voyage(slot INTEGER PRIMARY KEY,snapshot TEXT,best TEXT,deepest INTEGER)")
+    }
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) createSurf(db)
+        if (oldVersion < 3) createVoyage(db)
     }
 
     fun launchRide(ride: Ride) = writableDatabase.atomic {
@@ -94,27 +100,32 @@ class Progress(context: Context, private val scope: String) :
     fun state(cards: List<Card>): LearningState {
         val db = readableDatabase
         val byKey = cards.associateBy(Card::key)
+        // The curated sample keeps all original IDs and formats. Only its wording changed.
+        fun currentKey(key:String):String {
+            val revised=key.removeSuffix("/1")+"/2"
+            return if(scope==SAMPLE && key.endsWith("/1") && revised in byKey) revised else key
+        }
         val history = db.list("SELECT * FROM answers ORDER BY rowid") {
-            Attempt(it.getString(0), it.getString(2) + "/" + it.getInt(3), it.getLong(5),
+            Attempt(it.getString(0), currentKey(it.getString(2) + "/" + it.getInt(3)), it.getLong(5),
                 it.getInt(6),it.getInt(7),it.getString(8),JSONArray(it.getString(9)).strings(),
                 it.getLong(10),it.getString(11),it.getInt(12) == 1)
         }.filter { it.key in byKey }
         val stars = db.list("SELECT id FROM stars") { it.getString(0) }.toSet()
         val round = db.list("SELECT * FROM session") {
-            val keys = JSONArray(it.getString(2)).strings()
+            val keys = JSONArray(it.getString(2)).strings().map(::currentKey)
             if (keys.all(byKey::containsKey)) Round(it.getString(0), Mode.valueOf(it.getString(1)),
                 keys.map(byKey::getValue), it.getInt(3)) else null
         }.singleOrNull()
         val pending = db.list("SELECT COUNT(*) FROM answers WHERE sent=0") { it.getInt(0) }.single()
         val activeRide = db.list("SELECT * FROM ride") {
-            val keys = JSONArray(it.getString(1)).strings()
+            val keys = JSONArray(it.getString(1)).strings().map(::currentKey)
             val id = it.getString(0)
             if (keys.all(byKey::containsKey)) Ride(id,keys.map(byKey::getValue),it.getInt(2),
                 JSONArray(it.getString(3)).strings().map(Power::valueOf),history.filter { a -> a.run==id },
                 it.getInt(4),Pilot.valueOf(it.getString(5)),Boss.valueOf(it.getString(6)),it.getInt(7),
                 JSONArray(it.getString(8)).numbers()) else null
         }.singleOrNull()
-        return LearningState(scope,cards,history,stars,round,pending,logbook(activeRide))
+        return LearningState(scope,cards,history,stars,round,pending,logbook(activeRide),db.expedition(byKey))
     }
 
     private fun JSONArray.numbers() = List(length()) { getInt(it) }
@@ -158,6 +169,7 @@ class Progress(context: Context, private val scope: String) :
         if (value) "INSERT OR IGNORE INTO stars VALUES(?)" else "DELETE FROM stars WHERE id=?",arrayOf(id))
     fun resetSample() = writableDatabase.atomic {
         check(scope == SAMPLE)
+        execSQL("DELETE FROM voyage")
         execSQL("DELETE FROM ride")
         execSQL("DELETE FROM records")
         execSQL("DELETE FROM found")

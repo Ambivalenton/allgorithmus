@@ -63,10 +63,13 @@ private fun Question(m: Study, round: Round, card: Card, attempt: Attempt?) {
     var text by rememberSaveable(key) { mutableStateOf("") }
     var mask by rememberSaveable(key) { mutableIntStateOf(0) }
     var confidence by rememberSaveable(key) { mutableIntStateOf(1) }
+    var free by rememberSaveable(key) { mutableStateOf(false) }
+    val written = (free || m.hardcore) && card.options.isNotEmpty()
+    val compare = card.format==Format.TEXT && round.mode==Mode.PRACTICE
     val selected = card.options.indices.filter { (mask and (1 shl it))!=0 }.toSet()
     val order = remember(key) { card.options.indices.shuffled(Random(key.hashCode())) }
     val ready = when(card.format) {
-        Format.SINGLE, Format.MULTI -> selected.isNotEmpty()
+        Format.SINGLE, Format.MULTI -> if(written) text.isNotBlank() else selected.isNotEmpty()
         Format.NUMBER -> numeric(text,card.unit)!=null
         else -> text.isNotBlank()
     }
@@ -95,6 +98,7 @@ private fun Question(m: Study, round: Round, card: Card, attempt: Attempt?) {
                     Action(if(round.index==round.cards.lastIndex) "Zur Auswertung" else "Weiter",!m.busy) { m.advance() }
                 } else if (step == 1) {
                     Panel {
+                        if(compare) { Caption("Dein Vorschlag"); Text(text); HorizontalDivider() }
                         Caption("Musterlösung")
                         Solution(card)
                     }
@@ -106,7 +110,9 @@ private fun Question(m: Study, round: Round, card: Card, attempt: Attempt?) {
                     Caption("Überlege dir deine Antwort. Vergleiche sie anschließend mit der Rückseite.")
                     Action("Karte aufdecken") { revealed=true }
                 } else {
-                    if (card.options.isNotEmpty()) {
+                    if (card.options.isNotEmpty()) RecallToggle(written,m.hardcore) { free=it }
+                    Column(Modifier.fillMaxWidth().animateContentSize(motion.defaultSpatialSpec())) {
+                    if (card.options.isNotEmpty() && !written) {
                         val single = card.format == Format.SINGLE
                         Caption(if(single) "Wähle eine Antwort." else "Wähle alle richtigen Antworten.")
                         Stack {
@@ -119,23 +125,25 @@ private fun Question(m: Study, round: Round, card: Card, attempt: Attempt?) {
                     } else {
                         val numeric = card.format == Format.NUMBER
                         OutlinedTextField(text,{ if(it.length<=2000) text=it },Modifier.fillMaxWidth(),
-                            label={ Text(if(numeric) "Ergebnis in ${card.unit}" else "Deine Antwort") },
+                            label={ Text(card.entryHint) },
                             minLines=if(card.format==Format.TEXT) 4 else 1,singleLine=card.format!=Format.TEXT,
                             shape=RoundedCornerShape(22.dp),
                             keyboardOptions=KeyboardOptions(keyboardType=if(numeric) KeyboardType.Decimal else KeyboardType.Text,
                                 autoCorrectEnabled=false),
                             supportingText={
                                 if(numeric) Text("Dezimalkomma oder Punkt, ohne Tausendertrennzeichen.")
+                                else if(compare) Text("Schreibe frei und vergleiche mit dem Lösungsbeispiel.")
                                 else if(card.format==Format.TEXT) Text("Lokaler Abgleich mit ${card.points.size} Kernpunkten.")
                             })
                     }
-                    Text("Wie sicher bist du?",style=type.titleSmall)
-                    Choices(listOf("Geraten","Unsicher","Sicher"),confidence) { confidence=it }
+                    }
+                    if(!compare) Text("Wie sicher bist du?",style=type.titleSmall)
+                    if(!compare) Choices(listOf("Geraten","Unsicher","Sicher"),confidence) { confidence=it }
                     Action(if (round.mode==Mode.EXAM) {
                         if (round.index==round.cards.lastIndex) "Prüfung abschließen" else "Antwort abgeben"
-                    } else "Prüfen",ready && !m.busy) {
+                    } else if(compare) "Mit Lösung vergleichen" else "Prüfen",ready && !m.busy) {
                         focus.clearFocus()
-                        m.submit(card.key,text,selected,confidence)
+                        if(compare) revealed=true else m.submit(card.key,if(written || card.options.isEmpty()) text else "",if(written) emptySet() else selected,confidence)
                     }
                     TextButton({
                         focus.clearFocus()
@@ -201,4 +209,24 @@ fun Feedback(card: Card, attempt: Attempt) {
             Caption("Der Wortabgleich erkennt weder Sinn noch Widersprüche zuverlässig. Vergleiche deine Formulierung mit der Lösung.")
         }
     }
+}
+@Composable
+fun RecallSetting(m: Study) {
+    Surface({ m.setRecall(!m.hardcore) },shape=RoundedCornerShape(24.dp),
+        color=if(m.hardcore)c.secondaryContainer else c.surfaceContainer) {
+        Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically,
+            horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text("Hardcore",style=type.titleMedium,fontWeight=scoreText)
+                Caption(if(m.hardcore) "Ohne Auswahlhilfen in Spiel und Training." else "Alle Auswahlfragen frei beantworten.")
+            }
+            Switch(m.hardcore,{m.setRecall(it)},Modifier.semantics { contentDescription="Hardcore-Modus" })
+        }
+    }
+}
+
+@Composable
+fun RecallToggle(written: Boolean, locked: Boolean, onChange:(Boolean)->Unit) {
+    if(locked) Caption("Freitext · ohne Auswahlhilfe")
+    else Choices(listOf("Auswahl","Freitext"),if(written) 1 else 0) { onChange(it==1) }
 }

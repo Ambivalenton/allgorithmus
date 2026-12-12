@@ -249,8 +249,12 @@ private fun SurfInput(m: Study, ride: Ride, card: Card) {
     var mask by rememberSaveable(id) { mutableIntStateOf(0) }
     var text by rememberSaveable(id) { mutableStateOf("") }
     val selected = card.options.indices.filter { (mask and (1 shl it))!=0 }.toSet()
-    val fast = ride.wave==1 && card.format==Format.SINGLE
-    if (card.options.isNotEmpty()) {
+    var free by rememberSaveable(id) { mutableStateOf(false) }
+    val locked = m.hardcore || (ride.wave==3 && ride.boss.gate==Gate.ALL)
+    val written = (free || locked) && card.options.isNotEmpty()
+    if(card.options.isNotEmpty()) RecallToggle(written,locked) { free=it }
+    val fast = ride.wave==1 && card.format==Format.SINGLE && !written
+    if (card.options.isNotEmpty() && !written) {
         val single = card.format==Format.SINGLE
         Caption(when { fast -> "Ein Tipp gibt deine Antwort direkt ab."; single -> "Wähle eine Antwort."; else -> "Wähle alle richtigen Antworten." })
         val order = remember(id) { card.options.indices.shuffled(Random(id.hashCode())) }
@@ -268,18 +272,18 @@ private fun SurfInput(m: Study, ride: Ride, card: Card) {
     } else {
         val number = card.format==Format.NUMBER
         OutlinedTextField(text,{ if(it.length<=300) text=it },Modifier.fillMaxWidth(),singleLine=true,
-            shape=RoundedCornerShape(20.dp),label={ Text(if(number)"Ergebnis in ${card.unit}" else "Gesuchter Begriff") },
+            shape=RoundedCornerShape(20.dp),label={ Text(card.entryHint) },
             keyboardOptions=KeyboardOptions(keyboardType=if(number)KeyboardType.Decimal else KeyboardType.Text,
                 autoCorrectEnabled=false))
     }
     val valid = when(card.format) {
-        Format.SINGLE,Format.MULTI -> selected.isNotEmpty()
+        Format.SINGLE,Format.MULTI -> if(written) text.isNotBlank() else selected.isNotEmpty()
         Format.NUMBER -> numeric(text,card.unit)!=null
         else -> text.isNotBlank()
     }
     if (!fast) Action("Antwort prüfen",valid && !m.busy) {
         focus.clearFocus()
-        m.surfAnswer(ride,text,selected)
+        m.surfAnswer(ride,if(written || card.options.isEmpty()) text else "",if(written) emptySet() else selected)
     }
     Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
         TextButton({focus.clearFocus();m.surfAnswer(ride,"",emptySet())},enabled=!m.busy) { Text("Weiß ich nicht") }

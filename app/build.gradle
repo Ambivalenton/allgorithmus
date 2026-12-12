@@ -26,7 +26,7 @@ android {
         minSdk 26
         targetSdk 36
         versionCode = 1000 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-        versionName '1.1.0'
+        versionName '1.2.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -36,7 +36,15 @@ android {
 
 // An APK built with -PwithoutSample=true contains only the shared, empty schema.
 if (!providers.gradleProperty('withoutSample').map { it.toBoolean() }.getOrElse(false)) {
-    android.sourceSets.main.assets.srcDir('src/sample/assets')
+    def generated = layout.buildDirectory.dir('generated/catalog')
+    def catalog = tasks.register('sampleCatalog', Exec) {
+        inputs.files(rootProject.fileTree('tools') { include '*.py', '*.txt' }, file('src/main/assets/catalog.sql'))
+        outputs.file(generated.map { it.file('sample.db') })
+        workingDir rootDir
+        commandLine 'python3', 'tools/build_sample.py', generated.get().file('sample.db').asFile
+    }
+    android.sourceSets.main.assets.srcDir(generated)
+    tasks.named('preBuild').configure { dependsOn(catalog) }
 }
 
 // CI provides a verified SDK for the API 34 tests. Other builds use Robolectric's regular resolver.

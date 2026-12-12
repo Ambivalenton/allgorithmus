@@ -16,28 +16,34 @@ Der private Schlüssel darf weder ersetzt noch in Git eingecheckt werden. Der fe
 
 Über **Crew**, **Bosse** und **Joker** öffnest du den Atlas. Alle 20 Figuren sind von Beginn an spielbar. Jeder der 25 Bosse bringt eine eigene Folge von Fragetypen und eine optionale Aufgabe für einen Meisterstern mit. Im Jokerverzeichnis findest du 108 Effekte in neun Gruppen. Änderungen an der Crew oder am Boss gelten ab dem nächsten Lauf.
 
-**Mehr → Wellenritt** steuert die Geisterwelle und die Hintergrundanimationen. Der Verlauf zeigt die letzten zehn Läufe der aktiven Datenquelle. Die [Entwicklungsnotizen](docs/wellenritt.md) erklären Punkte, Auswahl, Speicherung, Design und Tests.
+**Mehr → Spiel und Training** steuert die Geisterwelle und die Hintergrundanimationen. Der Verlauf zeigt die letzten zehn Läufe der aktiven Datenquelle. Die [Entwicklungsnotizen](docs/wellenritt.md) erklären Punkte, Auswahl, Speicherung, Design und Tests.
+
+## Endlos
+
+**Endlos** startet eine separate Reise mit der ausgewählten Figur. Jede Insel bietet drei Fragen. Wähle zwischen zehn Pfadarten, zum Beispiel Nachtmarkt, Bossriff und Heilquelle. Muscheln finanzieren zusätzliche Joker. Die 18 Reisejoker bleiben bis zum Ende des Laufs aktiv und lassen sich kombinieren. Die App speichert die aktuelle Reise und Bestwerte pro Quelle.
+
+Bei jeder Auswahlfrage kannst du in den Freitext wechseln. **Hardcore** unter **Mehr → Spiel und Training** blendet alle Antwortvorgaben aus. Im Endlosmodus wächst der Anteil verpflichtender Freitexte, bis ab Welle elf keine Auswahlhilfen mehr erscheinen. Im klassischen Wellenritt gilt das auch in den Finalen mit drei Pflichttreffern.
 
 ## Weitere Lernmodi
 
-1. **Tagesmix** startet einen adaptiven Mix. **Runde planen** filtert nach Fach, Thema, Quelle, Fragetyp, Schwierigkeit und Markierung. Eine Runde enthält 1 bis 100 verschiedene Fragen.
+1. **Tagesmix** startet einen adaptiven Mix. **Runde planen** filtert nach Fach, Thema, Bereich, Fragetyp, Schwierigkeit und Markierung. Eine Runde enthält 1 bis 100 verschiedene Fragen.
 2. **Training** zeigt sofort eine Lösung. **Prüfung** sammelt die Antworten bis zum Ende. **Karteikarten** lassen sich aufdecken und selbst bewerten.
 3. **Fragen** durchsucht den aktiven Bestand und speichert Markierungen. **Verlauf** trennt ganze und anteilige Punkte, zeigt die Lernwoche und vergleicht Fächer oder Themen.
 4. Eine angefangene Runde lässt sich über die Startseite fortsetzen. Bereits abgegebene Antworten und der aktuelle Schritt werden nach jedem Versuch gespeichert. Bei einer neuen Kartenversion bleibt nur der passende Versionsstand für die Auswertung relevant.
 
 ## Eigener Testbestand
 
-Die Test-APK enthält die eigenständige [SQLite-Datenbank](app/src/sample/assets/sample.db). Das [gemeinsame Schema](app/src/main/assets/catalog.sql) gilt ebenso für die lokale Kopie der Serverfragen. Die App hat keine fest eingebauten Übungsfragen im Kotlin-Code. Die Textquelle für die Reproduktion wird nicht in die APK gepackt.
+Die Test-APK enthält eine eigenständige SQLite-Datenbank aus dem [KDM-Übungskatalog](docs/katalog.md). Das [gemeinsame Schema](app/src/main/assets/catalog.sql) gilt ebenso für die lokale Kopie der Serverfragen. Die App hat keine fest eingebauten Übungsfragen im Kotlin-Code. Die Textquelle für die Reproduktion wird nicht in die APK gepackt.
 
 | Aufgaben | Anzahl | Auswertung |
 | --- | ---: | --- |
-| Fachbegriffe | 60 | Normalisierter Begriff und akzeptierte Varianten |
-| Einfachauswahl | 30 | Eine richtige Option |
-| Mehrfachauswahl | 12 | Exakt die richtige Menge, unabhängig von der Anzeige-Reihenfolge |
-| Freitext | 12 | Gleich gewichtete Kernpunkte mit Begriffen und Synonymen |
-| Rechnen | 6 | Zahlenwert, optionale Einheit und absolute Toleranz |
+| Einfachauswahl | 1.230 | Eine richtige Option oder ein eigener Begriff |
+| Mehrfachauswahl | 254 | Alle Treffer auswählen oder mit Komma getrennt eingeben |
+| Lückentext | 212 | Fehlender Begriff oder passende Variante |
+| Rechnen | 212 | Zahlenwert, optionale Einheit und absolute Toleranz |
+| Offene Aufgabe | 212 | Im Training selbst vergleichen, in der Prüfung Schlüsselwörter prüfen |
 
-Netzwerke, Datenbanken, IT-Systeme, BWL, WiSo sowie Prozesse und Projekte haben je 20 eigenständig formulierte Aufgaben. Die Fragen dienen dem Funktionstest. Der lokale Freitextabgleich kann Verneinungen oder Widersprüche übersehen. Prüfe deshalb erkannte und fehlende Punkte anhand der Musterlösung.
+Die [Quellen und die Konstruktion der 2.120 Übungen](docs/katalog.md) zeigen auch die Grenzen der Bewertung. Insbesondere können richtige eigene Formulierungen vom Wortabgleich abweichen.
 
 ## Auf den echten Bestand wechseln
 
@@ -50,13 +56,13 @@ Der [Schnittstellenvertrag](docs/schnittstellen.md) beschreibt das bestehende Ga
 
 ## Lernplanung
 
-Die Auswahl strebt 50 % Begriffe, 35 % Auswahlfragen und 15 % Freitext einschließlich Rechnen an. Pro Schritt gewinnt die verfügbare Gruppe mit dem höchsten Rückstand auf ihren Sollanteil. Innerhalb der Gruppe zählen Fälligkeit, Fehleranteil der letzten fünf Versuche, bisherige Versuchsanzahl, Schwierigkeit, Fokusfach und zuletzt angegebene Sicherheit. Ein kleiner Zufallsanteil variiert die Reihenfolge. Eine noch unbeantwortete Karte erhält einen Startbonus.
+Die Auswahl strebt 70 % Auswahlfragen und jeweils 10 % Lückentexte, Rechenaufgaben und offene Fälle an. Pro Schritt gewinnt die verfügbare Gruppe mit dem höchsten Rückstand auf ihren Sollanteil. Innerhalb der Gruppe zählen Fälligkeit, Fehleranteil der letzten fünf Versuche, bisherige Versuchsanzahl, Schwierigkeit, Fokusfach und zuletzt angegebene Sicherheit. Ein kleiner Zufallsanteil variiert die Reihenfolge. Eine noch unbeantwortete Karte erhält einen Startbonus.
 
 Fehler werden nach zehn Minuten fällig, Teiltreffer nach einer Stunde. Bei voller Punktzahl wird der bisherige Abstand entsprechend der Selbsteinschätzung angepasst. Die Obergrenze beträgt 90 Tage. Fehler und unsichere Antworten lassen sich zusätzlich sofort wiederholen. Die einzelnen Gewichte stehen in [Learning.kt](app/src/main/java/de/tomczyk/quiz/Learning.kt).
 
 ## Lokaler Build
 
-Voraussetzungen sind ein JDK ab 17, Android SDK 36, Build Tools 35.0.0 und Python 3 für die Datenbanktests. Der Gradle Wrapper prüft die Prüfsumme der Distribution. Material 3 Expressive verwendet die experimentelle API der in Gradle festgelegten Bibliotheksversion.
+Voraussetzungen sind ein JDK ab 17, Android SDK 36, Build Tools 35.0.0 und Python ab 3.10 für den Katalog und die Datenbanktests. Der Gradle Wrapper prüft die Prüfsumme der Distribution. Material 3 Expressive verwendet die experimentelle API der in Gradle festgelegten Bibliotheksversion.
 
 ```bash
 # Konsistenz des mitgelieferten Bestands prüfen
@@ -73,4 +79,4 @@ python3 tools/verify.py --empty app/build/outputs/apk/debug/app-debug.apk
 
 Der zweite Build ersetzt die vorherige lokale Debug-APK am selben Pfad. GitHub bewahrt den Release-Build vor der Prüfung ohne Testdatenbank separat auf.
 
-Nach Änderungen an [der Fragenquelle](tools/questions.txt) erzeugt `python3 tools/build_sample.py` die Testbank neu. Die IDs sind deterministisch. Bei inhaltlichen Änderungen am echten Bestand die Kartenversion erhöhen, damit alte Bewertungen der passenden Fassung zugeordnet bleiben.
+Gradle erzeugt die Testbank aus den Quellen bei Bedarf neu. Die IDs sind deterministisch. Bei inhaltlichen Änderungen am echten Bestand die Kartenversion erhöhen, damit alte Bewertungen der passenden Fassung zugeordnet bleiben.

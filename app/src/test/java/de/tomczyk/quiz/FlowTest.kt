@@ -29,6 +29,19 @@ class FlowTest {
         ui.waitForIdle()
     }
 
+    @org.junit.Before fun freshSession() {
+        settle()
+        val m=study
+        ui.runOnIdle {
+            m.setRecall(false)
+            m.chooseBoss(null)
+            m.choosePilot(Pilot.FINN)
+            m.appearance("Hell")
+            if(m.state.sample)m.clearTest()
+        }
+        settle()
+    }
+
     private fun render(name: String) {
         settle()
         ui.runOnIdle {
@@ -88,7 +101,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         if (Catalog(ui.activity).bundled) {
-            check(study.state.sample && study.state.cards.size == 120)
+            check(study.state.sample && study.state.cards.size == 2120)
         } else {
             check(study.state.scope == null && study.state.cards.isEmpty())
             ui.onNodeWithText("Einrichten").performClick()

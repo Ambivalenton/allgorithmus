@@ -38,6 +38,7 @@ fun Home(m: Study) {
             return@Sheet
         }
         if (s.cards.count { it.format in formatsForRide } >= 12) SurfHome(m)
+        if (s.cards.count { it.format in formatsForRide } >= 3) EndlessTile(m)
         if (current!=null) Stack {
             Tile(Mark.History,"${current.mode.label} fortsetzen","Frage ${current.index+1} von ${current.cards.size}",lime) {
                 m.go(Page.PLAY)
@@ -177,6 +178,7 @@ fun Builder(m: Study) {
                 }
             }
         }
+        if(f.mode!=Mode.FLASH) RecallSetting(m)
         val formats = Format.entries.filter { option ->
             (f.mode!=Mode.EXAM || option!=Format.REVIEW) && s.cards.any { it.format == option }
         }
@@ -190,12 +192,12 @@ fun Builder(m: Study) {
             Selector("Fragetyp",f.format?.label?:"Gemischt",listOf("Gemischt")+formats.map(Format::label)) { value ->
                 m.filter=f.copy(format=formats.find { it.label==value })
             }
-            Selector("Schwierigkeit",f.difficulty?.toString()?:"Alle",listOf("Alle","1","2","3","4","5")) {
+            Selector("Schwierigkeit",f.difficulty?.toString()?:"Alle",listOf("Alle")+available.map { it.difficulty.toString() }.distinct().sorted()) {
                 m.filter=f.copy(difficulty=it.toIntOrNull())
             }
-            val sources = available.filter { f.topic==null || it.topic==f.topic }.map(Card::source)
+            val sources = available.filter { f.topic==null || it.topic==f.topic }.map(Card::section)
                 .filter(String::isNotBlank).distinct().sorted()
-            Selector("Quelle",f.source?:"Alle",listOf("Alle")+sources) {
+            Selector("Bereich",f.source?:"Alle",listOf("Alle")+sources) {
                 m.filter=f.copy(source=it.takeUnless { it=="Alle" })
             }
             Row(Modifier.fillMaxWidth().background(c.surfaceContainer).padding(horizontal=17.dp,vertical=4.dp),
@@ -222,11 +224,18 @@ fun Bank(m: Study) {
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     val state = m.state
-    val shown = remember(state,query,filter) {
-        val search = normalized(query)
+    val searchIndex by produceState<Map<String,String>>(emptyMap(),state.scope,state.cards) {
+        value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            state.cards.associate { card -> card.key to normalized(listOf(card.prompt,card.solution,card.subject,
+                card.topic,card.source,card.format.label,card.accepted.joinToString(" ")).joinToString(" ")) }
+        }
+    }
+    val shown = remember(state,query,filter,searchIndex) {
+        val search=normalized(query)
+        val unsure=if(filter==2) state.retry.mapTo(mutableSetOf(),Card::key) else emptySet()
         state.cards.filter {
-            (filter==0 || filter==1 && it.id in state.stars || filter==2 && it in state.retry) &&
-                normalized(listOf(it.prompt,it.solution,it.subject,it.topic,it.source,it.format.label).joinToString(" ")).contains(search)
+            (filter==0 || filter==1 && it.id in state.stars || filter==2 && it.key in unsure) &&
+                (search.isEmpty() || searchIndex[it.key]?.contains(search)==true)
         }
     }
     val scroll = rememberLazyListState()

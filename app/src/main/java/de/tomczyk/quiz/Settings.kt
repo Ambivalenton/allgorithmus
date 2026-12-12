@@ -42,7 +42,8 @@ fun Settings(m: Study) {
         Section("Darstellung")
         val themes = listOf("System","Hell","Dunkel")
         Choices(themes,themes.indexOf(m.theme)) { m.appearance(themes[it]) }
-        Section("Wellenritt")
+        Section("Spiel und Training")
+        RecallSetting(m)
         Panel {
             for ((name,desc,active) in listOf(
                 Triple("Geisterwelle","Vergleiche dich mit deinem besten Lauf.",m.showGhost),
@@ -69,10 +70,10 @@ fun Settings(m: Study) {
         AnimatedVisibility(info) {
             Panel {
                 Text("Dein Tagesmix",fontWeight=FontWeight.Bold)
-                Text("Die App strebt 50 % Fachbegriffe, 35 % Auswahlfragen und 15 % offene Aufgaben inklusive Rechnen an. Bei knappen Beständen rücken andere Fragen nach.")
+                Text("Die App strebt 70 % Auswahl und je 10 % Lückentext, Zahlen und offene Fälle an. Bei knappen Beständen rücken andere Fragen nach.")
                 Text("Fälligkeit, Fehler, Schwierigkeit, Fokusfach und Sicherheit bestimmen die Reihenfolge. Selten geübte Fragen bekommen einen Bonus.")
                 Text("Fehler werden nach 10 Minuten fällig, Teiltreffer nach einer Stunde. Bei richtigen Antworten reicht der Abstand von einem bis zu 90 Tagen.")
-                Text("Nur die vollständig richtige Auswahl zählt. Bei Freitext gibt jeder erkannte Kernpunkt denselben Anteil. Prüfe deine Aussage anhand der Musterlösung.")
+                Text("Nur die vollständig richtige Auswahl zählt. Offene Fälle bewertest du im Training selbst. In der Prüfung gibt jeder erkannte Kernpunkt denselben Anteil. Prüfe deine Aussage anhand der Musterlösung.")
             }
         }
         Caption("Lernwelle · 1.1 · Lokaler Lernverlauf")
