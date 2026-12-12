@@ -38,3 +38,14 @@ android {
 if (!providers.gradleProperty('withoutSample').map { it.toBoolean() }.getOrElse(false)) {
     android.sourceSets.main.assets.srcDir('src/sample/assets')
 }
+
+// CI provides a verified SDK for the API 34 tests. Other builds use Robolectric's regular resolver.
+def testSdkDir = providers.environmentVariable('LERNWELLE_ROBOLECTRIC_DIR')
+tasks.withType(Test).configureEach {
+    if (testSdkDir.isPresent()) {
+        systemProperty 'robolectric.dependency.dir', testSdkDir.get()
+        systemProperty 'robolectric.offline', 'true'
+    } else {
+        systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+    }
+}
