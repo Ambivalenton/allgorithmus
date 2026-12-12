@@ -13,7 +13,7 @@ def pack(db):
     rich = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='assessment'").fetchone()
     for row in db.execute("""SELECT c.*,l.document,l.subject,l.topic FROM cards c
         JOIN lessons l ON l.id=c.job WHERE c.state='approved'
-        ORDER BY c.changed DESC,c.rowid LIMIT 500"""):
+        ORDER BY c.changed DESC,c.rowid LIMIT 3000"""):
         item = dict(row)
         key = (item['id'],)
         extra = db.execute("SELECT * FROM assessment WHERE card=?", key).fetchone() if rich else None

@@ -59,7 +59,7 @@ class SurfMigrationTest {
     @Test fun allPowersReachableOnBundledQuestions() {
         val app: Application=RuntimeEnvironment.getApplication()
         val state=LearningState(cards=Catalog(app).open())
-        assertEquals(108,state.cards.count {it.format in formatsForRide})
+        assertEquals(1908,state.cards.count {it.format in formatsForRide})
         val seen=mutableSetOf<Power>()
         for(seed in 0 until 1500) {
             val boss=Boss.entries[seed%25]

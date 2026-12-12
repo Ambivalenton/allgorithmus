@@ -39,7 +39,7 @@ fun decodePack(envelope: JSONObject): JSONArray {
     require(sha(data) == envelope.getString("sha256"))
     val pack = JSONObject(String(data, Charsets.UTF_8))
     require(pack.getInt("schema") == 1)
-    return pack.getJSONArray("cards").also { require(it.length() in 1..500) }
+    return pack.getJSONArray("cards").also { require(it.length() in 1..3000) }
 }
 
 // Every catalog, including the shipped fixture, goes through this single SQL reader.
@@ -184,7 +184,9 @@ class Catalog(private val context: Context) {
         require(c.options.all { it.label.isNotBlank() && it.label.length <= 500 })
         require(c.accepted.all { normalized(it).isNotBlank() } && c.accepted.size <= 50)
         require(c.points.all { p -> p.label.isNotBlank() && p.terms.all { normalized(it).isNotBlank() } })
-        require((c.format == Format.TEXT) == c.points.isNotEmpty())
+        require(c.points.all { it.terms.isNotEmpty() })
+        if (c.format == Format.TEXT) require(c.points.isNotEmpty())
+        if (c.options.isNotEmpty() && c.points.isNotEmpty()) require(c.points.size == c.right.size)
         require((c.format == Format.SINGLE || c.format == Format.MULTI) == c.options.isNotEmpty())
         when (c.format) {
             Format.SINGLE -> require(c.options.size in 2..12 && c.right.size == 1)

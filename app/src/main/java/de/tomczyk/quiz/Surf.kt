@@ -124,7 +124,7 @@ fun course(state: LearningState, now: Long, focus: String?, random: Random = Ran
     require(pool.size >= 12)
     val kinds = listOf(Format.SINGLE,Format.TERM,Format.SINGLE, Format.SINGLE,Format.MULTI,Format.SINGLE,
         Format.TERM,Format.NUMBER,Format.TERM) + boss.finale
-    val levels = intArrayOf(1,1,2,2,2,3,2,3,3,3,4,3)
+    val levels = intArrayOf(1,1,1,1,2,2,2,2,2,2,3,3)
     val chosen = arrayOfNulls<Card>(12)
     val used=BooleanArray(pool.size)
     val subjects=mutableMapOf<String,Int>()

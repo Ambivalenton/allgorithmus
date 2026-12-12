@@ -29,6 +29,19 @@ class SurfFlowTest {
         ui.waitForIdle()
     }
 
+    @org.junit.Before fun freshSession() {
+        settle()
+        val m=study
+        ui.runOnIdle {
+            m.setRecall(false)
+            m.chooseBoss(null)
+            m.choosePilot(Pilot.FINN)
+            m.appearance("Hell")
+            if(m.state.sample)m.clearTest()
+        }
+        settle()
+    }
+
     private fun render(name: String) {
         settle()
         ui.runOnIdle {

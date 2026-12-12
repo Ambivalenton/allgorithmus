@@ -147,6 +147,7 @@ fun SurfHome(m: Study) {
                 Text("Jeder Treffer bringt 100 Punkte. In Serie steigt der Wert um je 20 bis auf 160.")
                 Text("Nach jeder der ersten drei Wellen wählst du einen Joker. Sie wirken zusammen bis zum Ende.")
                 Text("Jeder Boss hat eine eigene Aufgabe. Gegen ${boss.title} gilt die Regel „${boss.gate.goal}“ für +${boss.gate.prize} Punkte.")
+                Text("Freitext kannst du jederzeit wählen. Bei Bossen mit drei Pflichttreffern sind die Auswahlhilfen im Finale ausgeblendet.")
                 Text("Im Atlas wählst du eine Figur und einen Gegner. Einmal pro Lauf kannst du drei andere Joker ziehen.")
                 Text("Dein Rekord bleibt. Beim nächsten Start sammelst du neue Joker.")
             }

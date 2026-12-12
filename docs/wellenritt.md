@@ -1,4 +1,4 @@
-# Wellenritt in Lernwelle 1.1
+# Wellenritt in Lernwelle 1.2
 
 ## Eine Runde
 
@@ -11,7 +11,7 @@ Vier Wellen mit drei Fragen, eine einzige Wahl dazwischen. Die Figur gewährt ei
 | Tauchgang | Begriff, Rechnung, Begriff | Ohne Vorgaben erinnern |
 | Finale | Drei vom Boss vorgegebene Formate | Eine von fünf Siegbedingungen und ein optionaler Meisterstern |
 
-Die Testbank enthält 108 automatisch bewertbare Karten und zwölf Freitexte. Schlüsselwortabgleich und Selbsteinschätzung bleiben im Training. Fehlen einzelne Formate, rücken andere auswertbare Fragen nach. Bei weniger als zwölf geeigneten Karten bleibt das Training zugänglich und der Spieleinstieg entfällt.
+Die Testbank enthält 1.908 für das Spiel geeignete Karten und 212 offene Fälle. Schlüsselwortabgleich und Selbsteinschätzung bleiben im Training. Fehlen einzelne Formate, rücken andere auswertbare Fragen nach. Bei weniger als zwölf geeigneten Karten bleibt das Training zugänglich und der Spieleinstieg entfällt.
 
 ## Punkte und Highscore
 
@@ -47,6 +47,29 @@ Die Grafiken entstehen mit Compose Canvas aus Pfaden, Polygonen und unabhängig 
 - [Android Developers – MotionScheme](https://developer.android.com/reference/kotlin/androidx/compose/material3/MotionScheme)
 - [Formen und Übergänge mit Compose](https://developer.android.com/develop/ui/compose/graphics/draw/shapes)
 - [Compose – Zustände möglichst spät lesen](https://developer.android.com/develop/ui/compose/performance/bestpractices)
+
+## Endlosreise
+
+Eine Reise startet mit vier von fünf Herzen und fünf Muscheln. Vor jeder Welle gibt es drei Wege. Bei der Auswahl werden dieselbe Welle, der gespeicherte Zufallswert, verfügbare Formate und die Lebenspunkte berücksichtigt. Der nächste Pfad wird erst nach der Auswertung festgelegt. Eine Entscheidung, eine Ausgabe im Laden und eine Antwort sind jeweils ein eigener Speicherpunkt. Das Ergebnis und der Lernversuch werden in derselben SQLite-Transaktion geschrieben. Die Datenbankversion 3 ergänzt eine Tabelle pro Datenquelle. Das gespeicherte Kartengedächtnis der Reise ist auf 45 bisherige Karten plus drei aktive Karten begrenzt.
+
+| Pfad | Wirkung |
+| --- | --- |
+| Lagune | Leichter Einstieg mit Zielstufe 1 |
+| Schatzinsel | Vier Muscheln und eine Jokerwahl nach der Welle |
+| Nachtmarkt | Vor den Fragen einen Joker kaufen oder weiterziehen |
+| Heilquelle | Zwei Herzen heilen, maximal fünf |
+| Sturmfront | Höhere Stufe, dreifacher Wert und Joker ab zwei Treffern |
+| Bossriff | Eigene Formate und Bedingung, doppelter Wert, bei Erfolg Prämie und Joker, bei verfehltem Ziel ein Herz Abzug |
+| Zahlenhafen | Rechnungen mit doppeltem Wert |
+| Lesesaal | Unsichere Karten haben Vorrang. Ein Schild fängt einen Fehler ab |
+| Tintenmeer | Durchgehend ohne Auswahl, dreifacher Wert |
+| Schreibwerkstatt | Zwei Quizfragen und eine offene Schreibpause zum Selbstvergleich |
+
+Ab der sechsten Welle können auch in Markt, Lesesaal, Heilquelle und Schatzinsel Schreibpausen auftauchen. Sie sind frei von Punkten und Strafen. Eine ausformulierte Lösung wird nur bis zum nächsten Speicherpunkt für den Vergleich benötigt. Eingetippte Auswahlantworten werden regulär bewertet. Der Zielwert für Pflichtfreitext steigt pro Welle um zehn Prozentpunkte. Bei nur drei Aufgaben schwankt der tatsächliche Anteil. Ab Welle 11 wird jede Aufgabe eingetippt.
+
+### Beispiel für Punktesynergien
+
+Finn gibt zehn Punkte pro Treffer. Bei einer Rechnung wird aus 100 Basis, zehn für Finn, 50 für die Eingabe und 60 für die Randnotiz ein Grundwert von 220. Goldfeder verdoppelt, Rechenfuchs verdreifacht. Die Umlaufbahn verdoppelt bei drei aktiven Punktejokern noch einmal. Das ergibt 2.640 Punkte vor weiteren Pfad-, Flut- oder Serienboni. Die Flut beginnt bei 100 Prozent und wächst nach einer Welle um 20 Prozent des bisherigen Wertes, bei einem besiegten Boss um 50 Prozent. Bruchteile werden abgerundet. Wert und Flut verwenden Ganzzahlen beliebiger Präzision.
 
 ## Prüfumfang
 

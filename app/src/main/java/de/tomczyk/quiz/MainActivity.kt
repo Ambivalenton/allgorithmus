@@ -128,6 +128,7 @@ private fun App(m: Study) {
                                 Page.PLAY -> Play(m)
                                 Page.SURF -> SurfScreen(m)
                                 Page.ATLAS -> Atlas(m)
+                                Page.VOYAGE -> Endless(m)
                             }
                         }
                     }

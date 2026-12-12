@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 
 internal enum class Mark(val path: String) {
+    Heart("M12 21C9 18 2 13 2 8a5 5 0 0 1 10-1a5 5 0 0 1 10 1c0 5-7 10-10 13Z"),
+    Shell("M9 21 3 12C-1 5 8 1 12 3c5-2 13 2 9 9l-6 9ZM6 6l5 13m1-15v14m6-12-5 13"),
     Wave("M2 13q3-11 8 0t12-3"),
     Stats("M4 20v-6m7 6V4m7 16V9"),
     Book("M12 7q-5-4-10-2v14q5-2 10 2 5-4 10-2V5q-5-2-10 2v14"),

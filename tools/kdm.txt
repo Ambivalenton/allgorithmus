@@ -1,0 +1,700 @@
+@A01|IT-Arbeitsplatz|Rechner zusammenstellen|AP1 · LF 2
+CPU,Prozessor,Hauptprozessor|zentrale Recheneinheit|Der Prozessorvergleich nennt Takt und Anzahl der Kerne.
+RAM,Arbeitsspeicher,Hauptspeicher|flüchtiger Arbeitsspeicher|Viele offene Programme zwingen das System zum Auslagern auf die SSD.
+SSD,Solid State Drive|Flash-Laufwerk ohne bewegliche Teile|Das Notebook soll lautlos von einem schnellen internen Flash-Speicher starten.
+HDD,Festplatte|magnetisches Plattenlaufwerk|Im Archiv drehen sich günstige Magnetscheiben.
+GPU,Grafikprozessor|Recheneinheit für Grafik|Der CAD-Platz braucht mehr Leistung für die 3D-Darstellung.
+Mainboard,Motherboard,Hauptplatine|zentrale Platine des Rechners|Der Sockel auf der Hauptplatine muss zum Prozessor passen.
+Netzteil,PSU|Wandler für die Stromversorgung|Aus Netzspannung werden die Gleichspannungen für den PC.
+Kühlkörper|Bauteil zur Wärmeabgabe|Metallrippen führen Wärme vom Prozessor ab.
+Cache,Pufferspeicher|schneller Zwischenspeicher|Häufig verwendete Daten liegen direkt beim Prozessorkern bereit.
+UEFI|moderne Firmware zum Systemstart|Noch vor dem Betriebssystem wird die Bootreihenfolge eingestellt.
+Gehäuse,Case|schützende Hülle des PCs|Die neue Grafikkarte ist für den vorhandenen Tower zu lang.
+Lüfter,Ventilator|aktiver Luftbeweger|Ein kleiner Rotor transportiert warme Luft nach draußen.
+!Ein Büro-PC lagert ständig Daten aus und startet von einer alten Magnetplatte. Empfiehl zwei Verbesserungen und begründe sie.|Mehr RAM reduziert das Auslagern. Eine SSD verkürzt die Startzeit.|RAM,Arbeitsspeicher~SSD,Flash
+@A02|IT-Arbeitsplatz|Peripherie und Ergonomie|AP1 · LF 2
+HDMI|digitaler Bild- und Tonanschluss aus dem TV-Bereich|Der Konferenzfernseher hat eine Buchse mit der Aufschrift High Definition Multimedia Interface.
+DisplayPort,DP|digitaler Monitoranschluss mit MST-Unterstützung|Mehrere Monitore sollen per DP-MST in Reihe laufen.
+USB-C,USB Typ C|beidseitig steckbarer USB-Steckertyp|Das Ladekabel hat einen kleinen ovalen USB-Stecker.
+Dockingstation,Dock|Anschlussstation für Notebooks|Am flexiblen Büroplatz verbindet ein Handgriff den Laptop mit allen Geräten.
+Scanner|Gerät zum Digitalisieren von Papier|Handschriftliche Belege sollen als Bilder erfasst werden.
+Beamer,Projektor|Gerät für die Bildprojektion|Die Präsentation soll groß auf der Leinwand erscheinen.
+Auflösung,Bildschirmauflösung|Anzahl der Bildpunkte in Breite und Höhe|Der Bildschirm zeigt 2560 × 1440 Pixel.
+Bildwiederholrate,Bildwiederholfrequenz|Anzahl der Bildaktualisierungen pro Sekunde|Das Display arbeitet mit 100 Hz.
+Skalierung,Anzeigeskalierung|Größenanpassung der Bedienoberfläche|Schrift und Symbole sollen bei gleicher Pixelzahl um 25 Prozent wachsen.
+Entspiegelung,Mattierung|Verminderung störender Reflexionen am Display|Eine matte Beschichtung schwächt Spiegelbilder ab.
+Headset|Kombination von Kopfhörer und Mikrofon|Im Support braucht man beim Telefonieren beide Hände frei.
+Screenreader,Bildschirmleser|Vorlesesoftware für Bildschirminhalte|Eine blinde Kollegin navigiert mit Sprachausgabe durch ein Formular.
+!Die Schrift ist winzig und ein Fenster spiegelt sich im Display. Wie würdest du den Arbeitsplatz anpassen?|Ich erhöhe die Skalierung und richte den Bildschirm seitlich zum Fenster aus.|Skalierung,Schriftgröße,Zoom~Fenster,seitlich,entspiegeln,Blendschutz
+@A03|IT-Arbeitsplatz|Betriebssystem und Bereitstellung|AP1 · LF 2
+Betriebssystem,OS|Software zur Verwaltung der Rechnerressourcen|Windows oder Linux soll Anwendungen eine gemeinsame Basis bieten.
+Treiber,Gerätetreiber|Vermittler zwischen System und Hardware|In der englischen Installationsanleitung steht „install the printer driver“. Was bedeutet driver?
+Partition|logisch abgeteilter Bereich eines Datenträgers|Eine SSD wird in zwei getrennte Bereiche aufgeteilt.
+Dateisystem|Ordnungsstruktur für Dateien und Verzeichnisse|Bei der Formatierung stehen NTFS und exFAT zur Wahl.
+Image,Systemabbild,Abbild|komplettes Abbild einer Installation|Ein vorkonfigurierter PC dient als Kopiervorlage für 30 Geräte.
+Patch,Fehlerkorrektur|gezielte Softwarekorrektur|Im Update-Hinweis steht „fixes a single issue“. Wie heißt eine solche gezielte Korrektur?
+Upgrade|Wechsel auf eine höhere Produktversion|Alle Rechner wechseln auf die nächste Hauptversion.
+Rollback,Rücknahme|Rückkehr zur vorherigen Version|Nach einem fehlerhaften Update wird der alte Stand wieder aktiviert.
+Pilotbetrieb,Pilotphase,Pilot|begrenzter Praxistest vor breiter Einführung|Nur der Einkauf arbeitet probeweise mit der neuen Anwendung.
+Rollout,Ausrollung|geplante Verteilung einer Lösung|Nach erfolgreichem Test werden alle Filialen schrittweise umgestellt.
+Inventarisierung,Bestandsaufnahme|systematische Erfassung vorhandener Geräte|Seriennummer, Standort und Besitzer jedes PCs werden im Bestand erfasst.
+Benutzerprofil,Profil|persönliche Einstellungen eines Kontos|Nach der Anmeldung erscheinen das eigene Hintergrundbild und persönliche Einstellungen.
+!Wie würdest du bei einem Update für 400 Arbeitsplätze das Risiko eines Ausfalls begrenzen?|Erst im Pilotbetrieb testen und einen Rollback auf die vorige Version vorbereiten.|Pilotbetrieb,Pilot,Testgruppe,testen,Test~Rollback,Rückkehr,Rücksicherung,Backup
+@A04|IT-Arbeitsplatz|Cloud und Lizenzen|AP1 · LF 2
+SaaS,Software as a Service|fertige Anwendung als Onlinedienst|Der Vertrieb nutzt ein fertiges CRM im Browser.
+PaaS,Platform as a Service|verwaltete Entwicklungs- und Laufzeitplattform|Das Team lädt eigenen Code hoch. Der Anbieter pflegt die Laufzeitumgebung.
+IaaS,Infrastructure as a Service|gemietete virtuelle Infrastruktur|Die Firma mietet virtuelle Rechner und installiert ihr Betriebssystem selbst.
+On-Premises,On Premise|Betrieb in der eigenen IT-Umgebung|Die Buchhaltungssoftware läuft lokal im eigenen Serverraum.
+Public Cloud|öffentlich angebotene Cloud für viele Kunden|Ein großer Anbieter stellt standardisierte Cloud-Ressourcen vielen Firmen bereit.
+Private Cloud|exklusive Cloud-Umgebung einer Organisation|Nur ein Unternehmen nutzt die vollständige Cloud-Umgebung.
+Hybrid Cloud|Verbindung privater und öffentlicher Cloud|Die interne Cloud greift bei Lastspitzen auf eine öffentliche Cloud zurück.
+Open Source,quelloffen|Software mit offenem Quellcode und Änderungsrechten|Die Lizenz erlaubt das Prüfen, Verändern und Weitergeben des Quellcodes.
+Freeware|kostenlos nutzbare Software ohne zwingende Quelloffenheit|Das Programm ist gratis, der Quellcode bleibt geschlossen.
+Nutzerlizenz,Named User,Userlizenz|Lizenz für eine bestimmte Person|Eine Mitarbeiterin darf die Anwendung auf mehreren Geräten nutzen.
+Gerätelizenz,Device Lizenz|Lizenz für ein bestimmtes Gerät|Ein lizenzierter Terminal-PC wird von drei Schichten benutzt.
+Concurrent User,Floating License,Lizenzpool|Lizenzmodell nach gleichzeitiger Nutzung|Von 80 Beschäftigten dürfen höchstens 10 gleichzeitig angemeldet sein.
+!Eine kleine Firma braucht sofort E-Mail ohne eigene Serverpflege. Empfiehl ein Modell und nenne einen Prüfpunkt.|SaaS spart Serverpflege. Vorher kläre ich Datenschutz und Exportmöglichkeiten.|SaaS,Software as a Service~Datenschutz,Export,Kosten,Vertrag,Verfügbarkeit,Standort
+@A05|IT-Arbeitsplatz|Support und Übergabe|AP1 · LF 6
+Ticket,Supportticket|dokumentierter Supportvorgang|Ein Hilferuf erhält eine Vorgangsnummer.
+Incident,Störung|ungeplante Unterbrechung eines Dienstes|Der bisher funktionierende Druckdienst fällt plötzlich aus.
+Service Request,Serviceanfrage|standardisierte Anfrage nach einer Leistung|Eine Kollegin bestellt über das Portal eine zusätzliche Maus.
+Problem|Ursache einer oder mehrerer Störungen im Service-Management|Ein Team erforscht die gemeinsame Ursache wiederholter Ausfälle.
+Workaround,Übergangslösung|vorläufiger Umgehungsweg|Bis zur Reparatur druckt der Einkauf im Nachbarbüro.
+Eskalation|Weitergabe an eine höhere Zuständigkeit|Der Erstkontakt übergibt den Fall an einen Spezialisten.
+SLA,Service Level Agreement|Vereinbarung über messbare Serviceleistungen|Der Anbieter sagt vertraglich eine Antwort binnen vier Stunden zu.
+Wissensdatenbank,Knowledge Base|durchsuchbare Sammlung bekannter Lösungen|Das Team schlägt die erprobten Schritte zu einem Fehlercode nach.
+Priorität,Priorisierung|Rang eines Vorgangs nach Dringlichkeit und Auswirkung|Ein Ausfall aller Kassen wird vor einem defekten Einzelgerät bearbeitet.
+Abnahmeprotokoll|schriftlicher Nachweis der geprüften Übergabe|Kunde und Lieferant halten bestandene Tests und Restmängel bei Übergabe fest.
+Einweisung,Schulung|praktische Anleitung zur Nutzung|Das Team zeigt einer neuen Kollegin den ersten Anmeldevorgang.
+Feedback,Rückmeldung|Rückmeldung zur erbrachten Leistung|Nach Abschluss bewertet der Kunde die Hilfe.
+!Alle Kassen stehen, ein einzelner Drucker ist defekt. Begründe deine Reihenfolge und die Kommunikation.|Der Kassenausfall betrifft den ganzen Verkauf. Ich informiere die Filialleitung und plane den Drucker danach ein.|Kassenausfall,Kassen,Verkauf~informiere,informieren,Rückmeldung,Filialleitung,Status
+@A06|Netzwerke|Verbindungen|AP1 · LF 3
+LAN,Local Area Network|lokales Netzwerk|Die Bürorechner sind innerhalb eines Gebäudes vernetzt.
+WAN,Wide Area Network|Weitverkehrsnetz|Ein Netz verbindet Standorte auf mehreren Kontinenten.
+WLAN,WiFi|drahtloses lokales Netzwerk|Tablets nutzen im Büro Funk statt Netzwerkkabel.
+Switch|Verteiler für Ethernet-Frames|24 Kabel vom Büro laufen an einem intelligenten LAN-Verteiler zusammen.
+Access Point,AP|Zugangspunkt für WLAN|Ein Deckengerät verbindet Funkclients mit dem kabelgebundenen LAN.
+Repeater|Signalwiederholer|Im Datenblatt steht „extends the range by repeating the wireless signal“.
+Glasfaser,Lichtwellenleiter,LWL|Leiter für Lichtsignale|Die Verbindung überträgt Daten optisch zwischen zwei Gebäuden.
+Twisted Pair,TP|Kupferkabel mit verdrillten Aderpaaren|Im Kabelmantel liegen vier Paare ineinander verdrehter Drähte.
+PoE,Power over Ethernet|Stromversorgung über Ethernet|Das IP-Telefon erhält Energie direkt über das Netzwerkkabel.
+Stern,Sterntopologie|Topologie mit zentralem Knoten|Alle PCs haben eine eigene Leitung zum selben Verteiler.
+SSID|sichtbarer oder verborgener Name eines Funknetzes|In der WLAN-Liste erscheint der Name „Besucher“.
+VPN,Virtual Private Network|virtuelles privates Netz|Das Homeoffice greift durch einen geschützten Tunnel aufs Firmennetz zu.
+!In einer Halle fehlt WLAN und an der Decke gibt es nur Netzwerkkabel. Plane die Anbindung.|Ein Access Point bringt WLAN. Ein PoE-Switch versorgt ihn über das vorhandene Kabel.|Access Point,AP,Funkzugangspunkt~PoE,Power over Ethernet,Strom
+@A07|Netzwerke|IP im Büro|AP1 · LF 3
+IPv4|IP-Version mit 32-Bit-Adressen|Die Adresse lautet 192.168.3.8.
+IPv6|IP-Version mit 128-Bit-Adressen|Eine Adresse beginnt mit 2001:db8 und enthält Doppelpunkte.
+Subnetzmaske,Netzmaske|Bitmuster zur Trennung von Netz- und Hostteil|Im Feld unter der IPv4-Adresse steht 255.255.255.0.
+Standardgateway,Gateway,Default Gateway|nächster Router für unbekannte Zielnetze|Für externe Ziele wird die Routeradresse 192.168.1.1 eingetragen.
+Netzadresse,Netzwerkadresse|erste Adresse eines klassischen IPv4-Subnetzes|Im Netz 192.168.8.0/24 bezeichnet die Endung .0 das gesamte Netz.
+Broadcastadresse,Broadcast|Zieladresse für alle Hosts eines IPv4-Subnetzes|Im Netz 192.168.8.0/24 erreicht .255 alle lokalen Teilnehmer.
+Loopback,Localhost|Rückweg zum eigenen Rechner|127.0.0.1 verweist auf das eigene System.
+APIPA,IPv4 Link Local|automatische lokale IPv4-Ersatzadressierung|Ohne DHCP erhält ein Windows-PC selbstständig 169.254.4.20.
+Lease,Leasedauer|zeitlich begrenzte DHCP-Zuteilung|Der Client erneuert die Adressmiete vor deren Ablauf.
+Präfixlänge,Prefix Length|Anzahl der führenden Netzbits|Die Zahl hinter dem Schrägstrich beträgt 24.
+Dual Stack|paralleler Betrieb beider IP-Versionen|Der Client nutzt IPv4 und IPv6 nebeneinander.
+Unicast|Übertragung an genau einen Empfänger|Ein Paket richtet sich an ein einzelnes bestimmtes Gerät.
+!Ein PC erreicht lokale Geräte, aber keine externen IP-Adressen. Was prüfst du am Ausgang des Netzes?|Ich vergleiche das Standardgateway mit der Routeradresse und prüfe seine Erreichbarkeit per Ping.|Gateway,Standardgateway,Router~Ping,erreichbar,Erreichbarkeit
+@A08|Netzwerke|Anwendungen und Dienste|AP1 · LF 3
+HTTP|Webprotokoll ohne integrierten TLS-Schutz|Eine unverschlüsselte Webadresse beginnt mit vier Buchstaben vor dem Doppelpunkt.
+HTTPS|Webzugriff über TLS|Das Kundenportal nutzt den verschlüsselten Standard für Webseiten.
+SMTP|Protokoll für den E-Mail-Versand|Ein Mailserver leitet eine Nachricht zum nächsten Mailserver weiter.
+IMAP|Protokoll zur Synchronisation von Postfächern|Laptop und Handy zeigen dieselben Mailordner samt Lesestatus.
+SSH,Secure Shell|verschlüsselte entfernte Kommandozeile|Die Administration benötigt eine sichere Textkonsole auf einem Linux-Server.
+SMB|Protokoll für Windows-Dateifreigaben|Das Team bindet eine Windows-Freigabe als Netzlaufwerk ein.
+Client|anfragende Seite eines Dienstes|Der Browser fordert ein Dokument an.
+Server|bereitstellende Seite eines Dienstes|Ein Rechner liefert anderen Geräten zentral Dateien aus.
+Port,Portnummer|numerischer Endpunkt eines Transportprotokolls|Die Zahl 443 folgt auf die IP-Adresse des Dienstes.
+URL|vollständige Ressourcenadresse im Web|Die Webadresse umfasst Schema, Host und Dokumentpfad.
+Proxy,Proxyserver|Vermittler für Anwendungsanfragen|Ein Zwischenserver ruft Webseiten stellvertretend für Bürorechner ab.
+Latenz,Verzögerung|zeitliche Verzögerung bei der Übertragung|Im Videoanruf kommt der Ton merklich später an.
+!Mails sollen auf zwei Geräten synchron bleiben und sich versenden lassen. Welche Protokolle würdest du einplanen?|IMAP synchronisiert die Ordner, SMTP übernimmt den Versand.|IMAP~SMTP
+@A09|IT-Sicherheit|Schutzziele und Zugriff|AP1 · LF 4
+Vertraulichkeit,Confidentiality|Schutz vor unbefugter Kenntnisnahme|Nur die Lohnbuchhaltung soll Gehaltslisten lesen können.
+Integrität,Integrity|Schutz vor unbemerkter Veränderung|Manipulierte Rechnungsbeträge müssen auffallen.
+Verfügbarkeit,Availability|rechtzeitige Nutzbarkeit eines Dienstes|Das Bestellsystem soll auch bei einem Defekt erreichbar bleiben.
+Authentizität,Echtheit|Echtheit einer angegebenen Herkunft|Ein Empfänger will wissen, ob die Nachricht wirklich vom Lieferanten stammt.
+Authentifizierung,Authentisierung|Prüfung einer behaupteten Identität|Die Anmeldung verlangt einen Nachweis, wer ich bin.
+Autorisierung,Berechtigungsprüfung|Entscheidung über erlaubte Aktionen|Nach der Anmeldung prüft das System die Erlaubnis zum Bearbeiten.
+MFA,Mehrfaktorauthentifizierung,2FA|Identitätsnachweis über mehrere Faktorarten|Zum Passwort kommt ein physischer Sicherheitsschlüssel.
+Zutrittskontrolle|Beschränkung des physischen Betretens|Eine Chipkarte öffnet die Tür zum Serverraum.
+Zugangskontrolle|Beschränkung der Systemanmeldung|Nur registrierte Beschäftigte können sich am Rechner anmelden.
+Zugriffskontrolle|Beschränkung von Datenoperationen|Für eine bestimmte Datei wird das Schreibrecht entzogen.
+Least Privilege,Minimalprinzip,Minimalrechte|Vergabe nur notwendiger Rechte|Azubis bekommen genau die Befugnisse ihrer aktuellen Aufgabe.
+Vier-Augen-Prinzip|Kontrolle durch eine zweite Person|Zwei Personen müssen eine Überweisung gemeinsam freigeben.
+!Plane den Zugriff einer Aushilfe auf die Lagerliste. Sie soll ausschließlich Bestände ansehen.|Ein persönliches Konto mit Leserecht für die Lagerliste reicht. Schreibrechte bleiben gesperrt.|Konto,Account,Benutzer,Rolle~Leserecht,Leserechte,lesen,Schreibrechte
+@A10|IT-Sicherheit|Datensicherung und Betrieb|AP1 · LF 4
+Vollsicherung,Vollbackup|Kopie aller ausgewählten Daten|Sonntags werden sämtliche Projektdateien gesichert.
+Differenzielle Sicherung,Differenzielles Backup|Sicherung aller Änderungen seit dem letzten Vollbackup|Jeden Abend werden erneut alle Änderungen seit der Sonntagsvollkopie gespeichert.
+Restore,Wiederherstellung|Rücksicherung von Daten|Eine gelöschte Rechnung wird aus dem Backup zurückgeholt.
+Offline-Backup,Offline-Sicherung|vom System getrennte Sicherung|Nach der Kopie wird der Datenträger vom Netz getrennt.
+Redundanz|mehrfache Auslegung wichtiger Komponenten|Ein zweites Netzteil übernimmt beim Defekt des ersten.
+Monitoring,Überwachung|laufende Beobachtung des Systemzustands|Ein System meldet automatisch, wenn der Speicher knapp wird.
+Protokolldatei,Logdatei,Log|chronologische Aufzeichnung technischer Ereignisse|Der Support liest die Meldungen vom letzten Neustart nach.
+Verschlüsselung,Encryption|Umwandlung in geschützten Geheimtext|Eine verlorene Festplatte soll ohne Schlüssel unlesbar sein.
+Hashwert,Hash,Prüfsumme|digitaler Fingerabdruck eines Datenbestands|Ein Download wird mit der veröffentlichten SHA-256-Zeichenfolge verglichen.
+Phishing|Täuschungsversuch über nachgeahmte Nachrichten|Eine gefälschte Bankmail fordert zur Anmeldung auf einer fremden Seite auf.
+Ransomware,Erpressungstrojaner|Schadsoftware mit Lösegeldforderung|Dateien sind plötzlich gesperrt und Geld wird gefordert.
+Firewall|Filter für Netzwerkverkehr|Regeln erlauben nur die benötigten Verbindungen zwischen zwei Netzen.
+!Die Sicherung meldet Erfolg. Wie würdest du prüfen, ob der Betrieb seine Dateien wirklich zurückbekommt?|Ich teste die Wiederherstellung in getrennter Umgebung und prüfe den Inhalt der geöffneten Dateien.|Wiederherstellung,Restore,Rücksicherung,wiederherstellen~Inhalt,öffnen,vergleichen,prüfen,Hashwert
+@A11|IT-Sicherheit|Datenschutz im Alltag|AP1 · LF 4
+Personenbezogene Daten,Personendaten|Informationen über identifizierbare Menschen|Eine Personalnummer ist einer bestimmten Kollegin zugeordnet.
+Datenminimierung,Datensparsamkeit|Beschränkung auf erforderliche Daten|Für den Newsletter entfällt das Geburtsdatum.
+Zweckbindung|Verwendung für festgelegte Zwecke|Der Versand nutzt Lieferadressen ausschließlich für die Zustellung.
+Speicherbegrenzung|Begrenzung der Aufbewahrungsdauer|Nach Ende aller erforderlichen Fristen werden Altdaten entfernt.
+Richtigkeit,Datenrichtigkeit|sachliche Korrektheit der Daten|Eine veraltete Anschrift wird berichtigt.
+Transparenz|nachvollziehbare Information über die Verarbeitung|Ein verständlicher Hinweis erklärt, wozu Daten erhoben werden.
+Einwilligung|freiwillige informierte Zustimmung|Eine Kundin stimmt aktiv dem optionalen Newsletter zu.
+Pseudonymisierung|Ersetzung durch separat zuordenbare Kennzeichen|Eine getrennte Liste verbindet Fallcodes wieder mit Namen.
+Anonymisierung|Aufhebung des Personenbezugs|Niemand kann mit vertretbaren Mitteln Personen wiedererkennen.
+Auftragsverarbeiter|Dienstleister mit weisungsgebundener Verarbeitung|Ein Rechenzentrum verarbeitet Personaldaten nach Vorgaben des Kunden.
+Verantwortlicher,Verantwortliche Stelle|Entscheider über Zwecke und Mittel|Die Firma legt fest, warum und wie Kundendaten verarbeitet werden.
+Auskunftsrecht,Auskunft|Recht auf Information über eigene verarbeitete Daten|Ein Kunde möchte wissen, welche Daten über ihn gespeichert sind.
+!Ein Feedbackformular verlangt Name und Adresse für eine anonyme Umfrage. Was änderst du und warum?|Ich entferne die Pflichtfelder zur Datenminimierung und prüfe auch technische Kennungen wie die IP-Adresse.|entferne,entfernen,streichen,verzichten,Datenminimierung~IP,Protokolle,Kennungen,anonym,Personenbezug
+@A12|Software|Programmlogik|AP1 · LF 5
+Variable|veränderbarer benannter Speicherplatz|Der aktuelle Punktestand wird bei jedem Treffer erhöht.
+Konstante|fest definierter unveränderlicher Wert|Die maximale Feldlänge bleibt im Programm unveränderlich.
+Integer,Ganzzahl,Int|Datentyp für ganze Zahlen|Die Anzahl verkaufter Geräte hat keine Nachkommastellen.
+Boolean,Bool,Wahrheitswert|Datentyp für wahr oder falsch|Die Angabe „bezahlt“ kann nur zwei logische Werte annehmen.
+String,Zeichenkette|Datentyp für Zeichenfolgen|Bei der Postleitzahl muss die führende Null erhalten bleiben.
+Sequenz,Anweisungsfolge|lineare Folge von Anweisungen|Erst einlesen, dann berechnen, dann ausgeben.
+Verzweigung,Selektion,Alternative|Auswahl je nach Bedingung|Ab 50 Euro entfällt der Versand, sonst kostet er 4 Euro.
+Schleife,Iteration,Wiederholung|wiederholte Ausführung eines Blocks|Für jede Bestellposition wird derselbe Schritt ausgeführt.
+Funktion|aufrufbarer Programmteil mit Rückgabe|Ein wiederverwendbarer Block liefert den Bruttopreis zurück.
+Parameter|Eingabegröße eines Unterprogramms|Die Rabattfunktion erwartet den Prozentsatz beim Aufruf.
+Pseudocode|sprachunabhängige Beschreibung eines Algorithmus|Ein Ablauf steht in lesbaren Anweisungen ohne feste Programmiersyntax.
+Schreibtischtest|manuelle Ablaufprüfung|Eine Auszubildende trägt Variablenwerte Schritt für Schritt auf Papier ein.
+!Plane eine Versandregel mit Freigrenze ab 50 Euro. Gib zwei angrenzende Testwerte und die erwartete Entscheidung an.|Bei 49,99 Euro fällt Porto an, bei 50 Euro ist der Versand frei.|49 99~50
+@A13|Software|Modelle und Entwicklung|AP1 · LF 5
+Klasse|Bauplan gleichartiger Objekte|Kunde beschreibt gemeinsame Eigenschaften aller Kundenobjekte.
+Objekt,Instanz|konkretes Exemplar einer Klasse|Kunde Nummer 73 existiert als einzelne Instanz im Programm.
+Attribut,Eigenschaft|beschreibendes Merkmal eines Objekts|Der Kunde besitzt das Datenfeld Nachname.
+Methode|ausführbare Operation einer Klasse|Eine Rechnung bietet die Aktion berechneSumme() an.
+Vererbung|Übernahme von Merkmalen einer Oberklasse|Ein Firmenkunde übernimmt die Eigenschaften des allgemeinen Kunden.
+Akteur,Aktor,Actor|externe Rolle im Anwendungsfalldiagramm|Eine Strichfigur steht für die Kassiererin.
+Anwendungsfall,Use Case|aus Nutzersicht beschriebenes Systemziel|Eine Ellipse trägt die Beschriftung „Auftrag stornieren“.
+Aktivitätsdiagramm|UML-Modell für Arbeitsabläufe|Ein UML-Bild zeigt Aktionen, Entscheidungen und parallele Schritte.
+Klassendiagramm|UML-Modell der statischen Klassenstruktur|Rechtecke mit Namen, Attributen und Methoden sind durch Beziehungen verbunden.
+Compiler|Übersetzer von Quellcode in Zielcode|Vor dem Start wird der gesamte Quelltext in Maschinencode übersetzt.
+Interpreter|direkter Ausführer von Programmanweisungen|Eine Laufzeitumgebung wertet die Skriptanweisungen schrittweise aus.
+Versionsverwaltung,Git|Verwaltung von Quelltextständen|Das Team kann frühere Änderungen im Code samt Autor nachverfolgen.
+!Skizziere die Klasse Rechnung in Worten. Gib ein sinnvolles Datenfeld und eine Aktion an.|Als Attribut speichere ich die Rechnungsnummer. Eine Methode berechnet den Gesamtbetrag.|Attribut,Nummer,Rechnungsnummer,Datum,Betrag~Methode,berechnet,berechnen,drucken,stornieren
+@A14|Datenbanken|Datenmodell entwerfen|AP1 · LF 5
+Entität,Entity|einzeln betrachtetes reales oder abstraktes Objekt|Das Modell erfasst einen bestimmten Lieferanten.
+Entitätstyp,Entitytyp|Gruppe gleichartiger Entitäten|Alle Artikel werden im ER-Modell unter einem gemeinsamen Typ geführt.
+Beziehung,Relation,Relationship|Verknüpfung zwischen Entitäten|Das Verb „bestellt“ verbindet Kunde und Artikel.
+Kardinalität|mengenmäßige Zuordnung in einer Beziehung|Das Modell legt fest, wie viele Aufträge zu einem Kunden gehören dürfen.
+1 zu 1,1:1|beidseitig eindeutige Beziehung|Jeder Spind hat genau ein fest zugeordnetes Schloss und umgekehrt.
+1 zu n,1:n|Beziehung von einem zu vielen|Eine Abteilung hat viele Stellen, jede Stelle gehört zu einer Abteilung.
+n zu m,n:m,m:n|Beziehung von vielen zu vielen|Kurse haben mehrere Teilnehmende, die mehrere Kurse besuchen können.
+Zwischentabelle,Zuordnungstabelle,Verknüpfungstabelle|Tabelle zur Auflösung einer n:m-Beziehung|Eine eigene Tabelle ordnet Kurse und Teilnehmende paarweise zu.
+Datensatz,Zeile,Tupel|zusammengehörige Werte einer Tabellenzeile|Eine Zeile enthält alle gespeicherten Angaben eines Artikels.
+Spalte,Feld,Attribut|vertikaler Tabellenbereich für ein Merkmal|Unter der Überschrift Ort stehen alle Wohnorte.
+Datentyp|Festlegung zulässiger Wertarten|Für jedes Feld wird zwischen Zahl, Datum und Text entschieden.
+ER-Modell,ERM,Entity Relationship Modell|konzeptionelles Modell aus Objekttypen und Beziehungen|Vor dem Tabellenentwurf zeichnet das Team Entitäten und ihre Beziehungen.
+!Ein Auftrag enthält mehrere Artikel, ein Artikel taucht in vielen Aufträgen auf. Wie speicherst du zusätzlich die Menge?|Eine Zwischentabelle für Positionen enthält beide Schlüssel und je Kombination die Menge.|Zwischentabelle,Positionen,Auftragsposition,Zuordnungstabelle~Menge,Anzahl,Stückzahl
+@A15|Projekte|Kundenbedarf ermitteln|AP1 · LF 2
+Offene Frage,W Frage|Frage mit freiem Antwortspielraum|„Wie bearbeiten Sie derzeit eine Retoure?“
+Geschlossene Frage,Ja Nein Frage|Frage mit begrenzten Antwortmöglichkeiten|„Benötigen Sie einen zweiten Monitor, ja oder nein?“
+Aktives Zuhören|aufmerksames Aufnehmen und Rückspiegeln|Die Beraterin fasst das Gesagte zusammen und fragt, ob es so stimmt.
+Interview,Befragung|gezieltes Erhebungsgespräch|Ein Analyst befragt einzeln die Teamleitung nach Anforderungen.
+Beobachtung|Erhebung durch Zuschauen|Der Projektleiter begleitet einen echten Wareneingang ohne einzugreifen.
+Workshop|gemeinsame moderierte Arbeitssitzung|Einkauf und IT erarbeiten in einer Sitzung gemeinsam Lösungen.
+Lastenheft|Anforderungskatalog aus Auftraggebersicht|Die Kundin beschreibt, was die künftige Lösung leisten soll.
+Pflichtenheft|Umsetzungskonzept des Auftragnehmers|Der Lieferant dokumentiert, wie er die Anforderungen umsetzt.
+Muss-Kriterium,K.O.-Kriterium|unverzichtbare Voraussetzung|Angebote ohne Datenexport scheiden sofort aus.
+Kann-Kriterium,Wunschkriterium|optionaler Zusatzwunsch|Eine dunkle Oberfläche wäre schön, ist aber entbehrlich.
+Funktionale Anforderung|geforderte Systemfunktion|Die Software soll Rechnungen als PDF exportieren.
+Nichtfunktionale Anforderung,Qualitätsanforderung|geforderte Qualität einer Systemleistung|Der Export darf höchstens drei Sekunden dauern.
+!Ein Kunde verlangt eine „schnelle Suche“. Formuliere daraus ein prüfbares Ziel mit Datenmenge und Zeit.|Bei 10000 Artikeln liefert die Suche innerhalb von zwei Sekunden Treffer.|Artikeln,Artikel,Datensätzen,Datensätze,Einträge~Sekunden,Sekunde,ms,s
+@B01|Prozesse|Wertschöpfung|AP2 · LF 10
+Kernprozess,Primärprozess|unmittelbar wertschaffender Ablauf|Ein Versandhändler bearbeitet einen Kundenauftrag bis zur Lieferung.
+Unterstützungsprozess,Supportprozess|interner Hilfsprozess|Die Personalabteilung stellt Beschäftigte für das Lager ein.
+Führungsprozess,Managementprozess|Ablauf zur Steuerung des Unternehmens|Die Geschäftsleitung beschließt die Strategie für fünf Jahre.
+Input,Eingabe|Eingangsgröße eines Ablaufs|Die eingegangene Bestellung startet die Bearbeitung als Eingabedokument.
+Output,Ergebnis|Ergebnis eines Prozesses|Am Ende des Rechnungslaufs liegt die fertige Rechnung vor.
+Schnittstelle,Übergabepunkt|Übergang zwischen zwei Systemen oder Bereichen|Der Vertrieb übergibt den Auftrag an das Lager.
+Prozessverantwortlicher,Process Owner,Prozesseigner|Rolle mit Gesamtverantwortung für einen Ablauf|Eine Person verantwortet das Ergebnis über alle Abteilungen hinweg.
+Wertschöpfung|geschaffener Mehrwert nach Abzug der Vorleistungen|Aus eingekauften Teilen entsteht ein höherwertiges Gerät.
+Wertschöpfungskette,Wertkette|Folge zusammenhängender wertbildender Tätigkeiten|Beschaffung, Fertigung und Absatz werden zusammen betrachtet.
+Prozesslandkarte|Übersicht der Prozesse einer Organisation|Ein Schaubild ordnet alle Hauptabläufe nach Prozessarten.
+Teilprozess|abgrenzbarer Abschnitt eines größeren Prozesses|Die Bonitätsprüfung ist ein Abschnitt der gesamten Auftragsbearbeitung.
+Prozessziel|angestrebtes Ergebnis eines Ablaufs|Mindestens 98 Prozent aller Bestellungen sollen pünktlich eintreffen.
+!Ein Webshop liefert häufig zu spät. Beschreibe eine kritische Übergabe und eine messbare Verbesserung.|Ich untersuche die Übergabe vom Vertrieb ans Lager. Ziel sind 95 Prozent Versand am Bestelltag.|Lager,Versand,Vertrieb,Logistik~Prozent,Tage,Stunden,Bestelltag,Quote
+@B02|Prozesse|Ist und Soll|AP2 · LF 12
+Ist-Analyse,Ist-Aufnahme|Untersuchung des aktuellen Zustands|Das Team dokumentiert den heutigen Bestellweg.
+Soll-Konzept,Soll-Prozess|Entwurf des künftigen Zustands|Ein Zielbild beschreibt die künftige papierlose Freigabe.
+Medienbruch|Wechsel des Mediums mit manueller Übertragung|Eine Mitarbeiterin tippt eine Papierrechnung ins ERP ab.
+Doppelerfassung,Mehrfacherfassung|wiederholte Eingabe derselben Daten|Eine Adresse wird in zwei Masken erneut eingetippt.
+Engpass,Flaschenhals|Kapazitätsgrenze eines Ablaufs|Alle Anträge stauen sich an der einzigen Prüfstelle.
+Durchlaufzeit|gesamte Zeit von Eingang bis Abschluss|Zwischen Auftrag und Lieferung vergehen inklusive Wartezeit drei Tage.
+Bearbeitungszeit|Dauer aktiver Arbeit am Vorgang|Die eigentliche Prüfung braucht acht Minuten konzentrierte Arbeit.
+Liegezeit,Wartezeit|Zeit ohne aktive Bearbeitung|Ein Antrag liegt zwei Tage unberührt im Postkorb.
+Automatisierung|selbstständige Ausführung nach Regeln|Das System versendet eine Bestätigung ohne manuellen Eingriff.
+Standardisierung|Vereinheitlichung von Abläufen|Alle Standorte verwenden künftig dieselbe Bestellvorlage.
+Parallelisierung|gleichzeitige Ausführung unabhängiger Schritte|Lagerprüfung und Bonitätsprüfung laufen zeitgleich.
+Benchmarking|systematischer Vergleich mit Referenzleistungen|Die Retourendauer wird mit der des Branchenbesten verglichen.
+!Papierformulare werden zweimal abgetippt. Entwirf eine Verbesserung und eine Erfolgskontrolle.|Ein Onlineformular übernimmt Daten direkt ins ERP. Ich vergleiche die Fehlerquote vor und nach der Umstellung.|Onlineformular,Formular,Schnittstelle,Übernahme,ERP~Fehlerquote,Zeit,Durchlaufzeit,Fehler,vergleiche
+@B03|Prozesse|BPMN lesen|AP2 · LF 12
+Startereignis,Start Event|Auslöser eines Ablaufs|Ein dünn umrandeter Kreis markiert den Beginn.
+Endereignis,End Event|Abschluss eines Prozesspfades|Ein dick umrandeter Kreis beendet die Bearbeitung.
+Aufgabe,Task,Aktivität|einzelner Arbeitsschritt|Im abgerundeten Rechteck steht „Rechnung prüfen“.
+Sequenzfluss,Sequence Flow|Reihenfolge innerhalb eines Prozesses|Ein durchgezogener Pfeil führt zur nächsten Tätigkeit.
+Nachrichtenfluss,Message Flow|Informationsaustausch zwischen Teilnehmern|Ein gestrichelter Pfeil verbindet zwei Pools.
+Pool|Rahmen eines eigenständigen Teilnehmers|Lieferant und Kunde erhalten jeweils einen eigenen Teilnehmerbereich.
+Lane,Bahn,Swimlane|Zuständigkeitsbahn im Pool|Der Firmenpool ist in Einkauf und Buchhaltung unterteilt.
+Exklusives Gateway,XOR,XOR Gateway|Entscheidung für genau einen Pfad|Die Rechnung wird entweder angenommen oder abgelehnt.
+Paralleles Gateway,AND,AND Gateway|Verzweigung in alle ausgehenden Pfade|Eine Raute mit Plus startet zwei unabhängige Tätigkeiten.
+Inklusives Gateway,OR,OR Gateway|Auswahl eines oder mehrerer zutreffender Pfade|Je nach Bestellung sind Montage, Lieferung oder beide nötig.
+Zeitereignis,Timer Event,Timer|zeitgesteuertes Ereignis|Ein Uhrsymbol steht für den Ablauf einer Wartefrist.
+Datenobjekt,Data Object|Darstellung eines verwendeten Dokuments|Ein Blattsymbol neben der Prüfung stellt die Rechnung dar.
+!Ein Händler prüft Bestand und Bonität gleichzeitig. Erst danach entscheidet er über die Annahme. Wie modellierst du das?|Ein paralleles Gateway startet beide Prüfungen, ein zweites führt sie zusammen. Ein XOR trennt Annahme und Absage.|paralleles,parallel,AND~XOR,exklusives,Entscheidung
+@B04|Prozesse|Digitale Systeme|AP2 · LF 12
+ERP,Enterprise Resource Planning|integrierte Planung betrieblicher Ressourcen|Eine Software verbindet Einkauf, Lager und Buchhaltung auf gemeinsamer Datenbasis.
+CRM,Customer Relationship Management|Verwaltung von Kundenbeziehungen|Der Vertrieb dokumentiert Kontakte und Verkaufschancen.
+DMS,Dokumentenmanagementsystem|Verwaltung elektronischer Dokumente|Versionen und Schlagwörter helfen beim Wiederfinden von Verträgen.
+Warenwirtschaftssystem,WWS,WaWi|Verwaltung von Warenbewegungen|Zu- und Abgänge von Handelswaren werden im Bestand verbucht.
+PPS,Produktionsplanung und Steuerung|Planung und Steuerung der Produktion|Maschinen werden Fertigungsaufträgen zeitlich zugeteilt.
+SCM,Supply Chain Management|unternehmensübergreifende Lieferkettensteuerung|Hersteller und Zulieferer stimmen Materialströme aufeinander ab.
+OCR,Texterkennung|Erkennung von Schrift in Bildern|Ein Scan wird in durchsuchbaren Text verwandelt.
+RPA,Robotic Process Automation|Automatisierung von Bedienhandlungen durch Software|Ein Bot überträgt Felder zwischen zwei alten Bildschirmmasken.
+Workflow|festgelegte Folge von Bearbeitungsschritten|Nach dem Antrag folgen automatisch Prüfung und Freigabe.
+Groupware,Kollaborationssoftware|Software für Zusammenarbeit|Ein Team teilt Kalender und Aufgabenlisten.
+BI,Business Intelligence|betriebliche Datenanalyse zur Entscheidungsunterstützung|Die Leitung wertet Umsätze aus mehreren Systemen für ihre Planung aus.
+EDI,Electronic Data Interchange|standardisierter elektronischer Geschäftsdatenverkehr|Lieferant und Kunde tauschen maschinenlesbare Bestellungen per EDIFACT aus.
+!Ein Betrieb sucht Papierrechnungen mühsam in Ordnern. Verbinde zwei Werkzeuge zu einer Lösung.|OCR erkennt Text im Scan. Ein DMS verwaltet die Dokumente und ermöglicht die Suche.|OCR,Texterkennung~DMS,Dokumentenmanagement,Archiv
+@B05|Prozesse|Qualität und Wandel|AP2 · LF 12
+KVP,Kontinuierlicher Verbesserungsprozess|laufende Verbesserung in kleinen Schritten|Jede Woche setzt das Team einen kleinen Verbesserungsvorschlag um.
+PDCA,Demingkreis|Zyklus aus Planen, Umsetzen, Prüfen und Handeln|Nach dem Versuch wird geprüft und ein guter Ablauf zum Standard gemacht.
+Ishikawa-Diagramm,Fischgrätendiagramm,Ursache Wirkungs Diagramm|grafische Ordnung möglicher Fehlerursachen|Äste für Mensch, Maschine und Methode laufen auf ein Problem zu.
+Pareto-Analyse,Pareto|Priorisierung nach größtem Ergebnisanteil|Wenige Fehlerarten erklären den überwiegenden Teil der Reklamationen.
+5 Why,5 Warum,Five Why|wiederholtes Nachfragen nach dem Warum|Das Team fragt bei jeder Ursache erneut nach ihrem Grund.
+Qualitätssicherung,QS|Maßnahmen zur Erfüllung von Qualitätsanforderungen|Standards und Prüfungen sollen gleichbleibende Leistung sichern.
+Audit|systematische Prüfung anhand festgelegter Kriterien|Unabhängige Prüfer vergleichen Abläufe mit einer Norm.
+Checkliste,Prüfliste|Liste abzuarbeitender Prüfpunkte|Bei jeder Übergabe werden dieselben Punkte abgehakt.
+Change Management,Veränderungsmanagement|Begleitung organisatorischen Wandels|Kommunikation und Beteiligung helfen bei einer Umstellung.
+Multiplikator,Key User|geschulte Person zur Weitergabe von Wissen|Eine Kollegin lernt zuerst das neue System und unterstützt ihr Team.
+Akzeptanz|Bereitschaft zur Annahme einer Änderung|Die Belegschaft trägt das neue Verfahren freiwillig mit.
+Widerstand|Ablehnung einer Veränderung|Beschäftigte verweigern aus Sorge vor Mehrarbeit die Umstellung.
+!Ein Team lehnt die neue Software ab. Skizziere zwei Maßnahmen, die die Einführung erleichtern.|Ich sammle Bedenken im Workshop und biete eine Schulung mit echten Fällen an.|Bedenken,Workshop,Feedback,Gespräch,einbeziehen~Schulung,Training,Einweisung,Test,Pilot
+@B06|Datenbanken|SQL lesen|AP2 · LF 11
+SELECT|Beginn einer SQL-Abfrage zur Datenauswahl|Nur die Felder Name und Ort sollen ausgegeben werden. Welches Schlüsselwort steht zuerst?
+FROM|Klausel für die Datenquelle|Nach der Spaltenliste wird die Tabelle Kunden angegeben.
+WHERE|Filter für Zeilen vor der Gruppierung|Nur Zeilen mit Land = 'DE' sollen vor dem Zählen bleiben.
+ORDER BY|Sortierklausel|Die Ergebnisliste soll nach Datum sortiert sein.
+DESC|absteigende Sortierrichtung|Die höchsten Preise sollen zuerst erscheinen.
+ASC|aufsteigende Sortierrichtung|Kundennamen sollen ausdrücklich von A bis Z erscheinen.
+DISTINCT|Unterdrückung doppelter Ergebniszeilen|Jeder vorkommende Ort soll nur einmal erscheinen.
+GROUP BY|Klausel zur Gruppenbildung|Für jede Filiale soll eine eigene Umsatzsumme entstehen.
+HAVING|Bedingung für fertige Gruppen|Nur Gruppen mit mindestens zehn Bestellungen bleiben übrig.
+INSERT,INSERT INTO|Einfügen neuer Zeilen|Ein neuer Kunde wird als zusätzlicher Datensatz angelegt.
+UPDATE|Ändern vorhandener Zeilen|Eine vorhandene Lieferadresse muss korrigiert werden.
+DELETE,DELETE FROM|Entfernen ausgewählter Zeilen|Genau ein Testdatensatz soll verschwinden, die Tabelle bleibt erhalten.
+!Formuliere eine SQL-Abfrage, die nur den Namen aller Kunden aus Essen liefert. Tabelle Kunden mit Name und Ort.|SELECT Name FROM Kunden WHERE Ort = 'Essen'|select name from kunden~where ort essen
+@B07|Datenbanken|Verknüpfen und auswerten|AP2 · LF 11
+COUNT|Aggregatfunktion zum Zählen|Gesucht ist die Anzahl der Bestellungen.
+SUM|Aggregatfunktion für Summen|Alle Rechnungsbeträge werden addiert.
+AVG|Funktion für das arithmetische Mittel|Gesucht ist der durchschnittliche Verkaufspreis.
+MIN|Funktion für den kleinsten Wert|Die Abfrage soll den niedrigsten Artikelpreis liefern.
+MAX|Funktion für den größten Wert|Die höchste Bestellmenge wird gesucht.
+INNER JOIN,JOIN|Verknüpfung nur passender Zeilen|Nur Kunden mit zugehörigen Bestellungen und deren Bestelldaten sind gefragt.
+LEFT JOIN,LEFT OUTER JOIN|Verknüpfung mit allen Zeilen der linken Tabelle|Auch Kunden links ohne passenden Auftrag rechts sollen mit ausgegeben werden.
+ON|Klausel für die Join-Bedingung|Hinter dem Join folgt der Vergleich der beiden IDs. Welches Wort leitet ihn ein?
+AS|Schlüsselwort für einen expliziten Alias|Die Spalte SUM(preis) soll im Ergebnis Umsatz heißen.
+IS NULL|Prüfung auf einen fehlenden Wert|Es werden Zeilen ohne hinterlegte Telefonnummer gesucht, das Feld ist NULL.
+LIKE|Vergleich mit einem Textmuster|Alle Nachnamen mit dem Muster 'Me%' sind gefragt.
+BETWEEN|Bereichsvergleich inklusive beider Grenzen|Gesucht ist das SQL-Schlüsselwort für einen Bereich von 10 bis einschließlich 20 mit AND.
+!Ermittle in SQL den Gesamtwert je Kunde. Nutze Verkauf(kunde, betrag).|SELECT kunde, SUM(betrag) FROM Verkauf GROUP BY kunde|sum betrag~group by kunde
+@B08|Datenbanken|Datenqualität|AP2 · LF 11
+Stammdaten|länger gültige Grunddaten|Die Anschrift eines Lieferanten dient vielen Bestellungen.
+Bewegungsdaten|Daten einzelner Geschäftsvorfälle|Ein konkreter Wareneingang wird mit Zeit und Menge erfasst.
+Metadaten|beschreibende Daten über Daten|Dateigröße, Format und Erstellungsdatum beschreiben ein Dokument.
+Dublette,Duplikat|doppelter Datensatz|Derselbe Kunde steht zweimal in der Kundenliste.
+Vollständigkeit|Vorhandensein aller benötigten Angaben|Bei jeder Lieferung ist das Pflichtfeld Straße ausgefüllt.
+Aktualität|zeitliche Gültigkeit der Information|Die Preisliste enthält bereits die heutigen Preise.
+Konsistenz,Widerspruchsfreiheit|Widerspruchsfreiheit zwischen Angaben|Zwei Systeme zeigen denselben Lagerbestand zum selben Zeitpunkt.
+Plausibilitätsprüfung|Kontrolle auf sachlich sinnvolle Werte|Ein negatives Körpergewicht wird als unplausibel gemeldet.
+Formatprüfung|Kontrolle des vorgeschriebenen Aufbaus|Ein Formular erwartet genau fünf Ziffern für die deutsche PLZ.
+Normalisierung|strukturierte Aufteilung relationaler Daten|Kundendaten werden einmal in einer eigenen Tabelle statt in jeder Bestellung geführt.
+Referenzielle Integrität|Gültigkeit von Fremdschlüsselbezügen|Ein Auftrag darf nur auf eine existierende Kundennummer verweisen.
+Migration,Datenmigration|Überführung in ein anderes System|Alle Kundendaten ziehen vom alten ins neue ERP um.
+!Beim CRM-Wechsel tauchen doppelte Kunden auf. Beschreibe eine sichere Bereinigung.|Ich vergleiche Kundennummer und Adresse. Vor dem Zusammenführen sichere ich die Daten und prüfe zugeordnete Aufträge.|vergleiche,abgleichen,Kundennummer,Adresse~sichere,Backup,Aufträge,Sicherung
+@B09|Datenanalyse|Daten austauschen|AP2 · LF 11
+CSV|Textformat aus getrennten Tabellenwerten|Eine Exportzeile enthält Artikel, Menge und Preis mit Semikolon als Trenner.
+JSON|Objektnotation mit Schlüssel-Wert-Paaren|Geschweifte Klammern umschließen Feldnamen in doppelten Anführungszeichen.
+XML|Auszeichnungssprache für strukturierte Daten|Eine Lieferung steht zwischen <lieferung> und </lieferung>.
+DTD,Document Type Definition|Dokumenttypdefinition für XML|Eine DOCTYPE-Angabe verweist auf erlaubte XML-Elemente.
+UTF-8|variabel lange Unicode-Kodierung|Beim Import wird die Unicode-Kodierung mit einem bis vier Byte pro Zeichen gewählt.
+API,Programmierschnittstelle|definierter Zugang für andere Programme|Der Shop ruft über dokumentierte Funktionen den Lagerbestand ab.
+GET|HTTP-Methode zum Abruf|Der Client liest eine Produktliste per HTTP ohne beabsichtigte Änderung.
+POST|HTTP-Methode zur Übergabe an eine verarbeitende Ressource|Der Shop sendet eine neue Bestellung zur Verarbeitung an die Sammlung /orders.
+Statuscode,HTTP Statuscode|numerische HTTP-Rückmeldung|Der Dienst meldet 404 für eine fehlende Seite.
+Mapping,Feldzuordnung|Zuordnung von Quell- zu Zielfeldern|Das Feld surname wird der Spalte Nachname zugeordnet.
+Validierung,Validation|Prüfung auf Einhaltung definierter Regeln|Vor dem Import wird die Datei gegen ein Schema geprüft.
+ETL,Extract Transform Load|Extrahieren, Umformen und Laden|Daten werden aus Quellen gelesen, vereinheitlicht und ins Zielsystem geschrieben.
+!Im CSV-Import landen alle Werte in einer Spalte und Umlaute sind falsch. Was prüfst du?|Ich prüfe das Trennzeichen und vergleiche die Zeichenkodierung, etwa UTF-8, mit der Quelle.|Trennzeichen,Semikolon,Komma,Separator~Zeichenkodierung,Kodierung,UTF 8,Zeichensatz
+@B10|Datenanalyse|Kennzahlen darstellen|AP2 · LF 11
+Median,Zentralwert|mittlerer Wert der sortierten Reihe bei ungerader Anzahl|Bei fünf sortierten Bearbeitungszeiten zählt nur die dritte.
+Mittelwert,arithmetisches Mittel,Durchschnitt|Summe der Werte geteilt durch ihre Anzahl|Die Gesamtwartezeit wird durch die Zahl der Anrufe geteilt.
+Modalwert,Modus|häufigster Merkmalswert|Die am häufigsten verkaufte Farbe wird gesucht.
+Spannweite|Differenz zwischen größtem und kleinstem Wert|Der niedrigste Preis wird vom höchsten abgezogen.
+Ausreißer|ungewöhnlich abweichende Beobachtung|Ein einziger Auftrag dauerte 200 Tage, alle übrigen zwei.
+Stichprobe|untersuchte Teilmenge|Von 8000 Bestellungen werden 200 zufällig geprüft.
+Grundgesamtheit|Menge aller untersuchten Einheiten im Zielbereich|Die Aussage soll für sämtliche Kunden des Jahres gelten.
+Balkendiagramm|Vergleich mit waagerechten Balken|Lange Produktnamen stehen links neben horizontalen Mengenbalken.
+Liniendiagramm|verbundene Messpunkte im Zeitverlauf|Die wöchentliche Umsatzentwicklung soll als Kurve sichtbar werden.
+Kreisdiagramm,Tortendiagramm|Aufteilung eines Ganzen in Kreissektoren|Drei Marktanteile bilden zusammen eine runde Fläche.
+Pivot-Tabelle,Pivot|interaktive Kreuztabelle zum Verdichten|In der Tabellenkalkulation werden Umsätze nach Region und Monat gruppiert.
+Dashboard|kompakte Übersicht mehrerer Kennzahlen|Die Leitung sieht Umsatz, Retouren und Bestand auf einer Ansicht.
+!Vier Vorgänge dauern je zwei Minuten, einer 90. Welche Kennzahl zeigt den typischen Fall besonders gut und warum?|Der Median beträgt zwei Minuten. Der Ausreißer verzerrt den Mittelwert nach oben.|Median,Zentralwert~Ausreißer,Mittelwert,Durchschnitt,Extremwert
+@B11|Digitalisierung|Geschäftsmodelle|AP2 · LF 12
+Wertangebot,Nutzenversprechen,Value Proposition|versprochener Kundennutzen|Der Dienst verspricht weniger Wartezeit durch Onlinebuchung.
+Kundensegment,Zielgruppe|Kundengruppe mit ähnlichen Bedürfnissen|Die Lösung richtet sich an kleine Handwerksbetriebe.
+Kanal,Vertriebskanal,Channel|Weg zum Kunden|Die Firma vertreibt ihre App über einen App-Store.
+Schlüsselressource,Key Resource|unverzichtbares Betriebsmittel|Eine exklusive Datenbank ist Grundlage des Dienstes.
+Schlüsselpartner,Key Partner|unverzichtbarer externer Partner|Ein Logistiker übernimmt als strategischer Partner alle Lieferungen.
+Kostenstruktur|Zusammensetzung der anfallenden Kosten|Hosting, Personal und Werbung werden als Kostenblöcke erfasst.
+Abonnement,Abo,Subscription|regelmäßige Zahlung für laufenden Zugang|Die Kundin zahlt monatlich einen festen Betrag für die Nutzung.
+Freemium|kostenlose Basis mit kostenpflichtigen Extras|Die Grundversion ist gratis, Berichte kosten extra.
+Pay per Use,nutzungsabhängige Abrechnung|Abrechnung nach tatsächlicher Nutzung|Jeder verarbeitete Beleg kostet zwei Cent.
+Provision,Kommission|Vergütung für erfolgreiche Vermittlung|Ein Marktplatz erhält fünf Prozent jedes vermittelten Verkaufs.
+Plattform,Marktplatz|digitaler Vermittler zwischen Nutzergruppen|Ein Portal bringt freie Handwerker und Auftraggeber zusammen.
+Netzwerkeffekt|Nutzenänderung durch weitere Teilnehmer|Je mehr Unternehmen einen Messenger nutzen, desto nützlicher wird er.
+!Entwirf ein Erlösmodell für eine Lern-App mit niedrigem Einstieg. Was bleibt kostenlos, was finanziert den Betrieb?|Im Freemium-Modell bleiben Grundübungen kostenlos. Ein Abo für Auswertungen finanziert den Betrieb.|kostenlos,gratis,frei,Freemium~Abo,Werbung,bezahlt,Premium,Verkauf
+@B12|Digitalisierung|Innovation und KI|AP2 · LF 12
+Digitalisierung|Überführung analoger Informationen in digitale Form|Papierakten werden als Dateien erfasst.
+Digitale Transformation|grundlegender digitaler Wandel der Organisation|Ein Hersteller stellt Struktur und Erlösmodell auf vernetzte Dienste um.
+Disruption|Verdrängung etablierter Lösungen durch neue Angebote|Ein völlig neues Angebot verdrängt nach und nach das bisherige Geschäftsmodell.
+Prototyp|frühes Anschauungsmodell|Ein klickbarer Entwurf zeigt die künftige Bedienung.
+MVP,Minimum Viable Product|kleinste nutzbare Produktversion zum Lernen|Eine erste echte App testet nur die zentrale Buchungsfunktion am Markt.
+IoT,Internet der Dinge|Vernetzung physischer Gegenstände|Maschinen melden Sensordaten automatisch über das Internet.
+Predictive Maintenance,vorausschauende Wartung|Vorhersage künftigen Wartungsbedarfs|Schwingungsdaten sollen einen Maschinenausfall rechtzeitig ankündigen.
+Klassifikation,Classification|Zuordnung zu vorgegebenen Klassen|Ein Modell sortiert Nachrichten in Spam und reguläre Post.
+Regression|Vorhersage eines kontinuierlichen Zahlenwerts|Ein Modell schätzt den künftigen Stromverbrauch in kWh.
+Trainingsdaten|Beispiele zum Anpassen eines Modells|An markierten Rechnungen lernt das System die Felderkennung.
+Bias,Verzerrung|systematische Verzerrung|Ein einseitiger Datenbestand benachteiligt bestimmte Gruppen regelmäßig.
+Halluzination|plausibel klingende erfundene KI-Ausgabe|Ein Chatbot nennt eine tatsächlich nie erschienene Studie.
+!Ein Textassistent erfindet Quellen. Plane zwei Kontrollen vor Veröffentlichung.|Ich prüfe Aussagen anhand der Originalquelle und lasse eine zweite Person den Text freigeben.|Quelle,Originalquelle,Quellen,prüfen~Freigabe,Person,Mensch,prüft,Kontrolle
+@B13|Marketing|Marktforschung|AP2 · LF 12
+Primärforschung,Field Research|eigene erstmalige Datenerhebung|Ein Betrieb befragt eigens 200 Käufer zum neuen Produkt.
+Sekundärforschung,Desk Research|Auswertung bereits vorhandener Daten|Das Team verwendet veröffentlichte Branchenberichte.
+Quantitative Forschung|Erhebung messbarer Zahlenwerte|500 Kunden bewerten die Lieferung auf einer Zahlenskala.
+Qualitative Forschung|Untersuchung von Motiven und Gründen|Tiefeninterviews sollen persönliche Kaufmotive erklären.
+Panel|wiederholte Erhebung bei denselben Beteiligten|Dieselben Haushalte dokumentieren jeden Monat ihre Einkäufe.
+Experiment,Test|gezielte Veränderung einer Einflussgröße|Nur der Preis wird in zwei vergleichbaren Testgruppen verändert.
+Marktvolumen|tatsächlicher Gesamtabsatz eines Marktes|Alle Anbieter verkauften letztes Jahr zusammen 80000 Stück.
+Marktpotenzial|maximal möglicher Gesamtabsatz|Bei vollständiger Ausschöpfung könnten alle Anbieter zusammen eine Million Stück verkaufen.
+Marktanteil|eigener Anteil am Marktvolumen|Der eigene Absatz wird ins Verhältnis zum Absatz aller Anbieter gesetzt.
+Marktsättigung,Sättigungsgrad|Ausnutzung des Marktpotenzials|Der tatsächliche Gesamtabsatz wird mit dem maximal möglichen verglichen.
+Persona|fiktives datenbasiertes Kundenprofil|Die Zielgruppe erhält stellvertretend einen Namen, Ziele und typische Probleme.
+Marktsegmentierung,Segmentierung|Aufteilung des Marktes in homogene Gruppen|Die Firma gruppiert Käufer nach Branche und Betriebsgröße.
+!Ein Shop verliert Kunden im Warenkorb. Kombiniere vorhandene Daten mit eigener Forschung.|Ich analysiere Abbruchquoten aus der Statistik und befrage Kunden nach ihren Gründen.|Statistik,Quote,Abbruchquoten,Daten,Analyse~befrage,Befragung,Interview,Umfrage,fragen
+@B14|Marketing|Vertrieb|AP2 · LF 12
+Produktpolitik,Product|Gestaltung der angebotenen Leistung|Eine Software erhält eine neue Exportfunktion.
+Preispolitik,Price|Gestaltung von Preisen und Konditionen|Schulen bekommen einen vergünstigten Jahrestarif.
+Distributionspolitik,Place,Vertriebspolitik|Gestaltung der Absatzwege|Ein Hersteller verkauft künftig auch über Fachhändler.
+Kommunikationspolitik,Promotion|Maßnahmen zur Ansprache des Marktes|Eine Anzeigenkampagne stellt die neue App vor.
+Direktvertrieb,direkter Vertrieb|Verkauf ohne Absatzmittler|Der Hersteller verkauft über den eigenen Shop ohne Absatzmittler.
+Indirekter Vertrieb|Verkauf über Absatzmittler|Großhändler beziehen das Produkt und verkaufen es weiter.
+B2B,Business to Business|Geschäft zwischen Unternehmen|Ein Systemhaus verkauft Server an eine Spedition.
+B2C,Business to Consumer|Geschäft vom Unternehmen zum Verbraucher|Ein Elektromarkt verkauft privat genutzte Kopfhörer an eine Schülerin.
+Cross Selling,Querverkauf|Angebot eines ergänzenden Produkts|Zum Laptop wird eine passende Tasche empfohlen.
+Upselling|Angebot einer höherwertigen Variante|Statt des Basismodells empfiehlt der Verkäufer das größere Modell.
+USP,Alleinstellungsmerkmal|einzigartiger Wettbewerbsvorteil|Nur dieser Anbieter garantiert Vor-Ort-Service am selben Tag.
+Conversion Rate,Konversionsrate|Anteil erfolgreicher Zielaktionen|Der Shop misst den Anteil der Besucher mit Kaufabschluss.
+!Plane für eine kleine B2B-Software einen Absatzweg und eine passende Werbemaßnahme.|Ich verkaufe direkt über die Website und zeige den Nutzen in einem Webinar für Firmen.|direkt,Website,Vertrieb,Shop,Händler~Webinar,Werbung,Anzeige,Demo,Messe
+@B15|Digitalisierung|Strategie und Nachhaltigkeit|AP2 · LF 12
+Stärke,Strength|positiver interner SWOT-Faktor|Das eigene Team besitzt einzigartiges Fachwissen.
+Schwäche,Weakness|negativer interner SWOT-Faktor|Die eigene Software ist stark veraltet.
+Chance,Opportunity|positive externe SWOT-Entwicklung|Die Nachfrage der Zielbranche wächst.
+Risiko,Threat,Gefahr|negative externe SWOT-Entwicklung|Ein preisaggressiver Wettbewerber tritt in den Markt ein.
+Diversifikation|neue Produkte für neue Märkte|Ein Büroausstatter entwickelt erstmals Gesundheitsapps für Kliniken.
+Marktdurchdringung|bestehendes Produkt im bisherigen Markt ausbauen|Mehr Stammkunden sollen das bisherige Angebot kaufen.
+Marktentwicklung|bestehende Produkte in neuen Märkten|Dieselbe Software wird erstmals im Ausland angeboten.
+Produktentwicklung|neues Produkt im bestehenden Markt|Die Stammkundschaft erhält ein neu entwickeltes Zusatzprodukt.
+Green IT|umweltschonender IT-Einsatz|Ein Betrieb reduziert Energie und Ressourcenbedarf seiner IT.
+Refurbishing,Wiederaufbereitung|Aufbereitung gebrauchter Geräte|Alte Laptops erhalten neue Akkus und werden erneut verkauft.
+Recycling,stoffliche Verwertung|Rückgewinnung von Rohstoffen|Aus defekten Platinen werden Metalle zurückgewonnen.
+Rebound-Effekt|teilweiser Verlust einer Einsparung durch Mehrnutzung|Nach dem Umstieg auf sparsame Server laufen deutlich mehr Instanzen als zuvor.
+!Eine Schule ersetzt ihre PCs. Schlage eine nachhaltige Weiterverwendung mit Datenschutz vor.|Funktionsfähige Geräte lasse ich aufbereiten und vor Weitergabe die Daten sicher löschen.|aufbereiten,weiterverwenden,Spende,spenden,refurbishing~löschen,Löschung,Datenträger,Daten
+@C01|Beschaffung|Vom Bedarf zur Rechnung|AP2 · LF 8
+Bedarfsmeldung,BANF,Bestellanforderung|interne Anforderung eines Einkaufs|Die Abteilung bittet den Einkauf um zehn Monitore.
+Anfrage|Bitte um ein Angebot|Der Einkauf erkundigt sich bei drei Händlern nach Preis und Lieferzeit.
+Angebot,Offerte|Vorschlag des Lieferanten zu konkreten Konditionen|Ein Händler nennt Stückpreis, Menge und Liefertermin vor der Bestellung.
+Bestellung,Order|Auftrag an den Lieferanten|Der Einkauf ordert verbindlich zwölf Geräte.
+Auftragsbestätigung|Bestätigung einer eingegangenen Bestellung|Der Lieferant bestätigt Menge und Termin schriftlich.
+Lieferschein|Begleitpapier einer Warenlieferung|Im Paket liegt die Aufstellung der versandten Artikel.
+Wareneingangsprüfung|Kontrolle der gelieferten Ware|Das Lager prüft Menge, Identität und sichtbare Schäden.
+Rechnung,Faktura|Abrechnung einer Lieferung oder Leistung|Der Händler verlangt den ausgewiesenen Gesamtbetrag.
+Drei-Wege-Abgleich,Three Way Match|Vergleich von Bestellung, Wareneingang und Rechnung|Vor Zahlung werden bestellte, gelieferte und berechnete Menge verglichen.
+Zahlungsziel|vereinbarte Frist für die Zahlung|Der Rechnungsbetrag ist innerhalb von 30 Tagen fällig.
+Reklamation,Mängelrüge|Beanstandung einer Lieferung|Der Einkauf meldet beschädigte Ware an den Lieferanten.
+Lieferantenbewertung|systematische Beurteilung von Anbietern|Der Einkauf bewertet Termintreue, Qualität und Service jedes Partners.
+!Zehn Geräte sind berechnet, acht angekommen. Wie gehst du vor?|Ich gleiche Lieferschein und Bestellung ab und kläre vor der Zahlungsfreigabe die Differenz mit dem Lieferanten.|Lieferschein,Bestellung,Wareneingang~Lieferant,Lieferanten,klären,Reklamation,Zahlung
+@C02|Beschaffung|Bezugskalkulation|AP2 · LF 8
+Listeneinkaufspreis,Listenpreis,LEP|Ausgangspreis laut Preisliste|Vor allen Abzügen steht der Katalogpreis des Lieferanten.
+Rabatt,Preisnachlass|Preisnachlass unabhängig vom Zahlungszeitpunkt|Bei Abnahme von 20 Geräten sinkt der Preis um fünf Prozent.
+Zieleinkaufspreis,ZEP|Listenpreis nach Abzug des Liefererrabatts|Nach dem Mengenrabatt ist noch kein Skonto abgezogen.
+Skonto,Lieferantenskonto|Nachlass bei schneller Zahlung|Zahlung innerhalb von zehn Tagen spart zwei Prozent.
+Bareinkaufspreis,BEP|Zieleinkaufspreis abzüglich Liefererskonto|Beide Lieferantennachlässe sind abgezogen, Fracht fehlt noch.
+Bezugskosten,Bezugsspesen|zusätzliche Beschaffungskosten|Fracht und Transportversicherung erhöhen den Einkaufspreis.
+Bezugspreis,Einstandspreis|Bareinkaufspreis einschließlich Bezugskosten|Gesucht ist der endgültige Einstand einschließlich Fracht.
+Bonus|nachträgliche umsatzabhängige Vergütung|Nach Erreichen des Jahresumsatzes vergütet der Anbieter einen Anteil zurück.
+Nutzwertanalyse,Scoring Modell|gewichteter Vergleich mehrerer Kriterien|Preis, Qualität und Service erhalten Gewichte und Punkte.
+Gewichtung,Gewicht|relative Bedeutung eines Kriteriums|Die Lieferzeit zählt zu 30 Prozent im Vergleich.
+Make or Buy,Eigenfertigung oder Fremdbezug|Entscheidung zwischen Eigenleistung und Einkauf|Soll das Team die Software selbst entwickeln oder extern kaufen?
+Single Sourcing,Einquellenbeschaffung|Beschaffung bei nur einem Lieferanten|Alle Ersatzteile werden ausschließlich von einem Partner bezogen.
+!Anbieter A ist günstiger, B liefert schneller. Wie triffst du eine nachvollziehbare Entscheidung?|Ich gewichte Preis und Lieferzeit und vergebe in einer Nutzwertanalyse Punkte je Angebot.|gewichte,Gewichtung,gewichten~Punkte,Nutzwertanalyse,Bewertung
+@C03|Beschaffung|Lager steuern|AP2 · LF 8
+Mindestbestand,Sicherheitsbestand,eiserner Bestand|Reserve bei Lieferproblemen|Zehn Geräte bleiben als Puffer für Verzögerungen zurück.
+Meldebestand,Bestellpunkt|Bestandsgrenze zur Bestellauslösung|Beim Unterschreiten von 35 Stück löst das System eine Bestellung aus.
+Höchstbestand,Maximalbestand|maximal vorgesehene Lagermenge|Aus Platzgründen sollen nie mehr als 500 Stück gelagert werden.
+Lieferzeit,Wiederbeschaffungszeit|Dauer von Bestellung bis Lieferung|Nach dem Bestellen vergehen fünf Tage bis zur Ankunft.
+Bestellmenge|Stückzahl eines Beschaffungsvorgangs|Pro Bestellung werden 80 Teile geordert.
+Lagerumschlag,Umschlagshäufigkeit|Häufigkeit der Bestandserneuerung|Der Jahresverbrauch wird durch den durchschnittlichen Bestand geteilt.
+Lagerdauer,durchschnittliche Lagerdauer|mittlere Verweildauer im Bestand|Ware bleibt im Schnitt 30 Tage im Lager.
+ABC-Analyse|Einteilung nach Wertanteilen|Wenige besonders wertintensive Artikel erhalten die Klasse A.
+XYZ-Analyse|Klassifizierung nach Verbrauchsregelmäßigkeit|Artikel werden nach Vorhersagbarkeit ihres Bedarfs sortiert.
+Just in Time,JIT|bedarfssynchrone Anlieferung|Teile kommen genau zum geplanten Montagezeitpunkt.
+FIFO,First In First Out|älteste Zugänge zuerst entnehmen|Das zuerst eingetroffene Paket verlässt zuerst das Lager.
+Inventur|körperliche oder buchmäßige Bestandsaufnahme|Das Team zählt alle Monitore und vergleicht mit dem Buchbestand.
+!Ein wichtiger Lieferant braucht künftig doppelt so lange. Wie verhinderst du Fehlbestände?|Ich erhöhe den Meldebestand entsprechend dem Verbrauch während der längeren Lieferzeit und prüfe die Reserve.|Meldebestand,Bestellpunkt,früher~Verbrauch,Lieferzeit,Reserve,Sicherheitsbestand
+@C04|Beschaffung|Vertrag und Nutzung|AP2 · LF 8
+Kaufvertrag,Kauf|Vertrag über entgeltlichen Erwerb|Die Firma erwirbt zehn Notebooks dauerhaft gegen Zahlung.
+Mietvertrag,Miete|zeitweise Gebrauchsüberlassung gegen Entgelt|Die Firma nutzt gegen monatliche Miete einen Büroraum.
+Werkvertrag|Vertrag mit geschuldetem Erfolg|Der Auftragnehmer schuldet eine fertig funktionsfähige individuelle Schnittstelle.
+Dienstvertrag|Vertrag über die Erbringung einer Tätigkeit|Eine Beraterin schuldet Beratungsstunden ohne bestimmten Erfolg.
+Leasing|vertragliche Nutzung gegen Raten mit Finanzierungselement|Ein Leasinggeber beschafft Drucker für die vereinbarte Grundlaufzeit.
+Lizenz,Nutzungsrecht|Erlaubnis zur Nutzung eines geschützten Werks|Ein Softwarehersteller räumt das Recht zur Installation ein.
+AGB,Allgemeine Geschäftsbedingungen|vorformulierte Bedingungen für viele Verträge|Der Shop nutzt denselben vorab formulierten Bedingungskatalog für zahlreiche Geschäfte.
+Garantie|freiwilliges zusätzliches Leistungsversprechen|Der Hersteller verspricht freiwillig drei Jahre kostenlosen Austausch.
+Gewährleistung,Mängelhaftung,Sachmängelhaftung|gesetzliche Verantwortung für Mängel|Die Käuferin beruft sich auf gesetzliche Mängelrechte gegenüber dem Verkäufer.
+Nacherfüllung|Oberbegriff für Nachbesserung und Ersatzlieferung beim Kauf|Der Käufer verlangt Reparatur oder mangelfreien Ersatz.
+Lieferverzug|zu vertretende verspätete Lieferung bei erfüllten Verzugsvoraussetzungen|Trotz Fälligkeit und wirksamer Mahnung liefert der verantwortliche Händler schuldhaft zu spät.
+Zahlungsverzug|schuldhaft verspätete Zahlung bei erfüllten Verzugsvoraussetzungen|Der Kunde zahlt trotz Fälligkeit und wirksamer Mahnung schuldhaft zu spät.
+!Vergleiche reine Beratungsstunden mit der Lieferung einer fertigen individuellen Software hinsichtlich des geschuldeten Ergebnisses.|Beim Dienstvertrag steht die Tätigkeit im Vordergrund. Beim Werkvertrag wird ein bestimmter Erfolg geschuldet.|Dienstvertrag,Tätigkeit~Werkvertrag,Erfolg
+@C05|BWL|Buchführung|AP2 · LF 10
+Inventar|detailliertes Verzeichnis von Vermögen und Schulden|Nach der Inventur werden Mengen und Werte einzeln aufgelistet.
+Bilanz|Gegenüberstellung von Vermögen und Kapital am Stichtag|Aktiva und Passiva stehen sich in einer Übersicht gegenüber.
+Aktiva,Aktivseite|Seite der Mittelverwendung|Links stehen Maschinen, Vorräte und Bankguthaben.
+Passiva,Passivseite|Seite der Mittelherkunft|Rechts stehen Eigenkapital und Schulden.
+Anlagevermögen,AV|dauerhaft dem Betrieb dienendes Vermögen|Ein Firmenwagen wird langfristig für Außentermine genutzt.
+Umlaufvermögen,UV|für Verbrauch oder Verkauf bestimmtes Vermögen und liquide Mittel|Laptops zum Weiterverkauf liegen im Warenlager.
+Eigenkapital,EK|Reinvermögen nach Abzug der Schulden|Vom Gesamtvermögen werden alle Schulden abgezogen.
+Fremdkapital,FK|von Dritten bereitgestelltes rückzahlbares Kapital|Ein Bankdarlehen finanziert die Anschaffung.
+Forderung,Forderungen|eigener Zahlungsanspruch gegenüber Dritten|Ein Kunde hat eine Lieferung noch zu bezahlen.
+Verbindlichkeit,Verbindlichkeiten|eigene Verpflichtung gegenüber Dritten|Eine Lieferantenrechnung ist von uns noch zu bezahlen.
+GuV,Gewinn und Verlustrechnung|Gegenüberstellung von Aufwendungen und Erträgen|Das Team ermittelt den Jahreserfolg aus Aufwendungen und Erträgen.
+Beleg|Nachweis eines Geschäftsvorfalls|Eine Quittung dokumentiert den Einkauf für die Buchhaltung.
+!Derselbe Laptop wird einmal verkauft und einmal intern jahrelang genutzt. Ordne beide Bestände zu.|Die Handelsware zählt zum Umlaufvermögen. Das eigene Arbeitsgerät dient dauerhaft als Anlagevermögen.|Umlaufvermögen,UV~Anlagevermögen,AV
+@C06|BWL|Kostenrechnung|AP2 · LF 10
+Fixkosten,feste Kosten|mengenunabhängige Kosten im relevanten Bereich|Die monatliche Hallenmiete bleibt bei mehr Produktion gleich.
+Variable Kosten|von der Beschäftigung abhängige Kosten|Für jedes Gerät wird zusätzlich Material verbraucht.
+Einzelkosten|einem Kostenträger direkt zurechenbare Kosten|Das Display lässt sich einem bestimmten Auftrag direkt zuordnen.
+Gemeinkosten|nur mittelbar zurechenbare Kosten|Die allgemeine Verwaltung wird über Schlüssel auf Aufträge verteilt.
+Kostenart|Antwort auf die Frage nach der Art der Kosten|Die Auswertung unterscheidet Personal, Material und Energie.
+Kostenstelle|Ort der Kostenentstehung|Die Buchhaltung fragt, in welcher Abteilung Kosten entstanden sind.
+Kostenträger|Produkt oder Leistung als Zweck der Kosten|Das Controlling fragt, für welchen Auftrag die Kosten anfielen.
+Stückkosten,Selbstkosten je Stück|Gesamtkosten pro Einheit|Die Gesamtkosten werden durch die produzierte Menge geteilt.
+Deckungsbeitrag,DB|Erlös abzüglich variabler Kosten|Nach Abzug der variablen Kosten bleibt ein Betrag zur Deckung der Fixkosten.
+Gewinnschwelle,Break Even Point,BEP|Punkt mit Erlösen in Höhe der Gesamtkosten|Bei dieser Menge entsteht weder Gewinn noch Verlust.
+BAB,Betriebsabrechnungsbogen|Tabelle zur Verteilung von Gemeinkosten|In einer Matrix werden Gemeinkosten auf Kostenstellen aufgeteilt.
+Fixkostendegression|sinkende Fixkosten je Stück bei höherer Menge|Dieselbe Miete verteilt sich auf doppelt so viele Stück.
+!Ein Zusatzauftrag deckt variable Kosten, aber nicht die vollen Stückkosten. Wann könnte er kurzfristig sinnvoll sein?|Bei freier Kapazität und ohne Zusatzfixkosten verbessert ein positiver Deckungsbeitrag das Ergebnis.|Kapazität,Kapazitäten,Auslastung~Deckungsbeitrag,Fixkosten,Zusatzfixkosten
+@C07|BWL|Finanzierung und Investition|AP2 · LF 10
+Investition|Einsatz von Kapital für Vermögenswerte|Die Firma beschafft eine neue Serveranlage.
+Finanzierung|Beschaffung finanzieller Mittel|Die Leitung klärt, woher das Geld für neue Maschinen kommt.
+Innenfinanzierung|Mittel aus dem eigenen Geschäftsprozess|Einbehaltene Gewinne finanzieren die Erweiterung.
+Außenfinanzierung|Kapitalzufluss von außerhalb|Neue Gesellschafter bringen zusätzliches Geld ins Unternehmen.
+Tilgung|Rückzahlung des geliehenen Kapitals|Der Schuldenstand sinkt durch die Rückzahlung des Darlehensbetrags.
+Zinsen,Zins|Entgelt für überlassenes Kapital|Die Bank berechnet für die Geldüberlassung jährlich vier Prozent.
+Annuität|gleichbleibende Rate aus Zins und Tilgung|Beim Darlehen bleibt die gesamte Jahresrate trotz sinkendem Zinsanteil konstant.
+Liquidität,Zahlungsfähigkeit|Fähigkeit zur fristgerechten Zahlung|Alle fälligen Rechnungen können pünktlich beglichen werden.
+Rentabilität|Erfolg im Verhältnis zum eingesetzten Kapital|Der Gewinn wird als Prozentwert des eingesetzten Kapitals ausgedrückt.
+Amortisationsdauer,Amortisationszeit|Zeit bis zum Rückfluss des Kapitaleinsatzes|Nach drei Jahren gleichen Einsparungen den Kaufpreis aus.
+Abschreibung,AfA|Verteilung des abschreibbaren Wertes auf Nutzungsperioden|Ein Rechner wird planmäßig über mehrere Jahre als Aufwand erfasst.
+TCO,Total Cost of Ownership|Gesamtkosten über die Nutzungszeit|Zum Kaufpreis werden Wartung, Betrieb und Entsorgung addiert.
+!Warum kann ein profitabler Betrieb eine Rechnung eventuell nicht sofort bezahlen?|Gewinn ist noch keine Liquidität. Offene Forderungen bringen erst bei Zahlung Geld aufs Konto.|Gewinn,Ertrag~Zahlung,Forderungen,Liquidität,Geld
+@C08|BWL|Preise und Erfolg|AP2 · LF 10
+Absatz,Absatzmenge|verkaufte Menge|Im Monat wurden 120 Stück verkauft.
+Umsatz,Umsatzerlöse,Erlös|Wert der Verkäufe ohne Abzug der Kosten|Der Nettostückpreis wird mit der verkauften Menge multipliziert.
+Gewinn,Profit|positiver Unterschied zwischen Erträgen und Aufwendungen|Die Erträge übersteigen den Aufwand um 5000 Euro.
+Verlust|negativer Unternehmenserfolg|Die Aufwendungen sind größer als die Erträge.
+Nettopreis,Netto|Preis ohne Umsatzsteuer|Der Anbieter weist den Betrag vor Hinzurechnung der Umsatzsteuer aus.
+Bruttopreis,Brutto|Preis einschließlich Umsatzsteuer|Die Kundin liest den Endpreis inklusive Steuer.
+Selbstkosten|gesamte einem Produkt zugerechnete Kosten|Zu Herstellkosten kommen Verwaltung und Vertrieb.
+Gewinnzuschlag|Aufschlag für den geplanten Gewinn|Auf die Selbstkosten werden zwölf Prozent für den gewünschten Erfolg aufgeschlagen.
+Barverkaufspreis,BVP|Selbstkosten zuzüglich Gewinn in der Zuschlagskalkulation|Der Gewinn ist aufgeschlagen, Kundenskonto und Kundenrabatt fehlen noch.
+Zielverkaufspreis,ZVP|Verkaufspreis nach Kundenrabatt vor Skonto|Vom Listenverkaufspreis ist nur der Kundenrabatt abgezogen.
+Listenverkaufspreis,LVP|angebotener Verkaufspreis vor Kundennachlässen|Der Verkäufer nennt seinen Katalogpreis vor Rabatt und Skonto.
+Handelsspanne|Differenz zwischen Verkauf und Einstand bezogen auf den Nettoverkaufspreis|Der Händler teilt den Rohgewinn durch den Nettoverkaufspreis und multipliziert mit 100.
+!Der Umsatz steigt und der Gewinn sinkt. Entwickle eine schlüssige Erklärung.|Die höheren Erlöse werden durch noch stärker steigende Kosten für Material und Personal übertroffen.|Erlöse,Umsatz,Verkäufe~Kosten,Material,Personal,Aufwand
+@C09|BWL|Controlling|AP2 · LF 10
+Kennzahl,KPI|verdichtete messbare Steuerungsgröße|Die Leitung verfolgt die Termintreue als zentralen Leistungsindikator.
+Sollwert,Planwert|angestrebte Größe|Die Vorgabe für den Monatsumsatz liegt bei 80000 Euro.
+Istwert|tatsächlich gemessene Größe|Die Kasse meldet real erzielte Einnahmen.
+Abweichung,Differenz|Unterschied zwischen Messung und Vorgabe|Vom Istwert wird der Planwert abgezogen.
+Budget|vorgegebener finanzieller Rahmen|Das Projekt darf höchstens 30000 Euro ausgeben.
+Forecast,Prognose|aktualisierte Vorausschau|Im Herbst schätzt die Firma das Jahresergebnis neu.
+Produktivität|Ausbringung je eingesetzter Einheit|Das Team zählt produzierte Stück pro Arbeitsstunde.
+Wirtschaftlichkeit|Verhältnis von Ertrag zu Aufwand|Der Betrieb dividiert seine Erträge durch die Aufwendungen.
+Umsatzrentabilität,Umsatzrendite|Gewinn bezogen auf Umsatz|Gesucht ist der Gewinnanteil je Euro Umsatz.
+Eigenkapitalquote|Anteil eigener Mittel am Gesamtkapital|Der Betrieb teilt das Eigenkapital durch die Bilanzsumme.
+Auslastung,Auslastungsgrad|genutzter Anteil verfügbarer Kapazität|Von 100 Maschinenstunden sind 80 belegt.
+Retourenquote|Anteil zurückgesendeter Verkäufe|Die Rücksendungen werden zur Zahl versandter Artikel ins Verhältnis gesetzt.
+!Die Retourenquote steigt. Erfinde eine überprüfbare Ursache und eine geeignete Gegenmaßnahme.|Falsche Größenangaben könnten Rücksendungen auslösen. Ich prüfe die Rücksendegründe und verbessere die Beschreibung.|Größenangaben,Fehler,Defekt,Schäden,Größe~prüfe,verbessere,Kontrolle,Beschreibung,Verpackung
+@C10|Netzwerke|IT-Lösungen betreiben|AP2 · LF 9
+Virtualisierung|Abbildung physischer Ressourcen in logischer Form|Mehrere virtuelle Rechner laufen auf einem physischen Host.
+Hypervisor,VMM|Verwaltungsschicht für virtuelle Maschinen|Eine Software teilt Gastsystemen Prozessorzeit und Speicher zu.
+Container|isolierte Anwendungsumgebung mit gemeinsamem Host-Kernel|Eine App läuft gekapselt ohne eigenen Betriebssystemkern.
+NAS,Network Attached Storage|Dateispeicher im Netzwerk|Ein eigenes Speichergerät stellt gemeinsame Ordner im LAN bereit.
+RAID 1,Spiegelung|Spiegelung auf zwei Laufwerken im einfachen Fall|Zwei Festplatten enthalten jeweils dieselben Nutzdaten.
+RAID 5|Verbund mit einfacher verteilter Parität|Ein Verbund ab drei Platten nutzt verteilte Parität für einen Plattenausfall.
+RAID 6|Verbund mit doppelt verteilter Parität|Zwei Platten dürfen dank doppelter Parität gleichzeitig ausfallen.
+USV,UPS|unterbrechungsfreie Stromversorgung|Ein Akku überbrückt kurze Stromausfälle im Serverraum.
+RTO,Recovery Time Objective|angestrebte maximale Wiederanlaufzeit|Nach dem Ausfall soll der Dienst binnen zwei Stunden wieder laufen.
+RPO,Recovery Point Objective|angestrebte Grenze für zeitlichen Datenverlust|Höchstens die letzten 15 Minuten an Änderungen dürfen verloren gehen.
+Lastverteilung,Load Balancing|Verteilung von Anfragen auf mehrere Systeme|Anfragen werden auf drei Webserver verteilt.
+Failover|Umschaltung auf ein Ersatzsystem|Bei Ausfall des Hauptservers übernimmt der Ersatzserver automatisch.
+!Ein Betrieb hält RAID 1 für ein vollständiges Backup. Erkläre das Risiko und schlage eine Ergänzung vor.|Beim Löschen verschwindet die Datei auf beiden Platten. Eine getrennte versionierte Sicherung erlaubt das Zurückholen.|Löschen,gelöscht,Löschung,beiden~Sicherung,Backup,Versionen
+@D01|Projekte|Planung|Projekt · LF 7
+Projekt|zeitlich begrenztes einmaliges Vorhaben|Ein neues ERP wird bis Oktober einmalig eingeführt.
+Routine,Linienaufgabe|regelmäßig wiederkehrende Standardarbeit|Das Team erstellt täglich denselben Versandbericht.
+Projektauftrag|formelle Beauftragung des Vorhabens|Ein Dokument gibt Ziele, Rahmen und Verantwortung zum Start frei.
+Stakeholder,Interessengruppe|betroffene oder einflussnehmende Beteiligte|Auch der Betriebsrat und die künftigen Nutzer haben Interessen am Vorhaben.
+Projektleitung,Projektleiter|verantwortliche Koordination des Vorhabens|Eine Person steuert Termine, Team und Budget des Projekts.
+Kick-off,Auftaktveranstaltung|gemeinsame Auftaktbesprechung|Beim ersten Treffen werden Rollen und Ziele vorgestellt.
+SMART|Regel für konkrete überprüfbare Ziele mit Termin|Eine Zielformulierung soll spezifisch, messbar, attraktiv, realistisch und terminiert sein.
+Magisches Dreieck,Projektdreieck|Spannungsfeld von Zeit, Kosten und Leistung|Mehr Leistungsumfang setzt bei festem Termin das Budget unter Druck.
+Projektstrukturplan,PSP|hierarchische Zerlegung des Gesamtprojekts|Ein Baum gliedert das Vorhaben in Teilaufgaben und Arbeitspakete.
+Arbeitspaket|abgrenzbare Einheit mit Ergebnis und Zuständigkeit|Eine Person übernimmt im Strukturplan die klar abgegrenzte Aufgabe „Testdaten erstellen“.
+Meilenstein|wichtiger Projektzeitpunkt ohne eigene Dauer|Die erteilte Freigabe markiert das Ende der Planung.
+Risikomatrix|Darstellung von Eintrittswahrscheinlichkeit und Schadenshöhe|Ein Raster ordnet Risiken nach Wahrscheinlichkeit und Auswirkung.
+!Formuliere ein messbares Projektziel für die Bearbeitung von Tickets.|Bis Dezember sinkt die durchschnittliche Antwortzeit auf zwei Stunden.|bis,spätestens,innerhalb~Stunden,Minuten,Prozent,Tage
+@D02|Projekte|Termine und Aufwand|Projekt · LF 7
+Gantt-Diagramm,Balkenplan|zeitliche Balkendarstellung der Vorgänge|Auf einer Zeitachse sieht man pro Aufgabe einen Balken.
+Netzplan|Abhängigkeitsmodell mit berechneten Terminen|Verknüpfte Knoten zeigen früheste und späteste Termine.
+Vorgänger|zuvor auszuführender Vorgang bei Ende-Anfang|Vor dem Einbau muss die Lieferung abgeschlossen sein. Welche Rolle hat die Lieferung?
+Nachfolger|anschließender Vorgang bei Ende-Anfang|Nach Installation folgt die Abnahme. Welche Rolle hat die Abnahme?
+FAZ,Frühester Anfangszeitpunkt|frühester Anfangszeitpunkt im Netzplan|Das Maximum der frühesten Enden aller direkten Vorgänger bestimmt diesen Starttermin.
+FEZ,Frühester Endzeitpunkt|frühester Endzeitpunkt im Netzplan|Zum frühesten Anfang wird die Dauer addiert.
+SAZ,Spätester Anfangszeitpunkt|spätester Anfangszeitpunkt im Netzplan|Vom spätesten Ende wird die Dauer abgezogen.
+SEZ,Spätester Endzeitpunkt|spätester Endzeitpunkt im Netzplan|Das Minimum der spätesten Anfänge aller direkten Nachfolger ergibt diesen Endtermin.
+Gesamtpuffer,GP|Verschiebungsspielraum ohne späteres Projektende|Vom spätesten Anfang wird der früheste Anfang abgezogen.
+Freier Puffer,FP|Spielraum ohne späteren frühesten Start eines Nachfolgers|Die Aufgabe darf sich verzögern, ohne einen direkten Nachfolger zu verschieben.
+Kritischer Pfad,kritischer Weg|längste terminbestimmende Vorgangskette|Die Vorgangskette hat im einfachen Netzplan keinen Gesamtpuffer.
+Personentag,PT|Aufwand einer Person an einem Arbeitstag|Eine Fachkraft arbeitet einen vollen Arbeitstag am Auftrag. Welche Aufwandseinheit passt?
+!Eine Aufgabe ohne Puffer verspätet sich. Welche Folge erwartest du und wie steuerst du gegen?|Der Endtermin ist gefährdet. Ich prüfe, ob sich unabhängige Arbeiten parallel ausführen lassen.|Endtermin,Termin,Verzögerung,Projektende~parallel,Prioritäten,Ressourcen,Personal
+@D03|Projekte|Vorgehensmodelle|Projekt · LF 7
+Wasserfallmodell,Wasserfall|phasengeordnetes Vorgehen mit aufeinanderfolgenden Abschnitten|Erst nach abgeschlossener Planung beginnt die Umsetzung der nächsten Phase.
+Agilität,agiles Vorgehen|anpassungsfähiges Vorgehen in kurzen Zyklen|Regelmäßige Rückmeldung verändert den nächsten Entwicklungsschritt.
+Scrum|Rahmenwerk mit Sprints und definierten Verantwortlichkeiten|Product Owner, Scrum Master und Developers arbeiten im selben Rahmenwerk.
+Product Owner,PO|Verantwortung für Produktwert und Backlog-Reihenfolge|Eine Person ordnet Produktanforderungen nach ihrem Wert.
+Scrum Master|Verantwortung für die Wirksamkeit von Scrum|Eine Person unterstützt das Team beim Verständnis von Scrum und Abbau von Hindernissen.
+Product Backlog|geordnete Liste der Produktverbesserungen|Alle bekannten künftigen Produktaufgaben stehen in einer gemeinsamen Liste.
+Sprint Backlog|Plan der Entwickler für den aktuellen Sprint|Sprintziel, ausgewählte Einträge und Umsetzungsplan stehen zusammen.
+Daily Scrum,Daily|tägliche kurze Abstimmung der Entwickler|Die Entwickler prüfen täglich den Fortschritt zum Sprintziel.
+Sprint Review,Review|gemeinsame Betrachtung des Ergebnisses mit Stakeholdern|Nutzer und Team diskutieren am Sprintende das Produkt und nächste Schritte.
+Retrospektive,Sprint Retrospective,Retro|Rückblick zur Verbesserung der Zusammenarbeit|Das Team reflektiert seinen eigenen Arbeitsprozess am Sprintende.
+Kanban|Steuerung des Arbeitsflusses mit visualisierter Arbeit|Karten wandern zwischen Spalten mit begrenzter paralleler Arbeit.
+WIP-Limit,WIP Limitierung|Obergrenze gleichzeitig laufender Arbeit|In der Spalte „in Arbeit“ sind maximal drei Karten erlaubt.
+!Eine App hat noch unklare Anforderungen. Begründe ein Vorgehen und beziehe Nutzer ein.|Kurze Sprints erlauben Anpassungen. Im Review erhalten wir direktes Feedback der Nutzer.|Sprints,agil,Iterationen,Prototyp~Feedback,Review,Nutzer,Rückmeldung
+@D04|Projekte|Testen und Freigabe|Projekt · LF 7
+Testfall|konkrete Eingabe mit Bedingungen und erwartetem Ergebnis|Die Prüfung dokumentiert Startzustand, Eingabe und Sollausgabe.
+Modultest,Unit Test,Komponententest|isolierte Prüfung eines Bausteins|Nur die Funktion zur Rabattberechnung wird einzeln getestet.
+Integrationstest|Prüfung des Zusammenspiels von Komponenten|Das Team prüft die Übergabe vom Shop ans ERP.
+Systemtest|Prüfung des Gesamtsystems|Die vollständige Anwendung wird als Ganzes gegen die Spezifikation geprüft.
+Abnahmetest,Akzeptanztest,UAT|Prüfung durch die Auftraggeberseite zur Freigabe|Der Kunde entscheidet anhand vereinbarter Kriterien über die Abnahme.
+Regressionstest|erneute Prüfung bestehender Funktionen nach Änderungen|Eine neue Suche darf die bisherige Rechnungsfunktion nicht beschädigen.
+Lasttest|Prüfung bei definierter Beanspruchung|Das Portal soll 500 gleichzeitige Anfragen bewältigen.
+Grenzwertanalyse,Grenzwerttest|Prüfung direkt an Bereichsgrenzen|Für eine Altersgrenze von 18 werden 17, 18 und 19 geprüft.
+Negativtest|Prüfung mit ungültiger Eingabe|Das Formular soll eine negative Stückzahl ablehnen.
+Black Box Test,Blackbox|Test ohne Kenntnis der inneren Struktur|Dem Tester sind nur Ein- und Ausgaben bekannt.
+White Box Test,Whitebox|Test anhand der internen Struktur|Eine Entwicklerin prüft gezielt jeden Zweig im Quellcode.
+Fehlerbericht,Bug Report|Dokumentation eines reproduzierbaren Fehlers|Schritte, Sollverhalten und tatsächliches Verhalten werden für die Entwicklung festgehalten.
+!Eine Menge muss zwischen 1 und 99 liegen. Entwirf je einen gültigen und ungültigen Grenzfall mit Ergebnis.|1 wird akzeptiert, 0 wird abgewiesen. Alternativ sind 99 und 100 geeignet.|1,99~0,100
+@D05|Projekte|Dokumentieren und präsentieren|Projekt · LF 7
+Ausgangssituation,Ist-Zustand|Zustand vor Projektbeginn|Der Bericht erläutert zunächst das bisherige Problem des Auftraggebers.
+Projektabgrenzung,Scope|Festlegung enthaltener und ausgeschlossener Leistungen|Die Einführung umfasst nur eine Filiale, alle anderen bleiben außen vor.
+Alternativenvergleich|Gegenüberstellung möglicher Lösungswege|Zwei unterschiedliche Lösungskonzepte werden anhand gleicher Kriterien verglichen.
+Machbarkeitsanalyse,Machbarkeitsstudie|Untersuchung der Realisierbarkeit|Vor dem Start wird geprüft, ob Technik, Zeit und Budget reichen.
+Soll-Ist-Vergleich,Plan Ist Vergleich|Gegenüberstellung geplanter und erreichter Werte|Geplante 30 Stunden werden mit tatsächlich benötigten 32 Stunden verglichen.
+Projektdokumentation,Projektbericht|nachvollziehbare Darstellung von Projektverlauf und Entscheidungen|Der Bericht erläutert Vorgehen, Alternativen und Ergebnis des Vorhabens.
+Benutzerhandbuch,Anwenderdokumentation|Anleitung für Endanwender|Beschäftigte lesen nach, wie sie eine Rechnung erfassen.
+Betriebshandbuch,Betriebsdokumentation|Unterlagen für laufenden technischen Betrieb|Die Administration benötigt Wartungsabläufe und Wiederanlaufanweisungen.
+Lessons Learned,Erfahrungsbericht|gesicherte Erkenntnisse für künftige Projekte|Das Team hält fest, was es beim nächsten Mal anders machen wird.
+Agenda,Gliederung|Überblick über die geplanten Vortragspunkte|Zu Beginn sehen die Zuhörer die Reihenfolge der Themen.
+Zielgruppenanalyse|Untersuchung der Bedürfnisse der Zuhörer|Vor dem Vortrag klärt die Referentin das Vorwissen des Publikums.
+Fachgespräch|fachlicher Austausch über das Vorgehen|Im Anschluss an die Präsentation werden Entscheidungen im Dialog begründet.
+!Die Geschäftsleitung interessiert sich für den Nutzen deines Projekts. Wie zeigst du ihn überzeugend?|Ich vergleiche die Bearbeitungszeit vorher und nachher und rechne die eingesparten Stunden in Kosten um.|vorher,Vergleich,vergleiche,Zeit,Bearbeitungszeit~Kosten,Stunden,Euro,Einsparung
+@W01|WiSo|Ausbildung und Betrieb|WiSo · LF 1
+Duales System,duale Ausbildung|Zusammenwirken von Betrieb und Berufsschule|Die Ausbildung findet an zwei Lernorten statt.
+BBiG,Berufsbildungsgesetz|gesetzliche Grundlage der betrieblichen Berufsausbildung|Gesucht ist das Bundesgesetz mit den allgemeinen Pflichten in der Berufsausbildung.
+Ausbildungsordnung|bundesweite berufsspezifische Regelung der Ausbildung|Die Verordnung legt Berufsbild und Prüfungsanforderungen fest.
+Ausbildungsrahmenplan|sachliche und zeitliche Gliederung betrieblicher Ausbildungsinhalte|Die Anlage der Verordnung ordnet betriebliche Kompetenzen zeitlich ein.
+Rahmenlehrplan|länderübergreifende Grundlage des Berufsschulunterrichts|Die KMK beschreibt die schulischen Lernfelder.
+Betrieblicher Ausbildungsplan,Ausbildungsplan|konkreter Ablauf im einzelnen Ausbildungsbetrieb|Der Betrieb ordnet die Lerninhalte seinen konkreten Abteilungen und Terminen zu.
+Ausbildungsnachweis,Berichtsheft|Dokumentation der durchlaufenen Ausbildungsinhalte|Ein Azubi trägt wöchentlich Tätigkeiten und Unterricht ein.
+Ausbilder,Ausbilderin|mit der Vermittlung der Ausbildung betraute Person|Eine benannte Fachkraft leitet den Azubi praktisch an.
+Ausbildender,Ausbildungsbetrieb|vertraglich ausbildende Seite|Das Unternehmen schließt den Ausbildungsvertrag mit dem Azubi.
+Probezeit|anfängliche Phase zum gegenseitigen Kennenlernen|Zu Beginn prüfen beide Seiten, ob die Ausbildung passt.
+IHK,Industrie und Handelskammer|zuständige Kammer für viele kaufmännische Berufe|Die zuständige Kammer organisiert die KDM-Abschlussprüfung.
+Ausbildungsvergütung|Entgelt im Berufsausbildungsverhältnis|Der Azubi erhält die vereinbarte monatliche Zahlung für seine Ausbildung.
+!In einer Abteilung fehlen wichtige Lerninhalte. Wie bereitest du ein Gespräch dazu vor?|Ich vergleiche Ausbildungsplan und Berichtsheft und vereinbare mit dem Ausbilder einen Nachholtermin.|Ausbildungsplan,Rahmenplan,Berichtsheft~Ausbilder,Ausbilderin,Termin,Gespräch
+@W02|WiSo|Mitbestimmung und Sozialversicherung|WiSo · LF 1
+Betriebsrat|gewählte Interessenvertretung der Beschäftigten im Betrieb|Die Belegschaft wählt ihre betriebliche Vertretung.
+JAV,Jugend und Auszubildendenvertretung|besondere betriebliche Vertretung junger Beschäftigter und Azubis|Azubis bringen ihre Ausbildungsanliegen über dieses Gremium zum Betriebsrat.
+Gewerkschaft|überbetrieblicher Zusammenschluss von Arbeitnehmern|Beschäftigte organisieren sich gemeinsam für Tarifverhandlungen.
+Arbeitgeberverband|Zusammenschluss von Arbeitgebern|Mehrere Unternehmen verhandeln gemeinsam als Arbeitgeberseite.
+Tarifvertrag|Vereinbarung zwischen Tarifvertragsparteien|Eine Gewerkschaft vereinbart mit einem Arbeitgeberverband Löhne.
+Betriebsvereinbarung|Vereinbarung zwischen Betriebsrat und Arbeitgeber|Betriebsrat und Geschäftsführung regeln die betriebliche Gleitzeit schriftlich.
+Tarifautonomie|eigenständige Aushandlung von Tarifbedingungen|Die Tarifparteien handeln Arbeitsbedingungen in eigener Verantwortung aus.
+Krankenversicherung,KV|Absicherung medizinischer Behandlung bei Krankheit|Die Krankenkasse übernimmt eine notwendige Behandlung bei Grippe.
+Pflegeversicherung,PV|Absicherung bei Pflegebedürftigkeit|Eine pflegebedürftige Person erhält Leistungen für häusliche Pflege.
+Rentenversicherung,RV|Absicherung im Alter und bei Erwerbsminderung|Nach dem Erwerbsleben wird eine gesetzliche Altersrente gezahlt.
+Arbeitslosenversicherung,AV|Absicherung bei Verlust der Beschäftigung|Nach Jobverlust wird bei erfüllten Voraussetzungen Arbeitslosengeld gezahlt.
+Unfallversicherung,UV|Absicherung von Arbeits- und Wegeunfällen|Die Berufsgenossenschaft übernimmt Leistungen nach einem Arbeitsunfall.
+!Erkläre einem Azubi, an wen er sich bei Ausbildungsproblemen im Betrieb und bei tarifpolitischen Fragen wenden kann.|Die JAV oder der Betriebsrat hilft im Betrieb. Die Gewerkschaft berät zu Tariffragen.|JAV,Betriebsrat~Gewerkschaft,Gewerkschaften
+@W03|WiSo|Markt und Konjunktur|WiSo · LF 1
+Monopol,Angebotsmonopol|Markt mit nur einem Anbieter|Viele Käufer stehen genau einem Anbieter gegenüber.
+Oligopol,Angebotsoligopol|Markt mit wenigen Anbietern|Drei große Anbieter bedienen sehr viele Nachfrager.
+Polypol|Markt mit vielen Anbietern und Nachfragern|Viele kleine Verkäufer treffen auf zahlreiche Käufer.
+Gleichgewichtspreis|Preis bei gleicher Angebots- und Nachfragemenge|Zu diesem Preis wird genau so viel angeboten wie gekauft.
+Angebotsüberhang,Angebotsüberschuss|größeres Angebot als Nachfrage|Zum aktuellen Preis bleiben Waren unverkauft.
+Nachfrageüberhang,Nachfrageüberschuss|größere Nachfrage als Angebot|Bei gleichem Preis wollen Kunden mehr Tickets als verfügbar sind.
+Inflation|anhaltender Anstieg des allgemeinen Preisniveaus|Für denselben Warenkorb braucht man über längere Zeit immer mehr Geld.
+Deflation|anhaltender Rückgang des allgemeinen Preisniveaus|Das allgemeine Preisniveau sinkt über längere Zeit.
+Aufschwung,Expansion|Phase zunehmender Wirtschaftsaktivität|Nach der Talsohle steigen Aufträge und Produktion wieder.
+Boom,Hochkonjunktur|Phase besonders hoher Auslastung|In der Hochphase arbeiten viele Betriebe an der Kapazitätsgrenze.
+Rezession,Abschwung|Phase rückläufiger Wirtschaftsleistung|Wirtschaftsleistung und Auftragseingänge gehen breit zurück.
+BIP,Bruttoinlandsprodukt|Wert der im Inland erstellten Endprodukte und Leistungen einer Periode|Die im Inland erzeugte gesamtwirtschaftliche Leistung eines Jahres wird gemessen.
+!Die Nachfrage nach einem Gerät steigt stark, das Angebot bleibt kurzfristig fest. Erkläre die mögliche Preisentwicklung.|Bei altem Preis entsteht ein Nachfrageüberhang. Der Preis kann deshalb steigen.|Nachfrageüberhang,Knappheit,Nachfrage~steigen,höher,steigt,teurer
+@W04|WiSo|Unternehmen und Ziele|WiSo · LF 1
+Einzelunternehmen|Unternehmen eines einzelnen Inhabers als natürlicher Person|Eine Händlerin führt den Betrieb allein in eigenem Namen und haftet persönlich.
+GmbH,Gesellschaft mit beschränkter Haftung|Kapitalgesellschaft mit Geschäftsanteilen und Geschäftsführung|Der Firmenzusatz lautet ausgeschrieben Gesellschaft mit beschränkter Haftung.
+AG,Aktiengesellschaft|Kapitalgesellschaft mit in Aktien zerlegtem Grundkapital|Aktionäre halten Anteile in Form von Aktien.
+KG,Kommanditgesellschaft|Personengesellschaft mit Komplementär und Kommanditist|Zwei unterschiedliche Gesellschafterrollen mit unterschiedlicher Haftung kennzeichnen diese Gesellschaft.
+Genossenschaft,eG|gemeinschaftliches Unternehmen zur Förderung der Mitglieder|Mitglieder schließen sich zur gemeinsamen wirtschaftlichen Förderung zusammen.
+Organigramm|grafische Darstellung der Aufbauorganisation|Kästchen und Verbindungslinien zeigen Bereiche und Vorgesetzte.
+Einliniensystem|jede Stelle mit genau einer direkt weisungsbefugten übergeordneten Stelle|Jede unterstellte Person erhält Weisungen von genau einer Führungskraft.
+Matrixorganisation,Matrix|Organisation nach zwei überlagerten Dimensionen|Produktleitung und Funktionsleitung teilen sich Verantwortung über Kreuz.
+Minimalprinzip,Minimumprinzip|festes Ziel mit möglichst wenig Einsatz|100 Geräte sollen mit möglichst geringen Kosten beschafft werden.
+Maximalprinzip,Maximumprinzip|größtmöglicher Ertrag bei festem Einsatz|Mit 10000 Euro sollen möglichst viele geeignete Geräte beschafft werden.
+Zielkonflikt,Zielkonkurrenz|Erreichen eines Ziels erschwert ein anderes|Zusätzliche Qualitätstests erschweren die Einhaltung einer extrem kurzen Frist.
+Zielharmonie,Zielkomplementarität|Erreichen eines Ziels fördert ein anderes|Weniger Ausschuss spart gleichzeitig Material und Geld.
+!Finde ein IT-Beispiel, bei dem ein Umweltziel gleichzeitig Kosten senkt.|Ein Energiesparmodus verringert den Stromverbrauch und senkt die Stromkosten.|Energie,Energiesparmodus,Stromverbrauch,Papier,Strom~Geld,Kosten,Stromkosten,spart
+@W05|WiSo|Zusammenarbeit und Verantwortung|WiSo · LF 1
+Arbeitsschutz|Maßnahmen zum Schutz der Beschäftigten bei der Arbeit|Der Betrieb verhindert gesundheitliche Gefahren am Arbeitsplatz.
+Gefährdungsbeurteilung|systematische Ermittlung und Bewertung von Arbeitsgefahren|Das Team analysiert Stolperstellen und Belastungen am Arbeitsplatz.
+Unterweisung,Sicherheitsunterweisung|Anleitung zu sicherem Verhalten bei der Arbeit|Beschäftigte lernen vor Arbeitsbeginn den sicheren Umgang mit Arbeitsmitteln.
+Ergonomie|Anpassung der Arbeit an den Menschen|Tisch und Stuhl werden auf die Körpergröße eingestellt.
+Barrierefreiheit,Accessibility|Nutzbarkeit auch bei unterschiedlichen Einschränkungen|Ein Formular lässt sich ohne Maus vollständig bedienen.
+Inklusion|gleichberechtigte Teilhabe von Menschen mit unterschiedlichen Voraussetzungen|Ein Team gestaltet Besprechungen so, dass alle unabhängig von Einschränkungen teilnehmen können.
+Nachhaltigkeit|langfristige Berücksichtigung ökologischer, sozialer und wirtschaftlicher Folgen|Die Beschaffung berücksichtigt Umwelt, Arbeitsbedingungen und Lebenszykluskosten zusammen.
+Kreislaufwirtschaft|möglichst lange Nutzung und Rückführung von Ressourcen|Reparatur, Wiederverwendung und Rohstoffrückgewinnung bilden einen Kreislauf.
+CO2-Fußabdruck,Carbon Footprint|Bilanz verursachter Treibhausgase|Ein Unternehmen ermittelt seine Emissionen in CO₂-Äquivalenten.
+Compliance,Regeltreue|Einhaltung verbindlicher Regeln|Die Firma überwacht die Einhaltung von Gesetzen und internen Vorgaben.
+Interessenkonflikt|Widerspruch zwischen privaten und dienstlichen Interessen|Ein Einkäufer soll den Betrieb seiner Schwester bewerten.
+Mediation|Vermittlung durch eine neutrale dritte Person|Eine unparteiische Person hilft zwei Teams, selbst eine Einigung zu finden.
+!Eine Kollegin kann das Schulungsportal ohne Maus kaum verwenden. Schlage zwei konkrete Verbesserungen vor.|Ich ermögliche Tastaturbedienung und mache den aktuellen Fokus deutlich sichtbar.|Tastatur,Tastaturbedienung,Tab,Tasten~Fokus,Markierung,Reihenfolge,Kontrast

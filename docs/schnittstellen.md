@@ -21,7 +21,7 @@ Die SQLite-Datei ist ein lokales Lesemodell. Sie bildet die Schnittstelle des Ga
 
 ## Paketformat
 
-Der äußere JSON-Umschlag enthält `sha256` als hexadezimalen SHA-256 der unveränderten Nutzdaten und `data` als Base64 dieser UTF-8-Bytes. Der Hash schützt vor Übertragungsfehlern. Die Identität der Gegenstelle wird über HTTPS geprüft. Schema 1 enthält ein bis 500 freigegebene Karten. Die folgende Karte zeigt die Erweiterung für Mehrfachauswahl.
+Der äußere JSON-Umschlag enthält `sha256` als hexadezimalen SHA-256 der unveränderten Nutzdaten und `data` als Base64 dieser UTF-8-Bytes. Der Hash schützt vor Übertragungsfehlern. Die Identität der Gegenstelle wird über HTTPS geprüft. Schema 1 enthält eine bis 3.000 freigegebene Karten bei höchstens 6 MiB für den gesamten Umschlag. Die folgende Karte zeigt die Erweiterung für Mehrfachauswahl.
 
 ```json
 {
@@ -35,13 +35,17 @@ Der äußere JSON-Umschlag enthält `sha256` als hexadezimalen SHA-256 der unver
     "state": "approved",
     "kind": "quiz",
     "version": 1,
-    "question": "Welche Anweisungen gehören zur DML?",
+    "question": "Wie heißen die beiden SQL-Anweisungen zum Einfügen und Ändern von Datensätzen?",
     "answer": "INSERT und UPDATE",
     "source": "Übungsdokument 42",
     "format": "multi",
     "difficulty": 2,
     "options": ["INSERT", "CREATE TABLE", "UPDATE"],
     "correct": [0, 2],
+    "key_points": [
+      {"label":"INSERT","terms":["INSERT","INSERT INTO"]},
+      {"label":"UPDATE","terms":["UPDATE"]}
+    ],
     "explanation": "Beide Anweisungen ändern Daten."
   }]
 }
@@ -55,11 +59,13 @@ Der äußere JSON-Umschlag enthält `sha256` als hexadezimalen SHA-256 der unver
 | `number` | `answer` enthält die reine Dezimalzahl als Zeichenkette mit Punkt, `unit` die optionale Einheit und `tolerance` eine nichtnegative absolute Abweichung. |
 | `review` | Eine einfache `quiz`-Karte ohne Bewertungsfelder wird zum Selbstvergleich angezeigt und bei Prüfungen ausgelassen. |
 
+Für Freitext in Auswahlfragen muss der Aufgabentext ohne Optionen lösbar sein. Für jede richtige Antwort kann eine eigene Gruppe in `key_points` stehen. `label` enthält die kanonische Lösung, `terms` akzeptierte Varianten. Ohne Gruppen dienen die richtigen Optionsbeschriftungen als Vergleich. Der exakte Vergleich berücksichtigt Reihenfolge der Gruppen nicht, gefordert ist jede Gruppe genau einmal. Satzzeichen mit fachlicher Bedeutung wie die Operatoren in einer SQL-Bedingung bleiben erhalten.
+
 Das momentane Gateway liefert regulär die Basisfelder. Für einen erweiterten Export liest [gateway_catalog.py](../tools/gateway_catalog.py) die SQLite-Projektion und erzeugt denselben Umschlag. Der Export unterstützt auch die Basistabellen ohne Erweiterung. Die Beispieldaten gehören ausschließlich in eine Testumgebung.
 
 ```bash
 # Erstellt eine lokale Paketdatei zum Vergleich, ohne etwas zu übertragen
-python3 tools/gateway_catalog.py app/src/sample/assets/sample.db > /tmp/lernfragen.json
+python3 tools/gateway_catalog.py app/build/generated/catalog/sample.db > /tmp/lernfragen.json
 ```
 
 Im echten Lernworkflow die zusätzlichen Felder bereits bei der Generierung und Freigabe aufbewahren. Beim Export aus PostgreSQL dieselben Feldnamen ausgeben. Für den bestehenden SQLite-Zwischenspeicher kann der Dienst die Funktion `pack(db)` mit einer eigenen lesenden Verbindung aufrufen, sobald die Zusatztabellen befüllt sind. Vor einer produktiven Schemamigration eine Datenbanksicherung erstellen und die Rücksicherung auf einer Kopie testen. Das mitgelieferte Schema ist für einen neuen lokalen Katalog gedacht.

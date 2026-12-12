@@ -26,19 +26,27 @@ class CatalogTest {
 
     @Test fun allCardsCanBeAnswered() {
         val cards = Catalog(context).open()
-        assertEquals(120,cards.size)
-        assertEquals(120,cards.distinctBy(Card::id).size)
-        assertEquals(6,cards.groupBy(Card::subject).size)
-        assertEquals(listOf(60,30,12,12,6,0),Format.entries.map { f -> cards.count { it.format == f } })
+        assertEquals(2120,cards.size)
+        assertEquals(2120,cards.distinctBy(Card::id).size)
+        assertEquals(15,cards.groupBy(Card::subject).size)
+        assertEquals(listOf(212,1230,254,212,212,0),Format.entries.map { f -> cards.count { it.format == f } })
         cards.forEach {
             assertEquals(it.source,100,grade(it,it.solution,it.right).score)
             assertEquals(it.source,0,grade(it).score)
+            if (it.options.isNotEmpty()) {
+                assertEquals(it.right.size,it.points.size)
+                assertEquals(it.source,100,grade(it,it.solution).score)
+                assertEquals(it.source,100,grade(it,it.points.reversed().joinToString(", ") { pt -> pt.terms.last() }).score)
+            }
             if (it.format == Format.MULTI) assertEquals(0,grade(it,"",it.right.take(1).toSet()).score)
         }
         val session = select(cards,100,emptyMap(),0,null,Random(9))
-        assertEquals(listOf(50,35,15),(0..2).map { i -> session.count { it.format.pool == i } })
+        assertEquals(listOf(10,70,10,10),(0..3).map { i -> session.count { it.format.pool == i } })
+        val day=session.take(10)
+        assertEquals(listOf(1,7,1,1),(0..3).map { i -> day.count { it.format.pool==i } })
+        assertTrue(day.any { it.format==Format.MULTI })
         assertEquals(100,session.distinct().size)
-        assertEquals(6,select(cards.filter { it.format == Format.NUMBER },100,emptyMap(),0).size)
+        assertEquals(100,select(cards.filter { it.format == Format.NUMBER },100,emptyMap(),0).size)
     }
 
     @Test fun swapIsAtomicAndDetachSurvivesRestart() {
@@ -95,7 +103,7 @@ class CatalogTest {
     }
 
     @Test fun projectedDatabaseMatchesAllSemanticFields() {
-        val proc = ProcessBuilder("python3","../tools/gateway_catalog.py","src/sample/assets/sample.db")
+        val proc = ProcessBuilder("python3","../tools/gateway_catalog.py","build/generated/catalog/sample.db")
             .redirectErrorStream(true).start()
         val envelope = proc.inputStream.bufferedReader().use { it.readText() }
         assertEquals(0,proc.waitFor())

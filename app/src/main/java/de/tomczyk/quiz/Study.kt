@@ -12,7 +12,7 @@ import java.security.GeneralSecurityException
 
 enum class Page(val title: String) {
     HOME("Lernen"), BANK("Fragen"), STATS("Verlauf"), SETTINGS("Einstellungen"),
-    BUILDER("Runde planen"), PLAY("Training"), SERVER("Homelab"), SURF("Wellenritt"), ATLAS("Atlas")
+    BUILDER("Runde planen"), PLAY("Training"), SERVER("Homelab"), SURF("Wellenritt"), ATLAS("Atlas"), VOYAGE("Endlos")
 }
 
 class Study(private val app: Application) : AndroidViewModel(app) {
@@ -122,7 +122,8 @@ class Study(private val app: Application) : AndroidViewModel(app) {
         val round = state.round ?: return
         val card = round.current ?: return
         if (state.checked != null || card.key != key || busy) return
-        val self = round.mode == Mode.FLASH || card.format == Format.REVIEW
+        val self = round.mode == Mode.FLASH || card.format == Format.REVIEW ||
+            (card.format == Format.TEXT && round.mode == Mode.PRACTICE && selfScore!=null)
         val g = when {
             self && selfScore in listOf(0,50,100) -> Grade(requireNotNull(selfScore))
             self -> return
@@ -144,6 +145,12 @@ class Study(private val app: Application) : AndroidViewModel(app) {
     var atlasTab by mutableIntStateOf(0)
     var showGhost by mutableStateOf(config.getBoolean("ghost",true))
         private set
+    var hardcore by mutableStateOf(config.getBoolean("hardcore",false))
+        private set
+    fun setRecall(active: Boolean) {
+        config.edit { putBoolean("hardcore",active) }
+        hardcore=active
+    }
     var calm by mutableStateOf(config.getBoolean("calm",false))
         private set
     init { load() }
@@ -214,6 +221,48 @@ class Study(private val app: Application) : AndroidViewModel(app) {
         if(ride==state.book.ride && ride.phase==Phase.DRAFT && ride.redrawAt==0) gameEdit { s ->
             redraw(ride)
             s.copy(book=s.book.copy(ride=ride.copy(redrawAt=ride.index)))
+        }
+    }
+    fun voyage(restart:Boolean=false) {
+        if (!restart && state.trip.active!=null) { go(Page.VOYAGE); return }
+        if(state.cards.count { it.format in formatsForRide }<3) {
+            note="Für den Endlosmodus brauchst du mindestens drei bewertbare Fragen."
+            return
+        }
+        val captain=pilot
+        gameEdit(Page.VOYAGE) { s ->
+            val trip=Voyage(kotlin.random.Random.nextInt(),captain,
+                numbers=s.cards.count { it.format==Format.NUMBER }>=3,essays=s.cards.any { it.format==Format.TEXT })
+            checkpoint(s,trip)
+        }
+    }
+    fun route(v:Voyage,path:Route) {
+        if(v!=state.trip.active || v.step!=Stop.MAP || path !in v.paths)return
+        val fav=focus
+        gameEdit { s -> checkpoint(s,v.enter(path,s,System.currentTimeMillis(),fav)) }
+    }
+    fun collect(v:Voyage,item:Charm?) {
+        if(v!=state.trip.active || v.step !in listOf(Stop.SHOP,Stop.REWARD))return
+        gameEdit { s -> checkpoint(s,v.pick(item)) }
+    }
+    fun sail(v:Voyage) {
+        if(v!=state.trip.active || v.step!=Stop.FEEDBACK)return
+        gameEdit { s -> checkpoint(s,v.advance()) }
+    }
+    fun solve(v:Voyage,text:String,choices:Set<Int>) {
+        if(v!=state.trip.active || v.step!=Stop.QUESTION || busy)return
+        val lock=v.locked || hardcore
+        gameEdit { s ->
+            val cards=v.keys.map(s.byKey::getValue)
+            val card=cards[v.index]
+            require(!lock || choices.isEmpty())
+            val response=card.answerText(text,choices)
+            val essay=card.format==Format.TEXT
+            val g=grade(card,text,choices)
+            val next=v.answer(cards,g.score==100,choices.isEmpty(),response)
+            val attempt=if(essay)null else Attempt(uid(),card.key,System.currentTimeMillis(),g.score,-1,
+                response,g.missing,interval(s.memory[card.key]?.last,g.score,1),uid())
+            checkpoint(s,next,attempt)
         }
     }
     fun clearTest() { if (state.sample) change { resetSample() } }
