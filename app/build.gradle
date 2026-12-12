@@ -25,8 +25,8 @@ android {
         applicationId 'de.tomczyk.quiz'
         minSdk 26
         targetSdk 36
-        versionCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
-        versionName '1.0.0'
+        versionCode = 1000 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+        versionName '1.1.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

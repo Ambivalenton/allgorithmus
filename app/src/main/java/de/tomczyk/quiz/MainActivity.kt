@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
                 model.tick()
                 onPauseOrDispose {}
             }
-            LernTheme(dark) { App(model) }
+            LernTheme(dark) { CompositionLocalProvider(LocalCalm provides model.calm) { App(model) } }
         }
     }
 }
@@ -104,6 +104,7 @@ private fun App(m: Study) {
                             Text(if (m.state.sample) "Testdaten" else "Homelab")
                         }
                     }
+                    if (page == Page.SURF) SurfCounter(m)
                     if (page == Page.PLAY) m.state.round?.current?.let { Star(m,it) }
                     if (page == Page.BUILDER) TextButton({ m.filter=Filter() }) { Text("Zurücksetzen") }
                 }
@@ -125,6 +126,8 @@ private fun App(m: Study) {
                                 Page.SERVER -> Server(m)
                                 Page.STATS -> History(m)
                                 Page.PLAY -> Play(m)
+                                Page.SURF -> SurfScreen(m)
+                                Page.ATLAS -> Atlas(m)
                             }
                         }
                     }
