@@ -29,6 +29,31 @@ jobs:
       - uses: android-actions/setup-android@v4.0.3
         with:
           packages: 'platforms;android-36 build-tools;35.0.0'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/lernwellensdk
+          key: android-api34-instrumented-i7-3fdac2d463f431c6
+      - name: Android-Testumgebung vorab laden und prüfen
+        run: |
+          set -euo pipefail
+          folder="$HOME/.cache/lernwellensdk"
+          mkdir -p "$folder"
+          version="14-robolectric-10818077-i7"
+          jar="android-all-instrumented-$version.jar"
+          path="org/robolectric/android-all-instrumented/$version/$jar"
+          sum=3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701
+          valid() { [[ -f "$1" ]] && echo "$sum  $1" | sha256sum --check --status; }
+          if ! valid "$folder/$jar"; then
+            for source in https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2 https://repo1.maven.org/maven2; do
+              if curl --fail --location --silent --show-error --retry 2 --retry-delay 2 --max-time 100 \
+                  "$source/$path" -o "$folder/download.tmp" && valid "$folder/download.tmp"; then
+                mv "$folder/download.tmp" "$folder/$jar"
+                break
+              fi
+            done
+          fi
+          valid "$folder/$jar" || { echo "::error::Kein geprüftes Android-Test-SDK verfügbar"; exit 1; }
+          echo "LERNWELLE_ROBOLECTRIC_DIR=$folder" >> "$GITHUB_ENV"
       - name: Testbank, Spielregeln und Release prüfen
         run: |
           set -euo pipefail
