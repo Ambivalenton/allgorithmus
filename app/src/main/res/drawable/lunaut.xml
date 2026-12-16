@@ -5,5 +5,7 @@
     <path android:fillColor="#24243D" android:pathData="M32,53C31,34 77,33 76,52C76,77 32,78 32,53"/>
     <path android:fillColor="#90FFE0" android:pathData="M42,51a3,3 0,1 0,6 0v5a3,3 0,1 1,-6 0Z M60,51a3,3 0,1 0,6 0v5a3,3 0,1 1,-6 0Z"/>
     <path android:fillColor="#FFDF81" android:pathData="M82,13Q84,23 93,25Q84,27 82,37Q80,27 71,25Q80,23 82,13 M14,70Q12,99 93,57Q63,81 25,87Q8,88 14,70"/>
+    <path android:fillColor="#902C2446" android:pathData="M32,75Q44,73 54,81Q64,73 76,75L77,88Q66,87 54,94Q42,87 31,88Z"/>
+    <path android:fillColor="#A6FAEA" android:pathData="M34,72Q45,72 53,79V90Q44,83 34,84ZM74,72Q63,72 55,79V90Q64,83 74,84Z"/>
     </group>
 </vector>

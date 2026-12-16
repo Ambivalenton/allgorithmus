@@ -58,7 +58,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)5460 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)5640 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.flight==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -90,8 +90,8 @@ class FlowTest {
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
     fun narrowMoonAndTimeout() {
         settle()
-        val seed=(0..200).first { Moon.LAB in galaxy(it,1).worlds[0].moons }
-        step { launch(Pilot.VEGA,seed) }
+        val seed=(0..200).first { Moon.LAB in galaxy(it,7,0).worlds[0].moons }
+        step { move(Flight(seed,Pilot.VEGA,7,mix=0)) }
         render("Schmal")
         val m=vm.state.flight!!.map.worlds[0].moons.indexOf(Moon.LAB)
         ui.onNodeWithTag("planet-0").performClick()
@@ -107,6 +107,7 @@ class FlowTest {
         step { answer(state.round!!,"",emptySet(),true,15000) }
         step { next() }
         check(vm.state.flight!!.trail==mapOf(0 to m))
+        step { retire() }
         step { filter=Filter(timer=true,count=1);quiz() }
         val r=vm.state.round!!
         step { answer(r,mind.byId.getValue(r.current!!).solution,emptySet(),true,r.clock*1000L) }
@@ -128,9 +129,9 @@ class FlowTest {
         ui.onNodeWithContentDescription("Zurück zur Karte").performClick()
         settle()
         ui.onNodeWithTag("planet-11").assertExists()
-        val second=(0..9999).first { val m=galaxy(it,2);m.worlds.size==6 && m.suns.size==1 }
-        step {move(Flight(second,Pilot.LUNA,2))}
-        render("System2")
+        val second=(0..9999).first { val m=galaxy(it,5);m.worlds.size==6 && m.suns.size==1 }
+        step {move(Flight(second,Pilot.LUNA,5))}
+        render("System5")
         val worlds=vm.state.flight!!.map.worlds
         for(i in worlds.indices) {
             ui.onNodeWithTag("planet-$i").performClick()
@@ -170,6 +171,11 @@ class FlowTest {
         render("Zoom")
         tap("Im Shop landen")
         render("Shop")
+        ui.onNodeWithText("Quiz").assertDoesNotExist()
+        ui.onRoot().performTouchInput {swipeLeft()}
+        settle()
+        check(vm.page==0)
+        ui.onNodeWithText("Orbit-Shop").assertExists()
         step { move(state.flight!!.let { it.buy(it.offers.first()) }) }
         tap("Weiter · 2 Aufgaben")
         render("Mission")
@@ -186,18 +192,23 @@ class FlowTest {
         check(vm.state.flight!!.trail==mapOf(0 to -1))
         step {move(state.flight!!.copy(trail=mapOf(0 to -1,1 to 0,2 to -1)))}
         render("Boss")
-        ui.onNodeWithTag("sun-0").performClick()
+        ui.onNodeWithTag("sun-2").performClick()
         render("Sonne")
         tap("Herausfordern")
         render("Fight")
-        check(vm.state.round!!.current=="K000")
+        check(vm.state.round!!.ids.all {id->vm.mind.byId.getValue(id).let {it.exam=="AP1" && it.kind==Kind.SINGLE && it.module=="A02"}})
+        check(vm.state.round!!.options==2 && vm.state.round!!.clocks.all {it==0})
         repeat(3) {
             step { val r=state.round!!;answer(r,mind.byId.getValue(r.current!!).solution,emptySet(),true,15000) }
             step { next() }
         }
         check(vm.state.flight!!.cleared)
         tap("Ins nächste System")
-        check(vm.state.flight!!.sector==2)
+        check(vm.state.flight!!.sector==2 && vm.state.flight!!.capacity==7)
+        ui.onNodeWithText("Quiz").assertDoesNotExist()
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
+        settle()
+        ui.onNodeWithText("Reise aufgeben").assertExists()
         ui.onNodeWithText("Quiz").performClick()
         settle()
         render("Quiz")
@@ -338,5 +349,57 @@ class FlowTest {
             step {next()}
         }
         check(vm.state.round!!.done)
+    }
+    @Test fun pauseAndReturnWithAnswerAndScores() {
+        settle()
+        step {launch(Pilot.LUNA,80)}
+        step {land(0,-1)}
+        step {depart()}
+        val r=vm.state.round!!
+        val correct=vm.mind.byId.getValue(r.current!!).right.first()
+        ui.onNodeWithTag("option-$correct").performClick()
+        settle()
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
+        settle()
+        tap("Quiz")
+        check(vm.state.parked?.ids==r.ids && vm.state.parked?.selected==listOf(correct))
+        step {filter=Filter(count=1);quiz()}
+        step {endQuiz()}
+        step {ledger.close();load()}
+        check(vm.state.parked?.ids==r.ids)
+        tap("Reise")
+        check(vm.state.parked==null && vm.state.round!!.ids==r.ids)
+        ui.onNodeWithTag("option-$correct").assertIsSelected()
+        tap("Prüfen")
+        check(vm.state.ranking.single().points==vm.state.high)
+        step {next()}
+        step {retire()}
+        tap("Lokale Rangliste")
+        ui.onNodeWithText("#1").assertExists()
+        render("Ranking")
+    }
+    @Test fun illustratedCardsAndErrorDetails() {
+        settle()
+        val visual=Filter(visual=true)
+        check(visual.pool(vm.mind,emptySet()).size==42)
+        val cards=listOf("V00A","V01B","V02A","V15A","V04A","V19A","B06-M1")
+        step {quiz(cards)}
+        for((i,id) in cards.withIndex()) {
+            val q=vm.mind.byId.getValue(id)
+            if(q.exhibit!=null) {
+                ui.onNodeWithTag("chart").assertExists()
+                render("Grafik$i")
+                if(i==0) {
+                    ui.onNodeWithTag("chart").performClick()
+                    settle()
+                    ui.onNodeWithTag("chart-large").performClick()
+                    settle()
+                }
+            }
+            step {answer(state.round!!,if(q.kind==Kind.MULTI)"SELECT · GROUP BY" else "falsch",emptySet(),true,4000)}
+            ui.onNodeWithText("Antwort falsch").assertExists()
+            if(i==5 || i==6)render("Falsch$i")
+            step {next()}
+        }
     }
 }

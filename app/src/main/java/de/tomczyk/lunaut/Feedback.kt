@@ -195,16 +195,17 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
 @Composable fun Solution(q:Exercise,r:Round,f:Flight?,variant:Int) {
     val points=r.results.last()
     val ok=points==100 && !r.expired
-    val shade=if(q.open)Iris else if(ok)Sea else Haze
+    val shade=if(q.open)Iris else if(ok)Sea else Rose
     val message=when {
         r.expired->"Zeit abgelaufen"
         q.open->"Begriffsabgleich · $points %"
         ok->listOf("Richtig!","Volltreffer!","Genau richtig!")[variant.mod(3)]
-        else->"So geht’s"
+        r.answer.isBlank()->"Ausgelassen"
+        else->"Falsch"
     }
     Arrival(variant,if(q.kind==Kind.TERM && !ok)325 else 30) {
         Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(shade.copy(.115f),Panel)),
-            RoundedCornerShape(25.dp)).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+            RoundedCornerShape(25.dp)).then(if(ok || q.open)Modifier else Modifier.border(1.5.dp,Rose,RoundedCornerShape(25.dp))).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
             Line {
                 if(ok && !q.open) {
                     val calm=LocalCalm.current
@@ -214,11 +215,24 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                         scaleX=pop.value;scaleY=scaleX;rotationZ=(1f-pop.value)*48f
                     })
                 } else Box(Modifier.size(37.dp).background(shade.copy(.17f),CircleShape),contentAlignment=Alignment.Center) {
-                    Glyph(if(q.open)18 else 21,shade)
+                    Glyph(if(q.open)18 else 6,shade)
                 }
                 Title(message,20,shade,Modifier.weight(1f))
                 Label("${r.spent/1000} s",Haze)
             }
+            if(!ok && !q.open && r.answer.isNotBlank()) {
+                Label("DEINE ANTWORT",Rose)
+                val entries=if(q.kind==Kind.MULTI)choiceReview(q,r.answer) else listOf(r.answer to false)
+                for((part,hit) in entries) {
+                    val accent=if(hit)Sea else Rose
+                    Line(Modifier.background(accent.copy(.14f),RoundedCornerShape(15.dp)).padding(10.dp)) {
+                        Glyph(if(hit)5 else 6,accent,Modifier.size(21.dp))
+                        Copy(part.ifEmpty {"–"},accent,16,Modifier.weight(1f))
+                        Label(if(hit)"Richtig" else "Falsch",accent)
+                    }
+                }
+            }
+            if(!ok && !q.open && q.kind!=Kind.TERM)Label("RICHTIGE LÖSUNG",Sea)
             if(q.kind==Kind.TERM && "___" in q.prompt) {
                 if(!ok)Label("Lösung im Satz",Sea)
             } else if(q.choice) {
@@ -247,7 +261,7 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                 }
                 Copy("Der Vergleich erkennt Stichwörter. Andere Formulierungen können genauso richtig sein.",size=13)
             }
-            if(r.answer.isNotBlank() && (q.open || !ok) && q.kind!=Kind.TERM)
+            if(r.answer.isNotBlank() && q.open)
                 Copy("Deine Antwort · ${r.answer}",size=13)
             if(r.aid)Copy("Tipp verwendet",size=13)
             if(f!=null && f.message.isNotBlank()) {
@@ -256,7 +270,7 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                 if(gift!=null)Line {
                     Relic(gift,Modifier.size(52.dp),true)
                     Column(Modifier.weight(1f)){Label("Geborgen · "+itemName(gift),Honey);Copy(itemInfo(gift),size=13)}
-                } else if(!ok || !f.bag.any {msg.startsWith(itemName(it))})Copy(msg,if(ok)Honey else Haze,14)
+                } else if(!ok || !f.bag.any {msg.startsWith(itemName(it))})Copy(msg,if(ok)Honey else Rose,14)
             }
         }
     }

@@ -34,6 +34,22 @@ class SoundDeck(private val view:View) {
     private var pool:SoundPool?=null
     private var clips=emptyMap<Cue,Int>()
     private var track:MediaPlayer?=null
+    private val battles=intArrayOf(
+        R.raw.rival_00,R.raw.rival_01,R.raw.rival_02,R.raw.rival_03,R.raw.rival_04,R.raw.rival_05,
+        R.raw.rival_06,R.raw.rival_07,R.raw.rival_08,R.raw.rival_09,R.raw.rival_10,R.raw.rival_11,
+        R.raw.rival_12,R.raw.rival_13,R.raw.rival_14,R.raw.rival_15,R.raw.rival_16,R.raw.rival_17,
+        R.raw.rival_18,R.raw.rival_19,R.raw.rival_20,R.raw.rival_21,R.raw.rival_22,R.raw.rival_23,
+        R.raw.rival_24,R.raw.rival_25,R.raw.rival_26,R.raw.rival_27,R.raw.rival_28,R.raw.rival_29,
+        R.raw.rival_30
+    )
+    private var resource=R.raw.orbit_music
+    fun selectTheme(index:Int) {
+        val next=battles.getOrNull(index) ?: R.raw.orbit_music
+        if(next==resource)return
+        resource=next
+        stopTrack()
+        startTrack()
+    }
     private var prepared=false
     private var resumed=false
     private var granted=false
@@ -84,7 +100,7 @@ class SoundDeck(private val view:View) {
             val player=MediaPlayer()
             track=player
             player.setAudioAttributes(attributes)
-            context.resources.openRawResourceFd(R.raw.orbit_music).use {
+            context.resources.openRawResourceFd(resource).use {
                 player.setDataSource(it.fileDescriptor,it.startOffset,it.length)
             }
             player.isLooping=true
@@ -156,5 +172,5 @@ class SoundDeck(private val view:View) {
     val fx=LocalSound.current
     Toggle("Effekttöne",fx.effects,update=fx::setEffectsOn)
     Toggle("Haptik",fx.touch,update=fx::setTouchOn)
-    Toggle("Musik",fx.music,"Sternenpost · nur im Vordergrund",fx::setMusicOn)
+    Toggle("Musik",fx.music,"Sternenpost und 31 Kampfstücke",fx::setMusicOn)
 }

@@ -11,9 +11,10 @@ import kotlin.random.Random
 enum class Mode(val label:String) { ADAPT("Lernbedarf"), RANDOM("Zufall"), MARKS("Gemerkt"), ERRORS("Fehler"), OWN("Import"), CASE("Fallakte") }
 data class Filter(val mode:Mode=Mode.ADAPT,val paper:String="",val focus:Gap?=null,val file:String="",val subjects:Set<String> = emptySet(),val topics:Set<String> = emptySet(),
     val kinds:Set<Kind> = emptySet(),val exams:Set<String> = emptySet(),val fields:Set<Int> = emptySet(),
-    val levels:Set<Int> = emptySet(),val count:Int=10,val timer:Boolean=false,val recall:Boolean=false) {
+    val levels:Set<Int> = emptySet(),val count:Int=10,val timer:Boolean=false,val recall:Boolean=false,val visual:Boolean=false) {
+    val guided get()=mode==Mode.ADAPT && exams.isEmpty() && fields.isEmpty() && paper.isBlank() && subjects.isEmpty() && topics.isEmpty() && focus==null && !visual
     fun pool(mind:Mind,marks:Set<String>)=mind.bank.filter { q->
-        (focus?.fits(q)!=false) && (subjects.isEmpty() || q.subject in subjects) && (topics.isEmpty() || q.topic in topics) &&
+        (!visual || q.exhibit!=null) && (focus?.fits(q)!=false) && (subjects.isEmpty() || q.subject in subjects) && (topics.isEmpty() || q.topic in topics) &&
         (kinds.isEmpty() || q.kind in kinds) && (levels.isEmpty() || q.level in levels) &&
         (paper.isEmpty() || paper in q.tags) && (fields.isEmpty() || q.field in fields) && (exams.isEmpty() || q.exam in exams) &&
         when(mode) {
@@ -67,9 +68,11 @@ class Cabin(app:Application):AndroidViewModel(app) {
         reload()
         val saved=withContext(io){ledger.read()}
         val missing=saved.round?.ids?.any { it !in mind.byId }==true
-        state=saved.copy(round=if(missing)null else saved.round,
-            flight=if(!hasGame || (missing && saved.round?.game==true))null else saved.flight)
-        if(state.round?.game==false)page=1
+        val invalidPause=!hasGame || saved.parked?.ids?.any { it !in mind.byId }==true
+        state=saved.copy(ranking=saved.flight?.let {ranked(saved.ranking,it,System.currentTimeMillis())} ?: saved.ranking,round=if(missing)null else saved.round,
+            parked=if(invalidPause)null else saved.parked,
+            flight=if(invalidPause || (missing && saved.round?.game==true))null else saved.flight)
+        if(state.round?.game==false || state.parked!=null)page=1
         ready=true
     }
     private suspend fun reload() {
@@ -77,14 +80,16 @@ class Cabin(app:Application):AndroidViewModel(app) {
             val all=ledger.packs(base)
             val rows=base+all.filter { it.active }.flatMap { it.rows }
             val enabled=rows.mapTo(hashSetOf()) { it.id }
-            all to Mind(rows,ledger.history().filter { it.id in enabled })
+            val attempts=ledger.history()
+            val archive=if(attempts.size==4096)ledger.history(true).filter {it.id in enabled}.associateBy {it.id} else emptyMap()
+            all to Mind(rows,attempts.filter {it.id in enabled},archive)
         }
         packs=all
         mind=brain
     }
     private suspend fun commit(s:Save,attempt:Attempt?=null) {
         val before=mind
-        val updated=s.copy(high=maxOf(s.high,s.flight?.score ?: s.high))
+        val updated=s.copy(ranking=s.flight?.let {ranked(s.ranking,it,System.currentTimeMillis())} ?: s.ranking,high=maxOf(s.high,s.flight?.score ?: s.high))
         val after=withContext(io) {
             val brain=if(attempt==null)before else before.after(attempt)
             ledger.write(updated,attempt)
@@ -95,9 +100,23 @@ class Cabin(app:Application):AndroidViewModel(app) {
     }
     fun opt(calm:Boolean=state.calm,hard:Boolean=state.hardcore,look:Look=state.look)=work {commit(state.copy(calm=calm,hardcore=hard,look=look))}
     fun mark(id:String)=work {commit(state.copy(marks=if(id in state.marks)state.marks-id else state.marks+id))}
-    fun launch(pilot:Pilot,seed:Int=Random.nextInt())=work { commit(state.copy(flight=Flight(seed,pilot),round=null)) }
-    fun retire()=work {commit(state.copy(flight=null,round=null))}
-    fun move(f:Flight)=work {commit(state.copy(flight=f))}
+    fun launch(pilot:Pilot,seed:Int=Random.nextInt())=work { commit(state.copy(flight=Flight(seed,pilot,mix=mind.advancedPercent),round=null)) }
+    fun retire()=work {commit(state.copy(flight=null,round=null,parked=null));page=0}
+    fun park(r:Round,ms:Long,value:String,picks:List<Int>,writing:Boolean)=work {
+        if(state.round!=r || !r.game)return@work
+        val paused=if(r.feedback)r else r.copy(spent=ms,draft=value,selected=picks,writing=writing)
+        commit(state.copy(round=null,parked=paused))
+        page=1
+    }
+    fun resumeTrip() {
+        val parked=state.parked
+        if(parked==null)page=0
+        else work {commit(state.copy(round=parked,parked=null));page=0}
+    }
+    fun move(f:Flight)=work {
+        val changed=f.sector!=state.flight?.sector && state.flight?.cleared==true
+        commit(state.copy(flight=if(changed)f.copy(mix=mind.advancedPercent) else f))
+    }
     fun land(i:Int,m:Int)=work {
         val f=state.flight!!.enter(i,m)
         if(f.shopping || f.route==Moon.LAB)commit(state.copy(flight=f)) else fly(f)
@@ -113,9 +132,10 @@ class Cabin(app:Application):AndroidViewModel(app) {
         require(cards.size==f.count){"Dieser Flug braucht den KDM-Katalog."}
         val typed=cards.indices.filter { !cards[it].choice || state.hardcore || f.force(it) }.toSet()
         val clocks=cards.mapIndexed { i,q-> f.seconds(q,i in typed) }
-        commit(state.copy(flight=f,round=Round(cards.map { it.id },f.salt,true,typed,clocks)))
+        commit(state.copy(flight=f,round=Round(cards.map { it.id },f.salt,true,typed,clocks,options=f.stage.choices)))
     }
     fun quiz(repeat:List<String>?=null)=work {
+        require(state.round?.game!=true)
         val f=filter
         val seed=Random.nextInt()
         val rows=withContext(io) {
@@ -125,7 +145,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
                 if(f.mode==Mode.CASE && pool.isNotEmpty()) {
                     val family=pool.random(Random(seed)).family
                     pool.filter { it.family==family }.sortedBy { it.id }.take(f.count)
-                } else if(f.mode==Mode.ADAPT)mind.plan(pool,f.count,seed,System.currentTimeMillis(),recall=f.recall)
+                } else if(f.mode==Mode.ADAPT)mind.plan(pool,f.count,seed,System.currentTimeMillis(),recall=f.recall,course=f.guided)
                 else pool.shuffled(Random(seed)).take(f.count)
             }
         }
@@ -166,7 +186,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val place=state.flight?.takeIf {r.game}?.let { f->
             f.rival?.name ?: f.route?.title ?: f.map.worlds.getOrNull(f.site)?.name
         }.orEmpty()
-        val result=r.copy(newDay=newDay,place=place,results=r.results+grade.score,feedback=true,answer=response,expired=expired,
+        val result=r.copy(record=outcome!=null && outcome.flight.score>state.high,newDay=newDay,place=place,results=r.results+grade.score,feedback=true,draft="",selected=emptyList(),writing=false,answer=response,expired=expired,
             steps=outcome?.stages.orEmpty(),spent=ms)
         commit(state.copy(flight=outcome?.flight ?: state.flight,round=result,days=if(newDay)state.days+day else state.days),a)
         if(newDay)LearningReminder.clearNotification(getApplication())
@@ -174,7 +194,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     fun next()=work {
         val r=state.round!!
         require(r.feedback)
-        val next=r.copy(feedback=false,newDay=false,place="",answer="",steps=emptyList(),spent=0,aid=false,expired=false)
+        val next=r.copy(feedback=false,record=false,newDay=false,place="",answer="",steps=emptyList(),spent=0,aid=false,expired=false)
         commit(state.copy(round=if(r.game && (next.done || state.flight!!.dead))null else next))
     }
     fun inspect(uri:Uri)=work {

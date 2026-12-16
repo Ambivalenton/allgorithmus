@@ -13,13 +13,13 @@ data class Exercise(
     val skill:String, val family:String, val task:String, val level:Int, val kind:Kind, val prompt:String,
     val solution:String, val why:String, val options:List<String> = emptyList(), val right:Set<Int> = emptySet(),
     val aliases:List<String> = emptyList(), val criteria:List<List<String>> = emptyList(), val unit:String="",
-    val tolerance:Double=0.0, val tags:List<String> = emptyList(), val source:String="", val recall:String=prompt
+    val tolerance:Double=0.0, val tags:List<String> = emptyList(), val source:String="", val recall:String=prompt,val exhibit:Exhibit?=null
 ) {
     val choice get()=options.isNotEmpty()
     val open get()=kind==Kind.TEXT
     val seconds=when(kind) {
         Kind.NUMBER->65; Kind.TEXT->105; Kind.MULTI->40; Kind.TERM->28; Kind.SINGLE->22
-    }+prompt.length/6+4*(level-1)
+    }+prompt.length/6+4*(level-1)+(if(exhibit!=null)18 else 0)
     val calculation=kind==Kind.NUMBER || skill.startsWith("fall.") || (choice && decimal(solution)!=null)
     val focus get()=if(field==0)exam else "$exam · LF $field"
     val levelName get()=listOf("Einstieg","Grundlagen","Anwendung","Transfer","Vertiefung")[level-1]
@@ -38,30 +38,66 @@ fun decimal(s:String,unit:String=""):Double? {
     return norm.replace(',','.').toDoubleOrNull()?.takeIf { it.isFinite() }
 }
 data class Grade(val score:Int,val missing:List<String> = emptyList()) { val correct get()=score==100 }
+// Single edit or adjacent swap, only in sufficiently long words. Never fuzz codes or quantities.
+internal fun nearWord(a:String,b:String):Boolean {
+    if(a==b)return true
+    if(min(a.length,b.length)<5 || max(a.length,b.length)<6 || abs(a.length-b.length)>1 ||
+        a.any {!it.isLetter()} || b.any {!it.isLetter()})return false
+    val i=a.commonPrefixWith(b).length
+    if(a.length!=b.length) {
+        val longer=if(a.length>b.length)a else b
+        val shorter=if(a.length>b.length)b else a
+        return longer.substring(i+1)==shorter.substring(i)
+    }
+    return a.substring(i+1)==b.substring(i+1) || (i+1<a.length && a[i]==b[i+1] && a[i+1]==b[i] &&
+        a.substring(i+2)==b.substring(i+2))
+}
+private fun matches(raw:String,target:String,blocked:Set<String>):Boolean {
+    val a=signature(raw)
+    val b=signature(target)
+    if(a==b)return true
+    if(a in blocked || target.any {it.isDigit()} || target.uppercase()==target || a.length>90 || b.length>90)return false
+    val words=clean(raw).split(" ")
+    val keys=clean(target).split(" ")
+    if(words.size!=keys.size)return false
+    val mismatches=words.indices.filter {words[it]!=keys[it]}
+    if(mismatches.size!=1)return false
+    val i=mismatches.first()
+    return nearWord(words[i],keys[i])
+}
+// Reserve exact matches before trying a typo, so a response can never fill two slots.
+internal fun choiceReview(q:Exercise,raw:String):List<Pair<String,Boolean>> {
+    val parts=if(q.right.size==1)listOf(raw) else raw.split(Regex("""\s*(?:;|·|\n|,)\s*"""))
+    val blocked=q.options.filterIndexed {i,_->i !in q.right}.map(::signature).toSet()
+    val keys=q.criteria.toMutableList()
+    val found=BooleanArray(parts.size)
+    for(exact in listOf(true,false))for((i,item) in parts.withIndex()) {
+        if(found[i])continue
+        val idx=keys.indexOfFirst {group->group.any {
+            if(exact)signature(it)==signature(item) else !q.calculation && matches(item,it,blocked)
+        }}
+        if(idx>=0){keys.removeAt(idx);found[i]=true}
+    }
+    return parts.mapIndexed {i,item->item to found[i]}
+}
 fun evaluate(q:Exercise,raw:String,picks:Set<Int> = emptySet()):Grade {
     fun check(hit:Boolean)=Grade(if(hit)100 else 0)
     if(q.choice && picks.isNotEmpty())return check(picks==q.right)
     if(raw.isBlank())return Grade(0)
     return when(q.kind) {
         Kind.NUMBER->check(decimal(raw,q.unit)?.let { abs(it-q.solution.toDouble())<=q.tolerance+1e-9 }==true)
-        Kind.TERM->check((q.aliases+q.solution).any { signature(it)==signature(raw) })
+        Kind.TERM->check((q.aliases+q.solution).any { matches(raw,it,emptySet()) })
         Kind.SINGLE,Kind.MULTI-> {
             if(q.calculation && q.right.size==1 && decimal(q.solution)!=null && decimal(raw)!=null)
                 return check(decimal(raw)==decimal(q.solution))
-            val parts=if(q.right.size==1)listOf(raw) else raw.split(Regex("""\s*(?:;|·|\n|,)\s*"""))
-            val values=parts.map(::signature).toMutableList()
-            val pass=q.criteria.all { group->
-                val k=values.indexOfFirst { item-> group.any { signature(it)==item } }
-                if(k>=0)values.removeAt(k)
-                k>=0
-            }
-            check(pass && values.isEmpty())
+            val parts=choiceReview(q,raw)
+            check(parts.size==q.right.size && parts.all { it.second })
         }
         Kind.TEXT-> {
             val text=" "+clean(raw).replace(Regex("""[^\p{L}\d]+""")," ")+" "
             val missing=q.criteria.filterNot { words->words.any { w->
                 val token=clean(w).replace(Regex("""[^\p{L}\d]+""")," ").trim()
-                token.isNotBlank() && " $token " in text
+                token.isNotBlank() && (" $token " in text || (token.length>=6 && text.split(" ").any {nearWord(it,token)}))
             } }.map { it.first() }
             Grade(100-100*missing.size/q.criteria.size.coerceAtLeast(1),missing)
         }
@@ -88,11 +124,31 @@ private data class Observation(val q:Exercise,val a:Attempt) {
 }
 
 /** Causal replay. Only pre-answer features enter the hidden layer, never game rewards. */
-class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>,previous:Mind?) {
-    constructor(bank:List<Exercise>,history:List<Attempt>):this(bank,history,null)
-    fun after(a:Attempt)=Mind(bank,(history+a).takeLast(4096),this)
+class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>,previous:Mind?,archive:Map<String,Attempt>) {
+    constructor(bank:List<Exercise>,history:List<Attempt>,archive:Map<String,Attempt> = emptyMap()):this(bank,history,null,archive)
+    fun after(a:Attempt)=Mind(bank,(history+a).takeLast(4096),this,emptyMap())
     val byId:Map<String,Exercise> =previous?.byId ?: bank.associateBy { it.id }
-    val last=history.associateBy { it.id }
+    val last:Map<String,Attempt> =if(previous==null)archive+history.associateBy {it.id}
+        else previous.last+(history.last().id to history.last())
+    val ap1Breadth by lazy { last.keys.count {byId[it]?.exam=="AP1" && !it.startsWith("local-")} }
+    val advancedPercent get()=((ap1Breadth-80)*65/320).coerceIn(0,65)
+    private val maturity by lazy { (last.keys.count { it in byId && !it.startsWith("local-") }/400.0).coerceIn(0.0,1.0) }
+    val reviewPercent get()=(10+55*maturity).roundToInt()
+    // Keep an error unresolved until two separate, unassisted successes.
+    private val pressure by lazy {
+        val counts=hashMapOf<String,Int>()
+        val streak=hashMapOf<String,Int>()
+        for(a in history) {
+            if(a.points<100 || a.aided) {
+                counts[a.id]=min(6,(counts[a.id] ?: 0)+1)
+                streak[a.id]=0
+            } else if(!a.retry) {
+                streak[a.id]=(streak[a.id] ?: 0)+1
+                if(streak.getValue(a.id)>=2)counts.remove(a.id)
+            }
+        }
+        counts
+    }
     private val seen=ArrayList<Observation>()
     private val random=Random(311)
     private val layer=Array(12) { DoubleArray(20) { random.nextDouble(-.37,.37) } }
@@ -236,64 +292,94 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         }
         unresolved?.q ?: gaps.firstOrNull()?.let { gap->seen.lastOrNull { gap.fits(it.q) }?.q }
     }
-    fun plan(pool:List<Exercise>,count:Int,seed:Int,now:Long,level:Int=2,recall:Boolean=false):List<Exercise> {
+    fun plan(pool:List<Exercise>,count:Int,seed:Int,now:Long,level:Int=2,recall:Boolean=false,course:Boolean=false):List<Exercise> {
+        if(pool.isEmpty() || count<=0)return emptyList()
+        if(course) {
+            val first=pool.filter {it.exam=="AP1" && !it.id.startsWith("local-")}
+            if(first.isNotEmpty()) {
+                val upper=pool.filter {it.exam!="AP1" && !it.id.startsWith("local-")}
+                val quota=(count*advancedPercent+Random(seed).nextInt(100))/100
+                val high=min(upper.size,quota)
+                val basics=plan(first,count-high,seed,now,if(ap1Breadth<35)1 else level,recall)
+                if(high==0)return basics
+                val later=plan(upper,high,seed xor 7867,now,level,recall)
+                return (basics+later).shuffled(Random(seed))
+            }
+        }
         val rng=Random(seed)
         val weak=target
         val gap=gaps.take(3)
-        if(pool.isEmpty() || count<=0)return emptyList()
+        val progress=maturity
+        val subjectCount=last.keys.mapNotNull {byId[it]?.subject}.groupingBy {it}.eachCount()
+        val previousFamilies=last.keys.mapNotNullTo(hashSetOf()) {byId[it]?.family}
         val rough=pool.map { q->
             val old=last[q.id]
+            val amount=pressure[q.id] ?: 0
             val value=when {
-                old==null->18.0
-                old.due<=now->30.0+(100-old.points)*.15+8*(1-retention(old,now))
-                else->-16.0
+                old==null->if(q.family in previousFamilies)19.0 else 35.0
+                old.due<=now->27.0+amount*16+8*(1-retention(old,now))
+                else->-36.0
             }
-            val rank=value+when {
+            val focus=when {
                 q.skill==weak?.skill && q.id!=weak.id->32
                 weak?.topic==q.topic->20
                 gap.any { it.fits(q) }->12
                 else->0
-            }-7*abs(q.level-level)+rng.nextDouble(18.0)
+            }
+            val rank=value+focus*(.12+.88*progress)-10*abs(q.level-level)+rng.nextDouble(16.0)-
+                min(16,subjectCount[q.subject] ?: 0)*(.8-.6*progress)
             q to rank
-        }.sortedByDescending { it.second }
-        // Keep separate retrieval lanes for overdue, unseen and transfer questions.
-        // Expensive similarity and neural scoring only run on the shortlist.
-        val width=max(96,count*6)
-        val shortlist=if(rough.size<=width || seen.isEmpty())rough else {
-            val candidates=linkedMapOf<String,Pair<Exercise,Double>>()
-            fun keep(k:Int,accept:(Exercise)->Boolean) {
-                val unique=hashSetOf<String>()
-                for(item in rough) {
-                    val q=item.first
-                    if(accept(q) && unique.add(q.family))candidates[q.id]=item
-                    if(unique.size>=k)break
+        }.sortedByDescending {it.second}
+        val width=max(72,count*5)
+        val shortlist=if(rough.size<=width)rough else {
+            val selected=linkedMapOf<String,Pair<Exercise,Double>>()
+            val quota=mutableMapOf<String,Int>()
+            val families=hashSetOf<String>()
+            var fresh=0
+            var reviews=0
+            for(pair in rough) {
+                val q=pair.first
+                val old=last[q.id]
+                val k=quota.getOrDefault(q.subject,0)
+                val unique=families.add(q.family)
+                if(selected.size<count || unique && (old==null && (k<4 || fresh<width) ||
+                        old!=null && old.due<=now && reviews<width/2)) {
+                    selected[q.id]=pair
+                    if(old==null){fresh++;quota[q.subject]=k+1}
+                    else reviews++
                 }
             }
-            keep(width){true}
-            keep(width/3){(last[it.id]?.due ?: Long.MAX_VALUE)<=now}
-            keep(width/3){it.id !in last}
-            if(weak!=null)keep(count){it.skill==weak.skill && it.family!=weak.family && it.id !in last}
-            if(candidates.size<count)rough.take(count).forEach { candidates[it.first.id]=it }
-            candidates.values.toList()
+            selected.values.toList()
         }
-        val priority=if(seen.isEmpty())shortlist.map { it.first } else shortlist.map { (q,rank)->
-            val p=predict(q,now,recall || !q.choice).probability
-            q to rank-min(1.0,seen.size/16.0)*abs(p-.66)*45
+        val priority=shortlist.map { (q,rank)->
+            val penalty=if(seen.isEmpty())0.0 else min(1.0,seen.size/24.0)*abs(predict(q,now,recall || !q.choice).probability-.68)*36
+            q to rank-penalty
         }.sortedByDescending { it.second }.map { it.first }
         val fresh=priority.filter { it.id !in last }
-        val due=priority.filter { (last[it.id]?.due?:Long.MAX_VALUE)<=now }
-        val probe=fresh.filter { it.skill==weak?.skill && it.family!=weak.family }
+        // Later, repeated misses take precedence over a fresh, merely overdue success.
+        val due=priority.filter { (last[it.id]?.due?:Long.MAX_VALUE)<=now }.let { lane->
+            if(progress<.35)lane else lane.sortedByDescending { pressure[it.id] ?: 0 }
+        }
+        val reviews=min(due.size,(count*reviewPercent/100.0+rng.nextDouble()).toInt())
         val ids=hashSetOf<String>()
         val families=hashSetOf<String>()
+        val exposures=mutableMapOf<String,Int>()
         return buildList {
-            repeat(minOf(count,priority.size)) { i->
-                val requested=when(i%10) {0->probe;2,5,8->due;3,7->fresh;else->priority}
+            val n=min(count,priority.size)
+            repeat(n) { i->
+                val review=(i+1)*reviews/n>i*reviews/n
+                val lane=if(review)due else fresh
+                val options=lane.filter { it.family !in families }
                 val prev=lastOrNull()
-                fun diverse(q:Exercise)=q.family !in families && (prev?.topic!=q.topic || prev.kind!=q.kind)
-                val pick=requested.firstOrNull(::diverse) ?: requested.firstOrNull { it.family !in families }
-                    ?: priority.firstOrNull(::diverse) ?: priority.firstOrNull { it.family !in families }
-                    ?: priority.first { it.id !in ids }
+                val pick=when {
+                    options.isEmpty()->priority.firstOrNull {it.family !in families} ?: priority.first {it.id !in ids}
+                    review->options.first()
+                    else->options.withIndex().minBy { (j,q)->
+                        (exposures[q.subject] ?: 0)*180+j+(if(prev?.topic==q.topic)45 else 0)
+                    }.value
+                }
                 add(pick);ids+=pick.id;families+=pick.family
+                exposures[pick.subject]=1+(exposures[pick.subject] ?: 0)
             }
         }
     }

@@ -104,13 +104,13 @@ private fun DrawScope.emblem(path:Path,c:Color,thickness:Float) {
 @Composable fun ModuleTray(f:Flight,onSell:((Int)->Unit)?=null) {
     var selected by remember(f.bag) {mutableIntStateOf(-1)}
     val active=selected.takeIf { it in f.bag }
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-        repeat(6) { slot->
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+        repeat(minOf(f.capacity,maxOf(6,f.bag.size+1))) { slot->
             val id=f.bag.getOrNull(slot)
             val chosen=id==active && active!=null
             val radius by animateDpAsState(if(chosen)14.dp else 30.dp,spring(.58f,390f),label="Sockel")
             val shape=RoundedCornerShape(radius)
-            Box(Modifier.weight(1f).heightIn(min=48.dp).clip(shape).background(if(chosen)Loft else Panel.copy(.78f))
+            Box(Modifier.size(48.dp).clip(shape).background(if(chosen)Loft else Panel.copy(.78f))
                 .border(1.dp,if(chosen)Iris else Haze.copy(.16f),shape)
                 .then(if(id==null)Modifier else Modifier.testTag("module-$slot").semantics {this.selected=chosen}
                     .clickable { selected=if(chosen)-1 else id }),

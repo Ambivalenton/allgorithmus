@@ -82,7 +82,9 @@ import androidx.compose.ui.unit.sp
             }
             AnimatedContent(f.mode,label="Fokus") { mode->
                 Copy(when(mode) {
-                    Mode.ADAPT->f.focus?.label ?: mind.target?.takeIf { it in f.pool(mind,marks) }?.let { "Fokus · ${it.topic}" } ?: "Neue Fragen und fällige Wiederholungen"
+                    Mode.ADAPT->if(f.guided) {
+                        if(mind.advancedPercent==0)"AP1 · zuerst neue Aufgaben" else "AP1 und AP2 · ${mind.reviewPercent} % Wiederholung bei Fälligkeit"
+                    } else f.focus?.label ?: mind.target?.takeIf { it in f.pool(mind,marks) }?.let { "Fokus · ${it.topic}" } ?: "Neue Fragen und fällige Wiederholungen"
                     Mode.RANDOM->"Zufall aus deiner Auswahl"
                     Mode.MARKS->"Deine gespeicherten Fragen"
                     Mode.ERRORS->"Zuletzt noch unsicher"
@@ -92,7 +94,7 @@ import androidx.compose.ui.unit.sp
             }
             val hints=listOf((f.subjects+f.topics).joinToString().ifEmpty{"Alle Fächer"},
                 (f.exams+listOf(f.paper).filter { it.isNotBlank() }+f.fields.map { "LF $it" }+f.levels.map { "Stufe $it" }).joinToString().ifEmpty{"Alle Lernfelder"},
-                "${f.count} Aufgaben · "+if(f.kinds.isEmpty())"Gemischt" else f.kinds.joinToString { it.title },
+                "${f.count} Aufgaben · "+if(f.visual)"Schaubilder" else if(f.kinds.isEmpty())"Gemischt" else f.kinds.joinToString { it.title },
                 dossiers[f.file]?.firstOrNull()?.prompt?.substringBefore(" · ") ?: "Zufall")
             Column(Modifier.clip(RoundedCornerShape(24.dp)),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 for(i in 0..if(f.mode==Mode.CASE)3 else 2) {
@@ -126,7 +128,7 @@ import androidx.compose.ui.unit.sp
                 TextButton({vm.filter=when(section){
                     0->f.copy(subjects=emptySet(),topics=emptySet(),file="")
                     1->f.copy(exams=emptySet(),paper="",levels=emptySet(),fields=emptySet(),file="")
-                    2->f.copy(kinds=emptySet(),count=10)
+                    2->f.copy(kinds=emptySet(),count=10,visual=false)
                     else->f.copy(file="")
                 }}){Text("Alle")}
             }
@@ -162,6 +164,7 @@ import androidx.compose.ui.unit.sp
                         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             for(n in listOf(5,10,15,20,30,50))FilterChip(f.count==n,{vm.filter=f.copy(count=n)},{Text(n.toString())})
                         }
+                        Toggle("Nur mit Schaubild",f.visual){vm.filter=f.copy(visual=it)}
                         Label("Fragetypen")
                         Chips(Kind.entries,f.kinds,{it.title}){vm.filter=f.copy(kinds=it)}
                     }
@@ -220,6 +223,8 @@ import androidx.compose.ui.unit.sp
             Title("$n / ${log.size}",34)
             Copy("Richtig  ·  $today fällig")
             WaveTrack(n.toFloat()/log.size.coerceAtLeast(1))
+            Label("${mind.ap1Breadth} verschiedene AP1-Aufgaben",Sea)
+            Copy(if(mind.advancedPercent==0)"Ab 85 verschiedenen AP1-Aufgaben mischen sich weitere Prüfungsbereiche dazu." else "Anteil weiterer Prüfungsbereiche · ca. ${mind.advancedPercent} %",size=13)
             if(mind.gaps.isEmpty())Copy("Nach ein paar unterschiedlichen Aufgaben siehst du hier deinen Lernbedarf.")
             mind.gaps.take(4).forEach { gap->
                 Line {
@@ -251,7 +256,7 @@ import androidx.compose.ui.unit.sp
                 }
             }
         }
-        Fold("Wie lernt Lunaut?") {
+        Fold("Wie lernt Learnaut?") {
             Copy("Ein kleines neuronales Netz lernt auf dem Gerät aus Treffern, Bearbeitungszeit, Aufgabenmerkmalen und Antwortform. Neue Fälle prüfen, ob der Transfer klappt. Schnelle Wiederholungen und offene Antworten zählen weniger.")
             Copy("Das sind Übungshinweise und keine Prüfungsprognosen. Der nächste Abruf liegt je nach Ergebnis zwischen zehn Minuten und 60 Tagen. Zeitvergleiche beruhen auf geschätzten Richtzeiten.")
             Copy("${mind.bank.size} aktive Aufgaben · eigene Übungsfälle zu den KDM-Lernfeldern. Keine offiziellen IHK-Prüfungsfragen.")
@@ -271,7 +276,7 @@ import androidx.compose.ui.unit.sp
             Fold("Prompt ansehen") { SelectionContainer { Copy(prompt,size=13) } }
             Action(if(copied)"Kopiert" else "Prompt kopieren",icon=if(copied)5 else 14) {
                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                    .setPrimaryClip(ClipData.newPlainText("Lunaut",prompt))
+                    .setPrimaryClip(ClipData.newPlainText("Learnaut",prompt))
                 copied=true
             }
         }
@@ -305,7 +310,7 @@ import androidx.compose.ui.unit.sp
                     AudioOptions()
                 }
                 Copy("Systemfarbe folgt deinem Gerät. Die Farbe des App-Symbols stellst du im Launcher ein.",size=14)
-                Label("Lunaut ${androidx.compose.ui.res.stringResource(R.string.release_name)}  ·  ${mind.bank.size} Aufgaben")
+                Label("Learnaut ${androidx.compose.ui.res.stringResource(R.string.release_name)}  ·  ${mind.bank.size} Aufgaben")
             }
           }
         }

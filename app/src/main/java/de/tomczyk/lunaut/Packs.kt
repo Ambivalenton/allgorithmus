@@ -7,7 +7,7 @@ import java.security.MessageDigest
 internal fun JSONArray.strings()=List(length()){ getString(it) }
 internal fun JSONArray.ints()=List(length()){ getInt(it) }
 private fun digest(value:String)=MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
-private const val header="# Lunaut 1"
+private const val header="# Learnaut 1"
 private val fence="```"
 
 fun Mind.promptFor(course:Exercise?=target ?: bank.firstOrNull { it.module=="C02" }):String {
@@ -58,7 +58,7 @@ data class Pack(val key:String,val active:Boolean,val rows:List<Exercise>)
 fun parseBundle(raw:String,bank:List<Exercise>):BundlePreview {
     require(raw.toByteArray().size<=524288){"Maximal 512 KiB pro Datei."}
     val lines=raw.removePrefix("\uFEFF").trim().lines()
-    require(lines.size>=4 && lines.first().trim()==header && lines[1].trim().equals(fence+"json",true) && lines.last().trim()==fence) {
+    require(lines.size>=4 && lines.first().trim() in listOf(header,"# Lunaut 1") && lines[1].trim().equals(fence+"json",true) && lines.last().trim()==fence) {
         "Es fehlen die Überschrift „$header“ oder der JSON-Codeblock."
     }
     val data=lines.drop(2).dropLast(1).joinToString("\n")

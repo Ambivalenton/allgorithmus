@@ -19,11 +19,13 @@ import androidx.compose.ui.unit.*
 import java.math.BigInteger
 import kotlin.math.*
 
+internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
+
 /** A value, two harmonics, and a moving impulse on each hit. Only drawing reads the idle clock. */
 @Composable fun WaveTrack(fraction:Float,modifier:Modifier=Modifier,signal:Int=0,beat:Float=0f) {
-    val t by drift(2850)
+    val t by (LocalWave.current ?: drift(2850))
     val calm=LocalCalm.current
-    val high by animateColorAsState(when {signal<0->Iris;signal>0->Honey;else->Sea},tween(if(calm)0 else 240),label="Sternenspur")
+    val high by animateColorAsState(when {signal<0->Rose;signal>0->Honey;else->Sea},tween(if(calm)0 else 240),label="Sternenspur")
     val low=if(signal<0)Haze else Iris
     val bg=Haze.copy(.23f)
     val progress by animateFloatAsState(fraction,if(calm)snap() else spring(.71f,270f),label="Kurs")
@@ -64,7 +66,7 @@ import kotlin.math.*
                 val crest=h*fall*(if(signal<0).16f else .32f+.4f*strength)
                 val theta=x/10.dp.toPx()-time
                 val y=h+crest*(sin(theta)+.22f*sin(theta*2-time))
-                val y2=h-crest*.74f*cos(theta*.69f-time)
+                val y2=h-crest*.74f*echoWave(x/10.dp.toPx(),time)
                 if(i==0){path.moveTo(start,y);echo.moveTo(start,y2)}
                 else {path.lineTo(x+start,y);echo.lineTo(x+start,y2)}
             }
@@ -136,9 +138,9 @@ private fun iconFor(name:String)=when {
     val time=remember(key,stages,replay,calm){ Animatable(if(calm)goal+1f else 0f) }
     LaunchedEffect(time) {
         if(!calm && win) {
-            val stepMs=(2150/goal).coerceIn(155,350)
+            val stepMs=(2050/goal).coerceIn(35,330)
             time.animateTo(goal.toFloat(),tween(stepMs*goal,easing=LinearEasing))
-            time.animateTo(goal+1f,tween(495,easing=LinearEasing))
+            time.animateTo(goal+1f,tween(740,easing=LinearEasing))
         }
     }
     val i=floor(time.value).toInt().coerceAtMost(goal)
@@ -149,21 +151,59 @@ private fun iconFor(name:String)=when {
     val delta=stages.lastOrNull()?.second ?: BigInteger.ZERO
     val gain=if(finished)delta else betweenScores(stages.getOrNull(i-1)?.second ?: BigInteger.ZERO,
         stages[i].second,FastOutSlowInEasing.transform(progress))
-    val score=if(win)betweenScores(f.score-delta,f.score,if(finished)FastOutSlowInEasing.transform(progress) else 0f) else f.score
+    // Credit part of each multiplier immediately and carry the rest into the last jump.
+    val buildUp=if(win)minOf(gain,delta)*3.toBigInteger()/5.toBigInteger() else BigInteger.ZERO
+    val score=if(win)f.score-delta+if(finished)betweenScores(buildUp,delta,FastOutSlowInEasing.transform(progress)) else buildUp else f.score
     val badge=if(finished)"Gutschrift" else stages[i].first
-    val tone=if(win)Honey else if(r.feedback)Iris else Sea
+    val tone=if(win)Honey else if(r.feedback)Rose else Sea
+    val power=(.28f+min(12,delta.toString().length)*.045f+min(goal,8)*.026f).coerceAtMost(1f)
+    val cross=win && f.score.toString().length>(f.score-delta).toString().length
+    val flare=if(calm || !win)0f else if(finished)sin(progress*PI.toFloat()).coerceAtLeast(0f) else pulse*.38f
+    val accent=Sea
+    val pop=if(finished)flare else pulse*.32f
+    LaunchedEffect(finished,win,replay) {
+        if(finished && win && !calm)fx.cue(if(cross)Cue.DAY else Cue.SPARK)
+    }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
         .background(Brush.horizontalGradient(listOf(Panel,tone.copy(if(win).14f else .055f))))
+        .drawBehind {
+            if(flare<=0f)return@drawBehind
+            val radius=size.width*(.17f+power*.33f)
+            val origin=Offset(size.width*.18f,38.dp.toPx())
+            drawCircle(Brush.radialGradient(listOf(tone.copy(flare*.34f),Color.Transparent),origin,radius),radius,origin)
+            val x=size.width*(if(finished)progress else time.value/goal)
+            drawLine(accent.copy(.15f*flare),Offset(x+42.dp.toPx(),0f),Offset(x-45.dp.toPx(),size.height),22.dp.toPx())
+            if(finished)for(n in 0 until 22) {
+                val a=n*2.39996f
+                val ray=Offset(cos(a),sin(a))
+                val d=(20+progress*(46+9*(n%7))*power).dp.toPx()
+                val o=origin+ray*d
+                val c=(if(n%3==0)accent else tone).copy(.82f*flare)
+                if(n%2==0)star(o,(2+3*power).dp.toPx(),c)
+                else drawLine(c,o,o+ray*10.dp.toPx(),1.7.dp.toPx(),StrokeCap.Round)
+            }
+        }
         .then(if(win)Modifier.testTag("score-details").semantics {
             contentDescription="Punkteberechnung · ${number(delta)} Punkte hinzugefügt"
         }.clickable {details=!details} else Modifier)
         .padding(start=13.dp,end=13.dp,top=9.dp,bottom=3.dp)) {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) {
-                Label("PUNKTE",Haze)
+                Label(when {
+                    !win->"PUNKTE"
+                    finished && r.record->"REKORD!"
+                    finished && cross->"LEVEL UP!"
+                    f.combo>=6->"SERIE ×${1+f.combo/3}"
+                    goal>=5->"KASKADE!"
+                    else->"PUNKTE"
+                },if(win)Honey else Haze)
                 val value=number(score)
                 Title(value,if(value.length<=8)27 else if(value.length<=12)21 else 16,Honey,Modifier.graphicsLayer {
-                    scaleX=1f+if(finished)pulse*.115f else 0f;scaleY=scaleX;transformOrigin=TransformOrigin(0f,.5f)
+                    scaleX=1f+pop*power*(if(value.length<7).26f else .09f)
+                    scaleY=1f+pop*power*.25f
+                    translationY=-pop*power*6.dp.toPx()
+                    rotationZ=-pop*power*4
+                    transformOrigin=TransformOrigin(0f,.5f)
                 })
             }
             if(win) {
@@ -173,7 +213,7 @@ private fun iconFor(name:String)=when {
                     rotationZ=pulse*13;scaleX=1+.2f*pulse;scaleY=scaleX
                 })
                 Column(Modifier.weight(1.14f),horizontalAlignment=Alignment.End) {
-                    Text(if(finished)"Gutgeschrieben" else badge,color=if(finished)Sea else Milk,
+                    Text(if(!finished)badge else if(r.record)"Bestleistung" else "Gutgeschrieben",color=if(finished)Sea else Milk,
                         fontSize=13.sp,lineHeight=16.sp,fontWeight=FontWeight.SemiBold)
                     Title("+"+number(gain),if(gain.toString().length>8)16 else 22,Sea,Modifier.graphicsLayer {
                         translationY=-pulse*3.dp.toPx();scaleX=1+.1f*pulse;scaleY=scaleX
@@ -196,7 +236,7 @@ private fun iconFor(name:String)=when {
                 }
             }
             val arithmetic=remember(stages,i){expression(stages.take(min(i+1,goal)))}
-            if(goal>1 && arithmetic.any {it in "+×÷"})Text(arithmetic,modifier=Modifier.padding(bottom=5.dp),
+            if(goal in 2..6 && arithmetic.any {it in "+×÷"})Text(arithmetic,modifier=Modifier.padding(bottom=5.dp),
                 color=Milk,fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.SemiBold)
             AnimatedVisibility(details) {
                 Column(Modifier.fillMaxWidth().padding(bottom=7.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
