@@ -77,6 +77,10 @@ private fun AttemptReview(m: Study, card: Card, attempt: Attempt) {
         }
         if(open) Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Feedback(card,attempt)
+            if(attempt.self && card.format==Format.TEXT) {
+                Text(attempt.response)
+                Criteria(card,attempt.missing) { score,missing->m.assess(attempt,score,missing) }
+            }
             if (attempt.score==100 && !attempt.self && card.format!=Format.TEXT) {
                 Caption("Deine Antwort")
                 Text(attempt.response)
@@ -101,6 +105,9 @@ fun Result(m: Study, run: Round) {
             Banner("${stats.points} VON ${rows.size} " + if(rows.size==1) "PUNKT" else "PUNKTEN","${stats.percent} %\nerreicht","Zum Start",stats.percent<50) {
                 m.go(Page.HOME)
             }
+        }
+        if(rows.any { it.self && s.byKey[it.key]?.format==Format.TEXT })item {
+            Caption("Offene Antworten bitte unten aufklappen und selbst bewerten. Vor der Bewertung zählen sie mit 0 Punkten.")
         }
         item { Totals(stats) }
         if (retry.isNotEmpty()) item {

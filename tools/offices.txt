@@ -1,0 +1,137 @@
+@C02|Graf Skonto|Angebotsvergleich
+2|12 Tablets zu je 500 € netto. Geräte mit 10 % Rabatt, dann 2 % Skonto. Die einmalige Fracht von 120 € ist vom Skonto ausgeschlossen. Wie viel überweist du netto bei rechtzeitiger Zahlung?|#5412|€|12 × 500 € = 6.000 €. Nach 600 € Rabatt bleiben 5.400 €. Nur davon gehen 108 € Skonto ab. Mit Fracht zahlst du 5.412 €.
+1|Zahlung an Tag 12. Angebot A kostet 2.000 € mit 3 % Skonto bis Tag 10. B kostet 1.980 € ohne Abzug. Welcher Anbieter ist günstiger?|B~Anbieter B~Angebot B|A|Beide gleich|Keiner ist zahlbar|Die Frist ist vorbei. 2.000 € liegen 20 € über 1.980 €.
+2|Der Anbieter bestätigt Skonto nur für Hardware. Welche Positionen gehören zur Basis, wenn die Rechnung nur Server, Monitore und Montage enthält?|Server und Monitore~Monitore und Server~Hardware|Nur Server|Alle drei|Nur Montage|Beide Gerätetypen sind Hardware. Montage ist eine Dienstleistung.
+@A15|Wünschdirwas|Anforderungen
+1|Der Außendienst fordert den schnellsten Rechner. Welche Information zur Software klärst du zuerst?|Anwendungen~Programme~Benötigte Anwendungen|Lieblingsfarbe|Herstellerlogo|Lieferdienst|Erst aus den eingesetzten Programmen ergeben sich sinnvolle Leistungsanforderungen.
+2|Der Rechner bleibt tagsüber beim Kunden. Der Akku muss eine achtstündige Schicht schaffen. Welche Laufzeit bildet die Mindestanforderung in Stunden?|8~acht~8 Stunden|4|6|12|Gefordert sind acht Stunden. Mehr Laufzeit wäre eine Reserve.
+2|Zwei feste externe Displays im Büro und Präsentationen im Zug. Welches mobile Gerät mit passender Erweiterung empfiehlst du?|Notebook mit Dock~Laptop mit Dockingstation~Notebook mit Dockingstation|Desktop-PC|Mini-PC ohne Bildschirm|Fest montiertes Terminal|Am Dock stehen die Monitore bereit. Unterwegs hat das Notebook sein eigenes Display.
+@A02|Docktor Wackelkontakt|Dockingstation
+1|USB-C führt hier Strom und Daten. Das Dock verlangt für Video einen alternativen DisplayPort-Modus. Welche Angabe suchst du am Notebook?|DisplayPort Alt Mode~DP Alt Mode|Bluetooth|NFC|RJ45|Die Steckerform allein sagt nichts über den benötigten Videomodus aus.
+2|Notebook mit 90 W Bedarf, Dock liefert 65 W. Wie groß ist die Leistungslücke in Watt?|25~25 W|155|65|90|90 W minus 65 W fehlen bei voller Last.
+2|Ein Dock unterstützt entweder einmal 4K oder zweimal Full HD. Welche maximale gleichzeitige Auflösung je Monitor ist bei zwei Geräten dokumentiert?|Full HD~1080p~1920x1080|4K|8K|1440p|Die Angabe für zwei Ausgänge ist entscheidend.
+@A04|Lizenzkrake|Lizenzbedarf
+1|Acht Mitarbeitende früh und acht andere spät. Alle teilen acht Rechner. Wie viele persönliche Lizenzen braucht das Team?|#16|Lizenzen|Bei benannten Personen zählt jede Person einmal, also 8 + 8.
+2|Für die acht gemeinsam genutzten PCs wird pro Endgerät abgerechnet. Wie viele Lizenzen reichen für zwei Schichten?|8~acht|2|16|24|Schichtwechsel ändern die Zahl der Geräte nicht.
+2|Bei sechs aktiven Sitzungen kommen zur Übergabe drei weitere dazu. Es gilt eine Lizenz pro gleichzeitiger Sitzung. Wie hoch ist der Mindestbestand?|9~neun|3|6|18|Die Spitze in der Übergabe zählt. 6 + 3 = 9.
+@A07|Sub-Netti|Subnetze
+1|Bei einem gewöhnlichen IPv4-LAN mit /28 bleiben nach Netzadresse und Broadcast wie viele nutzbare Hostadressen?|#14|Adressen|Vier Hostbits ergeben 16 Adressen, davon sind 14 nutzbar.
+2|14 belegte Hostadressen inklusive Gateway, dazu ein Drucker. Welches kleinste passende IPv4-LAN brauchst du als Präfix?|/27~27|/28|/29|/26|15 Hosts passen nicht in /28. /27 bietet 30, /26 wäre größer als nötig.
+2|Im Netz 192.168.10.32/27 endet der Block vor .64. Welche Adresse ist der Broadcast?|192.168.10.63~.63|192.168.10.32|192.168.10.64|192.168.10.62|Die letzte Adresse im Block ist .63, der letzte Host .62.
+@A06|Lord Latenz|Netzleistung
+1|Große Downloads sind schnell. Jede winzige Anfrage wartet lange auf die Antwort. Die gemessene Paketlaufzeit ist hoch. Welche Größe ist auffällig?|Latenz~Verzögerung~Laufzeit|Kapazität|Bildrate|Speicherplatz|Die Wartezeit pro Austausch wirkt auch bei kleinen Datenmengen.
+2|20 aufeinanderfolgende Anfragen mit je 50 ms Hin- und Rücklauf. Wie viele Millisekunden wartet die Anwendung allein auf die Übertragung?|#1000|ms|Die Anfragen überlappen sich nicht. 20 × 50 ms = 1.000 ms.
+2|Leitung A liefert 1 Gbit/s bei 80 ms, B 100 Mbit/s bei 10 ms. Welche Leitung für viele winzige serielle Abfragen bei gleicher Serverzeit?|B~Leitung B|A|Beide gleich|Nur nach Dateigröße entscheidbar|Die Laufzeit dominiert. B spart je Abfrage rund 70 ms.
+@A05|Ticketoni|Priorisierung
+1|Auftragsannahme steht für alle still, ein einzelner Bildschirm ist zu dunkel. Welche Störung hat die größere Auswirkung?|Auftragsannahme~Ausfall der Auftragsannahme|Bildschirm|Beide gleich|Die zuletzt gemeldete|Die Auftragsannahme blockiert einen ganzen Geschäftsprozess.
+2|Ticket ab 09.40 Uhr, vereinbart sind 30 Minuten bis zur ersten Reaktion ohne Pause. Bis wann musst du reagieren?|10:10~10.10 Uhr~10:10 Uhr|09:50|10:40|11:10|20 Minuten bis zehn, dann noch zehn. Reaktionszeit ist keine Lösungsfrist.
+1|Die zugesagte Reaktion droht auszufallen. Der vereinbarte Vorgang zur Übergabe an eine höhere Supportstufe heißt ___.|_Eskalation|Eine Eskalation aktiviert zusätzliche Zuständigkeiten.
+@A14|Doppelmoppel|Stammdaten
+1|Im ERP soll ein Umzug an einer zentralen Stelle für alle künftigen Bestellungen gelten. In welcher Tabelle änderst du die Adresse?|Kunden~Kundentabelle~Kundenstamm|Bestellpositionen|Produkte|Zahlungen|Die aktuelle Anschrift ist ein Kundenstammdatum.
+2|Das ERP soll den Stand beim Rechnungsversand reproduzieren. Welche Anschrift zeigt der Nachdruck nach einem Umzug?|Damals gültige Anschrift~Alte Adresse~Rechnungsanschrift bei Versand|Aktuelle Adresse|Adresse des Sachbearbeiters|Keine Adresse|Eine historische Momentaufnahme bleibt vom geänderten Stammsatz unabhängig.
+2|Ein Auftrag verweist mit KundenID auf den Primärschlüssel der Kundentabelle. In der Auftragstabelle ist diese ID ein ___.|_Fremdschlüssel~Foreign Key|Der Fremdschlüssel stellt die Beziehung her.
+@B07|Jochen Join|SQL-Verknüpfungen
+1|Alle Kunden sollen erscheinen, auch ohne Bestellung. Kunden steht links. Welcher JOIN erhält diese Seite?|LEFT JOIN~LEFT OUTER JOIN|INNER JOIN|CROSS JOIN|RIGHT JOIN|LEFT JOIN ergänzt fehlende rechte Werte mit NULL. INNER JOIN würde diese Kunden verlieren.
+2|A hat zwei Bestellungen, B keine. Wie viele Zeilen liefert Kunden LEFT JOIN Bestellungen über die Kunden-ID ohne Gruppierung?|3~drei|1|2|4|Für A gibt es zwei Treffer, für B eine Zeile mit NULL.
+2|Nach dem LEFT JOIN soll B ohne Bestellung eine Null als Anzahl erhalten. Was zählst du pro Kunde, wenn b die Bestellungen bezeichnet?|COUNT(b.id)~COUNT(b.ID)|COUNT(*)|COUNT(1)|COUNT(k.id)|Nur die Bestell-ID ist in der ergänzten Zeile NULL und wird nicht mitgezählt.
+@B07|Gräfin NULL|Fehlende Werte
+1|Bewertungen 2, 4 und NULL. Welchen Wert ergibt AVG(sterne)?|3~3.0|2|6|0|SQL mittelt nur vorhandene Werte. Sechs geteilt durch zwei.
+2|Eine echte Bewertung mit 0 ersetzt den fehlenden Wert bei 2, 4, NULL. Welchen Mittelwert zeigt AVG jetzt?|2~2.0|3|6|0|Null Sterne ist ein vorhandener Wert. Nun wird durch drei geteilt.
+1|Ergänze SQL zur Suche nach fehlenden Bewertungen. WHERE sterne ___ NULL|_IS|Der Vergleich mit = NULL ergibt keinen wahren Treffer.
+@B09|Komma Kalle|CSV-Import
+1|CSV-Zeile 0017;12,50;05.01.2026. Welches Zeichen trennt die drei Felder?|Semikolon~Strichpunkt|Komma|Punkt|Doppelpunkt|Das Komma gehört zum Preis, die Punkte gehören zum Datum.
+2|Die Artikelnummer 0017 muss inklusive Nullen erhalten bleiben. Welchen Datentyp verwendest du beim Import?|Text~String~VARCHAR|Ganzzahl|Datum|Gleitkommazahl|Eine Zahl verliert die führenden Nullen. Die Nummer ist ein Kennzeichen.
+2|Je drei Felder erwartet, keine Anführungszeichen. Welche Zeile ist fehlerhaft? A »1;2;3«, B »2;3;4;5«, C »4;5;6«.|B~Zeile B|A|C|Keine|Drei Trennzeichen in B ergeben vier Felder.
+@A12|Schleifenheinz|Schreibtischtest
+1|Ein Array hat fünf Werte und beginnt bei Index 0. Welcher Index ist der letzte gültige?|4~vier|0|5|6|Die fünf Indizes laufen von 0 bis 4.
+2|i startet bei 0 und wächst um 1. Welche Bedingung mit < besucht exakt die fünf Indizes ab 0?|i < 5~i<5|i < 4|i < 6|i < 0|Sobald i gleich 5 wird, muss die Schleife enden.
+2|Schreibtischtest mit Summe 0. Addiere nacheinander 3, 7 und 2. Welchen Zwischenstand hat die Summe nach dem zweiten Durchlauf?|10~zehn|3|7|12|Zuerst 3, dann 3 + 7. Die 2 kommt erst später.
+@A09|Frau Freigabe|Rollen
+1|Vertrieb soll Aufträge nur ansehen. Welches minimale Recht braucht diese Rolle?|Lesen~Leserecht|Ändern|Löschen|Vollzugriff|Zum Anzeigen genügen Leserechte.
+2|Ein Dienstleister darf nur im Ordner Import arbeiten. Welcher weitere Ordner sollte beim Negativtest gesperrt sein, wenn daneben nur Personal existiert?|Personal~Personalordner|Import|Beide|Keiner|Der Test prüft hier gezielt, ob fremde Datenbereiche unzugänglich bleiben.
+2|Zugriffe werden anhand der jeweiligen Tätigkeit gruppiert. Die Gruppe aus Rechten für eine Funktion heißt ___.|_Rolle~Berechtigungsrolle|Eine Rolle bündelt passende Rechte für mehrere Personen.
+@C05|Bilanzakrobatin|Bilanzierung
+1|Eine Maschine kommt auf Ziel ins Unternehmen. Welcher Posten auf der Passivseite steigt?|Verbindlichkeiten~Verbindlichkeiten aus Lieferungen und Leistungen|Bank|Forderungen|Eigenkapital|Die Maschine erhöht das Vermögen, die Schuld das Fremdkapital.
+2|Die Maschine wird später per Überweisung aus Guthaben bezahlt. Was macht die Bilanzsumme?|Sie sinkt~sinkt~Bilanzverkürzung|Sie steigt|Sie bleibt gleich|Sie verdoppelt sich|Bankguthaben und Verbindlichkeiten nehmen gleichzeitig ab.
+2|Maschine gegen sofortige Zahlung aus Bankguthaben. Die Bilanzsumme bleibt gleich. Das ist ein ___.|_Aktivtausch|Maschinen nehmen zu, das Bankguthaben nimmt ab.
+@C08|Rudi Rendite|Rentabilität
+1|Welche Größe steht bei der Berechnung der Umsatzrentabilität aus Gewinn und Umsatz im Nenner?|Umsatz~Umsatzerlöse|Gewinn|Eigenkapital|Bilanzsumme|Der Gewinn wird auf den Umsatz bezogen.
+2|20.000 € Gewinn bei durchschnittlich 100.000 € Eigenkapital und 400.000 € Umsatz. Wie hoch ist die Eigenkapitalrentabilität?|#20|%|20.000 ÷ 100.000 × 100 = 20 %. 5 % wäre die Umsatzrentabilität.
+2|Der Umsatz verdoppelt sich bei gleichem positivem Gewinn. Was passiert mit der Umsatzrentabilität?|Sie halbiert sich~halbiert sich~Halbierung|Sie verdoppelt sich|Sie bleibt gleich|Sie wird negativ|Gleicher Zähler bei doppeltem Nenner ergibt die Hälfte.
+@C06|Deckungsbeiträger|Gewinnschwelle
+1|Eine Lizenz bringt 50 € ein. Variable Kosten 30 € pro Stück. Welcher Betrag bleibt pro Stück für Fixkosten und Gewinn in Euro?|20~20 €|30|50|80|Der Stückdeckungsbeitrag beträgt 50 minus 30.
+2|600 € Fixkosten, 20 € Deckungsbeitrag je Stück. Ab welcher ganzen Stückzahl ist der Gewinn strikt positiv?|#31|Stück|Bei 30 Stück sind die Kosten gerade gedeckt. Erst Stück 31 bringt Gewinn.
+2|Der Preis sinkt um 5 € auf 45 €, variable Stückkosten bleiben bei 30 €. Wie viele Stück decken exakt 600 € Fixkosten?|40~vierzig|30|20|15|600 geteilt durch den neuen Stückbeitrag von 15 € ergibt 40.
+@C05|Abschreibär|Abschreibung
+1|Ein Gerät kostet 9.000 €. Lineare Abschreibung über drei volle Jahre auf null. Wie hoch ist der jährliche Aufwand in Euro?|3000~3.000~3000 €|9000|6000|1000|9.000 € werden gleichmäßig auf drei Jahre verteilt.
+2|Anschaffung 9.000 €, jährlich 3.000 € Abschreibung. Wie hoch ist der Buchwert nach zwei vollständigen Jahren in Euro?|3000~3.000~3000 €|6000|9000|0|Nach zwei Jahren sind 6.000 € abgeschrieben.
+2|Die Maschine ist bereits bezahlt. Wie hoch ist die Auszahlung allein durch das Buchen der jährlichen Abschreibung in Euro?|0~null~keine|3000|6000|9000|Die Buchung ist Aufwand. Die Auszahlung fand bereits beim Kauf statt.
+@C07|Leasingsirene|Leasingvergleich
+2|24 Raten zu 120 € und 600 € Sonderzahlung, keine weiteren Kosten. Wie hoch ist die Summe?|#3480|€|24 × 120 € + 600 € = 3.480 €. Die Sonderzahlung fällt einmal an.
+2|Leasing inklusive Service 3.480 €. Kauf 3.100 €, Service 500 €, kein Restwert. Welche Variante ist über die gleiche Laufzeit günstiger?|Leasing|Kauf|Beide gleich|Nur Service|Der Kauf kostet zusammen 3.600 €, also 120 € mehr.
+1|Welcher Betrag am Ende der Nutzung mindert beim Vergleich die Nettokosten eines Kaufs, wenn das Gerät verkauft wird?|Verkaufserlös~Restwert~Wiederverkaufserlös|Sonderzahlung|Wartungskosten|Kaufpreis|Der Erlös fließt zurück, die übrigen Positionen sind Ausgaben.
+@B02|Faximilian|Medienbrüche
+1|Ein Onlineauftrag wird ausgedruckt und später erneut abgetippt. Der Wechsel zwischen digitalem und analogem Medium heißt ___.|_Medienbruch|Die Daten werden beim Wechsel nicht nahtlos übernommen.
+2|Die Unterschrift war bisher der einzige Freigabenachweis. Welche digitale Aufzeichnung muss Person, Zeitpunkt und Entscheidung festhalten?|Freigabeprotokoll~Audit Log~Freigabelog|Preisliste|Bestandstabelle|Bildschirmschoner|Das Protokoll macht jede Freigabe nachvollziehbar.
+2|Wodurch vermeidest du erneutes Abtippen strukturierter Auftragsdaten zwischen Webshop und ERP direkt?|Schnittstelle~API~Datenübernahme|Papierausdruck|Fotokopie|Telefonanruf|Die Schnittstelle kann strukturierte Felder automatisch übertragen.
+@B04|Else ERP|Auftragsfluss
+1|Vertrieb bestätigt, doch die verfügbare Menge bleibt unverändert. Welcher Schritt zum Blockieren der bestellten Ware fehlt?|Reservierung~Lagerreservierung|Mahnung|Gutschrift|Abschreibung|Eine Reservierung reduziert die noch frei verfügbare Menge.
+2|Bestellung 17 ist im Vertrieb vorhanden, im Lager fehlt bereits der Eingang des Auftrags. Welche Übergabe prüfst du zuerst?|Vertrieb an Lager~Vertrieb zu Lager|Lager an Versand|Versand an Buchhaltung|Kunde an Bank|Zwischen dem letzten bestätigten und dem ersten fehlenden Ereignis liegt die erste Lücke.
+2|Du willst alle Belege eines Auftrags trotz identischer Kundennamen verbinden. Welche eindeutige Referenz auf den Auftrag nutzt du?|Auftragsnummer~Auftrags-ID|Nachname|Postleitzahl|Uhrzeit|Nur die Auftragsnummer identifiziert genau diesen Vorgang.
+@B02|Flaschenhals|Kapazität
+1|Drei Stationen in Reihe. Eingang 40, Prüfung 15, Versand 30 Fälle je Stunde. Wo liegt der Engpass?|Prüfung~Pruefung|Eingang|Versand|An allen|Die kleinste Kapazität begrenzt den Durchsatz.
+2|Eingang 40, Prüfung jetzt 35, Versand 30 je Stunde. Welchen maximalen Durchsatz je Stunde erlaubt die Kette?|30~dreißig|35|40|105|Jetzt begrenzt der Versand die gesamte Kette.
+2|Stündlich gehen 24 Fälle ein, 18 werden bearbeitet. Wie groß ist der Rückstand nach drei Stunden bei leerem Start?|18~achtzehn|6|54|72|Sechs offene Fälle je Stunde summieren sich auf 18.
+@D02|Käpt’n Kritischer Pfad|Netzplan
+1|A dauert 3 Tage, B parallel 5. C beginnt erst nach beiden und dauert 2 Tage. Wie lange dauert das Projekt mindestens?|#7|Tage|Der längere Zweig B bestimmt den Start von C. 5 + 2 = 7.
+2|A dauert 3 Tage, B parallel 5. Danach beginnt C. Wie viele Tage Gesamtpuffer hat A ohne Verschiebung von C?|2~zwei|0|3|5|A darf von drei auf fünf Tage wachsen.
+2|A verlängert sich von drei auf sechs Tage, B bleibt parallel bei fünf. Welcher Zweig ist nun kritisch?|A~Zweig A|B|Beide|Keiner|A ist jetzt länger und bestimmt den gemeinsamen Folgetermin.
+@D01|Frau Änderungswunsch|Änderungen
+1|Kurz vor Übergabe wird ein Zusatzmodul verlangt. Es ist nicht im vereinbarten Umfang enthalten. Wie heißt der formale Antrag dafür?|Änderungsantrag~Change Request|Abnahmeprotokoll|Fehlerbericht|Inventur|Die neue Funktion verändert den Leistungsumfang und ist kein bestehender Fehler.
+2|Das Zusatzmodul braucht 3 Personentage. Bis zur Abnahme bleibt eine Person für zwei Tage. Wie viele Personentage fehlen?|1~ein|2|3|5|Unter den gegebenen Bedingungen fehlen 3 minus 2 Personentage.
+2|Die Kundin will Termin und Budget beibehalten, eine gleich aufwendige Funktion ist verzichtbar. Erkläre und dokumentiere deinen Vorschlag.|!Ich tausche die Funktion gegen den neuen Wunsch. Beide Seiten bestätigen den neuen Leistungsumfang und den unveränderten Termin schriftlich.|tausche~Leistungsumfang~schriftlich
+@D04|Abnahmegeist|Abnahmetest
+1|„Die Suche muss schnell sein.“ Welche messbare Zeitgröße fehlt als Grenzwert?|Antwortzeit~Reaktionszeit|Preis|Projektlaufzeit|Dateiname|Die Zeit bis zur Antwort macht die Anforderung unter definierten Bedingungen prüfbar.
+2|Die Antwort darf höchstens 2 Sekunden dauern. Welcher Wert in Sekunden liegt genau auf der noch erlaubten Grenze?|2~2,0|1|2,1|3|Höchstens schließt exakt 2 Sekunden ein.
+2|Jede Anfrage muss in höchstens 2 s beantwortet sein. Test A 1,4 s, B 2,1 s, C 2 s. Welcher Test scheitert?|B~Test B|A|C|Keiner|Nur B liegt über dem vereinbarten Grenzwert.
+@B11|Abo-Kadabra|Erlösmodelle
+1|Ein Kunde braucht einmalig einen Datenexport ohne Folgeleistung. Welches Zahlungsmodell entspricht diesem Bedarf am direktesten?|Einmalkauf~Einmalzahlung|Monatsabo|Jahresabo|Automatische Verlängerung|Der Nutzen fällt einmalig an. Wiederkehrende Zahlungen brauchen einen fortlaufenden Gegenwert.
+2|Jeden Monat werden aktuelle Vergleichsdaten geliefert. Wie heißt ein Modell mit regelmäßigem Bezug gegen festen wiederkehrenden Preis?|Abonnement~Abo|Spende|Einzelverkauf|Auktion|Aktualisierungen liefern fortlaufenden Nutzen.
+2|Der Anbieter berechnet exakt 2 € pro überwachtem Gerät pro Monat. Welche Größe treibt bei gleicher Laufzeit die Kosten?|Geräteanzahl~Anzahl der Geräte|Zahl der Benutzer|Datenvolumen|Zahl der Anmeldungen|Die vereinbarte Abrechnungseinheit ist das Gerät.
+@B13|Professor Stichprobe|Stichprobenauswahl
+1|Für eine Umfrage unter allen Kunden werden nur Freunde befragt. Welche Eigenschaft für die Übertragbarkeit ist fraglich?|Repräsentativität~Repräsentativitaet|Lesbarkeit|Dateigröße|Bearbeitungszeit|Der Freundeskreis bildet die Zielgruppe womöglich unzureichend ab.
+2|„Wie sehr lieben Sie unsere geniale App?“ Diese lenkende Formulierung ist eine ___.|_Suggestivfrage|Die Frage unterstellt bereits eine positive Bewertung.
+2|Du willst den Anteil von Privat- und Firmenkunden in der Stichprobe sichern. Nach welchem Merkmal bildest du zwei Schichten?|Kundentyp~Kundengruppe~Kundenart|Postleitzahl|Nachname|Vertragsbeginn|Nur der Kundentyp trennt die beiden geforderten Gruppen direkt.
+@A11|Datenelster|Datensparsamkeit
+1|Das Ticket braucht Gerätenummer, Fehlerbeschreibung und Rückrufnummer. Welches weitere Feld streichst du aus dem Formular mit genau diesen Feldern und Geburtstag?|Geburtstag~Geburtsdatum|Gerätenummer|Fehlerbeschreibung|Rückrufnummer|Für den hier vorgegebenen Zweck ist das Geburtsdatum entbehrlich.
+2|Im Formular werden nur für den Zweck erforderliche Daten erhoben. Dieser Grundsatz heißt ___.|_Datenminimierung~Datensparsamkeit|Das Formular verzichtet auf nicht benötigte Felder.
+2|Die interne Vorgabe lautet Löschen 30 Tage nach Abschluss. Was startet die Frist?|Abschluss~Ticketabschluss|Erstellung|Erste Antwort|Zuweisung|Die Frist hängt in diesem Fall ausdrücklich am Abschluss.
+@A10|Baron Backup|Wiederherstellung
+1|Vollsicherung Sonntag, danach täglich nur Änderungen seit dem Vortag. Dieses Verfahren heißt ___ Sicherung.|_inkrementelle~inkrementell|Die Änderungen beziehen sich jeweils auf den vorherigen Sicherungsstand.
+2|Vollsicherung Sonntag, inkrementell Montag und Dienstag. Wie viele Sicherungsstände benötigst du für Dienstagabend einschließlich Vollsicherung?|3~drei|1|2|4|Ausgehend von Sonntag werden beide Änderungen nacheinander eingespielt.
+2|Zulässige Ausfallzeit 90 Minuten, Wiederherstellung 70 und anschließende Prüfung 25 Minuten. Um wie viele Minuten wurde das Ziel verfehlt?|5~fünf|0|20|25|Insgesamt 95 Minuten einschließlich Freigabeprüfung überschreiten das Ziel um fünf.
+@W02|Tarif Tanja|Vereinbarungen
+1|Welche Vereinbarung wird zwischen Arbeitgeber und Betriebsrat auf Betriebsebene geschlossen?|Betriebsvereinbarung|Tarifvertrag|Kaufvertrag|Ausbildungsvertrag|Die beteiligten Parteien weisen auf die Betriebsvereinbarung hin.
+1|Arbeitgeberverband und Gewerkschaft handeln einen ___ aus.|_Tarifvertrag|Die Vereinbarung gilt im festgelegten Geltungsbereich.
+2|Im Auszug gelten die Sätze nur für Entgeltgruppe 4. Du kennst nur die Wochenstunden. Welche Zuordnung fehlt noch?|Entgeltgruppe~Eingruppierung|Steuerklasse|Urlaubstage|Bankverbindung|Erst die Eingruppierung zeigt, ob die Tabelle in diesem Fall passt.
+@D05|Geschäftsführung|Fachgespräch
+2|Für die Einführung zählt der Gesamtaufwand über drei Jahre. A kostet 900 € einmalig, B 30 € je Monat. Welche Alternative ist günstiger?|A~Angebot A|B|Beide gleich|Keine vergleichbar|36 × 30 € ergeben 1.080 €. Die Einmalzahlung ist um 180 € günstiger.
+2|Der Vorstand fordert einen Vergleich vor und nach Einführung. Die mittlere Bearbeitungsdauer soll sinken. Welcher Ausgangswert fehlt neben dem neuen Mittelwert?|Alter Mittelwert~Bisherige Bearbeitungszeit~Alter Durchschnitt|Neuer Höchstwert|Neue Fallnummer|Lizenzanzahl|Nur eine vergleichbare frühere Bearbeitungsdauer erlaubt die Messung der Veränderung.
+2|Wie führst du das Verfahren vor dem breiten Rollout ein und wie beziehst du Beschäftigte ein?|!Ein Pilotbetrieb in einer Abteilung liefert Rückmeldungen der Beschäftigten. Die Ergebnisse fließen in die Schulung ein.|Pilotbetrieb~Rückmeldungen~Schulung
+@C02|Gegenprobe|Angebotsvergleich
+2|Wartung A kostet 1.200 € plus 150 € Einrichtung. 10 % Nachlass nur auf die Wartung. B verlangt pauschal 1.250 €. Wie viel sparst du mit A gegenüber B netto?|#20|€|A kostet 1.080 € + 150 € = 1.230 €. Die Einrichtung bleibt unverändert. B kostet 20 € mehr.
+2|Der Anbieter mindert die Rechnung um 45 €. Nur Wartung (900 €) ist begünstigt, die Anfahrt (100 €) kostet extra. Wie hoch war der Nachlass in Prozent?|#5|%|Der Abzug bezieht sich allein auf die Wartung. 45 ÷ 900 × 100 = 5 %.
+2|Ein Lieferant gewährt Rabatt auf Geräte und Zubehör, aber keinen auf Schulungen. Begründe, welche zwei Positionen du addierst und wie die Schulung einfließt.|!Geräte und Zubehör bilden die Basis. Die Schulung addiere ich erst nach Abzug des Rabatts.|Geräte~Zubehör~Schulung
+2|Eine Rechnung weist bei 2 % Skonto auf 500 € Waren und 50 € ausgeschlossene Fracht 11 € Abzug aus. Verfasse eine kurze Reklamation mit Rechnung.|!Die Fracht ist ausgenommen. 2 % von 500 € ergeben 10 € Skonto. Bitte korrigieren Sie den Abzug um 1 €.|Fracht~10 €~korrigieren
+@B02|Sperrmüll digital|Prozessaufnahme
+2|Heute ruft ein Haushalt an. Die Disposition schreibt die Adresse auf Papier. Das Tourenteam tippt sie nochmals ab. Skizziere einen Ablauf mit nur einer Erfassung und nachvollziehbarer Zuweisung.|!Ein Formular schreibt die Adresse einmal in den Auftrag. Die Disposition weist ihn digital der Tour zu und protokolliert den Zeitpunkt.|Formular~Tour~Zeitpunkt
+@B08|Sperrmüll digital|Datenqualität
+2|Tabelle der Anfragen pro Woche. 12 Rückfragen wegen fehlender Hausnummer, 7 wegen Termin, 2 wegen Material. Begründe eine erste Eingabeprüfung und berücksichtige Adressen ohne Nummer.|!Eine Pflichtangabe zur Hausnummer begegnet der häufigsten Ursache. Für Sonderfälle erlaube ich eine Lagebeschreibung.|Hausnummer~häufigsten~Lagebeschreibung
+@C02|Sperrmüll digital|Angebotsvergleich
+3|Angebot A kostet einmalig 800 € plus 100 € monatlich. B kostet 150 € monatlich ohne Einrichtung. Vergleiche beide für zwölf Monate und empfehle eine Lösung rein nach Kosten.|!A kostet 2.000 €, B kostet 1.800 €. Für zwölf Monate empfehle ich B, die Ersparnis beträgt 200 €.|2.000~1.800~200 €
+@D04|Sperrmüll digital|Abnahmetest
+2|Mail der Disposition. „Höchstens acht Abholungen pro Tour. Kein neunter Auftrag darf bestätigt werden.“ Beschreibe einen Test an der Grenze und den erwarteten Systemzustand.|!Bei sieben Buchungen muss die achte gelingen. Die neunte wird abgelehnt und die Tour behält acht Datensätze.|achte~neunte~acht Datensätze
+@C09|Sperrmüll digital|Erfolg messen
+3|Vorher 20 Rückfragen bei 100 Aufträgen, danach 24 bei 200. Beurteile anhand einer vergleichbaren Kennzahl, ob sich die Datenqualität verbessert haben könnte.|!Die Rückfragequote fällt von 20 % auf 12 %. Das spricht für eine Verbesserung, sofern die Fälle vergleichbar sind.|20 %~12 %~vergleichbar
+@D05|Sperrmüll digital|Fachgespräch
+3|Der Ausschuss fragt, wie Personen ohne Internet weiterhin Sperrmüll bestellen können, ohne dass wieder doppelt erfasst wird. Begründe eine Alternative und einen messbaren Erfolgsindikator.|!Die Hotline nutzt dasselbe Formular wie der Webzugang. So entsteht ein einziger Auftrag. Ich messe die Quote doppelter Aufträge.|Hotline~Formular~Quote

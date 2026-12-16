@@ -1,8 +1,14 @@
-# KDM-Übungskatalog in Lernwelle 1.2
+# KDM-Übungskatalog in Lernwelle 2.0
 
-Stand 13. Dezember 2026. Dieser Katalog ist ein eigenständiges Lernangebot für Kaufleute für Digitalisierungsmanagement. Die Aufgaben sind selbst formuliert. Die Orientierung an Ausbildungszielen und Prüfungsbeispielen begründet weder eine Freigabe durch die IHK noch eine Garantie für kommende Prüfungsthemen.
+Stand 16. Dezember 2026. Dieser Katalog ist ein eigenständiges Lernangebot für Kaufleute für Digitalisierungsmanagement. Die Aufgaben sind selbst formuliert. Die Orientierung an Ausbildungszielen und Prüfungsbeispielen begründet weder eine Freigabe durch die IHK noch eine Garantie für kommende Prüfungsthemen.
 
-## Aufbau des Bestands
+## Pilotpaket für Version 2.0
+
+Die 100 Aufgaben in [offices.txt](../tools/offices.txt) ergänzen den dokumentierten Ausgangsbestand um 70 Einzelwahlfragen und je 10 Lückentexte, Rechnungen und offene Antworten. K00 bis K29 sind die drei Phasen je Begegnung. K30 enthält vier Gegenproben, K31 eine sechsteilige Fallakte. Die Themenkürzel verweisen auf die folgenden Ausbildungsbereiche. „Graf Skonto“ und die übrigen Namen bezeichnen die jeweiligen fiktiven Fälle. Es handelt sich durchgehend um eigene Übungsentwürfe.
+
+Damit gibt es 2.220 gespeicherte Karten. Die 5.400 fachlich abgenommenen, unabhängigen Aufgaben bleiben das Ausbauziel. Die 2.120 bisherigen Karten enthalten auch Varianten. Weder ein neuer Zahlenwert noch eine zweite Eingabemöglichkeit genügt für eine eigenständige Aufgabe im Zielkatalog. Technische Selbsttests ersetzen keine fachliche Freigabe und keinen Pilotdurchlauf mit Lernenden.
+
+## Ausgangsbestand der Version 1.2
 
 Die 120 bisherigen Karten wurden überarbeitet. Ihre Kennungen und Formate bleiben erhalten. Hinzu kommen 2.000 Karten. Bei Auswahlaufgaben wird jeweils dieselbe Karte mit und ohne Vorgaben verwendet. Die Freitextvariante erhöht die Anzahl der Fragen nicht.
 

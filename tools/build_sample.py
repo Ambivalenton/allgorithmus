@@ -151,7 +151,35 @@ def build(target):
         assert not briefs and not blanks
         for i,(tag,unit,prompt,result,steps,level) in enumerate(practice()):
             add(f'R{i+1:03}',units[tag],'number',level,prompt,result,steps,unit)
-        assert len(units)==50 and formats == Counter(term=212, single=1230, multi=254, text=212, number=212), formats
+        # Versioned, ordered three-stage encounters and independent transfer exercises.
+        group = -1
+        for line in lines("offices.txt"):
+            if line.startswith('@'):
+                tag, name, topic = line[1:].split('|')
+                subject, _, area = units[tag]
+                module = (subject, topic, area + ' · ' + name)
+                if name != 'Sperrmüll digital' or group < 31:
+                    group += 1
+                    step = 0
+                continue
+            level, question, target, *other = line.split('|')
+            code = f'K{group:02}{step}'
+            step += 1
+            if target.startswith('#'):
+                unit, explanation = other
+                add(code,module,'number',level,question,target[1:],explanation,unit)
+            elif target.startswith('_'):
+                accepted = target[1:].split('~')
+                add(code,module,'term',level,question,accepted[0],other[0],aliases=accepted)
+            elif target.startswith('!'):
+                points = other[0].split('~')
+                add(code,module,'text',level,question,target[1:],groups=[[a,a] for a in points])
+            else:
+                aliases = target.split('~')
+                add(code,module,'single',level,question,aliases[0],other[-1],
+                    choices=[aliases[0]] + other[:-1],groups=[aliases])
+        assert group==31 and step==6
+        assert len(units)==50 and formats == Counter(term=222, single=1300, multi=254, text=222, number=222), formats
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         print(len(prompts), formats)

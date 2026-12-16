@@ -30,7 +30,9 @@ fun Play(m: Study) {
     val state = m.state
     val round = state.round ?: return
     val slide = motion.defaultSpatialSpec<IntOffset>()
+    val calm=LocalCalm.current
     Column {
+        if(!round.finished && round.mode==Mode.EXAM && round.cards.all { it.office==31 })Dossier(m,round)
         if (!round.finished) {
             val position by animateFloatAsState((round.index+1f)/round.cards.size,motion.defaultEffectsSpec())
             Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),
@@ -41,12 +43,12 @@ fun Play(m: Study) {
             }
         }
         AnimatedContent(round,transitionSpec={
-            (slideInHorizontally(slide) { it/3 } + fadeIn()) togetherWith
+            if(calm)fadeIn() togetherWith fadeOut() else (slideInHorizontally(slide) { it/3 } + fadeIn()) togetherWith
                 (slideOutHorizontally(slide) { -it/3 } + fadeOut(tween(110)))
         },contentKey={it.id to it.index},label="Frage") { run ->
             if (run.finished) Result(m,run) else {
                 val card = requireNotNull(run.current)
-                val attempt = state.session.getOrNull(run.index)?.takeIf { it.run==run.id && it.key==card.key }
+                val attempt = state.session.firstOrNull { it.run==run.id && it.key==card.key }
                 Question(m,run,card,attempt)
             }
         }
@@ -66,6 +68,7 @@ private fun Question(m: Study, round: Round, card: Card, attempt: Attempt?) {
     var free by rememberSaveable(key) { mutableStateOf(false) }
     val written = (free || m.hardcore) && card.options.isNotEmpty()
     val compare = card.format==Format.TEXT && round.mode==Mode.PRACTICE
+    val trace=rememberTrace(m,card,key,!written && !self && card.options.isNotEmpty(),attempt==null && !revealed)
     val selected = card.options.indices.filter { (mask and (1 shl it))!=0 }.toSet()
     val order = remember(key) { card.options.indices.shuffled(Random(key.hashCode())) }
     val ready = when(card.format) {
@@ -80,8 +83,9 @@ private fun Question(m: Study, round: Round, card: Card, attempt: Attempt?) {
             verticalArrangement=Arrangement.spacedBy(11.dp)) {
             Text("${card.subject}  /  ${card.topic}",style=type.labelLarge,fontWeight=FontWeight.Bold,
                 color=c.onPrimaryContainer)
-            Text(card.prompt,style=if (card.prompt.length>135) type.titleLarge else type.headlineSmall,
+            Text(if(written || self)card.freePrompt else card.prompt,style=if (card.prompt.length>135) type.titleLarge else type.headlineSmall,
                 color=c.onPrimaryContainer,fontWeight=FontWeight.SemiBold,letterSpacing=(-.4).sp)
+            if(card.id.startsWith("own-"))Caption(card.source)
             Text("${card.format.label}   ·   Stufe ${card.difficulty} / 5",color=c.onPrimaryContainer,style=type.labelMedium)
         }
 
@@ -94,17 +98,18 @@ private fun Question(m: Study, round: Round, card: Card, attempt: Attempt?) {
         }) { step ->
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 if (step == 2 && attempt!=null) {
-                    Feedback(card,attempt)
-                    Action(if(round.index==round.cards.lastIndex) "Zur Auswertung" else "Weiter",!m.busy) { m.advance() }
+                    if(card.code=="K000")Receipt(attempt,m) else Feedback(card,attempt)
+                    Action(if(round.index==round.cards.lastIndex) "Zur Auswertung" else "Weiter",!m.busy && (card.code!="K000" || attempt.score==100 || attempt.trace.step.isNotBlank())) { m.advance() }
                 } else if (step == 1) {
                     Panel {
                         if(compare) { Caption("Dein Vorschlag"); Text(text); HorizontalDivider() }
                         Caption("Musterlösung")
                         Solution(card)
                     }
+                    if(compare)Criteria(card) { score,missing->m.submit(card.key,text,emptySet(),-1,score,trace(),missing) }
                     Text("Wie gut wusstest du es?",style=type.titleMedium)
                     Choices(listOf("Noch nicht","Teilweise","Gewusst"),-1) {
-                        m.submit(card.key,text,emptySet(),it,it*50)
+                        m.submit(card.key,text,emptySet(),it,it*50,trace())
                     }
                 } else if (self) {
                     Caption("Überlege dir deine Antwort. Vergleiche sie anschließend mit der Rückseite.")
@@ -133,7 +138,7 @@ private fun Question(m: Study, round: Round, card: Card, attempt: Attempt?) {
                             supportingText={
                                 if(numeric) Text("Dezimalkomma oder Punkt, ohne Tausendertrennzeichen.")
                                 else if(compare) Text("Schreibe frei und vergleiche mit dem Lösungsbeispiel.")
-                                else if(card.format==Format.TEXT) Text("Lokaler Abgleich mit ${card.points.size} Kernpunkten.")
+                                else if(card.format==Format.TEXT) Text("Selbstbewertung nach dem letzten Teil.")
                             })
                     }
                     }
@@ -143,11 +148,11 @@ private fun Question(m: Study, round: Round, card: Card, attempt: Attempt?) {
                         if (round.index==round.cards.lastIndex) "Prüfung abschließen" else "Antwort abgeben"
                     } else if(compare) "Mit Lösung vergleichen" else "Prüfen",ready && !m.busy) {
                         focus.clearFocus()
-                        if(compare) revealed=true else m.submit(card.key,if(written || card.options.isEmpty()) text else "",if(written) emptySet() else selected,confidence)
+                        if(compare) revealed=true else m.submit(card.key,if(written || card.options.isEmpty()) text else "",if(written) emptySet() else selected,confidence,trace=trace())
                     }
                     TextButton({
                         focus.clearFocus()
-                        m.submit(card.key,"",emptySet(),0)
+                        m.submit(card.key,"",emptySet(),0,trace=trace())
                     },Modifier.align(Alignment.CenterHorizontally),enabled=!m.busy) { Text("Weiß ich nicht") }
                 }
             }

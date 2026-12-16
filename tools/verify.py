@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory() as work:
     with sqlite3.connect(fresh) as new:
         snapshot = pack(new)
         assert len(json.dumps(snapshot)) < 6*1024*1024
-        assert new.execute('SELECT count(*) FROM cards').fetchone()[0] == 2120
+        assert new.execute('SELECT count(*) FROM cards').fetchone()[0] == 2220
     if args.apk and not args.empty:
         output = Path(work) / 'apk.db'
         with zipfile.ZipFile(args.apk) as archive:

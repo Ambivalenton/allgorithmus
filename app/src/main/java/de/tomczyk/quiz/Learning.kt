@@ -19,8 +19,9 @@ data class Card(
     val format: Format, val difficulty: Int, val prompt: String, val solution: String,
     val explanation: String = "", val unit: String = "", val tolerance: Double = 0.0,
     val options: List<Option> = emptyList(), val accepted: List<String> = emptyList(),
-    val points: List<Point> = emptyList()
+    val points: List<Point> = emptyList(),val customSkill:String="",val freePrompt:String=prompt
 ) {
+    val skill by lazy { describe(this) }
     val key get() = "$id/$version"
     val right get() = options.indices.filter { options[it].correct }.toSet()
     val shownSolution get() = listOf(solution, unit).filter(String::isNotBlank).joinToString(" ")
@@ -71,7 +72,9 @@ val Card.section: String get() = source.substringBeforeLast(" · ",source)
 data class Grade(val score: Int, val missing: List<String> = emptyList())
 fun numeric(text: String, unit: String): Double? {
     val raw = text.trim()
-    val part = if (unit.isNotBlank() && raw.endsWith(unit, ignoreCase = true)) raw.dropLast(unit.length).trim() else raw
+    val stripped = if(unit in listOf("€","EUR")) raw.removeSuffix("€").removeSuffix("EUR").trim() else raw
+    val part = if (unit.isNotBlank() && raw.endsWith(unit, ignoreCase = true)) raw.dropLast(unit.length).trim() else stripped
+    if(unit in listOf("€","EUR") && Regex("""[+-]?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?""").matches(part)) return part.replace(".","").replace(',','.').toDoubleOrNull()?.takeIf(Double::isFinite)
     if (!Regex("""[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)""").matches(part)) return null
     return part.replace(',', '.').toDoubleOrNull()?.takeIf(Double::isFinite)
 }
@@ -104,7 +107,7 @@ const val DAY = 86_400_000L
 data class Attempt(
     val id: String, val key: String, val at: Long, val score: Int, val confidence: Int,
     val response: String, val missing: List<String>, val interval: Long, val run: String,
-    val self: Boolean = false
+    val self: Boolean = false,val trace:Trace=Trace()
 ) {
     val unsure get() = score < 100 || confidence in 0..1
     val date: LocalDate get() = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate()

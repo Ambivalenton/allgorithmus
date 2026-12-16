@@ -26,7 +26,7 @@ android {
         minSdk 26
         targetSdk 36
         versionCode = 1000 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-        versionName '1.2.0'
+        versionName '2.0.0'
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

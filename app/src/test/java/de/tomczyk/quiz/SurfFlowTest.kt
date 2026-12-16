@@ -64,6 +64,8 @@ class SurfFlowTest {
         val m=study
         ui.runOnIdle { m.appearance("Hell"); m.clearTest() }
         render("SurfStart")
+        ui.runOnIdle { m.go(Page.SETTINGS) }
+        settle()
         tap("Crew")
         render("SurfCrew")
         tap("Luna")

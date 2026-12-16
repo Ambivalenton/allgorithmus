@@ -7,22 +7,25 @@ import kotlin.random.Random
 enum class Stop { MAP, SHOP, QUESTION, FEEDBACK, REWARD, FINISH }
 
 enum class Route(val title:String, val rule:String, val badge:Power, val factor:Int=1) {
-    REEF("Lagune","Sanfter Start · drei Grundlagen",Power.REEF),
+    REEF("Lagune","Sanfter Start · Grundlagen",Power.REEF),
     VAULT("Schatzinsel","Vier Muscheln und ein Joker zur Wahl",Power.LOOT),
-    MARKET("Nachtmarkt","Joker kaufen, dann drei Fragen",Power.BANK),
+    MARKET("Nachtmarkt","Joker kaufen und weiterlernen",Power.BANK),
     REST("Heilquelle","Zwei Herzen vor der nächsten Welle",Power.HEART),
     ELITE("Sturmfront","Schwere Fragen · dreifache Punkte",Power.LIGHTNING,3),
     BOSS("Bossriff","Doppelter Einsatz · besiege den Boss für einen Joker",Power.CROWN,2),
-    LAB("Zahlenhafen","Drei Rechnungen · doppelte Punkte",Power.ABACUS,2),
+    LAB("Zahlenhafen","Rechnungen · doppelte Punkte",Power.ABACUS,2),
     LIBRARY("Lesesaal","Wiederholung · ein Schutzschild",Power.BOOK),
     INK("Tintenmeer","Ohne Auswahl · dreifache Punkte",Power.INK,3),
-    STUDIO("Schreibwerkstatt","Ein offener Fall ohne Herzverlust und zwei Fragen",Power.QUILL,2)
+    STUDIO("Schreibwerkstatt","Ein offener Fall ohne Herzverlust und weitere Aufgaben",Power.QUILL,2)
 }
 
 enum class Charm(val title:String,val rule:String,val badge:Power,val cost:Int) {
+    RESERVE("Stille Reserve","Beim Boss die letzte verlorene Sparbuchbasis zurückholen",Power.BANK,5),
+    CASH("Portokasse","Zwei Muscheln je fehlerfreier Insel",Power.TICKET,5),
+    REVISIT("Wiedervorleger","×5 für die erste selbstständige Revanche je Karte",Power.BOOK,5),
     MARGIN("Randnotiz","+60 Basis pro Treffer",Power.LOG,4),
     CALC("Rechenfuchs","×3 auf Zahlen",Power.ABACUS,5),
-    NIB("Goldfeder","×2 beim Eintippen",Power.FEATHER,6),
+    NIB("Goldfeder","×2 bei freiwilliger freier Auswahlantwort",Power.FEATHER,6),
     LINK("Querverweis","×2 beim Fachwechsel",Power.LINK,6),
     INDEX("Register","+40 Basis je Fach der Welle",Power.ATLAS,5),
     INK("Tintenfass","+100 Basis auf Lücken und Freitext",Power.INK,4),
@@ -41,6 +44,7 @@ enum class Charm(val title:String,val rule:String,val badge:Power,val cost:Int) 
 }
 
 val Voyage.paths: List<Route> get() {
+    if(helm!=null)return available
     val r = Random(seed xor (wave*23571))
     if(wave==1) return listOf(Route.REEF,Route.VAULT,Route.ELITE)
     if(wave%5==0) return listOf(Route.BOSS, Route.INK, Route.ELITE)
@@ -68,18 +72,23 @@ data class Voyage(
     val keys:List<String> = emptyList(), val index:Int=0, val mask:Int=0,
     val lastGain:BigInteger=BigInteger.ZERO, val detail:String="", val response:String="",
     val lastRight:Boolean=false, val recovery:Boolean=false, val recent:List<String> = emptyList(),
-    val won:Int=0
+    val won:Int=0,val helm:Helm?=null
 ) {
     val boss get() = Boss.entries[Math.floorMod(seed.toLong()+wave*7L,Boss.entries.size.toLong()).toInt()]
-    val lockedPercent get() = ((wave-1).coerceIn(0,10)*10)
-    val locked get() = route==Route.INK || (route==Route.BOSS && boss.gate==Gate.ALL) ||
+    val lockedPercent get() = if(helm!=null)minOf(55,chapter*6) else ((wave-1).coerceIn(0,10)*10)
+    val locked get() = route==Route.INK || (helm==null && route==Route.BOSS && boss.gate==Gate.ALL) ||
         (((index+wave).mod(3)*33 + seed.mod(33))<lockedPercent)
-    val cleared get() = route==Route.BOSS && boss.gate.passed(mask)
-    val offers get() = Charm.entries.filterNot { it in bag }.shuffled(Random(seed xor (wave*67211))).take(3)
+    val cleared get() = route==Route.BOSS && (if(helm!=null)mask.countOneBits()>=2 else boss.gate.passed(mask))
+    val offers get() = Charm.entries.filterNot { it in bag || (helm==null && it.ordinal<3) }.shuffled(Random(seed xor (wave*67211))).take(3)
     val buying get() = step==Stop.SHOP
-    val earned get() = route==Route.VAULT || cleared || (route==Route.ELITE && mask.countOneBits()>=2) || wave%3==0
+    val earned get() = when {
+        helm!=null && route==Route.BOSS->cleared
+        helm!=null && route==Route.ELITE->mask.countOneBits()>=2
+        else -> route==Route.VAULT || cleared || (route==Route.ELITE && mask.countOneBits()>=2) || wave%3==0
+    }
     fun enter(path:Route,state:LearningState,now:Long,focus:String?=null):Voyage {
         require(step==Stop.MAP && path in paths)
+        if(helm!=null)return land(path,state,now,focus)
         val r=Random(seed+wave*179)
         val taken=mutableSetOf<String>()
         val desired = when(path) {
@@ -118,16 +127,18 @@ data class Voyage(
             shields=minOf(3,shields+if(path==Route.LIBRARY)1 else 0))
     }
 
-    fun pick(item:Charm?):Voyage {
+    fun pick(item:Charm?,slot:Int=bag.size):Voyage {
         require(step==Stop.SHOP || step==Stop.REWARD)
+        if(helm!=null)return purchase(item,slot)
         require(item==null || (item in offers && (!buying || item.cost<=shells)))
         val next=copy(bag=if(item==null)bag else bag+item,
             shells=when { !buying && item==null -> shells+4; buying && item!=null -> shells-item.cost; else->shells })
         return if(buying)next.copy(step=Stop.QUESTION) else next.newWave()
     }
 
-    fun answer(deck:List<Card>,right:Boolean,written:Boolean,text:String):Voyage {
+    fun answer(deck:List<Card>,right:Boolean,written:Boolean,text:String,assisted:Boolean=false):Voyage {
         require(step==Stop.QUESTION && deck.map(Card::key)==keys)
+        if(helm!=null)return resolve(deck,right,written,text,assisted)
         val card=deck[index]
         val essay=card.format==Format.TEXT
         val typed=written || card.options.isEmpty()
@@ -206,8 +217,9 @@ data class Voyage(
         require(step==Stop.FEEDBACK)
         return when {
             hearts<=0 -> copy(step=Stop.FINISH)
-            index<2 -> copy(step=Stop.QUESTION,index=index+1)
+            index<keys.lastIndex -> copy(step=Stop.QUESTION,index=index+1)
             earned -> copy(step=Stop.REWARD)
+            helm!=null -> castOff()
             else -> newWave()
         }
     }

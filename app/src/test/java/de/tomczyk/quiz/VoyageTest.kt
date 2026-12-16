@@ -40,7 +40,7 @@ class VoyageTest {
             assertTrue(v.shields in 0..3 && v.hearts in 1..5 && v.shells>=0)
         }
         assertEquals(Route.entries.toSet(),seen)
-        assertEquals(Charm.entries.toSet(),v.bag.toSet())
+        assertEquals(Charm.entries.drop(3).toSet(),v.bag.toSet())
         assertTrue(v.points>Long.MAX_VALUE.toBigInteger())
         assertTrue(compact(v.points).isNotBlank())
         assertTrue(v.won>0)

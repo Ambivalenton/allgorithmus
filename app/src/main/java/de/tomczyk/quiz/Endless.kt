@@ -29,45 +29,6 @@ import kotlin.random.Random
 import kotlinx.coroutines.delay
 
 @Composable
-fun EndlessTile(m:Study) {
-    val trip=m.state.trip
-    val current=trip.active
-    val progress=when {
-        current==null -> "Pfade, Shops und immer mehr Freitext"
-        current.step==Stop.FINISH -> "Rekord · ${compact(trip.best)} Punkte"
-        else -> "Welle ${current.wave} · ${compact(current.points)} Punkte"
-    }
-    val pressed=remember { MutableInteractionSource() }
-    val down by pressed.collectIsPressedAsState()
-    val radius by animateDpAsState(if(down)42.dp else 24.dp,motion.fastSpatialSpec())
-    Surface({m.voyage()},Modifier.fillMaxWidth(),color=foam,shape=RoundedCornerShape(radius.coerceAtLeast(0.dp)),
-        interactionSource=pressed) {
-        Row(Modifier.padding(15.dp),horizontalArrangement=Arrangement.spacedBy(14.dp),
-            verticalAlignment=Alignment.CenterVertically) {
-            val clock=seaClock()
-            Canvas(Modifier.size(51.dp)) {
-                val path=Path()
-                val t=clock.value
-                for(i in 0..96) {
-                    val a=i*PI.toFloat()/48
-                    val x=center.x+size.width*.44f*cos(a)
-                    val y=center.y+size.height*(.21f+.028f*sin(t))*sin(a*2)
-                    if(i==0)path.moveTo(x,y) else path.lineTo(x,y)
-                }
-                drawPath(path,nightSea,style=Stroke(5.dp.toPx(),cap=StrokeCap.Round))
-                drawCircle(Color.White,3.8.dp.toPx(),Offset(center.x+size.width*.44f*cos(t),
-                    center.y+size.height*(.21f+.028f*sin(t))*sin(2*t)))
-            }
-            Column(Modifier.weight(1f)) {
-                Text("Endlos",style=type.titleLarge,color=ink,fontWeight=scoreText)
-                Text(progress,style=type.bodyMedium,color=ink)
-            }
-            Glyph(Mark.Forward,tint=ink)
-        }
-    }
-}
-
-@Composable
 private fun RollingScore(v:Voyage) {
     val calm=LocalCalm.current
     val bump=v.step==Stop.FEEDBACK && v.lastGain.signum()>0 && !calm
@@ -129,11 +90,17 @@ fun Endless(m:Study) {
     var help by rememberSaveable { mutableStateOf(false) }
     if(help) AlertDialog(onDismissRequest={help=false},title={Text("Deine Reise")},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            if(v.helm!=null) {
+                Text("Folge den hellen Linien. Tippe auf spätere Inseln für eine Vorschau. Nach sechs Abschnitten wartet der Boss. Zwei richtige Entscheidungen bringen einen Joker und einen Gutschein.")
+                Text("Fehler kosten ein Herz. Offene Antworten beurteilst du selbst. Joker wirken zuerst auf die Basis, dann auf die Multiplikatoren. Ab der nächsten Karte wächst der Freitextanteil.")
+                Text("${v.pilot.title} · ${v.pilot.trait}")
+            } else {
             Text("Jeder Pfad führt zu drei Fragen. Fehler kosten ein Herz. Ein Schild fängt einen Fehler ab. Bei null Herzen endet der Lauf.")
             Text("Treffer bringen Muscheln für den Markt. Alle drei Wellen gibt es einen Joker. Die Sturmfront verlangt zwei Treffer für die Zusatzchance, das Bossriff ein eigenes Ziel.")
             Text("Deine Serie steigert den Faktor bis ×10. Die Flut steigt nach jeder Welle um etwa 20 %, bei einem besiegten Boss um 50 %. Joker vervielfachen sich gegenseitig.")
             Text("Ab Welle 11 spielst du ohne Auswahl. Trenne mehrere Begriffe mit Kommas. Ab Welle 6 findest du auch außerhalb der Werkstatt kreative Fälle zum Selbstvergleich. Sie zählen weder als Treffer noch als Fehler.")
             Text("${v.pilot.title} · ${v.pilot.rule}")
+            }
         }
     },confirmButton={TextButton({help=false}) {Text("Verstanden")}})
     Column(Modifier.fillMaxSize()) {
@@ -148,7 +115,7 @@ fun Endless(m:Study) {
             key(here.seed,here.wave,here.index,here.step) {
                 Sheet {
                     when(here.step) {
-                        Stop.MAP -> Chart(m,here) { help=true }
+                        Stop.MAP -> if(here.helm==null)OldChart(m,here) { help=true } else Chart(m,here) { help=true }
                         Stop.SHOP,Stop.REWARD -> Market(m,here)
                         Stop.QUESTION,Stop.FEEDBACK -> Challenge(m,here)
                         Stop.FINISH -> {
@@ -164,6 +131,11 @@ fun Endless(m:Study) {
                                 Text("${compact(trip.best)} Punkte",style=type.headlineSmall,fontWeight=scoreText)
                                 Caption("Weiteste Reise · Welle ${trip.deepest}")
                             }
+                            here.helm?.let { h->
+                                Section("Beste Kombination",compact(h.high.toBigInteger()))
+                                Text(h.bestLine)
+                                m.state.coach.target?.let { card->Action("Revanche · ${card.topic}") { m.probe(card) } }
+                            }
                             Action("Neue Reise") { m.voyage(true) }
                             TextButton({m.back()},Modifier.align(Alignment.CenterHorizontally)) { Text("Zum Start") }
                         }
@@ -176,7 +148,7 @@ fun Endless(m:Study) {
 }
 
 @Composable
-private fun Chart(m:Study,v:Voyage,help:()->Unit) {
+private fun OldChart(m:Study,v:Voyage,help:()->Unit) {
     Row(verticalAlignment=Alignment.CenterVertically) {
         Text("Wähle deinen Pfad",Modifier.weight(1f),style=type.headlineSmall,fontWeight=scoreText,letterSpacing=(-.7).sp)
         IconAction(Mark.Book,"Spielregeln",onClick=help)
@@ -234,7 +206,7 @@ private fun Chart(m:Study,v:Voyage,help:()->Unit) {
 }
 
 @Composable
-private fun Island(rank:Int,title:String,detail:String,icon:Power,boss:Boss?=null,enabled:Boolean=true,click:()->Unit) {
+internal fun Island(rank:Int,title:String,detail:String,icon:Power,boss:Boss?=null,enabled:Boolean=true,click:()->Unit) {
     val source=remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val calm=LocalCalm.current
@@ -272,7 +244,7 @@ private fun Market(m:Study,v:Voyage) {
         }
         Badge(if(shop) Power.BANK else Power.LOOT,68.dp,animate=true)
     }
-    Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+    if(v.helm!=null) Rack(m,v) else Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
         v.offers.forEachIndexed { i,item ->
             Island(i,item.title,item.rule+if(shop)" · ${item.cost} Muscheln" else "",item.badge,
                 enabled=!m.busy && (!shop || item.cost<=v.shells)) { m.collect(v,item) }
@@ -286,7 +258,7 @@ private fun Inventory(v:Voyage) {
     var open by rememberSaveable { mutableStateOf(false) }
     Surface({open=!open},shape=RoundedCornerShape(24.dp),color=c.surfaceContainer) {
         Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-            Text("Joker · ${v.bag.size} / ${Charm.entries.size}",fontWeight=scoreText)
+            Text("Joker · ${v.bag.size} / ${if(v.helm!=null)v.capacity else Charm.entries.size}",fontWeight=scoreText)
             Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                 v.bag.forEach { Badge(it.badge,36.dp,fired=v.step==Stop.FEEDBACK && it.title in v.detail) }
             }
@@ -306,14 +278,14 @@ private fun Challenge(m:Study,v:Voyage) {
     val boss=v.route==Route.BOSS
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(if(boss)v.boss.title else v.route.title,style=type.titleLarge,fontWeight=scoreText)
-            if(boss) Caption(v.boss.gate.goal+" · "+v.mask.countOneBits()+" richtig")
+            Text(if(boss)v.rival(m.state) else v.route.title,style=type.titleLarge,fontWeight=scoreText)
+            if(boss) Caption((if(v.helm!=null)"Zwei Treffer" else v.boss.gate.goal)+" · "+v.mask.countOneBits()+" richtig")
             else Caption("${card.subject} · ${card.format.label}")
         }
-        if(boss)Portrait(62.dp,v.pilot,v.boss,v.mask.countOneBits(),v.cleared,active=true)
-        else Text("${v.index+1} / 3",style=type.titleMedium,fontWeight=scoreText)
+        if(boss && card.office==0) Register(76.dp,!v.lastRight) else if(boss)Portrait(62.dp,v.pilot,v.boss,v.mask.countOneBits(),v.cleared,active=true)
+        else Text("${v.index+1} / ${v.keys.size}",style=type.titleMedium,fontWeight=scoreText)
     }
-    val pos=if(feedback)(v.index+1f)/3 else (v.index+.42f)/3
+    val pos=if(feedback)(v.index+1f)/v.keys.size else (v.index+.42f)/v.keys.size
     if(LocalCalm.current) LinearProgressIndicator(progress={pos},modifier=Modifier.fillMaxWidth())
     else LinearWavyProgressIndicator(progress={pos},amplitude={1f},modifier=Modifier.fillMaxWidth())
     if(feedback) {
@@ -323,9 +295,15 @@ private fun Challenge(m:Study,v:Voyage) {
                 v.lastGain.signum()>0 -> "+${compact(v.lastGain)} Punkte"
                 else -> "Noch nicht richtig"
             },style=type.headlineSmall,fontWeight=scoreText,color=ink)
+            v.helm?.let { Cascade(it,v) }
             Text(v.detail,style=type.bodyMedium,color=ink)
         }
-        Panel {
+        if(v.lastRight && !essay)m.state.history.lastOrNull { it.key==card.key }?.let { a->
+            if(a.confidence!=0)TextButton({m.guess(a)}) { Text("Richtig geraten") }
+            else Caption("Als geraten markiert · zählt weniger für deinen Lernstand")
+        }
+        if(card.code=="K000" && v.helm!=null) m.state.history.lastOrNull { it.key==card.key }?.let { Receipt(it,m) }
+        else Panel {
             Caption(card.prompt)
             if(!v.lastRight || essay) {
                 Text(v.response.ifEmpty { "Übersprungen" },style=type.bodyLarge)
@@ -335,25 +313,55 @@ private fun Challenge(m:Study,v:Voyage) {
         }
         Action(when {
             v.hearts<=0 -> "Zur Auswertung"
-            v.index<2 -> "Weiter"
+            v.index<v.keys.lastIndex -> "Weiter"
             v.earned -> "Belohnung wählen"
             else -> "Nächste Insel"
-        },!m.busy) { m.sail(v) }
+        },!m.busy && (card.code!="K000" || v.helm==null || v.lastRight ||
+            m.state.history.lastOrNull { it.key==card.key }?.trace?.step?.isNotEmpty()==true)) { m.sail(v) }
         return
     }
-    Panel(tone=c.primaryContainer) {
-        Text(card.prompt,color=c.onPrimaryContainer,fontWeight=scoreText,
-            style=if(card.prompt.length>105)type.titleLarge else type.headlineSmall)
-    }
+
     val key="${v.seed}/${v.wave}/${v.index}/${card.key}"
     val focus=LocalFocusManager.current
     var manual by rememberSaveable(key) { mutableStateOf(false) }
     var mask by rememberSaveable(key) { mutableIntStateOf(0) }
     var answer by rememberSaveable(key) { mutableStateOf("") }
     val lock=m.hardcore || v.locked
-    if(card.options.isNotEmpty())RecallToggle(manual || lock,lock) {manual=it}
+    val h=v.helm
+    var compare by rememberSaveable(key) { mutableStateOf(false) }
+    var pending by rememberSaveable(key) { mutableStateOf(false) }
+    val trace=rememberTrace(m,card,key,!manual && !lock && card.options.isNotEmpty(),!compare && !pending)
+    if(card.id.startsWith("own-"))Caption(card.source)
+    Panel(tone=if(card.office==0)Color(0xFFFFF8E9) else c.primaryContainer) {
+        Text(if(manual || lock)card.freePrompt else card.prompt,color=if(card.office==0)ink else c.onPrimaryContainer,fontWeight=scoreText,
+            style=if(card.prompt.length>105)type.titleLarge else type.headlineSmall)
+    }
+    if(compare) {
+        Panel { Text(answer);HorizontalDivider();Solution(card) }
+        Criteria(card) { score,missing->m.solve(v,answer,emptySet(),trace(),score,missing) }
+        return
+    }
+    if(card.options.isNotEmpty() && !pending)RecallToggle(manual || lock,lock) {manual=it}
     val typed=lock || manual || card.options.isEmpty()
     val selected=if(typed)emptySet() else card.options.indices.filter { (mask and (1 shl it))!=0 }.toSet()
+    if(h!=null && h.timed && !h.pause && v.route==Route.ELITE) {
+        var time by rememberSaveable(key) { mutableIntStateOf(card.skill.seconds) }
+        var active by remember { mutableStateOf(false) }
+        androidx.lifecycle.compose.LifecycleResumeEffect(key) { active=true;onPauseOrDispose { active=false } }
+        LaunchedEffect(key,active,pending) {
+            if(active && !pending) {
+                while(time>0) {delay(1000);time--}
+                m.solve(v,"",emptySet(),trace())
+            }
+        }
+        Caption("Sturmfront · $time s")
+    }
+    if(pending) {
+        LaunchedEffect(key) { delay(2200);m.solve(v,if(typed)answer else "",selected,trace()) }
+        Caption("${card.answerText(answer,selected)} · wird gleich aufgelöst")
+        Action("Korrekturroller einsetzen") { pending=false;m.adjust(v,requireNotNull(h).copy(roller=false)) }
+        return
+    }
     AnimatedContent(typed,label="Antwort wechseln",transitionSpec={
         (scaleIn(initialScale=.9f)+fadeIn()) togetherWith fadeOut(tween(100))
     }) { writing ->
@@ -364,7 +372,7 @@ private fun Challenge(m:Study,v:Voyage) {
                 supportingText={ Text(when {
                     essay -> "Selbstvergleich · ohne Punkte oder Herzverlust"
                     number -> "Dezimalkomma oder Punkt"
-                    else -> "Richtig eingetippt gibt +50 Basispunkte"
+                    else -> "Freie Eingabe · kurze, genaue Antwort"
                 }) },shape=RoundedCornerShape(22.dp),
                 keyboardOptions=KeyboardOptions(keyboardType=if(number)KeyboardType.Decimal else KeyboardType.Text,
                     autoCorrectEnabled=false))
@@ -385,9 +393,11 @@ private fun Challenge(m:Study,v:Voyage) {
     }
     Action(if(essay)"Vergleichen" else "Antwort prüfen",valid && !m.busy) {
         focus.clearFocus()
-        m.solve(v,if(typed)answer else "",selected)
+        if(essay)compare=true
+        else m.solve(v,if(typed)answer else "",selected,trace())
     }
+    if(h?.roller==true && !essay)TextButton({focus.clearFocus();pending=true},enabled=valid && !m.busy) { Text("Mit Korrekturfrist abgeben") }
     Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
-        TextButton({focus.clearFocus();m.solve(v,"",emptySet())},enabled=!m.busy) { Text("Weiß ich nicht") }
+        TextButton({focus.clearFocus();m.solve(v,"",emptySet(),trace())},enabled=!m.busy) { Text("Weiß ich nicht") }
     }
 }
