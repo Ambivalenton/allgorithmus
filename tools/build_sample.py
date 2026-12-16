@@ -166,7 +166,7 @@ def build(target):
                 indices = [0,3,7,10] if tag in ('A01','A02') else [2,6,11]
                 for i,prompt in zip(indices,blanks.pop(tag),strict=True):
                     aliases, meaning, case = concepts[i]
-                    add(f'{tag}-L{i}',module,'term',2,prompt,aliases[0],meaning.capitalize()+'. '+case,aliases=aliases)
+                    add(f'{tag}-L{i}',module,'term',2,prompt,aliases[0],meaning[:1].upper()+meaning[1:]+'. '+case,aliases=aliases)
                 # Creative briefs. Three workplace decisions plus one teach-back exercise.
                 prompt, answer, criteria = row[1:].split('|')
                 groups = [part.split(',') for part in criteria.split('~')]

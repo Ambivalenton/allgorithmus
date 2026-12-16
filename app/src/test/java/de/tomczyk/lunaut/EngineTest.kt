@@ -94,10 +94,53 @@ class EngineTest {
             val layout=orbits(n,seed*4543)
             check(layout.size==n && layout.distinctBy { it.radius }.size==n)
             for((i,pt) in layout.withIndex()) {
-                check(kotlin.math.abs(kotlin.math.hypot(pt.x,pt.y)-pt.radius)<.00001f)
+                check(pt.ratio in .91f..1f && pt.drift>0)
+                for(frame in 0..15) {
+                    val angle=pt.current(frame/16f)
+                    val x=pt.xAt(angle)
+                    val y=pt.yAt(angle)
+                    check(kotlin.math.hypot(x,y) in pt.radius*.909f..pt.radius*1.0001f)
+                    for(b in layout.take(i)) {
+                        val t=b.current(frame/16f)
+                        check(kotlin.math.hypot(x-b.xAt(t),y-b.yAt(t))>.13f)
+                    }
+                }
                 check(pt.radius<.42f && pt.radius>.2f)
                 for(b in layout.take(i))check(kotlin.math.hypot(pt.x-b.x,pt.y-b.y)>.13f)
             }
         }
+    }
+
+    @Test fun daysBoundariesAndTimeChanges() {
+        check(streak(emptySet(),100)==Streak(0,0,false))
+        val days=setOf(94L,95L,96L,99L,100L)
+        check(streak(days,100)==Streak(2,3,true))
+        check(streak(days,101)==Streak(2,3,false))
+        check(streak(days,102)==Streak(0,3,false))
+        check(streak(days+101L+102L,102)==Streak(4,4,true))
+        val zone=java.time.ZoneId.of("Europe/Berlin")
+        val winter=java.time.ZonedDateTime.of(2026,3,28,18,0,0,0,zone)
+        val summer=java.time.ZonedDateTime.of(2026,10,24,18,0,0,0,zone)
+        for(now in listOf(winter,summer)) {
+            val trigger=nextTime(now,18*60)
+            check(trigger.hour==18 && trigger.dayOfMonth==now.dayOfMonth+1)
+            check(nextTime(now,18*60+1)==now.plusMinutes(1))
+        }
+        check(nextTime(winter,150).hour==3)
+    }
+    @Test fun scoringReceiptMatchesRulesEvenForHugeScores() {
+        val f=Flight(1,Pilot.BIT,sector=3,bag=listOf(9,1,8,2,3,5),combo=3,site=0)
+        val res=f.resolve(q,true,true,2500,0,0,true)
+        // 100 + 45 + 25 + 180 + (6 × 80), system 4, streak 3, Bit 3, relay 2, cascade 32, tip / 2.
+        check(res.flight.score==(830*4*3*3*2*32/2).toBigInteger())
+        check(res.stages.last().second==res.flight.score && res.flight.combo==6)
+        check(res.flight.money==f.money+11)
+        check(res.stages.take(3).map {it.second.toInt()}==listOf(100,145,170))
+        for(id in f.bag)check(res.stages.any { it.first.startsWith(itemName(id)) })
+        val big=java.math.BigInteger.ONE.shiftLeft(4096)
+        check(betweenScores(big,big*2.toBigInteger(),.5f)==big+big.shiftRight(1))
+        check(betweenScores(big,123.toBigInteger(),1f)==123.toBigInteger())
+        check(betweenScores(big,123.toBigInteger(),0f)==big)
+        check(!f.resolve(q,false,true,2500,0,0,false).stages.any())
     }
 }

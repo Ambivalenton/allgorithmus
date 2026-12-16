@@ -161,14 +161,20 @@ class Cabin(app:Application):AndroidViewModel(app) {
         }
         val outcome=if(r.game)state.flight!!.resolve(q,grade.correct,recalled,ms,r.index,r.correct,r.aid) else null
         val response=if(picks.isEmpty())raw else picks.sorted().joinToString(" · "){q.options[it]}
-        val result=r.copy(results=r.results+grade.score,feedback=true,answer=response,expired=expired,
+        val day=java.time.LocalDate.now().toEpochDay()
+        val newDay=!expired && (raw.isNotBlank() || picks.isNotEmpty()) && day !in state.days
+        val place=state.flight?.takeIf {r.game}?.let { f->
+            f.rival?.name ?: f.route?.title ?: f.map.worlds.getOrNull(f.site)?.name
+        }.orEmpty()
+        val result=r.copy(newDay=newDay,place=place,results=r.results+grade.score,feedback=true,answer=response,expired=expired,
             steps=outcome?.stages.orEmpty(),spent=ms)
-        commit(state.copy(flight=outcome?.flight ?: state.flight,round=result),a)
+        commit(state.copy(flight=outcome?.flight ?: state.flight,round=result,days=if(newDay)state.days+day else state.days),a)
+        if(newDay)LearningReminder.clearNotification(getApplication())
     }
     fun next()=work {
         val r=state.round!!
         require(r.feedback)
-        val next=r.copy(feedback=false,answer="",steps=emptyList(),spent=0,aid=false,expired=false)
+        val next=r.copy(feedback=false,newDay=false,place="",answer="",steps=emptyList(),spent=0,aid=false,expired=false)
         commit(state.copy(round=if(r.game && (next.done || state.flight!!.dead))null else next))
     }
     fun inspect(uri:Uri)=work {

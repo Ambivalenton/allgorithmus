@@ -8,6 +8,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.interaction.*
 import androidx.compose.foundation.pager.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
@@ -31,7 +32,7 @@ class MainActivity:ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
-        setContent { Lunaut() }
+        setContent { SoundEnvironment { Lunaut() } }
     }
 }
 
@@ -47,14 +48,29 @@ fun number(v:BigInteger):String {
 @Composable fun Label(s:String,color:Color=Iris,modifier:Modifier=Modifier)=
     Text(s,modifier,color,fontWeight=FontWeight.SemiBold,fontSize=13.sp,lineHeight=18.sp,letterSpacing=.35.sp)
 @Composable fun Action(label:String,ready:Boolean=true,tint:Color=Iris,icon:Int=3,click:()->Unit) {
-    Button(onClick=click,modifier=Modifier.fillMaxWidth().heightIn(min=58.dp),enabled=ready,
+    val source=remember {MutableInteractionSource()}
+    val pushed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if(pushed).94f else 1f,if(LocalCalm.current)snap() else spring(.51f,680f),label="Impuls")
+    val sound=LocalSound.current
+    Button(onClick={
+        if(icon==23)sound.cue(Cue.START)
+        click()
+    },interactionSource=source,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp)
+        .graphicsLayer {scaleX=scale;scaleY=scale},enabled=ready,
         shapes=ButtonDefaults.shapes(),colors=ButtonDefaults.buttonColors(containerColor=tint,contentColor=Ink)) {
         Text(label,Modifier.weight(1f),fontSize=17.sp,fontWeight=FontWeight.Bold)
         if(icon>=0)Glyph(icon,Ink)
     }
 }
 @Composable fun Tool(i:Int,desc:String,tint:Color=Milk,on:Boolean=false,click:()->Unit) {
-    FilledIconButton(onClick=click,modifier=Modifier.size(48.dp).semantics { contentDescription=desc },
+    val sound=LocalSound.current
+    val source=remember {MutableInteractionSource()}
+    val pushed by source.collectIsPressedAsState()
+    val press by animateFloatAsState(if(pushed)1f else 0f,if(LocalCalm.current)snap() else spring(.52f,740f),label="Knopf")
+    FilledIconButton(onClick={sound.cue(Cue.TAP);click()},interactionSource=source,
+        modifier=Modifier.size(48.dp).graphicsLayer {
+            scaleX=1f-.13f*press;scaleY=scaleX;rotationZ=-16*press
+        }.semantics { contentDescription=desc },
         colors=IconButtonDefaults.filledIconButtonColors(containerColor=if(on)Iris else Panel)) {
         Glyph(i,if(on)Ink else tint)
     }
@@ -123,7 +139,11 @@ fun number(v:BigInteger):String {
                         else->ExercisePage(vm,saved){leave=true}
                     }
                 }
-                if(vm.busy && vm.ready)LinearWavyProgressIndicator(modifier=Modifier.align(Alignment.TopCenter))
+                var takingTime by remember { mutableStateOf(false) }
+            LaunchedEffect(vm.busy) {
+                if(vm.busy){kotlinx.coroutines.delay(325);takingTime=true}else takingTime=false
+            }
+            if(vm.busy && takingTime && vm.ready)WaveTrack(1f,Modifier.align(Alignment.TopCenter))
             }
             if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},
                 title={Title(if(r.game)"Reise aufgeben?" else "Quiz beenden?",23)},
@@ -137,6 +157,7 @@ fun number(v:BigInteger):String {
     }
 }
 @Composable private fun MainPages(vm:Cabin,s:Save,lab:()->Unit) {
+    val fx=LocalSound.current
     val pager=rememberPagerState(vm.page){2}
     val scope=rememberCoroutineScope()
     LaunchedEffect(vm.page){if(vm.page!=pager.currentPage)pager.animateScrollToPage(vm.page)}
@@ -168,9 +189,11 @@ fun number(v:BigInteger):String {
                 val active=pager.currentPage==index
                 val tint=if(active)Ink else Haze
                 Row(Modifier.weight(1f).heightIn(min=50.dp).clip(CircleShape).semantics { selected=active }
-                    .clickable { scope.launch { pager.animateScrollToPage(index) } },
+                    .clickable { fx.cue(Cue.TAP); scope.launch { pager.animateScrollToPage(index) } },
                     horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.CenterVertically) {
-                    Glyph(index,tint);Text(name,color=tint,fontWeight=FontWeight.Bold)
+                    val tip by animateFloatAsState(if(active)1f else 0f,if(s.calm)snap() else spring(.45f,400f),label="Kippmoment")
+                    Glyph(index,tint,Modifier.size(22.dp).graphicsLayer { rotationZ=-14*(1-tip);scaleX=1+.13f*tip;scaleY=scaleX })
+                    Text(name,color=tint,fontWeight=FontWeight.Bold)
                 }
             }
         }
@@ -189,6 +212,7 @@ private fun routeFor(f:Flight?)=when { f==null->"start";f.dead->"over";f.cleared
 @Composable fun Home(vm:Cabin,s:Save,lab:()->Unit) {
     var current by rememberSaveable { mutableIntStateOf(0) }
     val chosen=Pilot.entries[current]
+    val fx=LocalSound.current
     Screen(16) {
         Line {
             Glyph(0,Iris,Modifier.size(32.dp))
@@ -200,7 +224,7 @@ private fun routeFor(f:Flight?)=when { f==null->"start";f.dead->"over";f.cleared
             Title("Sternenreise",33,modifier=Modifier.weight(1f))
             Glyph(11,Honey);Title(number(s.high),18,Honey)
         }
-        Box(Modifier.fillMaxWidth().heightIn(max=264.dp).aspectRatio(1.58f),contentAlignment=Alignment.Center) {
+        Box(Modifier.fillMaxWidth().heightIn(max=230.dp).aspectRatio(1.96f),contentAlignment=Alignment.Center) {
             Sky(Modifier.fillMaxSize())
             AnimatedContent(chosen,transitionSpec={
                 (scaleIn(spring(.58f,255f),initialScale=.4f)+fadeIn()) togetherWith (scaleOut(targetScale=.55f)+fadeOut())
@@ -216,13 +240,14 @@ private fun routeFor(f:Flight?)=when { f==null->"start";f.dead->"over";f.cleared
                     val radius by animateDpAsState(if(i==current)18.dp else 28.dp,spring(.55f,380f),label="Helm")
                     Box(Modifier.size(48.dp).clip(RoundedCornerShape(radius)).background(if(i==current)palette[i].copy(.25f) else Loft)
                         .border(if(i==current)2.dp else 0.dp,if(i==current)palette[i] else Color.Transparent,RoundedCornerShape(radius))
-                        .clickable { current=i }) { Mascot(p,Modifier.fillMaxSize().padding(3.dp),false) }
+                        .semantics {contentDescription=p.title;selected=current==i}.clickable { fx.cue(Cue.TAP); current=i }) { Mascot(p,Modifier.fillMaxSize().padding(3.dp),false) }
                 }
             }
             AnimatedContent(chosen,label="Talent") { Copy(it.power,size=14) }
-            Toggle("Hardcore",s.hardcore,"Alle Antworten selbst schreiben"){vm.opt(hard=it)}
+            Toggle("Hardcore",s.hardcore,"Ohne Antwortvorgaben"){vm.opt(hard=it)}
         }
-        Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy,palette[current]){vm.launch(chosen)}
+        Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy,palette[current],23){vm.launch(chosen)}
+        DailyBadge(s){vm.profilePage=0;lab()}
         if(!vm.hasGame)Copy("In diesem Build kannst du über das Lernprofil eigene Pakete ins Quiz laden.")
         Fold("So funktioniert die Reise") {
             Copy("Besuche jede Umlaufbahn einmal. Wähle dort den Planeten mit Shop oder einen seiner Monde. Sobald alle Ziele erledigt sind, forderst du eine Sonne heraus.")

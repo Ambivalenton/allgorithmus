@@ -7,6 +7,8 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import zipfile
+import io
+import wave
 
 from build_sample import build, root
 from version import next_release
@@ -89,6 +91,18 @@ with tempfile.TemporaryDirectory() as work:
         with zipfile.ZipFile(args.apk) as archive:
             assert archive.testzip() is None
             assert 'assets/catalog.sql' in archive.namelist()
+            # Resource optimization may rename the files, so verify their actual PCM format.
+            tracks=[x for x in archive.namelist() if x.endswith('.wav')]
+            assert len(tracks)==10, tracks
+            lengths=[]
+            for name in tracks:
+                assert archive.getinfo(name).compress_type==zipfile.ZIP_STORED
+                with wave.open(io.BytesIO(archive.read(name))) as clip:
+                    assert (clip.getnchannels(),clip.getsampwidth(),clip.getframerate())==(1,2,22050)
+                    lengths.append(clip.getnframes()/clip.getframerate())
+                    assert any(clip.readframes(4410))
+            assert 45<max(lengths)<46 and sum(0<x<1.3 for x in lengths)==9
+            print('PCM verified: original music and nine cues')
             if args.empty:
                 assert 'assets/sample.db' not in archive.namelist()
             else:

@@ -59,3 +59,14 @@ tasks.withType(Test).configureEach {
         systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
     }
 }
+
+// Synthesize a seamless original score and cues once at build time, including offline builds.
+def sounds = layout.buildDirectory.dir('generated/soundtrack')
+def renderScore = tasks.register('renderScore', Exec) {
+    inputs.file(rootProject.file('tools/soundtrack.py'))
+    outputs.dir(sounds)
+    workingDir rootDir
+    commandLine 'python3', 'tools/soundtrack.py', sounds.get().dir('raw').asFile
+}
+android.sourceSets.main.res.srcDir(sounds)
+tasks.named('preBuild').configure { dependsOn(renderScore) }

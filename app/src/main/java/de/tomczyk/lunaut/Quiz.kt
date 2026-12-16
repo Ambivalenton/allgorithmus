@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun Quiz(vm:Cabin,lab:()->Unit) {
+    val fx=LocalSound.current
     val f=vm.filter
     val mind=vm.mind
     val bank=mind.bank
@@ -50,7 +51,7 @@ import androidx.compose.ui.unit.sp
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Line {
                 Title("Quiz",32,modifier=Modifier.weight(1f))
-                TextButton({vm.filter=Filter()}){Text("Zurücksetzen")}
+                Tool(20,"Zurücksetzen"){vm.filter=Filter()}
                 Tool(2,"Lernprofil und Pakete",Iris) {vm.profilePage=0;lab()}
             }
             Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -65,10 +66,14 @@ import androidx.compose.ui.unit.sp
                                 androidx.compose.animation.core.spring(.59f,330f),label="Spielart")
                             val ink=if(active)Ink else Milk
                             Row(Modifier.weight(1f).clip(RoundedCornerShape(r)).background(bg)
-                                .clickable {vm.filter=f.copy(mode=m,focus=null,file="")}.heightIn(min=59.dp)
+                                .clickable {fx.cue(Cue.TAP);vm.filter=f.copy(mode=m,focus=null,file="")}.heightIn(min=59.dp)
                                 .padding(horizontal=13.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(9.dp),
                                 verticalAlignment=Alignment.CenterVertically) {
-                                Glyph(symbols[m.ordinal],if(active)ink else tone)
+                                val turn by androidx.compose.animation.core.animateFloatAsState(if(active)1f else 0f,
+                                    androidx.compose.animation.core.spring(.44f,350f),label="Quizmodus")
+                                Glyph(symbols[m.ordinal],if(active)ink else tone,Modifier.size(22.dp).graphicsLayer {
+                                    scaleX=1f+.14f*turn;scaleY=scaleX;rotationZ=12f*(1-turn)
+                                })
                                 Text(m.label,color=ink,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
                             }
                         }
@@ -209,6 +214,7 @@ import androidx.compose.ui.unit.sp
         AnimatedContent(tab,label="Bordcomputer") { page->
           Screen {
             if(page==0) {
+        DailySettings(vm.state)
         Tile {
             Label("AUF DIESEM GERÄT",Sea)
             Title("$n / ${log.size}",34)
@@ -294,6 +300,10 @@ import androidx.compose.ui.unit.sp
             } else {
                 Title("Design",25)
                 ThemeChooser(vm)
+                Tile(pad=14) {
+                    Label("KLANG & HAPTIK")
+                    AudioOptions()
+                }
                 Copy("Systemfarbe folgt deinem Gerät. Die Farbe des App-Symbols stellst du im Launcher ein.",size=14)
                 Label("Lunaut ${androidx.compose.ui.res.stringResource(R.string.release_name)}  ·  ${mind.bank.size} Aufgaben")
             }
