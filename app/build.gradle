@@ -64,6 +64,7 @@ tasks.withType(Test).configureEach {
 def sounds = layout.buildDirectory.dir('generated/soundtrack')
 def renderScore = tasks.register('renderScore', Exec) {
     inputs.file(rootProject.file('tools/soundtrack.py'))
+    inputs.file(rootProject.file('tools/encounters.py'))
     outputs.dir(sounds)
     workingDir rootDir
     commandLine 'python3', 'tools/soundtrack.py', sounds.get().dir('raw').asFile

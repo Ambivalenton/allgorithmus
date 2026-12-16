@@ -1,4 +1,4 @@
-"""Lunaut · Sternenpost. Original score and synthesizer. No input samples, libraries or soundfonts."""
+"""Learnaut · Sternenpost. Original score and synthesizer. No input samples, libraries or soundfonts."""
 from array import array
 from functools import lru_cache
 from math import sin, tau, exp
@@ -98,3 +98,5 @@ def compose(folder):
 
 if __name__=='__main__':
     compose(Path(sys.argv[1]))
+    from encounters import battles
+    battles(Path(sys.argv[1]), Mix)

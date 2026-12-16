@@ -11,8 +11,8 @@ data class Orbit(val radius:Float,val ratio:Float,val tilt:Float,val angle:Float
     fun yAt(t:Float)=radius*(st*cos(t)+ct*ratio*sin(t))
     val x=xAt(angle)
     val y=yAt(angle)
-    // A small bounded arc keeps hit targets apart even after a long idle period.
-    fun current(phase:Float)=angle+drift*sin(phase*6.283185f+tilt)
+    // A shared revolution preserves separation. Individual periodic drift adds variation.
+    fun current(phase:Float)=angle+phase*6.283185f+drift*(sin(phase*6.283185f+tilt)-sin(tilt))
 }
 
 fun orbits(n:Int,seed:Int):List<Orbit> {
@@ -21,9 +21,9 @@ fun orbits(n:Int,seed:Int):List<Orbit> {
     val phase=rng.nextFloat()*6.283185f
     val paths=ArrayList<Orbit>(n)
     val samples=ArrayList<FloatArray>(n)
-    fun sample(o:Orbit,t:Float)=FloatArray(8).also { xy->
-        for(j in 0..3) {
-            val u=t+o.drift*sin(j*1.5707964f+o.tilt)
+    fun sample(o:Orbit,t:Float)=FloatArray(24).also { xy->
+        for(j in 0..11) {
+            val u=t+o.current(j/12f)-o.angle
             xy[j*2]=o.xAt(u); xy[j*2+1]=o.yAt(u)
         }
     }
@@ -31,16 +31,16 @@ fun orbits(n:Int,seed:Int):List<Orbit> {
         val r=when {n==1->.335f;n<=6->.245f+.156f*i/(n-1);else->.229f+.178f*i/(n-1)}
         val ratio=1f-rng.nextFloat()*(if(n<=6).088f else .045f)
         val tilt=phase+1.19998f*i+rng.nextFloat()*.38f
-        val orbit=Orbit(r,ratio,tilt,0f,(if(n>6).031f else .077f)*(.23f/r).pow(.72f))
+        val orbit=Orbit(r,ratio,tilt,0f,(if(n>6).018f else .068f)*(.23f/r).pow(.72f))
         var best=-1f
         var theta=phase
-        // Distribute at comparable distances, considering motion at four points in the cycle.
+        // Distribute at comparable distances, considering motion at twelve points in the cycle.
         for(k in 0 until 96) {
             val a=phase+6.283185f*k/96f+i*2.39996323f
             val candidate=sample(orbit,a)
             var score=1f
             for(b in samples) {
-                for(j in 0..3) {
+                for(j in 0..11) {
                     val dx=candidate[2*j]-b[2*j]
                     val dy=candidate[2*j+1]-b[2*j+1]
                     score=min(score,dx*dx+dy*dy)

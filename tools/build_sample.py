@@ -9,6 +9,7 @@ import sys
 
 from collections import Counter
 from calculations import practice
+from figures import add_figures, add_diagrams
 
 root = pathlib.Path(__file__).resolve().parents[1]
 output = root / 'app/build/generated/catalog/sample.db'
@@ -32,7 +33,7 @@ def build(target):
                       Prozesse='B02', Planung='D01', Agilität='D03')
 
         def add(code, module, fmt, level, prompt, answer, why='', unit='', tol=0,
-                choices=(), groups=(), aliases=(), version=1):
+                choices=(), groups=(), aliases=(), version=1, ref=None, figure=None):
             subject, topic, area = module
             assert prompt and len(prompt)<=680 and prompt not in prompts, (code,prompt)
             assert answer and why or fmt=='text'
@@ -40,10 +41,11 @@ def build(target):
             formats[fmt]+=1
             module_id=next((k for k,v in units.items() if v==module), None)
             if code.startswith('K') and len(code)==4: module_id=office_tag
-            if re.fullmatch('J[0-9]{3}',code): module_id=practice_tag
+            if re.fullmatch('[JH][0-9]{3}',code): module_id=practice_tag
             if re.fullmatch('E[0-9]{2}[0-5]',code):
                 module_id='C02'
                 subject, topic, area=catalog[module_id]
+            if ref: module_id=ref
             if area=='Grundlagen':
                 module_id='B13' if subject=='BWL' and topic=='Markt' else bridge[topic]
                 subject, _, area = catalog[module_id]
@@ -91,6 +93,10 @@ def build(target):
                 features=[paper]+[k for k,yes in {'mehrstufig':len(prompt)>155,'Fallakte':code.startswith(('K31','E')), 'Anlage':'Anlage ·' in prompt,
                     'Einheiten':unit in ('s','kWh','Mbit/s','MB','GB','min'),'Praxisfall':code.startswith(('K','P')) or '-F' in code,
                     'Prozent': '%' in prompt or unit=='%', 'Belegauswahl':code in ('K000','K300','K301','K312')}.items() if yes])
+            if figure:
+                family=code[:3]
+                details['figure']=figure
+                details['features'].extend(['Schaubild','Praxisfall'])
             db.execute("INSERT INTO exercise VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (code,subject,topic,module_id or '',int(field[1]) if field else 0,exam,skill,family,activity,int(level),
                  fmt,prompt,answer,why,json.dumps(details,ensure_ascii=False,separators=(',',':')),area))
@@ -221,22 +227,25 @@ def build(target):
         assert group==31 and step==6
         workshop(add,units)
         tenders(add,units,lines('tenders.txt'))
-        for index,line in enumerate(lines('practice_101.txt')):
-            practice_tag, topic, level, prompt, answer, *other=line.split('|')
-            subject, _, area=units[practice_tag]
-            item=(f'J{index:03}',(subject,topic,area))
-            if answer.startswith('#'):
-                unit,why=other
-                add(*item,'number',level,prompt,answer[1:],why,unit)
-            elif answer.startswith('_'):
-                alternatives=answer[1:].split('~')
-                add(*item,'term',level,prompt,alternatives[0],other[0],aliases=alternatives)
-            elif answer.startswith('!'):
-                add(*item,'text',level,prompt,answer[1:],other[1],groups=[v.split(',') for v in other[0].split('~')])
-            else:
-                variants=answer.split('~')
-                add(*item,'single',level,prompt,variants[0],other[-1],choices=[variants[0]]+other[:3],groups=[variants])
-        assert len(units)==50 and formats == Counter(term=546, single=2968, multi=854, text=546, number=546), formats
+        for prefix,name in [('J','practice_101.txt'),('H','fieldwork.txt')]:
+            for index,line in enumerate(lines(name)):
+                practice_tag, topic, level, prompt, answer, *other=line.split('|')
+                subject, _, area=units[practice_tag]
+                item=(f'{prefix}{index:03}',(subject,topic,area))
+                if answer.startswith('#'):
+                    unit,why=other
+                    add(*item,'number',level,prompt,answer[1:],why,unit)
+                elif answer.startswith('_'):
+                    alternatives=answer[1:].split('~')
+                    add(*item,'term',level,prompt,alternatives[0],other[0],aliases=alternatives)
+                elif answer.startswith('!'):
+                    add(*item,'text',level,prompt,answer[1:],other[1],groups=[v.split(',') for v in other[0].split('~')])
+                else:
+                    variants=answer.split('~')
+                    add(*item,'single',level,prompt,variants[0],other[-1],choices=[variants[0]]+other[:3],groups=[variants])
+        add_figures(add, units)
+        add_diagrams(add, units)
+        assert len(units)==50 and formats == Counter(term=564, single=3094, multi=854, text=564, number=564), formats
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         print(len(prompts), formats)

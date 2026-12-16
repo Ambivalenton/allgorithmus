@@ -21,11 +21,11 @@ def snapshot(path):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5460
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5640
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
-    assert Counter(row[10] for row in rows) == dict(single=2968, multi=854, term=546, number=546, text=546)
+    assert Counter(row[10] for row in rows) == dict(single=3094, multi=854, term=564, number=564, text=564)
     cases = {}
     counts = Counter()
     pairs = set()
@@ -68,12 +68,26 @@ def check(rows):
     values=[117/180*100,36*8000/80/60,12*25*1600/1000*.32,4*240/60*30-150,
             (125000-113750)/125000*100,82+51-120]
     assert [float(r[12]) for r in rows if r[0].startswith('J') and r[10]=='number']==values
+    assert [float(r[12]) for r in rows if r[0].startswith("H") and r[10]=="number"]==[2600-690-120,12000/80000*100,80/100*100,1024*768*24/8/1024]
+    exhibits=[r for r in rows if 'figure' in json.loads(r[14])]
+    assert len(exhibits)==42 and len(set(r[7] for r in exhibits))==21
+    for row in exhibits:
+        fig=json.loads(row[14])['figure']
+        assert fig['style'] in ('grid','clock','fork','bars','chain')
+        assert all(len(pair)==2 and all(pair) for pair in fig['rows'])
+        if fig['style']=='fork': assert len(fig['rows'])==4
+        if fig['style']=='bars': assert all(int(pair[1])>0 for pair in fig['rows'])
+    assert [int(r[12]) for r in exhibits if r[10]=='number']==[
+        5-3,1+5+6,750*8//100,(90+30+10)*1500//1000,75-60,2**5-4,
+        (42-12)*100//60,(4+5+5+6+40)//5,1680//(840-480-120),12+18,
+        6000*100//400,2000*90*98//10000+70,70-60,60*100//200]
     src = (root / 'app/src/main/java/de/tomczyk/lunaut/Space.kt').read_text(encoding='utf8')
     for module, name, topic in [ln[1:].split('|') for ln in (root/'tools/offices.txt').read_text(encoding='utf8').splitlines() if ln.startswith('@')][:30]:
         assert f'Rival("{name}","{topic}","{module}"' in src, name
     print(len(set(r[7] for r in rows)), 'families,', len(set(r[6] for r in rows)), 'skills')
 
 
+assert next_release(['lunaut-1.0.2','learnaut-1.0.3']) == (4, '1.0.4')
 assert next_release(['vorschau-6']) == (0, '1.0')
 assert next_release(['lunaut-1.0']) == (1, '1.0.1')
 assert next_release(['lunaut-1.0.9', 'lunaut-1.0']) == (10, '1.1')
@@ -93,8 +107,9 @@ with tempfile.TemporaryDirectory() as work:
             assert 'assets/catalog.sql' in archive.namelist()
             # Resource optimization may rename the files, so verify their actual PCM format.
             tracks=[x for x in archive.namelist() if x.endswith('.wav')]
-            assert len(tracks)==10, tracks
+            assert len(tracks)==41, tracks
             lengths=[]
+            assert len({archive.getinfo(t).CRC for t in tracks})==41
             for name in tracks:
                 assert archive.getinfo(name).compress_type==zipfile.ZIP_STORED
                 with wave.open(io.BytesIO(archive.read(name))) as clip:
@@ -102,7 +117,8 @@ with tempfile.TemporaryDirectory() as work:
                     lengths.append(clip.getnframes()/clip.getframerate())
                     assert any(clip.readframes(4410))
             assert 45<max(lengths)<46 and sum(0<x<1.3 for x in lengths)==9
-            print('PCM verified: original music and nine cues')
+            assert sum(11<x<20 for x in lengths)==31
+            print('PCM verified: orbit, 30 rivals, singularity and nine cues')
             if args.empty:
                 assert 'assets/sample.db' not in archive.namelist()
             else:

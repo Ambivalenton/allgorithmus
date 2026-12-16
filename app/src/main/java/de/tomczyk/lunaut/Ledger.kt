@@ -11,7 +11,8 @@ data class Round(
     val ids:List<String>,val seed:Int,val game:Boolean,val typed:Set<Int>,val clocks:List<Int>,
     val results:List<Int> = emptyList(),val spent:Long=0,val feedback:Boolean=false,
     val aid:Boolean=false,val answer:String="",val steps:List<Pair<String,BigInteger>> = emptyList(),
-    val expired:Boolean=false,val newDay:Boolean=false,val place:String=""
+    val expired:Boolean=false,val newDay:Boolean=false,val place:String="",val options:Int=4,
+    val draft:String="",val selected:List<Int> = emptyList(),val writing:Boolean=false,val record:Boolean=false
 ) {
     val index get()=results.size-(if(feedback)1 else 0)
     val done get()=index==ids.size
@@ -19,26 +20,43 @@ data class Round(
     val correct get()=results.count { it==100 }
     val clock get()=clocks.getOrElse(index){0}
 }
+data class Position(val id:String,val pilot:String,val sector:Int,val points:BigInteger,val at:Long)
+fun ranked(scores:List<Position>,flight:Flight,now:Long):List<Position> {
+    if(flight.score.signum()<=0)return scores
+    val entry=Position(flight.runId,flight.pilot.title,flight.sector,flight.score,now)
+    val existing=scores.firstOrNull { it.id==flight.runId }
+    if(existing!=null && existing.points>=entry.points && existing.sector>=entry.sector)return scores
+    return (scores.filterNot {it.id==entry.id}+entry).sortedWith(
+        compareByDescending<Position> {it.points}.thenByDescending {it.sector}.thenBy {it.at}).take(30)
+}
+
 data class Save(val flight:Flight?=null,val round:Round?=null,val high:BigInteger=BigInteger.ZERO,
-                val marks:Set<String> = emptySet(),val calm:Boolean=false,val hardcore:Boolean=false,val look:Look=Look.DARK,val days:Set<Long> = emptySet())
+                val marks:Set<String> = emptySet(),val calm:Boolean=false,val hardcore:Boolean=false,val look:Look=Look.DARK,val days:Set<Long> = emptySet(),val ranking:List<Position> = emptyList(),val parked:Round?=null)
 
 private fun Flight.encode()=JSONArray(listOf(seed,pilot.name,sector,JSONArray(trail.flatMap { listOf(it.key,it.value) }),
-    hp,money,combo,JSONArray(bag),shield,score.toString(),site,moon,boss,JSONArray(sold.toList()),cleared,message,lastSubject,missed))
+    hp,money,combo,JSONArray(bag),shield,score.toString(),site,moon,boss,JSONArray(sold.toList()),cleared,message,lastSubject,missed,capacity,mix,runId))
 private fun JSONArray.flight()=Flight(getInt(0),Pilot.valueOf(getString(1)),getInt(2),
     getJSONArray(3).ints().chunked(2).associate { it.first() to it.last() },getInt(4),getInt(5),getInt(6),
     getJSONArray(7).ints(),getBoolean(8),getString(9).toBigInteger(),getInt(10),getInt(11),getInt(12),
-    getJSONArray(13).ints().toSet(),getBoolean(14),getString(15),getString(16),getBoolean(17))
+    getJSONArray(13).ints().toSet(),getBoolean(14),getString(15),getString(16),getBoolean(17),
+    optInt(18,6+(getInt(2)-1).coerceAtLeast(0)+if(getBoolean(14))1 else 0),optInt(19,-1),optString(20,"old-"+getInt(0)))
 private fun Round.encode()=JSONArray(listOf(JSONArray(ids),seed,game,JSONArray(typed.toList()),JSONArray(clocks),
-    JSONArray(results),spent,feedback,aid,answer,JSONArray(steps.flatMap { listOf(it.first,it.second.toString()) }),expired,newDay,place))
+    JSONArray(results),spent,feedback,aid,answer,JSONArray(steps.flatMap { listOf(it.first,it.second.toString()) }),expired,newDay,place,options,draft,JSONArray(selected),writing,record))
 private fun JSONArray.round()=Round(getJSONArray(0).strings(),getInt(1),getBoolean(2),getJSONArray(3).ints().toSet(),
     getJSONArray(4).ints(),getJSONArray(5).ints(),getLong(6),getBoolean(7),getBoolean(8),getString(9),
-    getJSONArray(10).strings().chunked(2).map { it.first() to it.last().toBigInteger() },getBoolean(11),optBoolean(12),optString(13,""))
-fun Save.json()=JSONObject().put("flight",flight?.encode()).put("round",round?.encode()).put("high",high.toString())
-    .put("marks",JSONArray(marks.toList())).put("calm",calm).put("hardcore",hardcore).put("look",look.name).put("days",JSONArray(days.toList())).toString()
+    getJSONArray(10).strings().chunked(2).map { it.first() to it.last().toBigInteger() },getBoolean(11),optBoolean(12),optString(13,""),optInt(14,4),
+    optString(15,""),optJSONArray(16)?.ints().orEmpty(),optBoolean(17),optBoolean(18))
+fun Save.json()=JSONObject().put("flight",flight?.encode()).put("round",round?.encode()).put("parked",parked?.encode()).put("high",high.toString())
+    .put("marks",JSONArray(marks.toList())).put("calm",calm).put("hardcore",hardcore).put("look",look.name).put("days",JSONArray(days.toList()))
+    .put("ranking",JSONArray(ranking.map {JSONArray(listOf(it.id,it.pilot,it.sector,it.points.toString(),it.at))})).toString()
 fun decode(raw:String)=JSONObject(raw).run {
     Save(optJSONArray("flight")?.flight(),optJSONArray("round")?.round(),getString("high").toBigInteger(),
         getJSONArray("marks").strings().toSet(),getBoolean("calm"),getBoolean("hardcore"),Look.entries.find { it.name==optString("look") } ?: Look.DARK,
-        optJSONArray("days")?.let { row->(0 until row.length()).map {row.getLong(it)}.toSet() }.orEmpty())
+        optJSONArray("days")?.let { row->(0 until row.length()).map {row.getLong(it)}.toSet() }.orEmpty(),
+        optJSONArray("ranking")?.let { row->List(row.length()){i->row.getJSONArray(i).run {
+            Position(getString(0),getString(1),getInt(2),getString(3).toBigInteger(),getLong(4))
+        }}} ?: if(getString("high").toBigInteger().signum()>0 && optJSONArray("flight")?.optString(9)!=getString("high"))
+            listOf(Position("legacy","Bisheriger Rekord",0,getString("high").toBigInteger(),0)) else emptyList(),optJSONArray("parked")?.round())
 }
 
 fun bundled(context:Context):List<Exercise> {
@@ -62,7 +80,14 @@ fun bundled(context:Context):List<Exercise> {
                         Kind.valueOf(c.getString(10).uppercase()),c.getString(11),c.getString(12),c.getString(13),
                         d.getJSONArray("options").strings(),d.getJSONArray("right").ints().toSet(),
                         d.getJSONArray("aliases").strings(),List(groups.length()){ groups.getJSONArray(it).strings() },
-                        d.getString("unit"),d.getDouble("tolerance"),d.getJSONArray("features").strings(),c.getString(15)))
+                        d.getString("unit"),d.getDouble("tolerance"),d.getJSONArray("features").strings(),c.getString(15),
+                        exhibit=d.optJSONObject("figure")?.let {fig->
+                            val rows=fig.getJSONArray("rows")
+                            Exhibit(fig.getString("style"),fig.getString("title"),List(rows.length()){i->
+                                val row=rows.getJSONArray(i)
+                                row.getString(0) to row.getString(1)
+                            })
+                        }))
                 }
             }
         }
@@ -88,7 +113,9 @@ class Ledger(context:Context):SQLiteOpenHelper(context,"lunaut.db",null,1) {
             saved.copy(days=dates)
         }
     }
-    fun history()=readableDatabase.rawQuery("SELECT * FROM log ORDER BY rowid DESC LIMIT 4096",null).use { c->
+    fun history(latest:Boolean=false)=readableDatabase.rawQuery(if(latest)
+        "SELECT * FROM log WHERE rowid IN (SELECT MAX(rowid) FROM log GROUP BY q)"
+        else "SELECT * FROM log ORDER BY rowid DESC LIMIT 4096",null).use { c->
         buildList { while(c.moveToNext())add(Attempt(c.getString(0),c.getLong(1),c.getInt(2),c.getLong(3),
             c.getInt(4)!=0,c.getInt(5)!=0,c.getDouble(6),c.getLong(7),c.getString(8),c.getInt(9)!=0)) }.reversed()
     }

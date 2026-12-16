@@ -1,16 +1,18 @@
 # Übungskatalog für Digitalisierungsmanagement
 
-Lunaut enthält 5.460 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.391 gruppierte Aufgabenfamilien und 953 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
+Learnaut enthält 5.640 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.550 gruppierte Aufgabenfamilien und 1.075 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
 
 | Aufgabenformat | Anzahl | Anteil |
 | --- | ---: | ---: |
-| Einzelwahl | 2.968 | 54,36 % |
-| Mehrfachwahl | 854 | 15,64 % |
-| Lückentext | 546 | 10 % |
-| Zahlenwert | 546 | 10 % |
-| Offener Fall | 546 | 10 % |
+| Einzelwahl | 3.094 | 54,86 % |
+| Mehrfachwahl | 854 | 15,14 % |
+| Lückentext | 564 | 10 % |
+| Zahlenwert | 564 | 10 % |
+| Offener Fall | 564 | 10 % |
 
-Die 3.822 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+Die 3.948 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+
+Der [Abgleich mit dem Rahmenplan](rahmenplan.md) beschreibt die Ergänzungen in 1.0.3, Quellen und offene Praxisnachweise.
 
 ## Herkunft der Übungsformen
 
@@ -22,6 +24,8 @@ Die 3.822 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Ums
 | 1.800 | Transfer, Gegenüberstellung zweier Notizen, Korrekturen und Erklärungen zu 600 Fachbegriffen |
 | 1.200 | 30 betriebliche Rechenmodelle mit je zehn Datensätzen und vier Arbeitsaufträgen |
 | 180 | 18 Fallakten zu Ausschlusskriterien, Kosten, Nutzwert, Budget und fachlichen Entscheidungen |
+| 138 | [Berufspraxis](../tools/fieldwork.txt) für AP1, AP2, Projekt und WiSo |
+| 42 | [Grafische Fälle](../tools/figures.py) mit einer gemeinsamen Datenquelle für Beschriftungen, Werte und Darstellung |
 | 60 | [Weitere Praxisaufgaben](../tools/practice_101.txt) zu Service, Betrieb, Arbeitsplatz, Daten, Geschäftsmodellen, Projektentscheidungen und WiSo |
 
 Die Fallakte „Sperrmüllportal“ beginnt mit vier Angeboten. Einzelne Angebote kommen wegen fehlender Pflichtfunktionen nicht infrage. Die Monatsrate und der Gesamtpreis können zu unterschiedlichen Entscheidungen führen. Im nächsten Schritt ändert die Gewichtung von Anmeldung und Disposition den Vergleich. Die letzte Frage behandelt die Wirksamkeit des digitalisierten Ablaufs.

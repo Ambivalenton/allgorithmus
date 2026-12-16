@@ -30,15 +30,16 @@ import kotlin.random.Random
     if(r.done) { Summary(vm,r);return }
     val q=vm.mind.byId[r.current] ?: return
     val f=s.flight?.takeIf { r.game }
+    var board by remember { mutableStateOf(false) }
     val mark=q.id in s.marks
     val focus=r.index in r.typed
     val id="${r.seed}/${r.index}"
-    var type by rememberSaveable(id){ mutableStateOf(focus) }
-    var value by rememberSaveable(id){mutableStateOf("")}
-    var picks by rememberSaveable(id){ mutableStateOf(intArrayOf()) }
+    var type by rememberSaveable(id){ mutableStateOf(focus || r.writing) }
+    var value by rememberSaveable(id){mutableStateOf(r.draft)}
+    var picks by rememberSaveable(id){ mutableStateOf(r.selected.toIntArray()) }
     val namedOffers=q.options.any { it.length==1 && it[0] in 'A'..'D' }
     val order=remember(id) {
-        if(namedOffers)q.options.indices.toList() else q.options.indices.shuffled(Random(r.seed xor q.id.hashCode()))
+        choicesFor(q,r.seed,r.options)
     }
     val removed=if(r.aid)order.filterNot { it in q.right }.take(1) else emptyList()
     var start by remember(id){mutableLongStateOf(-1L)}
@@ -50,8 +51,9 @@ import kotlin.random.Random
     fun submit() {
         vm.answer(r,if(type)value else "",if(type)emptySet() else picks.toSet(),type,elapsed())
     }
-    LifecycleResumeEffect(id,r.feedback) {
-        if(!r.feedback)start=SystemClock.elapsedRealtime()
+    if(board && f!=null)Board(vm,f,{board=false},exit,{vm.park(r,elapsed(),value,picks.toList(),type)})
+    LifecycleResumeEffect(id,r.feedback,board) {
+        if(!r.feedback && !board)start=SystemClock.elapsedRealtime()
         onPauseOrDispose {
             if(start>=0) {
                 base=elapsed();start=-1
@@ -92,7 +94,8 @@ import kotlin.random.Random
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(vertical=3.dp),
             verticalArrangement=Arrangement.spacedBy(11.dp)) {
             Line {
-                Tool(6,if(r.game)"Reise aufgeben" else "Quiz beenden",click=exit)
+                if(r.game)Tool(17,"Bordcomputer"){manager.clearFocus();board=true}
+                else Tool(6,"Quiz beenden",click=exit)
                 Column(Modifier.weight(1f)) {
                     Label(if(f==null)"QUIZ" else if(r.place.isNotBlank())r.place else f.rival?.name ?: f.route?.title ?: f.map.worlds.getOrNull(f.site)?.name ?: "SYSTEM ${f.sector}")
                     Title("${r.index+1} / ${r.ids.size}",20)
@@ -114,7 +117,13 @@ import kotlin.random.Random
                 }
                 if(r.clock>0 && !r.feedback)Title("$left s",19,if(left<=10)Rose else Honey)
             }
+            if(r.feedback && !answered && !q.open)Line(Modifier.fillMaxWidth().background(Rose.copy(.17f),RoundedCornerShape(17.dp)).padding(11.dp)) {
+                Glyph(6,Rose)
+                Label(when {r.expired->"Zeit abgelaufen";r.answer.isBlank()->"Nicht beantwortet";else->"Antwort falsch"},Rose,Modifier.weight(1f))
+                if(f!=null && f.message.contains("Schild"))Label("Schild",Rose)
+            }
             Prompt(parts.first(),q,r,variant)
+            q.exhibit?.let {FigurePreview(it)}
             if(parts.size==2)key(r.feedback) {
                 Fold("Anlage",parts.last().substringBefore('\n'),initial=!r.feedback) {
                     val lines=parts.last().lines()
@@ -132,7 +141,7 @@ import kotlin.random.Random
                 Solution(q,r,f,variant)
                 if(r.newDay)Arrival(variant,if(answered)570 else 820){DailyBadge(s,true)}
             } else {
-                if(q.choice && !focus)Line {
+                if(q.choice && !focus && (f==null || f.stage.writing))Line {
                     Label(if(q.right.size==2)"Zwei Antworten" else "Eine Antwort",modifier=Modifier.weight(1f))
                     TextButton({type=!type;picks=intArrayOf();value=""}){Glyph(if(type)1 else 18,Iris,Modifier.size(18.dp)); Text(if(type)" Auswahl" else " Schreiben")}
                 }
@@ -155,11 +164,32 @@ import kotlin.random.Random
                     } else Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
                         for((pos,i) in order.withIndex()) {
                             val chosen=i in picks
+                            val calm=LocalCalm.current
+                            val pop=remember(i){Animatable(1f)}
+                            LaunchedEffect(chosen,calm){
+                                if(chosen && !calm) {
+                                    pop.snapTo(0f);pop.animateTo(1f,tween(535,easing=LinearEasing))
+                                } else pop.snapTo(1f)
+                            }
+                            val spark=Honey
                             val tint by animateColorAsState(if(chosen)Iris else Panel,label="Auswahl")
                             val shape by animateDpAsState(if(chosen)28.dp else 15.dp,spring(.56f,410f),label="Form")
                             val ink=if(chosen)Ink else Milk
                             Arrival(variant+pos%2,35*pos) {
-                                Line(Modifier.testTag("option-$i").semantics {selected=chosen}.clip(RoundedCornerShape(shape)).background(tint)
+                                Line(Modifier.testTag("option-$i").graphicsLayer {
+                                    val dt=pop.value
+                                    val kick=kotlin.math.sin(dt*9.425f)*(1f-dt)
+                                    scaleX=1f+kick*.041f;scaleY=1f+kick*.095f;translationY=-kick*3.dp.toPx()
+                                }.semantics {selected=chosen}.clip(RoundedCornerShape(shape)).background(tint).drawBehind {
+                                    val dt=pop.value
+                                    if(dt<1f) {
+                                        val origin=androidx.compose.ui.geometry.Offset(30.dp.toPx(),center.y)
+                                        drawCircle(spark.copy(.42f*(1-dt)),size.width*dt,origin)
+                                        val sweep=dt*size.width*1.35f
+                                        drawLine(Color.White.copy(.28f),androidx.compose.ui.geometry.Offset(sweep,0f),
+                                            androidx.compose.ui.geometry.Offset(sweep-42.dp.toPx(),size.height),24.dp.toPx())
+                                    }
+                                }
                                     .clickable(enabled=i !in removed) {
                                         sound.cue(Cue.TAP)
                                         picks=when {
@@ -196,11 +226,11 @@ import kotlin.random.Random
                 Box(Modifier.weight(1f)) {
                     Action("Prüfen",canAnswer && !vm.busy,Sea,5){submit()}
                 }
-                if(f!=null && !r.aid)FilledTonalButton({
+                if(f!=null && !r.aid && (r.options>2 || type))FilledTonalButton({
                     picks=intArrayOf();vm.aid(elapsed())
-                },enabled=f.money>=5 && !vm.busy,modifier=Modifier.heightIn(min=50.dp).semantics {contentDescription="Tipp für 5 Kristalle"},
+                },enabled=f.money>=5 && !vm.busy,modifier=Modifier.heightIn(min=50.dp).semantics {contentDescription="Tipp für 5 Funken"},
                     contentPadding=PaddingValues(horizontal=12.dp)) {
-                    Glyph(21,Honey,Modifier.size(19.dp)); Text(" 5 ◆")
+                    Glyph(21,Honey,Modifier.size(19.dp)); Text(" 5 ✦")
                 }
             }
             TextButton({vm.answer(r,"",emptySet(),type,elapsed())},enabled=!vm.busy,
@@ -229,7 +259,7 @@ import kotlin.random.Random
         r.ids.forEachIndexed { i,id->
             val q=vm.mind.byId.getValue(id)
             Fold("${i+1}  ·  ${q.topic}","${r.results[i]} %   /   ${q.kind.title}") {
-                Copy(q.prompt,Milk);Copy(actual(q),Sea);Copy(q.why)
+                Copy(q.prompt,Milk);q.exhibit?.let {FigurePreview(it)};Copy(actual(q),Sea);Copy(q.why)
             }
         }
     }

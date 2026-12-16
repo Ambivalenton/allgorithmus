@@ -79,6 +79,41 @@ class BankTest {
             check(deck.size==10 && deck.distinctBy { it.family }.size==10)
             check(deck.any { it.id in model.last } && deck.any { it.id !in model.last })
         }
-        println("Lunaut full prediction $full ns, shortlist and plan $plan ns")
+        println("Learnaut full prediction $full ns, shortlist and plan $plan ns")
+    }
+    @Test fun migratedSaveAndReversibleSwitch() {
+        val original=Flight(12,Pilot.VEGA,5,score=500.toBigInteger(),mix=-1)
+        val old=org.json.JSONObject(Save(original,high=2000.toBigInteger()).json())
+        old.remove("ranking")
+        val array=old.getJSONArray("flight")
+        while(array.length()>18)array.remove(18)
+        val migrated=decode(old.toString())
+        check(migrated.flight!!.map==original.map && migrated.flight.capacity==10)
+        check(migrated.ranking.single().points==2000.toBigInteger())
+        check(decode(migrated.json())==migrated)
+        val resumed=migrated.copy(parked=Round(listOf("q"),1,true,setOf(0),listOf(70),spent=1444,draft="abc",writing=true))
+        check(decode(resumed.json())==resumed)
+    }
+    @Test fun courseMapsAlwaysMatchTheBank() {
+        val bank=bundled(RuntimeEnvironment.getApplication())
+        if(bank.isEmpty())return
+        val m=Mind(bank,emptyList())
+        for(sector in 1..13) for(mix in listOf(0,65))for(seed in 0..3) {
+            val f=Flight(seed,Pilot.LUNA,sector,mix=mix)
+            val system=f.map
+            check(system.worlds.map {it.name}.toSet().size==system.worlds.size && system.worlds.none {it.name==system.name})
+            fun valid(dest:Flight) {
+                val deck=dest.deck(m,0L)
+                check(deck.size==dest.count && deck.all {f.stage.accepts(it.kind)}){"$sector $mix $seed ${dest.site}"}
+                if(mix==0 || sector<4)check(deck.all {it.exam=="AP1"})
+                if(sector<=2)check(deck.all {it.level==1})
+            }
+            system.worlds.forEachIndexed { index,planet->
+                valid(f.enter(index))
+                val lab=planet.moons.indexOf(Moon.LAB)
+                if(lab>=0)valid(f.enter(index,lab))
+            }
+            for(b in system.suns)valid(f.copy(boss=b))
+        }
     }
 }

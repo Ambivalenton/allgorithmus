@@ -1,4 +1,4 @@
-name: Lunaut
+name: Learnaut
 
 on:
   push:
@@ -78,7 +78,7 @@ jobs:
           python3 tools/verify.py --empty app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lunaut-Ansichten
+          name: Learnaut-Ansichten
           path: app/build/screens/*.png
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -126,10 +126,10 @@ jobs:
           PY
           unset SIGNER
           "$tools/apksigner" sign --key "$keydir/key.pk8" --cert "$keydir/cert.der" \
-              --out Lunaut.apk unsigned.apk
-          "$tools/apksigner" verify --verbose --print-certs Lunaut.apk | tee verify.txt
+              --out Learnaut.apk unsigned.apk
+          "$tools/apksigner" verify --verbose --print-certs Learnaut.apk | tee verify.txt
           grep -Fq 'certificate SHA-256 digest: f7fb119b101c3cbe0775f35c68d84c083ccd86d855f2e6d9c0821781038cbdc3' verify.txt
-          sha256sum Lunaut.apk > Lunaut.apk.sha256
+          sha256sum Learnaut.apk > Learnaut.apk.sha256
       - name: Aktuellen Stand von main veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
@@ -141,17 +141,17 @@ jobs:
             echo "Ein neuerer Stand hat diesen Build abgelöst."
             exit 0
           fi
-          tag="lunaut-$VERSION"
+          tag="learnaut-$VERSION"
           if ! gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
             if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx true; then
-              gh release upload "$tag" Lunaut.apk Lunaut.apk.sha256 --clobber
+              gh release upload "$tag" Learnaut.apk Learnaut.apk.sha256 --clobber
             else
-              gh release create "$tag" Lunaut.apk Lunaut.apk.sha256 --draft --target "$GITHUB_SHA" \
-                --title "Lunaut $VERSION" \
+              gh release create "$tag" Learnaut.apk Learnaut.apk.sha256 --draft --target "$GITHUB_SHA" \
+                --title "Learnaut $VERSION" \
                 --notes "Sternenreise, adaptives Quiz und lokale Fragenpakete. Signiert für Android ab Version 8. Stand $GITHUB_SHA."
             fi
             gh release edit "$tag" --draft=false --latest
           fi
           gh release view "$tag" --json url,assets --jq '[.url, .assets[].url] | .[]'
-          gh release download "$tag" --pattern Lunaut.apk --dir verify
-          cmp Lunaut.apk verify/Lunaut.apk
+          gh release download "$tag" --pattern Learnaut.apk --dir verify
+          cmp Learnaut.apk verify/Learnaut.apk

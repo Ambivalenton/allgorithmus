@@ -22,6 +22,7 @@ private val artSea=Color(0xff87f1d2)
 private val artHoney=Color(0xffffdc86)
 private val artRose=Color(0xffffacb0)
 private val artpalette=listOf(artIris,artSea,artHoney,Color(0xff94ceff),artRose,Color(0xffffaf82))
+val LocalWave=staticCompositionLocalOf<State<Float>?> { null }
 val LocalCalm=staticCompositionLocalOf { false }
 
 @Composable fun drift(period:Int=4000):State<Float> {
@@ -39,7 +40,7 @@ private val icons=listOf(
     "M4 13L9 18L20 6",
     "M6 6L18 18M6 18L18 6",
     "M12 20L4 12C-1 5 7 1 12 7C17 1 25 5 20 12Z",
-    "M3 9L8 4H16L21 9L12 21Z M3 9H21M9 10L12 20L15 10",
+    "M12 2Q13 10 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z M19 2V6M17 4H21",
     "M6 4H18V21L12 17L6 21Z",
     "M5 9V20H19V9Z M8 9V7A4 4 0 0 1 16 7V9 M12 13V16",
     "M6 20H18 M4 6H20 M8 6Q8 16 12 16Q16 16 16 6 M4 6V10L8 12M20 6V10L16 12M12 16V20",

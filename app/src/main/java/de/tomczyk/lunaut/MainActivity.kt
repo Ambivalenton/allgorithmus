@@ -32,7 +32,7 @@ class MainActivity:ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
-        setContent { SoundEnvironment { Lunaut() } }
+        setContent { SoundEnvironment { Learnaut() } }
     }
 }
 
@@ -110,15 +110,20 @@ fun number(v:BigInteger):String {
     }
 }
 
-@Composable fun Lunaut(vm:Cabin=viewModel()) {
+@Composable fun Learnaut(vm:Cabin=viewModel()) {
     val s=vm.state
     var lab by rememberSaveable { mutableStateOf(false) }
     var leave by rememberSaveable { mutableStateOf(false) }
     val r=s.round
+    val deck=LocalSound.current
+    val battle=s.flight?.takeIf {r?.game==true && it.boss>=0 && !it.dead && !it.cleared}
+    val theme=if(battle?.black==true)30 else battle?.boss ?: -1
+    LaunchedEffect(deck,theme){deck.selectTheme(theme)}
     BackHandler(lab || r!=null || vm.page==1) {
-        when { lab->{lab=false;vm.profilePage=0};r!=null->leave=true;else->vm.page=0 }
+        when { lab->{lab=false;vm.profilePage=0};r!=null->leave=true;else->vm.resumeTrip() }
     }
     SpaceTheme(s.look,s.calm) {
+        CompositionLocalProvider(LocalWave provides drift(2850)) {
             Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
                     !vm.ready->"load";lab->"lab"
@@ -145,6 +150,7 @@ fun number(v:BigInteger):String {
             }
             if(vm.busy && takingTime && vm.ready)WaveTrack(1f,Modifier.align(Alignment.TopCenter))
             }
+        }
             if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},
                 title={Title(if(r.game)"Reise aufgeben?" else "Quiz beenden?",23)},
                 text={Copy(if(r.game)"Beim Schließen der App bleibt die Reise gespeichert. Aufgeben beendet den ganzen Lauf. Der Rekord bleibt." else "Alle bisherigen Antworten bleiben im Lernprofil.")},
@@ -157,13 +163,17 @@ fun number(v:BigInteger):String {
     }
 }
 @Composable private fun MainPages(vm:Cabin,s:Save,lab:()->Unit) {
-    val fx=LocalSound.current
+    val locked=s.flight?.dead==false
     val pager=rememberPagerState(vm.page){2}
     val scope=rememberCoroutineScope()
-    LaunchedEffect(vm.page){if(vm.page!=pager.currentPage)pager.animateScrollToPage(vm.page)}
-    LaunchedEffect(pager.settledPage){vm.page=pager.settledPage}
+    val show=!locked || vm.page==1
+    val space by animateDpAsState(if(show)86.dp else 0.dp,if(s.calm)snap() else spring(.85f,400f),label="Spielfeld")
+    LaunchedEffect(vm.page,locked) {
+        if(vm.page!=pager.currentPage || locked) pager.scrollToPage(vm.page)
+    }
+    LaunchedEffect(pager.settledPage,locked){if(!locked && !pager.isScrollInProgress)vm.page=pager.settledPage}
     Box(Modifier.fillMaxSize()) {
-        HorizontalPager(pager,modifier=Modifier.fillMaxSize().padding(bottom=86.dp),verticalAlignment=Alignment.Top) { page->
+        HorizontalPager(pager,userScrollEnabled=!locked,modifier=Modifier.fillMaxSize().padding(bottom=space.coerceAtLeast(0.dp)),verticalAlignment=Alignment.Top) { page->
             if(page==0) {
                 val f=s.flight
                 val route=routeFor(f)
@@ -175,36 +185,21 @@ fun number(v:BigInteger):String {
                 }
             } else Quiz(vm,lab)
         }
-        val pillColor=Iris
-        val progress by animateFloatAsState(pager.currentPage.toFloat(),spring(.64f,340f),label="Ziel")
-        Row(Modifier.align(Alignment.BottomCenter).padding(bottom=14.dp).width(264.dp).shadow(14.dp,CircleShape)
-            .background(Loft,CircleShape).border(1.dp,Milk.copy(.1f),CircleShape).padding(6.dp)
-            .drawBehind {
-                val w=size.width/2
-                val d=(.5f-absDistance(progress))*w*.19f
-                drawRoundRect(pillColor,androidx.compose.ui.geometry.Offset(progress*w-d,0f),
-                    androidx.compose.ui.geometry.Size(w+2*d,size.height),androidx.compose.ui.geometry.CornerRadius(size.height/2))
-            }) {
-            listOf("Reise","Quiz").forEachIndexed { index,name->
-                val active=pager.currentPage==index
-                val tint=if(active)Ink else Haze
-                Row(Modifier.weight(1f).heightIn(min=50.dp).clip(CircleShape).semantics { selected=active }
-                    .clickable { fx.cue(Cue.TAP); scope.launch { pager.animateScrollToPage(index) } },
-                    horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.CenterVertically) {
-                    val tip by animateFloatAsState(if(active)1f else 0f,if(s.calm)snap() else spring(.45f,400f),label="Kippmoment")
-                    Glyph(index,tint,Modifier.size(22.dp).graphicsLayer { rotationZ=-14*(1-tip);scaleX=1+.13f*tip;scaleY=scaleX })
-                    Text(name,color=tint,fontWeight=FontWeight.Bold)
-                }
+        AnimatedVisibility(show,modifier=Modifier.align(Alignment.BottomCenter),
+            enter=slideInVertically(spring(.65f,360f)){it*2}+fadeIn(),
+            exit=slideOutVertically(tween(if(s.calm)0 else 290)){it*2}+fadeOut()) {
+            NavigationPill(pager.currentPage) { index->
+                if(locked) { if(show && index==0)vm.resumeTrip() }
+                else scope.launch {pager.animateScrollToPage(index)}
             }
         }
     }
 }
-private fun absDistance(x:Float)=kotlin.math.abs(x-.5f)
 private fun routeFor(f:Flight?)=when { f==null->"start";f.dead->"over";f.cleared->"win";f.shopping->"shop";f.route==Moon.LAB->"cipher";else->"map${f.sector}" }
 @Composable fun Brand(lab:()->Unit) {
     Line {
         Glyph(0,Iris,Modifier.size(32.dp))
-        Title("Lunaut",26,modifier=Modifier.weight(1f))
+        Title("Learnaut",26,modifier=Modifier.weight(1f))
         Tool(2,"Lernprofil und Pakete",Iris,click=lab)
     }
 }
@@ -216,7 +211,7 @@ private fun routeFor(f:Flight?)=when { f==null->"start";f.dead->"over";f.cleared
     Screen(16) {
         Line {
             Glyph(0,Iris,Modifier.size(32.dp))
-            Title("Lunaut",26,modifier=Modifier.weight(1f))
+            Title("Learnaut",26,modifier=Modifier.weight(1f))
             Tool(2,"Lernprofil und Pakete",Iris){vm.profilePage=0;lab()}
             Tool(17,"Design und Bewegung"){vm.profilePage=2;lab()}
         }
@@ -247,12 +242,13 @@ private fun routeFor(f:Flight?)=when { f==null->"start";f.dead->"over";f.cleared
             Toggle("Hardcore",s.hardcore,"Ohne Antwortvorgaben"){vm.opt(hard=it)}
         }
         Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy,palette[current],23){vm.launch(chosen)}
+        Standings(s)
         DailyBadge(s){vm.profilePage=0;lab()}
         if(!vm.hasGame)Copy("In diesem Build kannst du über das Lernprofil eigene Pakete ins Quiz laden.")
         Fold("So funktioniert die Reise") {
             Copy("Besuche jede Umlaufbahn einmal. Wähle dort den Planeten mit Shop oder einen seiner Monde. Sobald alle Ziele erledigt sind, forderst du eine Sonne heraus.")
-            Copy("Treffer bringen Kristalle. Jede dritte richtige Antwort steigert den Faktor. Module können sich gegenseitig verstärken. Nach einem Sieg verdoppelt sich die Punktebasis.")
-            Copy("Mit jedem System werden Aufgaben länger, Zeitlimits enger und die Auswahl seltener. Ein seltenes schwarzes Loch fordert fast perfekte Antworten.")
+            Copy("Treffer bringen Funken. Jede dritte richtige Antwort steigert den Faktor. Module können sich gegenseitig verstärken. Nach einem Sieg verdoppelt sich die Punktebasis.")
+            Copy("Du beginnst mit zwei Optionen. Ab System 4 kommen Lücken, ab 6 freie Eingaben und ab 9 Zeitlimits hinzu. Ein Boss bringt einen Modulplatz, ein schwarzes Loch drei.")
         }
     }
 }
