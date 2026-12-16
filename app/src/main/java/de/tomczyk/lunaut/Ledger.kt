@@ -20,7 +20,7 @@ data class Round(
     val clock get()=clocks.getOrElse(index){0}
 }
 data class Save(val flight:Flight?=null,val round:Round?=null,val high:BigInteger=BigInteger.ZERO,
-                val marks:Set<String> = emptySet(),val calm:Boolean=false,val hardcore:Boolean=false)
+                val marks:Set<String> = emptySet(),val calm:Boolean=false,val hardcore:Boolean=false,val look:Look=Look.DARK)
 
 private fun Flight.encode()=JSONArray(listOf(seed,pilot.name,sector,JSONArray(trail.flatMap { listOf(it.key,it.value) }),
     hp,money,combo,JSONArray(bag),shield,score.toString(),site,moon,boss,JSONArray(sold.toList()),cleared,message,lastSubject,missed))
@@ -34,10 +34,10 @@ private fun JSONArray.round()=Round(getJSONArray(0).strings(),getInt(1),getBoole
     getJSONArray(4).ints(),getJSONArray(5).ints(),getLong(6),getBoolean(7),getBoolean(8),getString(9),
     getJSONArray(10).strings().chunked(2).map { it.first() to it.last().toBigInteger() },getBoolean(11))
 fun Save.json()=JSONObject().put("flight",flight?.encode()).put("round",round?.encode()).put("high",high.toString())
-    .put("marks",JSONArray(marks.toList())).put("calm",calm).put("hardcore",hardcore).toString()
+    .put("marks",JSONArray(marks.toList())).put("calm",calm).put("hardcore",hardcore).put("look",look.name).toString()
 fun decode(raw:String)=JSONObject(raw).run {
     Save(optJSONArray("flight")?.flight(),optJSONArray("round")?.round(),getString("high").toBigInteger(),
-        getJSONArray("marks").strings().toSet(),getBoolean("calm"),getBoolean("hardcore"))
+        getJSONArray("marks").strings().toSet(),getBoolean("calm"),getBoolean("hardcore"),Look.entries.find { it.name==optString("look") } ?: Look.DARK)
 }
 
 fun bundled(context:Context):List<Exercise> {

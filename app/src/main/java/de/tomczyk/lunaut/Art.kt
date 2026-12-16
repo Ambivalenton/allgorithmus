@@ -14,17 +14,14 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.*
 import kotlin.random.Random
 
-val Night=Color(0xff0d1021)
-val Ink=Color(0xff1e1937)
-val Panel=Color(0xff1c2038)
-val Loft=Color(0xff292e4b)
-val Milk=Color(0xfff5f2ff)
-val Haze=Color(0xffb7bedb)
-val Iris=Color(0xffc7b5ff)
-val Sea=Color(0xff87f1d2)
-val Honey=Color(0xffffdc86)
-val Rose=Color(0xffffacb0)
-val palette=listOf(Iris,Sea,Honey,Color(0xff94ceff),Rose,Color(0xffffaf82))
+private val artInk=Color(0xff1e1937)
+private val artLoft=Color(0xff292e4b)
+private val artMilk=Color(0xfff5f2ff)
+private val artIris=Color(0xffc7b5ff)
+private val artSea=Color(0xff87f1d2)
+private val artHoney=Color(0xffffdc86)
+private val artRose=Color(0xffffacb0)
+private val artpalette=listOf(artIris,artSea,artHoney,Color(0xff94ceff),artRose,Color(0xffffaf82))
 val LocalCalm=staticCompositionLocalOf { false }
 
 @Composable fun drift(period:Int=4000):State<Float> {
@@ -69,49 +66,56 @@ fun DrawScope.star(o:Offset,r:Float,c:Color) {
     drawPath(p,c)
 }
 fun DrawScope.world(o:Offset,r:Float,index:Int,rings:Boolean=false) {
-    val tone=palette[index%6]
+    val tone=artpalette[index%6]
     drawCircle(Brush.radialGradient(listOf(tone.copy(.21f),Color.Transparent),o,r*1.72f),r*1.72f,o)
     val ellipse=Path().apply { addOval(Rect(o-Offset(r,r),Size(r*2,r*2))) }
     rotate(-21f,o) {
         val corner=o-Offset(1.48f*r,.29f*r)
         val box=Size(2.96f*r,.58f*r)
         if(rings)drawOval(tone.copy(.6f),corner,box,style=Stroke(r*.105f))
-        drawCircle(Brush.radialGradient(listOf(lerp(tone,Milk,.38f),tone,lerp(tone,Ink,.68f)),
+        drawCircle(Brush.radialGradient(listOf(lerp(tone,artMilk,.38f),tone,lerp(tone,artInk,.68f)),
             o-Offset(.35f*r,.45f*r),r*1.5f),r,o)
         clipPath(ellipse) {
             when(index%3) {
                 1->listOf(-.36f to .42f,.27f to -.42f,.51f to .17f).forEachIndexed { j,(x,y)->
-                    drawCircle(Ink.copy(.14f),r*(.21f-.04f*j),o+Offset(x*r,y*r))
+                    drawCircle(artInk.copy(.14f),r*(.21f-.04f*j),o+Offset(x*r,y*r))
                 }
-                else->for(i in -1..1)drawArc(Milk.copy(.22f),0f,180f,false,o+Offset(-1.3f*r,(-.84f+i*.41f)*r),
+                else->for(i in -1..1)drawArc(artMilk.copy(.22f),0f,180f,false,o+Offset(-1.3f*r,(-.84f+i*.41f)*r),
                     Size(2.6f*r,r*.83f),style=Stroke(if(i==0)r*.22f else r*.085f))
             }
         }
-        if(rings)drawArc(Milk.copy(.84f),0f,180f,false,corner,box,style=Stroke(r*.085f))
+        if(rings)drawArc(artMilk.copy(.84f),0f,180f,false,corner,box,style=Stroke(r*.085f))
     }
 }
 @Composable fun Sky(modifier:Modifier=Modifier,decor:Boolean=true) {
     val tick by drift(8200)
+    val cloud=when {
+        LocalLook.current==Look.OLED->Color(0xff090c16)
+        LocalLook.current==Look.POP->Color(0xff774995)
+        Night.luminance()>.5f->Iris.copy(.23f)
+        else->lerp(Night,Iris,.26f)
+    }
+    val dot=Haze
     val stars=remember { val rand=Random(87); List(86){Offset(rand.nextFloat(),rand.nextFloat())} }
     Canvas(modifier) {
         val t=tick*6.283f
         val w=size.width
         val h=size.height
-        drawCircle(Brush.radialGradient(listOf(Color(0xff403c75).copy(.82f),Color.Transparent),center,w*.62f),w*.62f)
+        drawCircle(Brush.radialGradient(listOf(cloud,Color.Transparent),center,w*.62f),w*.62f)
         for((i,pt) in stars.withIndex()){
             val o=Offset(w*pt.x,h*pt.y)
-            val col=(if(i%3==0)Honey else Milk).copy(.4f+.32f*sin(i+t))
+            val col=(if(i%3==0)artHoney else dot).copy(.4f+.32f*sin(i+t))
             if(i%11==0)star(o,w*.016f,col) else drawCircle(col,w*(.001f+(i%4)*.0007f),o)
         }
         if(decor) {
             rotate(-18f) {
-                drawOval(Iris.copy(.26f),Offset(w*.043f,h*.31f),Size(w*.914f,h*.39f),style=Stroke(1.dp.toPx()))
-                drawOval(Iris.copy(.15f),Offset(w*-.06f,h*.22f),Size(w*1.12f,h*.55f),style=Stroke(.7.dp.toPx()))
+                drawOval(artIris.copy(.26f),Offset(w*.043f,h*.31f),Size(w*.914f,h*.39f),style=Stroke(1.dp.toPx()))
+                drawOval(artIris.copy(.15f),Offset(w*-.06f,h*.22f),Size(w*1.12f,h*.55f),style=Stroke(.7.dp.toPx()))
             }
             world(Offset(w*.177f,h*(.665f+.038f*sin(t))),w*.079f,0,true)
             world(Offset(w*.82f,h*(.274f+.032f*cos(t))),w*.054f,2)
-            star(Offset(w*.25f,h*.218f),w*.029f,Sea)
-            star(Offset(w*.76f,h*.76f),w*.024f,Honey)
+            star(Offset(w*.25f,h*.218f),w*.029f,artSea)
+            star(Offset(w*.76f,h*.76f),w*.024f,artHoney)
         }
     }
 }
@@ -131,51 +135,51 @@ private fun DrawScope.block(x:Float,y:Float,w:Float,h:Float,r:Float,color:Color)
         scale(size.minDimension/100,Offset.Zero) {
             translate(0f,3.8f*sin(a)) {
                 rotate(-6f+sin(a)*4,Offset(50f,50f)) {
-                    val tint=palette[p.ordinal]
-                    if(p==Pilot.LUNA)drawPath(tailPath,Iris,style=Stroke(8f,cap=StrokeCap.Round))
+                    val tint=artpalette[p.ordinal]
+                    if(p==Pilot.LUNA)drawPath(tailPath,artIris,style=Stroke(8f,cap=StrokeCap.Round))
                     for(x in listOf(33f,56f)){
                         block(x,78f,13f,16f,6f,tint)
-                        block(x,85f,13f,7f,3f,Milk)
+                        block(x,85f,13f,7f,3f,artMilk)
                     }
-                    rotate(32f,Offset(29f,71f)){block(20f,61f,13f,22f,6f,Milk)}
-                    rotate(32f+16f*sin(a),Offset(71f,71f)){block(66f,48f,13f,24f,6f,Milk)}
+                    rotate(32f,Offset(29f,71f)){block(20f,61f,13f,22f,6f,artMilk)}
+                    rotate(32f+16f*sin(a),Offset(71f,71f)){block(66f,48f,13f,24f,6f,artMilk)}
                     block(29f,56f,42f,29f,13f,tint)
-                    block(39f,66f,22f,15f,5f,Ink)
-                    block(43f,73f,9f,3f,1f,Sea)
-                    drawCircle(Honey,1.7f,Offset(56f,74f))
+                    block(39f,66f,22f,15f,5f,artInk)
+                    block(43f,73f,9f,3f,1f,artSea)
+                    drawCircle(artHoney,1.7f,Offset(56f,74f))
                     when(p) {
                         Pilot.LUNA->{
-                            drawPath(ear,Iris);drawPath(pink,Rose)
-                            ellipse(14f,22f,72f,49f,Iris)
-                            ellipse(15f,20f,70f,47f,Milk)
-                            ellipse(21f,27f,58f,36f,Ink)
-                            ellipse(27f,31f,45f,23f,Loft)
-                            block(11f,40f,8f,15f,4f,Honey);block(81f,40f,8f,15f,4f,Honey)
-                            drawArc(Milk.copy(.6f),210f,52f,false,Offset(25f,30f),Size(48f,26f),style=Stroke(2.2f,cap=StrokeCap.Round))
-                            for(x in listOf(29f,65f))block(x,51f,6f,2.4f,1f,Rose)
-                            drawPath(smile,Milk,style=Stroke(1.6f))
+                            drawPath(ear,artIris);drawPath(pink,artRose)
+                            ellipse(14f,22f,72f,49f,artIris)
+                            ellipse(15f,20f,70f,47f,artMilk)
+                            ellipse(21f,27f,58f,36f,artInk)
+                            ellipse(27f,31f,45f,23f,artLoft)
+                            block(11f,40f,8f,15f,4f,artHoney);block(81f,40f,8f,15f,4f,artHoney)
+                            drawArc(artMilk.copy(.6f),210f,52f,false,Offset(25f,30f),Size(48f,26f),style=Stroke(2.2f,cap=StrokeCap.Round))
+                            for(x in listOf(29f,65f))block(x,51f,6f,2.4f,1f,artRose)
+                            drawPath(smile,artMilk,style=Stroke(1.6f))
                         }
                         Pilot.BIT->{
-                            block(47f,10f,6f,15f,2f,Milk);drawCircle(Honey,6f,Offset(50f,10f))
-                            block(10f,19f,80f,49f,11f,Sea)
-                            block(15f,25f,70f,36f,9f,Ink)
-                            for(i in 0..3)block(3f+90f*(i%2),31f+(i/2)*12,5f,10f,1f,Sea)
-                            block(46f,52f,8f,3f,1f,Sea)
+                            block(47f,10f,6f,15f,2f,artMilk);drawCircle(artHoney,6f,Offset(50f,10f))
+                            block(10f,19f,80f,49f,11f,artSea)
+                            block(15f,25f,70f,36f,9f,artInk)
+                            for(i in 0..3)block(3f+90f*(i%2),31f+(i/2)*12,5f,10f,1f,artSea)
+                            block(46f,52f,8f,3f,1f,artSea)
                         }
                         Pilot.VEGA->{
-                            drawPath(wing,Honey)
+                            drawPath(wing,artHoney)
                             scale(.84f,.72f,Offset(50f,29f)){drawPath(wing,Color(0xfff58368))}
-                            ellipse(21f,22f,58f,44f,Milk)
-                            ellipse(26f,28f,48f,34f,Ink)
-                            star(Offset(50f,24f),11f,Honey)
-                            star(Offset(50f,24f),5f,Milk)
+                            ellipse(21f,22f,58f,44f,artMilk)
+                            ellipse(26f,28f,48f,34f,artInk)
+                            star(Offset(50f,24f),11f,artHoney)
+                            star(Offset(50f,24f),5f,artMilk)
                         }
                     }
                     for(x in listOf(35f,59f)) {
                         val h=if(t>.956f)2f else 10f
-                        block(x,45f-h/2,6f,h,if(p==Pilot.BIT)1f else 3f,if(p==Pilot.VEGA)Honey else Sea)
+                        block(x,45f-h/2,6f,h,if(p==Pilot.BIT)1f else 3f,if(p==Pilot.VEGA)artHoney else artSea)
                     }
-                    star(Offset(84f,9f),5f+2f*cos(a),Milk)
+                    star(Offset(84f,9f),5f+2f*cos(a),artMilk)
                 }
             }
         }
@@ -216,7 +220,7 @@ private val crests=listOf(
 ).map { it.shape() }
 @Composable fun Sun(id:Int,hole:Boolean,modifier:Modifier) {
     val t by drift(4700+id*57)
-    val color=if(hole)Iris else palette[(id+2)%6]
+    val color=if(hole)artIris else artpalette[(id+2)%6]
     val path=remember(id) {
         Path().apply {
             for(i in 0..180) {
@@ -234,20 +238,20 @@ private val crests=listOf(
             val o=Offset(50f,50f)
             if(hole) {
                 drawCircle(Color.Black,55f,o)
-                rotate(-25f,o){drawOval(Honey,Offset(-16f,41f),Size(132f,18f),style=Stroke(4f))}
+                rotate(-25f,o){drawOval(artHoney,Offset(-16f,41f),Size(132f,18f),style=Stroke(4f))}
             }
             rotate(t*360,o){drawPath(path,color)}
-            drawCircle(lerp(color,Milk,.32f),34f,o)
-            block(20f,44f,60f,28f,14f,Ink)
+            drawCircle(lerp(color,artMilk,.32f),34f,o)
+            block(20f,44f,60f,28f,14f,artInk)
             for(i in 0..1) {
                 val x=32f+26*i
                 rotate((id%3-1)*25f*(1-2*i),Offset(x+5f,56f)){
                     block(x,52f,10f,if(t>.96f)2f else 10f,if(id%2==0)6f else 1f,color)
                 }
             }
-            translate(38f,18f) { drawPath(crests[id],Ink,style=Stroke(2.6f,cap=StrokeCap.Round,join=StrokeJoin.Round)) }
-            if(id%3==0)block(46f,65f,8f,2f,1f,Milk)
-            if(id%3==1)drawCircle(Milk,3f,Offset(50f,65f))
+            translate(38f,18f) { drawPath(crests[id],artInk,style=Stroke(2.6f,cap=StrokeCap.Round,join=StrokeJoin.Round)) }
+            if(id%3==0)block(46f,65f,8f,2f,1f,artMilk)
+            if(id%3==1)drawCircle(artMilk,3f,Offset(50f,65f))
         }
     }
 }

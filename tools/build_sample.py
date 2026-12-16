@@ -40,6 +40,10 @@ def build(target):
             formats[fmt]+=1
             module_id=next((k for k,v in units.items() if v==module), None)
             if code.startswith('K') and len(code)==4: module_id=office_tag
+            if re.fullmatch('J[0-9]{3}',code): module_id=practice_tag
+            if re.fullmatch('E[0-9]{2}[0-5]',code):
+                module_id='C02'
+                subject, topic, area=catalog[module_id]
             if area=='Grundlagen':
                 module_id='B13' if subject=='BWL' and topic=='Markt' else bridge[topic]
                 subject, _, area = catalog[module_id]
@@ -54,7 +58,7 @@ def build(target):
             if re.fullmatch(r'P\d{3}[A-Z]',code):
                 activity={'S':'vergleichen','T':'verteilen','V':'fortschreiben','Z':'berechnen'}[code[-1]]
                 family=code[:3]
-                skill='fall.'+code[:3]
+                skill='fall.'+code[:3]+'.'+activity
             elif re.fullmatch(r'E\d{3}',code):
                 family=code[:3]
                 skill=(module_id or subject)+'.'+['Pflicht','Rate','Laufzeit','Nutzwert','Differenz','Budget','Begriff','Anwendung','Lücke','Argument'][int(code[-1])]
@@ -76,9 +80,15 @@ def build(target):
                 assert len(choices)==4 and len(set(choices))==4
                 assert len(groups)==(1 if fmt=='single' else 2)
                 assert [v for v in choices if v in [g[0] for g in groups]]==[g[0] for g in groups]
+            if fmt=='text' and not why:
+                why='Achte beim Vergleich besonders auf diese Begriffe oder passende Umschreibungen: '+', '.join(group[0] for group in groups)+'.'
+            if exam=='AP2':
+                paper='Kaufmännische Unterstützung' if module_id.startswith('C') and module_id not in ('C10',) else 'Digitales Geschäftsmodell'
+            else:
+                paper={'AP1':'IT-Arbeitsplatz','WiSo':'Wirtschaft und Soziales','Projekt':'Digitale Prozesse'}[exam]
             details=dict(options=choices,right=[choices.index(g[0]) for g in groups] if choices else [],
                 aliases=aliases,criteria=groups,unit=unit,tolerance=float(tol),
-                features=[k for k,yes in {'mehrstufig':len(prompt)>155,'Fallakte':code.startswith(('K31','E')), 'Anlage':'Anlage ·' in prompt,
+                features=[paper]+[k for k,yes in {'mehrstufig':len(prompt)>155,'Fallakte':code.startswith(('K31','E')), 'Anlage':'Anlage ·' in prompt,
                     'Einheiten':unit in ('s','kWh','Mbit/s','MB','GB','min'),'Praxisfall':code.startswith(('K','P')) or '-F' in code,
                     'Prozent': '%' in prompt or unit=='%', 'Belegauswahl':code in ('K000','K300','K301','K312')}.items() if yes])
             db.execute("INSERT INTO exercise VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -211,7 +221,22 @@ def build(target):
         assert group==31 and step==6
         workshop(add,units)
         tenders(add,units,lines('tenders.txt'))
-        assert len(units)==50 and formats == Counter(term=540, single=2926, multi=854, text=540, number=540), formats
+        for index,line in enumerate(lines('practice_101.txt')):
+            practice_tag, topic, level, prompt, answer, *other=line.split('|')
+            subject, _, area=units[practice_tag]
+            item=(f'J{index:03}',(subject,topic,area))
+            if answer.startswith('#'):
+                unit,why=other
+                add(*item,'number',level,prompt,answer[1:],why,unit)
+            elif answer.startswith('_'):
+                alternatives=answer[1:].split('~')
+                add(*item,'term',level,prompt,alternatives[0],other[0],aliases=alternatives)
+            elif answer.startswith('!'):
+                add(*item,'text',level,prompt,answer[1:],other[1],groups=[v.split(',') for v in other[0].split('~')])
+            else:
+                variants=answer.split('~')
+                add(*item,'single',level,prompt,variants[0],other[-1],choices=[variants[0]]+other[:3],groups=[variants])
+        assert len(units)==50 and formats == Counter(term=546, single=2968, multi=854, text=546, number=546), formats
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         print(len(prompts), formats)

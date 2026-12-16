@@ -1,16 +1,16 @@
 # Übungskatalog für Digitalisierungsmanagement
 
-Lunaut enthält 5.400 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.331 gruppierte Aufgabenfamilien und 913 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
+Lunaut enthält 5.460 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.391 gruppierte Aufgabenfamilien und 953 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
 
 | Aufgabenformat | Anzahl | Anteil |
 | --- | ---: | ---: |
-| Einzelwahl | 2.926 | 54,19 % |
-| Mehrfachwahl | 854 | 15,81 % |
-| Lückentext | 540 | 10 % |
-| Zahlenwert | 540 | 10 % |
-| Offener Fall | 540 | 10 % |
+| Einzelwahl | 2.968 | 54,36 % |
+| Mehrfachwahl | 854 | 15,64 % |
+| Lückentext | 546 | 10 % |
+| Zahlenwert | 546 | 10 % |
+| Offener Fall | 546 | 10 % |
 
-Die 3.780 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+Die 3.822 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
 
 ## Herkunft der Übungsformen
 
@@ -22,6 +22,7 @@ Die 3.780 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Ums
 | 1.800 | Transfer, Gegenüberstellung zweier Notizen, Korrekturen und Erklärungen zu 600 Fachbegriffen |
 | 1.200 | 30 betriebliche Rechenmodelle mit je zehn Datensätzen und vier Arbeitsaufträgen |
 | 180 | 18 Fallakten zu Ausschlusskriterien, Kosten, Nutzwert, Budget und fachlichen Entscheidungen |
+| 60 | [Weitere Praxisaufgaben](../tools/practice_101.txt) zu Service, Betrieb, Arbeitsplatz, Daten, Geschäftsmodellen, Projektentscheidungen und WiSo |
 
 Die Fallakte „Sperrmüllportal“ beginnt mit vier Angeboten. Einzelne Angebote kommen wegen fehlender Pflichtfunktionen nicht infrage. Die Monatsrate und der Gesamtpreis können zu unterschiedlichen Entscheidungen führen. Im nächsten Schritt ändert die Gewichtung von Anmeldung und Disposition den Vergleich. Die letzte Frage behandelt die Wirksamkeit des digitalisierten Ablaufs.
 
@@ -36,7 +37,7 @@ Die Fallakte „Sperrmüllportal“ beginnt mit vier Angeboten. Einzelne Angebot
 | 11 | Datenqualität, SQL, Austauschformate und Auswertung |
 | 12 | Prozessaufnahme, Geschäftsmodelle, Marketing und Digitalisierung |
 
-Die Zuordnung markiert einen Übungsschwerpunkt. AP1, AP2, Projekt und WiSo sind separate Filter. Einzelne Aufgaben berühren weitere Lernfelder. Eine Häufigkeit im Katalog ist keine Aussage über die erwartete Punkteverteilung.
+Die Zuordnung markiert einen Übungsschwerpunkt. Die eigenständige Teilaufgabe entscheidet über die Zuordnung. So gehören Kosten- und Nutzwertvergleiche der Fallakten zur Beschaffung in LF 8, während fachspezifische Folgefragen ihrem jeweiligen Modul zugeordnet bleiben. Das Quiz kann die AP2-Schwerpunkte „Digitales Geschäftsmodell“ und „Kaufmännische Unterstützung“ gesondert filtern, orientiert an [Paragraf 12](https://www.gesetze-im-internet.de/digimankflausbv/__12.html) und [Paragraf 13](https://www.gesetze-im-internet.de/digimankflausbv/__13.html) der Ausbildungsordnung. AP1, AP2, Projekt und WiSo sind separate Filter. Einzelne Aufgaben berühren weitere Lernfelder. Eine Häufigkeit im Katalog ist keine Aussage über die erwartete Punkteverteilung.
 
 - [KMK-Rahmenlehrplan](https://www.kmk.org/fileadmin/Dateien/pdf/Bildung/BeruflicheBildung/rlp/Kaufleute_fuer_Digitalisierungsmanagement_19-12-13_EL.pdf) und [Ausbildungsrahmenplan](https://www.gesetze-im-internet.de/digimankflausbv/anlage.html) für schulische und betriebliche Lernziele. Ergänzend liegen der Bearbeitung die bereitgestellte Verordnung und die sachliche und zeitliche Gliederung zugrunde.
 - [AkA-Prüfungsübersicht](https://www.ihk-aka.de/pruefungen/ap/berufe/detail/b6480) und [Änderung der Prüfungskataloge](https://www.ihk-aka.de/aktuelles/pruefungsnews/detail/202409) für die Orientierung an den Prüfungsbereichen.
@@ -44,6 +45,10 @@ Die Zuordnung markiert einen Übungsschwerpunkt. AP1, AP2, Projekt und WiSo sind
 - [Öffentliche Prüfungsrückblicke](https://it-berufe-podcast.de/vorbereitung-auf-die-ihk-abschlusspruefung-der-it-berufe/themen-der-schriftlichen-ihk-pruefungen-der-it-berufe/) zur gemeinsamen AP1, beispielsweise für Nutzwertanalyse, Subnetting, Schreibtischtests, Rollout und Stromkosten. Die berufsbezogenen AP2-Themen der Fachinformatik werden nicht als KDM-Prüfung interpretiert.
 
 Die Redaktion verwendet eigene Fälle. Vollständige kostenpflichtige Altprüfungen und eine fachliche Freigabe durch die IHK liegen nicht vor.
+
+## Qualitätskontrolle 1.0.1
+
+Der Abgleich mit den öffentlichen AP1-Rückblicken für Frühjahr und Herbst 2025 und 2026 führt unter anderem zu zusätzlichen Aufgaben zu Reihenschaltung von Monitoren, Schreibtischtests, Dateisystemen, Datenmodellen, Stromkosten und Rechnungskontrolle. Die neuen AP2-Fälle behandeln unter anderem Kundennutzen, Provisionsmodelle, operative Kennzahlen, SQL, Kapazitätsplanung und Finanzierungsentscheidungen. Die Prüfung in [verify.py](../tools/verify.py) kontrolliert alle Datensätze, prüft die Trennung von SQL und RAID gegenüber AP1, prüft die Fallakten auf vollständige Folgen, sucht verräterische Lösungsbegriffe bei längeren Lücken und rechnet die sechs neuen Zahlenaufgaben separat nach. Die Ausgabe der 25 umgekehrten Notizpaare wurde überarbeitet.
 
 ## Technische Trennung
 

@@ -47,4 +47,38 @@ class BankTest {
         val state=Save(f,r,f.score,setOf("q2"),calm=true)
         check(decode(state.json())==state)
     }
+    @Test fun iconsAndTopicsArePromises() {
+        val bank=bundled(RuntimeEnvironment.getApplication())
+        if(bank.isEmpty())return
+        val brain=Mind(bank,emptyList())
+        val subjects=hashSetOf<String>()
+        val kinds=hashSetOf<Kind>()
+        repeat(18) {seed->
+            val f=Flight(seed,Pilot.LUNA,25)
+            f.map.worlds.forEachIndexed { index,world->
+                subjects.add(world.subject)
+                kinds.add(world.kind)
+                for(j in -1..world.moons.lastIndex) {
+                    val flight=f.enter(index,j)
+                    val cards=flight.deck(brain,0L)
+                    check(cards.size==flight.count && cards.all {
+                        it.subject==world.subject && it.kind==world.format(flight.route)
+                    })
+                }
+            }
+        }
+        check(subjects.size==13 && kinds.size==4)
+        val history=bank.shuffled(kotlin.random.Random(42)).take(256).mapIndexed { i,q->
+            Attempt(q.id,i*DAY,if(i%3==0)0 else 100,15000,!q.choice,false,.65,(i+2)*DAY,"Quiz")
+        }
+        val model=Mind(bank,history)
+        val now=258*DAY
+        val full=kotlin.system.measureNanoTime {for(q in bank)model.predict(q,now)}
+        val plan=kotlin.system.measureNanoTime {
+            val deck=model.plan(bank,10,42,now)
+            check(deck.size==10 && deck.distinctBy { it.family }.size==10)
+            check(deck.any { it.id in model.last } && deck.any { it.id !in model.last })
+        }
+        println("Lunaut full prediction $full ns, shortlist and plan $plan ns")
+    }
 }

@@ -68,7 +68,7 @@ def cases():
          'Zeilenzahl der Zuordnungstabelle',lambda a,b,c:a*c//10,'Mitarbeiterzahl × belegte Kurse je Person',lambda a,b,c,x:10*x==a*c),
         ('B04','Aufträge','Das ERP empfängt {a} Aufträge je Stunde. Pro Stunde werden {s} abgeschlossen. Betrachtet werden {b} Stunden ab leerer Warteschlange.',
          'offener Bestand am Ende',lambda a,b,c:(a-c//10)*b,'Zugang je Stunde abzüglich Abschlüsse, mal Stunden',lambda a,b,c,x:x+b*c//10==b*a),
-        ('W04','€','Ein Betrieb hat {u} € Vermögen und {v} € Schulden. Die Zahl der Beschäftigten liegt bei {s}.',
+        ('C05','€','Ein Betrieb hat {u} € Vermögen und {v} € Schulden. Die Zahl der Beschäftigten liegt bei {s}.',
          'Eigenkapital',lambda a,b,c:b*(100-a),'Vermögen abzüglich Fremdkapital',lambda a,b,c,x:x+a*b==100*b),
     ]
 
@@ -100,13 +100,16 @@ def workshop(add, units):
             delta=rng.randint(2,min(x-1,39))
             y=x+rng.choice([-1,1])*delta
             sign='über' if x>y else 'unter'
-            decision('S',f'Vergleiche „{label}“ mit {de(y)} {unit}. Wie hoch ist die absolute Abweichung in {unit}?',
-                     de(delta),[de(delta+1),de(delta-1),de(x+y)],f'Der Istwert liegt {de(delta)} {unit} {sign} dem Vergleichswert.')
+            difference='Prozentpunkten' if unit=='%' else unit
+            decision('S',f'Vergleiche „{label}“ mit {de(y)} {unit}. Wie groß ist die absolute Abweichung in {difference}?',
+                     de(delta),[de(delta+1),de(delta-1),de(x+y)],f'Der Istwert liegt {de(delta)} {"Prozentpunkte" if unit=="%" else unit} {sign} dem Vergleichswert.')
             factor=rng.choice([2,4,5,10])
             if unit=='%':
                 q=f'Der Vergleichswert für „{label}“ beträgt {factor} %. Gib das Verhältnis Istwert zu Vergleichswert als Faktor an.'
             else:
-                q=f'„{label}“ wird rechnerisch auf {factor} gleiche Anteile verteilt. Wie groß ist ein Anteil in {unit}? Bruchteile sind als Mittelwert zulässig.'
+                q=f'In einer Vergleichsgruppe teilen sich {factor} Teams den Wert „{label}“. Wie hoch ist der rechnerische Mittelwert pro Team in {unit}?'
+                if unit in ('Adressen','Stück','Beziehungen','Zeilen','Fälle','Aufträge','Datensätze'):
+                    q+= ' Gib den Durchschnitt ohne Aufrunden auf ganze Einheiten an.'
             decision('T',q,de(Fraction(x,factor)),[de(Fraction(x,factor)+1),de(Fraction(x,factor)-1),de(x*factor)],
                      f'{de(x)} ÷ {factor} = {de(Fraction(x,factor))}.')
             pct=rng.choice([10,20,25,30,40])
@@ -119,6 +122,7 @@ def workshop(add, units):
 
 def transfer(add,tag,module,concepts):
     # Two distinct operations per workplace concept. No extra rows for switching answer mode.
+    paired=set()
     for i,(aliases,meaning,case) in enumerate(concepts):
         rng=random.Random(f'{tag}-{i}')
         order=[i]+rng.sample([k for k in range(12) if k!=i],3)
@@ -128,14 +132,22 @@ def transfer(add,tag,module,concepts):
         distractor=concepts[wrong][0][0]
         why=f'{aliases[0]} – {meaning}. {b[0]} – {ex}.'
         if len(case+story)>310: raise ValueError(tag)
-        add(f'{tag}-X{i}',module,'multi',3,f'Ordne beiden Notizen je einen Fachbegriff zu.\nA · {case}\nB · {story}',
-            aliases[0]+' · '+b[0],why,choices=labels,groups=[aliases,b])
+        # If the two notes have already appeared in reverse, test both definitions
+        # through a different work order while keeping the learning target and answer stable.
+        pair=tuple(sorted((i,other)))
+        if pair in paired:
+            brief=f'Für eine Schulung fehlen zwei Glossareinträge. Nenne die Begriffe.\n1. {meaning}\n2. {ex}'
+        else:
+            brief=f'Ordne beiden Notizen je einen Fachbegriff zu.\nA · {case}\nB · {story}'
+        paired.add(pair)
+        add(f'{tag}-X{i}',module,'multi',3,brief,aliases[0]+' · '+b[0],why,choices=labels,groups=[aliases,b])
         add(f'{tag}-Y{i}',module,'single',2,
             f'Im Handbuch wurde „{distractor}“ als Bezeichnung für „{meaning}“ eingetragen. Welcher Fachbegriff gehört stattdessen dorthin?',
             aliases[0],f'{aliases[0]} passt zur Beschreibung. {distractor} bedeutet hier „{concepts[wrong][1]}“.',choices=labels,groups=[aliases])
         if i%2==0:
+            context='' if aliases[0].lower() in (b[0]+' '+ex).lower() else f'{b[0]} steht für „{ex}“. '
             add(f'{tag}-H{i}',module,'term',2,
-                f'Glossar ergänzen. {b[0]} steht für „{ex}“. Der Eintrag für „{meaning}“ heißt ___.',
+                f'Glossar ergänzen. {context}Der Eintrag für „{meaning}“ heißt ___.',
                 aliases[0],why,aliases=aliases)
         else:
             add(f'{tag}-U{i}',module,'text',3,

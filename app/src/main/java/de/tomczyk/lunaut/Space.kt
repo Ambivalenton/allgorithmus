@@ -52,7 +52,12 @@ val rivals=listOf(
     Rival("Tarif Tanja","Vereinbarungen","W02",challenges[4],contracts[4]),
     Rival("Geschäftsführung","Fachgespräch","D05",challenges[5],contracts[4]),
 )
-data class World(val name:String,val color:Int,val moons:List<Moon>)
+val disciplines=listOf("BWL","Beschaffung","Datenanalyse","Datenbanken","Digitalisierung","IT-Arbeitsplatz",
+    "IT-Sicherheit","Marketing","Netzwerke","Projekte","Prozesse","Software","WiSo")
+data class World(val name:String,val color:Int,val moons:List<Moon>,val kind:Kind) {
+    val subject get()=disciplines[color]
+    fun format(moon:Moon?)=if(moon==Moon.LAB)Kind.NUMBER else kind
+}
 data class SystemMap(val name:String,val worlds:List<World>,val suns:List<Int>,val hole:Boolean)
 private val front="Al Ce Lo Or Ti Ne Ve Cy Ma Ze Mi Io Ke Du Fa Phi".split(" ")
 private val tail="ra on ris nus si os na tis ron mia via io ka da lis ly".split(" ")
@@ -64,9 +69,16 @@ fun galaxy(seed:Int,sector:Int):SystemMap {
         in 0..3->0; in 4..12->r.nextInt(11,14); in 13..36->r.nextInt(1,4); else->r.nextInt(4,11)
     }
     val hole=sector>2 && r.nextInt(50)==0
+    // A separate RNG preserves the layout of saved 1.0 flights, including their moon indices.
+    val courseRandom=Random(seed.toLong()*7789+sector)
+    val subjects=disciplines.indices.shuffled(courseRandom)
+    val formats=listOf(Kind.SINGLE,Kind.SINGLE,Kind.MULTI,Kind.TERM,Kind.NUMBER)
+    val sequence=List(3){formats.shuffled(courseRandom)}.flatten()
     val worlds=List(n) { i->
         val count=if(sector==1 && i==0)2 else listOf(0,0,1,1,2,2,3).random(r)
-        World(name(i+1),r.nextInt(6),Moon.entries.shuffled(r).take(count))
+        r.nextInt(6) // retain the original procedural stream
+        val format=if(sector==1 && i==0)Kind.SINGLE else sequence[i]
+        World(name(i+1),subjects[i],Moon.entries.shuffled(r).take(count),format)
     }
     val stars=when { hole->1; sector==1->2; else->listOf(1,1,1,2,2,3).random(r) }
     val bosses=if(sector==1)listOf(0,4) else rivals.indices.shuffled(r).take(stars)
@@ -151,12 +163,14 @@ data class Flight(
         val bank=mind.bank.filter { !it.open && !it.id.startsWith("local-") }
         val candidates=when {
             boss>=0->bank.filter { it.module==rival!!.module }
-            route==Moon.LAB->bank.filter { it.kind==Kind.NUMBER }
+            site>=0->map.worlds[site].let { world->
+                bank.filter { it.subject==world.subject && it.kind==world.format(route) }
+            }
             else->bank
         }
         val dossier=if(boss<0)emptyList() else candidates.filter { it.id.startsWith("K"+boss.toString().padStart(2,'0')) }
             .sortedBy { it.id }
-        val pool=if(candidates.size<count)bank else candidates
+        val pool=candidates
         val first=if(sector<=2)dossier else dossier.shuffled(Random(salt))
             .sortedBy { mind.last[it.id]?.at ?: 0L }.take(1)
         return first+mind.plan(pool-first.toSet(),count-first.size,salt,now,min(3,1+sector/3),black || route==Moon.ECHO)

@@ -9,13 +9,13 @@ import kotlinx.coroutines.*
 import kotlin.random.Random
 
 enum class Mode(val label:String) { ADAPT("Lernbedarf"), RANDOM("Zufall"), MARKS("Gemerkt"), ERRORS("Fehler"), OWN("Import"), CASE("Fallakte") }
-data class Filter(val mode:Mode=Mode.ADAPT,val focus:Gap?=null,val file:String="",val subjects:Set<String> = emptySet(),val topics:Set<String> = emptySet(),
+data class Filter(val mode:Mode=Mode.ADAPT,val paper:String="",val focus:Gap?=null,val file:String="",val subjects:Set<String> = emptySet(),val topics:Set<String> = emptySet(),
     val kinds:Set<Kind> = emptySet(),val exams:Set<String> = emptySet(),val fields:Set<Int> = emptySet(),
     val levels:Set<Int> = emptySet(),val count:Int=10,val timer:Boolean=false,val recall:Boolean=false) {
     fun pool(mind:Mind,marks:Set<String>)=mind.bank.filter { q->
         (focus?.fits(q)!=false) && (subjects.isEmpty() || q.subject in subjects) && (topics.isEmpty() || q.topic in topics) &&
         (kinds.isEmpty() || q.kind in kinds) && (levels.isEmpty() || q.level in levels) &&
-        (fields.isEmpty() || q.field in fields) && (exams.isEmpty() || q.exam in exams) &&
+        (paper.isEmpty() || paper in q.tags) && (fields.isEmpty() || q.field in fields) && (exams.isEmpty() || q.exam in exams) &&
         when(mode) {
             Mode.MARKS->q.id in marks
             Mode.ERRORS->(mind.last[q.id]?.points ?: 100)<100
@@ -42,6 +42,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var issue by mutableStateOf<String?>(null)
     var filter by mutableStateOf(Filter())
     var page by mutableIntStateOf(0)
+    var profilePage by mutableIntStateOf(0)
     private var base=listOf<Exercise>()
     val hasGame get()=base.isNotEmpty()
     private val io=Dispatchers.IO.limitedParallelism(1)
@@ -85,14 +86,14 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val before=mind
         val updated=s.copy(high=maxOf(s.high,s.flight?.score ?: s.high))
         val after=withContext(io) {
-            val brain=if(attempt==null)before else Mind(before.bank,(before.history+attempt).takeLast(4096))
+            val brain=if(attempt==null)before else before.after(attempt)
             ledger.write(updated,attempt)
             brain
         }
         mind=after
         state=updated
     }
-    fun opt(calm:Boolean=state.calm,hard:Boolean=state.hardcore)=work {commit(state.copy(calm=calm,hardcore=hard))}
+    fun opt(calm:Boolean=state.calm,hard:Boolean=state.hardcore,look:Look=state.look)=work {commit(state.copy(calm=calm,hardcore=hard,look=look))}
     fun mark(id:String)=work {commit(state.copy(marks=if(id in state.marks)state.marks-id else state.marks+id))}
     fun launch(pilot:Pilot,seed:Int=Random.nextInt())=work { commit(state.copy(flight=Flight(seed,pilot),round=null)) }
     fun retire()=work {commit(state.copy(flight=null,round=null))}
