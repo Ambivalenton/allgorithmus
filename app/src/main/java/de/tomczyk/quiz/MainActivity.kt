@@ -54,31 +54,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val tabs = listOf(Page.HOME to Mark.Wave,Page.BANK to Mark.Book,Page.STATS to Mark.Stats,
-    Page.SETTINGS to Mark.Setup)
-
 @Composable
 private fun App(m: Study) {
     val page = m.page
-    val isTab = tabs.any { it.first == page }
+    val calm=LocalCalm.current
     BackHandler(page != Page.HOME) { m.back() }
     val host = remember { SnackbarHostState() }
     LaunchedEffect(m.note) { m.note?.let { host.showSnackbar(it); m.note = null } }
     val holder = rememberSaveableStateHolder()
-    Scaffold(containerColor=c.surface, snackbarHost={ SnackbarHost(host) },
-        bottomBar={
-            AnimatedVisibility(isTab,enter=expandVertically(),exit=shrinkVertically()) {
-                NavigationBar(containerColor=c.surfaceContainerLow) {
-                    tabs.forEach { (target, icon) ->
-                        val active = page == target
-                        val size by animateDpAsState(if (active) 26.dp else 22.dp, motion.defaultSpatialSpec())
-                        val label = if (target == Page.SETTINGS) "Mehr" else target.title
-                        NavigationBarItem(selected=active,onClick={ m.go(target) },
-                            icon={ Glyph(icon,size=size) },label={ Text(label) })
-                    }
-                }
-            }
-        }
+    Scaffold(containerColor=c.surface, snackbarHost={ SnackbarHost(host) }
     ) { pads ->
         Box(Modifier.fillMaxSize().padding(pads).consumeWindowInsets(pads).imePadding(),contentAlignment=Alignment.TopCenter) {
             Column(Modifier.widthIn(max=700.dp).fillMaxSize()) {
@@ -87,7 +71,7 @@ private fun App(m: Study) {
                     if (page == Page.HOME) {
                         Box(Modifier.size(39.dp).clip(MaterialShapes.Cookie7Sided.toShape()).background(iris),
                             contentAlignment=Alignment.Center) { Glyph(Mark.Wave,tint=lime,size=27.dp) }
-                    } else if (!isTab) {
+                    } else {
                         IconAction(Mark.Back,if (page == Page.PLAY) "Zur Startseite" else "Zurück") { m.back() }
                     }
                     val title = when(page) {
@@ -97,12 +81,7 @@ private fun App(m: Study) {
                     }
                     Text(title,Modifier.weight(1f),style=type.headlineSmall,fontWeight=FontWeight.ExtraBold,letterSpacing=(-.8).sp)
                     if (page == Page.HOME && !m.loading) {
-                        FilledTonalButton({ m.go(Page.SERVER) }, contentPadding=PaddingValues(horizontal=12.dp),
-                            shapes=ButtonDefaults.shapes()) {
-                            Glyph(Mark.Server,size=17.dp)
-                            Spacer(Modifier.width(6.dp))
-                            Text(if (m.state.sample) "Testdaten" else "Homelab")
-                        }
+                        IconAction(Mark.Setup,"Profil") { m.go(Page.SETTINGS) }
                     }
                     if (page == Page.SURF) SurfCounter(m)
                     if (page == Page.PLAY) m.state.round?.current?.let { Star(m,it) }
@@ -114,12 +93,14 @@ private fun App(m: Study) {
                     val spring = motion.defaultSpatialSpec<IntOffset>()
                     AnimatedContent(page, modifier=Modifier.fillMaxSize(), transitionSpec={
                         val sign = if (targetState.ordinal > initialState.ordinal) 1 else -1
-                        (slideInHorizontally(spring) { sign * it / 7 } + fadeIn(tween(190))) togetherWith
+                        if(calm)fadeIn(tween(100)) togetherWith fadeOut(tween(80)) else (slideInHorizontally(spring) { sign * it / 7 } + fadeIn(tween(190))) togetherWith
                             (slideOutHorizontally(spring) { -sign * it / 8 } + fadeOut(tween(115)))
                     },label="Bereich") { target ->
                         holder.SaveableStateProvider(target.name + m.state.scope + if (target==Page.PLAY) m.state.round?.id.orEmpty() else "") {
                             when(target) {
-                                Page.HOME -> Home(m)
+                                Page.HOME -> Harbour(m)
+                                Page.PACKS -> Packages(m)
+                                Page.COACH -> CoachPage(m)
                                 Page.BANK -> Bank(m)
                                 Page.BUILDER -> Builder(m)
                                 Page.SETTINGS -> Settings(m)

@@ -26,10 +26,10 @@ class CatalogTest {
 
     @Test fun allCardsCanBeAnswered() {
         val cards = Catalog(context).open()
-        assertEquals(2120,cards.size)
-        assertEquals(2120,cards.distinctBy(Card::id).size)
+        assertEquals(2220,cards.size)
+        assertEquals(2220,cards.distinctBy(Card::id).size)
         assertEquals(15,cards.groupBy(Card::subject).size)
-        assertEquals(listOf(212,1230,254,212,212,0),Format.entries.map { f -> cards.count { it.format == f } })
+        assertEquals(listOf(222,1300,254,222,222,0),Format.entries.map { f -> cards.count { it.format == f } })
         cards.forEach {
             assertEquals(it.source,100,grade(it,it.solution,it.right).score)
             assertEquals(it.source,0,grade(it).score)

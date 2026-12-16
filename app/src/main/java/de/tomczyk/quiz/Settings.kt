@@ -28,8 +28,15 @@ import kotlin.math.roundToInt
 fun Settings(m: Study) {
     val s = m.state
     var reset by rememberSaveable { mutableStateOf(false) }
+    var endTrip by rememberSaveable { mutableStateOf(false) }
     var info by rememberSaveable { mutableStateOf(false) }
     Sheet {
+        Section("Bibliothek")
+        Stack {
+            Tile(Mark.File,"Fragenpakete","Prompt-Schreiber und Import · ${s.own.size} eigene",foam) { m.selectedSkill="";m.go(Page.PACKS) }
+            Tile(Mark.Book,"Fragenkatalog","${s.cards.size} Aufgaben und Lösungen",lilac) { m.go(Page.BANK) }
+            Tile(Mark.Model,"Atlas","Sammlung und Crew des klassischen Laufs",peach) { m.atlas(0) }
+        }
         Section("Daten und Verbindung")
         Stack {
             Tile(Mark.Server,"Homelab",when {
@@ -60,6 +67,10 @@ fun Settings(m: Study) {
                 }
             }
         }
+        if(s.trip.active!=null) {
+            OutlinedButton({endTrip=true}) { Text("Aktuelle Reise beenden") }
+            if(endTrip)Confirm("Reise beenden?","Deine Route, Muscheln und Joker gehen verloren. Lernverlauf und Rekorde bleiben erhalten.","Reise beenden",{endTrip=false}) { endTrip=false;m.retire() }
+        }
         Section("Lernplanung")
         Stack {
             Selector("Fokusfach",m.focus?:"Keins",listOf("Keins")+s.cards.map(Card::subject).distinct().sorted()) {
@@ -70,13 +81,17 @@ fun Settings(m: Study) {
         AnimatedVisibility(info) {
             Panel {
                 Text("Dein Tagesmix",fontWeight=FontWeight.Bold)
-                Text("Die App strebt 70 % Auswahl und je 10 % Lückentext, Zahlen und offene Fälle an. Bei knappen Beständen rücken andere Fragen nach.")
+                Text("Im persönlichen Mix aus zehn Fragen sind vier gezielte Übungen, drei Wiederholungen, zwei neue Fälle und eine Gegenprobe vorgesehen. Bei knappen Beständen rücken andere Fragen nach.")
                 Text("Fälligkeit, Fehler, Schwierigkeit, Fokusfach und Sicherheit bestimmen die Reihenfolge. Selten geübte Fragen bekommen einen Bonus.")
                 Text("Fehler werden nach 10 Minuten fällig, Teiltreffer nach einer Stunde. Bei richtigen Antworten reicht der Abstand von einem bis zu 90 Tagen.")
-                Text("Nur die vollständig richtige Auswahl zählt. Offene Fälle bewertest du im Training selbst. In der Prüfung gibt jeder erkannte Kernpunkt denselben Anteil. Prüfe deine Aussage anhand der Musterlösung.")
+                Text("Nur die vollständig richtige Auswahl zählt. Offene Fälle bewertest du im Training selbst. In der Prüfung kannst du offene Antworten nachträglich selbst bewerten. Prüfe deine Aussage anhand der Musterlösung.")
             }
         }
-        Caption("Lernwelle · 1.1 · Lokaler Lernverlauf")
+        if(s.cards.size>=12) {
+            Section("Archiv · klassischer Lauf")
+            SurfHome(m)
+        }
+        Caption("Lernwelle · 2.0 · Lokaler Lernverlauf")
     }
     if(reset) Confirm("Testfortschritt löschen?",
         "Alle Testantworten, Markierungen, Rekorde und laufenden Testrunden gehen dauerhaft verloren. Die Fragen bleiben erhalten.",
@@ -141,14 +156,14 @@ fun Server(m: Study) {
         }
         if (live && !m.detached && m.sampleIncluded) {
             Section("Testdaten")
-            Caption("Die Testdatenbank ist inaktiv. Du kannst die lokale Kopie und alle zugehörigen Übungsdaten dauerhaft entfernen.")
+            Caption("Die Testdatenbank ist inaktiv. Beim Entfernen gehen auch die mit dieser Quelle gespeicherten eigenen Fragenpakete verloren.")
             OutlinedButton({detach=true},enabled=!m.busy) { Text("Testdatenbank abkoppeln") }
         }
         if(m.detached) Caption("Testdatenbank abgekoppelt")
         if(m.connected.isNotBlank()) TextButton({disconnect=true},enabled=!m.busy) { Text("Zugang entfernen") }
     }
     if(detach) Confirm("Testdatenbank abkoppeln?",
-        "Das löscht den Testverlauf und die lokale Kopie. Die App öffnet den Testbestand danach nicht mehr. Die Originaldatei bleibt im installierten APK-Paket enthalten.",
+        "Das löscht den Testverlauf, eigene Pakete dieser Quelle und die lokale Kopie. Sichere deine Markdown-Dateien vorher. Die App öffnet den Testbestand danach nicht mehr. Die Originaldatei bleibt im installierten APK-Paket enthalten.",
         "Abkoppeln",{detach=false}) { detach=false; m.detach() }
     if(disconnect) Confirm("Zugang entfernen?",
         "Der gespeicherte Schlüssel wird gelöscht. Dein echter Offline-Bestand und ausstehende Ergebnisse bleiben auf dem Gerät.",

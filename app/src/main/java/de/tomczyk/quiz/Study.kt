@@ -11,8 +11,8 @@ import java.io.IOException
 import java.security.GeneralSecurityException
 
 enum class Page(val title: String) {
-    HOME("Lernen"), BANK("Fragen"), STATS("Verlauf"), SETTINGS("Einstellungen"),
-    BUILDER("Runde planen"), PLAY("Training"), SERVER("Homelab"), SURF("Wellenritt"), ATLAS("Atlas"), VOYAGE("Endlos")
+    HOME("Lernen"), BANK("Fragen"), STATS("Verlauf"), SETTINGS("Profil"),
+    BUILDER("Runde planen"), PLAY("Training"), SERVER("Homelab"), SURF("Wellenritt"), ATLAS("Atlas"), VOYAGE("Wellenritt"), PACKS("Fragenpakete"), COACH("Lernstand")
 }
 
 class Study(private val app: Application) : AndroidViewModel(app) {
@@ -46,6 +46,49 @@ class Study(private val app: Application) : AndroidViewModel(app) {
 
 
 
+    var expandPlanner by mutableStateOf(false)
+    var landing by mutableIntStateOf(0)
+    var selectedSkill by mutableStateOf("")
+    var presets by mutableStateOf<Map<String,String>>(emptyMap())
+    fun savePreset(name:String,value:String?) {
+        val key="plans-"+state.scope
+        presets=if(value==null)presets-name else presets+(name to value)
+        config.edit { putString(key,org.json.JSONObject(presets).toString()) }
+    }
+    fun study(cards:List<Card>,mode:Mode=Mode.PRACTICE) {
+        if(cards.isEmpty() || busy)return
+        val run=Round(uid(),mode,cards.take(100))
+        if(state.round?.finished==false)proposed=run else beginRound(run)
+    }
+    fun planQuiz(pool:List<Card>,count:Int,mode:Mode,dice:Boolean=false) {
+        if(pool.isEmpty() || busy)return
+        val s=state
+        viewModelScope.launch {
+            val deck=withContext(Dispatchers.Default) {
+                if(dice)pool.shuffled().take(count) else s.coach.plan(pool,count,System.currentTimeMillis(),focus)
+            }
+            if(s===state && page==Page.HOME)study(deck,mode)
+        }
+    }
+    fun probe(card:Card) {
+        val pool=state.cards.filter { it.skill.id==card.skill.id && (card.code!="K000" || it.code!="K300") }.sortedBy { it.key in state.memory }
+        study((pool.filter { it.skill.family!=card.skill.family }+pool).distinctBy(Card::id).take(6))
+    }
+    fun guess(a:Attempt)=change {
+        writableDatabase.execSQL("UPDATE answers SET confidence=0,interval=? WHERE event=?",
+            arrayOf<Any>(interval(null,a.score,0),a.id))
+    }
+    fun exclude(a:Attempt,why:String) = change { changeTrace(a.id,a.trace.copy(excluded=!a.trace.excluded,step=why)) }
+    fun assess(a:Attempt,score:Int,missing:List<String>)=change { rate(a,score,missing) }
+    fun jumpTo(index:Int)=change { jump(requireNotNull(state.round),index) }
+    fun editItems(rows:List<Own>,remove:Boolean=false) {
+        if(rows.any { row->state.trip.active?.keys?.contains(row.id+"/"+row.version)==true ||
+            (state.round?.finished==false && state.round?.cards?.any { it.id==row.id }==true) ||
+            (state.book.ride?.phase!=Phase.RESULT && state.book.ride?.cards?.any { it.id==row.id }==true) }) {
+            note="Beende zuerst die laufende Insel oder Quizrunde mit dieser Aufgabe.";return
+        }
+        change { if(remove)rows.forEach { removeOwn(it.id) } else putOwn(rows) }
+    }
     fun tick() { now = System.currentTimeMillis() }
     fun appearance(value: String) {
         config.edit { putString("theme",value) }
@@ -59,7 +102,7 @@ class Study(private val app: Application) : AndroidViewModel(app) {
         if (!busy) { tick(); page = target }
     }
     fun back() {
-        go(if (page == Page.SERVER) Page.SETTINGS else Page.HOME)
+        go(if (page in listOf(Page.SERVER,Page.ATLAS,Page.PACKS,Page.BANK,Page.SURF)) Page.SETTINGS else Page.HOME)
     }
     fun builder(subject: String? = null, mode: Mode = Mode.PRACTICE) {
         filter = Filter(subject=subject, mode=mode)
@@ -89,6 +132,8 @@ class Study(private val app: Application) : AndroidViewModel(app) {
         state = withContext(Dispatchers.IO) {
             catalog.active?.let { Progress(app,it).use { db -> db.state(cards) } } ?: LearningState()
         }
+        val json=org.json.JSONObject(config.getString("plans-"+state.scope,"{}")?:"{}")
+        presets=json.keys().asSequence().associateWith { json.getString(it) }
         sampleIncluded = catalog.bundled
         connected = key.origin()
         detached = catalog.detached
@@ -118,27 +163,36 @@ class Study(private val app: Application) : AndroidViewModel(app) {
         change(Page.PLAY) { begin(run) }
     }
     fun mark(c: Card) = change { star(c.id,c.id !in state.stars) }
-    fun submit(key: String, text: String, choices: Set<Int>, confidence: Int, selfScore: Int? = null) {
+    fun submit(key: String, text: String, choices: Set<Int>, confidence: Int, selfScore: Int? = null,trace:Trace=Trace(),missing:List<String> = emptyList()) {
         val round = state.round ?: return
         val card = round.current ?: return
         if (state.checked != null || card.key != key || busy) return
         val self = round.mode == Mode.FLASH || card.format == Format.REVIEW ||
-            (card.format == Format.TEXT && round.mode == Mode.PRACTICE && selfScore!=null)
+            card.format==Format.TEXT
         val g = when {
-            self && selfScore in listOf(0,50,100) -> Grade(requireNotNull(selfScore))
+            self && selfScore!=null && selfScore in 0..100 -> Grade(selfScore,missing)
+            self && card.format==Format.TEXT -> Grade(0,card.points.map { it.label })
             self -> return
             else -> grade(card,text,choices)
         }
         val attempt = Attempt(uid(),card.key,System.currentTimeMillis(),g.score,confidence,
             card.answerText(text,choices),g.missing,
-            interval(state.memory[card.key]?.last,g.score,confidence),round.id,self)
-        change { submit(round,attempt,round.mode == Mode.EXAM || self) }
+            interval(state.memory[card.key]?.last,g.score,confidence),round.id,self,trace)
+        change {
+            submit(round,attempt,false)
+            if(round.mode == Mode.EXAM || self) {
+                val answered=state.session.map { it.key }+card.key
+                val next=(round.cards.indices.drop(round.index+1)+round.cards.indices).firstOrNull { round.cards[it].key !in answered }
+                if(next!=null)jump(round,next)
+                else writableDatabase.execSQL("UPDATE session SET position=? WHERE id=?",arrayOf<Any>(round.cards.size,round.id))
+            }
+        }
     }
     fun advance() {
         val round = state.round ?: return
         if (state.checked != null) change { next(round) }
     }
-    var pilot by mutableStateOf(Pilot.entries.firstOrNull { it.name==config.getString("pilot","") } ?: Pilot.FINN)
+    var pilot by mutableStateOf(Pilot.entries.firstOrNull { it.name==config.getString("pilot","") } ?: Pilot.LUNA)
         private set
     var targetBoss by mutableStateOf(Boss.entries.firstOrNull { it.name==config.getString("boss","") })
         private set
@@ -201,7 +255,7 @@ class Study(private val app: Application) : AndroidViewModel(app) {
                 emptyList(),interval(s.history.lastOrNull { it.key==card.key },score,1),ride.id)
             rideAnswer(ride,a)
             val updated=ride.copy(attempts=ride.attempts+a)
-            s.copy(history=s.history+a,pending=s.pending+if(s.sample)0 else 1,
+            s.copy(history=s.history+a,pending=s.pending+if(s.sample || card.id.startsWith("own-"))0 else 1,
                 book=if(ride.index==11)logbook(updated) else s.book.copy(ride=updated))
         }
     }
@@ -223,16 +277,24 @@ class Study(private val app: Application) : AndroidViewModel(app) {
             s.copy(book=s.book.copy(ride=ride.copy(redrawAt=ride.index)))
         }
     }
+    fun retire() {
+        gameEdit(Page.HOME) { s->
+            writableDatabase.execSQL("UPDATE voyage SET snapshot=NULL WHERE slot=1")
+            s.copy(trip=s.trip.copy(active=null))
+        }
+    }
     fun voyage(restart:Boolean=false) {
         if (!restart && state.trip.active!=null) { go(Page.VOYAGE); return }
         if(state.cards.count { it.format in formatsForRide }<3) {
             note="Für den Endlosmodus brauchst du mindestens drei bewertbare Fragen."
             return
         }
-        val captain=pilot
+        val captain=pilot.takeIf { it in skippers } ?: Pilot.LUNA
         gameEdit(Page.VOYAGE) { s ->
             val trip=Voyage(kotlin.random.Random.nextInt(),captain,
-                numbers=s.cards.count { it.format==Format.NUMBER }>=3,essays=s.cards.any { it.format==Format.TEXT })
+                numbers=s.cards.count { it.format==Format.NUMBER }>=3,essays=s.cards.any { it.format==Format.TEXT },
+                helm=Helm(gentle=s.cards.count { it.format in formatsForRide && it.difficulty==1 }>=3,
+                    hard=s.cards.count { it.format in formatsForRide && it.difficulty>=3 }>=3))
             checkpoint(s,trip)
         }
     }
@@ -241,15 +303,29 @@ class Study(private val app: Application) : AndroidViewModel(app) {
         val fav=focus
         gameEdit { s -> checkpoint(s,v.enter(path,s,System.currentTimeMillis(),fav)) }
     }
-    fun collect(v:Voyage,item:Charm?) {
+    fun receipt(a:Attempt,value:String) {
+        val correct=numeric(value,"€")==5400.0
+        change { changeTrace(a.id,a.trace.copy(step=if(correct)"Bezugsgröße richtig erkannt." else "Skonto gilt nur für die 5.400 € Warenwert.",hinted=!correct)) }
+    }
+    fun cash(v:Voyage) {
+        val h=v.helm?:return
+        if(v!=state.trip.active || h.held.isEmpty())return
+        gameEdit { s->checkpoint(s,v.copy(helm=h.copy(held="",subject=""),points=v.points+h.held.toBigInteger())) }
+    }
+    fun adjust(v:Voyage,h:Helm,bag:List<Charm> = v.bag) {
+        if(v!=state.trip.active || v.helm==null || v.step !in setOf(Stop.MAP,Stop.QUESTION,Stop.SHOP,Stop.REWARD))return
+        require(bag.size==v.bag.size && bag.toSet()==v.bag.toSet())
+        gameEdit { s->checkpoint(s,v.copy(helm=h,bag=bag,shells=v.shells+v.helm.stake-h.stake)) }
+    }
+    fun collect(v:Voyage,item:Charm?,slot:Int=v.bag.size) {
         if(v!=state.trip.active || v.step !in listOf(Stop.SHOP,Stop.REWARD))return
-        gameEdit { s -> checkpoint(s,v.pick(item)) }
+        gameEdit { s -> checkpoint(s,v.pick(item,slot)) }
     }
     fun sail(v:Voyage) {
         if(v!=state.trip.active || v.step!=Stop.FEEDBACK)return
         gameEdit { s -> checkpoint(s,v.advance()) }
     }
-    fun solve(v:Voyage,text:String,choices:Set<Int>) {
+    fun solve(v:Voyage,text:String,choices:Set<Int>,trace:Trace=Trace(),selfScore:Int=0,missed:List<String> = emptyList()) {
         if(v!=state.trip.active || v.step!=Stop.QUESTION || busy)return
         val lock=v.locked || hardcore
         gameEdit { s ->
@@ -258,10 +334,10 @@ class Study(private val app: Application) : AndroidViewModel(app) {
             require(!lock || choices.isEmpty())
             val response=card.answerText(text,choices)
             val essay=card.format==Format.TEXT
-            val g=grade(card,text,choices)
-            val next=v.answer(cards,g.score==100,choices.isEmpty(),response)
-            val attempt=if(essay)null else Attempt(uid(),card.key,System.currentTimeMillis(),g.score,-1,
-                response,g.missing,interval(s.memory[card.key]?.last,g.score,1),uid())
+            val g=if(essay)Grade(selfScore,missed) else grade(card,text,choices)
+            val next=v.answer(cards,g.score==100,choices.isEmpty(),response,trace.hinted)
+            val attempt=Attempt(uid(),card.key,System.currentTimeMillis(),g.score,-1,
+                response,g.missing,interval(s.memory[card.key]?.last,g.score,1),uid(),essay,trace)
             checkpoint(s,next,attempt)
         }
     }

@@ -58,7 +58,7 @@ class FlowTest {
         settle()
         ui.runOnIdle { study.clearTest() }
         render("Start")
-        ui.onNodeWithText("Runde planen").performClick()
+        ui.onNodeWithContentDescription("Quiz").performClick()
         render("Builder")
         val m = study
         val card = m.state.cards.first { it.format == Format.MULTI }
@@ -74,14 +74,18 @@ class FlowTest {
         check(m.state.round?.finished == true && m.state.session.single().score==100)
         ui.onNodeWithText("Zum Start").performClick()
         settle()
-        ui.onNodeWithText("Verlauf").performClick()
+        ui.runOnIdle { m.go(Page.COACH) }
+        settle()
+        ui.onNodeWithText("Verlauf").performScrollTo().performClick()
         render("Verlauf")
-        ui.onNodeWithText("Mehr").performClick()
+        ui.runOnIdle { m.go(Page.SETTINGS) }
         settle()
         ui.onNodeWithText("Dunkel").performClick()
-        ui.onNodeWithText("Lernen").performClick()
+        ui.runOnIdle { m.go(Page.HOME) }
         render("Dunkel")
-        ui.onNodeWithText("Testdaten").performClick()
+        ui.onNodeWithContentDescription("Profil").performClick()
+        settle()
+        ui.onNodeWithText("Homelab").performScrollTo().performClick()
         render("Daten")
     }
 
@@ -101,13 +105,37 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         if (Catalog(ui.activity).bundled) {
-            check(study.state.sample && study.state.cards.size == 2120)
+            check(study.state.sample && study.state.cards.size == 2220)
         } else {
             check(study.state.scope == null && study.state.cards.isEmpty())
             ui.onNodeWithText("Einrichten").performClick()
             settle()
             ui.onNodeWithText("Noch keine Datenquelle").assertExists()
         }
+    }
+
+    @Test fun linkedCaseCanBeAnsweredOutOfOrder() {
+        val m=study
+        val cards=m.state.cards.filter { it.office==31 }.sortedBy { it.code }
+        check(cards.size==6)
+        ui.runOnIdle { m.study(cards,Mode.EXAM) }
+        settle()
+        ui.onNodeWithText("Sperrmüll digital · Unterlagen",substring=true).performClick()
+        settle()
+        ui.onNodeWithText("Teil 3").performClick()
+        settle()
+        check(m.state.round?.index==2)
+        repeat(cards.size) {
+            val current=m.state.round!!.current!!
+            ui.runOnIdle { m.submit(current.key,"Vorschlag",emptySet(),2) }
+            settle()
+        }
+        check(m.state.round!!.finished && m.state.session.map { it.key }.distinct().size==6)
+        val a=m.state.session.first()
+        check(a.self)
+        ui.runOnIdle { m.assess(a,100,emptyList()) }
+        settle()
+        check(m.state.session.first().score==100)
     }
 
     @Test fun flipAndSelfGrade() {

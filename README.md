@@ -10,26 +10,27 @@ Bei einem Push auf main prüft GitHub Actions die App samt Testfragen und den St
 
 Der private Schlüssel darf weder ersetzt noch in Git eingecheckt werden. Der feste Zertifikatsfingerabdruck steht im Workflow. Ältere lokale Debug-APKs haben eine andere Signatur. Android kann die GitHub-Version in diesem Fall nicht direkt darüber installieren. Vor einer Deinstallation den Lernstand sichern, da lokale Daten beim Löschen der App verloren gehen. Der separate Wellenritt-Prototyp verwendet einen anderen Paketnamen.
 
-## Wellenritt
+## Lernwelle 2.0
 
-**Spielen** startet ein Quiz mit vier Wellen. Aus drei Angeboten wählst du nach jeder der ersten drei Wellen einen Joker. Einmal pro Lauf kannst du die Angebote austauschen. Nach zwölf Antworten siehst du die Punktekurve und kannst gezielt Fehler nachlernen.
+Auf dem Startbildschirm stehen Wellenritt und Quiz. Mit der Navigationspille oder einem Wisch wechselst du zwischen dem Spiel und der Quizplanung. Im Profil oben rechts findest du die Fragenpakete, den Katalog, den Atlas und das Homelab. Die reduzierte Bewegung heißt „Ruhige See“.
 
-Über **Crew**, **Bosse** und **Joker** öffnest du den Atlas. Alle 20 Figuren sind von Beginn an spielbar. Jeder der 25 Bosse bringt eine eigene Folge von Fragetypen und eine optionale Aufgabe für einen Meisterstern mit. Im Jokerverzeichnis findest du 108 Effekte in neun Gruppen. Änderungen an der Crew oder am Boss gelten ab dem nächsten Lauf.
+### Wellenritt
 
-**Mehr → Spiel und Training** steuert die Geisterwelle und die Hintergrundanimationen. Der Verlauf zeigt die letzten zehn Läufe der aktiven Datenquelle. Die [Entwicklungsnotizen](docs/wellenritt.md) erklären Punkte, Auswahl, Speicherung, Design und Tests.
+Wähle Luna, Byte, Pip, Ruby oder Bo. Nach sechs Abschnitten wartet der Boss. Helle Verbindungen zeigen die möglichen nächsten Schritte. Tippe auf spätere Inseln, um sie vorab zu prüfen. Am Nachtmarkt wählst du einen Platz und dann einen Joker oder ziehst den Joker hoch. Bei vollem Inventar wird der ausgewählte Platz ersetzt. Byte hat vier Plätze und kann einen Effekt doppelt auslösen. Alle anderen haben fünf Plätze. Ein Booster kann keinen weiteren Booster kopieren.
 
-## Endlos
+Mit jeder neuen Seekarte steigt der Anteil freier Eingaben bis 55 %. Auf der Sturmfront kannst du die Uhr freiwillig einschalten. Die Flut steigt mit den Inseln. Offene Aufgaben werden selbst eingeschätzt und kosten keine Herzen. Eine Insel wird nach jeder Abgabe zusammen mit der Antwort gespeichert. Quiz und Spiel haben getrennte Spielstände je Quelle.
 
-**Endlos** startet eine separate Reise mit der ausgewählten Figur. Jede Insel bietet drei Fragen. Wähle zwischen zehn Pfadarten, zum Beispiel Nachtmarkt, Bossriff und Heilquelle. Muscheln finanzieren zusätzliche Joker. Die 18 Reisejoker bleiben bis zum Ende des Laufs aktiv und lassen sich kombinieren. Die App speichert die aktuelle Reise und Bestwerte pro Quelle.
+Die erste Karte endet bei Graf Skonto. Die übrigen 29 Begegnungen haben jeweils drei eigene Aufgaben im gemeinsamen Phasenablauf. Im Quiz kannst du sie direkt unter **Boss-Training** ausprobieren. Ohne vollständiges Themenpaket nutzt die Karte einen allgemeinen Fragenmix. Der klassische kurze Lauf mit seinem alten Atlas ist zum Weiterspielen im Profil archiviert. Bereits laufende Endlosreisen behalten ihre früheren Regeln bis zum Neustart eines Laufs.
 
-Bei jeder Auswahlfrage kannst du in den Freitext wechseln. **Hardcore** unter **Mehr → Spiel und Training** blendet alle Antwortvorgaben aus. Im Endlosmodus wächst der Anteil verpflichtender Freitexte, bis ab Welle elf keine Auswahlhilfen mehr erscheinen. Im klassischen Wellenritt gilt das auch in den Finalen mit drei Pflichttreffern.
+### Quiz
 
-## Weitere Lernmodi
+**Anpassen** kombiniert Fächer, Themen pro Fach, Lernfelder, Prüfungsbezug, Stufen und Antwortformen. Leere Listen lassen alles zu. Markierungen, Minuten oder Anzahl und die Ergebnisanzeige steuerst du dort ebenfalls. Benenne deine Auswahl zum Speichern. „Lernbedarf“ kombiniert die lokale Prognose mit fälligen und neuen Fragen. Der Zufallsmodus mischt unabhängig von der Prognose.
 
-1. **Tagesmix** startet einen adaptiven Mix. **Runde planen** filtert nach Fach, Thema, Bereich, Fragetyp, Schwierigkeit und Markierung. Eine Runde enthält 1 bis 100 verschiedene Fragen.
-2. **Training** zeigt sofort eine Lösung. **Prüfung** sammelt die Antworten bis zum Ende. **Karteikarten** lassen sich aufdecken und selbst bewerten.
-3. **Fragen** durchsucht den aktiven Bestand und speichert Markierungen. **Verlauf** trennt ganze und anteilige Punkte, zeigt die Lernwoche und vergleicht Fächer oder Themen.
-4. Eine angefangene Runde lässt sich über die Startseite fortsetzen. Bereits abgegebene Antworten und der aktuelle Schritt werden nach jedem Versuch gespeichert. Bei einer neuen Kartenversion bleibt nur der passende Versionsstand für die Auswertung relevant.
+In der Fallakte „Sperrmüll digital“ lassen sich noch offene Teilaufgaben direkt anwählen und Angaben markieren. Bei offenen Antworten bewertest du Kriterien nach dem Vergleich mit dem Lösungsvorschlag. Öffne in der Prüfung nach Abschluss die jeweilige Antwort und speichere die Selbstbewertung.
+
+### Eigene Pakete
+
+Unter **Lernstand → Passende Fragen erstellen** erzeugst du den Auftrag lokal. Er enthält keine abgegebenen Antworten. Kopiere ihn selbst in ein Werkzeug deiner Wahl. Unter **Profil → Fragenpakete → Import** kannst du Markdown aus einer Datei oder der Zwischenablage prüfen. Die App sendet von sich aus keine Texte. Format und Tests stehen in [Neukonzeption](docs/neukonzeption.md).
 
 ## Eigener Testbestand
 
@@ -37,17 +38,17 @@ Die Test-APK enthält eine eigenständige SQLite-Datenbank aus dem [KDM-Übungsk
 
 | Aufgaben | Anzahl | Auswertung |
 | --- | ---: | --- |
-| Einfachauswahl | 1.230 | Eine richtige Option oder ein eigener Begriff |
+| Einfachauswahl | 1.300 | Eine richtige Option oder ein eigener Begriff |
 | Mehrfachauswahl | 254 | Alle Treffer auswählen oder mit Komma getrennt eingeben |
-| Lückentext | 212 | Fehlender Begriff oder passende Variante |
-| Rechnen | 212 | Zahlenwert, optionale Einheit und absolute Toleranz |
-| Offene Aufgabe | 212 | Im Training selbst vergleichen, in der Prüfung Schlüsselwörter prüfen |
+| Lückentext | 222 | Fehlender Begriff oder passende Variante |
+| Rechnen | 222 | Zahlenwert, optionale Einheit und absolute Toleranz |
+| Offene Aufgabe | 222 | Kriterien selbst einschätzen |
 
-Die [Quellen und die Konstruktion der 2.120 Übungen](docs/katalog.md) zeigen auch die Grenzen der Bewertung. Insbesondere können richtige eigene Formulierungen vom Wortabgleich abweichen.
+Die [Quellen und die Konstruktion der 2.220 Übungen](docs/katalog.md) zeigen auch die Grenzen der Bewertung. Insbesondere können richtige eigene Formulierungen vom Wortabgleich abweichen.
 
 ## Auf den echten Bestand wechseln
 
-1. Über **Mehr → Homelab** die HTTPS-Adresse des Gateways im eigenen Tailnet und den passenden Zugangsschlüssel eintragen. Das Gateway benötigt mindestens eine freigegebene Karte. Das Gerät benötigt keine PostgreSQL-Zugangsdaten.
+1. Über **Profil → Homelab** die HTTPS-Adresse des Gateways im eigenen Tailnet und den passenden Zugangsschlüssel eintragen. Das Gateway benötigt mindestens eine freigegebene Karte. Das Gerät benötigt keine PostgreSQL-Zugangsdaten.
 2. **Verbinden und Fragen laden** lädt den Katalog und schaltet nach erfolgreicher Prüfung auf die echte Datenquelle. Ein falscher Hash, leere Daten oder ungültige Zeilen lassen den vorherigen Stand aktiv. Die Testbank wird nach dem Wechsel auch offline nicht automatisch geladen.
 3. **Testdatenbank abkoppeln** entfernt nach Bestätigung die lokale Testkopie samt Testverlauf. Dieser Schritt ist endgültig für die Installation. Das unveränderliche APK-Archiv enthält weiterhin die ausgelieferte Datei. Die unten beschriebene Variante ohne Testbank lässt auch diese Datei weg.
 4. **Ergebnisse senden** synchronisiert ausschließlich die noch ausstehenden Ereignisse des verbundenen Gateways. Ausformulierte Antworten und Bewertungen im Detail bleiben lokal. **Zugang entfernen** löscht die gespeicherten Zugangsdaten. Fragen und Verlauf bleiben auf dem Gerät.
@@ -56,7 +57,7 @@ Der [Schnittstellenvertrag](docs/schnittstellen.md) beschreibt das bestehende Ga
 
 ## Lernplanung
 
-Die Auswahl strebt 70 % Auswahlfragen und jeweils 10 % Lückentexte, Rechenaufgaben und offene Fälle an. Pro Schritt gewinnt die verfügbare Gruppe mit dem höchsten Rückstand auf ihren Sollanteil. Innerhalb der Gruppe zählen Fälligkeit, Fehleranteil der letzten fünf Versuche, bisherige Versuchsanzahl, Schwierigkeit, Fokusfach und zuletzt angegebene Sicherheit. Ein kleiner Zufallsanteil variiert die Reihenfolge. Eine noch unbeantwortete Karte erhält einen Startbonus.
+Die App kombiniert die bisherige Intervalllogik mit einem kleinen lokalen Netz. Die unveränderte Quotenfunktion bleibt für klassische Runden verfügbar. Bei einer persönlichen Runde mit zehn Aufgaben sind zunächst vier gezielte Übungen, drei Wiederholungen, zwei neue Fälle und eine Gegenprobe vorgesehen. Bei knappen Beständen rücken andere geeignete Karten nach. Die Kataloganteile sind keine feste Vorgabe für die nächste Runde.
 
 Fehler werden nach zehn Minuten fällig, Teiltreffer nach einer Stunde. Bei voller Punktzahl wird der bisherige Abstand entsprechend der Selbsteinschätzung angepasst. Die Obergrenze beträgt 90 Tage. Fehler und unsichere Antworten lassen sich zusätzlich sofort wiederholen. Die einzelnen Gewichte stehen in [Learning.kt](app/src/main/java/de/tomczyk/quiz/Learning.kt).
 

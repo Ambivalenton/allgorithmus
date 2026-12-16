@@ -8,6 +8,7 @@ import java.math.BigInteger
 data class Expedition(val active:Voyage?=null, val best:BigInteger=BigInteger.ZERO, val deepest:Int=0)
 
 internal fun Voyage.snapshot()=JSONObject().apply {
+    helm?.let { put("helm",it.json()) }
     put("seed",seed); put("pilot",pilot.name); put("wave",wave)
     put("step",step.name); put("route",route.name)
     put("hearts",hearts); put("shells",shells); put("shields",shields)
@@ -26,12 +27,12 @@ internal fun restoreVoyage(raw:String)=with(JSONObject(raw)) {
         getString("tide").toBigInteger(),getInt("streak"),getJSONArray("bag").strings().map(Charm::valueOf),
         getJSONArray("keys").strings(),getInt("index"),getInt("mask"),getString("gain").toBigInteger(),
         getString("detail"),getString("response"),getBoolean("right"),getBoolean("recovery"),
-        getJSONArray("recent").strings(),getInt("won"))
+        getJSONArray("recent").strings(),getInt("won"),optJSONObject("helm")?.let(::restoreHelm))
 }
 
 internal fun SQLiteDatabase.expedition(byKey:Map<String,Card>):Expedition =
     list("SELECT snapshot,best,deepest FROM voyage WHERE slot=1") {
-        val active=restoreVoyage(it.getString(0)).takeIf { v -> v.keys.all(byKey::containsKey) }
+        val active=if(it.isNull(0))null else restoreVoyage(it.getString(0)).takeIf { v -> v.keys.all(byKey::containsKey) }
         Expedition(active,it.getString(1).toBigInteger(),it.getInt(2))
     }.singleOrNull() ?: Expedition()
 
@@ -42,5 +43,5 @@ internal fun Progress.checkpoint(state:LearningState, v:Voyage, a:Attempt?=null)
         execSQL("INSERT OR REPLACE INTO voyage VALUES(1,?,?,?)",
             arrayOf<Any>(v.snapshot(),entry.best.toString(),entry.deepest))
         if(a==null) state.copy(trip=entry)
-        else state.copy(trip=entry,history=state.history+a,pending=state.pending+if(state.sample)0 else 1)
+        else state.copy(trip=entry,history=state.history+a,pending=state.pending+if(state.sample || a.self || a.key.startsWith("own-"))0 else 1).also { it.coach }
     }

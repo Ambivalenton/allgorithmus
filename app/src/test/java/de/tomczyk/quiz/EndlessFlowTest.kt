@@ -62,7 +62,7 @@ class EndlessFlowTest {
     @Test fun chooseIslandCollectAndVisitShop() {
         settle()
         val m=study
-        tap("Endlos")
+        tap("Lossegeln")
         render("VoyageMap")
         tap("Schatzinsel")
         for(i in 0..2) {
@@ -97,8 +97,62 @@ class EndlessFlowTest {
         check(m.state.trip.active!!.shells==shop.shells-buy.cost)
         ui.runOnIdle { m.back() }
         settle()
-        tap("Endlos")
+        tap("Weiterspielen")
         check(m.state.trip.active!!.step==Stop.QUESTION && m.state.history.size==3)
+    }
+
+    @Test fun recoverSkontoThenResume() {
+        val m=study
+        fun drive(action:()->Unit) {
+            ui.runOnIdle { action() }
+            settle()
+        }
+        drive { m.voyage() }
+        repeat(6) {
+            val map=requireNotNull(m.state.trip.active)
+            val next=map.paths.first { it!=Route.ELITE && it!=Route.STUDIO }
+            drive { m.route(map,next) }
+            val dock=requireNotNull(m.state.trip.active)
+            if(dock.buying)drive { m.collect(dock,null) }
+            repeat(3) {
+                val v=requireNotNull(m.state.trip.active)
+                val c=m.state.byKey.getValue(v.keys[v.index])
+                drive { m.solve(v,c.solution,emptySet()) }
+                val feedback=requireNotNull(m.state.trip.active)
+                check(feedback.lastRight)
+                drive { m.sail(feedback) }
+            }
+            val reward=requireNotNull(m.state.trip.active)
+            if(reward.step==Stop.REWARD)drive { m.collect(reward,null) }
+        }
+        val trip=requireNotNull(m.state.trip.active)
+        check(trip.wave==7 && trip.step==Stop.MAP)
+        drive { m.back() }
+        drive { m.load() }
+        check(m.state.trip.active==trip)
+        render("Resume")
+        tap("Weiterspielen")
+        tap("Graf Skonto")
+        render("Graf")
+        ui.onNode(hasSetTextAction()).performTextInput("5409,60")
+        tap("Antwort prüfen")
+        render("Bon")
+        ui.onNode(hasSetTextAction()).performTextInput("5400")
+        tap("Bon prüfen")
+        render("Skonto")
+        ui.onNodeWithText("Summe    5.412 €").assertExists()
+        check(m.state.history.last().score==0)
+        check(m.state.history.last().trace.step.contains("richtig"))
+        check(m.state.trip.active!!.hearts==trip.hearts)
+        val snapshot=m.state.trip.active
+        ui.runOnIdle { m.back() }
+        settle()
+        ui.runOnIdle { m.probe(m.state.coach.target!!) }
+        settle()
+        check(m.state.trip.active==snapshot)
+        ui.runOnIdle { m.load() }
+        settle()
+        check(m.state.trip.active==snapshot)
     }
 
     @Test fun recallAndOpenResponse() {
