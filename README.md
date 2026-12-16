@@ -1,83 +1,47 @@
-# Lernwelle
+# Lunaut
 
-Eine deutschsprachige Android-App für Lernrunden aus dem Homelab. Ab Android 8, mit Kotlin, Jetpack Compose, Material 3 Expressive und SQLite. Beim ersten Start ist kein Konto und kein Server erforderlich.
+**Die Sternenreise und das Quiz für Kaufleute für Digitalisierungsmanagement.** Android ab 8.0, Kotlin, Jetpack Compose, Material 3 Expressive. Die [signierte APK](https://github.com/Ambivalenton/quizapp/releases/latest/download/Lunaut.apk) liegt im privaten GitHub-Release.
 
-## APK herunterladen
+Lunaut startet als eigene Installation mit der Kennung `de.tomczyk.lunaut` und Version 1.0. Lernstände werden ausschließlich auf dem Gerät angelegt. Eine vorhandene ältere App bleibt separat installiert. Eine Deinstallation von Lunaut löscht auch den zugehörigen lokalen Verlauf.
 
-[Neueste signierte APK](https://github.com/Ambivalenton/quizapp/releases/latest/download/Lernwelle.apk) · [Alle Releases](https://github.com/Ambivalenton/quizapp/releases) · [Builds](https://github.com/Ambivalenton/quizapp/actions/workflows/android.yml)
+## Zwei Wege ins Training
 
-Bei einem Push auf main prüft GitHub Actions die App samt Testfragen und den Start ohne Beispieldaten. Ein eigener Job auf einem frischen Runner signiert den geprüften Release-Build mit dem geschützten Repository-Secret LERNWELLE_APK_SIGNER. Die Signatur, der öffentliche Zertifikatsfingerabdruck und die heruntergeladene APK werden geprüft. Die signierte Datei und eine SHA-256-Prüfsumme erscheinen in einem eigenen Release pro Build. Pull Requests und andere Branches veröffentlichen keine APK.
+- **Reise**. Luna fängt einen Fehler pro System ab. Bit belohnt Serien. Vega bringt mehr Punkte und Kristalle von Monden mit. Tippe auf einen unbesuchten Planeten und entscheide dich vor dem Start zwischen dem Shop mit anschließender Mission und einem der Monde. Die Entscheidung bindet diese Umlaufbahn für den aktuellen Besuch.
+- **Quiz**. Kombiniere Fach, Thema, Prüfungsteil, Lernfeld, Niveau, Format, Umfang und Uhr. Wähle eine zufällige Runde, Lernbedarf, markierte Aufgaben, offene Fehler, eigene Importe oder eine zusammenhängende Fallakte. In den Anlagen kannst du Angebotszeilen markieren. Mit Hardcore verschwindet die Auswahl. Bei Mehrfachwahl trennst du zwei Antworten mit einem Semikolon.
 
-Der private Schlüssel darf weder ersetzt noch in Git eingecheckt werden. Der feste Zertifikatsfingerabdruck steht im Workflow. Ältere lokale Debug-APKs haben eine andere Signatur. Android kann die GitHub-Version in diesem Fall nicht direkt darüber installieren. Vor einer Deinstallation den Lernstand sichern, da lokale Daten beim Löschen der App verloren gehen. Der separate Wellenritt-Prototyp verwendet einen anderen Paketnamen.
+Das Diagrammsymbol oben rechts öffnet das Lernprofil und den Import. In der Reise liegt der Zugang auch im Bordcomputer. Bei einer laufenden Aufgabe kannst du die App schließen. Lunaut speichert die letzte abgegebene Antwort und setzt die Bearbeitungszeit beim Wechsel in den Hintergrund aus. Das Kreuz zum Aufgeben einer laufenden Reise verlangt eine Bestätigung.
 
-## Lernwelle 2.0
+## Spielregeln
 
-Auf dem Startbildschirm stehen Wellenritt und Quiz. Mit der Navigationspille oder einem Wisch wechselst du zwischen dem Spiel und der Quizplanung. Im Profil oben rechts findest du die Fragenpakete, den Katalog, den Atlas und das Homelab. Die reduzierte Bewegung heißt „Ruhige See“.
+Der erste Sektor bietet drei Planeten und zwei Sonnen zum Einstieg. Spätere Sektoren enthalten null bis dreizehn Planeten mit jeweils null bis drei Monden. Die Karte entsteht aus dem Startwert des Laufs und der Sektornummer. Für jedes System ist eine von bis zu drei Sonnen zu besiegen. Ab System 3 liegt die Chance für eine Singularität pro System bei 2 %. Hier entfällt die Auswahl, die Zeit ist kürzer und höchstens eine falsche Antwort ist erlaubt.
 
-### Wellenritt
+Jedes Modul hat einen Auslöser und einen Effekt. Sechs Module passen an Bord. Die zwölf Auslöser und neun Effekte ergeben 108 Kombinationen. Ein Beispiel für eine Synergie ist „Abakus · Relais“ zusammen mit „Tinte · Kaskade“. Wenn du rechnest und die Antwort eintippst, greifen beide Multiplikatoren. Module lassen sich im Shop verkaufen. Die Preise und drei Angebote hängen vom Ziel ab.
 
-Wähle Luna, Byte, Pip, Ruby oder Bo. Nach sechs Abschnitten wartet der Boss. Helle Verbindungen zeigen die möglichen nächsten Schritte. Tippe auf spätere Inseln, um sie vorab zu prüfen. Am Nachtmarkt wählst du einen Platz und dann einen Joker oder ziehst den Joker hoch. Bei vollem Inventar wird der ausgewählte Platz ersetzt. Byte hat vier Plätze und kann einen Effekt doppelt auslösen. Alle anderen haben fünf Plätze. Ein Booster kann keinen weiteren Booster kopieren.
+Die Basis hängt von Niveau, Antwortform und Tempo ab. Zuerst erhöhen die aktiven Module die Basis, dann folgen Serie, Pilot, Ziel und Multiplikatoren. Eine genutzte Hilfe halbiert den Zuwachs. Der Gesamtstand wird als ganze Zahl beliebiger Länge gespeichert. Die Anzeige kürzt ab 13 Stellen. Für einen Sektorwechsel verdoppelt sich die Basis bis zur technischen Grenze von 4.096 Verdopplungen. Danach läuft die Reise weiter. Bei fünf Planetenfragen bzw. acht normalen Bossfragen ist die Länge gedeckelt. Besondere Gegner können weitere Fragen hinzufügen.
 
-Mit jeder neuen Seekarte steigt der Anteil freier Eingaben bis 55 %. Auf der Sturmfront kannst du die Uhr freiwillig einschalten. Die Flut steigt mit den Inseln. Offene Aufgaben werden selbst eingeschätzt und kosten keine Herzen. Eine Insel wird nach jeder Abgabe zusammen mit der Antwort gespeichert. Quiz und Spiel haben getrennte Spielstände je Quelle.
+## Katalog und persönliches Lernmodell
 
-Die erste Karte endet bei Graf Skonto. Die übrigen 29 Begegnungen haben jeweils drei eigene Aufgaben im gemeinsamen Phasenablauf. Im Quiz kannst du sie direkt unter **Boss-Training** ausprobieren. Ohne vollständiges Themenpaket nutzt die Karte einen allgemeinen Fragenmix. Der klassische kurze Lauf mit seinem alten Atlas ist zum Weiterspielen im Profil archiviert. Bereits laufende Endlosreisen behalten ihre früheren Regeln bis zum Neustart eines Laufs.
+Der [Katalog](docs/katalog.md) enthält 5.400 eigene Übungsaufgaben mit Varianten. Das Quiz kann [Markdown-Pakete](docs/beispiel.md) ergänzen. Unter „Fragenpakete“ erzeugt die App auf Wunsch einen kopierbaren Prompt aus festen Bausteinen. Die Wahl der externen KI und das Übertragen des Texts bleiben dir überlassen. Die App hat keine Internetberechtigung. Jeder Import erfordert eine Bestätigung, ist deaktivierbar und kann die Highscore-Wertung nicht direkt verändern.
 
-### Quiz
+Das lokale Lernmodell kombiniert die letzten Versuche mit einer zeitlich gewichteten Ähnlichkeitssuche und einem kleinen neuronalen Netz. Der technische Ablauf, die Grenzen und die Prüfschritte stehen in [Lernmodell und Auswertung](docs/lernen.md).
 
-**Anpassen** kombiniert Fächer, Themen pro Fach, Lernfelder, Prüfungsbezug, Stufen und Antwortformen. Leere Listen lassen alles zu. Markierungen, Minuten oder Anzahl und die Ergebnisanzeige steuerst du dort ebenfalls. Benenne deine Auswahl zum Speichern. „Lernbedarf“ kombiniert die lokale Prognose mit fälligen und neuen Fragen. Der Zufallsmodus mischt unabhängig von der Prognose.
+## Bauen und prüfen
 
-In der Fallakte „Sperrmüll digital“ lassen sich noch offene Teilaufgaben direkt anwählen und Angaben markieren. Bei offenen Antworten bewertest du Kriterien nach dem Vergleich mit dem Lösungsvorschlag. Öffne in der Prüfung nach Abschluss die jeweilige Antwort und speichere die Selbstbewertung.
+Erforderlich sind JDK 17 oder 21, das Android SDK mit Plattform 36 und Build Tools 35.0.0 sowie Python ab 3.10. Der Wrapper legt die Gradle-Version fest.
 
-### Eigene Pakete
-
-Unter **Lernstand → Passende Fragen erstellen** erzeugst du den Auftrag lokal. Er enthält keine abgegebenen Antworten. Kopiere ihn selbst in ein Werkzeug deiner Wahl. Unter **Profil → Fragenpakete → Import** kannst du Markdown aus einer Datei oder der Zwischenablage prüfen. Die App sendet von sich aus keine Texte. Format und Tests stehen in [Neukonzeption](docs/neukonzeption.md).
-
-## Eigener Testbestand
-
-Die Test-APK enthält eine eigenständige SQLite-Datenbank aus dem [KDM-Übungskatalog](docs/katalog.md). Das [gemeinsame Schema](app/src/main/assets/catalog.sql) gilt ebenso für die lokale Kopie der Serverfragen. Die App hat keine fest eingebauten Übungsfragen im Kotlin-Code. Die Textquelle für die Reproduktion wird nicht in die APK gepackt.
-
-| Aufgaben | Anzahl | Auswertung |
-| --- | ---: | --- |
-| Einfachauswahl | 1.300 | Eine richtige Option oder ein eigener Begriff |
-| Mehrfachauswahl | 254 | Alle Treffer auswählen oder mit Komma getrennt eingeben |
-| Lückentext | 222 | Fehlender Begriff oder passende Variante |
-| Rechnen | 222 | Zahlenwert, optionale Einheit und absolute Toleranz |
-| Offene Aufgabe | 222 | Kriterien selbst einschätzen |
-
-Die [Quellen und die Konstruktion der 2.220 Übungen](docs/katalog.md) zeigen auch die Grenzen der Bewertung. Insbesondere können richtige eigene Formulierungen vom Wortabgleich abweichen.
-
-## Auf den echten Bestand wechseln
-
-1. Über **Profil → Homelab** die HTTPS-Adresse des Gateways im eigenen Tailnet und den passenden Zugangsschlüssel eintragen. Das Gateway benötigt mindestens eine freigegebene Karte. Das Gerät benötigt keine PostgreSQL-Zugangsdaten.
-2. **Verbinden und Fragen laden** lädt den Katalog und schaltet nach erfolgreicher Prüfung auf die echte Datenquelle. Ein falscher Hash, leere Daten oder ungültige Zeilen lassen den vorherigen Stand aktiv. Die Testbank wird nach dem Wechsel auch offline nicht automatisch geladen.
-3. **Testdatenbank abkoppeln** entfernt nach Bestätigung die lokale Testkopie samt Testverlauf. Dieser Schritt ist endgültig für die Installation. Das unveränderliche APK-Archiv enthält weiterhin die ausgelieferte Datei. Die unten beschriebene Variante ohne Testbank lässt auch diese Datei weg.
-4. **Ergebnisse senden** synchronisiert ausschließlich die noch ausstehenden Ereignisse des verbundenen Gateways. Ausformulierte Antworten und Bewertungen im Detail bleiben lokal. **Zugang entfernen** löscht die gespeicherten Zugangsdaten. Fragen und Verlauf bleiben auf dem Gerät.
-
-Der [Schnittstellenvertrag](docs/schnittstellen.md) beschreibt das bestehende Gateway, die optionalen Bewertungsdaten und den Quizbot. Eine Test-APK benötigt für den Offline-Betrieb keine Verbindung zum Server.
-
-## Lernplanung
-
-Die App kombiniert die bisherige Intervalllogik mit einem kleinen lokalen Netz. Die unveränderte Quotenfunktion bleibt für klassische Runden verfügbar. Bei einer persönlichen Runde mit zehn Aufgaben sind zunächst vier gezielte Übungen, drei Wiederholungen, zwei neue Fälle und eine Gegenprobe vorgesehen. Bei knappen Beständen rücken andere geeignete Karten nach. Die Kataloganteile sind keine feste Vorgabe für die nächste Runde.
-
-Fehler werden nach zehn Minuten fällig, Teiltreffer nach einer Stunde. Bei voller Punktzahl wird der bisherige Abstand entsprechend der Selbsteinschätzung angepasst. Die Obergrenze beträgt 90 Tage. Fehler und unsichere Antworten lassen sich zusätzlich sofort wiederholen. Die einzelnen Gewichte stehen in [Learning.kt](app/src/main/java/de/tomczyk/quiz/Learning.kt).
-
-## Lokaler Build
-
-Voraussetzungen sind ein JDK ab 17, Android SDK 36, Build Tools 35.0.0 und Python ab 3.10 für den Katalog und die Datenbanktests. Der Gradle Wrapper prüft die Prüfsumme der Distribution. Material 3 Expressive verwendet die experimentelle API der in Gradle festgelegten Bibliotheksversion.
-
-```bash
-# Konsistenz des mitgelieferten Bestands prüfen
+```sh
+# Datenbank neu aufbauen und auf vollständige Zuordnungen prüfen
 python3 tools/verify.py
 
-# Android-Tests, statische Analyse und lokal signierte Test-APK
-./gradlew testDebugUnitTest lintDebug assembleDebug
-python3 tools/verify.py app/build/outputs/apk/debug/app-debug.apk
+# Android-Tests, statische Analyse und unsignierte Release-APK
+./gradlew testDebugUnitTest lintDebug assembleRelease
+python3 tools/verify.py app/build/outputs/apk/release/app-release-unsigned.apk
 
-# Für den späteren Betrieb ohne Testdatei
-./gradlew -PwithoutSample=true assembleDebug
+# Leere Installation für eigene Pakete oder den Wechsel des Kataloglieferanten
+./gradlew -PwithoutSample=true assembleDebug testDebugUnitTest --tests '*FlowTest.firstStartReflectsBundledCatalog'
 python3 tools/verify.py --empty app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Der zweite Build ersetzt die vorherige lokale Debug-APK am selben Pfad. GitHub bewahrt den Release-Build vor der Prüfung ohne Testdatenbank separat auf.
+GitHub Actions prüft beide Builds und legt die gerenderten Android-Ansichten als Workflow-Artefakt ab. Nur ein erfolgreicher Stand von `main` gelangt zum Signieren. Der Signierschlüssel ist ein Repository-Secret. Der Workflow verifiziert das Zertifikat, veröffentlicht die APK und die SHA-256-Prüfsumme und lädt die APK für den Bytevergleich erneut herunter.
 
-Gradle erzeugt die Testbank aus den Quellen bei Bedarf neu. Die IDs sind deterministisch. Bei inhaltlichen Änderungen am echten Bestand die Kartenversion erhöhen, damit alte Bewertungen der passenden Fassung zugeordnet bleiben.
+Die erste erfolgreiche Veröffentlichung heißt `lunaut-1.0`. Danach folgen 1.0.1 bis 1.0.9, anschließend 1.1, 1.1.1 und so weiter. Die laufende Nummer entsteht aus den veröffentlichten Lunaut-Tags. Ein fehlgeschlagener Test verbraucht keine Nummer. Für die Produktion stets den Workflow verwenden.

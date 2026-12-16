@@ -1,59 +1,9 @@
-# Lernwelle 1
-
+# Lunaut 1
 ```json
-{
-  "id": "q01",
-  "typ": "zahl",
-  "kompetenz": "bwl.bezugskalkulation.basis",
-  "niveau": 2,
-  "frage": "Der Service kostet netto 800 €. Dafür gilt ein Rabatt von 5 %. Die einmalige Anfahrt von 90 € bleibt ausgenommen. Wie hoch ist der gesamte Nettopreis?",
-  "wert": 850,
-  "einheit": "EUR",
-  "toleranz": 0.005,
-  "rabatt": {"basis": 800, "prozent": 5, "extra": 90},
-  "erklaerung": "Vom Service werden 40 € abgezogen. Mit der Anfahrt ergibt das 760 € + 90 € = 850 €."
-}
-```
-
-```json
-{
-  "id": "q02",
-  "typ": "auswahl",
-  "kompetenz": "bwl.bezugskalkulation.basis",
-  "niveau": 2,
-  "frage": "Im Angebot steht „3 % Nachlass ausschließlich auf Material“. Auf welche Position wendest du ihn bei einer Rechnung über Kabel, Montage und Anfahrt an?",
-  "optionen": [
-    {"id": "a", "text": "Montage"},
-    {"id": "b", "text": "Kabel", "loesungen": ["Kabel", "Kabelkosten", "Materialkosten"]},
-    {"id": "c", "text": "Anfahrt"}
-  ],
-  "richtig": ["b"],
-  "freitext": "Kabel, Montage und Anfahrt stehen getrennt auf der Rechnung. Nenne die Position, auf die ein reiner Materialrabatt anwendbar ist.",
-  "erklaerung": "Nur das Kabel ist Material. Montage und Anfahrt sind Leistungen."
-}
-```
-
-```json
-{
-  "id": "q03",
-  "typ": "luecke",
-  "kompetenz": "bwl.bezugskalkulation.basis",
-  "niveau": 1,
-  "frage": "Bei einem Rabatt nur auf den Warenwert bleibt der getrennt ausgewiesene Betrag für die Lieferung, die ___, unberücksichtigt.",
-  "loesungen": ["Fracht", "Frachtkosten", "Lieferkosten", "Versandkosten"],
-  "erklaerung": "Für die Bezugsgröße zählt in diesem Angebot ausschließlich der Warenwert."
-}
-```
-
-```json
-{
-  "id": "q04",
-  "typ": "offen",
-  "kompetenz": "bwl.bezugskalkulation.basis",
-  "niveau": 3,
-  "frage": "Ein Angebot nennt 10 % Projektrabatt, unterscheidet aber nicht zwischen Lizenzen und Schulung. Formuliere eine kurze Rückfrage, bevor du den Endpreis vergleichst.",
-  "musterantwort": "Gilt der Nachlass für die Lizenzgebühren und die Schulung oder nur für eine dieser Positionen? Bitte nennen Sie die rabattfähige Nettosumme.",
-  "kriterien": ["Beide Positionen konkret benannt", "Um eindeutige Abgrenzung der Bezugsgröße gebeten"],
-  "erklaerung": "Ohne klare Basis kann der Vergleich den Nachlass überschätzen. Auch die Bitte um getrennte Endpreise ist sinnvoll."
-}
+[
+  {"thema":"Bezugskalkulation","stufe":1,"typ":"wahl","frage":"Ein Systemhaus gewährt bei Zahlung innerhalb von acht Tagen 1,5 % Abzug. Nenne den Fachbegriff.","optionen":["Skonto","Provision","Fracht","Bonus"],"loesung":"Skonto","grund":"Die rechtzeitige Zahlung löst den Abzug aus."},
+  {"thema":"Bezugskalkulation","stufe":2,"typ":"zahl","frage":"Ein Scanner kostet 830 € netto. Du bekommst 10 % Rabatt. Danach kommen 25 € Fracht hinzu. Wie viel zahlst du netto?","loesung":"772","einheit":"€","grund":"830 × 0,90 + 25 ergibt 772 Euro."},
+  {"thema":"IP im Büro","stufe":1,"typ":"luecke","frage":"Die automatische Vergabe von IPv4-Adressen im neuen Bürgerbüro übernimmt ein ___-Server.","loesung":"DHCP","grund":"Der DHCP-Server vergibt die Netzkonfiguration für eine begrenzte Zeit."},
+  {"thema":"Ist und Soll","stufe":3,"typ":"offen","frage":"Wie zeigst du, ob eine digitale Anmeldung der Disposition tatsächlich Zeit spart?","loesung":"Ich vergleiche die Bearbeitungszeit je Auftrag vor und nach Einführung und erfasse Rückfragen getrennt.","kriterien":["Bearbeitungszeit","Rückfragen"],"grund":"Ein Gesamtwert vermischt Arbeitsmenge und Effizienz."}
+]
 ```
