@@ -1,0 +1,201 @@
+package de.tomczyk.lunaut
+
+import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.*
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.*
+import kotlin.random.Random
+
+enum class Mode(val label:String) { ADAPT("Lernbedarf"), RANDOM("Zufall"), MARKS("Gemerkt"), ERRORS("Fehler"), OWN("Import"), CASE("Fallakte") }
+data class Filter(val mode:Mode=Mode.ADAPT,val focus:Gap?=null,val file:String="",val subjects:Set<String> = emptySet(),val topics:Set<String> = emptySet(),
+    val kinds:Set<Kind> = emptySet(),val exams:Set<String> = emptySet(),val fields:Set<Int> = emptySet(),
+    val levels:Set<Int> = emptySet(),val count:Int=10,val timer:Boolean=false,val recall:Boolean=false) {
+    fun pool(mind:Mind,marks:Set<String>)=mind.bank.filter { q->
+        (focus?.fits(q)!=false) && (subjects.isEmpty() || q.subject in subjects) && (topics.isEmpty() || q.topic in topics) &&
+        (kinds.isEmpty() || q.kind in kinds) && (levels.isEmpty() || q.level in levels) &&
+        (fields.isEmpty() || q.field in fields) && (exams.isEmpty() || q.exam in exams) &&
+        when(mode) {
+            Mode.MARKS->q.id in marks
+            Mode.ERRORS->(mind.last[q.id]?.points ?: 100)<100
+            Mode.CASE->q.id.startsWith("E") && (file.isBlank() || q.family==file)
+            Mode.OWN->q.id.startsWith("local-")
+            else->true
+        }
+    }
+}
+
+class Cabin(app:Application):AndroidViewModel(app) {
+    internal val ledger=Ledger(app)
+    var mind by mutableStateOf(Mind(emptyList(),emptyList()))
+        private set
+    var state by mutableStateOf(Save())
+        private set
+    var packs by mutableStateOf(emptyList<Pack>())
+        private set
+    var preview by mutableStateOf<BundlePreview?>(null)
+    var busy by mutableStateOf(false)
+        private set
+    var ready by mutableStateOf(false)
+        private set
+    var issue by mutableStateOf<String?>(null)
+    var filter by mutableStateOf(Filter())
+    var page by mutableIntStateOf(0)
+    private var base=listOf<Exercise>()
+    val hasGame get()=base.isNotEmpty()
+    private val io=Dispatchers.IO.limitedParallelism(1)
+
+    init { load() }
+    override fun onCleared() {
+        ledger.close()
+        super.onCleared()
+    }
+    private fun work(block:suspend ()->Unit) {
+        if(busy)return
+        busy=true
+        viewModelScope.launch {
+            try { block() }
+            catch(e:CancellationException){throw e}
+            catch(e:Exception){issue=e.message?.take(210) ?: "Vorgang fehlgeschlagen."}
+            finally {busy=false}
+        }
+    }
+    fun load()=work {
+        base=withContext(io) { bundled(getApplication()) }
+        reload()
+        val saved=withContext(io){ledger.read()}
+        val missing=saved.round?.ids?.any { it !in mind.byId }==true
+        state=saved.copy(round=if(missing)null else saved.round,
+            flight=if(!hasGame || (missing && saved.round?.game==true))null else saved.flight)
+        if(state.round?.game==false)page=1
+        ready=true
+    }
+    private suspend fun reload() {
+        val (all,brain)=withContext(io) {
+            val all=ledger.packs(base)
+            val rows=base+all.filter { it.active }.flatMap { it.rows }
+            val enabled=rows.mapTo(hashSetOf()) { it.id }
+            all to Mind(rows,ledger.history().filter { it.id in enabled })
+        }
+        packs=all
+        mind=brain
+    }
+    private suspend fun commit(s:Save,attempt:Attempt?=null) {
+        val before=mind
+        val updated=s.copy(high=maxOf(s.high,s.flight?.score ?: s.high))
+        val after=withContext(io) {
+            val brain=if(attempt==null)before else Mind(before.bank,(before.history+attempt).takeLast(4096))
+            ledger.write(updated,attempt)
+            brain
+        }
+        mind=after
+        state=updated
+    }
+    fun opt(calm:Boolean=state.calm,hard:Boolean=state.hardcore)=work {commit(state.copy(calm=calm,hardcore=hard))}
+    fun mark(id:String)=work {commit(state.copy(marks=if(id in state.marks)state.marks-id else state.marks+id))}
+    fun launch(pilot:Pilot,seed:Int=Random.nextInt())=work { commit(state.copy(flight=Flight(seed,pilot),round=null)) }
+    fun retire()=work {commit(state.copy(flight=null,round=null))}
+    fun move(f:Flight)=work {commit(state.copy(flight=f))}
+    fun land(i:Int,m:Int)=work {
+        val f=state.flight!!.enter(i,m)
+        if(f.shopping || f.route==Moon.LAB)commit(state.copy(flight=f)) else fly(f)
+    }
+    fun unlock(bits:Int)=work {
+        require(state.round==null)
+        fly(state.flight!!.unlock(bits))
+    }
+    fun fight(boss:Int)=work { fly(state.flight!!.challenge(boss)) }
+    fun depart()=work { fly(state.flight!!.also { require(it.shopping) }) }
+    private suspend fun fly(f:Flight) {
+        val cards=withContext(io) { f.deck(mind,System.currentTimeMillis()) }
+        require(cards.size==f.count){"Dieser Flug braucht den KDM-Katalog."}
+        val typed=cards.indices.filter { !cards[it].choice || state.hardcore || f.force(it) }.toSet()
+        val clocks=cards.mapIndexed { i,q-> f.seconds(q,i in typed) }
+        commit(state.copy(flight=f,round=Round(cards.map { it.id },f.salt,true,typed,clocks)))
+    }
+    fun quiz(repeat:List<String>?=null)=work {
+        val f=filter
+        val seed=Random.nextInt()
+        val rows=withContext(io) {
+            if(repeat!=null)repeat.mapNotNull { mind.byId[it] }
+            else {
+                val pool=f.pool(mind,state.marks)
+                if(f.mode==Mode.CASE && pool.isNotEmpty()) {
+                    val family=pool.random(Random(seed)).family
+                    pool.filter { it.family==family }.sortedBy { it.id }.take(f.count)
+                } else if(f.mode==Mode.ADAPT)mind.plan(pool,f.count,seed,System.currentTimeMillis(),recall=f.recall)
+                else pool.shuffled(Random(seed)).take(f.count)
+            }
+        }
+        require(rows.isNotEmpty()){"Die Filter treffen auf keine Aufgabe zu."}
+        val typed=rows.indices.filter { !rows[it].choice || f.recall }.toSet()
+        commit(state.copy(round=Round(rows.map { it.id },seed,false,typed,rows.map { if(f.timer)it.seconds else 0 })))
+    }
+    fun endQuiz()=work { require(state.round?.game==false);commit(state.copy(round=null)) }
+    fun pause(r:Round,ms:Long) {
+        if(r!=state.round || busy || r.feedback || r.done)return
+        val s=state.copy(round=r.copy(spent=ms))
+        state=s
+        viewModelScope.launch(io) {
+            try {ledger.write(s)}
+            catch(_:Exception){withContext(Dispatchers.Main){issue="Zeitstand konnte nicht gespeichert werden."}}
+        }
+    }
+    fun aid(ms:Long)=work {
+        val r=state.round!!
+        val f=state.flight!!
+        require(r.game && !r.feedback && !r.aid && f.money>=5)
+        commit(state.copy(flight=f.copy(money=f.money-5),round=r.copy(aid=true,spent=ms)))
+    }
+    fun answer(r:Round,raw:String,picks:Set<Int>,written:Boolean,ms:Long)=work {
+        if(state.round!=r || r.feedback || r.done)return@work
+        val q=mind.byId.getValue(r.current!!)
+        val expired=r.clock!=0 && ms>=r.clock*1000L
+        val grade=if(expired)Grade(0) else evaluate(q,raw,picks)
+        // Switching to text after seeing the alternatives is still recognition practice.
+        val recalled=written && (!q.choice || r.index in r.typed)
+        val a=withContext(io) {
+            mind.record(q,grade,ms,recalled,r.aid,if(r.game)"Reise" else "Quiz",System.currentTimeMillis())
+        }
+        val outcome=if(r.game)state.flight!!.resolve(q,grade.correct,recalled,ms,r.index,r.correct,r.aid) else null
+        val response=if(picks.isEmpty())raw else picks.sorted().joinToString(" · "){q.options[it]}
+        val result=r.copy(results=r.results+grade.score,feedback=true,answer=response,expired=expired,
+            steps=outcome?.stages.orEmpty(),spent=ms)
+        commit(state.copy(flight=outcome?.flight ?: state.flight,round=result),a)
+    }
+    fun next()=work {
+        val r=state.round!!
+        require(r.feedback)
+        val next=r.copy(feedback=false,answer="",steps=emptyList(),spent=0,aid=false,expired=false)
+        commit(state.copy(round=if(r.game && (next.done || state.flight!!.dead))null else next))
+    }
+    fun inspect(uri:Uri)=work {
+        preview=null
+        preview=withContext(io) {
+            val data=getApplication<Application>().contentResolver.openInputStream(uri)?.use { src->
+                val out=java.io.ByteArrayOutputStream()
+                val buf=ByteArray(8192)
+                while(true) {
+                    val n=src.read(buf)
+                    if(n<0)break
+                    require(out.size()+n<=524288){"Datei größer als 512 KiB."}
+                    out.write(buf,0,n)
+                }
+                out.toString("UTF-8")
+            } ?: error("Datei nicht lesbar.")
+            checkPackage(data)
+        }
+    }
+    private fun checkPackage(raw:String)=parseBundle(raw,base+packs.flatMap { it.rows })
+    fun inspect(raw:String)=work {preview=null;preview=withContext(io){checkPackage(raw)}}
+    fun adopt()=work {
+        val pending=preview!!
+        withContext(io){ledger.add(pending)}
+        reload()
+        preview=null
+        filter=Filter(Mode.OWN)
+        page=1
+    }
+    fun toggle(pack:Pack)=work {withContext(io){ledger.toggle(pack)};reload()}
+}

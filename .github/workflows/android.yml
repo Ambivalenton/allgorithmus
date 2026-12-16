@@ -1,4 +1,4 @@
-name: Lernwelle
+name: Lunaut
 
 on:
   push:
@@ -12,6 +12,8 @@ permissions:
 jobs:
   android:
     name: Fragen, Spiel und Android prüfen
+    outputs:
+      version: ${{ steps.version.outputs.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -21,6 +23,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Nächste veröffentlichte Version ermitteln
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' > "$RUNNER_TEMP/versions"
+          python3 tools/version.py < "$RUNNER_TEMP/versions"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,12 +41,12 @@ jobs:
           packages: 'platforms;android-36 build-tools;35.0.0'
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/lernwellensdk
+          path: ~/.cache/lunaut-sdk
           key: android-api34-instrumented-i7-3fdac2d463f431c6
       - name: Android-Testumgebung vorab laden und prüfen
         run: |
           set -euo pipefail
-          folder="$HOME/.cache/lernwellensdk"
+          folder="$HOME/.cache/lunaut-sdk"
           mkdir -p "$folder"
           version="14-robolectric-10818077-i7"
           jar="android-all-instrumented-$version.jar"
@@ -53,7 +63,7 @@ jobs:
             done
           fi
           valid "$folder/$jar" || { echo "::error::Kein geprüftes Android-Test-SDK verfügbar"; exit 1; }
-          echo "LERNWELLE_ROBOLECTRIC_DIR=$folder" >> "$GITHUB_ENV"
+          echo "LUNAUT_TEST_SDK=$folder" >> "$GITHUB_ENV"
       - name: Testbank, Spielregeln und Release prüfen
         run: |
           set -euo pipefail
@@ -68,7 +78,7 @@ jobs:
           python3 tools/verify.py --empty app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Lernwelle-Ansichten
+          name: Lunaut-Ansichten
           path: app/build/screens/*.png
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -88,7 +98,7 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: lernwelle-releases
+      group: lunaut-releases
       cancel-in-progress: false
     steps:
       - uses: actions/download-artifact@v4
@@ -116,31 +126,32 @@ jobs:
           PY
           unset SIGNER
           "$tools/apksigner" sign --key "$keydir/key.pk8" --cert "$keydir/cert.der" \
-              --out Lernwelle.apk unsigned.apk
-          "$tools/apksigner" verify --verbose --print-certs Lernwelle.apk | tee verify.txt
+              --out Lunaut.apk unsigned.apk
+          "$tools/apksigner" verify --verbose --print-certs Lunaut.apk | tee verify.txt
           grep -Fq 'certificate SHA-256 digest: f7fb119b101c3cbe0775f35c68d84c083ccd86d855f2e6d9c0821781038cbdc3' verify.txt
-          sha256sum Lernwelle.apk > Lernwelle.apk.sha256
+          sha256sum Lunaut.apk > Lunaut.apk.sha256
       - name: Aktuellen Stand von main veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.android.outputs.version }}
         run: |
           set -euo pipefail
           if [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]]; then
             echo "Ein neuerer Stand hat diesen Build abgelöst."
             exit 0
           fi
-          tag="vorschau-$GITHUB_RUN_NUMBER"
+          tag="lunaut-$VERSION"
           if ! gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
             if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx true; then
-              gh release upload "$tag" Lernwelle.apk Lernwelle.apk.sha256 --clobber
+              gh release upload "$tag" Lunaut.apk Lunaut.apk.sha256 --clobber
             else
-              gh release create "$tag" Lernwelle.apk Lernwelle.apk.sha256 --draft --target "$GITHUB_SHA" \
-                --title "Lernwelle · Build $GITHUB_RUN_NUMBER" \
-                --notes "Signierte Android-Vorschau mit Wellenritt und austauschbarer Testdatenbank. Die APK ist ab Android 8 installierbar. Stand $GITHUB_SHA."
+              gh release create "$tag" Lunaut.apk Lunaut.apk.sha256 --draft --target "$GITHUB_SHA" \
+                --title "Lunaut $VERSION" \
+                --notes "Sternenreise, adaptives Quiz und lokale Fragenpakete. Signiert für Android ab Version 8. Stand $GITHUB_SHA."
             fi
             gh release edit "$tag" --draft=false --latest
           fi
           gh release view "$tag" --json url,assets --jq '[.url, .assets[].url] | .[]'
-          gh release download "$tag" --pattern Lernwelle.apk --dir verify
-          cmp Lernwelle.apk verify/Lernwelle.apk
+          gh release download "$tag" --pattern Lunaut.apk --dir verify
+          cmp Lunaut.apk verify/Lunaut.apk

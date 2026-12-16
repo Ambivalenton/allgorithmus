@@ -16,17 +16,19 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.15.1'
 }
 android {
-    namespace 'de.tomczyk.quiz'
+    namespace 'de.tomczyk.lunaut'
     compileSdk 36
     buildFeatures { compose = true }
     testOptions { unitTests.includeAndroidResources = true }
     kotlinOptions { jvmTarget = "17" }
     defaultConfig {
-        applicationId 'de.tomczyk.quiz'
+        applicationId 'de.tomczyk.lunaut'
         minSdk 26
         targetSdk 36
-        versionCode = 1000 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-        versionName '2.0.0'
+        def serial = (System.getenv('LUNAUT_SERIAL') ?: '0').toInteger()
+        versionCode = serial + 1
+        versionName "1.${serial.intdiv(10)}" + (serial % 10 == 0 ? "" : ".${serial % 10}")
+        resValue "string", "release_name", versionName
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -48,7 +50,7 @@ if (!providers.gradleProperty('withoutSample').map { it.toBoolean() }.getOrElse(
 }
 
 // CI provides a verified SDK for the API 34 tests. Other builds use Robolectric's regular resolver.
-def testSdkDir = providers.environmentVariable('LERNWELLE_ROBOLECTRIC_DIR')
+def testSdkDir = providers.environmentVariable('LUNAUT_TEST_SDK')
 tasks.withType(Test).configureEach {
     if (testSdkDir.isPresent()) {
         systemProperty 'robolectric.dependency.dir', testSdkDir.get()

@@ -1,20 +1,17 @@
 """Compile the detachable SQLite database. Codes, not row numbers, identify learning histories."""
-import hashlib
+import json
+from workshop import workshop, transfer, tenders
 import re
 import pathlib
-import random
+
 import sqlite3
 import sys
-import uuid
+
 from collections import Counter
 from calculations import practice
 
 root = pathlib.Path(__file__).resolve().parents[1]
 output = root / 'app/build/generated/catalog/sample.db'
-
-
-def uid(label):
-    return str(uuid.UUID(bytes=hashlib.sha256(('lernwelle-demo/' + label).encode()).digest()[:16], version=4))
 
 
 def lines(name):
@@ -27,36 +24,66 @@ def build(target):
         db.execute('PRAGMA foreign_keys=ON')
         db.executescript((root / 'app/src/main/assets/catalog.sql').read_text(encoding='utf8'))
 
+        catalog = {row[1:4]: tuple(row[5:].split('|')) for row in lines('kdm.txt') if row.startswith('@')}
+        bridge = dict(Dienste='A08', Adressierung='A07', Transport='A06', Topologie='A06',
+                      Modellierung='A14', SQL='B06', Transaktionen='B08',
+                      Hardware='A01', Betrieb='A03', Speicher='A01', Kosten='C06', Finanzen='C07',
+                      Beschaffung='C01', Markt='W03', Arbeitswelt='W02', Konjunktur='W03',
+                      Prozesse='B02', Planung='D01', Agilität='D03')
+
         def add(code, module, fmt, level, prompt, answer, why='', unit='', tol=0,
                 choices=(), groups=(), aliases=(), version=1):
             subject, topic, area = module
-            card, job = uid(code), uid(subject + '/' + topic)
-            assert prompt and len(prompt) <= 400 and prompt not in prompts, (code, prompt)
+            assert prompt and len(prompt)<=680 and prompt not in prompts, (code,prompt)
+            assert answer and why or fmt=='text'
             prompts.add(prompt)
-            assert answer and 1 <= int(level) <= 5
-            db.execute("INSERT OR IGNORE INTO lessons VALUES(?,?,?,?,'done',0,'','')",
-                       (job, area, subject, topic))
-            term = fmt == 'term'
-            db.execute("INSERT INTO cards VALUES(?,?,?,?,?,?,?,'approved',0)",
-                       (card, job, 'term' if term else 'quiz', answer if term else prompt,
-                        prompt if term else answer, area + ' · ' + code, version))
-            db.execute("INSERT INTO assessment VALUES(?,?,?,?,?,?)",
-                       (card, fmt, int(level), why, unit, float(tol)))
-            formats[fmt] += 1
-            if term:
-                assert prompt.count('___') == 1 and aliases and aliases[0] == answer
-                db.executemany('INSERT INTO accepted_answers VALUES(?,?)', [(card,a) for a in aliases])
+            formats[fmt]+=1
+            module_id=next((k for k,v in units.items() if v==module), None)
+            if code.startswith('K') and len(code)==4: module_id=office_tag
+            if area=='Grundlagen':
+                module_id='B13' if subject=='BWL' and topic=='Markt' else bridge[topic]
+                subject, _, area = catalog[module_id]
+                if 'RAID' in prompt:
+                    module_id='C10'
+                    subject, _, area = catalog[module_id]
+            field=re.search(r'LF (\d+)',area)
+            exam=area.split(' · ')[0] if field else 'Ergänzung'
+            activity={'text':'begründen','number':'berechnen','term':'ergänzen','multi':'unterscheiden'}.get(fmt,'zuordnen')
+            family=code
+            skill=(module_id or subject)+'.'+topic
+            if re.fullmatch(r'P\d{3}[A-Z]',code):
+                activity={'S':'vergleichen','T':'verteilen','V':'fortschreiben','Z':'berechnen'}[code[-1]]
+                family=code[:3]
+                skill='fall.'+code[:3]
+            elif re.fullmatch(r'E\d{3}',code):
+                family=code[:3]
+                skill=(module_id or subject)+'.'+['Pflicht','Rate','Laufzeit','Nutzwert','Differenz','Budget','Begriff','Anwendung','Lücke','Argument'][int(code[-1])]
+                if int(code[-1])<6: activity='Angebote prüfen'
+            elif '-' in code:
+                prefix,detail=code.split('-',1)
+                family=prefix+'.'+str(int(detail[1:]))
+                if detail[0] in 'GFLHYXU': skill=family
+                if detail[0] in 'MT': family=code
+                if detail[0]=='Y': activity='Fehler finden'
+                if detail[0]=='G': activity='benennen'
+            elif code.startswith('R') and code[1:].isdigit():
+                family=topic+'.'+unit
+            elif code in ('K000','K002','K300','K301','K302','K303','K312'):
+                skill='bwl.bezugskalkulation.basis'
+                family=code[:3] if code.startswith('K0') else code
+            if fmt=='term': assert prompt.count('___')==1 and aliases
             if choices:
-                assert len(choices) == 4 and len(groups) == (1 if fmt == 'single' else 2)
-                assert [v for v in choices if v in [g[0] for g in groups]] == [g[0] for g in groups]
-                db.executemany('INSERT INTO choices VALUES(?,?,?,?)',
-                               [(card, i, v, v in [g[0] for g in groups]) for i,v in enumerate(choices)])
-            for i, group in enumerate(groups):
-                name, terms = group[0], group[1:] if fmt == 'text' else group
-                assert name and all(terms) and terms
-                db.execute('INSERT INTO key_points VALUES(?,?,?)', (card, i, name))
-                db.executemany('INSERT INTO point_terms VALUES(?,?,?)',
-                               [(card, i, v) for v in dict.fromkeys(terms)])
+                assert len(choices)==4 and len(set(choices))==4
+                assert len(groups)==(1 if fmt=='single' else 2)
+                assert [v for v in choices if v in [g[0] for g in groups]]==[g[0] for g in groups]
+            details=dict(options=choices,right=[choices.index(g[0]) for g in groups] if choices else [],
+                aliases=aliases,criteria=groups,unit=unit,tolerance=float(tol),
+                features=[k for k,yes in {'mehrstufig':len(prompt)>155,'Fallakte':code.startswith(('K31','E')), 'Anlage':'Anlage ·' in prompt,
+                    'Einheiten':unit in ('s','kWh','Mbit/s','MB','GB','min'),'Praxisfall':code.startswith(('K','P')) or '-F' in code,
+                    'Prozent': '%' in prompt or unit=='%', 'Belegauswahl':code in ('K000','K300','K301','K312')}.items() if yes])
+            db.execute("INSERT INTO exercise VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (code,subject,topic,module_id or '',int(field[1]) if field else 0,exam,skill,family,activity,int(level),
+                 fmt,prompt,answer,why,json.dumps(details,ensure_ascii=False,separators=(',',':')),area))
 
         for row in lines('questions.txt'):
             if row.startswith('@'):
@@ -100,6 +127,7 @@ def build(target):
                 names = [entry[0][0] for entry in concepts]
                 assert len(set(names)) == len(names)
                 def choose(suffix, targets, level, question):
+                    import random
                     # Stable distractors from the same topic. Android reshuffles on each new session.
                     rng = random.Random(tag+suffix)
                     others = rng.sample([i for i in range(12) if i not in targets], 4-len(targets))
@@ -114,6 +142,7 @@ def build(target):
                     add(tag+suffix,module,'single' if len(targets)==1 else 'multi',level,question,
                         ' · '.join(v[0] for v in correct),why,choices=[names[i] for i in order],groups=correct)
 
+                transfer(add,tag,module,concepts)
                 for i,(aliases,meaning,case) in enumerate(concepts):
                     start = ('Was ist gesucht?', 'Wie lautet der Fachbegriff?',
                              'Was ist hier gemeint?', 'Welcher Begriff passt?')[i%4]
@@ -156,6 +185,7 @@ def build(target):
         for line in lines("offices.txt"):
             if line.startswith('@'):
                 tag, name, topic = line[1:].split('|')
+                office_tag=tag
                 subject, _, area = units[tag]
                 module = (subject, topic, area + ' · ' + name)
                 if name != 'Sperrmüll digital' or group < 31:
@@ -179,7 +209,9 @@ def build(target):
                 add(code,module,'single',level,question,aliases[0],other[-1],
                     choices=[aliases[0]] + other[:-1],groups=[aliases])
         assert group==31 and step==6
-        assert len(units)==50 and formats == Counter(term=222, single=1300, multi=254, text=222, number=222), formats
+        workshop(add,units)
+        tenders(add,units,lines('tenders.txt'))
+        assert len(units)==50 and formats == Counter(term=540, single=2926, multi=854, text=540, number=540), formats
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         print(len(prompts), formats)
