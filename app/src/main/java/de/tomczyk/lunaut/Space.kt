@@ -190,11 +190,27 @@ fun Flight.resolve(q:Exercise,correct:Boolean,written:Boolean,ms:Long,index:Int,
         val active=bag.filter { flags[it/9] }
         val levels=active.map { it%9 }
         val streak=combo+1+2*levels.count { it==3 }
-        val basis=50+25*q.level+(if(written)45 else 0)+(if(fast)25 else 0)+levels.sumOf {
-            when(it){0->180;5->80*bag.size;6->60*hp;else->0}
-        }
-        var gain=BigInteger.valueOf(basis.toLong()).shiftLeft(min(4096,sector-1))
+        // Save exact intermediate values. The UI can replay them without awarding a second time.
+        var gain=(50+25*q.level).toBigInteger()
         stages+="Basis" to gain
+        fun add(name:String,extra:Int) {
+            gain+=extra.toBigInteger()
+            stages+="$name +$extra" to gain
+        }
+        if(written)add("Freitext",45)
+        if(fast)add("Tempo",25)
+        for(i in active)when(i%9) {
+            0->add(itemName(i),180)
+            5->add(itemName(i),80*bag.size)
+            6->add(itemName(i),60*hp)
+            2->stages+=itemName(i)+"  +7 ◆" to gain
+            3->stages+=itemName(i)+"  +2 Serie" to gain
+        }
+        if(sector>1) {
+            val shift=min(4096,sector-1)
+            gain=gain.shiftLeft(shift)
+            stages+="System ×"+(if(shift<=12)(1 shl shift).toString() else "2^$shift") to gain
+        }
         fun times(name:String,factor:Int) {
             if(factor<=1)return
             gain*=factor.toBigInteger()
@@ -214,7 +230,7 @@ fun Flight.resolve(q:Exercise,correct:Boolean,written:Boolean,ms:Long,index:Int,
             })
         }
         times("Mond",when(route){Moon.ECHO->3;Moon.RUSH->4;Moon.LAB->5;else->1})
-        for(i in active)times(cores[i%9],when(i%9) {
+        for(i in active)times(itemName(i),when(i%9) {
             1->2;4->if(streak>=4)3 else 1;7->if(money>=30)3 else 1;8->1 shl (active.size-1);else->1
         })
         if(aided){gain/=2.toBigInteger();stages+="Hilfe ÷2" to gain}

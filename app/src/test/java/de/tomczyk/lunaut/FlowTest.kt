@@ -229,4 +229,114 @@ class FlowTest {
         step { ledger.close(); load() }
         check(vm.state==expected && vm.mind.history.size==7)
     }
+
+    @Test fun correctAndFallingGapAndDailyRecord() {
+        settle()
+        val cards=vm.mind.bank.filter {it.kind==Kind.TERM}
+        val gap=cards.first {it.solution=="Workflow"}
+        val long=cards.maxBy {it.solution.length}
+        step { quiz(listOf(gap.id,long.id,gap.id)) }
+        tap("Weiß ich nicht")
+        check(vm.state.days.isEmpty())
+        tap("Weiter")
+        ui.onNodeWithTag("answer").performTextInput("Datenzugriff")
+        settle()
+        ui.mainClock.autoAdvance=false
+        try {
+            tap("Prüfen")
+            ui.mainClock.advanceTimeBy(332)
+            render("Letters")
+        } finally {ui.mainClock.autoAdvance=true}
+        settle()
+        check(vm.state.days.size==1 && vm.state.round!!.newDay)
+        ui.onNodeWithTag("sentence").assertTextContains(long.solution,substring=true)
+        render("GapMiss")
+        tap("Weiter")
+        ui.onNodeWithTag("answer").performTextInput("Workflow")
+        tap("Prüfen")
+        check(vm.state.days.size==1 && !vm.state.round!!.newDay)
+        ui.onNodeWithTag("sentence").assertTextContains("Workflow",substring=true)
+        render("GapHit")
+        check(vm.ledger.read()==vm.state)
+        tap("Auswertung")
+        tap("Zum Quiz")
+    }
+    @Test fun scoringReplayAndTray() {
+        settle()
+        val flight=Flight(827,Pilot.BIT,combo=2,bag=listOf(81,82,83,84,86,89)).enter(0)
+        step {move(flight)}
+        render("Modules")
+        ui.onNodeWithTag("module-0").performScrollTo().performClick()
+        settle()
+        ui.onNodeWithText("Verkauf +5").assertExists()
+        step {depart()}
+        val r=vm.state.round!!
+        val q=vm.mind.byId.getValue(r.current!!)
+        ui.mainClock.autoAdvance=false
+        try {
+            step {answer(r,"",q.right,false,1000)}
+            ui.mainClock.advanceTimeBy(665)
+            render("Resonance")
+        } finally {ui.mainClock.autoAdvance=true}
+        settle()
+        check(vm.state.round!!.steps.size>=8)
+        val after=vm.state
+        render("Award")
+        ui.onNodeWithTag("score-details").performClick()
+        render("Receipt")
+        tap("Erneut")
+        check(after==vm.state && vm.ledger.read()==after && vm.mind.history.size==1)
+        tap("Weiter")
+        check(vm.state.flight!!.score==after.flight!!.score)
+    }
+
+    @Test fun alertsAreOptInAndHaveNoExactAlarmRequirement() {
+        settle()
+        val ctx=ui.activity
+        val alerts=ctx.getSharedPreferences("daily_settings",0)
+        check(!alerts.getBoolean("active",false))
+        val app=ctx.application
+        val perm=android.Manifest.permission.POST_NOTIFICATIONS
+        val alarm=org.robolectric.Shadows.shadowOf(ctx.getSystemService(android.app.AlarmManager::class.java)!!)
+        org.robolectric.Shadows.shadowOf(app).denyPermissions(perm)
+        LearningReminder.set(ctx,true,1200)
+        check(!alerts.getBoolean("active",false))
+        org.robolectric.Shadows.shadowOf(app).grantPermissions(perm)
+        LearningReminder.set(ctx,true,1200)
+        try {
+            check(alerts.getBoolean("active",false))
+            val first=alarm.scheduledAlarms.size
+            check(first>=1)
+            LearningReminder.plan(ctx)
+            check(alarm.scheduledAlarms.size==first)
+            LearningReminder.set(ctx,false,1200)
+            check(alarm.scheduledAlarms.size==first-1)
+        } finally {LearningReminder.set(ctx,false,1200)}
+        ui.onNodeWithContentDescription("Design und Bewegung").performClick()
+        settle()
+        tap("Haptik")
+        tap("Effekttöne")
+        val audio=ctx.getSharedPreferences("sound",0)
+        check(!audio.getBoolean("touch",true) && !audio.getBoolean("effects",true))
+        check(!audio.getBoolean("music",false))
+    }
+
+    @Test fun feedbackInEveryFormatAndQuietMode() {
+        settle()
+        val cards=listOf(Kind.MULTI,Kind.NUMBER,Kind.TEXT,Kind.TERM).map {kind->
+            vm.mind.bank.first {it.kind==kind && if(kind==Kind.MULTI)"beiden Notizen" in it.prompt else true}
+        }
+        step { quiz(cards.map {it.id}) }
+        for((i,card) in cards.withIndex()) {
+            if(i==3)step {opt(calm=true)}
+            if(i==0)render("Double")
+            val r=vm.state.round!!
+            step {answer(r,if(card.choice)"" else if(card.open)"Eine erste Idee" else card.solution,card.right,!card.choice,7000)}
+            render("Solution"+card.kind.name)
+            if(!card.open)check(vm.state.round!!.results.last()==100)
+            if(i==3)ui.onNodeWithTag("sentence").assertTextContains(card.solution,substring=true)
+            step {next()}
+        }
+        check(vm.state.round!!.done)
+    }
 }

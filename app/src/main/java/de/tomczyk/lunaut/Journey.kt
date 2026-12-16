@@ -14,9 +14,24 @@ import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.*
 import kotlin.math.*
 
+@Composable fun Vitals(f:Flight,stack:Boolean=false) {
+    val items:@Composable ()->Unit={
+        for(i in 0..1)Row(Modifier.semantics {
+            contentDescription=if(i==0)"${f.hp} Herzen" else "${f.money} Kristalle"
+        },horizontalArrangement=Arrangement.spacedBy(4.dp),verticalAlignment=Alignment.CenterVertically) {
+            val tint=if(i==0)Rose else Sea
+            Glyph(7+i,tint,Modifier.size(17.dp))
+            AnimatedContent(if(i==0)f.hp else f.money,transitionSpec={
+                (scaleIn(spring(.53f,420f),.65f)+fadeIn()) togetherWith fadeOut(tween(100))
+            },label="Bordvorrat"){Label(it.toString(),tint)}
+        }
+    }
+    if(stack)Column {items()} else Row(horizontalArrangement=Arrangement.spacedBy(9.dp)){items()}
+}
 @Composable fun Status(f:Flight,exit:()->Unit) {
     Line {
         Mascot(f.pilot,Modifier.size(42.dp),false)
@@ -68,12 +83,7 @@ import kotlin.math.*
             Fold("Bordcomputer","${f.bag.size} / 6 Module  ·  Serie ${f.combo}  ·  "+if(f.shield)"Schild aktiv" else f.pilot.title) {
                 Copy(f.pilot.power)
                 if(f.bag.isEmpty())Copy("Auf Planeten kannst du Module kaufen. Alle passenden Effekte lösen gemeinsam aus.")
-                for(i in f.bag) {
-                    Line {
-                        Column(Modifier.weight(1f)) {Label(itemName(i));Copy(itemInfo(i))}
-                        if(f.shopping)TextButton({vm.move(f.recycle(i))}) {Text("Verkauf +5")}
-                    }
-                }
+                if(!f.shopping && f.bag.isNotEmpty())ModuleTray(f)
                 TextButton(lab){Text("Lernprofil öffnen")}
             }
         }
@@ -82,6 +92,7 @@ import kotlin.math.*
 
 @Composable fun Shop(vm:Cabin,f:Flight) {
     val site=f.map.worlds[f.site]
+    val sound=LocalSound.current
     Line {
         Planet(site,Modifier.size(64.dp))
         Column(Modifier.weight(1f)) {
@@ -96,13 +107,17 @@ import kotlin.math.*
         val background by animateColorAsState(if(sold)Sea.copy(.1f) else Panel,label="Modul")
         Column(Modifier.fillMaxWidth().background(background,androidx.compose.foundation.shape.RoundedCornerShape(radius)).padding(12.dp)) {
             Line {
-                Box(Modifier.size(42.dp).background(palette[i/9%6].copy(.14f),CircleShape),contentAlignment=Alignment.Center) {
-                    Glyph(listOf(15,0,8,2,14,16,7,11,1)[i%9],palette[i/9%6])
-                }
+                Relic(i,Modifier.size(53.dp),sold)
                 Column(Modifier.weight(1f)) {Title(itemName(i),16);Copy(itemInfo(i),size=13)}
-                FilledTonalButton({vm.move(f.buy(i))},enabled=!sold && f.money>=price && f.bag.size<6 && !vm.busy,
+                FilledTonalButton({sound.cue(Cue.BUY);vm.move(f.buy(i))},modifier=Modifier.testTag("buy-$i").semantics {
+                    contentDescription=if(sold)"Gekauft" else "Für $price Kristalle kaufen"
+                },enabled=!sold && f.money>=price && f.bag.size<6 && !vm.busy,
                     contentPadding=PaddingValues(horizontal=12.dp)) {
-                    if(sold)Glyph(5,Sea) else {Glyph(8,Sea,Modifier.size(16.dp)); Text(" $price")}
+                    AnimatedContent(sold,transitionSpec={
+                        (scaleIn(spring(.5f,300f),.3f)+fadeIn()) togetherWith (scaleOut()+fadeOut())
+                    },label="Kauf") { bought->
+                        if(bought)Glyph(5,Sea) else Row(verticalAlignment=Alignment.CenterVertically){Glyph(8,Sea,Modifier.size(16.dp)); Text(" $price")}
+                    }
                 }
             }
         }
@@ -112,6 +127,7 @@ import kotlin.math.*
         TextButton({vm.move(f.heal())},enabled=f.hp<5 && f.money>=12 && !vm.busy){Text("+1 Herz für 12")}
     }
     Action("Weiter · ${f.count} Aufgaben",!vm.busy,Sea){vm.depart()}
+    if(f.bag.isNotEmpty())ModuleTray(f) {id-> if(!vm.busy)vm.move(f.recycle(id)) }
 }
 @Composable private fun Cipher(vm:Cabin,f:Flight) {
     var bits by rememberSaveable(f.salt){ mutableIntStateOf(0) }

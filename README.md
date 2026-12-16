@@ -4,6 +4,16 @@
 
 Lunaut startet als eigene Installation mit der Kennung `de.tomczyk.lunaut` und Version 1.0. Lernstände werden ausschließlich auf dem Gerät angelegt. Eine vorhandene ältere App bleibt separat installiert. Eine Deinstallation von Lunaut löscht auch den zugehörigen lokalen Verlauf.
 
+## Neu in 1.0.2
+
+- **Flugkarte.** Jede Bahn hat eine eigene Neigung und eine leicht unterschiedliche Form. Alle Bahnen verwenden die kürzere Bildschirmkante als Maßstab. Die Monde bleiben im sichtbaren Bereich. Ein Tipp auf das Modulband öffnet den Bordcomputer.
+- **Aufgaben.** Prüfen und Weiter bleiben unter dem scrollbaren Inhalt erreichbar. Der fehlende Begriff landet direkt im Satz. Bei einem Fehler fallen die Buchstaben der Eingabe auseinander, danach erscheint der richtige Begriff. Die weiteren Formate zeigen passende Lösungen, etwa hervorgehobene Auswahlzeilen und einzeln einfliegende Ziffern.
+- **Punkte.** Die Welle reagiert auf die Berechnung. Die Anzeige nennt Auslöser, Rechenoperation und Zwischenstand. Tippe auf die Anzeige, um die Rechnung zu öffnen oder erneut abzuspielen. Jeder Zwischenstand wird zusammen mit der Antwort gespeichert. Eine Wiederholung zahlt keine Punkte aus. Eine Halbierung durch einen Tipp rundet auf ganze Punkte ab.
+- **Module.** Das Motiv steht für den Auslöser. Form und kleines Siegel stehen für den Effekt. Im Shop zeigt ein Tipp auf den belegten Platz dessen Details und die Verkaufsoption.
+- **Tagessterne.** Die erste eigene Antwort des Ortskalendertags zählt, auch wenn sie falsch ist. Überspringen und Zeitablauf zählen nicht. Der Tagesstern auf der Startseite öffnet die letzten sieben Tage und die längste Serie. Bis zum Ende des Folgetags kann die Serie fortgesetzt werden. Von älteren Spielständen werden Tage mit mindestens einer Antwort mit Punkten angerechnet, da das alte Protokoll Überspringen und Fehler nicht trennt.
+- **Erinnerungen.** Im Profil kann der Nutzer freiwillig eine Uhrzeit einstellen. Erst nach Aktivierung fragt die App auf Android ab 13 nach der Berechtigung. Android bestimmt die genaue Zustellzeit. Die App plant eine lokale Erinnerung und unterdrückt sie, wenn der Tagesstern schon erreicht wurde oder die Erinnerung mehr als 90 Minuten verspätet wäre. Die Planung berücksichtigt Neustarts sowie Zeit- und Zonenwechsel. Es gibt keine Serververbindung.
+- **Klang und Haptik.** Unter Design sind Effekttöne und Haptik anfangs an, die Musik ist aus. Android respektiert die Systemvorgaben für haptisches Feedback. Die Musik läuft nur im Vordergrund. [Sternenpost und neun Effekte](tools/soundtrack.py) werden aus eigenen Notenfolgen mit Sinusoszillatoren, Hüllkurven und Harmonischen beim Build erzeugt. Die APK enthält die fertigen PCM-Dateien. Die Komposition verwendet keine externen Samples, Aufnahmen oder Soundfonts.
+
 ## Neu in 1.0.1
 
 Jeder Planet hat eine eigene Bahn. Die Farbe steht für das Fach und das Symbol für die Aufgabenform. Tippe auf einen Planeten, um seine Monde zu sehen. Ein zweiter Tipp auf einen Mond zeigt den Bonus und die Aufgabenform. Erst die untere Aktion bestätigt das Ziel. Das Kreuz oben führt zur Karte zurück. Dein Platz auf der bisherigen Reise bleibt erhalten.

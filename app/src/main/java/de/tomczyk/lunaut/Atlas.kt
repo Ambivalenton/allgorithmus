@@ -16,7 +16,8 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.*
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.*
 import kotlin.math.*
 
@@ -76,39 +77,22 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
     val tone=if(done)Color(0xff9ca7be) else if(moon==null)celestial[w.color] else lunar[moon.ordinal]
     Canvas(modifier) {
         val a=tick*6.283f+phase
-        val r=size.minDimension*.407f
+        val r=size.minDimension*if(mini).335f else .407f
         orb(r,tone,if(moon==null)w.kind.ordinal else 5+moon.ordinal,moon!=null,sin(a),done)
         if(mini && !done)for(j in w.moons.indices) {
-            val p=a+2.0944f*j
-            drawCircle(lunar[w.moons[j].ordinal],r*.145f,center+Offset(cos(p),sin(p))*r*1.23f)
+            val p=a+6.283185f*j/w.moons.size
+            val c=lunar[w.moons[j].ordinal]
+            val satellite=center+Offset(cos(p),sin(p))*r*1.295f
+            drawCircle(shadow.copy(.85f),r*.188f,satellite)
+            drawCircle(c,r*.152f,satellite)
+            drawCircle(Color.White.copy(.66f),r*.046f,satellite-Offset(r*.043f,r*.046f))
         }
-    }
-}
-
-@Composable fun WaveTrack(fraction:Float,modifier:Modifier=Modifier) {
-    val t by drift(2250)
-    val c=Sea
-    val bg=Haze.copy(.23f)
-    val progress by animateFloatAsState(fraction,spring(.68f,320f),label="Reiseroute")
-    Canvas(modifier.fillMaxWidth().height(13.dp)) {
-        val h=size.height/2
-        drawLine(bg,Offset(0f,h),Offset(size.width,h),3.dp.toPx(),StrokeCap.Round)
-        val len=size.width*progress.coerceIn(0f,1f)
-        if(len>0f) {
-            val path=Path()
-            for(i in 0..110) {
-                val x=len*i/110f
-                val y=h+sin(x/5.dp.toPx()-6.283f*t)*h*.47f*sin(i*PI.toFloat()/110)
-                if(i==0)path.moveTo(0f,y) else path.lineTo(x,y)
-            }
-            drawPath(path,c,style=Stroke(3.dp.toPx(),cap=StrokeCap.Round))
-        }
-        drawCircle(c,4.5.dp.toPx(),Offset(len,h))
     }
 }
 
 @Composable private fun Chart(f:Flight,choose:(Int,Int,Offset)->Unit) {
     val sys=f.map
+    val fx=LocalSound.current
     val n=sys.worlds.size
     val coords=remember(f.seed,f.sector) { orbits(n,f.seed xor (f.sector*291)) }
     val lines=Haze
@@ -123,25 +107,55 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
         val h=maxHeight
         val diameter=minOf(w,h)
         val side=when {
-            n>=10->44.dp
-            n>6->50.dp
-            else->(diameter*.161f).coerceIn(48.dp,70.dp)
+            n>=10->minOf(48.dp,diameter*.145f)
+            n>6->minOf(56.dp,diameter*.162f)
+            else->(diameter*.18f).coerceIn(48.dp,78.dp)
         }
-        fun anchor(x:Float,y:Float,d:Dp)=Modifier.offset(w*(x+.5f)-d/2,h*(y+.5f)-d/2).size(d)
+        fun anchor(x:Float,y:Float,d:Dp)=Modifier.offset(w/2+diameter*x-d/2,h/2+diameter*y-d/2).size(d)
+        val textStyle=TextStyle(fontSize=12.sp,lineHeight=16.sp)
+        val measure=rememberTextMeasurer()
+        val density=LocalDensity.current
+        val showNames=n<=6 && !f.finished && h>=338.dp && w>=300.dp && density.fontScale<=1.28f
+        val labels=remember(sys,w,h,side,density,showNames,measure) {
+            if(!showNames)emptyMap() else buildMap<Int,Rect> {
+                val span=diameter.value
+                val centers=coords.map { Offset(w.value/2+it.x*span,h.value/2+it.y*span) }
+                for((i,c) in centers.withIndex()) {
+                    val size=measure.measure(sys.worlds[i].subject,style=textStyle).size
+                    val width=with(density){size.width.toDp().value}+18f
+                    val height=with(density){size.height.toDp().value}+7f
+                    val half=side.value*.55f
+                    val down=if(c.y<h.value/2) -1f else 1f
+                    val x=(c.x-width/2).coerceIn(2f,w.value-width-2f)
+                    for(sign in listOf(down,-down)) {
+                        val y=c.y+sign*(half+height/2+2)-height/2
+                        val rect=Rect(x,y,x+width,y+height)
+                        if(y<1 || rect.bottom>h.value-1 || values.any {it.overlaps(rect.inflate(3f))})continue
+                        if(centers.any {rect.inflate(half).contains(it)})continue
+                        if(rect.inflate(if(sys.suns.size==1)span*.115f else span*.15f).contains(Offset(w.value/2,h.value/2)))continue
+                        put(i,rect)
+                        break
+                    }
+                }
+            }
+        }
         Canvas(Modifier.fillMaxSize()) {
             val a=phase*6.283f
+            val span=size.minDimension
             for((i,ring) in coords.withIndex()) {
-                val rad=ring.radius
-                val top=Offset(size.width*(.5f-rad),size.height*(.5f-rad))
-                val extent=Size(size.width*2*rad,size.height*2*rad)
+                val radius=ring.radius*span
+                val top=center-Offset(radius,radius*ring.ratio)
+                val extent=Size(radius*2,radius*2*ring.ratio)
                 val color=if(i in f.trail)trail else lines
-                drawOval(color.copy(if(n>8).18f else .28f),top,extent,style=Stroke(.8.dp.toPx()))
-                val angle=ring.angle*180f/PI.toFloat()
-                drawArc(color.copy(.65f),angle-30+5*sin(a+i),27f,false,top,extent,style=Stroke(1.4.dp.toPx(),cap=StrokeCap.Round))
-                val alpha=angle*.01745329f+PI.toFloat()+sin(a+i)*.3f
-                drawCircle(color.copy(.58f),1.6.dp.toPx(),center+Offset(size.width*cos(alpha)*rad,size.height*sin(alpha)*rad))
+                rotate(ring.tilt*180f/PI.toFloat()) {
+                    drawOval(color.copy(if(n>8).18f else .30f),top,extent,style=Stroke(.85.dp.toPx()))
+                    val angle=ring.current(phase)*180f/PI.toFloat()
+                    drawArc(color.copy(.65f),angle-31,28f,false,top,extent,style=Stroke(1.45.dp.toPx(),cap=StrokeCap.Round))
+                    val alpha=ring.angle+PI.toFloat()+sin(a+i)*.3f
+                    drawCircle(color.copy(.56f),1.5.dp.toPx(),center+Offset(cos(alpha),sin(alpha)*ring.ratio)*radius)
+                }
             }
-            val r=diameter.toPx()*(if(f.finished).31f else .19f)
+            val r=span*(if(f.finished).31f else .19f)
             drawCircle(Brush.radialGradient(listOf(accent.copy(.18f),Color.Transparent),center,r),r)
         }
         for((i,point) in coords.withIndex()) {
@@ -149,27 +163,27 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
             val done=i in f.trail
             val d=side.coerceAtLeast(48.dp)
             val actual=if(done)32.dp else side
-            if(n<=6 && !done && !f.finished && h>=385.dp && w>=310.dp) {
-                val textWidth=90.dp
-                val x=(w*(point.x+.5f)-textWidth/2).coerceIn(0.dp,w-textWidth)
-                val above=point.y>.315f
-                val y=h*(point.y+.5f)+(if(above)-side/2-30.dp else side/2+6.dp)
-                Box(Modifier.offset(x,y).width(textWidth),contentAlignment=Alignment.Center) {
-                    Text(planet.subject,color=lines,fontSize=11.sp,maxLines=1,
-                        modifier=Modifier.background(Night.copy(.87f),CircleShape).padding(horizontal=5.dp,vertical=2.dp))
-                }
+            val name=labels[i]
+            if(name!=null && !done)Box(Modifier.offset(name.left.dp,name.top.dp).size(name.width.dp,name.height.dp)
+                .background(Night.copy(.87f),CircleShape),contentAlignment=Alignment.Center) {
+                Text(planet.subject,color=lines,style=textStyle,maxLines=1)
             }
             Box(anchor(point.x,point.y,d).graphicsLayer {
                 if(!calm) {
-                    val angle=point.angle+.041f*sin(phase*6.283185f)
-                    translationX=w.toPx()*(point.radius*cos(angle)-point.x)
-                    translationY=h.toPx()*(point.radius*sin(angle)-point.y)
+                    val t=point.current(phase)
+                    translationX=diameter.toPx()*(point.xAt(t)-point.x)
+                    translationY=diameter.toPx()*(point.yAt(t)-point.y)
                 }
                 alpha=if(f.finished).38f else if(done).6f else 1f
-            }.clip(CircleShape).testTag("planet-$i").semantics {
-                contentDescription="${planet.name} · ${planet.subject} · ${planet.kind.short()} · ${planet.moons.size} Monde"+if(done)" · besucht" else ""
-            }.clickable(enabled=!done){choose(i,-1,Offset(point.x,point.y))},contentAlignment=Alignment.Center) {
+            },contentAlignment=Alignment.Center) {
                 Planet(planet,Modifier.size(actual),done=done,mini=true,phase=i.toFloat())
+                // Only the touch surface clips its ripple. Satellites have independent bounds.
+                Box(Modifier.matchParentSize().clip(CircleShape).testTag("planet-$i").semantics {
+                    contentDescription="${planet.name} · ${planet.subject} · ${planet.kind.short()} · ${planet.moons.size} Monde"+if(done)" · besucht" else ""
+                }.clickable(enabled=!done) {
+                    fx.cue(Cue.TAP)
+                    choose(i,-1,Offset(point.x*diameter.value/w.value,point.y*diameter.value/h.value))
+                })
             }
         }
         for((i,id) in sys.suns.withIndex()) {
@@ -192,6 +206,7 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
 
 @Composable private fun FocusPlanet(vm:Cabin,f:Flight,site:Int,back:()->Unit) {
     val w=f.map.worlds[site]
+    val fx=LocalSound.current
     var choice by rememberSaveable(site) { mutableIntStateOf(-1) }
     val moon=w.moons.getOrNull(choice)
     val tick by drift(5100)
@@ -208,6 +223,7 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
         }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f),contentAlignment=Alignment.Center) {
             val sheetHeight=maxHeight
+            val sheetWidth=maxWidth
             val short=sheetHeight<242.dp
             val span=minOf(maxWidth,maxHeight)
             val planetSize=(span*if(w.moons.isEmpty()).74f else .5f).coerceIn(62.dp,202.dp)
@@ -225,7 +241,7 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
             }
             Box(Modifier.offset(y=rise).size(planetSize).graphicsLayer {
                 scaleX=on;scaleY=on;translationY=if(calm)0f else 4.dp.toPx()*sin(tick*6.28f)
-            }.clip(CircleShape).testTag("focus-planet").semantics {contentDescription="Planet · Shop";selected=choice==-1}
+            }.testTag("focus-planet").semantics {contentDescription="Planet · Shop";selected=choice==-1}
                 .clickable {choice=-1}) {
                 Planet(w,Modifier.fillMaxSize())
             }
@@ -233,17 +249,17 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
                 horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.Bottom) {
                 w.moons.forEachIndexed { index,m->
                     val active=choice==index
-                    val size=if(short)48.dp else minOf(78.dp,sheetHeight*.21f)
+                    val size=minOf(sheetWidth/w.moons.size*.82f,if(short)48.dp else minOf(78.dp,sheetHeight*.21f))
                     val scale by animateFloatAsState(if(active)1.12f else .89f,spring(.54f,345f),label="Mond")
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(24.dp))
                         .background(if(active)Panel.copy(.91f) else Color.Transparent)
                         .testTag("moon-$index").semantics {selected=active;contentDescription=m.title+" · "+m.rule}
-                        .clickable {choice=index}.padding(vertical=4.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                        .clickable {fx.cue(Cue.TAP);choice=index}.padding(vertical=4.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                         Planet(w,Modifier.size(size).graphicsLayer {
                             scaleX=scale;scaleY=scale
                             translationY=if(calm)0f else 3.dp.toPx()*cos(tick*6.28f+index*1.9f)
                         },moon=m)
-                        if(!short)Text(m.title,fontSize=12.sp,color=Milk,maxLines=1)
+                        if(!short)Text(m.title,fontSize=12.sp,color=Milk,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
                         Label(rewards[m.ordinal],if(active)Sea else Haze)
                     }
                 }
@@ -326,6 +342,7 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
             .height(minBoardHeight+45.dp) else Modifier.fillMaxSize()
         BoxWithConstraints(board) {
         val compact=maxHeight<475.dp
+        val showTray=maxHeight>=550.dp
         Sky(Modifier.fillMaxSize(),false)
         Column(Modifier.fillMaxSize().then(clean).graphicsLayer {
             scaleX=1f+.24f*zoom;scaleY=scaleX
@@ -341,13 +358,23 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
                     Label("SYSTEM ${f.sector}  ·  ${f.trail.size}/${map.worlds.size}")
                     Title(map.name,if(compact)21 else 27)
                 }
-                Label("♥ ${f.hp}",Rose)
-                Label("◆ ${f.money}",Sea)
+                Vitals(f)
                 Tool(17,"Bordcomputer"){sheet=true}
             }
             if(!compact)WaveTrack(if(f.finished)1f else f.trail.size.toFloat()/map.worlds.size,Modifier.padding(horizontal=20.dp,vertical=5.dp))
             Box(Modifier.fillMaxWidth().weight(1f)) {
                 Chart(f) { i,id,p->anchor=p;site=i;sun=id }
+            }
+            if(f.bag.isNotEmpty() && showTray) {
+                Row(Modifier.fillMaxWidth().padding(horizontal=20.dp).clip(CircleShape)
+                    .background(Panel.copy(.7f)).clickable {sheet=true}.padding(horizontal=10.dp,vertical=4.dp),
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
+                    for(id in f.bag) Box(Modifier.weight(1f),contentAlignment=Alignment.Center) {
+                        Relic(id,Modifier.size(42.dp))
+                    }
+                    Label("${f.bag.size}/6",Iris)
+                    Glyph(3,Iris)
+                }
             }
             Line(Modifier.padding(horizontal=19.dp,vertical=5.dp)) {
                 Mascot(f.pilot,Modifier.size(if(compact)36.dp else 52.dp),false)
@@ -381,7 +408,7 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
         }
     }
     }
-    if(sheet)ModalBottomSheet(onDismissRequest={sheet=false},containerColor=Panel) {
+    if(sheet)ModalBottomSheet(onDismissRequest={sheet=false},containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start=22.dp,end=22.dp,bottom=28.dp),
             verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Line {
@@ -390,22 +417,33 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
                 Tool(2,"Lernprofil und Pakete"){sheet=false;lab()}
             }
             Copy(f.pilot.power)
-            if(f.message.isNotBlank())Copy(f.message,Sea)
-            f.bag.forEach { i->Label(itemName(i)+"  ·  "+itemInfo(i)) }
+            if(f.message.isNotBlank() && f.bag.none {f.message.startsWith(itemName(it))})Copy(f.message,if(f.missed)Haze else Sea)
+            if(f.bag.isNotEmpty())ModuleTray(f)
             Title("Kurs wählen",20)
-            map.worlds.forEachIndexed { index,w->
-                val done=index in f.trail
-                Line(Modifier.clickable(enabled=!done) {sheet=false;site=index}) {
-                    Planet(w,Modifier.size(48.dp),done=done)
-                    Column(Modifier.weight(1f)) {
-                        Label(w.name+" · "+w.subject,Milk)
-                        Copy(if(done)"Besucht" else w.kind.short()+" · ${w.moons.size} Monde",size=13)
+            val columns=if(fontScale>1.18f)1 else 2
+            for(group in map.worlds.indices.toList().chunked(columns))Line {
+                for(index in group) {
+                    val w=map.worlds[index]
+                    val done=index in f.trail
+                    val tint=if(done)Haze else celestial[w.color]
+                    val button=RoundedCornerShape(21.dp)
+                    Column(Modifier.weight(1f).clip(button).background(tint.copy(if(done).04f else .11f))
+                        .border(1.dp,tint.copy(.18f),button)
+                        .clickable(enabled=!done) {sheet=false;anchor=Offset.Zero;site=index}
+                        .padding(11.dp)) {
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                            Planet(w,Modifier.size(46.dp),done=done,mini=true)
+                            Glyph(if(done)5 else 3,if(done)Haze else Sea)
+                        }
+                        Title(w.name,18)
+                        Label(w.subject,if(done)Haze else Milk)
+                        Copy(if(done)"Besucht" else w.kind.short()+" · ${w.moons.size} "+if(w.moons.size==1)"Mond" else "Monde",size=12)
                     }
-                    Glyph(if(done)5 else 3,Sea)
                 }
+                if(group.size<columns)Spacer(Modifier.weight(1f))
             }
             map.suns.forEach { id->
-                Line(Modifier.clickable(enabled=f.finished) {sheet=false;sun=id}) {
+                Line(Modifier.clickable(enabled=f.finished) {sheet=false;anchor=Offset.Zero;sun=id}) {
                     Sun(id,map.hole,Modifier.size(48.dp))
                     Column(Modifier.weight(1f)){Label(rivals[id].name,Honey);Copy(rivals[id].topic)}
                     Glyph(if(f.finished)3 else 10)

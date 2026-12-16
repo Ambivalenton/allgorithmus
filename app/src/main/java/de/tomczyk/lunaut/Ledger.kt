@@ -11,7 +11,7 @@ data class Round(
     val ids:List<String>,val seed:Int,val game:Boolean,val typed:Set<Int>,val clocks:List<Int>,
     val results:List<Int> = emptyList(),val spent:Long=0,val feedback:Boolean=false,
     val aid:Boolean=false,val answer:String="",val steps:List<Pair<String,BigInteger>> = emptyList(),
-    val expired:Boolean=false
+    val expired:Boolean=false,val newDay:Boolean=false,val place:String=""
 ) {
     val index get()=results.size-(if(feedback)1 else 0)
     val done get()=index==ids.size
@@ -20,7 +20,7 @@ data class Round(
     val clock get()=clocks.getOrElse(index){0}
 }
 data class Save(val flight:Flight?=null,val round:Round?=null,val high:BigInteger=BigInteger.ZERO,
-                val marks:Set<String> = emptySet(),val calm:Boolean=false,val hardcore:Boolean=false,val look:Look=Look.DARK)
+                val marks:Set<String> = emptySet(),val calm:Boolean=false,val hardcore:Boolean=false,val look:Look=Look.DARK,val days:Set<Long> = emptySet())
 
 private fun Flight.encode()=JSONArray(listOf(seed,pilot.name,sector,JSONArray(trail.flatMap { listOf(it.key,it.value) }),
     hp,money,combo,JSONArray(bag),shield,score.toString(),site,moon,boss,JSONArray(sold.toList()),cleared,message,lastSubject,missed))
@@ -29,15 +29,16 @@ private fun JSONArray.flight()=Flight(getInt(0),Pilot.valueOf(getString(1)),getI
     getJSONArray(7).ints(),getBoolean(8),getString(9).toBigInteger(),getInt(10),getInt(11),getInt(12),
     getJSONArray(13).ints().toSet(),getBoolean(14),getString(15),getString(16),getBoolean(17))
 private fun Round.encode()=JSONArray(listOf(JSONArray(ids),seed,game,JSONArray(typed.toList()),JSONArray(clocks),
-    JSONArray(results),spent,feedback,aid,answer,JSONArray(steps.flatMap { listOf(it.first,it.second.toString()) }),expired))
+    JSONArray(results),spent,feedback,aid,answer,JSONArray(steps.flatMap { listOf(it.first,it.second.toString()) }),expired,newDay,place))
 private fun JSONArray.round()=Round(getJSONArray(0).strings(),getInt(1),getBoolean(2),getJSONArray(3).ints().toSet(),
     getJSONArray(4).ints(),getJSONArray(5).ints(),getLong(6),getBoolean(7),getBoolean(8),getString(9),
-    getJSONArray(10).strings().chunked(2).map { it.first() to it.last().toBigInteger() },getBoolean(11))
+    getJSONArray(10).strings().chunked(2).map { it.first() to it.last().toBigInteger() },getBoolean(11),optBoolean(12),optString(13,""))
 fun Save.json()=JSONObject().put("flight",flight?.encode()).put("round",round?.encode()).put("high",high.toString())
-    .put("marks",JSONArray(marks.toList())).put("calm",calm).put("hardcore",hardcore).put("look",look.name).toString()
+    .put("marks",JSONArray(marks.toList())).put("calm",calm).put("hardcore",hardcore).put("look",look.name).put("days",JSONArray(days.toList())).toString()
 fun decode(raw:String)=JSONObject(raw).run {
     Save(optJSONArray("flight")?.flight(),optJSONArray("round")?.round(),getString("high").toBigInteger(),
-        getJSONArray("marks").strings().toSet(),getBoolean("calm"),getBoolean("hardcore"),Look.entries.find { it.name==optString("look") } ?: Look.DARK)
+        getJSONArray("marks").strings().toSet(),getBoolean("calm"),getBoolean("hardcore"),Look.entries.find { it.name==optString("look") } ?: Look.DARK,
+        optJSONArray("days")?.let { row->(0 until row.length()).map {row.getLong(it)}.toSet() }.orEmpty())
 }
 
 fun bundled(context:Context):List<Exercise> {
@@ -76,7 +77,16 @@ class Ledger(context:Context):SQLiteOpenHelper(context,"lunaut.db",null,1) {
     }
     override fun onUpgrade(db:SQLiteDatabase,oldVersion:Int,newVersion:Int)=error("Unbekanntes Format")
     fun read()=readableDatabase.rawQuery("SELECT payload FROM state WHERE k=1",null).use {
-        if(it.moveToFirst())decode(it.getString(0)) else Save()
+        if(!it.moveToFirst())return@use Save()
+        val raw=it.getString(0)
+        val saved=decode(raw)
+        if(JSONObject(raw).has("days"))saved else {
+            // Previous logs do not distinguish skips from errors. Credit days with scored work.
+            val dates=readableDatabase.rawQuery("SELECT DISTINCT date(at / 1000, 'unixepoch','localtime') FROM log WHERE points>0",null).use { rows->
+                buildSet { while(rows.moveToNext())if(!rows.isNull(0))add(java.time.LocalDate.parse(rows.getString(0)).toEpochDay()) }
+            }
+            saved.copy(days=dates)
+        }
     }
     fun history()=readableDatabase.rawQuery("SELECT * FROM log ORDER BY rowid DESC LIMIT 4096",null).use { c->
         buildList { while(c.moveToNext())add(Attempt(c.getString(0),c.getLong(1),c.getInt(2),c.getLong(3),
