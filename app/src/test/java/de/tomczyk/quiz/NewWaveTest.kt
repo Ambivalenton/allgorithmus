@@ -59,6 +59,7 @@ class NewWaveTest {
                     assertTrue(options.isNotEmpty())
                     assertTrue(options.all { it in v.lanes(i+1).indices })
                     assertTrue(options.any { v.lanes(i+1)[it]!=Route.ELITE })
+                    assertTrue(options.any { v.lanes(i+1)[it]!=Route.STUDIO })
                 }
             }
         }
