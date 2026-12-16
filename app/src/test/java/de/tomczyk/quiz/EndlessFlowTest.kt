@@ -110,7 +110,8 @@ class EndlessFlowTest {
         drive { m.voyage() }
         repeat(6) {
             val map=requireNotNull(m.state.trip.active)
-            val next=map.paths.first { it!=Route.ELITE && it!=Route.STUDIO }
+            // Even a fork with only storm and studio has a path with three graded decisions.
+            val next=map.paths.first { it!=Route.STUDIO }
             drive { m.route(map,next) }
             val dock=requireNotNull(m.state.trip.active)
             if(dock.buying)drive { m.collect(dock,null) }

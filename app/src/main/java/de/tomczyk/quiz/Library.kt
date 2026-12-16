@@ -30,9 +30,19 @@ fun Selector(title: String, value: String, options: List<String>, onChoose: (Str
     Surface({open=!open},Modifier.fillMaxWidth(),shape=RoundedCornerShape(8.dp),color=c.surfaceContainer) {
         Row(Modifier.padding(horizontal=17.dp,vertical=16.dp),verticalAlignment=Alignment.CenterVertically,
             horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            Text(title,style=type.titleSmall)
-            Box(Modifier.weight(1f),contentAlignment=Alignment.CenterEnd) {
-                Text(value,style=type.bodyMedium,color=c.primary,maxLines=2,overflow=TextOverflow.Ellipsis)
+            // Keep the entire value on a new line when a two-column layout would split it.
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val scale=androidx.compose.ui.platform.LocalDensity.current.fontScale
+                if(maxWidth.value/scale < 230 || (title.length+value.length)*8*scale>maxWidth.value) {
+                    Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                        Text(title,style=type.labelMedium,color=c.onSurfaceVariant)
+                        Text(value,style=type.bodyMedium,color=c.primary,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    }
+                } else Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                    Text(title,style=type.titleSmall)
+                    Text(value,Modifier.weight(1f),style=type.bodyMedium,color=c.primary,maxLines=1,
+                        textAlign=androidx.compose.ui.text.style.TextAlign.End,overflow=TextOverflow.Ellipsis)
+                }
             }
             Glyph(Mark.Next,Modifier.rotate(turn),size=18.dp)
         }

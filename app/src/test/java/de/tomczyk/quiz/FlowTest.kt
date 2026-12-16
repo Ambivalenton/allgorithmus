@@ -138,6 +138,35 @@ class FlowTest {
         check(m.state.session.first().score==100)
     }
 
+    @Config(sdk=[34],qualifiers="w320dp-h568dp-port-xhdpi")
+    @Test fun planningWithLargeText() {
+        val m=study
+        ui.runOnIdle { m.calmSea(true);org.robolectric.RuntimeEnvironment.setFontScale(1.3f) }
+        render("Schmal")
+        ui.onNodeWithText("Anpassen",substring=true).performScrollTo().performClick()
+        settle()
+        ui.onNodeWithText("BWL").performScrollTo().performClick()
+        settle()
+        ui.onNodeWithText("Bilanzierung").performScrollTo().performClick()
+        settle()
+        ui.onNodeWithText("Rentabilität").performScrollTo().performClick()
+        render("SchmalFilter")
+        ui.onAllNodesWithText("WiSo")[0].performScrollTo().performClick()
+        settle()
+        ui.onNodeWithText("Nach Lernbedarf").performScrollTo().performClick()
+        render("SchmalFrage")
+        check(m.state.round!!.cards.all { it.subject=="WiSo" || it.subject=="BWL" && it.topic in setOf("Rentabilität","Bilanzierung") })
+        ui.runOnIdle { m.go(Page.PACKS) }
+        render("SchmalPrompt")
+        val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        ui.onNodeWithText("Angebotsvergleich",useUnmergedTree=true)
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val measured=layouts.single()
+        check(measured.lineCount==1 && !measured.isLineEllipsized(0) &&
+            measured.getLineEnd(0,visibleEnd=true)=="Angebotsvergleich".length)
+        ui.runOnIdle { org.robolectric.RuntimeEnvironment.setFontScale(1f) }
+    }
+
     @Test fun flipAndSelfGrade() {
         settle()
         val m = study

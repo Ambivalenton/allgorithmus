@@ -63,12 +63,23 @@ class Study(private val app: Application) : AndroidViewModel(app) {
     fun planQuiz(pool:List<Card>,count:Int,mode:Mode,dice:Boolean=false) {
         if(pool.isEmpty() || busy)return
         val s=state
-        viewModelScope.launch {
+        val now=System.currentTimeMillis()
+        val preferred=focus
+        work {
             val deck=withContext(Dispatchers.Default) {
-                if(dice)pool.shuffled().take(count) else s.coach.plan(pool,count,System.currentTimeMillis(),focus)
+                if(dice)pool.shuffled().take(count) else s.coach.plan(pool,count,now,preferred)
             }
-            if(s===state && page==Page.HOME)study(deck,mode)
+            val run=Round(uid(),mode,deck)
+            if(s.round?.finished==false)proposed=run else saveRound(run)
         }
+    }
+    private suspend fun saveRound(run:Round) {
+        val old=state
+        withContext(Dispatchers.IO) {
+            Progress(app,requireNotNull(old.scope)).use { it.begin(run) }
+        }
+        state=old.copy(round=run)
+        page=Page.PLAY
     }
     fun probe(card:Card) {
         val pool=state.cards.filter { it.skill.id==card.skill.id && (card.code!="K000" || it.code!="K300") }.sortedBy { it.key in state.memory }
@@ -160,7 +171,7 @@ class Study(private val app: Application) : AndroidViewModel(app) {
     }
     fun beginRound(run: Round) {
         proposed = null
-        change(Page.PLAY) { begin(run) }
+        work { saveRound(run) }
     }
     fun mark(c: Card) = change { star(c.id,c.id !in state.stars) }
     fun submit(key: String, text: String, choices: Set<Int>, confidence: Int, selfScore: Int? = null,trace:Trace=Trace(),missing:List<String> = emptyList()) {
