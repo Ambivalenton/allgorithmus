@@ -66,4 +66,38 @@ class EngineTest {
         val copy=model.promptFor()
         check("Bilanzen" in copy && copy==model.promptFor())
     }
+    @Test fun incrementalMatchesReplayAndIgnoresRapidRepeats() {
+        val bank=List(31) {q.copy(id="u$it",family="g$it",skill="s$it")}
+        var brain=Mind(bank,emptyList())
+        val a=brain.record(q,Grade(100),9000,true,false,"Probe",0L)
+        val repeated=Mind(listOf(q),listOf(a)).record(q,Grade(100),5000,true,false,"Probe",10000L)
+        check(repeated.retry && repeated.due==a.due)
+        val learned=Mind(listOf(q),listOf(a))
+        check(learned.predict(q,DAY).probability>learned.predict(q,20*DAY).probability)
+        repeat(675) { i->
+            val row=bank[i%bank.size]
+            val now=i*600001L
+            val before=brain
+            val attempt=brain.record(row,Grade(if(i%4==0)0 else 100),4000+i.toLong(),true,false,"Quiz",now)
+            brain=before.after(attempt)
+            check(before.history.size==i)
+            if(i in listOf(1,63,511,512,513,640,674)) {
+                val cold=Mind(bank,brain.history)
+                check(cold.predict(row,now)==brain.predict(row,now))
+                check(cold.plan(bank,12,74,now)==brain.plan(bank,12,74,now))
+            }
+        }
+        check(brain.plan(List(55){q.copy(id="v$it")},50,123,DAY).distinct().size==50)
+    }
+    @Test fun orbitGeometry() {
+        for(n in 0..13)for(seed in 0..75) {
+            val layout=orbits(n,seed*4543)
+            check(layout.size==n && layout.distinctBy { it.radius }.size==n)
+            for((i,pt) in layout.withIndex()) {
+                check(kotlin.math.abs(kotlin.math.hypot(pt.x,pt.y)-pt.radius)<.00001f)
+                check(pt.radius<.42f && pt.radius>.2f)
+                for(b in layout.take(i))check(kotlin.math.hypot(pt.x-b.x,pt.y-b.y)>.13f)
+            }
+        }
+    }
 }

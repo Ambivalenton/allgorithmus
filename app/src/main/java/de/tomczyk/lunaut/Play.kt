@@ -72,11 +72,12 @@ private fun actual(q:Exercise)=if(q.kind==Kind.NUMBER)q.solution.replace('.',','
         Line {
             Tool(6,if(r.game)"Reise aufgeben" else "Quiz beenden",click=exit)
             Column(Modifier.weight(1f)) {
-                Label(if(f==null)"QUIZ" else f.rival?.name ?: "SYSTEM ${f.sector}")
+                Label(if(f==null)"QUIZ" else f.rival?.name ?: f.route?.title ?: f.map.worlds.getOrNull(f.site)?.name ?: "SYSTEM ${f.sector}")
                 Title("${r.index+1} / ${r.ids.size}",20)
             }
             if(f!=null) {
                 if(f.boss>=0)Sun(f.boss,f.black,Modifier.size(46.dp))
+                else if(f.site>=0)Planet(f.map.worlds[f.site],Modifier.size(44.dp),f.route)
                 Column { Label("♥ ${f.hp}",Rose);Label("◆ ${f.money}",Sea) }
             }
             Tool(9,if(mark)"Markierung entfernen" else "Frage merken",on=mark){vm.mark(q.id)}

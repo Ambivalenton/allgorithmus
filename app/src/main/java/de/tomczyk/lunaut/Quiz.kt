@@ -12,11 +12,14 @@ import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable private fun <T> Chips(items:List<T>,chosen:Set<T>,name:(T)->String={it.toString()},update:(Set<T>)->Unit) {
     FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -26,6 +29,7 @@ import androidx.compose.ui.unit.dp
         }
     }
 }
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable fun Quiz(vm:Cabin,lab:()->Unit) {
     val f=vm.filter
     val mind=vm.mind
@@ -39,66 +43,135 @@ import androidx.compose.ui.unit.dp
     val dossiers=remember(mind,f,marks) { if(f.mode==Mode.CASE)
         f.copy(file="").pool(mind,marks).groupBy { it.family } else emptyMap() }
     val startCount=if(f.mode==Mode.CASE && f.file.isEmpty())dossiers.values.minOfOrNull { it.size } ?: 0 else total
-    Screen(16) {
-        Brand(lab)
-        Line {
-            Title(f.focus?.label ?: "Quiz",if(f.focus==null)34 else 22,modifier=Modifier.weight(1f))
-            TextButton({vm.filter=Filter()}) { Text("Zurücksetzen") }
-        }
-        Tile {
+    var section by rememberSaveable {mutableIntStateOf(-1)}
+    val sheetNames=listOf("Fächer & Themen","Prüfung & Niveau","Format & Umfang","Fallakte")
+    Column(Modifier.fillMaxSize().padding(horizontal=18.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical=9.dp),
+            verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Line {
-                Column(Modifier.weight(1f)) {
-                    Label("AUSWAHL  /  $total AUFGABEN",Sea)
-                    AnimatedContent(f.mode,label="Quizart"){mode->Title(mode.label,26)}
+                Title("Quiz",32,modifier=Modifier.weight(1f))
+                TextButton({vm.filter=Filter()}){Text("Zurücksetzen")}
+                Tool(2,"Lernprofil und Pakete",Iris) {vm.profilePage=0;lab()}
+            }
+            Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                val symbols=listOf(2,0,9,15,13,1)
+                Mode.entries.chunked(2).forEach { pair->
+                    Line {
+                        for(m in pair) {
+                            val active=f.mode==m
+                            val tone=palette[m.ordinal]
+                            val bg by animateColorAsState(if(active)tone else Panel,label="Quizfarbe")
+                            val r by androidx.compose.animation.core.animateDpAsState(if(active)34.dp else 17.dp,
+                                androidx.compose.animation.core.spring(.59f,330f),label="Spielart")
+                            val ink=if(active)Ink else Milk
+                            Row(Modifier.weight(1f).clip(RoundedCornerShape(r)).background(bg)
+                                .clickable {vm.filter=f.copy(mode=m,focus=null,file="")}.heightIn(min=59.dp)
+                                .padding(horizontal=13.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(9.dp),
+                                verticalAlignment=Alignment.CenterVertically) {
+                                Glyph(symbols[m.ordinal],if(active)ink else tone)
+                                Text(m.label,color=ink,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
+                            }
+                        }
+                    }
                 }
-                Glyph(1,Sea,Modifier.size(42.dp))
             }
-            Copy(when(f.mode) {
-                Mode.ADAPT->mind.target?.let { "Im Fokus · ${it.topic}. Dazu kommen fällige Wiederholungen und neue Fälle." }
-                    ?: "Eine Mischung aus neuen Aufgaben und Wiederholungen, die sich an deine Antworten anpasst."
-                Mode.RANDOM->"Zufällige Reihenfolge innerhalb deiner Filter."
-                Mode.MARKS->"Im Quiz oder auf der Reise gespeicherte Aufgaben."
-                Mode.ERRORS->"Aufgaben, die beim letzten Versuch noch offen waren."
-                Mode.CASE->"Zusammenhängende Aufträge mit Anlage. Ohne Auswahl zieht Lunaut einen passenden Fall."
-                Mode.OWN->"Nur aktivierte, lokal importierte Fragenpakete."
-            },size=14)
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                for(m in Mode.entries)FilterChip(f.mode==m,{vm.filter=f.copy(mode=m,focus=null,file="")},{Text(m.label)})
+            AnimatedContent(f.mode,label="Fokus") { mode->
+                Copy(when(mode) {
+                    Mode.ADAPT->f.focus?.label ?: mind.target?.takeIf { it in f.pool(mind,marks) }?.let { "Fokus · ${it.topic}" } ?: "Neue Fragen und fällige Wiederholungen"
+                    Mode.RANDOM->"Zufall aus deiner Auswahl"
+                    Mode.MARKS->"Deine gespeicherten Fragen"
+                    Mode.ERRORS->"Zuletzt noch unsicher"
+                    Mode.OWN->"Deine aktivierten Fragenpakete"
+                    Mode.CASE->"Zusammenhängende Aufgaben mit Anlage"
+                },size=14)
             }
-        }
-        if(f.mode==Mode.CASE)Fold("Auftrag wählen",dossiers[f.file]?.firstOrNull()?.prompt?.substringBefore(" · ") ?: "Zufall") {
-            TextButton({vm.filter=f.copy(file="")}){Text("Zufälliger Auftrag")}
-            dossiers.forEach { (k,rows)->
-                TextButton({vm.filter=f.copy(file=k)}){Text(rows.first().prompt.substringBefore(" · ")+"  ·  "+rows.size)}
+            val hints=listOf((f.subjects+f.topics).joinToString().ifEmpty{"Alle Fächer"},
+                (f.exams+listOf(f.paper).filter { it.isNotBlank() }+f.fields.map { "LF $it" }+f.levels.map { "Stufe $it" }).joinToString().ifEmpty{"Alle Lernfelder"},
+                "${f.count} Aufgaben · "+if(f.kinds.isEmpty())"Gemischt" else f.kinds.joinToString { it.title },
+                dossiers[f.file]?.firstOrNull()?.prompt?.substringBefore(" · ") ?: "Zufall")
+            Column(Modifier.clip(RoundedCornerShape(24.dp)),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                for(i in 0..if(f.mode==Mode.CASE)3 else 2) {
+                    Line(Modifier.background(Panel).clickable {section=i}.heightIn(min=60.dp).padding(horizontal=16.dp,vertical=8.dp)) {
+                        Glyph(listOf(0,11,17,1)[i],Iris)
+                        Column(Modifier.weight(1f)) {
+                            Title(sheetNames[i],16)
+                            Text(hints[i],color=Haze,maxLines=1,overflow=TextOverflow.Ellipsis,fontSize=13.sp)
+                        }
+                        Glyph(3,Haze)
+                    }
+                }
             }
-        }
-        Fold("Fächer & Themen",(f.subjects+f.topics).joinToString().ifEmpty{"Alle Fächer"}) {
-            Label("Fächer")
-            Chips(subjects,f.subjects){vm.filter=f.copy(subjects=it,topics=emptySet())}
-            Label("Unterthemen")
-            Chips(topics,f.topics){vm.filter=f.copy(topics=it)}
-        }
-        Fold("Prüfung & Niveau",(f.exams+f.fields.map { "LF $it" }+f.levels.map { "Stufe $it" }).joinToString().ifEmpty { "Alle Lernfelder und Stufen" }){
-            Label("Prüfungsbezug")
-            Chips(remember(bank){bank.map { it.exam }.distinct().sorted()},f.exams){vm.filter=f.copy(exams=it)}
-            Label("Lernfelder")
-            Chips((1..12).toList(),f.fields,{"LF $it"}){vm.filter=f.copy(fields=it)}
-            Label("Niveau")
-            Chips(listOf(1,2,3),f.levels,{listOf("Einstieg","Grundlagen","Anwendung")[it-1]}){vm.filter=f.copy(levels=it)}
-        }
-        Fold("Format & Umfang","${f.count} Aufgaben · "+if(f.recall)"Freier Abruf" else if(f.kinds.isEmpty())"Gemischt" else f.kinds.joinToString { it.title }) {
-            Label("Aufgaben pro Quiz")
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                for(n in listOf(5,10,15,20,30,50))FilterChip(f.count==n,{vm.filter=f.copy(count=n)},{Text(n.toString())})
+            Line {
+                FilterChip(f.recall,{vm.filter=f.copy(recall=!f.recall)},{ Text("Freitext") },Modifier.weight(1f),
+                    leadingIcon={Glyph(if(f.recall)5 else 1,Iris,Modifier.size(18.dp))})
+                FilterChip(f.timer,{vm.filter=f.copy(timer=!f.timer)},{Text("Zeitlimit")},Modifier.weight(1f),
+                    leadingIcon={Glyph(if(f.timer)5 else 15,Honey,Modifier.size(18.dp))})
             }
-            Label("Fragetypen")
-            Chips(Kind.entries,f.kinds,{it.title}){vm.filter=f.copy(kinds=it)}
-            Toggle("Hardcore",f.recall,"Optionen ausblenden und selbst schreiben."){vm.filter=f.copy(recall=it)}
-            Toggle("Zeitlimit",f.timer,"Je nach Länge, Format und Niveau."){vm.filter=f.copy(timer=it)}
+            if(f.mode==Mode.OWN)TextButton({vm.profilePage=1;lab()}){Text("Fragenpakete verwalten")}
         }
-        if(total==0)Copy("Keine passenden Aufgaben. Ändere die Filter oder öffne das Lernprofil für neue Pakete.",Honey)
+        if(total==0)Copy("Keine Treffer · Auswahl ändern",Honey,14)
         Action("Quiz starten · ${minOf(f.count,startCount)}",total>0 && !vm.busy,Sea){vm.quiz()}
-        TextButton(lab){Text("Lernprofil und Fragenpakete")}
+        Spacer(Modifier.height(6.dp))
+    }
+    if(section>=0)ModalBottomSheet(onDismissRequest={section=-1},containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).padding(bottom=18.dp),
+            verticalArrangement=Arrangement.spacedBy(9.dp)) {
+            Line {
+                Title(sheetNames[section],22,modifier=Modifier.weight(1f))
+                TextButton({vm.filter=when(section){
+                    0->f.copy(subjects=emptySet(),topics=emptySet(),file="")
+                    1->f.copy(exams=emptySet(),paper="",levels=emptySet(),fields=emptySet(),file="")
+                    2->f.copy(kinds=emptySet(),count=10)
+                    else->f.copy(file="")
+                }}){Text("Alle")}
+            }
+            Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState()),
+                verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                when(section) {
+                    0->{
+                        Label("Fächer")
+                        Chips(subjects,f.subjects){vm.filter=f.copy(subjects=it,topics=emptySet(),focus=null,file="")}
+                        Label("Unterthemen")
+                        Chips(topics,f.topics){vm.filter=f.copy(topics=it,focus=null,file="")}
+                    }
+                    1->{
+                        Label("Prüfungsbezug")
+                        Chips(remember(bank){bank.map { it.exam }.distinct().sorted()},f.exams){vm.filter=f.copy(exams=it,paper="",file="")}
+                        if(f.exams.isEmpty() || "AP2" in f.exams) {
+                            Label("Schriftliche AP2")
+                            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                                for(paper in listOf("Digitales Geschäftsmodell","Kaufmännische Unterstützung")) {
+                                    FilterChip(f.paper==paper,{
+                                        vm.filter=f.copy(paper=if(f.paper==paper)"" else paper,file="")
+                                    },{Text(paper)})
+                                }
+                            }
+                        }
+                        Label("Lernfelder")
+                        Chips((1..12).toList(),f.fields,{"LF $it"}){vm.filter=f.copy(fields=it,file="")}
+                        Label("Niveau")
+                        Chips(listOf(1,2,3),f.levels,{listOf("Einstieg","Grundlagen","Anwendung")[it-1]}){vm.filter=f.copy(levels=it,file="")}
+                    }
+                    2->{
+                        Label("Aufgaben pro Quiz")
+                        FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                            for(n in listOf(5,10,15,20,30,50))FilterChip(f.count==n,{vm.filter=f.copy(count=n)},{Text(n.toString())})
+                        }
+                        Label("Fragetypen")
+                        Chips(Kind.entries,f.kinds,{it.title}){vm.filter=f.copy(kinds=it)}
+                    }
+                    3->{
+                        TextButton({vm.filter=f.copy(file="")}){Text("Zufälliger Auftrag")}
+                        dossiers.forEach { (k,rows)->
+                            TextButton({vm.filter=f.copy(file=k);section=-1}){
+                                Text(rows.first().prompt.substringBefore(" · ")+"  ·  "+rows.size)
+                            }
+                        }
+                    }
+                }
+            }
+            Action("Fertig · $total Fragen",icon=5){section=-1}
+        }
     }
 }
 
@@ -116,17 +189,32 @@ import androidx.compose.ui.unit.dp
     val anchor=topics.find { it.topic==selected } ?: mind.target?.takeUnless { it.id.startsWith("local-") }
         ?: topics.find { it.module=="C02" }
     val prompt=remember(mind,anchor){mind.promptFor(anchor)}
-    Screen {
-        Line {
-            Title("Lernprofil",30,modifier=Modifier.weight(1f))
+    var tab by rememberSaveable {mutableIntStateOf(vm.profilePage)}
+    Column(Modifier.fillMaxSize().padding(top=8.dp)) {
+        Line(Modifier.padding(horizontal=18.dp)) {
+            Title("Bordcomputer",26,modifier=Modifier.weight(1f))
             Tool(6,"Profil schließen",click=close)
         }
+        Line(Modifier.padding(horizontal=18.dp,vertical=10.dp)) {
+            listOf("Profil","Pakete","Design").forEachIndexed { index,name->
+                val active=tab==index
+                val bg by animateColorAsState(if(active)Iris else Panel,label="Bereich")
+                val shape by androidx.compose.animation.core.animateDpAsState(if(active)26.dp else 15.dp,label="Bereichsform")
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(shape)).background(bg).clickable {tab=index}
+                    .heightIn(min=48.dp),contentAlignment=Alignment.Center) {
+                    Label(name,if(active)Ink else Milk)
+                }
+            }
+        }
+        AnimatedContent(tab,label="Bordcomputer") { page->
+          Screen {
+            if(page==0) {
         Tile {
             Label("AUF DIESEM GERÄT",Sea)
             Title("$n / ${log.size}",34)
-            Copy("Volltreffer in den letzten ${log.size} Versuchen · $today fällig")
-            LinearProgressIndicator(progress={n.toFloat()/log.size.coerceAtLeast(1)},Modifier.fillMaxWidth(),color=Sea)
-            if(mind.gaps.isEmpty())Copy("Für eine Tendenz brauche ich mehrere unabhängige Aufgaben. Bis dahin bekommst du eine breite Mischung.")
+            Copy("Richtig  ·  $today fällig")
+            WaveTrack(n.toFloat()/log.size.coerceAtLeast(1))
+            if(mind.gaps.isEmpty())Copy("Nach ein paar unterschiedlichen Aufgaben siehst du hier deinen Lernbedarf.")
             mind.gaps.take(4).forEach { gap->
                 Line {
                     Column(Modifier.weight(1f)) { Title(gap.label,17);Copy(gap.summary,size=13) }
@@ -162,6 +250,7 @@ import androidx.compose.ui.unit.dp
             Copy("Das sind Übungshinweise und keine Prüfungsprognosen. Der nächste Abruf liegt je nach Ergebnis zwischen zehn Minuten und 60 Tagen. Zeitvergleiche beruhen auf geschätzten Richtzeiten.")
             Copy("${mind.bank.size} aktive Aufgaben · eigene Übungsfälle zu den KDM-Lernfeldern. Keine offiziellen IHK-Prüfungsfragen.")
         }
+            } else if(page==1) {
         Title("Fragenpakete",24)
         Tile {
             Label("01  /  PROMPT",Honey)
@@ -202,9 +291,13 @@ import androidx.compose.ui.unit.dp
                 Toggle(pack.rows.firstOrNull()?.topic ?: "Paket",pack.active,"${pack.rows.size} Aufgaben · ${pack.key.take(6)}"){vm.toggle(pack)}
             }
         }
-        Tile {
-            Toggle("Bewegung reduzieren",vm.state.calm,"Himmel und Figuren anhalten, Zähler direkt anzeigen."){vm.opt(calm=it)}
-            Copy("Lunaut ${androidx.compose.ui.res.stringResource(R.string.release_name)}  ·  ${mind.bank.size} Aufgaben",size=13)
+            } else {
+                Title("Design",25)
+                ThemeChooser(vm)
+                Copy("Systemfarbe folgt deinem Gerät. Die Farbe des App-Symbols stellst du im Launcher ein.",size=14)
+                Label("Lunaut ${androidx.compose.ui.res.stringResource(R.string.release_name)}  ·  ${mind.bank.size} Aufgaben")
+            }
+          }
         }
     }
 }

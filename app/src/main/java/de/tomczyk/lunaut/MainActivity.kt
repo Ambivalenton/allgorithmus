@@ -35,10 +35,6 @@ class MainActivity:ComponentActivity() {
     }
 }
 
-private val colors=darkColorScheme(primary=Iris,onPrimary=Ink,secondary=Sea,onSecondary=Ink,tertiary=Honey,
-    background=Night,surface=Panel,onSurface=Milk,onSurfaceVariant=Haze,surfaceVariant=Loft,
-    primaryContainer=Loft,onPrimaryContainer=Milk,outline=Haze,outlineVariant=Loft,error=Rose)
-
 fun number(v:BigInteger):String {
     val digits=v.toString()
     return if(digits.length>12)digits.take(1)+","+digits.substring(1,4)+" × 10^"+(digits.length-1)
@@ -104,11 +100,10 @@ fun number(v:BigInteger):String {
     var leave by rememberSaveable { mutableStateOf(false) }
     val r=s.round
     BackHandler(lab || r!=null || vm.page==1) {
-        when { lab->lab=false;r!=null->leave=true;else->vm.page=0 }
+        when { lab->{lab=false;vm.profilePage=0};r!=null->leave=true;else->vm.page=0 }
     }
-    CompositionLocalProvider(LocalCalm provides s.calm) {
-        MaterialExpressiveTheme(colorScheme=colors,motionScheme=MotionScheme.expressive()) {
-            Box(Modifier.fillMaxSize().background(Night).safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
+    SpaceTheme(s.look,s.calm) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
                     !vm.ready->"load";lab->"lab"
                     r!=null->"${r.seed}-${r.index}"
@@ -123,7 +118,7 @@ fun number(v:BigInteger):String {
                     }) { (saved,dest)->
                     when(dest) {
                         "load"->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ CircularProgressIndicator() }
-                        "lab"->Lab(vm){lab=false}
+                        "lab"->Lab(vm){lab=false;vm.profilePage=0}
                         "main"->MainPages(vm,saved){lab=true}
                         else->ExercisePage(vm,saved){leave=true}
                     }
@@ -139,7 +134,6 @@ fun number(v:BigInteger):String {
                 AlertDialog(onDismissRequest={vm.issue=null},title={Title("Hinweis",22)},text={Copy(message)},
                     confirmButton={TextButton({vm.issue=null;if(!vm.ready)vm.load()}){Text(if(vm.ready)"Schließen" else "Neu laden")}})
             }
-        }
     }
 }
 @Composable private fun MainPages(vm:Cabin,s:Save,lab:()->Unit) {
@@ -160,13 +154,14 @@ fun number(v:BigInteger):String {
                 }
             } else Quiz(vm,lab)
         }
+        val pillColor=Iris
         val progress by animateFloatAsState(pager.currentPage.toFloat(),spring(.64f,340f),label="Ziel")
         Row(Modifier.align(Alignment.BottomCenter).padding(bottom=14.dp).width(264.dp).shadow(14.dp,CircleShape)
             .background(Loft,CircleShape).border(1.dp,Milk.copy(.1f),CircleShape).padding(6.dp)
             .drawBehind {
                 val w=size.width/2
                 val d=(.5f-absDistance(progress))*w*.19f
-                drawRoundRect(Iris,androidx.compose.ui.geometry.Offset(progress*w-d,0f),
+                drawRoundRect(pillColor,androidx.compose.ui.geometry.Offset(progress*w-d,0f),
                     androidx.compose.ui.geometry.Size(w+2*d,size.height),androidx.compose.ui.geometry.CornerRadius(size.height/2))
             }) {
             listOf("Reise","Quiz").forEachIndexed { index,name->
@@ -195,12 +190,17 @@ private fun routeFor(f:Flight?)=when { f==null->"start";f.dead->"over";f.cleared
     var current by rememberSaveable { mutableIntStateOf(0) }
     val chosen=Pilot.entries[current]
     Screen(16) {
-        Brand(lab)
+        Line {
+            Glyph(0,Iris,Modifier.size(32.dp))
+            Title("Lunaut",26,modifier=Modifier.weight(1f))
+            Tool(2,"Lernprofil und Pakete",Iris){vm.profilePage=0;lab()}
+            Tool(17,"Design und Bewegung"){vm.profilePage=2;lab()}
+        }
         Line {
             Title("Sternenreise",33,modifier=Modifier.weight(1f))
             Glyph(11,Honey);Title(number(s.high),18,Honey)
         }
-        Box(Modifier.fillMaxWidth().aspectRatio(1.48f),contentAlignment=Alignment.Center) {
+        Box(Modifier.fillMaxWidth().heightIn(max=264.dp).aspectRatio(1.58f),contentAlignment=Alignment.Center) {
             Sky(Modifier.fillMaxSize())
             AnimatedContent(chosen,transitionSpec={
                 (scaleIn(spring(.58f,255f),initialScale=.4f)+fadeIn()) togetherWith (scaleOut(targetScale=.55f)+fadeOut())
@@ -209,7 +209,7 @@ private fun routeFor(f:Flight?)=when { f==null->"start";f.dead->"over";f.cleared
         Tile {
             Line {
                 Column(Modifier.weight(1f)) {
-                    Label("PILOT  0${current+1}  /  03",palette[current])
+                    Label("PILOT",palette[current])
                     Title(chosen.title,28)
                 }
                 Pilot.entries.forEachIndexed { i,p->

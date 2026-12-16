@@ -647,7 +647,7 @@ Betriebsrat|gewählte Interessenvertretung der Beschäftigten im Betrieb|Die Bel
 JAV,Jugend und Auszubildendenvertretung|besondere betriebliche Vertretung junger Beschäftigter und Azubis|Azubis bringen ihre Ausbildungsanliegen über dieses Gremium zum Betriebsrat.
 Gewerkschaft|überbetrieblicher Zusammenschluss von Arbeitnehmern|Beschäftigte organisieren sich gemeinsam für Tarifverhandlungen.
 Arbeitgeberverband|Zusammenschluss von Arbeitgebern|Mehrere Unternehmen verhandeln gemeinsam als Arbeitgeberseite.
-Tarifvertrag|Vereinbarung zwischen Tarifvertragsparteien|Eine Gewerkschaft vereinbart mit einem Arbeitgeberverband Löhne.
+Tarifvertrag|Vereinbarung zwischen Gewerkschaft und Arbeitgeberseite etwa zu Lohn und Arbeitszeit|Eine Gewerkschaft vereinbart mit einem Arbeitgeberverband Löhne.
 Betriebsvereinbarung|Vereinbarung zwischen Betriebsrat und Arbeitgeber|Betriebsrat und Geschäftsführung regeln die betriebliche Gleitzeit schriftlich.
 Tarifautonomie|eigenständige Aushandlung von Tarifbedingungen|Die Tarifparteien handeln Arbeitsbedingungen in eigener Verantwortung aus.
 Krankenversicherung,KV|Absicherung medizinischer Behandlung bei Krankheit|Die Krankenkasse übernimmt eine notwendige Behandlung bei Grippe.

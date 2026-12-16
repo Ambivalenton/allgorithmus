@@ -35,6 +35,10 @@ import kotlin.math.*
         text={Copy("Der Highscore und das Lernprofil bleiben erhalten.")},
         confirmButton={TextButton({confirm=false;vm.retire()}){Text("Aufgeben",color=Rose)}},
         dismissButton={TextButton({confirm=false}){Text("Weiterreisen")}})
+    if(!f.dead && !f.cleared && !f.shopping && f.route!=Moon.LAB) {
+        StarMap(vm,f,lab){confirm=true}
+        return
+    }
     Screen(16) {
         if(f.dead || f.cleared) {
             Brand(lab)
@@ -59,7 +63,7 @@ import kotlin.math.*
             when {
                 f.shopping->Shop(vm,f)
                 f.route==Moon.LAB->Cipher(vm,f)
-                else->StarMap(vm,f)
+                else->Unit
             }
             Fold("Bordcomputer","${f.bag.size} / 6 Module  ·  Serie ${f.combo}  ·  "+if(f.shield)"Schild aktiv" else f.pilot.title) {
                 Copy(f.pilot.power)
@@ -76,149 +80,21 @@ import kotlin.math.*
     }
 }
 
-private fun position(i:Int,n:Int,seed:Int):Offset {
-    val split=n>8
-    val inner=split && i>=n-4
-    val count=if(inner)4 else if(split)n-4 else n
-    val angle=2*PI*(i.toDouble()/count+((seed and 15)/16.0)+(if(inner).1 else 0.0))
-    val r=if(inner).242f else if(split).419f else .388f
-    return Offset(.5f+cos(angle).toFloat()*r,.5f+sin(angle).toFloat()*r)
-}
-@Composable private fun Chart(f:Flight,selected:Int,sun:Int,select:(Int)->Unit,pick:(Int)->Unit) {
-    val sys=f.map
-    val n=sys.worlds.size
-    val coords=remember(sys) { List(n){position(it,n,f.seed xor f.sector)} }
-    val phase by drift(6000)
-    val x by animateFloatAsState(coords.getOrNull(selected)?.x ?: .5f,spring(.7f,150f),label="Flug x")
-    val y by animateFloatAsState(coords.getOrNull(selected)?.y ?: .5f,spring(.7f,150f),label="Flug y")
-    BoxWithConstraints(Modifier.fillMaxWidth().wrapContentWidth().widthIn(max=410.dp).aspectRatio(1f)) {
-        val width=maxWidth
-        Sky(Modifier.fillMaxSize(),false)
-        Canvas(Modifier.fillMaxSize()) {
-            val w=size.width
-            val a=phase*6.283f
-            for(r in if(n>8)listOf(.242f,.419f) else listOf(.388f)) {
-                if(n>0)drawCircle(Haze.copy(.35f),w*r,style=Stroke(1.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(8f,9f),phase*34)))
-            }
-            val path=f.trail.keys.map { coords[it]*w }+Offset(x*w,y*w)
-            path.zipWithNext().forEach { (from,to)->drawLine(Sea.copy(.32f),from,to,1.3.dp.toPx()) }
-            if(!f.finished) {
-                val p=Offset(w*x,w*y)
-                drawCircle(Sea.copy(.15f),w*.089f,p)
-                drawCircle(Sea,w*(.079f+.005f*sin(a)),p,style=Stroke(1.7.dp.toPx()))
-                star(p-Offset(0f,.09f*w),w*.023f,Milk)
-                val drone=p+Offset(cos(a),sin(a))*w*.083f
-                drawCircle(Milk,.009f*w,drone)
-                drawArc(Sea,phase*360-46,45f,false,p-Offset(.083f*w,.083f*w),Size(.166f*w,.166f*w),
-                    style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
-            }
-            for((i,pt) in coords.withIndex()) {
-                val loc=pt*w
-                val radius=w*if(i==selected).052f else .042f
-                val planet=sys.worlds[i]
-                if(i in f.trail) {
-                    drawCircle(Loft,radius,loc)
-                    drawCircle(Sea.copy(.56f),radius,loc,style=Stroke(2.5f))
-                } else {
-                    world(loc,radius,planet.color,i%4==0)
-                    planet.moons.indices.forEach { j->
-                        val theta=a+2f*j+i
-                        drawCircle(Milk,.009f*w,loc+Offset(cos(theta),sin(theta))*radius*1.41f)
-                    }
-                }
-            }
-        }
-        coords.forEachIndexed { i,o->
-            val planet=sys.worlds[i]
-            val done=i in f.trail
-            Box(Modifier.offset(width*o.x-24.dp,width*o.y-24.dp).size(48.dp).clip(CircleShape)
-                .semantics { contentDescription=planet.name+if(done)" · besucht" else " · ${planet.moons.size} Monde" }
-                .clickable(enabled=!done){select(i)},contentAlignment=Alignment.Center) {
-                if(done)Glyph(5,Sea)
-            }
-        }
-        val span=if(sys.suns.size==1)width*.26f else if(sys.suns.size==2)width*.168f else width*.143f
-        sys.suns.forEachIndexed { i,id->
-            val angle=-PI/2+i*2*PI/3
-            val dx=when(sys.suns.size){1->0f;2->(i-.5f)*.18f;else->cos(angle).toFloat()*.096f}
-            val dy=if(sys.suns.size<3)0f else sin(angle).toFloat()*.096f
-            Box(Modifier.align(Alignment.Center).offset(width*dx,width*dy).size(span.coerceAtLeast(44.dp))
-                .border(1.5.dp,if(id==sun && f.finished)Honey else Color.Transparent,CircleShape)
-                .clip(CircleShape).clickable(enabled=f.finished){pick(id)},contentAlignment=Alignment.Center) {
-                Sun(id,sys.hole,Modifier.fillMaxSize().padding(3.dp))
-            }
-        }
-    }
-}
-@Composable fun StarMap(vm:Cabin,f:Flight) {
-    val map=f.map
-    var site by rememberSaveable(f.sector,f.trail.size) { mutableIntStateOf(map.worlds.indices.firstOrNull { it !in f.trail } ?: -1) }
-    var sun by rememberSaveable(f.sector) { mutableIntStateOf(map.suns.first()) }
-    var moon by rememberSaveable(site) { mutableIntStateOf(-1) }
-    Line {
-        Title(map.name,31,modifier=Modifier.weight(1f))
-        Label(if(f.finished)"BOSS BEREIT" else "${f.trail.size} / ${map.worlds.size} BESUCHT",if(f.finished)Honey else Sea)
-    }
-    Chart(f,site,sun,{site=it},{sun=it})
-    if(f.finished) {
-        if(map.suns.size>1)Line {
-            for(id in map.suns)FilterChip(id==sun,{sun=id},{Text(rivals[id].topic,fontSize=12.sp)},Modifier.weight(1f))
-        }
-        AnimatedContent(sun,label="Sonnenwahl"){ id->
-            val b=f.challenge(id)
-            val rival=rivals[id]
-            Tile {
-                Label(if(b.black)"SCHWARZES LOCH" else "SONNE  ·  ${rival.topic}",Honey)
-                Line {
-                    Sun(id,b.black,Modifier.size(64.dp))
-                    Title(rival.name,24,modifier=Modifier.weight(1f))
-                }
-                Copy("Ziel · ${b.target} von ${b.count} richtig. ${rival.challenge}.")
-                Copy(rival.contract,Sea)
-                if(b.black)Copy("Alles frei beantworten. Kürzere Zeit und achtfache Punkte.",Rose)
-                Action("Herausfordern",!vm.busy,Honey){vm.fight(id)}
-            }
-        }
-    } else {
-        AnimatedContent(site,label="Planet") { i->
-            val world=map.worlds[i]
-            val choice=world.moons.getOrNull(moon)
-            Tile {
-                Line {
-                    Title(world.name,24,modifier=Modifier.weight(1f))
-                    Label(if(world.moons.isEmpty())"PLANET" else "EIN ZIEL WÄHLEN",Sea)
-                }
-                if(world.moons.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    FilterChip(moon==-1,{moon=-1},{Text("Planet")})
-                    world.moons.forEachIndexed { j,m->FilterChip(j==moon,{moon=j},{Text(m.title)}) }
-                }
-                Copy(choice?.rule ?: "Shop und ${f.enter(i).count} Aufgaben. "+if(world.moons.isEmpty())"Keine Monde." else "Die Monde sind alternative Wege.")
-                Action(if(choice==null)"Im Shop landen" else "Zum Mond · ${choice.title}",!vm.busy){
-                    vm.land(i,world.moons.indexOf(choice))
-                }
-            }
-        }
-    }
-    if(f.message.isNotBlank())Copy(f.message,Sea,14)
-    if(!f.finished)Fold("Alle Ziele","Planeten antippen oder hier wählen") {
-        map.worlds.forEachIndexed { i,w->
-            val visit=f.trail[i]
-            TextButton({site=i},enabled=visit==null){
-                Text(w.name+"  ·  "+if(visit==null)"${w.moons.size} Monde" else (w.moons.getOrNull(visit)?.title ?: "Planet")+" besucht")
-            }
-        }
-        Label("Sonnen")
-        map.suns.forEach { Copy(rivals[it].name+" · "+rivals[it].topic) }
-    }
-}
 @Composable fun Shop(vm:Cabin,f:Flight) {
-    Label(f.map.worlds[f.site].name.uppercase()+"  /  HANDELSPOSTEN",Sea)
-    Title("Orbit-Shop",30)
-    Copy("Module bleiben bis zum Ende der Reise. Aktive Effekte lassen sich kombinieren.",size=14)
+    val site=f.map.worlds[f.site]
+    Line {
+        Planet(site,Modifier.size(64.dp))
+        Column(Modifier.weight(1f)) {
+            Label(site.name+" · "+site.subject+" · "+site.kind.title,Sea)
+            Title("Orbit-Shop",26)
+        }
+    }
     for(i in f.offers) {
         val sold=i in f.sold
         val price=f.price(i)
-        Tile(pad=14) {
+        val radius by animateDpAsState(if(sold)36.dp else 21.dp,spring(.64f,340f),label="Kauf")
+        val background by animateColorAsState(if(sold)Sea.copy(.1f) else Panel,label="Modul")
+        Column(Modifier.fillMaxWidth().background(background,androidx.compose.foundation.shape.RoundedCornerShape(radius)).padding(12.dp)) {
             Line {
                 Box(Modifier.size(42.dp).background(palette[i/9%6].copy(.14f),CircleShape),contentAlignment=Alignment.Center) {
                     Glyph(listOf(15,0,8,2,14,16,7,11,1)[i%9],palette[i/9%6])

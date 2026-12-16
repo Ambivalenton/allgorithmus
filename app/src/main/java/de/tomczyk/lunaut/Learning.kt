@@ -28,11 +28,13 @@ data class Exercise(
 private fun clean(s:String)=Normalizer.normalize(s,Normalizer.Form.NFKC).lowercase()
     .replace("ä","ae").replace("ö","oe").replace("ü","ue").replace("ß","ss").trim().trimEnd('.')
 fun signature(s:String)=clean(s).replace(Regex("""\s+"""),"")
+private val thousands=Regex("""[+-]?\d{1,3}(?:\.\d{3})+(?:,\d+)?""")
+private val numeric=Regex("""[+-]?(?:\d+[.,]?\d*|[.,]\d+)""")
 fun decimal(s:String,unit:String=""):Double? {
     val v=s.trim().let { if(unit.isNotBlank())it.removeSuffix(unit) else it }.trim()
     val n=if(unit in setOf("€","EUR"))v.removeSuffix("EUR").removeSuffix("€").trim() else v
-    val norm=if(Regex("""[+-]?\d{1,3}(?:\.\d{3})+(?:,\d+)?""").matches(n))n.replace(".","") else n
-    if(!norm.matches(Regex("""[+-]?(?:\d+[.,]?\d*|[.,]\d+)""")))return null
+    val norm=if(thousands.matches(n))n.replace(".","") else n
+    if(!numeric.matches(norm))return null
     return norm.replace(',','.').toDoubleOrNull()?.takeIf { it.isFinite() }
 }
 data class Grade(val score:Int,val missing:List<String> = emptyList()) { val correct get()=score==100 }
@@ -86,16 +88,25 @@ private data class Observation(val q:Exercise,val a:Attempt) {
 }
 
 /** Causal replay. Only pre-answer features enter the hidden layer, never game rewards. */
-class Mind(val bank:List<Exercise>,val history:List<Attempt>) {
-    val byId=bank.associateBy { it.id }
+class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>,previous:Mind?) {
+    constructor(bank:List<Exercise>,history:List<Attempt>):this(bank,history,null)
+    fun after(a:Attempt)=Mind(bank,(history+a).takeLast(4096),this)
+    val byId:Map<String,Exercise> =previous?.byId ?: bank.associateBy { it.id }
     val last=history.associateBy { it.id }
     private val seen=ArrayList<Observation>()
     private val random=Random(311)
-    private val layer=Array(12) { DoubleArray(19) { random.nextDouble(-.37,.37) } }
+    private val layer=Array(12) { DoubleArray(20) { random.nextDouble(-.37,.37) } }
     private val head=DoubleArray(12)
     private var bias=0.0
     private val replay=ArrayList<Pair<DoubleArray,Observation>>()
     private fun flag(b:Boolean)=if(b)1.0 else 0.0
+    // Estimate retention at the current interval. Only earlier attempts are available during replay.
+    private val prior=hashMapOf<String,Attempt>()
+    private fun retention(last:Attempt?,now:Long):Double {
+        if(last==null || last.points<100 || last.aided)return 0.0
+        val ratio=(now-last.at).coerceAtLeast(0L).toDouble()/(last.due-last.at).coerceAtLeast(600000L)
+        return .85.pow(ratio)
+    }
     private fun inputs(q:Exercise,now:Long,written:Boolean):DoubleArray {
         var mass=.42
         var gain=0.0
@@ -117,7 +128,7 @@ class Mind(val bank:List<Exercise>,val history:List<Attempt>) {
             gain+=w*(e.quality-.7)
             if(e.a.written)raw+=w*(e.quality-.7)
             if((shared || old.topic==q.topic) && !e.a.retry && !old.open && age<35)support+=old.family
-            if(e.a.ms in 1500L..900000L && e.a.points==100 && !e.a.aided) {
+            if(e.a.ms in 1500L..900000L && e.a.points==100 && !e.a.aided && !e.a.retry && e.a.written==written) {
                 val ratio=(e.a.ms/1000.0/old.seconds).coerceIn(.35,3.0)
                 valid+=w; seconds+=w*ratio; speed+=w*(ratio-1.0)
             }
@@ -126,7 +137,7 @@ class Mind(val bank:List<Exercise>,val history:List<Attempt>) {
             flag(q.kind==Kind.TERM),flag(q.kind==Kind.MULTI),flag(q.open),flag("mehrstufig" in q.tags),
             flag("Einheiten" in q.tags),flag("Prozent" in q.tags),flag("Belegauswahl" in q.tags || "Anlage" in q.tags),
             flag("Praxisfall" in q.tags),min(1.0,q.prompt.length/250.0),flag(q.exam=="AP1"),
-            flag(q.exam=="AP2"),q.field/12.0,1.0,seconds/valid,support.size.toDouble())
+            flag(q.exam=="AP2"),q.field/12.0,1.0,retention(prior[q.id],now),seconds/valid,support.size.toDouble())
     }
     private fun hidden(x:DoubleArray)=DoubleArray(layer.size) { i->
         var sum=0.0
@@ -134,7 +145,7 @@ class Mind(val bank:List<Exercise>,val history:List<Attempt>) {
         tanh(sum)
     }
     private fun read(x:DoubleArray,h:DoubleArray):Double {
-        var z=1.38-1.25*x[4]-.32*x[3]+2.7*x[0]+.5*x[1]+bias
+        var z=1.38-1.25*x[4]-.32*x[3]+2.7*x[0]+.5*x[1]+.65*x[19]+bias
         for(i in h.indices)z+=h[i]*head[i]
         return 1/(1+exp(-z))
     }
@@ -148,30 +159,56 @@ class Mind(val bank:List<Exercise>,val history:List<Attempt>) {
             for(j in layer[i].indices)layer[i][j]=(layer[i][j]+d*x[j]).coerceIn(-1.0,1.0)
         }
     }
-    init {
-        history.takeLast(512).forEach { a->
-            val q=byId[a.id] ?: return@forEach
-            val x=inputs(q,a.at,a.written)
-            val e=Observation(q,a)
-            adapt(x,e,.043)
-            if(replay.size>=8) replay[random.nextInt(replay.size)].let { adapt(it.first,it.second,.012) }
-            seen+=e;replay+=x to e
+    private fun observe(a:Attempt) {
+        val q=byId[a.id] ?: return
+        val x=inputs(q,a.at,a.written)
+        val e=Observation(q,a)
+        adapt(x,e,.043)
+        if(replay.size>=8) {
+            val index=Random(311 xor replay.size).nextInt(replay.size)
+            replay[index].let { adapt(it.first,it.second,.012) }
         }
+        seen+=e
+        replay+=x to e
+        prior[q.id]=a
+    }
+    init {
+        // Sliding window with a 128-example stride. Copy only learned parameters and
+        // immutable observations. Rebase periodically so reloads reproduce the same state.
+        val start=((history.size-512).coerceAtLeast(0)+127)/128*128
+        if(previous!=null && previous.history.size<4096 && history.size-start==previous.seen.size+1) {
+            for(i in layer.indices)previous.layer[i].copyInto(layer[i])
+            previous.head.copyInto(head)
+            bias=previous.bias
+            seen.addAll(previous.seen)
+            replay.addAll(previous.replay)
+            prior.putAll(previous.prior)
+            observe(history.last())
+        } else history.drop(start).forEach(::observe)
     }
     fun predict(q:Exercise,now:Long,written:Boolean=true):Prediction {
         val x=inputs(q,now,written)
-        return Prediction(read(x,hidden(x)),(x[19]*q.seconds).roundToInt(),x[20].toInt())
+        return Prediction(read(x,hidden(x)),(x[20]*q.seconds).roundToInt(),x[21].toInt())
     }
     fun record(q:Exercise,g:Grade,ms:Long,written:Boolean,aided:Boolean,origin:String,now:Long):Attempt {
         val previous=last[q.id]
+        val retry=previous!=null && now-previous.at<600000
+        val forecast=predict(q,now,written)
         val gap=when {
             g.score<50->600000L
             !g.correct || aided->3600000L
-            previous?.points==100->((previous.due-previous.at)*if(written)2.5 else 1.8).toLong().coerceIn(DAY,60*DAY)
-            else->DAY
+            retry->(previous!!.due-now).coerceIn(600000L,60*DAY)
+            q.open->DAY
+            previous?.points!=100 || previous.aided->DAY
+            now<previous.due->(previous.due-now).coerceIn(600000L,60*DAY)
+            else->{
+                val surprise=(1-retention(previous,now)).coerceAtMost(.6)
+                val mastery=forecast.probability.coerceIn(.35,.95)
+                val gain=1+(if(written)1.3 else .85)*mastery+surprise
+                ((previous.due-previous.at)*gain).toLong().coerceIn(DAY,60*DAY)
+            }
         }
-        return Attempt(q.id,now,g.score,ms,written,aided,predict(q,now,written).probability,now+gap,origin,
-            previous!=null && now-previous.at<600000)
+        return Attempt(q.id,now,g.score,ms,written,aided,forecast.probability,now+gap,origin,retry)
     }
     val gaps:List<Gap> by lazy {
         val recent=seen.takeLast(150).asReversed().filterNot { it.a.retry || it.q.open }
@@ -203,12 +240,12 @@ class Mind(val bank:List<Exercise>,val history:List<Attempt>) {
         val rng=Random(seed)
         val weak=target
         val gap=gaps.take(3)
-        val priority=pool.map { q->
+        if(pool.isEmpty() || count<=0)return emptyList()
+        val rough=pool.map { q->
             val old=last[q.id]
-            val probability=if(seen.isEmpty()).66 else predict(q,now,recall || !q.choice).probability
             val value=when {
                 old==null->18.0
-                old.due<=now->30.0+(100-old.points)*.15
+                old.due<=now->30.0+(100-old.points)*.15+8*(1-retention(old,now))
                 else->-16.0
             }
             val rank=value+when {
@@ -216,8 +253,32 @@ class Mind(val bank:List<Exercise>,val history:List<Attempt>) {
                 weak?.topic==q.topic->20
                 gap.any { it.fits(q) }->12
                 else->0
-            }-7*abs(q.level-level)-min(1.0,seen.size/16.0)*abs(probability-.66)*45+rng.nextDouble(18.0)
+            }-7*abs(q.level-level)+rng.nextDouble(18.0)
             q to rank
+        }.sortedByDescending { it.second }
+        // Keep separate retrieval lanes for overdue, unseen and transfer questions.
+        // Expensive similarity and neural scoring only run on the shortlist.
+        val width=max(96,count*6)
+        val shortlist=if(rough.size<=width || seen.isEmpty())rough else {
+            val candidates=linkedMapOf<String,Pair<Exercise,Double>>()
+            fun keep(k:Int,accept:(Exercise)->Boolean) {
+                val unique=hashSetOf<String>()
+                for(item in rough) {
+                    val q=item.first
+                    if(accept(q) && unique.add(q.family))candidates[q.id]=item
+                    if(unique.size>=k)break
+                }
+            }
+            keep(width){true}
+            keep(width/3){(last[it.id]?.due ?: Long.MAX_VALUE)<=now}
+            keep(width/3){it.id !in last}
+            if(weak!=null)keep(count){it.skill==weak.skill && it.family!=weak.family && it.id !in last}
+            if(candidates.size<count)rough.take(count).forEach { candidates[it.first.id]=it }
+            candidates.values.toList()
+        }
+        val priority=if(seen.isEmpty())shortlist.map { it.first } else shortlist.map { (q,rank)->
+            val p=predict(q,now,recall || !q.choice).probability
+            q to rank-min(1.0,seen.size/16.0)*abs(p-.66)*45
         }.sortedByDescending { it.second }.map { it.first }
         val fresh=priority.filter { it.id !in last }
         val due=priority.filter { (last[it.id]?.due?:Long.MAX_VALUE)<=now }

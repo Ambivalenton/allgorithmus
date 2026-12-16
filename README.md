@@ -4,10 +4,16 @@
 
 Lunaut startet als eigene Installation mit der Kennung `de.tomczyk.lunaut` und Version 1.0. Lernstände werden ausschließlich auf dem Gerät angelegt. Eine vorhandene ältere App bleibt separat installiert. Eine Deinstallation von Lunaut löscht auch den zugehörigen lokalen Verlauf.
 
+## Neu in 1.0.1
+
+Jeder Planet hat eine eigene Bahn. Die Farbe steht für das Fach und das Symbol für die Aufgabenform. Tippe auf einen Planeten, um seine Monde zu sehen. Ein zweiter Tipp auf einen Mond zeigt den Bonus und die Aufgabenform. Erst die untere Aktion bestätigt das Ziel. Das Kreuz oben führt zur Karte zurück. Dein Platz auf der bisherigen Reise bleibt erhalten.
+
+Das Reglersymbol auf dem Startbildschirm öffnet direkt die Designs. Auf der Karte erreichst du sie über Bordcomputer, Diagrammsymbol und Design. Zur Auswahl stehen Hell, Dunkel, AMOLED, Systemfarbe, Bunt und Schwarz-Weiß. Die Systemfarbe folgt auf Android ab 12 der Gerätepalette, auf älteren Geräten der Helligkeit. Ein adaptives Symbol mit eigener monochromer Ebene erlaubt dem Launcher, das Symbol unabhängig davon einzufärben. Die entsprechende Einstellung des Launchers muss aktiv sein.
+
 ## Zwei Wege ins Training
 
 - **Reise**. Luna fängt einen Fehler pro System ab. Bit belohnt Serien. Vega bringt mehr Punkte und Kristalle von Monden mit. Tippe auf einen unbesuchten Planeten und entscheide dich vor dem Start zwischen dem Shop mit anschließender Mission und einem der Monde. Die Entscheidung bindet diese Umlaufbahn für den aktuellen Besuch.
-- **Quiz**. Kombiniere Fach, Thema, Prüfungsteil, Lernfeld, Niveau, Format, Umfang und Uhr. Wähle eine zufällige Runde, Lernbedarf, markierte Aufgaben, offene Fehler, eigene Importe oder eine zusammenhängende Fallakte. In den Anlagen kannst du Angebotszeilen markieren. Mit Hardcore verschwindet die Auswahl. Bei Mehrfachwahl trennst du zwei Antworten mit einem Semikolon.
+- **Quiz**. Kombiniere Fach, Thema, Prüfungsteil, Lernfeld, Niveau, Format, Umfang und Uhr. Wähle eine zufällige Runde, Lernbedarf, markierte Aufgaben, offene Fehler, eigene Importe oder eine zusammenhängende Fallakte. In den Anlagen kannst du Angebotszeilen markieren. Mit „Freitext“ verschwindet die Auswahl im Quiz, mit „Hardcore“ auf der Reise. Bei Mehrfachwahl trennst du zwei Antworten mit einem Semikolon.
 
 Das Diagrammsymbol oben rechts öffnet das Lernprofil und den Import. In der Reise liegt der Zugang auch im Bordcomputer. Bei einer laufenden Aufgabe kannst du die App schließen. Lunaut speichert die letzte abgegebene Antwort und setzt die Bearbeitungszeit beim Wechsel in den Hintergrund aus. Das Kreuz zum Aufgeben einer laufenden Reise verlangt eine Bestätigung.
 
@@ -21,7 +27,7 @@ Die Basis hängt von Niveau, Antwortform und Tempo ab. Zuerst erhöhen die aktiv
 
 ## Katalog und persönliches Lernmodell
 
-Der [Katalog](docs/katalog.md) enthält 5.400 eigene Übungsaufgaben mit Varianten. Das Quiz kann [Markdown-Pakete](docs/beispiel.md) ergänzen. Unter „Fragenpakete“ erzeugt die App auf Wunsch einen kopierbaren Prompt aus festen Bausteinen. Die Wahl der externen KI und das Übertragen des Texts bleiben dir überlassen. Die App hat keine Internetberechtigung. Jeder Import erfordert eine Bestätigung, ist deaktivierbar und kann die Highscore-Wertung nicht direkt verändern.
+Der [Katalog](docs/katalog.md) enthält 5.460 eigene Übungsaufgaben mit Varianten. Das Quiz kann [Markdown-Pakete](docs/beispiel.md) ergänzen. Unter „Fragenpakete“ erzeugt die App auf Wunsch einen kopierbaren Prompt aus festen Bausteinen. Die Wahl der externen KI und das Übertragen des Texts bleiben dir überlassen. Die App hat keine Internetberechtigung. Jeder Import erfordert eine Bestätigung, ist deaktivierbar und kann die Highscore-Wertung nicht direkt verändern.
 
 Das lokale Lernmodell kombiniert die letzten Versuche mit einer zeitlich gewichteten Ähnlichkeitssuche und einem kleinen neuronalen Netz. Der technische Ablauf, die Grenzen und die Prüfschritte stehen in [Lernmodell und Auswertung](docs/lernen.md).
 

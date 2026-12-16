@@ -34,7 +34,9 @@ class FlowTest {
         settle()
     }
     private fun tap(text:String) {
-        ui.onNodeWithText(text).performScrollTo().performClick()
+        val item=ui.onNodeWithText(text)
+        if(!item.isDisplayed())item.performScrollTo()
+        item.performClick()
         settle()
     }
     private fun render(name:String) {
@@ -56,7 +58,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)5400 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)5460 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.flight==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -92,7 +94,11 @@ class FlowTest {
         step { launch(Pilot.VEGA,seed) }
         render("Schmal")
         val m=vm.state.flight!!.map.worlds[0].moons.indexOf(Moon.LAB)
-        step { land(0,m) }
+        ui.onNodeWithTag("planet-0").performClick()
+        settle()
+        ui.onNodeWithTag("moon-$m").performClick()
+        render("Mond")
+        tap("Zum Mond fliegen")
         val puzzle=vm.state.flight!!
         render("Byte")
         step { unlock(puzzle.cipher) }
@@ -106,10 +112,62 @@ class FlowTest {
         step { answer(r,mind.byId.getValue(r.current!!).solution,emptySet(),true,r.clock*1000L) }
         check(vm.state.round!!.expired && vm.state.round!!.correct==0)
     }
+    @Test fun allLooksAndDenseOrbits() {
+        settle()
+        val seed=(0..9999).first {val map=galaxy(it,77);map.worlds.size==13 && map.suns.size==3}
+        step { move(Flight(seed,Pilot.BIT,77)) }
+        for(look in Look.entries) {
+            step {opt(look=look)}
+            render("Map"+look.name)
+            check(vm.ledger.read().look==look)
+        }
+        step {opt(look=Look.DARK)}
+        ui.onNodeWithTag("planet-11").performClick()
+        settle()
+        ui.onNodeWithText("Im Shop landen").assertExists()
+        ui.onNodeWithContentDescription("Zurück zur Karte").performClick()
+        settle()
+        ui.onNodeWithTag("planet-11").assertExists()
+        val second=(0..9999).first { val m=galaxy(it,2);m.worlds.size==6 && m.suns.size==1 }
+        step {move(Flight(second,Pilot.LUNA,2))}
+        render("System2")
+        val worlds=vm.state.flight!!.map.worlds
+        for(i in worlds.indices) {
+            ui.onNodeWithTag("planet-$i").performClick()
+            settle()
+            ui.onNodeWithText(worlds[i].name).assertIsDisplayed()
+            ui.onNodeWithText("Im Shop landen").assertIsDisplayed()
+            ui.onNodeWithContentDescription("Zurück zur Karte").performClick()
+            settle()
+        }
+    }
+    @Test fun launcherThemeAndPaperFilters() {
+        settle()
+        val icon=ui.activity.getDrawable(R.mipmap.lunaut) as android.graphics.drawable.AdaptiveIconDrawable
+        check(icon.monochrome!=null)
+        val old=org.json.JSONObject(Save(Flight(4,Pilot.LUNA)).json()).apply { remove("look") }
+        val fallback=decode(old.toString())
+        check(fallback.look==Look.DARK && fallback.flight?.seed==4)
+        ui.onNodeWithContentDescription("Design und Bewegung").performClick()
+        settle()
+        ui.onNodeWithText("AMOLED").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Profil schließen").performClick()
+        settle()
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        ui.onNodeWithText("Prüfung & Niveau").performClick()
+        settle()
+        ui.onNodeWithText("Digitales Geschäftsmodell").performClick()
+        settle()
+        val selected=vm.filter.pool(vm.mind,emptySet())
+        check(selected.isNotEmpty() && selected.all {it.exam=="AP2" && "Digitales Geschäftsmodell" in it.tags})
+    }
     @Test fun travelShopAndQuiz() {
         settle()
         step {launch(Pilot.LUNA,827)}
         render("Map")
+        ui.onNodeWithTag("planet-0").performClick()
+        render("Zoom")
         tap("Im Shop landen")
         render("Shop")
         step { move(state.flight!!.let { it.buy(it.offers.first()) }) }
@@ -128,6 +186,8 @@ class FlowTest {
         check(vm.state.flight!!.trail==mapOf(0 to -1))
         step {move(state.flight!!.copy(trail=mapOf(0 to -1,1 to 0,2 to -1)))}
         render("Boss")
+        ui.onNodeWithTag("sun-0").performClick()
+        render("Sonne")
         tap("Herausfordern")
         render("Fight")
         check(vm.state.round!!.current=="K000")
@@ -142,7 +202,8 @@ class FlowTest {
         settle()
         render("Quiz")
         step { filter=Filter(Mode.RANDOM,subjects=setOf("Datenbanken"),count=2,recall=true) }
-        tap("Quiz starten · 2")
+        ui.onNodeWithText("Quiz starten · 2").performClick()
+        settle()
         render("Recall")
         repeat(2) {
             tap("Weiß ich nicht")
@@ -154,6 +215,13 @@ class FlowTest {
         ui.onNodeWithContentDescription("Lernprofil und Pakete").performClick()
         settle()
         render("Profil")
+        ui.onNodeWithText("Design").performClick()
+        render("Design")
+        ui.onNodeWithText("Hell").performClick()
+        settle()
+        check(vm.state.look==Look.LIGHT)
+        ui.onNodeWithContentDescription("Profil schließen").performClick()
+        render("Light")
         check(vm.state.flight!!.sector==2)
         check(vm.mind.history.size==7)
         val expected=vm.state
