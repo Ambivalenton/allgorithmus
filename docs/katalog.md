@@ -99,6 +99,6 @@ Der Abgleich mit den öffentlichen AP1-Rückblicken für Frühjahr und Herbst 20
 
 ## Technische Trennung
 
-[build_sample.py](../tools/build_sample.py) baut aus den Textquellen, [calculations.py](../tools/calculations.py) und [workshop.py](../tools/workshop.py) eine SQLite-Datenbank nach [catalog.sql](../app/src/main/assets/catalog.sql). Der Android-Code lädt die Datenbank schreibgeschützt. Für eine andere Quelle ist die Funktion `bundled` in [Ledger.kt](../app/src/main/java/de/tomczyk/allgorithmus/Ledger.kt) der Übergabepunkt. Die Datenbank mit den Lernversuchen bleibt davon getrennt.
+[build_sample.py](../tools/build_sample.py) baut aus den Textquellen, [calculations.py](../tools/calculations.py) und [workshop.py](../tools/workshop.py) eine SQLite-Datenbank nach [catalog.sql](../app/src/main/assets/catalog.sql). Der Android-Code lädt die Datenbank schreibgeschützt. Für eine andere Quelle ist die Funktion `bundled` in [Ledger.kt](../app/src/main/java/de/ambivalenton/allgorithmus/Ledger.kt) der Übergabepunkt. Die Datenbank mit den Lernversuchen bleibt davon getrennt.
 
 Die Prüfung vergleicht den ausgelieferten SQLite-Inhalt auf Feldebene mit einem frischen Aufbau. Der Modelltest prüft alle Musterlösungen, die gebundenen Antwortmengen und die freie Eingabe. Bei der Bearbeitung IDs stabil lassen und bei fachlich veränderter Lösung eine neue ID vergeben. Vor einer neuen Veröffentlichung die betroffenen Varianten und Erklärungen gemeinsam lesen.

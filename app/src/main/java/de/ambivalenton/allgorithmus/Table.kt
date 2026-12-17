@@ -1,0 +1,790 @@
+@file:OptIn(ExperimentalMaterial3Api::class,ExperimentalLayoutApi::class)
+package de.ambivalenton.allgorithmus
+
+import android.content.Intent
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.*
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.zIndex
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** Short names of the twelve learning fields as the catalog uses them. */
+fun fieldTitle(f:Int)=when(f) {
+    1->"Unternehmen und Rolle"; 2->"IT-Arbeitsplatz"; 3->"Netzwerke"; 4->"IT-Sicherheit"; 5->"Software und Daten"
+    6->"Service"; 7->"Projekte"; 8->"Beschaffung"; 9->"IT-Lösungen betreiben"; 10->"Kaufmännische Steuerung"
+    11->"Datenanalyse"; 12->"Digitalisierung und Prozesse"; else->"Gemischt"
+}
+@Composable fun formatTint(f:Format)=when(f) {
+    Format.CHOICE->Iris; Format.GAP->Sea; Format.MULTI->palette[3]; Format.NUMBER->Honey; Format.TYPED->Volt; Format.FREE->Flare
+}
+val cometRules=listOf("Ziele +25 %","Kleine Planeten zahlen keine Funken","Revanche erst nach drei Kämpfen","Ein Tausch weniger",
+    "Rivalen mit zwei Regeln","Zeitlimit im ganzen Lauf","Module verfallen nach acht Kämpfen","Nur eine Hülle")
+
+// ---- Shared pieces --------------------------------------------------------------------------
+
+@Composable fun Hulls(v:Voyage) {
+    Row(Modifier.semantics(mergeDescendants=true) { contentDescription="Hüllen ${v.hulls} von ${v.hullsMax}" },
+        horizontalArrangement=Arrangement.spacedBy(2.dp)) {
+        repeat(v.hullsMax) { i-> Glyph(7,if(i<v.hulls)Rose else Haze.copy(.3f),Modifier.size(20.dp)) }
+    }
+}
+@Composable fun Funds(n:Int) {
+    val calm=LocalCalm.current
+    Row(Modifier.background(Honey.copy(.15f),CircleShape).padding(horizontal=10.dp,vertical=5.dp)
+        .semantics(mergeDescendants=true) { contentDescription="$n Funken" },verticalAlignment=Alignment.CenterVertically) {
+        Glyph(G.COIN,Honey,Modifier.size(18.dp))
+        Spacer(Modifier.width(4.dp))
+        AnimatedContent(n,transitionSpec={
+            if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
+            else if(targetState>initialState)(slideInVertically { it }+fadeIn()) togetherWith (slideOutVertically { -it }+fadeOut())
+            else (slideInVertically { -it }+fadeIn()) togetherWith (slideOutVertically { it }+fadeOut())
+        },label="Funken") { Digit("$it",16,Honey) }
+    }
+}
+@Composable fun VoyageBar(v:Voyage,board:()->Unit) {
+    Line {
+        Knob(17,"Bordcomputer",click=board)
+        Column(Modifier.weight(1f)) {
+            Label(v.mode.title.uppercase()+if(v.comet>0)" · K${v.comet}" else "",Haze)
+            Title("System ${v.system}",19)
+        }
+        Hulls(v)
+        Funds(v.funds)
+    }
+}
+@Composable fun AdaHint(s:Save,v:Voyage?,key:String,text:String,vm:Cabin) {
+    val show=key !in s.meta.hints && (v?.tutorial==true || s.meta.runs<=2)
+    AnimatedVisibility(show,enter=expandVertically()+fadeIn(),exit=shrinkVertically()+fadeOut()) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Sea.copy(.12f)).border(1.dp,Sea.copy(.3f),RoundedCornerShape(24.dp))
+            .padding(12.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+            Face(Guide.ADA,Modifier.size(52.dp),Mood.HAPPY)
+            Column(Modifier.weight(1f)) {
+                Label("ADA · BORDINTELLIGENZ",Sea)
+                Copy(text,Milk,14)
+            }
+            Knob(5,"Hinweis schließen",Sea){vm.hint(key)}
+        }
+    }
+}
+
+/** Ring colours mark editions on cards and modules. */
+@Composable private fun editionBrush(e:Edition):Brush? {
+    val t by drift(3600)
+    return when(e) {
+        Edition.NONE->null
+        Edition.CHROME->Brush.linearGradient(listOf(Color(0xffe8ecf5),Color(0xff8a93a8),Color(0xfff7f9ff)))
+        Edition.NEBULA->Brush.linearGradient(listOf(Iris,Flare.copy(.8f),Iris))
+        Edition.AURORA->Brush.sweepGradient(listOf(Sea,Iris,Honey,Volt,Sea).let { c-> val k=(t*c.size).toInt()%c.size; c.drop(k)+c.take(k) })
+        Edition.ANTIMATTER->Brush.linearGradient(listOf(Milk,Night,Milk))
+    }
+}
+
+@Composable fun ModuleTile(m:Owned,v:Voyage,modifier:Modifier=Modifier) {
+    val d=m.def
+    val color=tint(d.family)
+    val f=v.fight
+    val off=m.idle>0 || (f!=null && (m.uid in f.disabled || (Rule.PRIVACY in f.rules && d.family==Family.ECONOMY)))
+    val ring=editionBrush(m.edition)
+    val shape=RoundedCornerShape(18.dp)
+    Column(modifier.width(66.dp).clip(shape).background(color.copy(if(off).05f else .14f))
+        .then(if(ring!=null)Modifier.border(2.dp,ring,shape) else Modifier.border(1.dp,color.copy(.25f),shape))
+        .padding(vertical=7.dp,horizontal=4.dp).graphicsLayer { alpha=if(off).45f else 1f },
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
+        Box(contentAlignment=Alignment.Center) {
+            Emblem(d.family,color,Modifier.size(32.dp))
+            val counter=m.counter+m.bonus.values.sum()
+            if(counter>0)Text("+$counter",Modifier.align(Alignment.TopEnd).offset(10.dp,(-4).dp).background(Honey,CircleShape).padding(horizontal=4.dp),
+                Ink,fontSize=9.sp,fontWeight=FontWeight.Bold,style=digits)
+        }
+        Text(d.name,color=Milk,fontSize=10.sp,lineHeight=12.sp,maxLines=2,textAlign=TextAlign.Center,overflow=TextOverflow.Ellipsis,fontFamily=Grotesk,fontWeight=FontWeight.Medium)
+        when {
+            m.lease>0->Text("Rate ${m.lease}",color=Sea,fontSize=9.sp)
+            m.idle>0->Text("im Bau ${m.idle}",color=Haze,fontSize=9.sp)
+            m.life>0->Text("noch ${m.life}",color=Rose,fontSize=9.sp)
+        }
+    }
+}
+@Composable private fun EmptySlot() {
+    val shape=RoundedCornerShape(18.dp)
+    Box(Modifier.width(66.dp).height(76.dp).clip(shape).border(1.dp,Haze.copy(.25f),shape),contentAlignment=Alignment.Center) {
+        Glyph(12,Haze.copy(.4f),Modifier.size(18.dp))
+    }
+}
+
+/** Modules act from left to right. Long press and drag to reorder; TalkBack offers the same as actions. */
+@Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,open:(Owned)->Unit) {
+    val density=LocalDensity.current
+    val slot=with(density){ 74.dp.toPx() }
+    var dragging by remember { mutableIntStateOf(-1) }
+    var offset by remember { mutableFloatStateOf(0f) }
+    val modules=v.modules
+    val target=if(dragging<0)-1 else (dragging+(offset/slot).roundToInt()).coerceIn(0,(modules.size-1).coerceAtLeast(0))
+    val fx=LocalSound.current
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("modules"),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        modules.forEachIndexed { i,m->
+            key(m.uid) {
+                val shift=when {
+                    dragging<0 || i==dragging->0f
+                    i in (dragging+1)..target->-slot
+                    i in target until dragging->slot
+                    else->0f
+                }
+                val moved by animateFloatAsState(shift,spring(.8f,500f),label="Platz")
+                ModuleTile(m,v,Modifier.zIndex(if(i==dragging)1f else 0f).testTag("module-$i")
+                    .graphicsLayer {
+                        translationX=if(i==dragging)offset else moved
+                        val lift=if(i==dragging)1.08f else 1f
+                        scaleX=lift;scaleY=lift
+                    }
+                    .semantics {
+                        if(editable)customActions=listOfNotNull(
+                            if(i>0)CustomAccessibilityAction("Nach links"){vm.moveModule(i,i-1);true} else null,
+                            if(i<modules.lastIndex)CustomAccessibilityAction("Nach rechts"){vm.moveModule(i,i+1);true} else null)
+                    }
+                    .pointerInput(m.uid,i,editable) {
+                        if(editable)detectDragGesturesAfterLongPress(
+                            onDragStart={ dragging=i;offset=0f;fx.cue(Cue.TAP) },
+                            onDrag={ change,amount-> change.consume();offset+=amount.x },
+                            onDragEnd={
+                                val to=(i+(offset/slot).roundToInt()).coerceIn(0,modules.lastIndex)
+                                dragging=-1;offset=0f
+                                if(to!=i)vm.moveModule(i,to)
+                            },
+                            onDragCancel={ dragging=-1;offset=0f })
+                    }
+                    .clickable(onClickLabel="Details") { open(m) })
+            }
+        }
+        repeat(v.freeSlots) { EmptySlot() }
+    }
+}
+
+@Composable fun ModuleSheet(vm:Cabin,v:Voyage,m:Owned,close:()->Unit) {
+    val d=m.def
+    val color=tint(d.family)
+    val index=v.modules.indexOfFirst { it.uid==m.uid }
+    val canEdit=v.fight?.active?.let { it<0 } ?: true
+    ModalBottomSheet(onDismissRequest=close,containerColor=Panel) {
+        Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).padding(bottom=24.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Line {
+                Emblem(d.family,color,Modifier.size(56.dp))
+                Column(Modifier.weight(1f)) {
+                    Title(d.name,24)
+                    Label(d.rarity.title+" · "+d.family.title+" · Form: "+d.family.shape,tint(d.rarity))
+                }
+            }
+            Copy(d.effect,Milk,18)
+            Tile(tint=Loft,pad=14) {
+                Label("FACHBEGRIFF",Sea)
+                Copy(d.term,Milk,15)
+            }
+            if(m.edition!=Edition.NONE)Pill(m.edition.title+" · "+m.edition.effect,Iris)
+            if(m.counter>0)Pill("Gewachsen · +${m.counter}",Lime)
+            if(m.bonus.isNotEmpty())Copy("Kaizen · "+m.bonus.entries.joinToString { "${it.key.title} +${it.value}" },Lime,14)
+            if(m.lease>0)Copy("Leasing: noch ${m.lease} Raten zu je 2 Funken. Danach gehört das Modul dir.",Sea,14)
+            if(m.life>0)Copy("Verfällt nach ${m.life} weiteren Kämpfen.",Rose,14)
+            if(d.key=="nutzwertanalyse") {
+                Label("GEWICHTETES FORMAT")
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    for(f in Format.entries)FilterChip(m.param==f.ordinal,{vm.weigh(m.uid,f)},{Text(f.title)},enabled=canEdit)
+                }
+            }
+            if(index>=0 && v.modules.size>1)Line {
+                OutlinedButton({vm.moveModule(index,index-1)},Modifier.weight(1f),enabled=canEdit && index>0){Text("Nach links")}
+                OutlinedButton({vm.moveModule(index,index+1)},Modifier.weight(1f),enabled=canEdit && index<v.modules.lastIndex){Text("Nach rechts")}
+            }
+            val value=v.sellValue(m)
+            OutlinedButton({vm.sell(m.uid);close()},Modifier.fillMaxWidth().heightIn(min=50.dp),enabled=canEdit && !vm.busy) {
+                Text(if(m.lease>0)"Zurückgeben" else "Verkaufen · +$value Funken",color=Rose)
+            }
+        }
+    }
+}
+
+@Composable fun ToolShelf(vm:Cabin,v:Voyage,selected:Int,fight:Boolean) {
+    var open by remember { mutableIntStateOf(-1) }
+    if(v.tools.isEmpty() && v.toolSlots==0)return
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp),
+        verticalAlignment=Alignment.CenterVertically) {
+        Label("WERKZEUG ${v.tools.size}/${v.toolSlots}",Haze)
+        v.tools.forEachIndexed { i,t->
+            AssistChip({open=i},{Text(t.title)},leadingIcon={Glyph(t.glyph,Sea,Modifier.size(18.dp))},modifier=Modifier.testTag("tool-$i"))
+        }
+    }
+    val tool=v.tools.getOrNull(open)
+    if(tool!=null)AlertDialog(onDismissRequest={open=-1},icon={Glyph(tool.glyph,Sea,Modifier.size(28.dp))},
+        title={Title(tool.title,22)},
+        text={Copy(tool.text+if(tool.target)"\n\nWirkt auf die ausgewählte Handkarte." else "",Milk)},
+        dismissButton={TextButton({vm.discard(open);open=-1}){Text("Abwerfen",color=Rose)}},
+        confirmButton={TextButton({vm.use(open,selected);open=-1},enabled=fight && !vm.busy && (!tool.target || selected>=0)){
+            Text(if(fight)"Einsetzen" else "Nur im Kampf")
+        }})
+}
+
+// ---- Cards ----------------------------------------------------------------------------------
+
+@Composable fun GameCard(card:Card,q:Exercise?,printed:Pair<Int,Int>,selected:Boolean,locked:Boolean,modifier:Modifier) {
+    val color=formatTint(card.format)
+    val shape=RoundedCornerShape(16.dp)
+    val ring=editionBrush(card.edition)
+    val seal=tint(card.seal)
+    Box(modifier.shadow(if(selected)18.dp else 5.dp,shape,ambientColor=color,spotColor=color).clip(shape)
+        .background(Brush.verticalGradient(listOf(lerp(Panel,color,.22f),Panel)))
+        .then(if(ring!=null)Modifier.border(3.dp,ring,shape) else Modifier.border(if(selected)2.dp else 1.dp,color.copy(if(selected)1f else .4f),shape))
+        .graphicsLayer { alpha=if(locked).5f else 1f }) {
+        Column(Modifier.fillMaxSize().padding(8.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Glyph(card.format.glyph,color,Modifier.size(16.dp))
+                Spacer(Modifier.weight(1f))
+                if(q!=null)Text("LF ${q.field}",color=Haze,fontSize=10.sp,fontFamily=Grotesk,fontWeight=FontWeight.SemiBold)
+            }
+            Text(card.format.title,color=color,fontSize=12.sp,lineHeight=14.sp,fontWeight=FontWeight.Bold,fontFamily=Grotesk,maxLines=1)
+            Text(q?.topic ?: "",color=Milk,fontSize=11.sp,lineHeight=13.sp,maxLines=3,overflow=TextOverflow.Ellipsis)
+            Spacer(Modifier.weight(1f))
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text(printed.first.toString(),Modifier.background(Volt.copy(.2f),RoundedCornerShape(6.dp)).padding(horizontal=4.dp),Volt,
+                    fontSize=11.sp,style=digits,fontWeight=FontWeight.Bold)
+                Text("×",Modifier.padding(horizontal=2.dp),Haze,fontSize=11.sp)
+                Text(printed.second.toString(),Modifier.background(Flare.copy(.2f),RoundedCornerShape(6.dp)).padding(horizontal=4.dp),Flare,
+                    fontSize=11.sp,style=digits,fontWeight=FontWeight.Bold)
+            }
+        }
+        if(card.seal!=Seal.NONE)Text(card.seal.title,Modifier.align(Alignment.TopCenter).offset(y=22.dp).rotate(-6f)
+            .background(seal,RoundedCornerShape(6.dp)).padding(horizontal=6.dp,vertical=1.dp),Ink,fontSize=9.sp,fontWeight=FontWeight.Bold,
+            fontFamily=Grotesk,maxLines=1)
+        Row(Modifier.align(Alignment.BottomEnd).padding(6.dp)) {
+            if(card.peek)Glyph(G.EYE,Sea,Modifier.size(14.dp))
+            if(card.aided)Glyph(21,Honey,Modifier.size(14.dp))
+            if(card.case)Glyph(16,Honey,Modifier.size(14.dp))
+        }
+    }
+}
+
+/** The hand as a fan. Tap selects; the buttons below commit, so nothing is played by accident. */
+@Composable fun Hand(vm:Cabin,v:Voyage,f:Fight,selected:Int,select:(Int)->Unit) {
+    val calm=LocalCalm.current
+    val fx=LocalSound.current
+    val n=f.hand.size
+    val project=Rule.PROJECT in f.rules
+    BoxWithConstraints(Modifier.fillMaxWidth().height(196.dp).testTag("hand")) {
+        val width=min(maxWidth*.34f,112.dp)
+        val height=width*1.45f
+        val step=if(n<=1)0.dp else min(width+6.dp,(maxWidth-width)/(n-1))
+        val start=(maxWidth-(width+step*(n-1)))/2
+        f.hand.forEachIndexed { i,card->
+            key(card.uid) {
+                val q=vm.mind.byId[card.id]
+                val active=card.uid==selected
+                val centre=i-(n-1)/2f
+                val angle by animateFloatAsState(if(calm || active)0f else centre*4.5f,spring(.7f,300f),label="Fächer")
+                val lift by animateDpAsState(if(active)0.dp else 26.dp+(abs(centre)*abs(centre)*3).dp,spring(.62f,320f),label="Anheben")
+                val x by animateDpAsState(start+step*i,spring(.8f,380f),label="Lage")
+                val printed=remember(card,v.stars,q) { if(q==null)0 to 0 else v.printed(card,q,vm.stars[q.field] ?: 0) }
+                val locked=project && i>0
+                GameCard(card,q,printed,active,locked,Modifier.zIndex(if(active)10f else i.toFloat()).offset(x=x,y=lift)
+                    .size(width,height).graphicsLayer { rotationZ=angle;transformOrigin=TransformOrigin(.5f,1.2f) }
+                    .testTag("card-$i")
+                    .semantics {
+                        this.selected=active
+                        contentDescription="${card.format.title}, Lernfeld ${q?.field}, ${q?.topic}, ${printed.first} Energie mal ${printed.second} Fokus"+
+                            (if(card.seal!=Seal.NONE)", Siegel ${card.seal.title}" else "")+(if(locked)", gesperrt" else "")
+                    }
+                    .clickable(enabled=!locked) { fx.cue(Cue.TAP);select(card.uid) })
+            }
+        }
+    }
+}
+
+// ---- Screens --------------------------------------------------------------------------------
+
+@Composable private fun StopNode(v:Voyage,stop:Int,modifier:Modifier) {
+    val current=stop==v.stop
+    val past=stop<v.stop
+    val t by drift(2400)
+    val ring=Honey
+    val calm=LocalCalm.current
+    Column(modifier,horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(if(stop==2)84.dp else 68.dp).drawBehind {
+            if(current) {
+                val pulse=if(calm)0f else (t*2f)%1f
+                drawCircle(ring.copy(.5f*(1-pulse)),size.minDimension/2*(1f+.25f*pulse),style=Stroke(2.dp.toPx()))
+            }
+        }.graphicsLayer { alpha=if(past).45f else 1f },contentAlignment=Alignment.Center) {
+            if(stop==2) {
+                val rival=v.rivalAt(v.system,2)
+                Sun(rival,Modifier.fillMaxSize(.92f),rivalOf(rival)?.name ?: "Sonne")
+            } else Planet(v.fieldAt(v.system,stop),Modifier.fillMaxSize(),stop==1,"${Stop.entries[stop].title} · Lernfeld ${v.fieldAt(v.system,stop)}")
+            if(past)Glyph(5,Sea,Modifier.size(28.dp))
+        }
+        Text(v.name(v.system,stop),color=if(current)Milk else Haze,fontSize=12.sp,lineHeight=14.sp,maxLines=2,textAlign=TextAlign.Center,
+            fontFamily=Grotesk,fontWeight=FontWeight.SemiBold)
+        Text(short(v.target(v.system,stop)),color=if(current)Honey else Haze,fontSize=12.sp,style=digits)
+    }
+}
+
+@Composable fun StarMap(vm:Cabin,s:Save,v:Voyage,lab:()->Unit) {
+    var board by remember { mutableStateOf(false) }
+    var detail by remember { mutableStateOf<Owned?>(null) }
+    if(board)Board(vm,v,{board=false},{vm.retire()})
+    detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
+    if(v.pack!=null)PackOverlay(vm,v)
+    val rival=v.rivalAt(v.system,v.stop)
+    val boss=rivalOf(rival)
+    Screen(16) {
+        VoyageBar(v){board=true}
+        AdaHint(s,v,"map","Jedes System hat drei Halte: zwei Planeten und eine Sonne mit Rivalin oder Rivale. Planeten darfst du für ein Signal überspringen.",vm)
+        Row(Modifier.fillMaxWidth().drawBehind {
+            val y=size.height*.28f
+            drawLine(Color.Gray.copy(.3f),Offset(size.width*.12f,y),Offset(size.width*.86f,y),2.dp.toPx(),
+                pathEffect=PathEffect.dashPathEffect(floatArrayOf(10f,10f)))
+        },horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.Top) {
+            for(stop in 0..2)StopNode(v,stop,Modifier.weight(1f))
+        }
+        Tile(tint=if(boss!=null)Rose.copy(.08f) else Panel) {
+            if(boss==null) {
+                val field=v.fieldAt(v.system,v.stop)
+                Label("${v.kind.title.uppercase()} · LERNFELD $field",palette[field%6])
+                Title(v.name(v.system,v.stop),26)
+                Copy("Schwerpunkt: ${fieldTitle(field)}. Die Lernplanung mischt fällige Wiederholungen dazu.",Milk,15)
+            } else {
+                Label(if(rival==COMMISSION_ID)"SONNE · PRÜFUNG" else "SONNE · RIVALE",Rose)
+                Title(boss.name,26)
+                Copy("Thema: ${boss.topic}",Milk)
+                Copy("„${boss.quote}“",Haze,14)
+                for(rule in v.rulesFor(rival)) {
+                    Line {
+                        Pill(rule.title,Rose,filled=true)
+                        Copy(rule.text,Milk,14,Modifier.weight(1f))
+                    }
+                    Label("Übt: ${rule.intent}",Haze)
+                }
+            }
+            Line {
+                Glyph(G.TARGET,Honey,Modifier.size(20.dp))
+                Copy("Ziel",modifier=Modifier.weight(1f))
+                Digit(number(v.target()),20,Honey)
+            }
+            Line {
+                Glyph(G.COIN,Sea,Modifier.size(20.dp))
+                Copy("Belohnung",modifier=Modifier.weight(1f))
+                Digit(if(v.comet>=2 && v.stop==0)"0" else "+${v.kind.reward}",18,Sea)
+            }
+        }
+        Action(if(boss!=null)"Herausfordern" else "Landen",vm.hasGame && !vm.busy,if(boss!=null)Rose else Iris,23){vm.enter()}
+        if(v.stop<2) {
+            val signal=v.signalAt(v.system,v.stop)
+            OutlinedButton({vm.skipStop()},Modifier.fillMaxWidth().heightIn(min=52.dp).testTag("skip"),enabled=!vm.busy) {
+                Glyph(signal.glyph,Iris,Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Überspringen · ${signal.title}",Modifier.weight(1f))
+            }
+            Copy(signal.text,size=13)
+        }
+        Fold("Bordausrüstung","${v.modules.size}/${v.slots} Module · ${v.tools.size} Werkzeuge") {
+            ModuleRail(vm,v){detail=it}
+            ToolShelf(vm,v,-1,false)
+            StarLevels(v)
+            if(v.vouchers.isNotEmpty())Copy("Gutscheine · "+v.vouchers.joinToString { it.title },Milk,14)
+        }
+    }
+}
+
+@Composable fun StarLevels(v:Voyage) {
+    FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        for(f in Format.entries) {
+            val level=v.stars[f] ?: 0
+            Pill("${f.star} · ${f.title} ${if(level>0)"Stufe $level" else ""}".trim(),formatTint(f),filled=level>0)
+        }
+    }
+}
+
+@Composable fun Table(vm:Cabin,s:Save,v:Voyage,lab:()->Unit) {
+    val f=v.fight ?: return
+    var board by remember { mutableStateOf(false) }
+    var detail by remember { mutableStateOf<Owned?>(null) }
+    var chosen by rememberSaveable(v.id) { mutableIntStateOf(-1) }
+    val project=Rule.PROJECT in f.rules
+    val selected=when {
+        project->f.hand.firstOrNull()?.uid ?: -1
+        f.hand.any { it.uid==chosen }->chosen
+        else->f.hand.firstOrNull()?.uid ?: -1
+    }
+    if(board)Board(vm,v,{board=false},{vm.retire()})
+    detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
+    val rival=rivalOf(f.rival)
+    Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        VoyageBar(v){board=true}
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+            Line {
+                if(rival!=null)Sun(f.rival,Modifier.size(52.dp),rival.name)
+                else Planet(f.field,Modifier.size(52.dp),f.stop==Stop.BIG)
+                Column(Modifier.weight(1f)) {
+                    Label(if(rival!=null)rival.topic.uppercase() else "LERNFELD ${f.field} · ${fieldTitle(f.field).uppercase()}",Haze)
+                    Title(rival?.name ?: v.name(v.system,v.stop),20)
+                }
+                Column(horizontalAlignment=Alignment.End) {
+                    Label("ZÜGE ${f.turns}/${f.turnsMax}",Volt)
+                    Label("TAUSCH ${f.swaps}",Haze)
+                }
+            }
+            if(f.rules.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                for(rule in f.rules)Pill(rule.title+" · "+rule.text,Rose)
+            }
+            if(rival!=null && f.played.isEmpty())Copy("„${rival.quote}“",Haze,14)
+            TargetGauge(f.score,f.target)
+            AdaHint(s,v,"table","Tippe eine Karte an und spiele sie. Danach wählst du, wie sicher du bist: Sicherheit vervielfacht den Fokus, ein Irrtum kostet Punkte.",vm)
+            ModuleRail(vm,v,f.active<0){detail=it}
+            ToolShelf(vm,v,selected,true)
+            if(f.shields.isNotEmpty())Line {
+                Glyph(G.SHIELD,Sea,Modifier.size(18.dp))
+                Copy("Schutz bereit: "+f.shields.joinToString(),Sea,13)
+            }
+        }
+        if(f.active>=0) {
+            Tile(tint=Honey.copy(.12f)) {
+                Copy("Eine Karte liegt schon im Spiel.",Milk)
+                Action("Antwort fortsetzen",!vm.busy,Honey){vm.resumeTrip()}
+            }
+        } else {
+            Hand(vm,v,f,selected){chosen=it}
+            val card=f.hand.firstOrNull { it.uid==selected }
+            val q=card?.let { vm.mind.byId[it.id] }
+            if(card!=null && q!=null) {
+                Line {
+                    Column(Modifier.weight(1f)) {
+                        Label(card.format.title.uppercase()+" · "+q.levelName,formatTint(card.format))
+                        Text(if(card.seal!=Seal.NONE)card.seal.hint else q.subject,color=Milk,fontSize=13.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    }
+                    if(v.ping) {
+                        val p=remember(card.uid,vm.mind) { vm.mind.forecast(q,System.currentTimeMillis(),card.format.typed).mix }
+                        Pill("Ping · ${(p*100).roundToInt()} %",Sea)
+                    }
+                    Label("Stapel ${f.draw.size}",Haze)
+                }
+            }
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    Action("Karte spielen",card!=null && !vm.busy && f.turns>0,formatTint(card?.format ?: Format.CHOICE),3){vm.play(selected)}
+                }
+                FilledTonalButton({vm.swap(selected)},enabled=card!=null && f.swaps>0 && !vm.busy,
+                    modifier=Modifier.heightIn(min=55.dp).semantics { contentDescription="Karte tauschen, ${f.swaps} übrig" }) {
+                    Glyph(G.SWAP,Iris,Modifier.size(20.dp)); Text(" ${f.swaps}",style=digits)
+                }
+            }
+        }
+    }
+}
+
+@Composable fun Debrief(vm:Cabin,v:Voyage) {
+    val o=v.outcome ?: return
+    val ending=v.hulls<=0
+    Screen {
+        Box(Modifier.fillMaxWidth().height(150.dp),contentAlignment=Alignment.Center) {
+            Sky(Modifier.fillMaxSize(),false)
+            Mascot(v.pilot,Modifier.size(130.dp),mood=if(o.won)Mood.CHEER else Mood.WORRY)
+        }
+        Title(if(o.won)"Ziel erreicht!" else "Ziel verfehlt",32,if(o.won)Honey else Rose)
+        TargetGauge(o.score,o.target,label=o.stop.title)
+        if(!o.won)Copy("Es fehlten ${number(o.missing)} Punkte. Falsche Antworten kommen als Revanche zurück.",Milk)
+        if(o.backup)Tile(tint=Sea.copy(.12f)){ Line { Glyph(G.SHIELD,Sea); Copy("Das Backup hat die Hülle gerettet und ist verbraucht.",Milk,modifier=Modifier.weight(1f)) } }
+        if(o.hull)Tile(tint=Rose.copy(.12f)){ Line { Glyph(7,Rose); Copy("Hülle beschädigt · noch ${v.hulls} von ${v.hullsMax}",Milk,modifier=Modifier.weight(1f)) } }
+        if(o.retry)Copy("Die Prüfungskommission gibt dir eine zweite Chance.",Honey)
+        if(o.items.isNotEmpty())Tile {
+            Label("ABRECHNUNG",Haze)
+            for(item in o.items)Line {
+                Copy(item.label,Milk,15,Modifier.weight(1f))
+                Digit((if(item.value>0)"+" else "")+item.value,17,if(item.value>=0)Sea else Rose)
+            }
+            HorizontalDivider(color=Haze.copy(.2f))
+            Line { Copy("Funken",Milk,15,Modifier.weight(1f)); Funds(v.funds) }
+        }
+        Action(if(ending)"Zur Laufbilanz" else "Weiter",!vm.busy,if(o.won)Honey else Iris,3){vm.proceed()}
+    }
+}
+
+@Composable private fun RouteOption(icon:Int,title:String,text:String,tint:Color,tag:String,click:()->Unit) {
+    val fx=LocalSound.current
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(tint.copy(.12f)).border(1.dp,tint.copy(.35f),RoundedCornerShape(28.dp))
+        .clickable { fx.cue(Cue.TAP);click() }.testTag(tag).padding(18.dp),horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=Alignment.CenterVertically) {
+        Box(Modifier.size(52.dp).background(tint.copy(.2f),CircleShape),contentAlignment=Alignment.Center) { Glyph(icon,tint,Modifier.size(28.dp)) }
+        Column(Modifier.weight(1f)) { Title(title,20); Copy(text,Milk,14) }
+        Glyph(3,tint)
+    }
+}
+@Composable fun Crossroads(vm:Cabin,v:Voyage) {
+    var board by remember { mutableStateOf(false) }
+    if(board)Board(vm,v,{board=false},{vm.retire()})
+    val moon=v.moon ?: Moon.FOUND
+    Screen {
+        VoyageBar(v){board=true}
+        Title("Kurs wählen",30)
+        Copy("Vor dem Shop liegt ein Mond. Er hilft dir mit einer Aufgabe, kostet aber den Rabatt.",Milk)
+        RouteOption(G.SHOP,"Direkt zum Shop","Alles kostet 1 Funken weniger.",Sea,"route-shop"){ if(!vm.busy)vm.route(false) }
+        RouteOption(G.MOON,"Mond · ${moon.title}",moon.text,Iris,"route-moon"){ if(!vm.busy)vm.route(true) }
+    }
+}
+@Composable fun MoonView(vm:Cabin,v:Voyage) {
+    if(v.moon==Moon.LAB) { Cipher(vm,v);return }
+    Screen {
+        Title("Mond · ${v.moon?.title ?: ""}",28)
+        Copy("Die Mondaufgabe ist nicht mehr verfügbar.",Milk)
+        Action("Weiter zum Shop",!vm.busy){vm.cipher(-1)}
+    }
+}
+@Composable private fun Cipher(vm:Cabin,v:Voyage) {
+    val goal=remember(v.nonce) { v.cipher() }
+    var bits by rememberSaveable(v.nonce) { mutableIntStateOf(0) }
+    val fx=LocalSound.current
+    Screen {
+        Line {
+            Face(Guide.ADA,Modifier.size(58.dp),Mood.FOCUS)
+            Column(Modifier.weight(1f)) { Label("MOND · LABOR",Iris); Title("Byte-Rätsel",28) }
+        }
+        Copy("Stelle die Dezimalzahl als Byte ein. Jedes Bit trägt seinen Stellenwert: 128, 64, 32 … 1.",Milk)
+        Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) { Digit("$goal",56,Honey) }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+            for(b in 7 downTo 0) {
+                val value=1 shl b
+                val on=bits and value!=0
+                val bg by animateColorAsState(if(on)Iris else Panel,label="Bit")
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(bg)
+                    .semantics { selected=on;contentDescription="Bit $value ${if(on)"an" else "aus"}" }
+                    .clickable { fx.cue(Cue.TAP);bits=bits xor value }.testTag("bit-$b").padding(vertical=10.dp),
+                    horizontalAlignment=Alignment.CenterHorizontally) {
+                    Digit(if(on)"1" else "0",22,if(on)Ink else Milk)
+                    Text("$value",color=if(on)Ink else Haze,fontSize=10.sp,style=digits)
+                }
+            }
+        }
+        Line { Copy("Summe",modifier=Modifier.weight(1f)); Digit("$bits",24,if(bits==goal)Sea else Milk) }
+        Action("Byte senden",!vm.busy,Sea,5){vm.cipher(bits)}
+        TextButton({vm.cipher(-1)},Modifier.fillMaxWidth()){Text("Ohne Lösung weiter",color=Haze)}
+    }
+}
+
+private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast alles mit Rückgaberecht.",
+    "Ein Modul allein ist nur ein Modul. Zwei sind eine Synergie.","Zinsen sind die einzige Magie, die ich wirklich verstehe.",
+    "Neu würfeln? Gern. Mein Würfel kennt alle Wahrscheinlichkeiten.","Skonto gibt es nur für Schnellentschlossene.",
+    "Lastenheft und Pflichtenheft im Doppelpack? Klassiker.","Verkaufen geht immer. Zum halben Preis, versteht sich.")
+
+@Composable fun ShopView(vm:Cabin,s:Save,v:Voyage) {
+    val shop=v.shop ?: return
+    var board by remember { mutableStateOf(false) }
+    var detail by remember { mutableStateOf<Owned?>(null) }
+    if(board)Board(vm,v,{board=false},{vm.retire()})
+    detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
+    if(v.pack!=null)PackOverlay(vm,v)
+    val fx=LocalSound.current
+    Screen(16) {
+        VoyageBar(v){board=true}
+        Line {
+            Face(Guide.MIRA,Modifier.size(70.dp),if(shop.purchases>0)Mood.HAPPY else Mood.CALM)
+            Column(Modifier.weight(1f)) {
+                Title("Orbit-Shop",26)
+                Copy(miraLines[(v.nonce+shop.rerolls).mod(miraLines.size)],Milk,14)
+            }
+        }
+        AdaHint(s,v,"shop","Module wirken von links nach rechts. Halte ein Modul gedrückt und ziehe es, um die Reihenfolge zu ändern.",vm)
+        if(shop.discount>0)Pill("Rabatt · −${shop.discount} auf alles",Sea)
+        if(shop.skonto && shop.purchases==0)Pill("Skonto · erster Kauf −3",Sea)
+        Label("MODULE",Haze)
+        shop.offers.withIndex().filter { it.value.kind==OfferKind.MODULE }.forEach { (i,o)-> ModuleOffer(vm,v,o,i) }
+        Label("PAKETE UND GUTSCHEINE",Haze)
+        shop.offers.withIndex().filter { it.value.kind!=OfferKind.MODULE }.forEach { (i,o)-> OtherOffer(vm,v,o,i) }
+        OutlinedButton({fx.cue(Cue.TAP);vm.reroll()},Modifier.fillMaxWidth().heightIn(min=52.dp).testTag("reroll"),enabled=v.funds>=v.rerollPrice && !vm.busy) {
+            Glyph(G.DICE,Iris,Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+            Text("Module neu würfeln",Modifier.weight(1f)); Text(if(v.rerollPrice==0)"gratis" else "${v.rerollPrice} ✦",style=digits)
+        }
+        Label("AN BORD · ${v.modules.size}/${v.slots}",Haze)
+        ModuleRail(vm,v){detail=it}
+        ToolShelf(vm,v,-1,false)
+        Action("Weiterfliegen",!vm.busy,Sea,23){vm.leaveShop()}
+    }
+}
+@Composable private fun ModuleOffer(vm:Cabin,v:Voyage,o:Offer,index:Int) {
+    val d=moduleByKey[o.key] ?: return
+    val color=tint(d.family)
+    val price=v.price(o)
+    val fx=LocalSound.current
+    val ring=editionBrush(o.edition)
+    val shape=RoundedCornerShape(24.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(color.copy(if(o.sold).04f else .1f))
+        .then(if(ring!=null)Modifier.border(2.dp,ring,shape) else Modifier).graphicsLayer { alpha=if(o.sold).45f else 1f }
+        .testTag("offer-$index").padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        Line {
+            Emblem(d.family,color,Modifier.size(42.dp))
+            Column(Modifier.weight(1f)) {
+                Title(if(o.key=="leasing")"Leasing" else d.name,18)
+                Label(d.rarity.title+" · "+d.family.title,tint(d.rarity))
+            }
+            if(o.edition!=Edition.NONE)Pill(o.edition.title,Iris)
+        }
+        Copy(d.effect,Milk,15)
+        Copy(d.term,size=13)
+        if(!o.sold)Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Button({fx.cue(Cue.BUY);vm.buy(index)},Modifier.weight(1f).heightIn(min=48.dp),enabled=v.funds>=price && v.freeSlots>0 && !vm.busy,
+                colors=ButtonDefaults.buttonColors(containerColor=color,contentColor=Ink)) {
+                Text(if(price==0)"Gratis nehmen" else "Kaufen · $price ✦",fontWeight=FontWeight.Bold,style=digits)
+            }
+            if(v.has("makeorbuy"))OutlinedButton({vm.buy(index,true)},Modifier.heightIn(min=48.dp),enabled=v.freeSlots>0 && !vm.busy){Text("Selbst bauen")}
+        } else Label("VERKAUFT",Haze)
+        if(!o.sold && v.freeSlots==0)Copy("Alle Plätze belegt. Verkaufe zuerst ein Modul.",Rose,13)
+    }
+}
+@Composable private fun OtherOffer(vm:Cabin,v:Voyage,o:Offer,index:Int) {
+    val price=v.price(o)
+    val fx=LocalSound.current
+    val (title,text,glyph)=when(o.kind) {
+        OfferKind.PACK->PackKind.valueOf(o.key).let { Triple(it.title,it.text,G.CARDS) }
+        else->Voucher.valueOf(o.key).let { Triple("Gutschein · "+it.title,it.text,9) }
+    }
+    Line(Modifier.clip(RoundedCornerShape(22.dp)).background(Panel).graphicsLayer { alpha=if(o.sold).45f else 1f }.padding(12.dp).testTag("offer-$index")) {
+        Glyph(glyph,Honey,Modifier.size(26.dp))
+        Column(Modifier.weight(1f)) { Title(title,16); Copy(text,size=13) }
+        if(o.sold)Label("WEG",Haze)
+        else FilledTonalButton({fx.cue(Cue.BUY);vm.buy(index)},enabled=v.funds>=price && !vm.busy){Text("$price ✦",style=digits)}
+    }
+}
+
+@Composable fun PackOverlay(vm:Cabin,v:Voyage) {
+    val p=v.pack ?: return
+    val calm=LocalCalm.current
+    Dialog(onDismissRequest={},properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnClickOutside=false,dismissOnBackPress=false)) {
+        Column(Modifier.padding(14.dp).widthIn(max=560.dp).fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Panel)
+            .verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Label(p.kind.title.uppercase(),Honey)
+            Title("Wähle eine Karte",24)
+            Copy(p.kind.text,Milk,14)
+            p.choices.forEachIndexed { i,key->
+                val appear=remember(p) { Animatable(if(calm)1f else 0f) }
+                LaunchedEffect(appear) { if(!calm){kotlinx.coroutines.delay(90L*i);appear.animateTo(1f,spring(.6f,300f))} }
+                val (title,text,color,enabled)=when(p.kind) {
+                    PackKind.STARS->Format.valueOf(key).let { f->
+                        val level=(v.stars[f] ?: 0)+1
+                        Quad("${f.star} · ${f.title}","Stufe $level · +${f.starEnergy} Energie und +${f.starFocus} Fokus für jede ${f.title}-Karte",formatTint(f),true)
+                    }
+                    PackKind.TOOLS->Tool.valueOf(key).let { Quad(it.title,it.text,Sea,v.tools.size<v.toolSlots) }
+                    PackKind.MODULES->moduleByKey.getValue(key).let { d->
+                        val ed=p.editions.getOrElse(i){Edition.NONE}
+                        Quad(d.name+if(ed!=Edition.NONE)" · ${ed.title}" else "",d.rarity.title+" · "+d.effect,tint(d.family),v.freeSlots>0)
+                    }
+                }
+                Row(Modifier.fillMaxWidth().graphicsLayer {
+                    alpha=appear.value.coerceIn(0f,1f);rotationY=(1-appear.value)*70f;translationY=(1-appear.value)*40f
+                }.clip(RoundedCornerShape(22.dp)).background(color.copy(.12f)).border(1.dp,color.copy(.4f),RoundedCornerShape(22.dp))
+                    .clickable(enabled=enabled && !vm.busy){vm.pick(i)}.testTag("pick-$i").padding(14.dp),
+                    horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    if(p.kind==PackKind.MODULES)Emblem(moduleByKey.getValue(key).family,color,Modifier.size(40.dp))
+                    else Glyph(if(p.kind==PackKind.STARS)19 else Tool.valueOf(key).glyph,color,Modifier.size(30.dp))
+                    Column(Modifier.weight(1f)) {
+                        Title(title,17)
+                        Copy(text,Milk,13)
+                        if(!enabled)Copy("Kein freier Platz",Rose,12)
+                    }
+                }
+            }
+            TextButton({vm.skipPack()},Modifier.fillMaxWidth(),enabled=!vm.busy){Text("Überspringen",color=Haze)}
+        }
+    }
+}
+private data class Quad(val a:String,val b:String,val c:Color,val d:Boolean)
+
+/** Expected hit rates for the three certainty levels in certainty-based marking. */
+private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
+@Composable fun Calibration(stats:Stats) {
+    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        for(level in 1..3) {
+            val c=Certainty.of(level)!!
+            val rate=stats.rate(level)
+            val n=stats.calib[(level-1)*2]+stats.calib[(level-1)*2+1]
+            Line {
+                Column(Modifier.weight(1f)) {
+                    Label(c.title,listOf(Sea,Volt,Flare)[level-1])
+                    Copy("$n Antworten · passend wären ${expectation[level-1]}",size=12)
+                }
+                Digit(if(rate<0)"–" else "${(rate*100).roundToInt()} %",18)
+            }
+            val track=Haze.copy(.18f)
+            val fill=listOf(Sea,Volt,Flare)[level-1]
+            Canvas(Modifier.fillMaxWidth().height(8.dp)) {
+                drawRoundRect(track,cornerRadius=CornerRadius(size.height/2))
+                if(rate>0)drawRoundRect(fill,size=Size(size.width*rate.toFloat(),size.height),cornerRadius=CornerRadius(size.height/2))
+                val band=when(level){1->0f to .67f;2->.67f to .8f;else->.8f to 1f}
+                drawRect(fill.copy(.25f),Offset(size.width*band.first,0f),Size(size.width*(band.second-band.first),size.height))
+            }
+        }
+    }
+}
+
+@Composable fun RunSummary(vm:Cabin,s:Save,v:Voyage) {
+    val st=v.stats
+    val victory=st.exams>0
+    val context=LocalContext.current
+    val share={
+        val text=buildString {
+            appendLine("Allgorithmus · Sternenreise")
+            appendLine("${v.pilot.title} · ${v.mode.title}${if(v.comet>0)" · Kometenstufe ${v.comet}" else ""}")
+            appendLine("Bis System ${v.system} gekommen"+if(st.exams>0)" · ${st.exams} Prüfungen bestanden" else "")
+            appendLine("Schub ${number(v.score)} · beste Zündung ${number(st.bestGain)}")
+            append("${st.correct} von ${st.answered} Antworten richtig")
+        }
+        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),"Laufbilanz teilen"))
+    }
+    Screen {
+        Box(Modifier.fillMaxWidth().height(170.dp),contentAlignment=Alignment.Center) {
+            Sky(Modifier.fillMaxSize())
+            Mascot(v.pilot,Modifier.size(140.dp),mood=if(victory)Mood.CHEER else Mood.CALM)
+        }
+        Label("LAUFBILANZ",Haze)
+        Title("System ${v.system}",34,if(victory)Honey else Milk)
+        Copy(when(st.exams) {
+            0->"Bis ${v.kind.title} in System ${v.system}. Jede Antwort hat deinen Lernplan verbessert."
+            1->"Eine Prüfungskommission überzeugt, bis System ${v.system} geflogen. Deine Antworten fließen in den Lernplan ein."
+            else->"${st.exams} Prüfungskommissionen überzeugt, bis System ${v.system} geflogen. Deine Antworten fließen in den Lernplan ein."
+        },Milk)
+        Tile {
+            Line { Copy("Schub gesamt",modifier=Modifier.weight(1f)); Digit(number(v.score),22,Honey) }
+            Line { Copy("Beste Zündung",modifier=Modifier.weight(1f)); Digit(number(st.bestGain),20,Volt) }
+            if(st.bestNote.isNotBlank())Copy(st.bestNote,size=13)
+            Line { Copy("Richtig",modifier=Modifier.weight(1f)); Digit("${st.correct} / ${st.answered}",18) }
+            Line { Copy("Längste Todsicher-Serie",modifier=Modifier.weight(1f)); Digit("${st.sureRun}",18,Flare) }
+            Line { Copy("Fällige Karten gelöst",modifier=Modifier.weight(1f)); Digit("${st.due}",18,Honey) }
+        }
+        Tile {
+            Label("KALIBRIERUNG",Iris)
+            Copy("Wie gut passte deine Sicherheit zu deinen Treffern?",Milk,14)
+            Calibration(st)
+        }
+        if(st.wrong.isNotEmpty())Fold("Kommt wieder · ${st.wrong.size}","Diese Aufgaben plant der Lernkern bald erneut ein") {
+            for(id in st.wrong.take(12)) vm.mind.byId[id]?.let { q-> Copy("LF ${q.field} · ${q.topic}",Milk,14) }
+        }
+        OutlinedButton(share,Modifier.fillMaxWidth().heightIn(min=52.dp)) {
+            Glyph(G.SHARE,Iris,Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Bilanz teilen")
+        }
+        Action("Zum Hangar",!vm.busy,Sea,3){vm.endRun()}
+    }
+}
