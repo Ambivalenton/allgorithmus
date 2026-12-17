@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-private_repo=Ambivalenton/quizapp
-public_repo=Ambivalenton/learnaut
+private_repo=Ambivalenton/allgorithmus-app
+public_repo=Ambivalenton/allgorithmus
 
-if [[ -z "${LEARNAUT_DOWNLOAD_TOKEN:-}" ]]; then
-  echo "::error::Im privaten Repository fehlt das Actions-Secret LEARNAUT_DOWNLOAD_TOKEN."
+if [[ -z "${ALLGORITHMUS_DOWNLOAD_TOKEN:-}" ]]; then
+  echo "::error::Im privaten Repository fehlt das Actions-Secret ALLGORITHMUS_DOWNLOAD_TOKEN."
   exit 1
 fi
 
 public_gh() {
-  GH_TOKEN="$LEARNAUT_DOWNLOAD_TOKEN" gh "$@"
+  GH_TOKEN="$ALLGORITHMUS_DOWNLOAD_TOKEN" gh "$@"
 }
 
 verify_downloads() {
   jq -e --arg apk "$apk_digest" --arg sum "$sum_digest" '
-    any(.assets[]; .name == "Learnaut.apk" and .state == "uploaded" and .digest == $apk)
-    and any(.assets[]; .name == "Learnaut.apk.sha256" and .state == "uploaded" and .digest == $sum)
+    any(.assets[]; .name == "Allgorithmus.apk" and .state == "uploaded" and .digest == $apk)
+    and any(.assets[]; .name == "Allgorithmus.apk.sha256" and .state == "uploaded" and .digest == $sum)
   ' >/dev/null
 }
 
@@ -26,9 +26,9 @@ prune_old_downloads() {
   "$cli" api --paginate "repos/$repo/releases?per_page=100" | jq -r --arg tag "$tag" '
     .[]
     | select((.draft or .prerelease) | not)
-    | select(.tag_name != $tag and (.tag_name | test("^(learnaut|lunaut|lernwelle|vorschau)-[0-9]+(\\.[0-9]+)*$")))
+    | select(.tag_name != $tag and (.tag_name | test("^allgorithmus-[0-9]+\\.[0-9]+\\.[0-9]+$")))
     | .assets[]
-    | select(.name | test("^(Learnaut|Lunaut|Lernwelle)\\.apk(\\.sha256)?$"; "i"))
+    | select(.name == "Allgorithmus.apk" or .name == "Allgorithmus.apk.sha256")
     | .id
   ' > "$candidates"
   while IFS= read -r asset_id; do
@@ -43,28 +43,28 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 
 tag=$(gh api "repos/$private_repo/releases/latest" --jq .tag_name)
-if [[ ! "$tag" =~ ^learnaut-[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "::error::Das aktuelle private Release hat keinen gültigen Learnaut-Versions-Tag."
+if [[ ! "$tag" =~ ^allgorithmus-[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "::error::Das aktuelle private Release hat keinen gültigen Allgorithmus-Versions-Tag."
   exit 1
 fi
 
 gh release download "$tag" --repo "$private_repo" --dir "$work" \
-  --pattern Learnaut.apk --pattern Learnaut.apk.sha256
+  --pattern Allgorithmus.apk --pattern Allgorithmus.apk.sha256
 cd "$work"
-apk_digest="sha256:$(sha256sum Learnaut.apk | cut -d ' ' -f 1)"
-sum_digest="sha256:$(sha256sum Learnaut.apk.sha256 | cut -d ' ' -f 1)"
-sha256sum Learnaut.apk | cmp - Learnaut.apk.sha256
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Learnaut.apk > signature.txt
+apk_digest="sha256:$(sha256sum Allgorithmus.apk | cut -d ' ' -f 1)"
+sum_digest="sha256:$(sha256sum Allgorithmus.apk.sha256 | cut -d ' ' -f 1)"
+sha256sum Allgorithmus.apk | cmp - Allgorithmus.apk.sha256
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs Allgorithmus.apk > signature.txt
 grep -Fxq 'Signer #1 certificate SHA-256 digest: f7fb119b101c3cbe0775f35c68d84c083ccd86d855f2e6d9c0821781038cbdc3' signature.txt
 
 public_gh api --paginate "repos/$public_repo/releases?per_page=100" > public-releases.json
 release=$(jq -sc --arg tag "$tag" 'add[] | select(.tag_name == $tag)' public-releases.json)
 if [[ -z "$release" ]]; then
-  public_gh release create "$tag" Learnaut.apk Learnaut.apk.sha256 --repo "$public_repo" \
-    --draft --target main --title "Learnaut ${tag#learnaut-}" \
+  public_gh release create "$tag" Allgorithmus.apk Allgorithmus.apk.sha256 --repo "$public_repo" \
+    --draft --target main --title "Allgorithmus ${tag#allgorithmus-}" \
     --notes "Signierte Android-APK für Android 8 oder neuer. Die SHA-256-Prüfsumme steht bei den Downloads bereit."
 elif jq -e '.draft' <<< "$release" >/dev/null && ! verify_downloads <<< "$release"; then
-  public_gh release upload "$tag" Learnaut.apk Learnaut.apk.sha256 --repo "$public_repo" --clobber
+  public_gh release upload "$tag" Allgorithmus.apk Allgorithmus.apk.sha256 --repo "$public_repo" --clobber
 fi
 
 public_gh api --paginate "repos/$public_repo/releases?per_page=100" |

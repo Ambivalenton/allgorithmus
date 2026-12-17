@@ -165,17 +165,17 @@ def check(rows):
     assert dossier_numbers.keys()==reference_dossier_numbers.keys()
     for code,value in dossier_numbers.items():
         assert isclose(value,reference_dossier_numbers[code]), code
-    src = (root / 'app/src/main/java/de/tomczyk/lunaut/Space.kt').read_text(encoding='utf8')
+    src = (root / 'app/src/main/java/de/tomczyk/allgorithmus/Space.kt').read_text(encoding='utf8')
     for module, name, topic in [ln[1:].split('|') for ln in (root/'tools/offices.txt').read_text(encoding='utf8').splitlines() if ln.startswith('@')][:30]:
         assert f'Rival("{name}","{topic}","{module}"' in src, name
     print(len(set(r[7] for r in rows)), 'families,', len(set(r[6] for r in rows)), 'skills')
 
 
-assert next_release(['lunaut-1.0.2','learnaut-1.0.3']) == (4, '1.0.4')
-assert next_release(['vorschau-6']) == (0, '1.0')
-assert next_release(['lunaut-1.0']) == (1, '1.0.1')
-assert next_release(['lunaut-1.0.9', 'lunaut-1.0']) == (10, '1.1')
-assert next_release(['lunaut-1.1']) == (11, '1.1.1')
+assert next_release(['allgorithmus-1.0.2','allgorithmus-1.0.3']) == (4, '1.0.4')
+assert next_release(['vorschau-6']) == (0, '1.0.0')
+assert next_release(['allgorithmus-1.0.0']) == (1, '1.0.1')
+assert next_release(['allgorithmus-1.0.999', 'allgorithmus-1.0.0']) == (1000, '1.1.0')
+assert next_release(['allgorithmus-1.1.0']) == (1001, '1.1.1')
 cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument('apk', nargs='?', type=Path)
 cli.add_argument('--empty', action='store_true')

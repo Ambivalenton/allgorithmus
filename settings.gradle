@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'Learnaut'
+rootProject.name = 'Allgorithmus'
 include ':app'

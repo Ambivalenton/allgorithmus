@@ -1,4 +1,4 @@
-"""Learnaut · Sternenpost. Original score and synthesizer. No input samples, libraries or soundfonts."""
+"""Allgorithmus · Sternenpost. Original score and synthesizer. No input samples, libraries or soundfonts."""
 from array import array
 from functools import lru_cache
 from math import sin, tau, exp

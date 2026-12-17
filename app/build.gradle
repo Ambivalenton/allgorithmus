@@ -16,18 +16,18 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.15.1'
 }
 android {
-    namespace 'de.tomczyk.lunaut'
+    namespace 'de.tomczyk.allgorithmus'
     compileSdk 36
     buildFeatures { compose = true }
     testOptions { unitTests.includeAndroidResources = true }
     kotlinOptions { jvmTarget = "17" }
     defaultConfig {
-        applicationId 'de.tomczyk.lunaut'
+        applicationId 'de.tomczyk.allgorithmus'
         minSdk 26
         targetSdk 36
-        def serial = (System.getenv('LUNAUT_SERIAL') ?: '0').toInteger()
+        def serial = (System.getenv('ALLGORITHMUS_SERIAL') ?: '0').toInteger()
         versionCode = serial + 1
-        versionName "1.${serial.intdiv(10)}" + (serial % 10 == 0 ? "" : ".${serial % 10}")
+        versionName "1.${serial.intdiv(1000)}.${serial % 1000}"
         resValue "string", "release_name", versionName
     }
     compileOptions {
@@ -50,7 +50,7 @@ if (!providers.gradleProperty('withoutSample').map { it.toBoolean() }.getOrElse(
 }
 
 // CI provides a verified SDK for the API 34 tests. Other builds use Robolectric's regular resolver.
-def testSdkDir = providers.environmentVariable('LUNAUT_TEST_SDK')
+def testSdkDir = providers.environmentVariable('ALLGORITHMUS_TEST_SDK')
 tasks.withType(Test).configureEach {
     if (testSdkDir.isPresent()) {
         systemProperty 'robolectric.dependency.dir', testSdkDir.get()
