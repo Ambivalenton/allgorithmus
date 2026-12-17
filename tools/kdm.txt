@@ -1,10 +1,10 @@
 @A01|IT-Arbeitsplatz|Rechner zusammenstellen|AP1 · LF 2
 CPU,Prozessor,Hauptprozessor|zentrale Recheneinheit|Der Prozessorvergleich nennt Takt und Anzahl der Kerne.
-RAM,Arbeitsspeicher,Hauptspeicher|flüchtiger Arbeitsspeicher|Viele offene Programme zwingen das System zum Auslagern auf die SSD.
+RAM,Arbeitsspeicher,Hauptspeicher|flüchtiger Speicher für gerade benötigte Programme und Daten|Viele offene Programme zwingen das System zum Auslagern auf die SSD.
 SSD,Solid State Drive|Flash-Laufwerk ohne bewegliche Teile|Das Notebook soll lautlos von einem schnellen internen Flash-Speicher starten.
 HDD,Festplatte|magnetisches Plattenlaufwerk|Im Archiv drehen sich günstige Magnetscheiben.
 GPU,Grafikprozessor|Recheneinheit für Grafik|Der CAD-Platz braucht mehr Leistung für die 3D-Darstellung.
-Mainboard,Motherboard,Hauptplatine|zentrale Platine des Rechners|Der Sockel auf der Hauptplatine muss zum Prozessor passen.
+Mainboard,Motherboard,Hauptplatine|zentrale Platine des Rechners|Auf der großen Leiterplatte des PCs sitzen Prozessorsockel, Speichersteckplätze und Anschlüsse.
 Netzteil,PSU|Wandler für die Stromversorgung|Aus Netzspannung werden die Gleichspannungen für den PC.
 Kühlkörper|Bauteil zur Wärmeabgabe|Metallrippen führen Wärme vom Prozessor ab.
 Cache,Pufferspeicher|schneller Zwischenspeicher|Häufig verwendete Daten liegen direkt beim Prozessorkern bereit.
@@ -31,7 +31,7 @@ Betriebssystem,OS|Software zur Verwaltung der Rechnerressourcen|Windows oder Lin
 Treiber,Gerätetreiber|Vermittler zwischen System und Hardware|In der englischen Installationsanleitung steht „install the printer driver“. Was bedeutet driver?
 Partition|logisch abgeteilter Bereich eines Datenträgers|Eine SSD wird in zwei getrennte Bereiche aufgeteilt.
 Dateisystem|Ordnungsstruktur für Dateien und Verzeichnisse|Bei der Formatierung stehen NTFS und exFAT zur Wahl.
-Image,Systemabbild,Abbild|komplettes Abbild einer Installation|Ein vorkonfigurierter PC dient als Kopiervorlage für 30 Geräte.
+Image,Systemabbild,Abbild|vollständige Kopiervorlage einer eingerichteten Installation|Ein vorkonfigurierter PC dient als Kopiervorlage für 30 Geräte.
 Patch,Fehlerkorrektur|gezielte Softwarekorrektur|Im Update-Hinweis steht „fixes a single issue“. Wie heißt eine solche gezielte Korrektur?
 Upgrade|Wechsel auf eine höhere Produktversion|Alle Rechner wechseln auf die nächste Hauptversion.
 Rollback,Rücknahme|Rückkehr zur vorherigen Version|Nach einem fehlerhaften Update wird der alte Stand wieder aktiviert.
@@ -66,7 +66,7 @@ Wissensdatenbank,Knowledge Base|durchsuchbare Sammlung bekannter Lösungen|Das T
 Priorität,Priorisierung|Rang eines Vorgangs nach Dringlichkeit und Auswirkung|Ein Ausfall aller Kassen wird vor einem defekten Einzelgerät bearbeitet.
 Abnahmeprotokoll|schriftlicher Nachweis der geprüften Übergabe|Kunde und Lieferant halten bestandene Tests und Restmängel bei Übergabe fest.
 Einweisung,Schulung|praktische Anleitung zur Nutzung|Das Team zeigt einer neuen Kollegin den ersten Anmeldevorgang.
-Feedback,Rückmeldung|Rückmeldung zur erbrachten Leistung|Nach Abschluss bewertet der Kunde die Hilfe.
+Feedback,Rückmeldung|Bewertung einer erbrachten Leistung durch die Beteiligten|Nach Abschluss bewertet der Kunde die Hilfe.
 !Alle Kassen stehen, ein einzelner Drucker ist defekt. Begründe deine Reihenfolge und die Kommunikation.|Der Kassenausfall betrifft den ganzen Verkauf. Ich informiere die Filialleitung und plane den Drucker danach ein.|Kassenausfall,Kassen,Verkauf~informiere,informieren,Rückmeldung,Filialleitung,Status
 @A06|Netzwerke|Verbindungen|AP1 · LF 3
 LAN,Local Area Network|lokales Netzwerk|Die Bürorechner sind innerhalb eines Gebäudes vernetzt.
@@ -108,13 +108,13 @@ Server|bereitstellende Seite eines Dienstes|Ein Rechner liefert anderen Geräten
 Port,Portnummer|numerischer Endpunkt eines Transportprotokolls|Die Zahl 443 folgt auf die IP-Adresse des Dienstes.
 URL|vollständige Ressourcenadresse im Web|Die Webadresse umfasst Schema, Host und Dokumentpfad.
 Proxy,Proxyserver|Vermittler für Anwendungsanfragen|Ein Zwischenserver ruft Webseiten stellvertretend für Bürorechner ab.
-Latenz,Verzögerung|zeitliche Verzögerung bei der Übertragung|Im Videoanruf kommt der Ton merklich später an.
+Latenz,Verzögerung|Zeitspanne zwischen Senden und Ankunft eines Signals|Im Videoanruf kommt der Ton merklich später an.
 !Mails sollen auf zwei Geräten synchron bleiben und sich versenden lassen. Welche Protokolle würdest du einplanen?|IMAP synchronisiert die Ordner, SMTP übernimmt den Versand.|IMAP~SMTP
 @A09|IT-Sicherheit|Schutzziele und Zugriff|AP1 · LF 4
 Vertraulichkeit,Confidentiality|Schutz vor unbefugter Kenntnisnahme|Nur die Lohnbuchhaltung soll Gehaltslisten lesen können.
 Integrität,Integrity|Schutz der Korrektheit und Unversehrtheit von Daten|Eine Rechnungsdatei soll vollständig und frei von unzulässigen Änderungen bleiben.
 Verfügbarkeit,Availability|rechtzeitige Nutzbarkeit eines Dienstes|Das Bestellsystem soll auch bei einem Defekt erreichbar bleiben.
-Authentizität,Echtheit|Echtheit einer angegebenen Herkunft|Ein Empfänger will wissen, ob die Nachricht wirklich vom Lieferanten stammt.
+Authentizität,Echtheit|nachgewiesene Herkunft einer Nachricht oder Identität ihres Absenders|Ein Empfänger will wissen, ob die Nachricht wirklich vom Lieferanten stammt.
 Authentifizierung,Authentisierung|Prüfung einer behaupteten Identität|Die Anmeldung verlangt einen Nachweis, wer ich bin.
 Autorisierung,Berechtigungsprüfung|Entscheidung über erlaubte Aktionen|Nach der Anmeldung prüft das System die Erlaubnis zum Bearbeiten.
 MFA,Mehrfaktorauthentifizierung,2FA|Identitätsnachweis über mehrere Faktorarten|Zum Passwort kommt ein physischer Sicherheitsschlüssel.
@@ -168,7 +168,7 @@ Schreibtischtest|manuelle Ablaufprüfung|Eine Auszubildende trägt Variablenwert
 !Plane eine Versandregel mit Freigrenze ab 50 Euro. Gib zwei angrenzende Testwerte und die erwartete Entscheidung an.|Bei 49,99 Euro fällt Porto an, bei 50 Euro ist der Versand frei.|49 99~50
 @A13|Software|Modelle und Entwicklung|AP1 · LF 5
 Klasse|Bauplan gleichartiger Objekte|Kunde beschreibt gemeinsame Eigenschaften aller Kundenobjekte.
-Objekt,Instanz|konkretes Exemplar einer Klasse|Kunde Nummer 73 existiert als einzelne Instanz im Programm.
+Objekt,Instanz|konkretes Exemplar einer Klasse|Die Klasse Kunde beschreibt gemeinsame Eigenschaften. Nummer 73 mit eigener Anschrift und eigenem Namen ist ein konkretes Exemplar.
 Attribut,Eigenschaft|beschreibendes Merkmal eines Objekts|Der Kunde besitzt das Datenfeld Nachname.
 Methode|ausführbare Operation einer Klasse|Eine Rechnung bietet die Aktion berechneSumme() an.
 Vererbung|Übernahme von Merkmalen einer Oberklasse|Ein Firmenkunde übernimmt die Eigenschaften des allgemeinen Kunden.
@@ -189,7 +189,7 @@ Kardinalität|mengenmäßige Zuordnung in einer Beziehung|Das Modell legt fest, 
 1 zu n,1:n|Beziehung von einem zu vielen|Eine Abteilung hat viele Stellen, jede Stelle gehört zu einer Abteilung.
 n zu m,n:m,m:n|Beziehung von vielen zu vielen|Kurse haben mehrere Teilnehmende, die mehrere Kurse besuchen können.
 Zwischentabelle,Zuordnungstabelle,Verknüpfungstabelle|Tabelle zur Auflösung einer n:m-Beziehung|Eine eigene Tabelle ordnet Kurse und Teilnehmende paarweise zu.
-Datensatz,Zeile,Tupel|zusammengehörige Werte einer Tabellenzeile|Eine Zeile enthält alle gespeicherten Angaben eines Artikels.
+Datensatz,Zeile,Tupel|zusammengehörige Werte einer Tabellenzeile|Artikelnummer, Name, Preis und Bestand eines einzelnen Artikels stehen in der Tabelle zusammen.
 Spalte,Feld,Attribut|vertikaler Tabellenbereich für ein Merkmal|Unter der Überschrift Ort stehen alle Wohnorte.
 Datentyp|Festlegung zulässiger Wertarten|Für jedes Feld wird zwischen Zahl, Datum und Text entschieden.
 ER-Modell,ERM,Entity Relationship Modell|konzeptionelles Modell aus Objekttypen und Beziehungen|Vor dem Tabellenentwurf zeichnet das Team Entitäten und ihre Beziehungen.
@@ -213,7 +213,7 @@ Kernprozess,Primärprozess|unmittelbar wertschaffender Ablauf|Ein Versandhändle
 Unterstützungsprozess,Supportprozess|interner Hilfsprozess|Die Personalabteilung stellt Beschäftigte für das Lager ein.
 Führungsprozess,Managementprozess|Ablauf zur Steuerung des Unternehmens|Die Geschäftsleitung beschließt die Strategie für fünf Jahre.
 Input,Eingabe|Eingangsgröße eines Ablaufs|Die eingegangene Bestellung startet die Bearbeitung als Eingabedokument.
-Output,Ergebnis|Ergebnis eines Prozesses|Am Ende des Rechnungslaufs liegt die fertige Rechnung vor.
+Output,Ergebnis|aus einem Prozess hervorgehende Leistung oder Information|Am Ende des Rechnungslaufs liegt die fertige Rechnung vor.
 Schnittstelle,Übergabepunkt|Übergang zwischen zwei Systemen oder Bereichen|Der Vertrieb übergibt den Auftrag an das Lager.
 Prozessverantwortlicher,Process Owner,Prozesseigner|Rolle mit Gesamtverantwortung für einen Ablauf|Eine Person verantwortet das Ergebnis über alle Abteilungen hinweg.
 Wertschöpfung|geschaffener Mehrwert nach Abzug der Vorleistungen|Aus eingekauften Teilen entsteht ein höherwertiges Gerät.
@@ -313,7 +313,7 @@ Metadaten|beschreibende Daten über Daten|Dateigröße, Format und Erstellungsda
 Dublette,Duplikat|doppelter Datensatz|Derselbe Kunde steht zweimal in der Kundenliste.
 Vollständigkeit|Vorhandensein aller benötigten Angaben|Bei jeder Lieferung ist das Pflichtfeld Straße ausgefüllt.
 Aktualität|zeitliche Gültigkeit der Information|Die Preisliste enthält bereits die heutigen Preise.
-Konsistenz,Widerspruchsfreiheit|Widerspruchsfreiheit zwischen Angaben|Zwei Systeme zeigen denselben Lagerbestand zum selben Zeitpunkt.
+Konsistenz,Widerspruchsfreiheit|inhaltliche Übereinstimmung zusammengehöriger Angaben|Zwei Systeme zeigen denselben Lagerbestand zum selben Zeitpunkt.
 Plausibilitätsprüfung|Kontrolle auf sachlich sinnvolle Werte|Ein negatives Körpergewicht wird als unplausibel gemeldet.
 Formatprüfung|Kontrolle des vorgeschriebenen Aufbaus|Ein Formular erwartet genau fünf Ziffern für die deutsche PLZ.
 Normalisierung|strukturierte Aufteilung relationaler Daten|Kundendaten werden einmal in einer eigenen Tabelle statt in jeder Bestellung geführt.
@@ -335,7 +335,7 @@ Validierung,Validation|Prüfung auf Einhaltung definierter Regeln|Vor dem Import
 ETL,Extract Transform Load|Extrahieren, Umformen und Laden|Daten werden aus Quellen gelesen, vereinheitlicht und ins Zielsystem geschrieben.
 !Im CSV-Import landen alle Werte in einer Spalte und Umlaute sind falsch. Was prüfst du?|Ich prüfe das Trennzeichen und vergleiche die Zeichenkodierung, etwa UTF-8, mit der Quelle.|Trennzeichen,Semikolon,Komma,Separator~Zeichenkodierung,Kodierung,UTF 8,Zeichensatz
 @B10|Datenanalyse|Kennzahlen darstellen|AP2 · LF 11
-Median,Zentralwert|mittlerer Wert der sortierten Reihe bei ungerader Anzahl|Bei fünf sortierten Bearbeitungszeiten zählt nur die dritte.
+Median,Zentralwert|mittlerer Wert einer sortierten Zahlenreihe, bei gerader Anzahl der Durchschnitt der beiden mittleren Werte|Bei fünf sortierten Bearbeitungszeiten zählt nur die dritte.
 Mittelwert,arithmetisches Mittel,Durchschnitt|Summe der Werte geteilt durch ihre Anzahl|Die Gesamtwartezeit wird durch die Zahl der Anrufe geteilt.
 Modalwert,Modus|häufigster Merkmalswert|Die am häufigsten verkaufte Farbe wird gesucht.
 Spannweite|Differenz zwischen größtem und kleinstem Wert|Der niedrigste Preis wird vom höchsten abgezogen.
@@ -373,7 +373,7 @@ Predictive Maintenance,vorausschauende Wartung|Vorhersage künftigen Wartungsbed
 Klassifikation,Classification|Zuordnung zu vorgegebenen Klassen|Ein Modell sortiert Nachrichten in Spam und reguläre Post.
 Regression|Vorhersage eines kontinuierlichen Zahlenwerts|Ein Modell schätzt den künftigen Stromverbrauch in kWh.
 Trainingsdaten|Beispiele zum Anpassen eines Modells|An markierten Rechnungen lernt das System die Felderkennung.
-Bias,Verzerrung|systematische Verzerrung|Ein einseitiger Datenbestand benachteiligt bestimmte Gruppen regelmäßig.
+Bias,Verzerrung|systematische Abweichung, die bestimmte Ergebnisse oder Gruppen begünstigt|Ein einseitiger Datenbestand benachteiligt bestimmte Gruppen regelmäßig.
 Halluzination|plausibel klingende erfundene KI-Ausgabe|Ein Chatbot nennt eine tatsächlich nie erschienene Studie.
 !Ein Textassistent erfindet Quellen. Plane zwei Kontrollen vor Veröffentlichung.|Ich prüfe Aussagen anhand der Originalquelle und lasse eine zweite Person den Text freigeben.|Quelle,Originalquelle,Quellen,prüfen~Freigabe,Person,Mensch,prüft,Kontrolle
 @B13|Marketing|Marktforschung|AP2 · LF 12
@@ -434,7 +434,7 @@ Lieferantenbewertung|systematische Beurteilung von Anbietern|Der Einkauf bewerte
 !Zehn Geräte sind berechnet, acht angekommen. Wie gehst du vor?|Ich gleiche Lieferschein und Bestellung ab und kläre vor der Zahlungsfreigabe die Differenz mit dem Lieferanten.|Lieferschein,Bestellung,Wareneingang~Lieferant,Lieferanten,klären,Reklamation,Zahlung
 @C02|Beschaffung|Bezugskalkulation|AP2 · LF 8
 Listeneinkaufspreis,Listenpreis,LEP|Ausgangspreis laut Preisliste|Vor allen Abzügen steht der Katalogpreis des Lieferanten.
-Rabatt,Preisnachlass|Preisnachlass unabhängig vom Zahlungszeitpunkt|Bei Abnahme von 20 Geräten sinkt der Preis um fünf Prozent.
+Rabatt,Preisnachlass|Verringerung des Listenpreises etwa wegen Bestellmenge, Aktion oder Kundengruppe|Bei Abnahme von 20 Geräten sinkt der Preis um fünf Prozent.
 Zieleinkaufspreis,ZEP|Listenpreis nach Abzug des Liefererrabatts|Nach dem Mengenrabatt ist noch kein Skonto abgezogen.
 Skonto,Lieferantenskonto|Nachlass bei schneller Zahlung|Zahlung innerhalb von zehn Tagen spart zwei Prozent.
 Bareinkaufspreis,BEP|Zieleinkaufspreis abzüglich Liefererskonto|Beide Lieferantennachlässe sind abgezogen, Fracht fehlt noch.
@@ -462,7 +462,7 @@ Inventur|körperliche oder buchmäßige Bestandsaufnahme|Das Team zählt alle Mo
 !Ein wichtiger Lieferant braucht künftig doppelt so lange. Wie verhinderst du Fehlbestände?|Ich erhöhe den Meldebestand entsprechend dem Verbrauch während der längeren Lieferzeit und prüfe die Reserve.|Meldebestand,Bestellpunkt,früher~Verbrauch,Lieferzeit,Reserve,Sicherheitsbestand
 @C04|Beschaffung|Vertrag und Nutzung|AP2 · LF 8
 Kaufvertrag,Kauf|Vertrag über entgeltlichen Erwerb|Die Firma erwirbt zehn Notebooks dauerhaft gegen Zahlung.
-Mietvertrag,Miete|zeitweise Gebrauchsüberlassung gegen Entgelt|Die Firma nutzt gegen monatliche Miete einen Büroraum.
+Mietvertrag,Miete|zeitweise Gebrauchsüberlassung gegen Entgelt|Die Firma zahlt monatlich dafür, einen Büroraum befristet nutzen zu können. Der Raum bleibt im Eigentum der anderen Vertragspartei.
 Werkvertrag|Vertrag mit geschuldetem Erfolg|Der Auftragnehmer schuldet eine fertig funktionsfähige individuelle Schnittstelle.
 Dienstvertrag|Vertrag über die Erbringung einer Tätigkeit|Eine Beraterin schuldet Beratungsstunden ohne bestimmten Erfolg.
 Leasing|vertragliche Nutzung gegen Raten mit Finanzierungselement|Ein Leasinggeber beschafft Drucker für die vereinbarte Grundlaufzeit.
@@ -511,7 +511,7 @@ Tilgung|Rückzahlung des geliehenen Kapitals|Der Schuldenstand sinkt durch die R
 Zinsen,Zins|Entgelt für überlassenes Kapital|Die Bank berechnet für die Geldüberlassung jährlich vier Prozent.
 Annuität|gleichbleibende Rate aus Zins und Tilgung|Beim Darlehen bleibt die gesamte Jahresrate trotz sinkendem Zinsanteil konstant.
 Liquidität,Zahlungsfähigkeit|Fähigkeit zur fristgerechten Zahlung|Alle fälligen Rechnungen können pünktlich beglichen werden.
-Rentabilität|Erfolg im Verhältnis zum eingesetzten Kapital|Der Gewinn wird als Prozentwert des eingesetzten Kapitals ausgedrückt.
+Rentabilität|Verhältnis einer Erfolgsgröße zu einer Bezugsgröße wie Kapital oder Umsatz|Der Gewinn wird als Prozentwert des eingesetzten Kapitals ausgedrückt.
 Amortisationsdauer,Amortisationszeit|Zeit bis zum Rückfluss des Kapitaleinsatzes|Nach drei Jahren gleichen Einsparungen den Kaufpreis aus.
 Abschreibung,AfA|Verteilung des abschreibbaren Wertes auf Nutzungsperioden|Ein Rechner wird planmäßig über mehrere Jahre als Aufwand erfasst.
 TCO,Total Cost of Ownership|Gesamtkosten über die Nutzungszeit|Zum Kaufpreis werden Wartung, Betrieb und Entsorgung addiert.
@@ -549,7 +549,7 @@ Virtualisierung|Abbildung physischer Ressourcen in logischer Form|Mehrere virtue
 Hypervisor,VMM|Verwaltungsschicht für virtuelle Maschinen|Eine Software teilt Gastsystemen Prozessorzeit und Speicher zu.
 Container|isolierte Anwendungsumgebung mit gemeinsamem Host-Kernel|Eine App läuft gekapselt ohne eigenen Betriebssystemkern.
 NAS,Network Attached Storage|Dateispeicher im Netzwerk|Ein eigenes Speichergerät stellt gemeinsame Ordner im LAN bereit.
-RAID 1,Spiegelung|Spiegelung auf zwei Laufwerken im einfachen Fall|Zwei Festplatten enthalten jeweils dieselben Nutzdaten.
+RAID 1,Spiegelung|Verfahren, bei dem mehrere Laufwerke identische Nutzdaten speichern|Zwei Festplatten enthalten jeweils dieselben Nutzdaten.
 RAID 5|Verbund mit einfacher verteilter Parität|Ein Verbund ab drei Platten nutzt verteilte Parität für einen Plattenausfall.
 RAID 6|Verbund mit doppelt verteilter Parität|Zwei Platten dürfen dank doppelter Parität gleichzeitig ausfallen.
 USV,UPS|unterbrechungsfreie Stromversorgung|Ein Akku überbrückt kurze Stromausfälle im Serverraum.
@@ -577,10 +577,10 @@ Gantt-Diagramm,Balkenplan|zeitliche Balkendarstellung der Vorgänge|Auf einer Ze
 Netzplan|Abhängigkeitsmodell mit berechneten Terminen|Verknüpfte Knoten zeigen früheste und späteste Termine.
 Vorgänger|zuvor auszuführender Vorgang bei Ende-Anfang|Vor dem Einbau muss die Lieferung abgeschlossen sein. Welche Rolle hat die Lieferung?
 Nachfolger|anschließender Vorgang bei Ende-Anfang|Nach Installation folgt die Abnahme. Welche Rolle hat die Abnahme?
-FAZ,Frühester Anfangszeitpunkt|frühester Anfangszeitpunkt im Netzplan|Das Maximum der frühesten Enden aller direkten Vorgänger bestimmt diesen Starttermin.
-FEZ,Frühester Endzeitpunkt|frühester Endzeitpunkt im Netzplan|Zum frühesten Anfang wird die Dauer addiert.
-SAZ,Spätester Anfangszeitpunkt|spätester Anfangszeitpunkt im Netzplan|Vom spätesten Ende wird die Dauer abgezogen.
-SEZ,Spätester Endzeitpunkt|spätester Endzeitpunkt im Netzplan|Das Minimum der spätesten Anfänge aller direkten Nachfolger ergibt diesen Endtermin.
+FAZ,Frühester Anfangszeitpunkt|erster möglicher Starttermin eines Netzplanvorgangs nach allen Vorgängern|Das Maximum der frühesten Enden aller direkten Vorgänger bestimmt diesen Starttermin.
+FEZ,Frühester Endzeitpunkt|erster möglicher Fertigstellungstermin eines Netzplanvorgangs bei frühestmöglichem Start|Zum frühesten Anfang wird die Dauer addiert.
+SAZ,Spätester Anfangszeitpunkt|letzter möglicher Starttermin eines Netzplanvorgangs ohne Verschiebung des Projektendes|Vom spätesten Ende wird die Dauer abgezogen.
+SEZ,Spätester Endzeitpunkt|letzter möglicher Fertigstellungstermin eines Netzplanvorgangs ohne Verschiebung des Projektendes|Das Minimum der spätesten Anfänge aller direkten Nachfolger ergibt diesen Endtermin.
 Gesamtpuffer,GP|Verschiebungsspielraum ohne späteres Projektende|Vom spätesten Anfang wird der früheste Anfang abgezogen.
 Freier Puffer,FP|Spielraum ohne späteren frühesten Start eines Nachfolgers|Die Aufgabe darf sich verzögern, ohne einen direkten Nachfolger zu verschieben.
 Kritischer Pfad,kritischer Weg|längste terminbestimmende Vorgangskette|Die Vorgangskette hat im einfachen Netzplan keinen Gesamtpuffer.
@@ -672,7 +672,7 @@ BIP,Bruttoinlandsprodukt|Wert der im Inland erstellten Endprodukte und Leistunge
 !Die Nachfrage nach einem Gerät steigt stark, das Angebot bleibt kurzfristig fest. Erkläre die mögliche Preisentwicklung.|Bei altem Preis entsteht ein Nachfrageüberhang. Der Preis kann deshalb steigen.|Nachfrageüberhang,Knappheit,Nachfrage~steigen,höher,steigt,teurer
 @W04|WiSo|Unternehmen und Ziele|WiSo · LF 1
 Einzelunternehmen|Unternehmen eines einzelnen Inhabers als natürlicher Person|Eine Händlerin führt den Betrieb allein in eigenem Namen und haftet persönlich.
-GmbH,Gesellschaft mit beschränkter Haftung|Kapitalgesellschaft mit Geschäftsanteilen und Geschäftsführung|Der Firmenzusatz lautet ausgeschrieben Gesellschaft mit beschränkter Haftung.
+GmbH,Gesellschaft mit beschränkter Haftung|Kapitalgesellschaft mit Geschäftsanteilen und Geschäftsführung|Zwei Gründende wählen eine Kapitalgesellschaft mit 25.000 € Stammkapital. Ein eigener Geschäftsführer vertritt sie nach außen.
 AG,Aktiengesellschaft|Kapitalgesellschaft mit in Aktien zerlegtem Grundkapital|Aktionäre halten Anteile in Form von Aktien.
 KG,Kommanditgesellschaft|Personengesellschaft mit Komplementär und Kommanditist|Zwei unterschiedliche Gesellschafterrollen mit unterschiedlicher Haftung kennzeichnen diese Gesellschaft.
 Genossenschaft,eG|gemeinschaftliches Unternehmen zur Förderung der Mitglieder|Mitglieder schließen sich zur gemeinsamen wirtschaftlichen Förderung zusammen.

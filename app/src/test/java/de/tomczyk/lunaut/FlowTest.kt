@@ -58,7 +58,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)5640 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)5772 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.flight==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -423,8 +423,10 @@ class FlowTest {
                 if(i==0 || id=="Z01A" || id=="Z03A") {
                     ui.onNodeWithTag("chart").performClick()
                     settle()
-                    ui.onNodeWithTag("chart-large").performClick()
+                    ui.onNodeWithTag("chart-large").assertIsDisplayed()
+                    ui.onNodeWithContentDescription("Schaubild schließen").performClick()
                     settle()
+                    ui.onNodeWithTag("chart-large").assertDoesNotExist()
                 }
             }
             val response=when {
@@ -441,4 +443,28 @@ class FlowTest {
             step {next()}
         }
     }
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun newExhibitsStayInTheQuizOnNarrowScreens() {
+        settle()
+        val cards=vm.mind.bank.filter { it.id.matches(Regex("Z[0-9]{2}A")) }
+        check(cards.size==22)
+        step { quiz(cards.map { it.id }) }
+        for(q in cards) {
+            val figure=checkNotNull(q.exhibit)
+            val chart=ui.onNodeWithTag("chart")
+            chart.performScrollTo()
+            chart.assertIsDisplayed()
+            if(q.id in setOf("Z01A","Z03A","Z16A")) {
+                render("AnlageSchmal-${figure.style}")
+                chart.performClick()
+                settle()
+                ui.onNodeWithTag("chart-large").assertIsDisplayed()
+                ui.onNodeWithContentDescription("Schaubild schließen").performClick()
+                settle()
+            }
+            step { answer(state.round!!,q.solution,emptySet(),true,4000) }
+            step { next() }
+        }
+    }
+
 }

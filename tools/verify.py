@@ -53,12 +53,14 @@ def check(rows):
         if data.get('optionFeedback'):
             assert len(data['options']) == len(data['optionFeedback']),code
             assert all(data['optionFeedback']),code
-        if re.fullmatch(r'[A-Z]\d{2}-[GF]\d+',code) and len(solution)>=5:
-            assert not re.search(r'(?<!\w)'+re.escape(solution)+r'(?!\w)',prompt,re.I),code
+        if re.fullmatch(r'[A-Z]\d{2}-[GF]\d+',code):
+            for alias in data['criteria'][0]:
+                if len(alias)>4 or alias.isupper() and len(alias)>=3:
+                    assert not re.search(r'(?<!\w)'+re.escape(alias)+r'(?!\w)',prompt,re.I),(code,alias)
         assert why.strip() and data['features'][0] in ('IT-Arbeitsplatz','Digitales Geschäftsmodell',
             'Kaufmännische Unterstützung','Digitale Prozesse','Wirtschaft und Soziales'), code
         if exam=='AP1':
-            assert not re.search(r'\b(SQL|RAID|Struktogramm)\b',prompt+solution+details+why,re.I),code
+            assert not re.search(r'\b(SQL|RAID|Struktogramm|PAP|Programmablaufplan)\b',prompt+solution+details+why,re.I),code
         if code.startswith('E'):
             cases.setdefault(family,[]).append(code[-1])
             if int(code[-1])<6:
