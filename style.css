@@ -40,7 +40,7 @@ a:focus-visible, button:focus-visible {
 }
 .skip:focus { transform: none; }
 
-.theme-learnaut {
+.theme-allgorithmus {
   --canvas: #171421;
   --panel: #221b36;
   --panel-light: #38294f;
@@ -182,6 +182,8 @@ a:focus-visible, button:focus-visible {
   margin-bottom: 1.4rem;
   color: #e6e1ea;
   line-height: 1.5;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .project-phone {
   position: absolute;
@@ -472,4 +474,12 @@ dialog::backdrop { background: #08080bd8; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .screen-link img { transition: none; }
+}
+
+.project-card.theme-allgorithmus h2 {
+  font-size: clamp(1.48rem, 3.2vw, 2.85rem);
+}
+
+@media (max-width: 43rem) {
+  .project-card.theme-allgorithmus h2 { font-size: clamp(1.48rem, 5.2vw, 2.3rem); }
 }
