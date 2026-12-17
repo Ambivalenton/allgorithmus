@@ -364,7 +364,7 @@ class FlowTest {
     @Test fun feedbackInEveryFormatAndQuietMode() {
         settle()
         val cards=listOf(Kind.MULTI,Kind.NUMBER,Kind.TEXT,Kind.TERM).map {kind->
-            vm.mind.bank.first {it.kind==kind && if(kind==Kind.MULTI)"beiden Notizen" in it.prompt else true}
+            vm.mind.bank.first {it.kind==kind && (kind!=Kind.MULTI || it.promptPattern=="pair-example")}
         }
         step { quiz(cards.map {it.id}) }
         for((i,card) in cards.withIndex()) {
