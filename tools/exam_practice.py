@@ -23,7 +23,7 @@ EXHIBITS = [
       '#125', 'GB', '100 + 8 + 11 + 6 = 125 GB. Es zählt auch die älteste Vollsicherung.')),
     ('Z03', 'A06', 'WLAN-Auslastung', 'line', 'WLAN-Auslastung in Prozent', (),
      [('08:00', 24), ('10:00', 51), ('12:00', 89), ('14:00', 77), ('16:00', 39)],
-     ('Ab 80 % startet eine Ursachenprüfung. Welches gezeigte Messintervall löst sie aus?',
+     ('Ab 80 % startet eine Ursachenprüfung. Welcher gezeigte Messzeitpunkt löst sie aus?',
       '12:00 Uhr', '10:00 Uhr~14:00 Uhr~16:00 Uhr', 'Um 12 Uhr beträgt die Auslastung 89 %. 77 % liegen noch unter der Schwelle. Messpunkte sagen nichts über nicht gemessene Zeiten.'),
      ('Wie groß ist die Differenz zwischen der höchsten Auslastung und dem Wert um 08:00 Uhr?', '#65', 'Prozentpunkte',
       '89 % − 24 % = 65 Prozentpunkte. Ein relativer Anstieg würde hingegen auf 24 % bezogen.')),
