@@ -1,6 +1,7 @@
-# Learnaut
+# Android-Apps von Ambivalenton
 
-Offizielle Downloadseite für die Android-App Learnaut und ihre signierten Veröffentlichungen.
+Das Portfolio stellt Learnaut und Öpen‑V mit Screenshots, Funktionen und Installationslinks vor. Die Website wird mit GitHub Pages veröffentlicht.
 
-- [Zur Website](https://ambivalenton.github.io/learnaut/)
-- [Aktuelle stabile Version](https://github.com/Ambivalenton/learnaut/releases/latest)
+- [Portfolio](https://ambivalenton.github.io/learnaut/)
+- [Learnaut](https://ambivalenton.github.io/learnaut/apps/learnaut/)
+- [Öpen‑V](https://ambivalenton.github.io/learnaut/apps/oepen-v/)
