@@ -2,6 +2,7 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.compose'
+    id 'org.jetbrains.kotlin.plugin.serialization'
 }
 
 dependencies {
@@ -11,18 +12,20 @@ dependencies {
     implementation 'androidx.compose.animation:animation:1.11.2'
     implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.10.0'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0'
+    implementation 'androidx.graphics:graphics-shapes:1.0.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0'
     testImplementation 'androidx.compose.ui:ui-test-junit4:1.11.2'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.15.1'
 }
 android {
-    namespace 'de.tomczyk.allgorithmus'
+    namespace 'de.ambivalenton.allgorithmus'
     compileSdk 36
     buildFeatures { compose = true }
     testOptions { unitTests.includeAndroidResources = true }
     kotlinOptions { jvmTarget = "17" }
     defaultConfig {
-        applicationId 'de.tomczyk.allgorithmus'
+        applicationId 'de.ambivalenton.allgorithmus'
         minSdk 26
         targetSdk 36
         def serial = (System.getenv('ALLGORITHMUS_SERIAL') ?: '0').toInteger()

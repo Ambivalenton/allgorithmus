@@ -1,0 +1,550 @@
+package de.ambivalenton.allgorithmus
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],qualifiers="w390dp-h844dp-port-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class FlowTest {
+    @get:Rule val ui=createAndroidComposeRule<MainActivity>()
+    private val vm get()=ViewModelProvider(ui.activity)[Cabin::class.java]
+    private fun settle() {
+        val cabin=vm
+        ui.waitUntil(30000) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            check(cabin.issue==null){cabin.issue!!}
+            cabin.ready && !cabin.busy
+        }
+        ui.waitForIdle()
+    }
+    private fun step(block:Cabin.()->Unit) {
+        val m=vm
+        ui.runOnIdle { m.block() }
+        settle()
+    }
+    private fun tap(text:String) {
+        val item=ui.onNodeWithText(text)
+        if(!item.isDisplayed())item.performScrollTo()
+        item.performClick()
+        settle()
+    }
+    private fun tag(name:String) {
+        val item=ui.onNodeWithTag(name)
+        if(!item.isDisplayed())item.performScrollTo()
+        item.performClick()
+        settle()
+    }
+    private fun render(name:String) {
+        settle()
+        ui.runOnIdle {
+            val view=ui.activity.window.decorView
+            val bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            val folder=File("build/screens").also { it.mkdirs() }
+            File(folder,"$name.png").outputStream().use {bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}
+            bitmap.recycle()
+        }
+    }
+    /** Enters the correct answer for the current card through the interface. */
+    private fun solve() {
+        val r=vm.state.round!!
+        val q=vm.mind.byId.getValue(r.current!!)
+        if(r.index in r.typed)ui.onNodeWithTag("answer").performTextInput(if(q.kind==Kind.NUMBER)q.solution.replace('.',',') else q.solution)
+        else q.right.forEach { tag("option-$it") }
+        settle()
+    }
+    @org.junit.After fun cleanup() {
+        settle()
+        step { retire() }
+        for(table in listOf("state","pack","log"))vm.ledger.writableDatabase.delete(table,null,null)
+    }
+
+    @Test fun firstStartReflectsBundledCatalog() {
+        settle()
+        val sample="sample.db" in ui.activity.assets.list("").orEmpty()
+        check(vm.mind.bank.size==if(sample)5808 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.state.voyage==null)
+        ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
+        render(if(sample)"Home" else "OhneKatalog")
+    }
+
+    @Test fun voyageFromHangarThroughFightRouteAndShop() {
+        settle()
+        tag("pilot-0")
+        tag("tour-ENDLESS")
+        render("Hangar")
+        tap("Reise starten")
+        val start=vm.state.voyage!!
+        check(start.mode==Tour.ENDLESS && start.pilot==Pilot.LUNA && start.phase==Phase.MAP && vm.state.meta.runs==1)
+        render("Sternenkarte")
+        tap("Landen")
+        check(vm.state.voyage!!.phase==Phase.FIGHT)
+        render("Kartentisch")
+        var turn=0
+        while(vm.state.voyage!!.phase==Phase.FIGHT && turn<6) {
+            tap("Karte spielen")
+            check(vm.state.round!!.game)
+            if(turn==0)render("Aufgabe")
+            solve()
+            if(turn==0) {
+                ui.mainClock.autoAdvance=false
+                try {
+                    tag("certainty-3")
+                    ui.mainClock.advanceTimeBy(900)
+                    render("Zuendung")
+                } finally { ui.mainClock.autoAdvance=true }
+                settle()
+                val ig=vm.state.voyage!!.fight!!.last!!
+                check(ig.correct && ig.certainty==3 && ig.gain>0 && ig.steps.any { it.kind==StepKind.CERTAINTY })
+                render("Zuendung-Ende")
+            } else tag("certainty-3")
+            tap(if(vm.state.voyage!!.phase==Phase.RESULT)"Zur Auswertung" else "Zurück zum Tisch")
+            turn++
+        }
+        val result=vm.state.voyage!!
+        check(result.phase==Phase.RESULT && result.outcome!!.won && result.stats.calib[4]==turn)
+        check(vm.mind.history.size==turn && vm.mind.history.all { it.origin=="Reise" && it.certainty==3 })
+        render("Auswertung")
+        tap("Weiter")
+        check(vm.state.voyage!!.phase==Phase.ROUTE)
+        render("Kurs")
+        tag("route-shop")
+        val shop=vm.state.voyage!!
+        check(shop.phase==Phase.SHOP && shop.shop!!.discount==1)
+        render("Shop")
+        val offer=shop.shop!!.offers.indexOfFirst { it.kind==OfferKind.MODULE && shop.price(it)<=shop.funds }
+        if(offer>=0) {
+            tag("offer-$offer")
+            check(vm.state.voyage!!.modules.size==shop.modules.size+1)
+        }
+        tap("Weiterfliegen")
+        val next=vm.state.voyage!!
+        check(next.phase==Phase.MAP && next.stop==1 && next.system==1)
+        // The run survives a restart of the app.
+        val expected=vm.state
+        check(vm.ledger.read()==expected)
+        step { ledger.close(); load() }
+        check(vm.state==expected)
+    }
+
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun moonCipherOnNarrowScreensAndTimeout() {
+        settle()
+        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L)
+        step { travel(base.copy(phase=Phase.ROUTE,moon=Moon.LAB,funds=9)) }
+        render("KursSchmal")
+        tag("route-moon")
+        val puzzle=vm.state.voyage!!
+        check(puzzle.phase==Phase.MOON)
+        val goal=puzzle.cipher()
+        for(b in 0..7)if(goal and (1 shl b)!=0)tag("bit-$b")
+        render("Byte")
+        tap("Byte senden")
+        val after=vm.state.voyage!!
+        check(after.phase==Phase.SHOP && after.stars.values.sum()==1 && after.shop!!.discount==0)
+        render("ShopSchmal")
+        step { retire() }
+        step { endRun() }
+        step { filter=Filter(timer=true,count=1);quiz() }
+        val r=vm.state.round!!
+        step { answer(r,mind.byId.getValue(r.current!!).solution,emptySet(),true,r.clock*1000L) }
+        check(vm.state.round!!.expired && vm.state.round!!.correct==0)
+    }
+
+    @Test fun everyLookOnTheTable() {
+        settle()
+        step { travel(voyage(3,Pilot.NOVA,Tour.ENDLESS,2,emptySet(),0L)) }
+        step { enter() }
+        for(look in Look.entries) {
+            step { opt(look=look) }
+            render("Tisch"+look.name)
+            check(vm.ledger.read().look==look)
+        }
+        step { opt(look=Look.DARK,calm=true) }
+        render("TischRuhig")
+    }
+
+    @Test fun launcherThemeAndPaperFilters() {
+        settle()
+        val icon=ui.activity.getDrawable(R.mipmap.allgorithmus) as android.graphics.drawable.AdaptiveIconDrawable
+        check(icon.monochrome!=null)
+        val old=org.json.JSONObject(Save(voyage(4,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)).json()).apply { remove("look") }
+        val fallback=decode(old.toString())
+        check(fallback.look==Look.DARK && fallback.voyage?.seed==4)
+        ui.onNodeWithContentDescription("Design und Bewegung").performClick()
+        settle()
+        ui.onNodeWithText("AMOLED").assertIsDisplayed()
+        render("Design")
+        ui.onNodeWithContentDescription("Profil schließen").performClick()
+        settle()
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        render("Quiz")
+        ui.onNodeWithText("Prüfung & Niveau").performClick()
+        settle()
+        ui.onNodeWithText("Digitales Geschäftsmodell").performClick()
+        settle()
+        val selected=vm.filter.pool(vm.mind,emptySet())
+        check(selected.isNotEmpty() && selected.all {it.exam=="AP2" && "Digitales Geschäftsmodell" in it.tags})
+    }
+
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun helpIsAvailableInSettingsAndDuringTravel() {
+        settle()
+        ui.onNodeWithContentDescription("Design und Bewegung").performClick()
+        settle()
+        tap("Impressum & Hilfe")
+        ui.onNodeWithText("Ein Projekt von Erik ambivalenton").assertIsDisplayed()
+        ui.onNodeWithText("vollständig mit künstlicher Intelligenz",substring=true).assertExists()
+        ui.onNodeWithText("keine Garantie",substring=true).assertExists()
+        ui.onNodeWithText("Unter „Quiz“",substring=true).performScrollTo().assertIsDisplayed()
+        tap("Verstanden")
+        ui.onNodeWithContentDescription("Profil schließen").performClick()
+        settle()
+        step { launch(Pilot.LUNA,Tour.ENDLESS) }
+        val runId=vm.state.voyage!!.id
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
+        settle()
+        tap("Impressum & Hilfe")
+        ui.onNodeWithText("Ein Projekt von Erik ambivalenton").assertIsDisplayed()
+        tap("Verstanden")
+        ui.onNodeWithText("Reise aufgeben").assertIsDisplayed()
+        check(vm.state.voyage!!.id==runId)
+    }
+
+    @Test fun missedAnswersReturnAtTheEndOfTheRound() {
+        settle()
+        step { meta { it.copy(certainty=false) } }
+        val cards=vm.mind.bank.filter {it.kind==Kind.TERM}
+        val gap=cards.first {it.solution=="Workflow"}
+        val long=cards.maxBy {it.solution.length}
+        step { quiz(listOf(gap.id,long.id,gap.id)) }
+        tap("Weiß ich nicht")
+        check(vm.state.days.isEmpty())
+        tap("Weiter")
+        ui.onNodeWithTag("answer").performTextInput("Datenzugriff")
+        settle()
+        ui.mainClock.autoAdvance=false
+        try {
+            tap("Prüfen")
+            ui.mainClock.advanceTimeBy(332)
+            render("Letters")
+        } finally {ui.mainClock.autoAdvance=true}
+        settle()
+        check(vm.state.days.size==1 && vm.state.round!!.newDay)
+        ui.onNodeWithTag("sentence").assertTextContains(long.solution,substring=true)
+        render("GapMiss")
+        tap("Weiter · am Ende noch einmal")
+        check(vm.state.round!!.ids==listOf(gap.id,long.id,gap.id,long.id) && vm.state.round!!.extra==1)
+        ui.onNodeWithTag("answer").performTextInput("Workflow")
+        tap("Prüfen")
+        check(vm.state.days.size==1 && !vm.state.round!!.newDay)
+        ui.onNodeWithTag("sentence").assertTextContains("Workflow",substring=true)
+        render("GapHit")
+        check(vm.ledger.read()==vm.state)
+        tap("Weiter")
+        ui.onNodeWithText("ZWEITER ANLAUF",substring=true).assertExists()
+        ui.onNodeWithTag("answer").performTextInput(long.solution)
+        tap("Prüfen")
+        check(vm.mind.history.last().retry && vm.state.round!!.results==listOf(0,0,100,100))
+        tap("Auswertung")
+        ui.onNodeWithText("1 von 3 richtig").assertExists()
+        ui.onNodeWithText("ZWEITER ANLAUF").assertExists()
+        render("Auswertung-Quiz")
+        tap("Zum Quiz")
+    }
+
+    @Test fun modulesCascadeAndReplay() {
+        settle()
+        val base=voyage(827,Pilot.BIT,Tour.ENDLESS,0,emptySet(),0L).copy(funds=9,nextUid=20,
+            modules=listOf(Owned(10,"taschenrechner",paid=4),Owned(11,"raid0",paid=10),Owned(12,"kanban",paid=7)))
+        step { travel(base) }
+        step { enter() }
+        render("Module")
+        val f=vm.state.voyage!!.fight!!
+        check(f.hand.size==base.handSize(f.rules) && f.turns==4)
+        step { play(f.hand.first().uid) }
+        val r=vm.state.round!!
+        val q=vm.mind.byId.getValue(r.current!!)
+        val typed=r.index in r.typed
+        ui.mainClock.autoAdvance=false
+        try {
+            step { answer(r,if(typed)q.solution.replace('.',',') else "",if(typed)emptySet() else q.right,typed,4000,3) }
+            ui.mainClock.advanceTimeBy(700)
+            render("Kaskade")
+        } finally {ui.mainClock.autoAdvance=true}
+        settle()
+        val ig=vm.state.voyage!!.fight!!.last!!
+        check(ig.correct && "Kanban" in ig.modules && ig.steps.last().kind==StepKind.RESULT)
+        tag("ignition")
+        render("Kaskade-Details")
+        tap("Erneut abspielen")
+        check(vm.state.voyage!!.fight!!.last==ig && vm.mind.history.size==1)
+        tap(if(vm.state.voyage!!.phase==Phase.RESULT)"Zur Auswertung" else "Zurück zum Tisch")
+        if(vm.state.voyage!!.phase==Phase.FIGHT) {
+            tag("module-0")
+            ui.onNodeWithText("Verkaufen",substring=true).assertExists()
+            render("Modulblatt")
+        }
+    }
+
+    @Test fun alertsAreOptInAndHaveNoExactAlarmRequirement() {
+        settle()
+        val ctx=ui.activity
+        val alerts=ctx.getSharedPreferences("daily_settings",0)
+        check(!alerts.getBoolean("active",false))
+        val app=ctx.application
+        val perm=android.Manifest.permission.POST_NOTIFICATIONS
+        val alarm=org.robolectric.Shadows.shadowOf(ctx.getSystemService(android.app.AlarmManager::class.java)!!)
+        org.robolectric.Shadows.shadowOf(app).denyPermissions(perm)
+        LearningReminder.set(ctx,true,1200)
+        check(!alerts.getBoolean("active",false))
+        org.robolectric.Shadows.shadowOf(app).grantPermissions(perm)
+        LearningReminder.set(ctx,true,1200)
+        try {
+            check(alerts.getBoolean("active",false))
+            val first=alarm.scheduledAlarms.size
+            check(first>=1)
+            LearningReminder.plan(ctx)
+            check(alarm.scheduledAlarms.size==first)
+            LearningReminder.set(ctx,false,1200)
+            check(alarm.scheduledAlarms.size==first-1)
+        } finally {LearningReminder.set(ctx,false,1200)}
+        ui.onNodeWithContentDescription("Design und Bewegung").performClick()
+        settle()
+        tap("Haptik")
+        tap("Effekttöne")
+        val audio=ctx.getSharedPreferences("sound",0)
+        check(!audio.getBoolean("touch",true) && !audio.getBoolean("effects",true))
+        check(!audio.getBoolean("music",false))
+    }
+
+    @Test fun feedbackInEveryFormatSelfRatingAndQuietMode() {
+        settle()
+        val cards=listOf(Kind.MULTI,Kind.NUMBER,Kind.TEXT,Kind.TERM).map {kind->
+            vm.mind.bank.first {it.kind==kind && (kind!=Kind.MULTI || it.promptPattern=="pair-example")}
+        }
+        step { quiz(cards.map {it.id}) }
+        for((i,card) in cards.withIndex()) {
+            if(i==3)step {opt(calm=true)}
+            if(i==0)render("Gewissheit")
+            val r=vm.state.round!!
+            step {answer(r,if(card.choice)"" else if(card.open)"Eine erste Idee" else card.solution,card.right,!card.choice,7000,2)}
+            if(card.open) {
+                check(vm.state.round!!.rating && vm.mind.history.size==i)
+                render("Selbstbewertung")
+                tag("rate-50")
+                check(vm.state.round!!.results.last()==50 && vm.mind.history.last().grade==2)
+            }
+            render("Solution"+card.kind.name)
+            if(!card.open)check(vm.state.round!!.results.last()==100)
+            if(i==3)ui.onNodeWithTag("sentence").assertTextContains(card.solution,substring=true)
+            step {next()}
+        }
+        check(vm.state.round!!.done && vm.mind.history.all { it.certainty==2 })
+    }
+
+    @Test fun pauseAndReturnWithAnswerAndScores() {
+        settle()
+        step {launch(Pilot.LUNA,Tour.ENDLESS)}
+        step {enter()}
+        step {play(state.voyage!!.fight!!.hand.first().uid)}
+        val r=vm.state.round!!
+        val q=vm.mind.byId.getValue(r.current!!)
+        val typed=r.index in r.typed
+        if(typed)ui.onNodeWithTag("answer").performTextInput(q.solution.replace('.',','))
+        else q.right.forEach { tag("option-$it") }
+        settle()
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
+        settle()
+        tap("Quiz")
+        check(vm.state.parked?.ids==r.ids && vm.state.round==null)
+        if(!typed)check(vm.state.parked?.selected?.toSet()==q.right)
+        step {filter=Filter(count=1);quiz()}
+        step {endQuiz()}
+        step {ledger.close();load()}
+        check(vm.state.parked?.ids==r.ids)
+        tap("Reise")
+        check(vm.state.parked==null && vm.state.round!!.ids==r.ids)
+        if(!typed)ui.onNodeWithTag("option-${q.right.first()}").assertIsSelected()
+        tag("certainty-2")
+        check(vm.state.voyage!!.fight!!.last!!.correct)
+        check(vm.state.ranking.single().points==vm.state.high)
+        step {next()}
+        step {retire()}
+        render("Laufbilanz-Abbruch")
+        tap("Lokale Rangliste")
+        ui.onNodeWithText("#1").assertExists()
+        render("Rangliste")
+    }
+
+    @Test fun finishedRunBooksWinsAndCometStages() {
+        settle()
+        val v=voyage(5,Pilot.OTTA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.OVER,finale=Finale(false,9,1),system=9,stop=1,
+            score=123456.0,stats=Stats(calib=listOf(3,1,5,1,8,1,2),won=24,bestGain=40000.0,bestNote="Kanban + RAID 0",exams=2))
+        step { travel(v) }
+        render("Laufbilanz")
+        tap("Zum Hangar")
+        check(vm.state.voyage==null && vm.state.meta.wins==1 && vm.state.meta.comet==1)
+        check(vm.state.meta.calibration in 0.0..1.0 && vm.state.ranking.first().points==thrust(123456.0))
+        render("HangarNachSieg")
+    }
+
+    @Test fun rehearsalAndDiagnosis() {
+        settle()
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        tap("Prüfungsprobe")
+        tag("rehearsal-AP1")
+        val r=vm.state.round!!
+        check(r.budget==90*60_000L && r.exam.isNotBlank() && r.ids.size==30)
+        ui.onNodeWithText("PRÜFUNGSPROBE").assertExists()
+        ui.onNodeWithTag("certainty-1").assertDoesNotExist()
+        render("Pruefungsprobe")
+        step { endQuiz() }
+        ui.onNodeWithContentDescription("Lernprofil und Pakete").performClick()
+        settle()
+        render("Profil")
+        ui.onNodeWithText("Diagnose").performClick()
+        settle()
+        ui.onNodeWithText("VORHERSAGEGÜTE").assertExists()
+        render("Diagnose")
+    }
+
+    @Test fun dossierShowsAttachmentAndKeepsOrder() {
+        settle()
+        step { filter=Filter(Mode.CASE,file="E01");quiz() }
+        check(vm.state.round!!.ids==List(10){"E01$it"})
+        ui.onNodeWithText("Anlage").assertExists()
+        render("Fallakte")
+    }
+
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun examDossierKeepsItsAttachmentsAndAllPartsAfterFiltering() {
+        settle()
+        val files=vm.mind.bank.mapNotNull { it.dossier }.distinctBy { it.id }
+        check(files.size==6 && files.sumOf { it.attachments.size }==20)
+        check(Filter().pool(vm.mind,emptySet()).none { it.dossier!=null })
+        step {
+            filter=Filter(Mode.CASE,file="F01",count=5,kinds=setOf(Kind.NUMBER),fields=setOf(3))
+            quiz()
+        }
+        check(vm.state.round!!.ids==List(6){ "F01"+(it+1) })
+        tap("Unterlagen")
+        fun attachment(description:String) {
+            val item=ui.onNodeWithContentDescription(description)
+            if(!item.isDisplayed())item.performScrollTo()
+            item.performClick()
+            settle()
+        }
+        attachment("Anlage B · Eingetragene IPv4-Adressen")
+        ui.onNodeWithText("B · Eingetragene IPv4-Adressen").assertExists()
+        render("Fallakte-Anlage")
+        step { answer(state.round!!,mind.byId.getValue("F011").solution,emptySet(),true,5000) }
+        step { next() }
+        ui.onNodeWithText("IPv4-Reserve berechnen").assertExists()
+        ui.onNodeWithText("B · Eingetragene IPv4-Adressen").assertExists()
+        attachment("Anlage C · Vorgaben der Leitung")
+        val chart=ui.onNodeWithTag("chart")
+        if(!chart.isDisplayed())chart.performScrollTo()
+        chart.performClick()
+        settle()
+        ui.onNodeWithTag("chart-large").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Schaubild schließen").performClick()
+        settle()
+        step { answer(state.round!!,"10",emptySet(),true,5000) }
+        check(vm.state.round!!.results==listOf(100,100))
+    }
+
+    @Test fun packsStayLocalAndCanBeDisabled() {
+        settle()
+        val sample=vm.mind.promptFor().substringAfter("eigene passende Fälle.\n")
+        step { inspect(sample) }
+        val count=vm.preview!!.exercises.size
+        check(count>0)
+        step { adopt() }
+        check(vm.packs.single().active)
+        val pack=vm.packs.single()
+        step { quiz() }
+        check(vm.state.round!!.ids.all { it.startsWith("local-") })
+        step { endQuiz() }
+        step { toggle(pack) }
+        check(vm.mind.bank.none { it.id.startsWith("local-") })
+        step { toggle(vm.packs.single()) }
+        check(vm.mind.bank.count { it.id.startsWith("local-") }==count)
+    }
+
+    @Test fun illustratedCardsAndErrorDetails() {
+        settle()
+        val visual=Filter(visual=true)
+        check(visual.pool(vm.mind,emptySet()).size==86)
+        val cards=listOf("V00A","V01B","V02A","V15A","V04A","V19A","B06-M1","Z01A","Z03A","U018")
+        step {quiz(cards)}
+        for((i,id) in cards.withIndex()) {
+            val q=vm.mind.byId.getValue(id)
+            if(q.exhibit!=null) {
+                ui.onNodeWithTag("chart").assertExists()
+                render("Grafik$i")
+                if(id=="Z01A")ui.onNodeWithText("Kasse komplett").assertExists()
+                if(id=="Z03A")ui.onNodeWithText("89").assertExists()
+                if(i==0 || id=="Z01A" || id=="Z03A") {
+                    ui.onNodeWithTag("chart").performClick()
+                    settle()
+                    ui.onNodeWithTag("chart-large").assertIsDisplayed()
+                    ui.onNodeWithContentDescription("Schaubild schließen").performClick()
+                    settle()
+                    ui.onNodeWithTag("chart-large").assertDoesNotExist()
+                }
+            }
+            val response=when {
+                id=="U018"->"WHERE AVG(Dauer) > 20"
+                q.kind==Kind.MULTI->"SELECT · GROUP BY"
+                else->"falsch"
+            }
+            step {answer(state.round!!,response,emptySet(),true,4000)}
+            ui.onNodeWithText("Antwort falsch").assertExists()
+            if(id=="U018") {
+                ui.onNodeWithText("WHERE filtert einzelne Zeilen vor der Gruppierung.").assertExists()
+            }
+            if(i==5 || i==6)render("Falsch$i")
+            step {next()}
+        }
+        // Three missed exercises return at the end of the round.
+        check(vm.state.round!!.extra==3 && vm.state.round!!.ids.size==cards.size+3)
+    }
+
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun newExhibitsStayInTheQuizOnNarrowScreens() {
+        settle()
+        val cards=vm.mind.bank.filter { it.id.matches(Regex("Z[0-9]{2}A")) }
+        check(cards.size==22)
+        step { quiz(cards.map { it.id }) }
+        for(q in cards) {
+            val figure=checkNotNull(q.exhibit)
+            val chart=ui.onNodeWithTag("chart")
+            chart.performScrollTo()
+            chart.assertIsDisplayed()
+            if(q.id in setOf("Z01A","Z03A","Z16A")) {
+                render("AnlageSchmal-${figure.style}")
+                chart.performClick()
+                settle()
+                ui.onNodeWithTag("chart-large").assertIsDisplayed()
+                ui.onNodeWithContentDescription("Schaubild schließen").performClick()
+                settle()
+            }
+            step { answer(state.round!!,q.solution,emptySet(),true,4000) }
+            step { next() }
+        }
+    }
+}

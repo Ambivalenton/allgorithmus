@@ -165,7 +165,7 @@ def check(rows):
     assert dossier_numbers.keys()==reference_dossier_numbers.keys()
     for code,value in dossier_numbers.items():
         assert isclose(value,reference_dossier_numbers[code]), code
-    src = (root / 'app/src/main/java/de/tomczyk/allgorithmus/Space.kt').read_text(encoding='utf8')
+    src = (root / 'app/src/main/java/de/ambivalenton/allgorithmus/Modules.kt').read_text(encoding='utf8')
     for module, name, topic in [ln[1:].split('|') for ln in (root/'tools/offices.txt').read_text(encoding='utf8').splitlines() if ln.startswith('@')][:30]:
         assert f'Rival("{name}","{topic}","{module}"' in src, name
     print(len(set(r[7] for r in rows)), 'families,', len(set(r[6] for r in rows)), 'skills')
