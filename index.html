@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141518">
-  <meta name="description" content="Android-Apps von Ambivalenton. Allgorithmus fürs IHK-Prüfungstraining und Öpen-V für den Alltag mit Bus und Bahn.">
-  <title>Android-Apps von Ambivalenton · Allgorithmus und Öpen-V</title>
+  <meta name="theme-color" content="#f6f2e9">
+  <meta name="description" content="Android-Apps von Ambivalenton. Allgorithmus fürs IHK-Prüfungstraining und Öpen‑V für Bus und Bahn.">
+  <title>Ambivalenton · Apps für Android</title>
   <link rel="canonical" href="https://ambivalenton.github.io/allgorithmus/">
+  <link rel="icon" href="assets/allgorithmus.png" type="image/png">
   <link rel="stylesheet" href="style.css">
   <script src="portfolio.js" defer></script>
+  <script src="motion.js" defer></script>
 </head>
 <body class="portfolio">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
   <header class="site-header">
     <div class="shell header-layout">
-      <a class="brand" href="./">
-        <span class="brand-mark" aria-hidden="true">A</span> Ambivalenton
-      </a>
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Ambivalenton</a>
       <nav class="tabs" aria-label="Portfolio">
         <a href="./" aria-current="page">Übersicht</a>
         <a href="apps/allgorithmus/">Allgorithmus</a>
@@ -27,40 +27,61 @@
 
   <main class="shell" id="inhalt">
     <section class="portfolio-intro" aria-labelledby="titel">
-      <p class="eyebrow">Apps für Android</p>
-      <h1 id="titel">Lernen.<br>Losfahren.</h1>
-      <p>Mit Allgorithmus für die IHK-Prüfung üben. Mit Öpen‑V Verbindungen finden und unterwegs im Blick behalten.</p>
+      <div class="cover-copy">
+        <p class="eyebrow">Apps für Android</p>
+        <h1 id="titel">Lernen.<br><em>Losfahren.</em></h1>
+        <p class="cover-description">IHK-Fragen für den Schreibtisch. Ein persönlicher Netzplan für unterwegs.</p>
+        <a class="text-link" href="#projekte">Apps entdecken <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="cover-art" aria-hidden="true" data-motion>
+        <div class="cover-grid" data-depth="-12"></div>
+        <div class="cover-orbit" data-depth="10"><span></span><i></i></div>
+        <div class="cover-track" data-depth="-5"><i></i><i></i><i></i></div>
+        <div class="cover-sphere" data-depth="25"></div>
+      </div>
     </section>
 
-    <section class="project-grid" aria-label="Apps entdecken">
-      <article class="project-card theme-allgorithmus">
+    <section class="projects" id="projekte" aria-label="App-Projekte">
+      <article class="project theme-allgorithmus">
+        <div class="showcase" data-motion>
+          <div class="scene-backdrop" aria-hidden="true" data-depth="-15"></div>
+          <figure class="phone phone-behind" aria-hidden="true" data-depth="10">
+            <img src="assets/quiz.webp" width="540" height="1169" alt="" loading="lazy">
+          </figure>
+          <figure class="phone phone-front" data-depth="26">
+            <img src="assets/sternenreise.webp" width="540" height="1169" alt="Sternenkarte in Allgorithmus mit Planeten und auswählbaren Umlaufbahnen" loading="lazy">
+          </figure>
+        </div>
         <div class="project-copy">
           <img class="app-icon" src="assets/allgorithmus.png" alt="" width="58" height="58">
           <h2>Allgorithmus</h2>
-          <p>Prüfungstraining für Kaufleute für Digitalisierungsmanagement.</p>
-          <a class="button primary" href="apps/allgorithmus/">Allgorithmus entdecken <span aria-hidden="true">↗</span></a>
+          <p>Prüfungstraining für Kaufleute für Digitalisierungsmanagement. Mit Fallakten, Schaubildern und einer Sternenreise durch den Lernstoff.</p>
+          <a class="text-link" href="apps/allgorithmus/">Allgorithmus ansehen <span aria-hidden="true">↗</span></a>
         </div>
-        <figure class="project-phone">
-          <img src="assets/sternenreise.webp" width="540" height="1169" alt="Lila Sternenkarte mit Planeten und auswählbaren Umlaufbahnen in Allgorithmus">
-        </figure>
       </article>
-      <article class="project-card theme-transit">
+      <article class="project theme-transit">
+        <div class="showcase" data-motion>
+          <div class="scene-backdrop" aria-hidden="true" data-depth="-15"></div>
+          <figure class="phone phone-behind" aria-hidden="true" data-depth="10">
+            <img src="assets/oepen-v/anzeigetafel.webp" width="600" height="1244" alt="" loading="lazy">
+          </figure>
+          <figure class="phone phone-front" data-depth="26">
+            <img src="assets/oepen-v/netzplan.webp" width="600" height="1244" alt="Persönlicher ÖPNV-Netzplan mit verbundenen Lieblingsorten in Öpen-V" loading="lazy">
+          </figure>
+        </div>
         <div class="project-copy">
           <img class="app-icon" src="assets/oepen-v/logo.png" alt="" width="58" height="58">
           <h2>Öpen‑V</h2>
-          <p>Deine Lieblingsorte als Netzplan und die nächsten Fahrten im Vergleich.</p>
-          <a class="button primary" href="apps/oepen-v/">Öpen‑V entdecken <span aria-hidden="true">↗</span></a>
+          <p>Bus und Bahn für deine täglichen Wege. Lieblingsorte als Netzplan, Fahrten im Vergleich und der nächste Umstieg im Blick.</p>
+          <a class="text-link" href="apps/oepen-v/">Öpen‑V ansehen <span aria-hidden="true">↗</span></a>
         </div>
-        <figure class="project-phone">
-          <img src="assets/oepen-v/netzplan.webp" width="600" height="1244" alt="Persönlicher ÖPNV-Netzplan mit verbundenen Lieblingsorten in Öpen-V">
-        </figure>
       </article>
     </section>
   </main>
 
   <footer class="shell footer">
     <span>Android-Apps von Ambivalenton</span>
-    <a href="https://github.com/Ambivalenton">GitHub-Profil <span aria-hidden="true">↗</span></a>
+    <a class="text-link" href="https://github.com/Ambivalenton">GitHub-Profil <span aria-hidden="true">↗</span></a>
   </footer>
 </body>
 </html>
