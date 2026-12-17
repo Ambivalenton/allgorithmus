@@ -4,6 +4,13 @@
 
 Learnaut ist das Update für Lunaut. Die Android-Kennung `de.tomczyk.lunaut`, der Signaturschlüssel und die Datenbank bleiben erhalten. Installiere das Update direkt über die bestehende App. Eine Deinstallation löscht den lokalen Verlauf.
 
+## Neu im Fragenkatalog
+
+- 5.772 Übungen für Kaufleute für Digitalisierungsmanagement. 132 neue Aufgaben stärken unter anderem Service, vernetzte IT, WiSo und die Vorbereitung auf das Projektfachgespräch.
+- Abwechslungsreichere Einstiege und Lückentexte. In gemischten Runden sucht Learnaut nach einer anderen Formulierung, wenn sich zwei Vorlagen ähneln. Zusammenhängende Fallakten behalten ihre Reihenfolge.
+- 86 Schaubildaufgaben mit 43 vergrößerbaren Anlagen. Neue Tabellen und Verlaufsgrafiken zeigen zum Beispiel Importfehler, Servicezeiten und Projektmessungen.
+- Zusätzliche Erklärungen zu Rechenwegen und ausgewählten falschen Antworten. Öffne [Katalog und Quellen](docs/katalog.md), um die Abdeckung nach Lernfeld und Prüfungsschwerpunkt zu sehen.
+
 ## Neu in 1.0.5
 
 - Sterne, Planeten und Monde tragen Namen aus derselben Schrift, demselben Ziffern- oder Zeichensatz wie ihr Sternensystem. Mondfunktionen und Bossfiguren bleiben als eigene Angaben sichtbar.
@@ -54,7 +61,7 @@ Die Basis hängt von Niveau, Antwortform und Tempo ab. Zuerst erhöhen die aktiv
 
 ## Katalog und persönliches Lernmodell
 
-Der [Katalog](docs/katalog.md) enthält 5.640 eigene Übungsaufgaben mit Varianten. Das Quiz kann [Markdown-Pakete](docs/beispiel.md) ergänzen. Unter „Fragenpakete“ erzeugt die App auf Wunsch einen kopierbaren Prompt aus festen Bausteinen. Die Wahl der externen KI und das Übertragen des Texts bleiben dir überlassen. Die App hat keine Internetberechtigung. Jeder Import erfordert eine Bestätigung, ist deaktivierbar und kann die Highscore-Wertung nicht direkt verändern.
+Der [Katalog](docs/katalog.md) enthält 5.772 eigene Übungsaufgaben mit Varianten. Das Quiz kann [Markdown-Pakete](docs/beispiel.md) ergänzen. Unter „Fragenpakete“ erzeugt die App auf Wunsch einen kopierbaren Prompt aus festen Bausteinen. Die Wahl der externen KI und das Übertragen des Texts bleiben dir überlassen. Die App hat keine Internetberechtigung. Jeder Import erfordert eine Bestätigung, ist deaktivierbar und kann die Highscore-Wertung nicht direkt verändern.
 
 Das lokale Lernmodell kombiniert die letzten Versuche mit einer zeitlich gewichteten Ähnlichkeitssuche und einem kleinen neuronalen Netz. Der technische Ablauf, die Grenzen und die Prüfschritte stehen in [Lernmodell und Auswertung](docs/lernen.md).
 

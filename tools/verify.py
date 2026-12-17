@@ -1,6 +1,7 @@
 """Validate the full shipped bank, release progression and detachable APK."""
 import argparse
 import json
+from math import isclose, isfinite
 import re
 from collections import Counter
 from pathlib import Path
@@ -21,20 +22,25 @@ def snapshot(path):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5640
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5772
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
-    assert Counter(row[10] for row in rows) == dict(single=3094, multi=854, term=564, number=564, text=564)
+    assert Counter(row[10] for row in rows) == dict(single=3161, multi=861, term=566, number=593, text=591)
     transfer_rows = [r for r in rows if re.fullmatch(r'[A-Z]\d\d-Y\d+', r[0])]
     authored = dict(line.split('|', 1) for line in (root/'tools/transfer_cases.txt').read_text(encoding='utf8').splitlines())
     assert len(transfer_rows) == 600
     assert {r[0]:r[11] for r in transfer_rows if r[0] in authored} == authored
     assert len(authored) == 166
-    assert all(not re.search(r'Im Handbuch wurde .* eingetragen', r[11], re.I) for r in rows)
+    assert all(not re.search(r'Im Handbuch wurde .* eingetragen|^Glossar ergänzen[.]', r[11], re.I) for r in rows)
+    transfer_gaps = [r for r in rows if re.fullmatch(r'[A-Z]\d{2}-H\d+', r[0])]
+    assert len(transfer_gaps) == 300
+    intros = Counter(' '.join(r[11].split()[:3]) for r in rows)
+    assert intros.most_common(1)[0][1] <= 90, intros.most_common(5)
+    assert {'gap', 'gap-case'} == {json.loads(r[14])['pattern'] for r in transfer_gaps}
     cases = {}
     counts = Counter()
-    pairs = set()
+    visual_families = {}
     for row in rows:
         code, area, topic, module, field, exam, skill, family, task, level, kind, prompt, solution, why, details, origin = row
         assert all([area, topic, module, field, exam, skill, family, task, prompt, solution, origin]), code
@@ -44,6 +50,11 @@ def check(rows):
             for alias in data['criteria'][0]:
                 assert not re.search(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', prompt, re.I), (code, alias)
         counts[area,kind] += 1
+        if data.get('optionFeedback'):
+            assert len(data['options']) == len(data['optionFeedback']),code
+            assert all(data['optionFeedback']),code
+        if re.fullmatch(r'[A-Z]\d{2}-[GF]\d+',code) and len(solution)>=5:
+            assert not re.search(r'(?<!\w)'+re.escape(solution)+r'(?!\w)',prompt,re.I),code
         assert why.strip() and data['features'][0] in ('IT-Arbeitsplatz','Digitales Geschäftsmodell',
             'Kaufmännische Unterstützung','Digitale Prozesse','Wirtschaft und Soziales'), code
         if exam=='AP1':
@@ -54,17 +65,12 @@ def check(rows):
                 assert 'Anlage ·' in prompt and module=='C02' and field==8, code
         if kind=='term' and len(solution)>4:
             assert solution.casefold() not in prompt.casefold(),code
-        if 'beiden Notizen' in prompt:
-            pair=(prompt.splitlines()[1][4:], prompt.splitlines()[2][4:])
-            signature=tuple(sorted(pair))
-            assert signature not in pairs, code
-            pairs.add(signature)
         if kind in ('multi', 'single'):
             assert ' · '.join(data['options'][i] for i in data['right']) == solution, code
             assert len(data['criteria']) == len(data['right']), code
             assert all(data['criteria']), code
         elif kind == 'number':
-            assert float(solution) == float(solution), code
+            assert isfinite(float(solution)), code
         elif kind == 'term':
             assert prompt.count('___') == 1 and solution in data['aliases'], code
         else:
@@ -79,17 +85,45 @@ def check(rows):
     assert [float(r[12]) for r in rows if r[0].startswith('J') and r[10]=='number']==values
     assert [float(r[12]) for r in rows if r[0].startswith("H") and r[10]=="number"]==[2600-690-120,12000/80000*100,80/100*100,1024*768*24/8/1024]
     exhibits=[r for r in rows if 'figure' in json.loads(r[14])]
-    assert len(exhibits)==42 and len(set(r[7] for r in exhibits))==21
+    assert len(exhibits)==86 and len({r[7] for r in exhibits})==43
     for row in exhibits:
         fig=json.loads(row[14])['figure']
-        assert fig['style'] in ('grid','clock','fork','bars','chain')
-        assert all(len(pair)==2 and all(pair) for pair in fig['rows'])
-        if fig['style']=='fork': assert len(fig['rows'])==4
-        if fig['style']=='bars': assert all(int(pair[1])>0 for pair in fig['rows'])
-    assert [int(r[12]) for r in exhibits if r[10]=='number']==[
+        code=row[0]
+        assert fig['style'] in ('grid','clock','fork','bars','chain','table','line'),code
+        assert fig['title'] and fig['rows'],code
+        width=len(fig['columns']) if fig['style']=='table' else 2
+        assert all(len(cells)==width and all(cells) for cells in fig['rows']),code
+        if fig['style']=='fork':
+            assert len(fig['rows'])==4,code
+        if fig['style'] in ('bars','line'):
+            assert len(fig['rows'])>=2 and all(int(pair[1])>=0 for pair in fig['rows']),code
+            assert max(int(pair[1]) for pair in fig['rows'])>0,code
+        family=visual_families.setdefault(row[7],[])
+        family.append(fig)
+    assert all(len(figures)==2 and figures[0]==figures[1] for figures in visual_families.values())
+    assert [int(r[12]) for r in exhibits if r[10]=='number' and r[0].startswith('V')]==[
         5-3,1+5+6,750*8//100,(90+30+10)*1500//1000,75-60,2**5-4,
         (42-12)*100//60,(4+5+5+6+40)//5,1680//(840-480-120),12+18,
         6000*100//400,2000*90*98//10000+70,70-60,60*100//200]
+    # Reference results from the premises, independent of the stored solution text.
+    new_numbers={
+        'Z02B':100+8+11+6,'Z03B':89-24,'Z04B':10+2+3+0,'Z05B':3*145+12,
+        'Z06B':250*68/100,'Z08B':48-24,'Z10B':24-8,'Z11B':3,'Z12B':20*(35-11)+40*(18-7),
+        'Z13B':1000*.06-40,'Z14B':(90-45)/90*100,'Z16B':7-4,'Z17B':120000/(190000+110000)*100,
+        'Z18B':4000-3300,'Z19B':113-107,'Z20B':5150-4800,
+        'U008':9000*8/60/60,'U024':7200-2100,'U027':540/18,'U033':55*32*.9*.98+36.40,
+        'U036':2400-1850-300,'U038':24000/160000*100,'U039':230000/200000,
+        'U042':(500-4)/500*100,'U050':30,'U058':6*35/1000*1800,
+        'U061':(60/600-50/1000)*100,'U062':36000/480000*100,'U063':28*45+8*85+60,
+    }
+    numeric={r[0]:float(r[12]) for r in rows if r[0][:1] in ('U','Z') and r[10]=='number'}
+    assert numeric.keys()==new_numbers.keys()
+    for code,expected in new_numbers.items():
+        assert isclose(numeric[code],expected),code
+    extensions=[r for r in rows if r[0][:1] in ('U','Z')]
+    assert len(extensions)==132
+    assert {r[4] for r in extensions}==set(range(1,13))
+    assert len({json.loads(r[14])['features'][0] for r in extensions})==5
     src = (root / 'app/src/main/java/de/tomczyk/lunaut/Space.kt').read_text(encoding='utf8')
     for module, name, topic in [ln[1:].split('|') for ln in (root/'tools/offices.txt').read_text(encoding='utf8').splitlines() if ln.startswith('@')][:30]:
         assert f'Rival("{name}","{topic}","{module}"' in src, name

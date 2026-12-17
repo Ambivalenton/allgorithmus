@@ -410,23 +410,33 @@ class FlowTest {
     @Test fun illustratedCardsAndErrorDetails() {
         settle()
         val visual=Filter(visual=true)
-        check(visual.pool(vm.mind,emptySet()).size==42)
-        val cards=listOf("V00A","V01B","V02A","V15A","V04A","V19A","B06-M1")
+        check(visual.pool(vm.mind,emptySet()).size==86)
+        val cards=listOf("V00A","V01B","V02A","V15A","V04A","V19A","B06-M1","Z01A","Z03A","U018")
         step {quiz(cards)}
         for((i,id) in cards.withIndex()) {
             val q=vm.mind.byId.getValue(id)
             if(q.exhibit!=null) {
                 ui.onNodeWithTag("chart").assertExists()
                 render("Grafik$i")
-                if(i==0) {
+                if(id=="Z01A")ui.onNodeWithText("Kasse komplett").assertExists()
+                if(id=="Z03A")ui.onNodeWithText("89").assertExists()
+                if(i==0 || id=="Z01A" || id=="Z03A") {
                     ui.onNodeWithTag("chart").performClick()
                     settle()
                     ui.onNodeWithTag("chart-large").performClick()
                     settle()
                 }
             }
-            step {answer(state.round!!,if(q.kind==Kind.MULTI)"SELECT · GROUP BY" else "falsch",emptySet(),true,4000)}
+            val response=when {
+                id=="U018"->"WHERE AVG(Dauer) > 20"
+                q.kind==Kind.MULTI->"SELECT · GROUP BY"
+                else->"falsch"
+            }
+            step {answer(state.round!!,response,emptySet(),true,4000)}
             ui.onNodeWithText("Antwort falsch").assertExists()
+            if(id=="U018") {
+                ui.onNodeWithText("WHERE filtert einzelne Zeilen vor der Gruppierung.").assertExists()
+            }
             if(i==5 || i==6)render("Falsch$i")
             step {next()}
         }

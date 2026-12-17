@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 
-data class Exhibit(val style:String,val title:String,val rows:List<Pair<String,String>>)
+data class Exhibit(val style:String,val title:String,val rows:List<List<String>>,val columns:List<String> = emptyList())
 
 @Composable fun FigurePreview(figure:Exhibit) {
     var zoom by remember(figure){mutableStateOf(false)}
@@ -45,23 +45,25 @@ data class Exhibit(val style:String,val title:String,val rows:List<Pair<String,S
             Glyph(if(large)6 else 12,accent,Modifier.size(18.dp))
         }
         when(fig.style) {
+            "table"->DataTable(fig,size)
+            "line"->TrendChart(fig,size,accent,grow.value)
             "bars"-> {
-                val max=items.maxOf {it.second.toFloat()}
+                val max=items.maxOf {it[1].toFloat()}
                 for((i,row) in items.withIndex())Line {
-                    Copy(row.first,Milk,size,Modifier.weight(.85f))
+                    Copy(row[0],Milk,size,Modifier.weight(.85f))
                     val tone=if(i%2==0)accent else Iris
                     Canvas(Modifier.weight(1.45f).height(if(large)21.dp else 13.dp)) {
                         val radius=CornerRadius(3.dp.toPx())
                         drawRoundRect(edges.copy(.14f),cornerRadius=radius)
                         drawRoundRect(Brush.horizontalGradient(listOf(tone.copy(.55f),tone)),
-                            size=Size(this.size.width*row.second.toFloat()/max*grow.value,this.size.height),cornerRadius=radius)
+                            size=Size(this.size.width*row[1].toFloat()/max*grow.value,this.size.height),cornerRadius=radius)
                     }
-                    Title(row.second,size,Milk,Modifier.widthIn(min=36.dp))
+                    Title(row[1],size,Milk,Modifier.widthIn(min=36.dp))
                 }
             }
             "fork"-> {
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).semantics {
-                    contentDescription="A führt zu B und C. Beide Wege führen zu D."
+                    contentDescription="${items[0][0]} führt zu ${items[1][0]} und ${items[2][0]}. Beide Wege führen zu ${items[3][0]}."
                 },verticalAlignment=Alignment.CenterVertically) {
                     Node(items[0],Modifier.weight(.85f),size)
                     Branch(accent,true)
@@ -77,8 +79,8 @@ data class Exhibit(val style:String,val title:String,val rows:List<Pair<String,S
                 for((i,row) in items.withIndex()) {
                     Line(Modifier.background(Night.copy(.43f),RoundedCornerShape(12.dp)).padding(horizontal=10.dp,vertical=5.dp)) {
                         Glyph(if(fig.style=="clock")15 else if(i==items.lastIndex)5 else 4,accent,Modifier.size(16.dp))
-                        Copy(row.first,Milk,size,Modifier.weight(1f))
-                        Title(row.second,size,accent)
+                        Copy(row[0],Milk,size,Modifier.weight(1f))
+                        Title(row[1],size,accent)
                     }
                 }
             }
@@ -92,11 +94,53 @@ data class Exhibit(val style:String,val title:String,val rows:List<Pair<String,S
     }
 }
 
-@Composable private fun Node(item:Pair<String,String>,modifier:Modifier,size:Int) {
+@Composable private fun DataTable(fig:Exhibit,size:Int) {
+    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+        Row(Modifier.fillMaxWidth().background(Sea.copy(.12f),RoundedCornerShape(8.dp))
+            .semantics { heading() }.padding(7.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            for(text in fig.columns)Copy(text,Sea,size,Modifier.weight(1f))
+        }
+        for(values in fig.rows)Row(Modifier.fillMaxWidth().background(Night.copy(.43f),RoundedCornerShape(8.dp))
+            .padding(7.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            for((i,text) in values.withIndex())Copy(text,if(i==0)Haze else Milk,size,Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable private fun TrendChart(fig:Exhibit,textSize:Int,accent:Color,progress:Float) {
+    val values=fig.rows.map { it[1].toFloat() }
+    val max=values.max()
+    Canvas(Modifier.fillMaxWidth().height(86.dp).semantics { hideFromAccessibility() }) {
+        val halfCell=size.width/(2*values.size)
+        val left=halfCell
+        val right=size.width-halfCell
+        val top=7.dp.toPx()
+        val bottom=size.height-top
+        for(i in 0..4) {
+            val y=bottom-(bottom-top)*i/4
+            drawLine(Haze.copy(.27f),Offset(left,y),Offset(right,y),1.dp.toPx())
+        }
+        val points=values.mapIndexed { i,value->
+            Offset(left+(right-left)*i/values.lastIndex,bottom-(bottom-top)*value/max*progress)
+        }
+        for((a,b) in points.zipWithNext())drawLine(accent,a,b,2.5.dp.toPx(),StrokeCap.Round)
+        for(point in points)drawCircle(accent,3.8.dp.toPx(),point)
+    }
+    Row(Modifier.fillMaxWidth()) {
+        for((label,value) in fig.rows)Column(Modifier.weight(1f).semantics(mergeDescendants=true) {},
+            horizontalAlignment=Alignment.CenterHorizontally) {
+            Copy(value,Milk,textSize)
+            androidx.compose.material3.Text(label,color=Haze,fontSize=(textSize-2).sp,
+                lineHeight=textSize.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}
+
+@Composable private fun Node(item:List<String>,modifier:Modifier,size:Int) {
     Column(modifier.background(Night,RoundedCornerShape(13.dp)).border(1.dp,Sea.copy(.65f),RoundedCornerShape(13.dp))
         .padding(5.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-        Label(item.first,Sea)
-        Copy(item.second,Milk,size)
+        Label(item[0],Sea)
+        androidx.compose.material3.Text(item[1],color=Milk,fontSize=size.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

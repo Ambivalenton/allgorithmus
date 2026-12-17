@@ -112,7 +112,7 @@ Latenz,Verzögerung|zeitliche Verzögerung bei der Übertragung|Im Videoanruf ko
 !Mails sollen auf zwei Geräten synchron bleiben und sich versenden lassen. Welche Protokolle würdest du einplanen?|IMAP synchronisiert die Ordner, SMTP übernimmt den Versand.|IMAP~SMTP
 @A09|IT-Sicherheit|Schutzziele und Zugriff|AP1 · LF 4
 Vertraulichkeit,Confidentiality|Schutz vor unbefugter Kenntnisnahme|Nur die Lohnbuchhaltung soll Gehaltslisten lesen können.
-Integrität,Integrity|Schutz vor unbemerkter Veränderung|Manipulierte Rechnungsbeträge müssen auffallen.
+Integrität,Integrity|Schutz der Korrektheit und Unversehrtheit von Daten|Eine Rechnungsdatei soll vollständig und frei von unzulässigen Änderungen bleiben.
 Verfügbarkeit,Availability|rechtzeitige Nutzbarkeit eines Dienstes|Das Bestellsystem soll auch bei einem Defekt erreichbar bleiben.
 Authentizität,Echtheit|Echtheit einer angegebenen Herkunft|Ein Empfänger will wissen, ob die Nachricht wirklich vom Lieferanten stammt.
 Authentifizierung,Authentisierung|Prüfung einer behaupteten Identität|Die Anmeldung verlangt einen Nachweis, wer ich bin.
@@ -145,8 +145,8 @@ Zweckbindung|Verwendung für festgelegte Zwecke|Der Versand nutzt Lieferadressen
 Speicherbegrenzung|Begrenzung der Aufbewahrungsdauer|Nach Ende aller erforderlichen Fristen werden Altdaten entfernt.
 Richtigkeit,Datenrichtigkeit|sachliche Korrektheit der Daten|Eine veraltete Anschrift wird berichtigt.
 Transparenz|nachvollziehbare Information über die Verarbeitung|Ein verständlicher Hinweis erklärt, wozu Daten erhoben werden.
-Einwilligung|freiwillige informierte Zustimmung|Eine Kundin stimmt aktiv dem optionalen Newsletter zu.
-Pseudonymisierung|Ersetzung durch separat zuordenbare Kennzeichen|Eine getrennte Liste verbindet Fallcodes wieder mit Namen.
+Einwilligung|freiwillige, informierte, für einen bestimmten Fall und eindeutig abgegebene Zustimmung|Eine Kundin stimmt aktiv dem optionalen Newsletter zu.
+Pseudonymisierung|Entkopplung der Identität mithilfe getrennt aufbewahrter Zusatzinformationen|Eine getrennt geschützte Liste verbindet Fallcodes wieder mit Namen.
 Anonymisierung|Aufhebung des Personenbezugs|Niemand kann mit vertretbaren Mitteln Personen wiedererkennen.
 Auftragsverarbeiter|Dienstleister mit weisungsgebundener Verarbeitung|Ein Rechenzentrum verarbeitet Personaldaten nach Vorgaben des Kunden.
 Verantwortlicher,Verantwortliche Stelle|Entscheider über Zwecke und Mittel|Die Firma legt fest, warum und wie Kundendaten verarbeitet werden.
@@ -281,19 +281,19 @@ Widerstand|Ablehnung einer Veränderung|Beschäftigte verweigern aus Sorge vor M
 @B06|Datenbanken|SQL lesen|AP2 · LF 11
 SELECT|Beginn einer SQL-Abfrage zur Datenauswahl|Nur die Felder Name und Ort sollen ausgegeben werden. Welches Schlüsselwort steht zuerst?
 FROM|Klausel für die Datenquelle|Nach der Spaltenliste wird die Tabelle Kunden angegeben.
-WHERE|Filter für Zeilen vor der Gruppierung|Nur Zeilen mit Land = 'DE' sollen vor dem Zählen bleiben.
+WHERE|Klausel für Bedingungen an einzelne Zeilen vor einer möglichen Gruppierung|Nur Zeilen mit Land = 'DE' sollen vor dem Zählen bleiben.
 ORDER BY|Sortierklausel|Die Ergebnisliste soll nach Datum sortiert sein.
 DESC|absteigende Sortierrichtung|Die höchsten Preise sollen zuerst erscheinen.
 ASC|aufsteigende Sortierrichtung|Kundennamen sollen ausdrücklich von A bis Z erscheinen.
 DISTINCT|Unterdrückung doppelter Ergebniszeilen|Jeder vorkommende Ort soll nur einmal erscheinen.
 GROUP BY|Klausel zur Gruppenbildung|Für jede Filiale soll eine eigene Umsatzsumme entstehen.
-HAVING|Bedingung für fertige Gruppen|Nur Gruppen mit mindestens zehn Bestellungen bleiben übrig.
+HAVING|Klausel für Bedingungen an das Ergebnis einer Gruppierung|Nur Gruppen mit mindestens zehn Bestellungen bleiben übrig.
 INSERT,INSERT INTO|Einfügen neuer Zeilen|Ein neuer Kunde wird als zusätzlicher Datensatz angelegt.
 UPDATE|Ändern vorhandener Zeilen|Eine vorhandene Lieferadresse muss korrigiert werden.
 DELETE,DELETE FROM|Entfernen ausgewählter Zeilen|Genau ein Testdatensatz soll verschwinden, die Tabelle bleibt erhalten.
 !Formuliere eine SQL-Abfrage, die nur den Namen aller Kunden aus Essen liefert. Tabelle Kunden mit Name und Ort.|SELECT Name FROM Kunden WHERE Ort = 'Essen'|select name from kunden~where ort essen
 @B07|Datenbanken|Verknüpfen und auswerten|AP2 · LF 11
-COUNT|Aggregatfunktion zum Zählen|Gesucht ist die Anzahl der Bestellungen.
+COUNT|Aggregatfunktion zum Zählen von Zeilen oder Nicht-NULL-Werten einer Spalte|Gesucht ist die Anzahl der Bestellungen.
 SUM|Aggregatfunktion für Summen|Alle Rechnungsbeträge werden addiert.
 AVG|Funktion für das arithmetische Mittel|Gesucht ist der durchschnittliche Verkaufspreis.
 MIN|Funktion für den kleinsten Wert|Die Abfrage soll den niedrigsten Artikelpreis liefern.
@@ -303,7 +303,7 @@ LEFT JOIN,LEFT OUTER JOIN|Verknüpfung mit allen Zeilen der linken Tabelle|Auch 
 ON|Klausel für die Join-Bedingung|Hinter dem Join folgt der Vergleich der beiden IDs. Welches Wort leitet ihn ein?
 AS|Schlüsselwort für einen expliziten Alias|Die Spalte SUM(preis) soll im Ergebnis Umsatz heißen.
 IS NULL|Prüfung auf einen fehlenden Wert|Es werden Zeilen ohne hinterlegte Telefonnummer gesucht, das Feld ist NULL.
-LIKE|Vergleich mit einem Textmuster|Alle Nachnamen mit dem Muster 'Me%' sind gefragt.
+LIKE|Klausel für den Vergleich mit einem Textmuster, etwa Prozentzeichen für beliebig viele Zeichen|Alle Nachnamen, die mit Me beginnen, sollen gefunden werden. Das Suchmuster lautet Me%.
 BETWEEN|Bereichsvergleich inklusive beider Grenzen|Gesucht ist das SQL-Schlüsselwort für einen Bereich von 10 bis einschließlich 20 mit AND.
 !Ermittle in SQL den Gesamtwert je Kunde. Nutze Verkauf(kunde, betrag).|SELECT kunde, SUM(betrag) FROM Verkauf GROUP BY kunde|sum betrag~group by kunde
 @B08|Datenbanken|Datenqualität|AP2 · LF 11
@@ -468,7 +468,7 @@ Dienstvertrag|Vertrag über die Erbringung einer Tätigkeit|Eine Beraterin schul
 Leasing|vertragliche Nutzung gegen Raten mit Finanzierungselement|Ein Leasinggeber beschafft Drucker für die vereinbarte Grundlaufzeit.
 Lizenz,Nutzungsrecht|Erlaubnis zur Nutzung eines geschützten Werks|Ein Softwarehersteller räumt das Recht zur Installation ein.
 AGB,Allgemeine Geschäftsbedingungen|vorformulierte Bedingungen für viele Verträge|Der Shop nutzt denselben vorab formulierten Bedingungskatalog für zahlreiche Geschäfte.
-Garantie|freiwilliges zusätzliches Leistungsversprechen|Der Hersteller verspricht freiwillig drei Jahre kostenlosen Austausch.
+Garantie|zusätzliches Leistungsversprechen nach den Bedingungen des Garantiegebers|Der Hersteller verspricht neben den gesetzlichen Mängelrechten drei Jahre kostenlosen Austausch unter benannten Bedingungen.
 Gewährleistung,Mängelhaftung,Sachmängelhaftung|gesetzliche Verantwortung für Mängel|Die Käuferin beruft sich auf gesetzliche Mängelrechte gegenüber dem Verkäufer.
 Nacherfüllung|Oberbegriff für Nachbesserung und Ersatzlieferung beim Kauf|Der Käufer verlangt Reparatur oder mangelfreien Ersatz.
 Lieferverzug|zu vertretende verspätete Lieferung bei erfüllten Verzugsvoraussetzungen|Trotz Fälligkeit und wirksamer Mahnung liefert der verantwortliche Händler schuldhaft zu spät.
@@ -589,7 +589,7 @@ Personentag,PT|Aufwand einer Person an einem Arbeitstag|Eine Fachkraft arbeitet 
 @D03|Projekte|Vorgehensmodelle|Projekt · LF 7
 Wasserfallmodell,Wasserfall|phasengeordnetes Vorgehen mit aufeinanderfolgenden Abschnitten|Erst nach abgeschlossener Planung beginnt die Umsetzung der nächsten Phase.
 Agilität,agiles Vorgehen|anpassungsfähiges Vorgehen in kurzen Zyklen|Regelmäßige Rückmeldung verändert den nächsten Entwicklungsschritt.
-Scrum|Rahmenwerk mit Sprints und definierten Verantwortlichkeiten|Product Owner, Scrum Master und Developers arbeiten im selben Rahmenwerk.
+Scrum|Rahmenwerk mit Sprints und definierten Verantwortlichkeiten|Ein Team arbeitet in Sprints mit einem Product Backlog und stellt in der Review das fertige Inkrement vor.
 Product Owner,PO|Verantwortung für Produktwert und Backlog-Reihenfolge|Eine Person ordnet Produktanforderungen nach ihrem Wert.
 Scrum Master|Verantwortung für die Wirksamkeit von Scrum|Eine Person unterstützt das Team beim Verständnis von Scrum und Abbau von Hindernissen.
 Product Backlog|geordnete Liste der Produktverbesserungen|Alle bekannten künftigen Produktaufgaben stehen in einer gemeinsamen Liste.

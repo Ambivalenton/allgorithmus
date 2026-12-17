@@ -85,9 +85,10 @@ fun bundled(context:Context):List<Exercise> {
                             val rows=fig.getJSONArray("rows")
                             Exhibit(fig.getString("style"),fig.getString("title"),List(rows.length()){i->
                                 val row=rows.getJSONArray(i)
-                                row.getString(0) to row.getString(1)
-                            })
-                        }))
+                                row.strings()
+                            },fig.optJSONArray("columns")?.strings().orEmpty())
+                        },promptPattern=d.optString("pattern"),
+                        optionFeedback=d.optJSONArray("optionFeedback")?.strings().orEmpty()))
                 }
             }
         }
