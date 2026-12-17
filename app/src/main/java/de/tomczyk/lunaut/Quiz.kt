@@ -310,6 +310,7 @@ import androidx.compose.ui.unit.sp
                     AudioOptions()
                 }
                 Copy("Systemfarbe folgt deinem Gerät. Die Farbe des App-Symbols stellst du im Launcher ein.",size=14)
+                AboutLearnaut()
                 Label("Learnaut ${androidx.compose.ui.res.stringResource(R.string.release_name)}  ·  ${mind.bank.size} Aufgaben")
             }
           }
