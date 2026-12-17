@@ -70,7 +70,7 @@ def build(target):
                 family=prefix+'.'+str(int(detail[1:]))
                 if detail[0] in 'GFLHYXU': skill=family
                 if detail[0] in 'MT': family=code
-                if detail[0]=='Y': activity='Fehler finden'
+                if detail[0]=='Y': activity='anwenden'
                 if detail[0]=='G': activity='benennen'
             elif code.startswith('R') and code[1:].isdigit():
                 family=topic+'.'+unit
@@ -129,6 +129,8 @@ def build(target):
                   (entry.split('|') for entry in lines('cases.txt'))}
         assert len(briefs)==100
         blanks = {tag: variants for tag,*variants in (r.split('|') for r in lines('gaps.txt'))}
+        transfer_cases = dict(line.split('|', 1) for line in lines('transfer_cases.txt'))
+        assert len(transfer_cases) == 166
         for row in lines('kdm.txt'):
             if row.startswith('@'):
                 tag, subject, topic, area = row[1:].split('|')
@@ -158,7 +160,7 @@ def build(target):
                     add(tag+suffix,module,'single' if len(targets)==1 else 'multi',level,question,
                         ' · '.join(v[0] for v in correct),why,choices=[names[i] for i in order],groups=correct)
 
-                transfer(add,tag,module,concepts)
+                transfer(add,tag,module,concepts,transfer_cases)
                 for i,(aliases,meaning,case) in enumerate(concepts):
                     start = ('Was ist gesucht?', 'Wie lautet der Fachbegriff?',
                              'Was ist hier gemeint?', 'Welcher Begriff passt?')[i%4]
@@ -193,7 +195,7 @@ def build(target):
                     assert len(targets)==2,(tag,letter)
                     answer = marked.replace('[','').replace(']','')
                     add(tag+f'-T{idx}',module,'text',3,prompt,answer,groups=[[v,v] for v in targets])
-        assert not briefs and not blanks
+        assert not briefs and not blanks and not transfer_cases
         for i,(tag,unit,prompt,result,steps,level) in enumerate(practice()):
             add(f'R{i+1:03}',units[tag],'number',level,prompt,result,steps,unit)
         # Versioned, ordered three-stage encounters and independent transfer exercises.

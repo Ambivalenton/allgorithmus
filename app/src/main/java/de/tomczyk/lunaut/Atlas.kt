@@ -130,7 +130,7 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
         val showNames=n<=6 && !f.finished && h>=338.dp && w>=300.dp && density.fontScale<=1.28f
         val names=remember(sys,density,measure,showNames){
             if(!showNames)emptyList() else sys.worlds.map { world->
-                val m=measure.measure(world.subject,style=textStyle).size
+                val m=measure.measure(world.name,style=textStyle).size
                 with(density){ Size(m.width.toDp().value+16f,m.height.toDp().value+6f) }
             }
         }
@@ -189,7 +189,7 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
                     translationY=(rect?.top ?: 0f).dp.toPx()
                 }
                 .background(Night.copy(.87f),CircleShape),contentAlignment=Alignment.Center) {
-                Text(planet.subject,color=lines,style=textStyle,maxLines=1)
+                Text(planet.name,color=lines,style=textStyle,maxLines=1)
             }
             Box(anchor(point.x,point.y,d).graphicsLayer {
                 if(!calm) {
@@ -222,7 +222,9 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
             val touch=if(f.finished)size else size.coerceAtMost(56.dp)
             val extra=if(f.finished)Modifier.clip(CircleShape).clickable { fx.cue(Cue.START);choose(-1,id,Offset(dx,dy)) } else Modifier
             Box(anchor(dx,dy,touch).then(extra).testTag("sun-$id"),contentAlignment=Alignment.Center) {
-                Sun(id,sys.hole,Modifier.requiredSize(size).graphicsLayer { translationY=if(calm)0f else sin(phase*6.28f+i)*2.dp.toPx() })
+                Sun(id,sys.hole,Modifier.requiredSize(size).graphicsLayer {
+                    translationY=if(calm)0f else sin(phase*6.28f+i)*2.dp.toPx()
+                },sys.sunNames.getValue(id))
             }
         }
     }
@@ -292,7 +294,10 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
                     val angle=(moonClock+index.toFloat()/w.moons.size)*6.283185f+.47124f
                     translationX=orbit.toPx()*cos(angle);translationY=orbit.toPx()*sin(angle)
                     scaleX=growth;scaleY=growth
-                }.testTag("moon-$index").semantics {selected=picked;contentDescription=m.title+" · "+m.rule}
+                }.testTag("moon-$index").semantics {
+                    selected=picked
+                    contentDescription="${w.moonNames[index]} · ${m.title} · ${m.rule}"
+                }
                     .clickable {fx.cue(Cue.TAP);choice=index},contentAlignment=Alignment.Center) {
                     Planet(w,Modifier.fillMaxSize().then(if(picked)Modifier.border(2.dp,color,CircleShape) else Modifier),moon=m)
                 }
@@ -307,7 +312,7 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
                     .clickable {fx.cue(Cue.TAP);choice=if(picked)-1 else index}.padding(vertical=6.dp),
                     horizontalAlignment=Alignment.CenterHorizontally) {
                     Planet(w,Modifier.size(26.dp),moon=m)
-                    Text(m.title,color=fg,fontSize=12.sp,lineHeight=14.sp,maxLines=2)
+                    Text(w.moonNames[index],color=fg,fontSize=12.sp,lineHeight=14.sp,maxLines=2)
                     Text(rewards[m.ordinal],color=if(picked)Ink else Sea,fontSize=12.sp,lineHeight=15.sp)
                 }
             }
@@ -321,7 +326,10 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
             Column(Modifier.fillMaxWidth().background(Panel,RoundedCornerShape(26.dp)).padding(14.dp),
                 verticalArrangement=Arrangement.spacedBy(9.dp)) {
                 Line {
-                    Title(selected?.title ?: "Planet · Shop",20,modifier=Modifier.weight(1f))
+                    Column(Modifier.weight(1f)) {
+                        Title(w.moonNames.getOrNull(index) ?: "Planet · Shop",20)
+                        if(selected!=null)Label(selected.title,Sea)
+                    }
                     val free=(0 until dest.count).count { vm.state.hardcore || dest.force(it) }
                     val form=when {
                         kind!=Kind.SINGLE && kind!=Kind.MULTI->kind.short()
@@ -349,6 +357,7 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
 @Composable private fun FocusSun(vm:Cabin,f:Flight,sun:Int,back:()->Unit) {
     val dest=f.challenge(sun)
     val b=rivals[sun]
+    val name=f.map.sunNames.getValue(sun)
     Column(Modifier.fillMaxSize().padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally,
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Line {
@@ -356,10 +365,11 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
             Tool(6,"Zurück zur Karte",click=back)
         }
         Box(Modifier.fillMaxWidth().weight(1f),contentAlignment=Alignment.Center) {
-            Sun(sun,dest.black,Modifier.sizeIn(maxWidth=235.dp,maxHeight=235.dp).aspectRatio(1f))
+            Sun(sun,dest.black,Modifier.sizeIn(maxWidth=235.dp,maxHeight=235.dp).aspectRatio(1f),name)
         }
         Tile {
-            Title(b.name,26)
+            Title(name,26)
+            Copy("Gegner · ${b.name}",Milk,14)
             Label("${dest.target} von ${dest.count} richtig  ·  "+if(dest.stage.rules)b.challenge else dest.stage.label,Honey)
             if(dest.stage.rules || sun/6!=1)Copy(b.contract,Sea)
             if(dest.black)Copy("Freitext · Zeitdruck · achtfache Punkte")
@@ -482,8 +492,9 @@ private fun DrawScope.orb(r:Float,c:Color,mark:Int,moon:Boolean,t:Float,done:Boo
             }
             map.suns.forEach { id->
                 Line(Modifier.clickable(enabled=f.finished) {sheet=false;anchor=Offset.Zero;sun=id}) {
-                    Sun(id,map.hole,Modifier.size(48.dp))
-                    Column(Modifier.weight(1f)){Label(rivals[id].name,Honey);Copy(rivals[id].topic)}
+                    val name=map.sunNames.getValue(id)
+                    Sun(id,map.hole,Modifier.size(48.dp),name)
+                    Column(Modifier.weight(1f)){Label(name,Honey);Copy(rivals[id].topic)}
                     Glyph(if(f.finished)3 else 10)
                 }
             }

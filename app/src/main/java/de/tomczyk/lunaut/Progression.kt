@@ -44,37 +44,11 @@ internal fun choicesFor(q:Exercise,seed:Int,limit:Int):List<Int> {
     return if(q.options.any {it.length==1 && it[0] in 'A'..'D'})ids.sorted() else ids
 }
 
-internal class StarNames(seed:Int,sector:Int) {
-    private val r=Random(seed.toLong()*97537+sector*113L)
-    private val used=hashSetOf<String>()
-    private fun syllable(pool:String)=pool.split(" ").random(r)
-    fun next():String {
-        repeat(30) {
-            val name=when(r.nextInt(20)) {
-                0->r.nextInt(10_000_000).toString().padStart(7,'0')
-                1,2->syllable("IO KDM XD ZN RAM PRT CX DMX")+syllable("- / . :")+r.nextInt(1,999)
-                3,4->List(r.nextInt(3,6)){"ΔΞΘλΩϞϟϠЖФЮᚠᚱᚨᛟᛞᚾ".random(r)}.joinToString("")
-                5->syllable("🪐 🌑 🌈 💾 🌌 🐱 🚀 🦊 🐙")+syllable("✨ 🛰️ 🍕 🌕 ☄️ 🧊 🧲")+syllable("🛸 💫 ☀️ 🪩 💻")
-                6->listOf("(-_-)","<*.*>","/o_o\\","[+_+]","(o.O)","[*_*]","<:3 )~","(^-^)","<404>","(>_<)").random(r)
-                7,8,9->syllable("Skontopia Byteburg WLANtis Bilanzo Umlaut-8 PinguinIP Kassenova Buchhalley Sollara Habenius Pingpong Nullheim Cashiopeia LANdung Cachemir Kostmos Excelion RAMbula Bitissimo EBITer MwSturm Abschreibärchen Portuna Cloudorado")
-                10->syllable("Neu Alt Groß Klein Ober")+"-"+syllable("Bit Cache Feld Bond Orbit RAM Nebel")
-                else->syllable("Alo Cer Il Ul Ven Nox Tyr Ki Xy Ely Sol Iri Or Phae Ze Mi Sa Va O Ny Ae Bela Trel Ca Ly")+
-                    (if(r.nextBoolean())syllable("la ru ti vi ce xe lo ma en ao ra") else "")+
-                    syllable("ra n tis on us ix ea ia a um os is ae un er onia ara io yl")
-            }
-            if(used.add(name))return name
-        }
-        return "KDM-"+used.size.also {used.add("KDM-$it")}
-    }
-}
-
 val earlySubjects=listOf(5,8,6,11,3,9)
 val earlyRivals=listOf(1,2,3,4,5,6,7,11,12,26,27)
 internal fun nextSystem(seed:Int,sector:Int,mix:Int,base:SystemMap):SystemMap {
     val stage=Stage(sector)
     val r=Random(seed.toLong()*413+sector*27539)
-    val names=StarNames(seed,sector)
-    val name=names.next()
     val rate=if(sector<=3)0 else mix.coerceIn(0,100)
     val hole=stage.rules && base.hole
     val early=earlySubjects.shuffled(r)
@@ -108,12 +82,12 @@ internal fun nextSystem(seed:Int,sector:Int,mix:Int,base:SystemMap):SystemMap {
             else->true
         }}
         val moons=if(sector==1 && i==0)2 else listOf(0,0,1,1,2,2,3).random(r)
-        World(names.next(),color,allowed.shuffled(r).take(moons),style,high,r.nextInt(100)<31)
+        World("",color,allowed.shuffled(r).take(moons),style,high,r.nextInt(100)<31)
     }
     val suns=if(sector==1)listOf(2,4) else {
         val earlyBoss=earlyRivals.shuffled(r)
         val later=rivals.indices.filter {it !in earlyRivals}.shuffled(r)
         List(if(hole)1 else base.suns.size){i->if(r.nextInt(100)<rate)later[i] else earlyBoss[i]}
     }
-    return SystemMap(name,worlds,suns,hole)
+    return SystemMap("",worlds,suns,hole)
 }

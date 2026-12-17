@@ -190,8 +190,12 @@ class FlowTest {
         settle()
         step {launch(Pilot.LUNA,827)}
         render("Map")
+        val map=vm.state.flight!!.map
         ui.onNodeWithTag("planet-0").performClick()
         render("Zoom")
+        ui.onNodeWithText(map.worlds.first().name).assertIsDisplayed()
+        val moon=map.worlds.first().moonNames.first()
+        ui.onNodeWithContentDescription(moon,substring=true).assertExists()
         tap("Im Shop landen")
         render("Shop")
         ui.onNodeWithText("Quiz").assertDoesNotExist()
@@ -217,10 +221,12 @@ class FlowTest {
         render("Boss")
         ui.onNodeWithTag("sun-2").performClick()
         render("Sonne")
+        ui.onNodeWithText(map.sunNames.getValue(2)).assertIsDisplayed()
         tap("Herausfordern")
         render("Fight")
         check(vm.state.round!!.ids.all {id->vm.mind.byId.getValue(id).let {it.exam=="AP1" && it.kind==Kind.SINGLE && it.module=="A02"}})
         check(vm.state.round!!.options==2 && vm.state.round!!.clocks.all {it==0})
+        ui.onNodeWithText(map.sunNames.getValue(2)).assertIsDisplayed()
         repeat(3) {
             step { val r=state.round!!;answer(r,mind.byId.getValue(r.current!!).solution,emptySet(),true,15000) }
             step { next() }

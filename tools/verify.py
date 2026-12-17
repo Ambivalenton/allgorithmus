@@ -26,6 +26,12 @@ def check(rows):
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
     assert Counter(row[10] for row in rows) == dict(single=3094, multi=854, term=564, number=564, text=564)
+    transfer_rows = [r for r in rows if re.fullmatch(r'[A-Z]\d\d-Y\d+', r[0])]
+    authored = dict(line.split('|', 1) for line in (root/'tools/transfer_cases.txt').read_text(encoding='utf8').splitlines())
+    assert len(transfer_rows) == 600
+    assert {r[0]:r[11] for r in transfer_rows if r[0] in authored} == authored
+    assert len(authored) == 166
+    assert all(not re.search(r'Im Handbuch wurde .* eingetragen', r[11], re.I) for r in rows)
     cases = {}
     counts = Counter()
     pairs = set()
@@ -34,6 +40,9 @@ def check(rows):
         assert all([area, topic, module, field, exam, skill, family, task, prompt, solution, origin]), code
         assert level in (1, 2, 3) and (why or kind == 'text'), code
         data = json.loads(details)
+        if re.fullmatch(r'[A-Z]\d\d-Y\d+', code):
+            for alias in data['criteria'][0]:
+                assert not re.search(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', prompt, re.I), (code, alias)
         counts[area,kind] += 1
         assert why.strip() and data['features'][0] in ('IT-Arbeitsplatz','Digitales Geschäftsmodell',
             'Kaufmännische Unterstützung','Digitale Prozesse','Wirtschaft und Soziales'), code
