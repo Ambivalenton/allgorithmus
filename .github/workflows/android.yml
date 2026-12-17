@@ -155,3 +155,12 @@ jobs:
           gh release view "$tag" --json url,assets --jq '[.url, .assets[].url] | .[]'
           gh release download "$tag" --pattern Learnaut.apk --dir verify
           cmp Learnaut.apk verify/Learnaut.apk
+
+  public-download:
+    name: Öffentlichen Download aktualisieren
+    needs: publish
+    uses: ./.github/workflows/public-download.yml
+    permissions:
+      contents: write
+    secrets:
+      LEARNAUT_DOWNLOAD_TOKEN: ${{ secrets.LEARNAUT_DOWNLOAD_TOKEN }}

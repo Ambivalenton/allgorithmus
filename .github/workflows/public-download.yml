@@ -1,0 +1,34 @@
+name: Learnaut-Download synchronisieren
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      LEARNAUT_DOWNLOAD_TOKEN:
+        description: Schreibzugriff auf Inhalte des öffentlichen Learnaut-Repositorys
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: learnaut-public-download
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: android-actions/setup-android@v4.0.3
+        with:
+          packages: 'build-tools;35.0.0'
+      - name: Signiertes Release übertragen und alte Downloads entfernen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEARNAUT_DOWNLOAD_TOKEN: ${{ secrets.LEARNAUT_DOWNLOAD_TOKEN }}
+        run: bash tools/sync_public_download.sh
