@@ -88,10 +88,13 @@ fun number(v:BigInteger):String {
 }
 @Composable fun Fold(label:String,hint:String="",initial:Boolean=false,children:@Composable ColumnScope.()->Unit) {
     var open by rememberSaveable { mutableStateOf(initial) }
+    Fold(label,hint,open,{open=!open},children)
+}
+@Composable internal fun Fold(label:String,hint:String,open:Boolean,onToggle:()->Unit,children:@Composable ColumnScope.()->Unit) {
     val shape by animateDpAsState(if(open)24.dp else 34.dp,spring(.7f,440f),label="Menü")
     val turn by animateFloatAsState(if(open)180f else 0f,label="Pfeil")
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(shape)).background(Panel)) {
-        Line(Modifier.clickable { open=!open }.heightIn(min=58.dp).padding(horizontal=18.dp,vertical=10.dp)) {
+        Line(Modifier.clickable(onClick=onToggle).heightIn(min=58.dp).padding(horizontal=18.dp,vertical=10.dp)) {
             Column(Modifier.weight(1f)) {
                 Title(label,17)
                 if(hint.isNotBlank())Copy(hint,size=13)
@@ -115,6 +118,8 @@ fun number(v:BigInteger):String {
     var lab by rememberSaveable { mutableStateOf(false) }
     var leave by rememberSaveable { mutableStateOf(false) }
     val r=s.round
+    val dossierId=r?.current?.let { vm.mind.byId[it]?.dossier?.id }
+    val dossierView=rememberSaveable(r?.seed,dossierId,saver=DossierViewState.Saver){DossierViewState()}
     val deck=LocalSound.current
     val battle=s.flight?.takeIf {r?.game==true && it.boss>=0 && !it.dead && !it.cleared}
     val theme=if(battle?.black==true)30 else battle?.boss ?: -1
@@ -141,7 +146,7 @@ fun number(v:BigInteger):String {
                         "load"->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ CircularProgressIndicator() }
                         "lab"->Lab(vm){lab=false;vm.profilePage=0}
                         "main"->MainPages(vm,saved){lab=true}
-                        else->ExercisePage(vm,saved){leave=true}
+                        else->ExercisePage(vm,saved,dossierView){leave=true}
                     }
                 }
                 var takingTime by remember { mutableStateOf(false) }

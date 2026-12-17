@@ -25,7 +25,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
-@Composable fun ExercisePage(vm:Cabin,s:Save,exit:()->Unit) {
+@Composable internal fun ExercisePage(vm:Cabin,s:Save,dossierView:DossierViewState,exit:()->Unit) {
     val r=s.round ?: return
     if(r.done) { Summary(vm,r);return }
     val q=vm.mind.byId[r.current] ?: return
@@ -125,7 +125,7 @@ import kotlin.random.Random
             }
             Prompt(parts.first(),q,r,variant)
             q.dossier?.let { dossier->
-                key(dossier.id){ DossierPanel(dossier) }
+                key(dossier.id){ DossierPanel(dossier,dossierView) }
             }
             q.exhibit?.let {FigurePreview(it)}
             if(parts.size==2)key(r.feedback) {
