@@ -59,6 +59,12 @@ fun decode(raw:String)=JSONObject(raw).run {
             listOf(Position("legacy","Bisheriger Rekord",0,getString("high").toBigInteger(),0)) else emptyList(),optJSONArray("parked")?.round())
 }
 
+private fun JSONObject.exhibit():Exhibit {
+    val rows=getJSONArray("rows")
+    return Exhibit(getString("style"),getString("title"),List(rows.length()){ rows.getJSONArray(it).strings() },
+        optJSONArray("columns")?.strings().orEmpty())
+}
+
 fun bundled(context:Context):List<Exercise> {
     if("sample.db" !in context.assets.list("").orEmpty())return emptyList()
     val db=context.cacheDir.resolve("course-"+context.getString(R.string.release_name)+".db")
@@ -72,23 +78,26 @@ fun bundled(context:Context):List<Exercise> {
     return SQLiteDatabase.openDatabase(db.path,null,SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { sql->
         sql.rawQuery("SELECT * FROM exercise ORDER BY id",null).use { c->
             buildList {
+                val dossiers=mutableMapOf<String,Dossier>()
                 while(c.moveToNext()) {
                     val d=JSONObject(c.getString(14))
+                    val family=c.getString(7)
+                    val dossier=d.optJSONObject("dossier")?.let { file->
+                        dossiers.getOrPut(family) {
+                            val attachments=file.getJSONArray("attachments")
+                            Dossier(family,file.getString("title"),file.getString("brief"),
+                                List(attachments.length()){ attachments.getJSONObject(it).exhibit() })
+                        }
+                    }
                     val groups=d.getJSONArray("criteria")
                     add(Exercise(c.getString(0),c.getString(1),c.getString(2),c.getString(3),c.getInt(4),
-                        c.getString(5),c.getString(6),c.getString(7),c.getString(8),c.getInt(9),
+                        c.getString(5),c.getString(6),family,c.getString(8),c.getInt(9),
                         Kind.valueOf(c.getString(10).uppercase()),c.getString(11),c.getString(12),c.getString(13),
                         d.getJSONArray("options").strings(),d.getJSONArray("right").ints().toSet(),
                         d.getJSONArray("aliases").strings(),List(groups.length()){ groups.getJSONArray(it).strings() },
                         d.getString("unit"),d.getDouble("tolerance"),d.getJSONArray("features").strings(),c.getString(15),
-                        exhibit=d.optJSONObject("figure")?.let {fig->
-                            val rows=fig.getJSONArray("rows")
-                            Exhibit(fig.getString("style"),fig.getString("title"),List(rows.length()){i->
-                                val row=rows.getJSONArray(i)
-                                row.strings()
-                            },fig.optJSONArray("columns")?.strings().orEmpty())
-                        },promptPattern=d.optString("pattern"),
-                        optionFeedback=d.optJSONArray("optionFeedback")?.strings().orEmpty()))
+                        exhibit=d.optJSONObject("figure")?.exhibit(),promptPattern=d.optString("pattern"),
+                        optionFeedback=d.optJSONArray("optionFeedback")?.strings().orEmpty(),dossier=dossier))
                 }
             }
         }

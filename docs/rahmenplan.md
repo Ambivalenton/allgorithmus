@@ -2,12 +2,12 @@
 
 ## Befund am 17. Dezember 2026
 
-Die Übungsbank umfasst 5.772 Aufgaben in 1.660 Aufgabenfamilien. Von den 132 neu hinzugekommenen Aufgaben nutzen 44 insgesamt 22 neue Anlagen. In Summe enthält der Katalog 86 Aufgaben mit 43 Schaubildern. Die Anlagen lassen sich unter **Format & Umfang → Nur mit Schaubild** auswählen und in der Aufgabe vergrößern.
+Die Übungsbank umfasst 5.808 Aufgaben in 1.666 Aufgabenfamilien. Der Katalog enthält 86 Einzelaufgaben mit 43 Schaubildern. Dazu kommen 36 Teilaufgaben in sechs vollständigen Prüfungsfällen mit 20 gemeinsamen Anlagen. Die Prüfungsfälle stehen im Quiz unter **Fallakte**.
 
 | Prüfungsschwerpunkt | Aufgaben | Auswahl einer Antwort | Auswahl zweier Antworten | Lücke | Rechnen | Offene Antwort |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| AP1 | 1.714 | 936 | 254 | 178 | 175 | 171 |
-| AP2 schriftliche Fachaufgaben | 3.056 | 1.702 | 431 | 272 | 360 | 291 |
+| AP1 | 1.726 | 936 | 254 | 178 | 179 | 179 |
+| AP2 schriftliche Fachaufgaben | 3.080 | 1.702 | 431 | 272 | 372 | 303 |
 | Projekt | 575 | 310 | 87 | 58 | 47 | 73 |
 | WiSo | 427 | 213 | 89 | 58 | 11 | 56 |
 
@@ -45,17 +45,17 @@ Die Kennungen entsprechen Abschnitt A und B der [Anlage zur Ausbildungsordnung](
 | LF | Gesamt | Ergänzt | Geprüfte und ergänzte Schwerpunkte |
 | --- | ---: | ---: | --- |
 | 1 | 427 | 17 | Organisation, Ausbildung, Entgelt, Arbeitsschutz und digitale Zusammenarbeit |
-| 2 | 614 | 7 | Bedarf, Komponenten, Lizenzen, Barrierefreiheit und Angebote |
-| 3 | 354 | 5 | Übertragungsrate, IPv4, IPv6 und Topologien |
+| 2 | 620 | 13 | Bedarf, Komponenten, Lizenzen, Barrierefreiheit und Angebote |
+| 3 | 358 | 9 | Übertragungsrate, IPv4, IPv6 und Topologien |
 | 4 | 291 | 6 | Schutzbedarf, Rücksicherung und personenbezogene Daten |
 | 5 | 299 | 6 | Datenmodelle, Klassen, Kontrollfluss und Tests |
-| 6 | 156 | 11 | Servicezeiten, Einweisung, Deeskalation und englische Tickets |
+| 6 | 158 | 13 | Servicezeiten, Einweisung, Deeskalation und englische Tickets |
 | 7 | 575 | 26 | Vorgehensmodelle, Softwareergonomie, Abnahme und Projektbegründung |
-| 8 | 577 | 6 | Beschaffung, Vertragsgestaltung, Bezugspreis und Mängel |
+| 8 | 583 | 12 | Beschaffung, Vertragsgestaltung, Bezugspreis und Mängel |
 | 9 | 149 | 10 | Rollen, Mandanten, Nachweise, Wiederanlauf und Datenhaltung |
-| 10 DM | 784 | 11 | Prozesskosten, Grenzkosten, Preisuntergrenze, Kalkulation und Bilanz |
-| 11 DM | 563 | 10 | Messqualität, Herkunft, Datenmigration, SQL und Visualisierung |
-| 12 DM | 983 | 17 | Geschäftsmodelle, Kundennutzen, Prozessintegration und KI |
+| 10 DM | 790 | 17 | Prozesskosten, Grenzkosten, Preisuntergrenze, Kalkulation und Bilanz |
+| 11 DM | 567 | 14 | Messqualität, Herkunft, Datenmigration, SQL und Visualisierung |
+| 12 DM | 991 | 25 | Geschäftsmodelle, Kundennutzen, Prozessintegration und KI |
 
 ## Quellen und Grenzen
 

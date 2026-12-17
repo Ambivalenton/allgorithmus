@@ -43,7 +43,8 @@ import androidx.compose.ui.unit.sp
     }
     val dossiers=remember(mind,f,marks) { if(f.mode==Mode.CASE)
         f.copy(file="").pool(mind,marks).groupBy { it.family } else emptyMap() }
-    val startCount=if(f.mode==Mode.CASE && f.file.isEmpty())dossiers.values.minOfOrNull { it.size } ?: 0 else total
+    val startLabel=if(f.mode!=Mode.CASE) "Quiz starten · ${minOf(f.count,total)}"
+        else dossiers[f.file]?.let { "Fallakte starten · ${it.roundSize(f.count)}" } ?: "Fallakte starten"
     var section by rememberSaveable {mutableIntStateOf(-1)}
     val sheetNames=listOf("Fächer & Themen","Prüfung & Niveau","Format & Umfang","Fallakte")
     Column(Modifier.fillMaxSize().padding(horizontal=18.dp)) {
@@ -89,13 +90,13 @@ import androidx.compose.ui.unit.sp
                     Mode.MARKS->"Deine gespeicherten Fragen"
                     Mode.ERRORS->"Zuletzt noch unsicher"
                     Mode.OWN->"Deine aktivierten Fragenpakete"
-                    Mode.CASE->"Zusammenhängende Aufgaben mit Anlage"
+                    Mode.CASE->"Zusammenhängende Teilaufgaben mit gemeinsamen Unterlagen"
                 },size=14)
             }
             val hints=listOf((f.subjects+f.topics).joinToString().ifEmpty{"Alle Fächer"},
                 (f.exams+listOf(f.paper).filter { it.isNotBlank() }+f.fields.map { "LF $it" }+f.levels.map { "Stufe $it" }).joinToString().ifEmpty{"Alle Lernfelder"},
                 "${f.count} Aufgaben · "+if(f.visual)"Schaubilder" else if(f.kinds.isEmpty())"Gemischt" else f.kinds.joinToString { it.title },
-                dossiers[f.file]?.firstOrNull()?.prompt?.substringBefore(" · ") ?: "Zufall")
+                dossiers[f.file]?.firstOrNull()?.caseTitle ?: "Zufall")
             Column(Modifier.clip(RoundedCornerShape(24.dp)),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 for(i in 0..if(f.mode==Mode.CASE)3 else 2) {
                     Line(Modifier.background(Panel).clickable {section=i}.heightIn(min=60.dp).padding(horizontal=16.dp,vertical=8.dp)) {
@@ -117,7 +118,7 @@ import androidx.compose.ui.unit.sp
             if(f.mode==Mode.OWN)TextButton({vm.profilePage=1;lab()}){Text("Fragenpakete verwalten")}
         }
         if(total==0)Copy("Keine Treffer · Auswahl ändern",Honey,14)
-        Action("Quiz starten · ${minOf(f.count,startCount)}",total>0 && !vm.busy,Sea){vm.quiz()}
+        Action(startLabel,total>0 && !vm.busy,Sea){vm.quiz()}
         Spacer(Modifier.height(6.dp))
     }
     if(section>=0)ModalBottomSheet(onDismissRequest={section=-1},containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
@@ -160,6 +161,7 @@ import androidx.compose.ui.unit.sp
                         Chips(listOf(1,2,3),f.levels,{listOf("Einstieg","Grundlagen","Anwendung")[it-1]}){vm.filter=f.copy(levels=it,file="")}
                     }
                     2->{
+                        if(f.mode==Mode.CASE)Copy("Prüfungsfälle starten mit allen Teilaufgaben. Die Filter helfen bei der Auswahl.",size=13)
                         Label("Aufgaben pro Quiz")
                         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                             for(n in listOf(5,10,15,20,30,50))FilterChip(f.count==n,{vm.filter=f.copy(count=n)},{Text(n.toString())})
@@ -170,9 +172,15 @@ import androidx.compose.ui.unit.sp
                     }
                     3->{
                         TextButton({vm.filter=f.copy(file="")}){Text("Zufälliger Auftrag")}
-                        dossiers.forEach { (k,rows)->
-                            TextButton({vm.filter=f.copy(file=k);section=-1}){
-                                Text(rows.first().prompt.substringBefore(" · ")+"  ·  "+rows.size)
+                        dossiers.entries.sortedByDescending { it.value.first().dossier!=null }.forEach { (k,rows)->
+                            val first=rows.first()
+                            TextButton({vm.filter=f.copy(file=k);section=-1}) {
+                                Column(Modifier.fillMaxWidth()) {
+                                    Text(first.caseTitle)
+                                    if(first.dossier!=null)Copy(first.exam+" · "+first.tags.first()+" · "+
+                                        rows.size+" Teilaufgaben",size=13)
+                                    else Copy(rows.roundSize(f.count).toString()+" Teilaufgaben",size=13)
+                                }
                             }
                         }
                     }

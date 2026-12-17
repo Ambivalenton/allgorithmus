@@ -177,7 +177,7 @@ data class Flight(
         val world=map.worlds.getOrNull(site)
         // The map promises a subject and input format. No fallback to a different subject.
         val pool=mind.bank.filter { q->
-            !q.open && !q.id.startsWith("local-") && when {
+            q.dossier==null && !q.open && !q.id.startsWith("local-") && when {
                 boss>=0->q.module==rival!!.module && (mix<0 || stage.accepts(q.kind))
                 world!=null->q.subject==world.subject && q.kind==world.format(route) &&
                     (world.advanced==null || world.advanced==(q.exam!="AP1"))

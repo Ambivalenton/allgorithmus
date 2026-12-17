@@ -13,17 +13,25 @@ data class Filter(val mode:Mode=Mode.ADAPT,val paper:String="",val focus:Gap?=nu
     val kinds:Set<Kind> = emptySet(),val exams:Set<String> = emptySet(),val fields:Set<Int> = emptySet(),
     val levels:Set<Int> = emptySet(),val count:Int=10,val timer:Boolean=false,val recall:Boolean=false,val visual:Boolean=false) {
     val guided get()=mode==Mode.ADAPT && exams.isEmpty() && fields.isEmpty() && paper.isBlank() && subjects.isEmpty() && topics.isEmpty() && focus==null && !visual
-    fun pool(mind:Mind,marks:Set<String>)=mind.bank.filter { q->
-        (!visual || q.exhibit!=null) && (focus?.fits(q)!=false) && (subjects.isEmpty() || q.subject in subjects) && (topics.isEmpty() || q.topic in topics) &&
-        (kinds.isEmpty() || q.kind in kinds) && (levels.isEmpty() || q.level in levels) &&
-        (paper.isEmpty() || paper in q.tags) && (fields.isEmpty() || q.field in fields) && (exams.isEmpty() || q.exam in exams) &&
-        when(mode) {
-            Mode.MARKS->q.id in marks
-            Mode.ERRORS->(mind.last[q.id]?.points ?: 100)<100
-            Mode.CASE->q.id.startsWith("E") && (file.isBlank() || q.family==file)
-            Mode.OWN->q.id.startsWith("local-")
-            else->true
+    fun pool(mind:Mind,marks:Set<String>):List<Exercise> {
+        val matches=mind.bank.filter { q->
+            (!visual || q.exhibit!=null || q.dossier!=null) && (focus?.fits(q)!=false) &&
+            (subjects.isEmpty() || q.subject in subjects) && (topics.isEmpty() || q.topic in topics) &&
+            (kinds.isEmpty() || q.kind in kinds) && (levels.isEmpty() || q.level in levels) &&
+            (paper.isEmpty() || paper in q.tags) && (fields.isEmpty() || q.field in fields) && (exams.isEmpty() || q.exam in exams) &&
+            when(mode) {
+                Mode.MARKS->q.id in marks
+                Mode.ERRORS->(mind.last[q.id]?.points ?: 100)<100
+                Mode.CASE->(q.dossier!=null || q.id.startsWith("E")) && (file.isBlank() || q.family==file)
+                Mode.OWN->q.id.startsWith("local-")
+                else->q.dossier==null
+            }
         }
+        if(mode!=Mode.CASE)return matches
+        // Search filters find relevant dossiers. Their connected tasks travel as a unit.
+        val files=matches.mapNotNull { it.dossier?.id }.toSet()
+        return if(files.isEmpty())matches else matches.filter { it.dossier==null }+
+            mind.bank.filter { it.dossier?.id in files }
     }
 }
 
@@ -143,8 +151,8 @@ class Cabin(app:Application):AndroidViewModel(app) {
             else {
                 val pool=f.pool(mind,state.marks)
                 if(f.mode==Mode.CASE && pool.isNotEmpty()) {
-                    val family=pool.random(Random(seed)).family
-                    pool.filter { it.family==family }.sortedBy { it.id }.take(f.count)
+                    val group=pool.groupBy { it.family }.values.toList().random(Random(seed)).sortedBy { it.id }
+                    group.take(group.roundSize(f.count))
                 } else if(f.mode==Mode.ADAPT)mind.plan(pool,f.count,seed,System.currentTimeMillis(),recall=f.recall,course=f.guided)
                 else variedQuestions(pool.shuffled(Random(seed)),f.count)
             }

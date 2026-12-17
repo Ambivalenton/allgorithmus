@@ -1,27 +1,27 @@
 # Übungskatalog für Digitalisierungsmanagement
 
-Learnaut enthält 5.772 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.660 gruppierte Aufgabenfamilien und 1.178 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
+Learnaut enthält 5.808 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.666 gruppierte Aufgabenfamilien und 1.214 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
 
 | Aufgabenformat | Anzahl | Anteil |
 | --- | ---: | ---: |
-| Einzelwahl | 3.161 | 54,76 % |
-| Mehrfachwahl | 861 | 14,92 % |
-| Lückentext | 566 | 9,81 % |
-| Zahlenwert | 593 | 10,27 % |
-| Offener Fall | 591 | 10,24 % |
+| Einzelwahl | 3.161 | 54,42 % |
+| Mehrfachwahl | 861 | 14,82 % |
+| Lückentext | 566 | 9,75 % |
+| Zahlenwert | 609 | 10,49 % |
+| Offener Fall | 611 | 10,52 % |
 
 Die 4.022 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
 
-Der [Abgleich mit dem Rahmenplan](rahmenplan.md) beschreibt die Ergänzungen in 1.0.3, Quellen und offene Praxisnachweise.
+Der [Abgleich mit dem Rahmenplan](rahmenplan.md) dokumentiert Lernfeldabdeckung, Quellen und offene Praxisnachweise.
 
 ## Prüfungsschwerpunkte
 
 | Prüfungsbereich | Anteil an der Abschlussprüfung | Übungen | Neu |
 | --- | ---: | ---: | ---: |
-| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 1.714 | 35 |
+| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 1.726 | 47 |
 | AP2 · Digitale Entwicklung von Prozessen | 50 % | 575 | 26 |
-| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 1.767 | 37 |
-| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 1.289 | 17 |
+| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 1.779 | 49 |
+| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 1.301 | 29 |
 | AP2 · Wirtschafts- und Sozialkunde | 10 % | 427 | 17 |
 
 Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Learnaut übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
@@ -43,8 +43,23 @@ Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilu
 | 60 | [Weitere Praxisaufgaben](../tools/practice_101.txt) zu Service, Betrieb, Arbeitsplatz, Daten, Geschäftsmodellen, Projektentscheidungen und WiSo |
 | 88 | [Neue Prüfungsübungen](../tools/exam_cases.txt) zu Arbeitsplatz, Service, vernetztem Betrieb, Datenanalyse, Geschäftsmodellen, Rechnungswesen, Projektarbeit und WiSo |
 | 44 | [22 neue Anlagen](../tools/exam_practice.py) mit Tabellen, Liniengrafiken, Abläufen und parallelen Arbeitspaketen |
+| 36 | [Sechs Prüfungsfälle](../tools/dossiers.py) mit 20 gemeinsamen Anlagen und 16 nachgerechneten Zahlenaufgaben |
 
 Die Fallakte „Sperrmüllportal“ beginnt mit vier Angeboten. Einzelne Angebote kommen wegen fehlender Pflichtfunktionen nicht infrage. Die Monatsrate und der Gesamtpreis können zu unterschiedlichen Entscheidungen führen. Im nächsten Schritt ändert die Gewichtung von Anmeldung und Disposition den Vergleich. Die letzte Frage behandelt die Wirksamkeit des digitalisierten Ablaufs.
+
+## Vernetzte Prüfungsfälle
+
+Öffne **Quiz → Fallakte** und wähle einen Prüfungsfall. Jede der sechs Akten enthält sechs offene oder numerische Teilaufgaben und drei bis vier gemeinsame Anlagen. Unter **Unterlagen** wechselst du zwischen Kundenanforderungen, Tabellen und betrieblichen Notizen. Dieselben Daten bleiben während der Bearbeitung verfügbar. Die Aufgabenfolge führt von der Auswertung über Rechenwege und Tests bis zur begründeten Entscheidung.
+
+| Schwerpunkt | Prüfungsfälle |
+| --- | --- |
+| AP1 · IT-Arbeitsplatz | Netz für die Lernwerkstatt, Arbeitsplätze im Werkstofflabor |
+| AP2 · Digitales Geschäftsmodell | Terminportal für den Reparaturdienst, Bestandsmeldungen im Ersatzteillager |
+| AP2 · Kaufmännische Unterstützung | Scanner für die Mehrweglogistik, Servicepauschale im Medienzentrum |
+
+Filter helfen, eine passende Akte zu finden. Ein neuer Prüfungsfall wird mit allen Teilaufgaben geöffnet. Ein falsch berechnetes Zwischenergebnis hindert dich nicht daran, die nächste Frage anhand der Anlagen zu bearbeiten.
+
+Alle Szenarien, Unterlagen, Werte, Aufgaben und Musterantworten sind eigenständig verfasst. Die Fälle enthalten fiktive Betriebsdaten und keine personenbezogenen Daten. Aufgaben und Bearbeitung bleiben in der App. Der veröffentlichte Beispielbogen dient als Orientierung für die Gliederung in Fallbeschreibung, Anlagen und Teilaufgaben. [IHK-Beispielprüfung AP1](https://www.ihk.de/blueprint/servlet/resource/blob/5462596/5b5d94f906ff5ce84a6e843293614d03/beispielaufgabe-zu-it-abschlusspruefung-teil-1-data.pdf)
 
 ## Lernfelder und Prüfungsbezug
 
