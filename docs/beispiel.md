@@ -1,4 +1,4 @@
-# Learnaut 1
+# Allgorithmus 1
 ```json
 [
   {"thema":"Bezugskalkulation","stufe":1,"typ":"wahl","frage":"Ein Systemhaus gewährt bei Zahlung innerhalb von acht Tagen 1,5 % Abzug. Nenne den Fachbegriff.","optionen":["Skonto","Provision","Fracht","Bonus"],"loesung":"Skonto","grund":"Die rechtzeitige Zahlung löst den Abzug aus."},

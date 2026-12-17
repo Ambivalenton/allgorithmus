@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <application android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/extraction_rules" android:label="Learnaut" android:icon="@mipmap/lunaut" android:roundIcon="@mipmap/lunaut"
+    <application android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/extraction_rules" android:label="Allgorithmus" android:icon="@mipmap/allgorithmus" android:roundIcon="@mipmap/allgorithmus"
         android:theme="@style/AppTheme" android:usesCleartextTraffic="false" android:supportsRtl="true">
         <receiver android:name=".LearningReminder" android:exported="false">
             <intent-filter>

@@ -1,4 +1,4 @@
-# Abgleich von Learnaut mit Ausbildungsordnung und Rahmenlehrplan
+# Abgleich von Allgorithmus mit Ausbildungsordnung und Rahmenlehrplan
 
 ## Befund am 17. Dezember 2026
 

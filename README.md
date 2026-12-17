@@ -1,19 +1,19 @@
-# Learnaut
+# Allgorithmus
 
 Offline-Quiz und Sternenreise für **Kaufleute für Digitalisierungsmanagement**. Die Android-App enthält 5.808 eigenständig erstellte Übungen und hilft dir, dich auf AP1, AP2 und das Fachgespräch vorzubereiten.
 
-**[Learnaut.apk herunterladen](https://github.com/Ambivalenton/quizapp/releases/latest/download/Learnaut.apk)** · [Aktuelles Release mit SHA-256-Prüfsumme](https://github.com/Ambivalenton/quizapp/releases/latest)
+**[Allgorithmus.apk herunterladen](https://github.com/Ambivalenton/allgorithmus/releases/latest/download/Allgorithmus.apk)** · [Aktuelles Release mit SHA-256-Prüfsumme](https://github.com/Ambivalenton/allgorithmus/releases/latest)
 
-Ab Android 8. Installiere die signierte APK über deine vorhandene App, damit dein Lernstand erhalten bleibt.
+Ab Android 8. Allgorithmus startet mit Version 1.0.0 als eigenständige Android-App.
 
-## Lernen mit Learnaut
+## Lernen mit Allgorithmus
 
 - **Quiz** für gezieltes Training nach Prüfungsteil, Lernfeld, Thema und Aufgabentyp. Schwierige und fällige Aufgaben kannst du häufiger wiederholen.
 - **Fallakte** für zusammenhängende Prüfungsübungen. Sechs Fälle mit 36 Teilaufgaben und 20 gemeinsamen Anlagen verbinden Auswertung, Rechenwege und fachliche Begründungen. Die Anlagen findest du unter **Unterlagen**.
 - **Sternenreise** für spielerische Runden mit Planeten, Bossen und Modulen. Schwierigkeit und Antwortform entwickeln sich mit deiner Reise.
 - **Schaubilder und Feedback** mit vergrößerbaren Tabellen, Liniendiagrammen und Netzplänen. Nach der Antwort siehst du die Musterlösung, eine Erklärung oder den Rechenweg.
 
-Learnaut läuft offline. Lernstand, Fehlerhistorie und selbst importierte Fragenpakete bleiben auf dem Gerät. Die Prüfungsfälle enthalten fiktive Betriebsdaten.
+Allgorithmus läuft offline. Lernstand, Fehlerhistorie und selbst importierte Fragenpakete bleiben auf dem Gerät. Die Prüfungsfälle enthalten fiktive Betriebsdaten.
 
 ## Dokumentation
 
@@ -26,7 +26,7 @@ Learnaut läuft offline. Lernstand, Fehlerhistorie und selbst importierte Fragen
 <details>
 <summary>Entwicklung und Build</summary>
 
-Learnaut verwendet Kotlin, Jetpack Compose und Material 3 Expressive. Für den Build brauchst du JDK 17 oder 21, das Android SDK mit Plattform 36 und Build Tools 35.0.0 sowie Python ab 3.10. Der Wrapper legt die Gradle-Version fest.
+Allgorithmus verwendet Kotlin, Jetpack Compose und Material 3 Expressive. Für den Build brauchst du JDK 17 oder 21, das Android SDK mit Plattform 36 und Build Tools 35.0.0 sowie Python ab 3.10. Der Wrapper legt die Gradle-Version fest.
 
 ```sh
 # Fragenkatalog prüfen

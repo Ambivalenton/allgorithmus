@@ -1,4 +1,4 @@
-# Wie Learnaut die nächste Aufgabe auswählt
+# Wie Allgorithmus die nächste Aufgabe auswählt
 
 ## Was gespeichert wird
 
@@ -6,7 +6,7 @@ Die separate Geräte-Datenbank enthält den Spielstand, die aktuelle Runde, Mark
 
 ## Wie aus den Versuchen ein Lernprofil entsteht
 
-1. **Ähnlichkeit suchen.** [Mind](../app/src/main/java/de/tomczyk/lunaut/Learning.kt) betrachtet für eine Vorhersage maximal 96 vorausgegangene Beobachtungen. Gleiches Lernziel, Thema, Fach, Verfahren, Eingabeform und weitere Merkmale erhöhen das Gewicht. Mit zunehmendem Alter sinkt der Einfluss.
+1. **Ähnlichkeit suchen.** [Mind](../app/src/main/java/de/tomczyk/allgorithmus/Learning.kt) betrachtet für eine Vorhersage maximal 96 vorausgegangene Beobachtungen. Gleiches Lernziel, Thema, Fach, Verfahren, Eingabeform und weitere Merkmale erhöhen das Gewicht. Mit zunehmendem Alter sinkt der Einfluss.
 2. **Lösung einordnen.** Eine sichere freie Lösung hat mehr Gewicht als eine richtige Auswahl. Wer erst die Optionen liest und dann selbst schreibt, hat die Hinweise bereits erhalten. Die Eingabe wird geprüft und zählt als Wahlaufgabe. Hilfe reduziert den Wert für das Modell. Offene Aufgaben und Wiederholungen binnen zehn Minuten haben einen geringeren Einfluss.
 3. **Wahrscheinlichkeit schätzen.** Ein neuronales Netz mit 20 Eingängen, zwölf verdeckten Neuronen und einem logistischen Ausgang lernt eine Korrektur zur anfänglichen Schätzung. Vor jedem Update wird die Einschätzung aus den bisherigen Daten berechnet. Der Lernschritt verwendet den tatsächlichen Ausgang erst danach. Einzelne frühere Beispiele werden erneut trainiert. Ein neuer Versuch ergänzt die gelernten Gewichte. Nach spätestens 512 Versuchen schiebt sich das Fenster in Schritten von 128 Einträgen weiter. Diese Grenze und die deterministische Auswahl früherer Beispiele erlauben einen reproduzierbaren Neustart. Bei einer geänderten Katalogauswahl wird das Modell aus den aktiven Quellen neu aufgebaut. Die aktiven Versuche aus den letzten 4.096 Protokolleinträgen stehen für persönliche Auswertungen bereit.
 4. **Übungsbedarf belegen.** Zwei unsichere Aufgaben aus unterschiedlichen Familien und ein Mindestfehleranteil sind nötig, bevor ein Gruppensignal erscheint. Ein Tempohinweis braucht drei sichere, wiederholt langsame Lösungen ohne Fehler in der betrachteten Gruppe. Die Richtzeit ist eine Heuristik. Für offene Antworten erscheint kein solcher Hinweis.

@@ -2,7 +2,7 @@
 
 ## Aktueller Stand
 
-Learnaut speichert die 30 besten Reisen auf dem Gerät. Eine Lauf-ID bleibt auch beim Wechsel ins Quiz erhalten. Der Eintrag verbessert sich bei höheren Punkten oder einem Systemwechsel. Die Sortierung nutzt den vollständigen ganzzahligen Punktestand, danach das erreichte System und dann den früheren Zeitpunkt. Bei älteren Spielständen gibt es höchstens den alten Rekord und die laufende Reise. Beendete Reisen ohne gespeicherte Einzelwerte lassen sich rückwirkend nicht rekonstruieren.
+Allgorithmus speichert die 30 besten Reisen auf dem Gerät. Eine Lauf-ID bleibt auch beim Wechsel ins Quiz erhalten. Der Eintrag verbessert sich bei höheren Punkten oder einem Systemwechsel. Die Sortierung nutzt den vollständigen ganzzahligen Punktestand, danach das erreichte System und dann den früheren Zeitpunkt. Bei älteren Spielständen gibt es höchstens den alten Rekord und die laufende Reise. Beendete Reisen ohne gespeicherte Einzelwerte lassen sich rückwirkend nicht rekonstruieren.
 
 Die App hat keine Internetberechtigung. Es werden keine Konten angelegt und keine Daten gesendet. Die Datenbank ist von Android-Backups ausgenommen. Eine Deinstallation löscht auch das lokale Ranking.
 

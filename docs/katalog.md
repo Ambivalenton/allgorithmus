@@ -1,6 +1,6 @@
 # Übungskatalog für Digitalisierungsmanagement
 
-Learnaut enthält 5.808 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.666 gruppierte Aufgabenfamilien und 1.214 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
+Allgorithmus enthält 5.808 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.666 gruppierte Aufgabenfamilien und 1.214 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
 
 | Aufgabenformat | Anzahl | Anteil |
 | --- | ---: | ---: |
@@ -24,7 +24,7 @@ Der [Abgleich mit dem Rahmenplan](rahmenplan.md) dokumentiert Lernfeldabdeckung,
 | AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 1.301 | 29 |
 | AP2 · Wirtschafts- und Sozialkunde | 10 % | 427 | 17 |
 
-Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Learnaut übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
+Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Allgorithmus übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
 
 Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilung auf alle zwölf Lernfelder. Für eine schriftliche Übungsrunde kannst du im Quiz Prüfungsschwerpunkt und Lernfeld wählen und anschließend beim Format Rechnen oder Offener Fall einstellen. Mit der Freitext-Option entfallen die Antwortvorgaben bei Auswahlaufgaben. [AkA-Prüfungsübersicht](https://www.ihk-aka.de/pruefungen/ap/berufe/detail/b6480)
 
@@ -87,7 +87,7 @@ Im Ausgangsbestand begannen 300 Aufgaben mit „Glossar ergänzen“ und 575 wei
 
 Tabellen sind direkt in der Frage sichtbar. Auf schmalen Displays und bei größerer Schrift erscheinen die Spaltenwerte untereinander. Liniengrafiken zeigen zusätzlich die genauen Messwerte. Beim Vergrößern bleiben längere Anlagen scrollbar.
 
-Bei Auswahlaufgaben zu Fachbegriffen erklärt Learnaut auch die Bedeutung vieler abweichender Optionen. Rechenmodelle nennen die Regel und zeigen die eingesetzten Werte. Bei offenen Antworten stehen Musterlösung und Kriterien zur eigenen Nachprüfung bereit. Alle bestehenden Kennungen und die Lösungsschlüssel für Auswahl-, Zahlen- und Lückenaufgaben wurden beim Vergleich der beiden SQLite-Stände bestätigt.
+Bei Auswahlaufgaben zu Fachbegriffen erklärt Allgorithmus auch die Bedeutung vieler abweichender Optionen. Rechenmodelle nennen die Regel und zeigen die eingesetzten Werte. Bei offenen Antworten stehen Musterlösung und Kriterien zur eigenen Nachprüfung bereit. Alle bestehenden Kennungen und die Lösungsschlüssel für Auswahl-, Zahlen- und Lückenaufgaben wurden beim Vergleich der beiden SQLite-Stände bestätigt.
 
 Der neue Inhalt besteht aus selbst geschriebenen Beispieldaten, Aufgaben und Lösungen. Öffentliche Prüfungsrückblicke und amtliche Unterlagen dienten der Themenwahl. IHK-Klausuren werden über den Verlag angeboten. Veröffentlichung und Bearbeitung fremder Aufgaben und Grafiken können Nutzungsrechte voraussetzen. Bei erkennbaren Übernahmen ist eine neue Aufgabenidee mit anderer Situation, neuem Datenmaterial und eigenständiger Lösung erforderlich. Die Suche im Bestandskatalog nach Quellenvermerken und Prüfungsbezeichnungen ersetzt keinen Abgleich mit sämtlichen Originalklausuren. [IHK zu Prüfungsaufgaben und Katalogen](https://www.ihk.de/koeln/hauptnavigation/ausbildung/auszubildende/pruefungsaufgaben-und-pruefungskataloge-5209530) · [UrhG § 2](https://www.gesetze-im-internet.de/urhg/__2.html) · [UrhG § 23](https://www.gesetze-im-internet.de/urhg/__23.html)
 
@@ -99,6 +99,6 @@ Der Abgleich mit den öffentlichen AP1-Rückblicken für Frühjahr und Herbst 20
 
 ## Technische Trennung
 
-[build_sample.py](../tools/build_sample.py) baut aus den Textquellen, [calculations.py](../tools/calculations.py) und [workshop.py](../tools/workshop.py) eine SQLite-Datenbank nach [catalog.sql](../app/src/main/assets/catalog.sql). Der Android-Code lädt die Datenbank schreibgeschützt. Für eine andere Quelle ist die Funktion `bundled` in [Ledger.kt](../app/src/main/java/de/tomczyk/lunaut/Ledger.kt) der Übergabepunkt. Die Datenbank mit den Lernversuchen bleibt davon getrennt.
+[build_sample.py](../tools/build_sample.py) baut aus den Textquellen, [calculations.py](../tools/calculations.py) und [workshop.py](../tools/workshop.py) eine SQLite-Datenbank nach [catalog.sql](../app/src/main/assets/catalog.sql). Der Android-Code lädt die Datenbank schreibgeschützt. Für eine andere Quelle ist die Funktion `bundled` in [Ledger.kt](../app/src/main/java/de/tomczyk/allgorithmus/Ledger.kt) der Übergabepunkt. Die Datenbank mit den Lernversuchen bleibt davon getrennt.
 
 Die Prüfung vergleicht den ausgelieferten SQLite-Inhalt auf Feldebene mit einem frischen Aufbau. Der Modelltest prüft alle Musterlösungen, die gebundenen Antwortmengen und die freie Eingabe. Bei der Bearbeitung IDs stabil lassen und bei fachlich veränderter Lösung eine neue ID vergeben. Vor einer neuen Veröffentlichung die betroffenen Varianten und Erklärungen gemeinsam lesen.

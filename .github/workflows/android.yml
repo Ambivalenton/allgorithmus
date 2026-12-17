@@ -1,4 +1,4 @@
-name: Learnaut
+name: Allgorithmus
 
 on:
   push:
@@ -41,12 +41,12 @@ jobs:
           packages: 'platforms;android-36 build-tools;35.0.0'
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/lunaut-sdk
+          path: ~/.cache/allgorithmus-sdk
           key: android-api34-instrumented-i7-3fdac2d463f431c6
       - name: Android-Testumgebung vorab laden und prüfen
         run: |
           set -euo pipefail
-          folder="$HOME/.cache/lunaut-sdk"
+          folder="$HOME/.cache/allgorithmus-sdk"
           mkdir -p "$folder"
           version="14-robolectric-10818077-i7"
           jar="android-all-instrumented-$version.jar"
@@ -63,7 +63,7 @@ jobs:
             done
           fi
           valid "$folder/$jar" || { echo "::error::Kein geprüftes Android-Test-SDK verfügbar"; exit 1; }
-          echo "LUNAUT_TEST_SDK=$folder" >> "$GITHUB_ENV"
+          echo "ALLGORITHMUS_TEST_SDK=$folder" >> "$GITHUB_ENV"
       - name: Testbank, Spielregeln und Release prüfen
         run: |
           set -euo pipefail
@@ -78,7 +78,7 @@ jobs:
           python3 tools/verify.py --empty app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Learnaut-Ansichten
+          name: Allgorithmus-Ansichten
           path: app/build/screens/*.png
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -98,7 +98,7 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: lunaut-releases
+      group: allgorithmus-releases
       cancel-in-progress: false
     steps:
       - uses: actions/download-artifact@v4
@@ -126,10 +126,10 @@ jobs:
           PY
           unset SIGNER
           "$tools/apksigner" sign --key "$keydir/key.pk8" --cert "$keydir/cert.der" \
-              --out Learnaut.apk unsigned.apk
-          "$tools/apksigner" verify --verbose --print-certs Learnaut.apk | tee verify.txt
+              --out Allgorithmus.apk unsigned.apk
+          "$tools/apksigner" verify --verbose --print-certs Allgorithmus.apk | tee verify.txt
           grep -Fq 'certificate SHA-256 digest: f7fb119b101c3cbe0775f35c68d84c083ccd86d855f2e6d9c0821781038cbdc3' verify.txt
-          sha256sum Learnaut.apk > Learnaut.apk.sha256
+          sha256sum Allgorithmus.apk > Allgorithmus.apk.sha256
       - name: Aktuellen Stand von main veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
@@ -141,20 +141,24 @@ jobs:
             echo "Ein neuerer Stand hat diesen Build abgelöst."
             exit 0
           fi
-          tag="learnaut-$VERSION"
+          tag="allgorithmus-$VERSION"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Allgorithmus.apk > apk.txt
+          grep -Fq "package: name='de.tomczyk.allgorithmus'" apk.txt
+          grep -Fq "versionName='$VERSION'" apk.txt
+          grep -Fxq "application-label:'Allgorithmus'" apk.txt
           if ! gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
             if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx true; then
-              gh release upload "$tag" Learnaut.apk Learnaut.apk.sha256 --clobber
+              gh release upload "$tag" Allgorithmus.apk Allgorithmus.apk.sha256 --clobber
             else
-              gh release create "$tag" Learnaut.apk Learnaut.apk.sha256 --draft --target "$GITHUB_SHA" \
-                --title "Learnaut $VERSION" \
+              gh release create "$tag" Allgorithmus.apk Allgorithmus.apk.sha256 --draft --target "$GITHUB_SHA" \
+                --title "Allgorithmus $VERSION" \
                 --notes "Sternenreise, adaptives Quiz und lokale Fragenpakete. Signiert für Android ab Version 8. Stand $GITHUB_SHA."
             fi
             gh release edit "$tag" --draft=false --latest
           fi
           gh release view "$tag" --json url,assets --jq '[.url, .assets[].url] | .[]'
-          gh release download "$tag" --pattern Learnaut.apk --dir verify
-          cmp Learnaut.apk verify/Learnaut.apk
+          gh release download "$tag" --pattern Allgorithmus.apk --dir verify
+          cmp Allgorithmus.apk verify/Allgorithmus.apk
 
   public-download:
     name: Öffentlichen Download aktualisieren
@@ -163,4 +167,4 @@ jobs:
     permissions:
       contents: write
     secrets:
-      LEARNAUT_DOWNLOAD_TOKEN: ${{ secrets.LEARNAUT_DOWNLOAD_TOKEN }}
+      ALLGORITHMUS_DOWNLOAD_TOKEN: ${{ secrets.ALLGORITHMUS_DOWNLOAD_TOKEN }}

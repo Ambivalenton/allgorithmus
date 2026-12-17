@@ -1,18 +1,18 @@
-name: Learnaut-Download synchronisieren
+name: Allgorithmus-Download synchronisieren
 
 on:
   workflow_dispatch:
   workflow_call:
     secrets:
-      LEARNAUT_DOWNLOAD_TOKEN:
-        description: Schreibzugriff auf Inhalte des öffentlichen Learnaut-Repositorys
+      ALLGORITHMUS_DOWNLOAD_TOKEN:
+        description: Schreibzugriff auf Inhalte des öffentlichen Allgorithmus-Repositorys
         required: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: learnaut-public-download
+  group: allgorithmus-public-download
   cancel-in-progress: false
 
 jobs:
@@ -21,14 +21,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Veröffentlichungszugriff prüfen
+        id: public-access
+        env:
+          ALLGORITHMUS_DOWNLOAD_TOKEN: ${{ secrets.ALLGORITHMUS_DOWNLOAD_TOKEN }}
+        run: |
+          if [[ -n "$ALLGORITHMUS_DOWNLOAD_TOKEN" ]]; then
+            echo 'configured=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Öffentliche APK separat veröffentlichen. Das private Release ist verfügbar."
+          fi
       - uses: actions/checkout@v4
+        if: steps.public-access.outputs.configured == 'true'
         with:
           persist-credentials: false
       - uses: android-actions/setup-android@v4.0.3
+        if: steps.public-access.outputs.configured == 'true'
         with:
           packages: 'build-tools;35.0.0'
       - name: Signiertes Release übertragen und alte Downloads entfernen
+        if: steps.public-access.outputs.configured == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          LEARNAUT_DOWNLOAD_TOKEN: ${{ secrets.LEARNAUT_DOWNLOAD_TOKEN }}
+          ALLGORITHMUS_DOWNLOAD_TOKEN: ${{ secrets.ALLGORITHMUS_DOWNLOAD_TOKEN }}
         run: bash tools/sync_public_download.sh
