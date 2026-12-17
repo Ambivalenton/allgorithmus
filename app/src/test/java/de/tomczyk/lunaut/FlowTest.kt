@@ -163,6 +163,29 @@ class FlowTest {
         val selected=vm.filter.pool(vm.mind,emptySet())
         check(selected.isNotEmpty() && selected.all {it.exam=="AP2" && "Digitales Geschäftsmodell" in it.tags})
     }
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun helpIsAvailableInSettingsAndDuringTravel() {
+        settle()
+        ui.onNodeWithContentDescription("Design und Bewegung").performClick()
+        settle()
+        tap("Impressum & Hilfe")
+        ui.onNodeWithText("Ein Projekt von Erik Tomczyk").assertIsDisplayed()
+        ui.onNodeWithText("vollständig mit künstlicher Intelligenz",substring=true).assertExists()
+        ui.onNodeWithText("keine Garantie",substring=true).assertExists()
+        ui.onNodeWithText("Unter „Quiz“",substring=true).performScrollTo().assertIsDisplayed()
+        tap("Verstanden")
+        ui.onNodeWithContentDescription("Profil schließen").performClick()
+        settle()
+        step {launch(Pilot.LUNA,827)}
+        val runId=vm.state.flight!!.runId
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
+        settle()
+        tap("Impressum & Hilfe")
+        ui.onNodeWithText("Ein Projekt von Erik Tomczyk").assertIsDisplayed()
+        tap("Verstanden")
+        ui.onNodeWithText("Reise aufgeben").assertIsDisplayed()
+        check(vm.state.flight!!.runId==runId)
+    }
     @Test fun travelShopAndQuiz() {
         settle()
         step {launch(Pilot.LUNA,827)}

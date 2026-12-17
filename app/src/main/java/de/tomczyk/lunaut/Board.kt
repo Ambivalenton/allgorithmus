@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
@@ -14,6 +15,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
+import androidx.compose.ui.window.Dialog
 
 @Composable fun NavigationPill(page:Int,modifier:Modifier=Modifier,select:(Int)->Unit) {
     val fx=LocalSound.current
@@ -69,8 +71,49 @@ import androidx.compose.ui.unit.*
                 }
                 Standings(vm.state)
                 content()
+                AboutLearnaut()
             }
             NavigationPill(0) { if(!vm.busy){close();if(it==1)quiz()} }
+        }
+    }
+}
+
+@Composable fun AboutLearnaut() {
+    var visible by rememberSaveable { mutableStateOf(false) }
+    val sound=LocalSound.current
+    val title="Impressum & Hilfe"
+    Line(Modifier.clip(RoundedCornerShape(24.dp)).background(Iris.copy(.10f))
+        .clickable(role=Role.Button) { sound.cue(Cue.TAP);visible=true }
+        .heightIn(min=56.dp).padding(horizontal=16.dp,vertical=10.dp)) {
+        Glyph(22,Iris)
+        Title(title,17,modifier=Modifier.weight(1f))
+        Glyph(3,Iris)
+    }
+    if(visible)Dialog(onDismissRequest={visible=false}) {
+        Surface(shape=RoundedCornerShape(30.dp),color=Panel) {
+            Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                Column(Modifier.weight(1f,false).verticalScroll(rememberScrollState()),
+                    verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Title(title,22,modifier=Modifier.semantics { heading() })
+                    Line {
+                        Mascot(Pilot.LUNA,Modifier.size(50.dp))
+                        Column(Modifier.weight(1f)) {
+                            Label("Learnaut ${androidx.compose.ui.res.stringResource(R.string.release_name)}",Sea)
+                            Copy("Ein Projekt von Erik Tomczyk",Milk)
+                        }
+                    }
+                    Copy("Learnaut wurde vollständig mit künstlicher Intelligenz (KI) erstellt und dient ausschließlich als Lernhilfe.",Milk)
+                    Copy("Aufgaben, Lösungen und Erklärungen können Fehler enthalten. Für die Richtigkeit und Vollständigkeit der Inhalte gibt es keine Garantie.")
+                    Tile(tint=Sea.copy(.08f),pad=14) {
+                        Line {
+                            Glyph(9,Sea,Modifier.size(18.dp))
+                            Label("Unsicher bei einer Lösung?",Sea,Modifier.weight(1f))
+                        }
+                        Copy("Tippe auf das Lesezeichen. Unter „Quiz“ → „Gemerkt“ findest du die Aufgabe wieder und kannst die Lösung mit deinen Unterrichtsunterlagen vergleichen.",Milk,14)
+                    }
+                }
+                Action("Verstanden",icon=5){visible=false}
+            }
         }
     }
 }

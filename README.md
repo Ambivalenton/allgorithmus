@@ -4,6 +4,10 @@
 
 Learnaut ist das Update für Lunaut. Die Android-Kennung `de.tomczyk.lunaut`, der Signaturschlüssel und die Datenbank bleiben erhalten. Installiere das Update direkt über die bestehende App. Eine Deinstallation löscht den lokalen Verlauf.
 
+## Neu in 1.0.4
+
+„Impressum & Hilfe“ ist über das Einstellungssymbol unter „Design“ und während der Reise direkt im Bordcomputer erreichbar. Der Dialog nennt den Projektverantwortlichen, erklärt den Einsatz von KI und zeigt, wie sich unsichere Aufgaben für die Nachprüfung merken lassen.
+
 ## Neu in 1.0.3
 
 - Zwei, drei und vier Optionen in den ersten drei Systemen. Lücken ab 4, Mehrfachwahl ab 5, getippte Kurzantworten ab 6, Rechenaufträge ab 7, Countdown ab 9 und besondere Bossregeln ab 10. Der bewusst gewählte Hardcore-Modus lässt die Antwortvorgaben sofort weg.
