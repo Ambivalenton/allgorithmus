@@ -10,6 +10,8 @@ import sys
 from collections import Counter
 from calculations import practice
 from figures import add_figures, add_diagrams
+from exam_practice import add_exam_practice
+from wording import concept_prompt, term_feedback
 
 root = pathlib.Path(__file__).resolve().parents[1]
 output = root / 'app/build/generated/catalog/sample.db'
@@ -33,7 +35,8 @@ def build(target):
                       Prozesse='B02', Planung='D01', Agilität='D03')
 
         def add(code, module, fmt, level, prompt, answer, why='', unit='', tol=0,
-                choices=(), groups=(), aliases=(), version=1, ref=None, figure=None):
+                choices=(), groups=(), aliases=(), version=1, ref=None, figure=None,
+                pattern="", option_feedback=(), family_override=None):
             subject, topic, area = module
             assert prompt and len(prompt)<=680 and prompt not in prompts, (code,prompt)
             assert answer and why or fmt=='text'
@@ -93,10 +96,17 @@ def build(target):
                 features=[paper]+[k for k,yes in {'mehrstufig':len(prompt)>155,'Fallakte':code.startswith(('K31','E')), 'Anlage':'Anlage ·' in prompt,
                     'Einheiten':unit in ('s','kWh','Mbit/s','MB','GB','min'),'Praxisfall':code.startswith(('K','P')) or '-F' in code,
                     'Prozent': '%' in prompt or unit=='%', 'Belegauswahl':code in ('K000','K300','K301','K312')}.items() if yes])
+            if pattern:
+                details['pattern'] = pattern
+            if option_feedback:
+                assert len(option_feedback) == len(choices)
+                details['optionFeedback'] = option_feedback
             if figure:
                 family=code[:3]
                 details['figure']=figure
                 details['features'].extend(['Schaubild','Praxisfall'])
+            if family_override:
+                family = family_override
             db.execute("INSERT INTO exercise VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (code,subject,topic,module_id or '',int(field[1]) if field else 0,exam,skill,family,activity,int(level),
                  fmt,prompt,answer,why,json.dumps(details,ensure_ascii=False,separators=(',',':')),area))
@@ -151,30 +161,24 @@ def build(target):
                     others = rng.sample([i for i in range(12) if i not in targets], 4-len(targets))
                     order = sorted(targets + others)
                     correct = [concepts[i][0] for i in order if i in targets]
-                    if suffix.startswith('-G'):
-                        why=concepts[targets[0]][2]
-                    elif suffix.startswith('-F'):
-                        why=concepts[targets[0]][1][0].upper()+concepts[targets[0]][1][1:]+'.'
-                    else:
-                        why='\n'.join(names[i]+' – '+concepts[i][1]+'.' for i in targets)
+                    why = '\n\n'.join(term_feedback(concepts[i]) for i in targets)
+                    pattern = {'G':'definition', 'F':'example', 'M':'pair-definition'}[suffix[1]]
                     add(tag+suffix,module,'single' if len(targets)==1 else 'multi',level,question,
-                        ' · '.join(v[0] for v in correct),why,choices=[names[i] for i in order],groups=correct)
+                        ' · '.join(v[0] for v in correct),why,choices=[names[i] for i in order],groups=correct,
+                        pattern=pattern, option_feedback=[term_feedback(concepts[i], example=False)
+                                                          for i in order])
 
                 transfer(add,tag,module,concepts,transfer_cases)
                 for i,(aliases,meaning,case) in enumerate(concepts):
-                    start = ('Was ist gesucht?', 'Wie lautet der Fachbegriff?',
-                             'Was ist hier gemeint?', 'Welcher Begriff passt?')[i%4]
-                    choose(f'-G{i:02}',[i],1,start+'\n'+meaning[0].upper()+meaning[1:])
-                    question = case if case.endswith('?') else case+' '+(
-                        'Welcher Begriff passt?', 'Was ist hier gemeint?', 'Wie heißt das in der Fachsprache?')[i%3]
-                    choose(f'-F{i:02}',[i],2,question)
+                    choose(f'-G{i:02}',[i],1,concept_prompt('definition',tag,i,meaning))
+                    choose(f'-F{i:02}',[i],2,concept_prompt('example',tag,i,case))
                 for i in range(4 if tag.startswith('A') and int(tag[1:])<=8 else 5):
                     a,b = i, i+6
-                    choose(f'-M{i}',[a,b],3,'Nenne beide Fachbegriffe.\n1. '+concepts[a][1]+'\n2. '+concepts[b][1])
+                    choose(f'-M{i}',[a,b],3,concept_prompt('pair-definition',tag,i,concepts[a][1],concepts[b][1]))
                 indices = [0,3,7,10] if tag in ('A01','A02') else [2,6,11]
                 for i,prompt in zip(indices,blanks.pop(tag),strict=True):
                     aliases, meaning, case = concepts[i]
-                    add(f'{tag}-L{i}',module,'term',2,prompt,aliases[0],meaning[:1].upper()+meaning[1:]+'. '+case,aliases=aliases)
+                    add(f'{tag}-L{i}',module,'term',2,prompt,aliases[0],term_feedback(concepts[i]),aliases=aliases)
                 # Creative briefs. Three workplace decisions plus one teach-back exercise.
                 prompt, answer, criteria = row[1:].split('|')
                 groups = [part.split(',') for part in criteria.split('~')]
@@ -182,7 +186,7 @@ def build(target):
                 i,j = 0,1
                 a,b = names[i], names[j]
                 x,y = concepts[i], concepts[j]
-                prompt = f'Erkläre einem neuen Teammitglied „{a}“ und „{b}“ in eigenen Worten. Finde je ein Beispiel.'
+                prompt = concept_prompt('teach',tag,0,a,b)
                 answer = '\n'.join(v[2]+' → '+v[0][0]+' – '+v[1]+'.' for v in (x,y))
                 def keywords(v):
                     words = re.findall(r'[^\W\d_]+',v[1])
@@ -247,7 +251,8 @@ def build(target):
                     add(*item,'single',level,prompt,variants[0],other[-1],choices=[variants[0]]+other[:3],groups=[variants])
         add_figures(add, units)
         add_diagrams(add, units)
-        assert len(units)==50 and formats == Counter(term=564, single=3094, multi=854, text=564, number=564), formats
+        added = add_exam_practice(add, units)
+        assert len(units)==50 and formats == Counter(term=564, single=3094, multi=854, text=564, number=564) + added, formats
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         print(len(prompts), formats)

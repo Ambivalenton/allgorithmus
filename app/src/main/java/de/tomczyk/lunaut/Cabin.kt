@@ -146,7 +146,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
                     val family=pool.random(Random(seed)).family
                     pool.filter { it.family==family }.sortedBy { it.id }.take(f.count)
                 } else if(f.mode==Mode.ADAPT)mind.plan(pool,f.count,seed,System.currentTimeMillis(),recall=f.recall,course=f.guided)
-                else pool.shuffled(Random(seed)).take(f.count)
+                else variedQuestions(pool.shuffled(Random(seed)),f.count)
             }
         }
         require(rows.isNotEmpty()){"Die Filter treffen auf keine Aufgabe zu."}

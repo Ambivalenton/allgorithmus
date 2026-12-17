@@ -13,8 +13,11 @@ data class Exercise(
     val skill:String, val family:String, val task:String, val level:Int, val kind:Kind, val prompt:String,
     val solution:String, val why:String, val options:List<String> = emptyList(), val right:Set<Int> = emptySet(),
     val aliases:List<String> = emptyList(), val criteria:List<List<String>> = emptyList(), val unit:String="",
-    val tolerance:Double=0.0, val tags:List<String> = emptyList(), val source:String="", val recall:String=prompt,val exhibit:Exhibit?=null
+    val tolerance:Double=0.0, val tags:List<String> = emptyList(), val source:String="", val recall:String=prompt,
+    val exhibit:Exhibit?=null, val promptPattern:String="", val optionFeedback:List<String> = emptyList()
 ) {
+    internal val promptStart=prompt.lineSequence().first().trim().split(Regex("\\s+"),limit=5)
+        .take(4).joinToString(" ").lowercase()
     val choice get()=options.isNotEmpty()
     val open get()=kind==Kind.TEXT
     val seconds=when(kind) {
@@ -23,6 +26,30 @@ data class Exercise(
     val calculation=kind==Kind.NUMBER || skill.startsWith("fall.") || (choice && decimal(solution)!=null)
     val focus get()=if(field==0)exam else "$exam · LF $field"
     val levelName get()=listOf("Einstieg","Grundlagen","Anwendung","Transfer","Vertiefung")[level-1]
+}
+
+/** Keep the priority within each lane while looking ahead for a different formulation. */
+private fun wordingCost(candidate:Exercise,recent:List<Exercise>):Int {
+    val previous=recent.lastOrNull() ?: return 0
+    val samePattern=candidate.promptPattern.isNotEmpty() && candidate.promptPattern==previous.promptPattern
+    val similarStart=candidate.promptStart==previous.promptStart
+    return (if(samePattern || similarStart)80 else 0)+
+        (if(candidate.promptPattern.isNotEmpty() && candidate.promptPattern==recent.getOrNull(recent.lastIndex-1)?.promptPattern)20 else 0)
+}
+
+internal fun variedQuestions(priority:List<Exercise>,count:Int):List<Exercise> {
+    val remaining=priority.toMutableList()
+    val families=hashSetOf<String>()
+    return buildList {
+        repeat(min(count,remaining.size)) {
+            val candidates=remaining.asSequence().withIndex().take(32)
+            val chosen=candidates.minBy { (index,question)->
+                index+wordingCost(question,this)+(if(question.family in families)120 else 0)
+            }
+            add(remaining.removeAt(chosen.index))
+            families+=chosen.value.family
+        }
+    }
 }
 
 private fun clean(s:String)=Normalizer.normalize(s,Normalizer.Form.NFKC).lowercase()
@@ -299,11 +326,11 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
             if(first.isNotEmpty()) {
                 val upper=pool.filter {it.exam!="AP1" && !it.id.startsWith("local-")}
                 val quota=(count*advancedPercent+Random(seed).nextInt(100))/100
-                val high=min(upper.size,quota)
+                val high=min(upper.size,max(quota,count-first.size))
                 val basics=plan(first,count-high,seed,now,if(ap1Breadth<35)1 else level,recall)
                 if(high==0)return basics
                 val later=plan(upper,high,seed xor 7867,now,level,recall)
-                return (basics+later).shuffled(Random(seed))
+                return variedQuestions((basics+later).shuffled(Random(seed)),basics.size+later.size)
             }
         }
         val rng=Random(seed)
@@ -373,9 +400,9 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
                 val prev=lastOrNull()
                 val pick=when {
                     options.isEmpty()->priority.firstOrNull {it.family !in families} ?: priority.first {it.id !in ids}
-                    review->options.first()
+                    review->options.take(5).withIndex().minBy { (j,q)->j*24+wordingCost(q,this) }.value
                     else->options.withIndex().minBy { (j,q)->
-                        (exposures[q.subject] ?: 0)*180+j+(if(prev?.topic==q.topic)45 else 0)
+                        (exposures[q.subject] ?: 0)*180+j+(if(prev?.topic==q.topic)45 else 0)+wordingCost(q,this)
                     }.value
                 }
                 add(pick);ids+=pick.id;families+=pick.family

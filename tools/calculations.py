@@ -34,7 +34,7 @@ def practice():
          'Die bezahlten Jahresbestände steigen in gleichen Schritten. {0} × {1} × ({1} + 1) ÷ 2 × {2}','10/3/2 4/4/5 8/5/3 20/2/1.5',lambda a,b,c:a*b*(b+1)/2*c,3)
     case('A05','%','Von {0} Tickets wurden {1} sofort gelöst. Wie hoch ist die Erstlösungsquote?',
          '{1} ÷ {0} × 100','80/60 120/90 200/170 50/31',lambda a,b:b/a*100,1)
-    case('A05','Minuten','Maximale Reaktionszeit {0} Stunden. Seit Eingang sind {1} Minuten vergangen. Wie viele Minuten bleiben bei durchgehender Servicezeit?',
+    case('A05','Minuten','Maximale Reaktionszeit: {0} h. Seit Eingang sind {1} Minuten vergangen. Wie viele Minuten bleiben bei durchgehender Servicezeit?',
          '{0} × 60 − {1}','2/45 4/90 1/38 3/125',lambda a,b:a*60-b,1)
     case('A06','Sekunden','Wie lange dauert der Transfer von {0} MB bei konstant {1} Mbit/s ohne Overhead? Dezimale Einheiten.',
          'MB erst in Mbit umrechnen. {0} × 8 ÷ {1}','750/100 600/40 1500/200 40/10',lambda a,b:a*8/b)
@@ -114,7 +114,7 @@ def practice():
          '{0} ÷ {1} × 100','4000/50000 3000/20000 7000/50000 6000/75000',lambda a,b:a/b*100)
     case('C10','TB','{0} gleich große Laufwerke zu je {1} TB bilden RAID 5. Wie viel Nutzkapazität bleibt vor Formatierung?',
          'Eine Laufwerkskapazität für Parität. ({0} − 1) × {1}','3/4 5/2 6/8 8/4',lambda a,b:(a-1)*b)
-    case('D02','Tage','Nach {0} Tagen Vorbereitung folgen parallel {1} und {2} Tage Arbeit. Danach {3} Tage Abnahme. Berechne die kürzeste Gesamtdauer.',
+    case('D02','Tage','Vorbereitung: {0} Tage. Anschließend folgen parallel {1} und {2} Tage Arbeit. Danach {3} Tage Abnahme. Berechne die kürzeste Gesamtdauer.',
          '{0} + Maximum aus {1} und {2} + {3}','2/6/4/1 4/3/8/2 1/5/7/3 5/4/2/3',lambda a,b,c,d:a+max(b,c)+d)
     case('D02','Tage','Ein Vorgang darf frühestens am Tag {0}, spätestens am Tag {1} starten. Berechne seinen Gesamtpuffer.',
          '{1} − {0}','3/7 8/8 10/13 2/9',lambda a,b:b-a,1)

@@ -196,9 +196,13 @@ fun number(v:BigInteger):String {
     }
 }
 private fun routeFor(f:Flight?)=when { f==null->"start";f.dead->"over";f.cleared->"win";f.shopping->"shop";f.route==Moon.LAB->"cipher";else->"map${f.sector}" }
+@Composable private fun LearnautMark() {
+    Image(androidx.compose.ui.res.painterResource(R.drawable.lunaut),null,Modifier.size(48.dp))
+}
+
 @Composable fun Brand(lab:()->Unit) {
     Line {
-        Glyph(0,Iris,Modifier.size(32.dp))
+        LearnautMark()
         Title("Learnaut",26,modifier=Modifier.weight(1f))
         Tool(2,"Lernprofil und Pakete",Iris,click=lab)
     }
@@ -210,7 +214,7 @@ private fun routeFor(f:Flight?)=when { f==null->"start";f.dead->"over";f.cleared
     val fx=LocalSound.current
     Screen(16) {
         Line {
-            Glyph(0,Iris,Modifier.size(32.dp))
+            LearnautMark()
             Title("Learnaut",26,modifier=Modifier.weight(1f))
             Tool(2,"Lernprofil und Pakete",Iris){vm.profilePage=0;lab()}
             Tool(17,"Design und Bewegung"){vm.profilePage=2;lab()}

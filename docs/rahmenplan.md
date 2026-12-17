@@ -1,15 +1,15 @@
-# Abgleich für Learnaut 1.0.3
+# Abgleich von Learnaut mit Ausbildungsordnung und Rahmenlehrplan
 
 ## Befund am 17. Dezember 2026
 
-Die Übungsbank umfasst 5.640 Aufgaben in 1.550 Aufgabenfamilien. 180 Aufgaben sind hinzugekommen. 42 davon nutzen 21 Grafiken. Zwei Aufgaben pro Grafik behandeln jeweils unterschiedliche Entscheidungen oder Rechenschritte. Die Zahlenwerte stehen im selben Datensatz wie die Grafik. Im Quiz lassen sie sich unter **Format & Umfang → Nur mit Schaubild** auswählen.
+Die Übungsbank umfasst 5.772 Aufgaben in 1.660 Aufgabenfamilien. Von den 132 neu hinzugekommenen Aufgaben nutzen 44 insgesamt 22 neue Anlagen. In Summe enthält der Katalog 86 Aufgaben mit 43 Schaubildern. Die Anlagen lassen sich unter **Format & Umfang → Nur mit Schaubild** auswählen und in der Aufgabe vergrößern.
 
 | Prüfungsschwerpunkt | Aufgaben | Auswahl einer Antwort | Auswahl zweier Antworten | Lücke | Rechnen | Offene Antwort |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| AP1 | 1679 | 917 | 251 | 178 | 168 | 165 |
-| AP2 | 3002 | 1674 | 430 | 271 | 343 | 284 |
-| Projekt | 549 | 300 | 86 | 57 | 45 | 61 |
-| WiSo | 410 | 203 | 87 | 58 | 8 | 54 |
+| AP1 | 1.714 | 936 | 254 | 178 | 175 | 171 |
+| AP2 schriftliche Fachaufgaben | 3.056 | 1.702 | 431 | 272 | 360 | 291 |
+| Projekt | 575 | 310 | 87 | 58 | 47 | 73 |
+| WiSo | 427 | 213 | 89 | 58 | 11 | 56 |
 
 Die Bank trennt Projekt und WiSo als eigene Filter vom übrigen zweiten Prüfungsteil. Bei AP1 richtet sich die Zuordnung nach den Kompetenzen der ersten 18 Monate aus den Berufsbildpositionen A1 bis A7 und dem entsprechenden Schulstoff. Die Nummer des Lernfelds allein entscheidet nicht über den Prüfungsteil. Ein Beispiel ist die Planung von Tätigkeiten für einen neuen Arbeitsplatz. Sie kann trotz des späteren Projektschwerpunkts bereits in AP1 relevant sein.
 
@@ -42,20 +42,20 @@ Die Kennungen entsprechen Abschnitt A und B der [Anlage zur Ausbildungsordnung](
 
 ## Schulische Lernfelder
 
-| LF | Gesamt | Neu | Geprüfte und ergänzte Schwerpunkte |
+| LF | Gesamt | Ergänzt | Geprüfte und ergänzte Schwerpunkte |
 | --- | ---: | ---: | --- |
-| 1 | 410 | 17 | Organisation, Ausbildung, Entgelt, Arbeitsschutz und digitale Zusammenarbeit |
-| 2 | 607 | 28 | Bedarf, Komponenten, Lizenzen, Barrierefreiheit und Angebote |
-| 3 | 349 | 8 | Übertragungsrate, IPv4, IPv6 und Topologien |
-| 4 | 285 | 7 | Schutzbedarf, Rücksicherung und personenbezogene Daten |
-| 5 | 293 | 13 | Datenmodelle, Klassen, Kontrollfluss und Tests |
-| 6 | 145 | 9 | Servicezeiten, Einweisung, Deeskalation und englische Tickets |
-| 7 | 549 | 12 | Vorgehensmodelle, Softwareergonomie, Abnahme und Projektbegründung |
-| 8 | 571 | 8 | Beschaffung, Vertragsgestaltung, Bezugspreis und Mängel |
-| 9 | 139 | 10 | Rollen, Mandanten, Nachweise, Wiederanlauf und Datenhaltung |
-| 10 DM | 773 | 17 | Prozesskosten, Grenzkosten, Preisuntergrenze, Kalkulation und Bilanz |
-| 11 DM | 553 | 22 | Messqualität, Herkunft, Datenmigration, SQL und Visualisierung |
-| 12 DM | 966 | 29 | Geschäftsmodelle, Kundennutzen, Prozessintegration und KI |
+| 1 | 427 | 17 | Organisation, Ausbildung, Entgelt, Arbeitsschutz und digitale Zusammenarbeit |
+| 2 | 614 | 7 | Bedarf, Komponenten, Lizenzen, Barrierefreiheit und Angebote |
+| 3 | 354 | 5 | Übertragungsrate, IPv4, IPv6 und Topologien |
+| 4 | 291 | 6 | Schutzbedarf, Rücksicherung und personenbezogene Daten |
+| 5 | 299 | 6 | Datenmodelle, Klassen, Kontrollfluss und Tests |
+| 6 | 156 | 11 | Servicezeiten, Einweisung, Deeskalation und englische Tickets |
+| 7 | 575 | 26 | Vorgehensmodelle, Softwareergonomie, Abnahme und Projektbegründung |
+| 8 | 577 | 6 | Beschaffung, Vertragsgestaltung, Bezugspreis und Mängel |
+| 9 | 149 | 10 | Rollen, Mandanten, Nachweise, Wiederanlauf und Datenhaltung |
+| 10 DM | 784 | 11 | Prozesskosten, Grenzkosten, Preisuntergrenze, Kalkulation und Bilanz |
+| 11 DM | 563 | 10 | Messqualität, Herkunft, Datenmigration, SQL und Visualisierung |
+| 12 DM | 983 | 17 | Geschäftsmodelle, Kundennutzen, Prozessintegration und KI |
 
 ## Quellen und Grenzen
 

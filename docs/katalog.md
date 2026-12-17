@@ -1,18 +1,32 @@
 # Übungskatalog für Digitalisierungsmanagement
 
-Learnaut enthält 5.640 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.550 gruppierte Aufgabenfamilien und 1.075 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
+Learnaut enthält 5.772 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.660 gruppierte Aufgabenfamilien und 1.178 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
 
 | Aufgabenformat | Anzahl | Anteil |
 | --- | ---: | ---: |
-| Einzelwahl | 3.094 | 54,86 % |
-| Mehrfachwahl | 854 | 15,14 % |
-| Lückentext | 564 | 10 % |
-| Zahlenwert | 564 | 10 % |
-| Offener Fall | 564 | 10 % |
+| Einzelwahl | 3.161 | 54,76 % |
+| Mehrfachwahl | 861 | 14,92 % |
+| Lückentext | 566 | 9,81 % |
+| Zahlenwert | 593 | 10,27 % |
+| Offener Fall | 591 | 10,24 % |
 
-Die 3.948 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+Die 4.022 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
 
 Der [Abgleich mit dem Rahmenplan](rahmenplan.md) beschreibt die Ergänzungen in 1.0.3, Quellen und offene Praxisnachweise.
+
+## Prüfungsschwerpunkte
+
+| Prüfungsbereich | Anteil an der Abschlussprüfung | Übungen | Neu |
+| --- | ---: | ---: | ---: |
+| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 1.714 | 35 |
+| AP2 · Digitale Entwicklung von Prozessen | 50 % | 575 | 26 |
+| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 1.767 | 37 |
+| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 1.289 | 17 |
+| AP2 · Wirtschafts- und Sozialkunde | 10 % | 427 | 17 |
+
+Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Learnaut übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
+
+Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilung auf alle zwölf Lernfelder. Für eine schriftliche Übungsrunde kannst du im Quiz Prüfungsschwerpunkt und Lernfeld wählen und anschließend beim Format Rechnen oder Offener Fall einstellen. Mit der Freitext-Option entfallen die Antwortvorgaben bei Auswahlaufgaben. [AkA-Prüfungsübersicht](https://www.ihk-aka.de/pruefungen/ap/berufe/detail/b6480)
 
 ## Herkunft der Übungsformen
 
@@ -27,6 +41,8 @@ Der [Abgleich mit dem Rahmenplan](rahmenplan.md) beschreibt die Ergänzungen in 
 | 138 | [Berufspraxis](../tools/fieldwork.txt) für AP1, AP2, Projekt und WiSo |
 | 42 | [Grafische Fälle](../tools/figures.py) mit einer gemeinsamen Datenquelle für Beschriftungen, Werte und Darstellung |
 | 60 | [Weitere Praxisaufgaben](../tools/practice_101.txt) zu Service, Betrieb, Arbeitsplatz, Daten, Geschäftsmodellen, Projektentscheidungen und WiSo |
+| 88 | [Neue Prüfungsübungen](../tools/exam_cases.txt) zu Arbeitsplatz, Service, vernetztem Betrieb, Datenanalyse, Geschäftsmodellen, Rechnungswesen, Projektarbeit und WiSo |
+| 44 | [22 neue Anlagen](../tools/exam_practice.py) mit Tabellen, Liniengrafiken, Abläufen und parallelen Arbeitspaketen |
 
 Die Fallakte „Sperrmüllportal“ beginnt mit vier Angeboten. Einzelne Angebote kommen wegen fehlender Pflichtfunktionen nicht infrage. Die Monatsrate und der Gesamtpreis können zu unterschiedlichen Entscheidungen führen. Im nächsten Schritt ändert die Gewichtung von Anmeldung und Disposition den Vergleich. Die letzte Frage behandelt die Wirksamkeit des digitalisierten Ablaufs.
 
@@ -49,6 +65,16 @@ Die Zuordnung markiert einen Übungsschwerpunkt. Die eigenständige Teilaufgabe 
 - [Öffentliche Prüfungsrückblicke](https://it-berufe-podcast.de/vorbereitung-auf-die-ihk-abschlusspruefung-der-it-berufe/themen-der-schriftlichen-ihk-pruefungen-der-it-berufe/) zur gemeinsamen AP1, beispielsweise für Nutzwertanalyse, Subnetting, Schreibtischtests, Rollout und Stromkosten. Die berufsbezogenen AP2-Themen der Fachinformatik werden nicht als KDM-Prüfung interpretiert.
 
 Die Redaktion verwendet eigene Fälle. Vollständige kostenpflichtige Altprüfungen und eine fachliche Freigabe durch die IHK liegen nicht vor.
+
+## Redaktion und Rechte
+
+Im Ausgangsbestand begannen 300 Aufgaben mit „Glossar ergänzen“ und 575 weitere mit derselben Aufforderung zu zwei Notizen. Die überarbeiteten Varianten verwenden Definitionen, konkrete Situationen und unterschiedliche Arbeitsaufträge. Die Auswahl im Quiz bevorzugt innerhalb einer Runde unterschiedliche Aufgabenfamilien und Aufgabenanfänge. Im adaptiven Modus berücksichtigt sie weiterhin Lernbedarf und fällige Wiederholungen.
+
+Bei Auswahlaufgaben zu Fachbegriffen erklärt Learnaut auch die Bedeutung vieler abweichender Optionen. Rechenmodelle nennen die Regel und zeigen die eingesetzten Werte. Bei offenen Antworten stehen Musterlösung und Kriterien zur eigenen Nachprüfung bereit. Alle bestehenden Kennungen und die Lösungsschlüssel für Auswahl-, Zahlen- und Lückenaufgaben wurden beim Vergleich der beiden SQLite-Stände bestätigt.
+
+Der neue Inhalt besteht aus selbst geschriebenen Beispieldaten, Aufgaben und Lösungen. Öffentliche Prüfungsrückblicke und amtliche Unterlagen dienten der Themenwahl. IHK-Klausuren werden über den Verlag angeboten. Veröffentlichung und Bearbeitung fremder Aufgaben und Grafiken können Nutzungsrechte voraussetzen. Bei erkennbaren Übernahmen ist eine neue Aufgabenidee mit anderer Situation, neuem Datenmaterial und eigenständiger Lösung erforderlich. Die Suche im Bestandskatalog nach Quellenvermerken und Prüfungsbezeichnungen ersetzt keinen Abgleich mit sämtlichen Originalklausuren. [IHK zu Prüfungsaufgaben und Katalogen](https://www.ihk.de/koeln/hauptnavigation/ausbildung/auszubildende/pruefungsaufgaben-und-pruefungskataloge-5209530) · [UrhG § 2](https://www.gesetze-im-internet.de/urhg/__2.html) · [UrhG § 23](https://www.gesetze-im-internet.de/urhg/__23.html)
+
+Neue Rechtsfälle orientieren sich unter anderem an [§ 377 HGB](https://www.gesetze-im-internet.de/hgb/__377.html), [§§ 437 ff. BGB](https://www.gesetze-im-internet.de/bgb/__437.html), [§ 20 BBiG](https://www.gesetze-im-internet.de/bbig_2005/__20.html), [§ 4 ArbZG](https://www.gesetze-im-internet.de/arbzg/__4.html), [§ 87 BetrVG](https://www.gesetze-im-internet.de/betrvg/__87.html) und [Art. 5, 28 und 33 DSGVO](https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32016R0679).
 
 ## Qualitätskontrolle 1.0.1
 

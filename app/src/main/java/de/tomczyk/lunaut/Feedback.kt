@@ -227,7 +227,14 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                     val accent=if(hit)Sea else Rose
                     Line(Modifier.background(accent.copy(.14f),RoundedCornerShape(15.dp)).padding(10.dp)) {
                         Glyph(if(hit)5 else 6,accent,Modifier.size(21.dp))
-                        Copy(part.ifEmpty {"–"},accent,16,Modifier.weight(1f))
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                            Copy(part.ifEmpty {"–"},accent,16)
+                            if(!hit) {
+                                val option=q.options.indexOfFirst { signature(it)==signature(part) }
+                                val reason=q.optionFeedback.getOrNull(option).orEmpty()
+                                if(reason.isNotBlank())Copy(reason,Milk,14)
+                            }
+                        }
                         Label(if(hit)"Richtig" else "Falsch",accent)
                     }
                 }
@@ -249,7 +256,16 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                 Label("MUSTERLÖSUNG",Sea)
                 Arrival(variant+1,75){Copy(actual(q),Milk,17)}
             }
-            if(q.why.isNotBlank())Arrival(variant+2,130){ Copy(q.why,Milk,16) }
+            if(q.why.isNotBlank())Arrival(variant+2,130) {
+                Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Label(when(q.kind) {
+                        Kind.NUMBER->"Rechenweg"
+                        Kind.TEXT->"Worauf es ankommt"
+                        else->"Erklärung"
+                    },shade)
+                    Copy(q.why,Milk,16)
+                }
+            }
             if(q.open) {
                 val missing=remember(q,r.answer){ evaluate(q,r.answer).missing }
                 if(missing.isNotEmpty()) {

@@ -29,6 +29,17 @@ class BankTest {
             check(deck.size==f.count && deck.all { it.module==rivals[i].module && !it.open })
         }
     }
+    @Test fun repeatedQuestionFormsAlternateWhenThePoolAllowsIt() {
+        val bank=bundled(RuntimeEnvironment.getApplication())
+        if(bank.isEmpty())return
+        val gaps=bank.filter { it.promptPattern=="gap" }.take(8)
+        val cases=bank.filter { it.promptPattern=="gap-case" }.take(8)
+        val pool=gaps+cases
+        val deck=variedQuestions(pool,10)
+        check(deck.size==10 && deck.distinctBy { it.id }.size==10)
+        check(deck.zipWithNext().all { (a,b)->a.promptPattern!=b.promptPattern })
+        check(variedQuestions(gaps,10).size==gaps.size)
+    }
     @Test fun importPreviewDuplicatesMistakesAndResume() {
         val fresh=Mind(emptyList(),emptyList())
         val sample=fresh.promptFor().substringAfter("eigene passende Fälle.\n")

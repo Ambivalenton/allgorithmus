@@ -2,6 +2,8 @@
 import random
 from fractions import Fraction
 
+from wording import concept_prompt, term_feedback
+
 
 def de(n):
     return f'{float(n):,.2f}'.removesuffix('.00').translate(str.maketrans(',.', '.,'))
@@ -73,6 +75,29 @@ def cases():
     ]
 
 
+# Substitutions for the explanations, ordered like the case models above.
+STEPS = (
+    '{a} × {b} × 0,90 + {c}', '{v} ÷ {u} × 100', '{u} ÷ ({d} − {b})',
+    '{a} × {s} + {c}', '{a} × {b} + {c}', '{a} × {b} × 12',
+    '{a} × {b} × 1.000 ÷ 1.000', '{v} × 8 ÷ {b}', '{u} + {s} × {a}',
+    '64 − 2 − {a}', '{b} − {a}', '({d} − {b}) × {a}',
+    '{v} ÷ {u} × 100', '{a} × {s} + {b}', '{a} × {b} + {c}',
+    '{a} × {b}', '{v} ÷ {u} × 100', '{s} + max({a}, {b}) + 1',
+    '{a} × {b} + {c}', '{a} × {s} + {b}', '{u} − 2 × ({u} ÷ 5)',
+    '{u} − {v} − {c}', '{u} × {skonto}', '{b} − {a} − {s}', '{a} × (2 × {b} + {c})',
+    '{sets} × {b}', '{u} − {a} + {b}', '{a} × {s}', '({a} − {s}) × {b}', '{u} − {v}',
+)
+
+CALC_ORDERS = (
+    'Welches Ergebnis erhältst du für „{label}“? Rechne in {unit}.',
+    'Rechne „{label}“ aus und gib den Wert in {unit} an.',
+    'Welche Zahl trägst du für „{label}“ in die Übersicht ein? Einheit: {unit}.',
+    'Für die Entscheidung fehlt „{label}“. Ermittle den Wert in {unit}.',
+    'Ermittle anhand der Angaben „{label}“. Gesucht ist ein Wert in {unit}.',
+    'Wie hoch ist der Wert für „{label}“ in {unit}?',
+)
+
+
 def workshop(add, units):
     # The same case id ties solution steps together for the scheduler and held-out evaluation.
     for j,(tag,unit,template,label,calculate,method,verify) in enumerate(cases()):
@@ -88,14 +113,19 @@ def workshop(add, units):
             if j==9: a=19+i*4
             x=calculate(a,b,c)
             assert verify(a,b,c,x) and x>0 and int(x)==x
-            data=template.format(a=a,b=b,c=c,d=b+20,s=c//10,u=b*100,v=a*b)
-            why=f'{method}. Ergebnis für „{label}“ = {de(x)} {unit}.'
-            add(key+'Z',units[tag],'number',2,f'{data}\nGesucht ist „{label}“. Gib das Ergebnis in {unit} an.',str(x),why,unit,0)
+            values = dict(a=a,b=b,c=c,d=b+20,s=c//10,u=b*100,v=a*b)
+            data = template.format(**values)
+            expression = STEPS[j].format(**{name:de(value) for name,value in values.items()},
+                                         skonto='0,98' if c<=100 else '1',
+                                         sets=(a+4)//5)
+            why = f'{method}.\n{expression} = {de(x)} {unit}.'
+            order = CALC_ORDERS[(j*3+i)%len(CALC_ORDERS)].format(label=label,unit=unit)
+            add(key+'Z',units[tag],'number',2,f'{data}\n{order}',str(x),why,unit,0,pattern='calculate-model')
             def decision(code,question,answer,wrong,explain):
                 choices=[answer]+wrong
                 assert len(set(choices))==4
                 add(key+code,units[tag],'single',3,data+'\n'+question,answer,why+' '+explain,
-                    choices=choices,groups=[[answer,answer.split(' ')[0]]])
+                    choices=choices,groups=[[answer,answer.split(' ')[0]]],pattern='calculate-'+code)
             # Compare a target, audit a second team's calculation and distribute capacity.
             delta=rng.randint(2,min(x-1,39))
             y=x+rng.choice([-1,1])*delta
@@ -107,15 +137,13 @@ def workshop(add, units):
             if unit=='%':
                 q=f'Der Vergleichswert für „{label}“ beträgt {factor} %. Gib das Verhältnis Istwert zu Vergleichswert als Faktor an.'
             else:
-                q=f'In einer Vergleichsgruppe teilen sich {factor} Teams den Wert „{label}“. Wie hoch ist der rechnerische Mittelwert pro Team in {unit}?'
-                if unit in ('Adressen','Stück','Beziehungen','Zeilen','Fälle','Aufträge','Datensätze'):
-                    q+= ' Gib den Durchschnitt ohne Aufrunden auf ganze Einheiten an.'
+                q=f'Für einen rechnerischen Vergleich wird „{label}“ durch {factor} geteilt. Welcher Wert in {unit} ergibt sich? Runde bei Bedarf auf zwei Nachkommastellen.'
             decision('T',q,de(Fraction(x,factor)),[de(Fraction(x,factor)+1),de(Fraction(x,factor)-1),de(x*factor)],
                      f'{de(x)} ÷ {factor} = {de(Fraction(x,factor))}.')
             pct=rng.choice([10,20,25,30,40])
             direction=rng.choice([-1,1])
             updated=Fraction(x*(100+direction*pct),100)
-            decision('V',f'Im Folgezeitraum soll „{label}“ relativ um {pct} % {"steigen" if direction==1 else "sinken"}. Welcher Planwert ergibt sich in {unit}? Auch rechnerische Zwischenwerte zulassen.',
+            decision('V',f'Im Folgezeitraum soll „{label}“ relativ um {pct} % {"steigen" if direction==1 else "sinken"}. Welcher Planwert ergibt sich in {unit}? Gib den rechnerischen Wert an.',
                      de(updated),[de(x),de(Fraction(x*(100-direction*pct),100)),de(Fraction(x*pct,100))],
                      f'{de(x)} × {de(Fraction(100+direction*pct,100))} ergibt {de(updated)}.')
 
@@ -151,40 +179,45 @@ def transfer(add,tag,module,concepts,authored):
         target,other,wrong,spare=order
         b,ex,story=concepts[other]
         distractor=concepts[wrong][0][0]
-        why=f'{aliases[0]} – {meaning}. {b[0]} – {ex}.'
+        why = '\n\n'.join(term_feedback(concepts[k]) for k in (i, other))
         if len(case+story)>310: raise ValueError(tag)
-        # If the two notes have already appeared in reverse, test both definitions
-        # through a different work order while keeping the learning target and answer stable.
         pair=tuple(sorted((i,other)))
-        if pair in paired:
-            brief=f'Für eine Schulung fehlen zwei Glossareinträge. Nenne die Begriffe.\n1. {meaning}\n2. {ex}'
-        else:
-            brief=f'Ordne beiden Notizen je einen Fachbegriff zu.\nA · {case}\nB · {story}'
+        paired_form = 'pair-definition' if pair in paired else 'pair-example'
+        # Reverse pairs use descriptions instead of repeating the same two examples.
+        brief = concept_prompt(paired_form, tag, i, *((meaning,ex) if pair in paired else (case,story)))
         paired.add(pair)
-        add(f'{tag}-X{i}',module,'multi',3,brief,aliases[0]+' · '+b[0],why,choices=labels,groups=[aliases,b])
+        add(f'{tag}-X{i}',module,'multi',3,brief,aliases[0]+' · '+b[0],why,choices=labels,groups=[aliases,b],
+            pattern=paired_form,option_feedback=[term_feedback(concepts[k], example=False) for k in order])
         code=f'{tag}-Y{i}'
         approach=approaches[i-3] if i>=3 else None
         prompt=authored.pop(code, None)
         if prompt is None:
             assert approach is not None, code
             prompt=transfer_question(module, concepts[i], concepts[wrong], approach)
-            compare=approach in (1,4,5,6,8)
-        else:
-            compare=False
-        explanation=f'{aliases[0]} – {meaning}.'
-        if compare:
-            explanation+=f' {distractor} – {concepts[wrong][1]}.'
-        add(code,module,'single',2,prompt,aliases[0],explanation,choices=labels,groups=[aliases])
+        explanation = term_feedback(concepts[i])
+        if approach in (1,4,5,6,8):
+            explanation += '\n\nZum Vergleich: ' + term_feedback(concepts[wrong], example=False)
+        add(code,module,'single',2,prompt,aliases[0],explanation,choices=labels,groups=[aliases],
+            pattern='transfer' if approach is None else f'transfer-{approach}',
+            option_feedback=[term_feedback(concepts[k], example=False) for k in order])
         if i%2==0:
-            context='' if aliases[0].lower() in (b[0]+' '+ex).lower() else f'{b[0]} steht für „{ex}“. '
-            add(f'{tag}-H{i}',module,'term',2,
-                f'Glossar ergänzen. {context}Der Eintrag für „{meaning}“ heißt ___.',
-                aliases[0],why,aliases=aliases)
+            mentions_answer = any(alias.casefold() in case.casefold() for alias in aliases if len(alias) > 3)
+            form = 'gap-case' if not mentions_answer and not case.endswith('?') and (i//2+int(tag[1:]))%3 else 'gap'
+            add(f'{tag}-H{i}',module,'term',2,concept_prompt(form,tag,i,meaning,case),
+                aliases[0],term_feedback(concepts[i]),aliases=aliases,pattern=form)
         else:
-            add(f'{tag}-U{i}',module,'text',3,
-                f'„{case}“ Eine Kollegin schlägt dafür den Begriff „{distractor}“ vor. Korrigiere die Zuordnung und erkläre die beiden Begriffe.',
+            intro = random.Random(f'{tag}-{i}-open').choice((
+                f'„{case}“ Im Protokoll steht dazu „{distractor}“. Korrigiere den Eintrag und erkläre beide Begriffe.',
+                f'{case} Jemand ordnet den Fall „{distractor}“ zu. Gib die passende Bezeichnung an und grenze sie von diesem Vorschlag ab.',
+                f'Prüfe den Vorschlag „{distractor}“ für den folgenden Fall. {case} Begründe deine Korrektur mit beiden Bedeutungen.',
+                f'{case} Was würdest du im Team erklären, wenn der Fall als „{distractor}“ bezeichnet wird? Nenne und erläutere beide Begriffe.',
+            ))
+            add(f'{tag}-U{i}',module,'text',3,intro,
                 f'{aliases[0]} trifft zu, denn es geht um „{meaning}“. {distractor} steht für „{concepts[wrong][1]}“.',
-                groups=[[aliases[0]]+aliases,[distractor]+concepts[wrong][0]])
+                why='Erkläre das entscheidende Merkmal des Falls und prüfe, ob es zum vorgeschlagenen Begriff passt.',
+                groups=[aliases,concepts[wrong][0]],pattern='correct-term')
+
+
 def tenders(add, units, source):
     """18 dossiers, with independently checkable cost and utility comparisons."""
     assert len(source) == 18
