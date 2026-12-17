@@ -77,8 +77,9 @@ import kotlin.random.Random
     val variant=r.seed xor q.id.hashCode() xor r.index
     val answered=r.results.lastOrNull()==100 && r.feedback
     LaunchedEffect(id,r.feedback) {
+        if(r.feedback || q.dossier!=null)scroll.scrollTo(0)
         if(r.feedback) {
-            manager.clearFocus();scroll.scrollTo(0)
+            manager.clearFocus()
             if(fresh) {
                 fresh=false
                 sound.cue(if(answered)Cue.entries[variant.mod(3)] else Cue.LEARN)
@@ -123,6 +124,9 @@ import kotlin.random.Random
                 if(f!=null && f.message.contains("Schild"))Label("Schild",Rose)
             }
             Prompt(parts.first(),q,r,variant)
+            q.dossier?.let { dossier->
+                key(dossier.id){ DossierPanel(dossier) }
+            }
             q.exhibit?.let {FigurePreview(it)}
             if(parts.size==2)key(r.feedback) {
                 Fold("Anlage",parts.last().substringBefore('\n'),initial=!r.feedback) {

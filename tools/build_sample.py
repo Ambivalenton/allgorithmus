@@ -11,6 +11,7 @@ from collections import Counter
 from calculations import practice
 from figures import add_figures, add_diagrams
 from exam_practice import add_exam_practice
+from dossiers import add_dossiers
 from wording import concept_prompt, term_feedback
 
 root = pathlib.Path(__file__).resolve().parents[1]
@@ -36,7 +37,7 @@ def build(target):
 
         def add(code, module, fmt, level, prompt, answer, why='', unit='', tol=0,
                 choices=(), groups=(), aliases=(), version=1, ref=None, figure=None,
-                pattern="", option_feedback=(), family_override=None):
+                pattern="", option_feedback=(), family_override=None, dossier=None):
             subject, topic, area = module
             assert prompt and len(prompt)<=680 and prompt not in prompts, (code,prompt)
             assert answer and why or fmt=='text'
@@ -101,6 +102,10 @@ def build(target):
             if option_feedback:
                 assert len(option_feedback) == len(choices)
                 details['optionFeedback'] = option_feedback
+            if dossier:
+                assert family_override and dossier['attachments']
+                details['dossier'] = dossier
+                details['features'].extend(['Fallakte','Anlage','Praxisfall'])
             if figure:
                 family=code[:3]
                 details['figure']=figure
@@ -251,7 +256,7 @@ def build(target):
                     add(*item,'single',level,prompt,variants[0],other[-1],choices=[variants[0]]+other[:3],groups=[variants])
         add_figures(add, units)
         add_diagrams(add, units)
-        added = add_exam_practice(add, units)
+        added = add_exam_practice(add, units) + add_dossiers(add, units)
         assert len(units)==50 and formats == Counter(term=564, single=3094, multi=854, text=564, number=564) + added, formats
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'

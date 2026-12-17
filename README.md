@@ -6,7 +6,7 @@ Learnaut ist das Update für Lunaut. Die Android-Kennung `de.tomczyk.lunaut`, de
 
 ## Neu im Fragenkatalog
 
-- 5.772 Übungen für Kaufleute für Digitalisierungsmanagement. 132 neue Aufgaben stärken unter anderem Service, vernetzte IT, WiSo und die Vorbereitung auf das Projektfachgespräch.
+- 5.808 Übungen für Kaufleute für Digitalisierungsmanagement. Sechs Prüfungsfälle ergänzen den Katalog um 36 zusammenhängende Teilaufgaben mit gemeinsamen Unterlagen.
 - Abwechslungsreichere Einstiege und Lückentexte. In gemischten Runden sucht Learnaut nach einer anderen Formulierung, wenn sich zwei Vorlagen ähneln. Zusammenhängende Fallakten behalten ihre Reihenfolge.
 - 86 Schaubildaufgaben mit 43 vergrößerbaren Anlagen. Neue Tabellen und Verlaufsgrafiken zeigen zum Beispiel Importfehler, Servicezeiten und Projektmessungen.
 - Zusätzliche Erklärungen zu Rechenwegen und ausgewählten falschen Antworten. Öffne [Katalog und Quellen](docs/katalog.md), um die Abdeckung nach Lernfeld und Prüfungsschwerpunkt zu sehen.
@@ -47,7 +47,7 @@ Das Reglersymbol auf dem Startbildschirm öffnet direkt die Designs. Auf der Kar
 ## Zwei Wege ins Training
 
 - **Reise**. Luna fängt einen Fehler pro System ab. Bit belohnt Serien. Vega bringt mehr Punkte und Funken von Monden mit. Tippe auf einen unbesuchten Planeten und entscheide dich vor dem Start zwischen dem Shop mit anschließender Mission und einem der Monde. Die Entscheidung bindet diese Umlaufbahn für den aktuellen Besuch.
-- **Quiz**. Kombiniere Fach, Thema, Prüfungsteil, Lernfeld, Niveau, Format, Umfang und Uhr. Wähle eine zufällige Runde, Lernbedarf, markierte Aufgaben, offene Fehler, eigene Importe oder eine zusammenhängende Fallakte. In den Anlagen kannst du Angebotszeilen markieren. Mit „Freitext“ verschwindet die Auswahl im Quiz, mit „Hardcore“ auf der Reise. Bei Mehrfachwahl trennst du zwei Antworten mit einem Semikolon.
+- **Quiz**. Kombiniere Fach, Thema, Prüfungsteil, Lernfeld, Niveau, Format, Umfang und Uhr. Wähle eine zufällige Runde, Lernbedarf, markierte Aufgaben, offene Fehler, eigene Importe oder eine zusammenhängende Fallakte. Unter „Fallakte“ findest du auch die neuen Prüfungsfälle. Wechsle während der Bearbeitung unter „Unterlagen“ zwischen den Anlagen A bis D. In den bisherigen Angebotsfällen kannst du Zeilen markieren. Mit „Freitext“ verschwindet die Auswahl im Quiz, mit „Hardcore“ auf der Reise. Bei Mehrfachwahl trennst du zwei Antworten mit einem Semikolon.
 
 Das Diagrammsymbol oben rechts öffnet das Lernprofil und den Import. In der Reise liegt der Zugang auch im Bordcomputer. Bei einer laufenden Aufgabe kannst du die App schließen. Learnaut speichert die letzte abgegebene Antwort und setzt die Bearbeitungszeit beim Wechsel in den Hintergrund aus. Das Kreuz zum Aufgeben einer laufenden Reise verlangt eine Bestätigung.
 
@@ -61,7 +61,7 @@ Die Basis hängt von Niveau, Antwortform und Tempo ab. Zuerst erhöhen die aktiv
 
 ## Katalog und persönliches Lernmodell
 
-Der [Katalog](docs/katalog.md) enthält 5.772 eigene Übungsaufgaben mit Varianten. Das Quiz kann [Markdown-Pakete](docs/beispiel.md) ergänzen. Unter „Fragenpakete“ erzeugt die App auf Wunsch einen kopierbaren Prompt aus festen Bausteinen. Die Wahl der externen KI und das Übertragen des Texts bleiben dir überlassen. Die App hat keine Internetberechtigung. Jeder Import erfordert eine Bestätigung, ist deaktivierbar und kann die Highscore-Wertung nicht direkt verändern.
+Der [Katalog](docs/katalog.md) enthält 5.808 eigene Übungsaufgaben mit Varianten. Das Quiz kann [Markdown-Pakete](docs/beispiel.md) ergänzen. Unter „Fragenpakete“ erzeugt die App auf Wunsch einen kopierbaren Prompt aus festen Bausteinen. Die Wahl der externen KI und das Übertragen des Texts bleiben dir überlassen. Die App hat keine Internetberechtigung. Jeder Import erfordert eine Bestätigung, ist deaktivierbar und kann die Highscore-Wertung nicht direkt verändern.
 
 Das lokale Lernmodell kombiniert die letzten Versuche mit einer zeitlich gewichteten Ähnlichkeitssuche und einem kleinen neuronalen Netz. Der technische Ablauf, die Grenzen und die Prüfschritte stehen in [Lernmodell und Auswertung](docs/lernen.md).
 

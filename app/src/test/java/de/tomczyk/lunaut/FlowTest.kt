@@ -58,7 +58,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)5772 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)5808 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.flight==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -69,6 +69,42 @@ class FlowTest {
         check(vm.state.round!!.ids==List(10){"E01$it"})
         ui.onNodeWithText("Anlage").assertExists()
         render("Fallakte")
+    }
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun examDossierKeepsItsAttachmentsAndAllPartsAfterFiltering() {
+        settle()
+        val files=vm.mind.bank.mapNotNull { it.dossier }.distinctBy { it.id }
+        check(files.size==6 && files.sumOf { it.attachments.size }==20)
+        check(Filter().pool(vm.mind,emptySet()).none { it.dossier!=null })
+        step {
+            filter=Filter(Mode.CASE,file="F01",count=5,kinds=setOf(Kind.NUMBER),fields=setOf(3))
+            quiz()
+        }
+        check(vm.state.round!!.ids==List(6){ "F01"+(it+1) })
+        tap("Unterlagen")
+        fun attachment(description:String) {
+            val item=ui.onNodeWithContentDescription(description)
+            if(!item.isDisplayed())item.performScrollTo()
+            item.performClick()
+            settle()
+        }
+        attachment("Anlage B · Eingetragene IPv4-Adressen")
+        ui.onNodeWithText("B · Eingetragene IPv4-Adressen").assertExists()
+        render("Fallakte-Anlage")
+        step { answer(state.round!!,mind.byId.getValue("F011").solution,emptySet(),true,5000) }
+        step { next() }
+        ui.onNodeWithText("IPv4-Reserve berechnen").assertExists()
+        ui.onNodeWithText("B · Eingetragene IPv4-Adressen").assertExists()
+        attachment("Anlage C · Vorgaben der Leitung")
+        val chart=ui.onNodeWithTag("chart")
+        if(!chart.isDisplayed())chart.performScrollTo()
+        chart.performClick()
+        settle()
+        ui.onNodeWithTag("chart-large").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Schaubild schließen").performClick()
+        settle()
+        step { answer(state.round!!,"10",emptySet(),true,5000) }
+        check(vm.state.round!!.results==listOf(100,100))
     }
     @Test fun packsStayLocalAndCanBeDisabled() {
         settle()

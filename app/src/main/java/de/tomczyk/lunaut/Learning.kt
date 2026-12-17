@@ -14,7 +14,8 @@ data class Exercise(
     val solution:String, val why:String, val options:List<String> = emptyList(), val right:Set<Int> = emptySet(),
     val aliases:List<String> = emptyList(), val criteria:List<List<String>> = emptyList(), val unit:String="",
     val tolerance:Double=0.0, val tags:List<String> = emptyList(), val source:String="", val recall:String=prompt,
-    val exhibit:Exhibit?=null, val promptPattern:String="", val optionFeedback:List<String> = emptyList()
+    val exhibit:Exhibit?=null, val promptPattern:String="", val optionFeedback:List<String> = emptyList(),
+    val dossier:Dossier?=null
 ) {
     internal val promptStart=prompt.lineSequence().first().trim().split(Regex("\\s+"),limit=5)
         .take(4).joinToString(" ").lowercase()
@@ -22,7 +23,7 @@ data class Exercise(
     val open get()=kind==Kind.TEXT
     val seconds=when(kind) {
         Kind.NUMBER->65; Kind.TEXT->105; Kind.MULTI->40; Kind.TERM->28; Kind.SINGLE->22
-    }+prompt.length/6+4*(level-1)+(if(exhibit!=null)18 else 0)
+    }+prompt.length/6+4*(level-1)+(if(dossier!=null)40 else if(exhibit!=null)18 else 0)
     val calculation=kind==Kind.NUMBER || skill.startsWith("fall.") || (choice && decimal(solution)!=null)
     val focus get()=if(field==0)exam else "$exam · LF $field"
     val levelName get()=listOf("Einstieg","Grundlagen","Anwendung","Transfer","Vertiefung")[level-1]

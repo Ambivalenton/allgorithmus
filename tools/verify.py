@@ -22,11 +22,11 @@ def snapshot(path):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5772
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5808
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
-    assert Counter(row[10] for row in rows) == dict(single=3161, multi=861, term=566, number=593, text=591)
+    assert Counter(row[10] for row in rows) == dict(single=3161, multi=861, term=566, number=609, text=611)
     transfer_rows = [r for r in rows if re.fullmatch(r'[A-Z]\d\d-Y\d+', r[0])]
     authored = dict(line.split('|', 1) for line in (root/'tools/transfer_cases.txt').read_text(encoding='utf8').splitlines())
     assert len(transfer_rows) == 600
@@ -126,6 +126,45 @@ def check(rows):
     assert len(extensions)==132
     assert {r[4] for r in extensions}==set(range(1,13))
     assert len({json.loads(r[14])['features'][0] for r in extensions})==5
+    # The complete case must remain readable regardless of task, format or filter.
+    dossiers = {}
+    dossier_numbers = {}
+    for row in rows:
+        meta = json.loads(row[14])
+        if 'dossier' not in meta:
+            continue
+        code, family = row[0], row[7]
+        case = meta['dossier']
+        assert {'Fallakte', 'Anlage', 'Praxisfall'} <= set(meta['features']), code
+        dossiers.setdefault(family, []).append((code, case, meta['features'][0]))
+        if row[10]=='number':
+            dossier_numbers[code]=float(row[12])
+        for number, attachment in enumerate(case['attachments']):
+            letter = chr(ord('A')+number)
+            assert attachment['title'].startswith(letter+' · '), (family, letter)
+            width=len(attachment.get('columns', ())) if attachment['style']=='table' else 2
+            assert width>=2 and len(attachment['rows'])>=2, (family, letter)
+            assert all(len(cells)==width and all(cells) for cells in attachment['rows']), (family, letter)
+    assert set(dossiers)=={f'F{i:02}' for i in range(1,7)}
+    for family, tasks in dossiers.items():
+        assert [code for code,_,_ in tasks]==[family+str(i) for i in range(1,7)]
+        assert all((case,paper)==tasks[0][1:] for _,case,paper in tasks)
+    assert sum(len(tasks[0][1]['attachments']) for tasks in dossiers.values())==20
+    assert Counter(tasks[0][2] for tasks in dossiers.values()) == {
+        'IT-Arbeitsplatz':2, 'Digitales Geschäftsmodell':2, 'Kaufmännische Unterstützung':2,
+    }
+    reference_dossier_numbers = {
+        'F012': 2**5-2-(4+4+4)-8, 'F013':16-(3+4+8),
+        'F022':5*790+60, 'F023':5*(815-790)+20-60,
+        'F031':(4+3+2)-(0+2+1), 'F032':240*6/60*30-180, 'F033':2160/(240*6/60*30-180),
+        'F042':20+4-2+3-1, 'F043':(8+9+10)/(160+90+250)*100,
+        'F052':round(12*220*.95*.98+48,2), 'F053':round(12*215*.96*.99+24,2), 'F055':12-2,
+        'F061':47-25, 'F062':1760/(47-25), 'F064':90*(47-27)-1760,
+        'F065':100*(47-25)-90*(47-27),
+    }
+    assert dossier_numbers.keys()==reference_dossier_numbers.keys()
+    for code,value in dossier_numbers.items():
+        assert isclose(value,reference_dossier_numbers[code]), code
     src = (root / 'app/src/main/java/de/tomczyk/lunaut/Space.kt').read_text(encoding='utf8')
     for module, name, topic in [ln[1:].split('|') for ln in (root/'tools/offices.txt').read_text(encoding='utf8').splitlines() if ln.startswith('@')][:30]:
         assert f'Rival("{name}","{topic}","{module}"' in src, name
