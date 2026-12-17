@@ -59,7 +59,7 @@ import kotlin.math.*
     Screen(16) {
         if(f.dead || f.cleared) {
             if(f.dead)Brand(lab) else Status(f){panel=true}
-            Label("SYSTEM ${f.sector}  /  ${f.map.name.uppercase()}")
+            Label("SYSTEM ${f.sector}  /  ${f.map.name}")
             Title(if(f.dead)"Signal verloren" else "Sprung bereit",34)
             Box(Modifier.fillMaxWidth().height(218.dp),contentAlignment=Alignment.Center) {
                 Sky(Modifier.fillMaxSize())
@@ -69,7 +69,7 @@ import kotlin.math.*
                 Label(if(f.score==vm.state.high && f.score.signum()>0)"BESTLEISTUNG" else "PUNKTE",Honey)
                 Title(number(f.score),32,Honey)
                 Copy(f.message)
-                if(!f.dead)Copy("${f.rival?.name} besiegt. Nächster Sprung bringt doppelte Basis, ein Herz und 12 Funken.")
+                if(!f.dead)Copy("Sieg bei ${f.locationName}. Nächster Sprung bringt doppelte Basis, ein Herz und 12 Funken.")
             }
             Standings(vm.state)
             if(f.dead) {
@@ -163,7 +163,7 @@ import kotlin.math.*
 @Composable private fun Cipher(vm:Cabin,f:Flight) {
     var bits by rememberSaveable(f.salt){ mutableIntStateOf(0) }
     var checked by rememberSaveable(f.salt){mutableStateOf(false)}
-    Label("MOND  /  ZAHLENCODE",Sea)
+    Label("${f.locationName} · Zahlencode",Sea)
     Title("Ein Byte für den Orbit",28)
     Copy("Schalte die passenden Stellen ein. Ihre Werte müssen zusammen die Zielzahl ergeben.")
     Tile {

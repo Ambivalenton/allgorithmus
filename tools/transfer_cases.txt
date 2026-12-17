@@ -1,0 +1,166 @@
+A01-Y0|Beim Export eines Videos laufen alle acht Prozessorkerne am Anschlag. Der Grafikchip wird für den Export nicht genutzt. Welche Komponente begrenzt die Rechenleistung?
+A01-Y1|Ein PC verliert beim Ausschalten den Inhalt seines schnellen Arbeitsbereichs. Welche Komponente muss größer sein, damit bei vielen offenen Anwendungen weniger Daten ausgelagert werden?
+A01-Y2|Die Werkstatt tauscht bei einem alten Laptop das mechanische Startlaufwerk gegen nichtflüchtigen Flash-Speicher aus. Welches Bauteil bestellt sie?
+A02-Y0|Ein Notebook soll Bild und Ton über ein einziges Kabel an einen Fernseher senden. Am Fernseher steht dafür der übliche Anschluss für Spielekonsolen bereit. Welcher Anschluss ist gemeint?
+A02-Y1|Zwei Monitore sollen an einem geeigneten PC-Ausgang in Reihe betrieben werden. Der Hersteller nennt dafür Multi-Stream Transport. Welcher Monitoranschluss passt?
+A02-Y2|Auf einem Netzteil ist der kleine, ovale USB-Stecker zu sehen, der in beiden Richtungen passt. Welche Steckerform gibt die Beschaffung an?
+A03-Y0|Beim barebones gelieferten PC ist die Firmware bereits installiert. Welche grundlegende Software fehlt noch, damit sich anschließend Anwendungen starten und Dateien verwalten lassen?
+A03-Y1|Ein Grafiktablett wird am USB-Port erkannt. Damit das System auch den Stiftdruck auswertet, liefert der Hersteller ein Softwarepaket für genau dieses Gerät. Was wird installiert?
+A03-Y2|Ein Datenträger soll das System und ein separates Datenvolume aufnehmen. Wie nennt man einen logisch abgegrenzten Bereich, der dafür eingerichtet wird?
+A04-Y0|Der Einkauf mietet ein fertiges Zeiterfassungsprogramm. Die Beschäftigten melden sich per Browser an, der Anbieter übernimmt auch die Programmupdates. Welches Dienstmodell wählen sie?
+A04-Y1|Eine Agentur stellt ihren eigenen Webcode auf einer gemieteten Laufzeit bereit. Das Team pflegt die Anwendung, der Anbieter aktualisiert Laufzeit und Betriebssystem. Welches Dienstmodell ist das?
+A04-Y2|Im neuen Rechenzentrum bucht das Team virtuelle Rechner und Speicher. Es installiert und pflegt auf den Rechnern Betriebssystem und Anwendung selbst. Welches Dienstmodell wird genutzt?
+A05-Y0|Der Druckerfehler geht erst per Anruf und später per Mail ein. Der Support führt beide Meldungen unter einer Nummer mit Verlauf zusammen. Was legt der Support im System an?
+A05-Y1|Seit heute um 9 Uhr lassen sich keine Lieferscheine mehr erzeugen. Das System funktionierte gestern. Unter welcher Vorgangsart erfasst der Service den ungeplanten Ausfall?
+A05-Y2|Eine neue Kollegin bestellt über das Portal ein bereits katalogisiertes Standard-Headset. Alles funktioniert. Unter welcher Vorgangsart erfasst der Service die Bestellung?
+A06-Y0|Für die Inventur verbindet ein Switch im Lager mehrere kabelgebundene Rechner in einem Gebäude. Wie heißt das Netz nach seiner räumlichen Ausdehnung?
+A06-Y1|Die IT koppelt die Netze der Niederlassungen in Essen, Wien und Prag über einen Provider. Wie heißt das übergreifende Netz nach seiner Ausdehnung?
+A06-Y2|Die mobilen Scanner sollen im Lager ohne Netzwerkkabel auf die Warenwirtschaft zugreifen. Welche lokale Netzart nutzt dafür Funk?
+A07-Y0|In der Adressliste steht 10.42.0.17. Welche IP-Version kennzeichnet diese Darstellung mit vier dezimalen Blöcken?
+A07-Y1|Ein Client antwortet unter fd42:1::9. Welche IP-Version verwendet der Client bei dieser Adresse?
+A07-Y2|Ein PC hat 172.16.5.20 als Adresse und 255.255.255.0 im Feld darunter. Welcher Eintrag legt fest, welche Bits zum Netzanteil gehören?
+A08-Y0|Bei einem alten Infodisplay läuft der Webzugriff über Port 80 unverschlüsselt. Welches Anwendungsprotokoll ist dabei gemeint?
+A08-Y1|Für ein Formular müssen auch während der Übertragung Zugangsdaten vor dem Mitlesen geschützt sein. Welche Webprotokoll-Variante nutzt dazu TLS?
+A08-Y2|Mails lesen klappt am Notebook. Der Provider verlangt für ausgehende Nachrichten einen separaten Server, an den der Client die Mail übergibt. Welches Protokoll richtet der Support dort ein?
+A09-Y0|Ein versehentlich öffentlicher Ordner macht die Gehälter aller Mitarbeitenden sichtbar. Welches Schutzziel wurde bei diesem Vorfall verletzt?
+A09-Y1|Ein Lagerbestand ist weiterhin abrufbar, aber jemand hat unbemerkt 800 Stück in 80 geändert. Welches Schutzziel betrifft die Veränderung?
+A09-Y2|Nach einem Stromausfall kommt das Verkaufsteam vier Stunden lang nicht an das Bestellsystem. Die Daten sind unversehrt. Welches Schutzziel wurde verfehlt?
+A10-Y0|Am Monatsende soll ein einzelner Datenträger alle ausgewählten Dateien enthalten und ohne vorherige Sicherung nutzbar sein. Welche Sicherungsart ist dafür geeignet?
+A10-Y1|Montagabend werden Änderungen seit Sonntag gespeichert. Dienstagabend enthält die Kopie erneut die Änderungen von Montag und die neuen von Dienstag. Welche Sicherungsart läuft an den Werktagen?
+A10-Y2|Nach dem versehentlichen Löschen eines Ordners ist die Sicherung bereits vorhanden. Welcher Vorgang bringt die Dateien aus der Sicherung zurück?
+A11-Y0|Eine Tabelle zeigt nur Kundenkennungen mit Bestellwert. Über das CRM lassen sich die Kennungen konkreten Menschen zuordnen. Wie sind diese Daten einzuordnen?
+A11-Y1|Die Kantine braucht von Gästen nur die Menüwahl und die Personenzahl. Die Firma streicht im Formular das optionale Geburtsdatum. Welchen Datenschutzgrundsatz setzt sie damit um?
+A11-Y2|Beim Versand einer Bestellung fallen Lieferadressen an. Das Team entscheidet, sie nicht später für eine Liste für einen Werbeversand zu nutzen. Welcher Datenschutzgrundsatz begründet diese Trennung?
+A12-Y0|Ein Programm zählt defekte Artikel. Nach jeder Prüfung kann sich der gespeicherte Wert unter dem Namen fehlerzahl erhöhen. Wie heißt ein solcher benannter Speicherplatz?
+A12-Y1|Für einen Byte-Umrechner wird die Zahl der Bits pro Byte im Programm genau einmal festgelegt. Sie darf sich während der Ausführung nicht ändern. Wie modellierst du diesen Wert?
+A12-Y2|Eine Zählung speichert die Anzahl abgeschlossener Aufträge. Es sind nur ganze Zahlen vorgesehen. Welcher Datentyp passt am besten?
+A13-Y0|Für eine Anwendung soll festgelegt werden, welche Eigenschaften und Aktionen alle künftigen Lagerartikel haben. Wie heißt diese gemeinsame Vorlage in der objektorientierten Programmierung?
+A13-Y1|Aus der Vorlage Lagerartikel entsteht der Datensatz für genau einen bestimmten Scanner. Wie heißt so ein einzelnes Exemplar im objektorientierten Modell?
+A13-Y2|Im Klassenmodell steht seriennummer neben anschaffungsdatum und neupreis. Wie heißt ein solches Merkmal einer Klasse?
+A14-Y0|Im Modell geht es einmal um den Typ Gerät und einmal um das konkrete Notebook mit Inventarnummer 7290. Wie heißt dieses einzelne beschriebene Gerät im ER-Modell?
+A14-Y1|Scanner 17 und Scanner 52 folgen im ER-Modell beide derselben Struktur für Scanner. Wie heißt die Gruppe, deren Mitglieder die gleichen Merkmale besitzen?
+A14-Y2|In einem ER-Modell verbindet „Gerät steht in Raum“ zwei Entitätstypen. Wie heißt diese Verbindung als Modellbaustein?
+A15-Y0|Du möchtest im Gespräch erfahren, wo der Kundenservice heute am meisten Zeit verliert. Die Beteiligten sollen eigene Beispiele nennen. Welche Frageart eignet sich?
+A15-Y1|Für die Bestellung fehlt nur noch die Zusage, ob zwei zusätzliche Monitore benötigt werden. Welche Frageart zielt auf eine eindeutige Ja- oder Nein-Antwort?
+A15-Y2|„Habe ich dich richtig verstanden, dass die Freigabe mobil möglich sein muss?“ Mit welcher Gesprächstechnik prüfst du hier dein Verständnis?
+B01-Y0|Eine Druckerei erhält den Auftrag für Broschüren. Entwurf, Druck und Bindung liefern das bestellte Produkt. Zu welcher Prozessart gehören diese Tätigkeiten?
+B01-Y1|Für die Auslieferung braucht ein Betrieb funktionierende Rechner. Die interne IT wartet sie und stellt Konten bereit. Zu welcher Prozessart zählt diese interne Leistung?
+B01-Y2|Die Geschäftsleitung legt die Jahresstrategie fest und bestimmt Ziele für alle Abteilungen. Welcher Prozessklasse gehört diese Aufgabe an?
+B02-Y0|Vor einem neuen Reisekostenportal begleitet das Team fünf Anträge und misst die aktuellen Wartezeiten. Welche Analyse führt es durch?
+B02-Y1|Im Zielbild bestätigt die zuständige Person einen Antrag direkt im Portal. Die Planung hält Rollen, Fristen und Eskalationen für diesen neuen Ablauf fest. Was entsteht gerade?
+B02-Y2|Ein Kunde füllt ein Online-Formular aus. Die Auftragsannahme druckt es aus und tippt die Werte nochmals in ein anderes Programm. Was ist der Grund für diese doppelte Erfassung?
+B03-Y0|„Auftrag eingegangen“ löst im BPMN-Modell die erste Bearbeitung aus. Welche Art von Element markiert den Einstieg?
+B03-Y1|Nach „Rückzahlung gebucht“ soll der BPMN-Pfad abgeschlossen sein. Welches Element folgt, wenn keine weitere Arbeit vorgesehen ist?
+B03-Y2|„Lieferadresse prüfen“ steht in einem abgerundeten Rechteck ohne Teilprozess-Markierung. Welches BPMN-Element beschreibt diesen einzelnen Arbeitsschritt?
+B04-Y0|Einkauf, Lager und Buchhaltung sollen Bestände und Belege in einem gemeinsamen Unternehmenssystem führen. Welches System bündelt diese Bereiche?
+B04-Y1|Der Vertrieb möchte Anfragen, Gesprächsnotizen und Verkaufschancen je Kunde nachverfolgen. Welche Systemart ist auf diese Beziehungen zugeschnitten?
+B04-Y2|Rechnungen sollen versioniert, auffindbar und mit geregelten Zugriffsrechten abgelegt werden. Welche Systemart ist auf Dokumente zugeschnitten?
+B05-Y0|Das Team senkt jede Woche mit kleinen Anpassungen Nacharbeit und Wartezeiten. Wie heißt dieser auf Dauer angelegte Verbesserungsansatz?
+B05-Y1|Eine Filiale plant einen neuen Ablauf, probiert ihn aus, wertet ihn aus und übernimmt die bewährte Lösung als Standard. Welcher Verbesserungszyklus passt?
+B05-Y2|Bei häufigen Retouren sammelt ein Team mögliche Gründe nach Kategorien wie Material, Methode und Mensch. Die Äste zeigen auf das Problem. Welche Darstellung nutzt es?
+B06-Y0|In einer Abfrage soll nur die Spalte preis ausgegeben werden. Welches SQL-Schlüsselwort steht in der Projektion unmittelbar vor der Spaltenliste?
+B06-Y1|Im Textfragment „… lieferungen AS l“ wird die Quelle mit einem Alias versehen. Welche SQL-Klausel leitet diesen Teil ein?
+B06-Y2|Du willst nur offene Aufträge betrachten und anschließend pro Kunde zählen. Welche SQL-Klausel entfernt geschlossene Zeilen schon vor der Gruppierung?
+B07-Y0|In auftrag_id steht in jeder Ergebniszeile ein Wert. Welche SQL-Aggregatfunktion bestimmt die Anzahl dieser Werte?
+B07-Y1|Im Monatsbericht soll aus allen nichtleeren Positionsbeträgen der addierte Betrag entstehen. Welche SQL-Aggregatfunktion brauchst du?
+B07-Y2|Eine SQL-Auswertung soll aus den vorhandenen Lieferzeiten in Tagen den arithmetischen Durchschnitt bilden. Welche Aggregatfunktion passt?
+B08-Y0|Zu einem Artikel sind Artikelnummer, feste Bezeichnung und Gewicht hinterlegt. Die Werte werden bei vielen Bestellungen wiederverwendet. Welche Datenart liegt vor?
+B08-Y1|Eine gebuchte Warenentnahme erzeugt einen Eintrag mit Stückzahl, Uhrzeit und Artikelnummer. Der Eintrag beschreibt einen einzelnen Vorgang. Welche Datenart ist gemeint?
+B08-Y2|Ein Datenkatalog beschreibt für jede Tabelle die Feldtypen, Herkunft und das Datum der letzten Aktualisierung. Wie nennt man diese beschreibenden Angaben?
+B09-Y0|Eine Schnittstelle liefert zeilenweise „4711;Maus;12,90“. Die erste Zeile enthält Überschriften, das Semikolon trennt die Spalten. Welches Austauschformat liegt vor?
+B09-Y1|Ein Webdienst gibt den Text {"id": 5, "aktiv": true} aus. Welches Format ist gemeint?
+B09-Y2|Der Export umschließt den Betrag mit <betrag> und </betrag>. Das Dokument hat einen Wurzelknoten und verschachtelte Elemente. Welches Textformat liegt nahe?
+B10-Y0|Reaktionszeiten sind 2, 4, 5, 7 und 99 Minuten. Welche Kennzahl ergibt 5 Minuten und beschreibt den mittleren Rang?
+B10-Y1|Drei Aufträge dauern 6, 8 und 16 Minuten. Welche Lagekennzahl ergibt sich zu 10 Minuten?
+B10-Y2|Die häufigsten bestellten Größen sollen ins Schaufenster. Aus S, M, M, L, XL interessiert ausschließlich das am häufigsten auftretende Merkmal. Welche Lagekennzahl brauchst du?
+B11-Y0|Eine App wirbt damit, dass Handwerksbetriebe ihre Einsatzplanung in einem Schritt erledigen können. Welches Element im Geschäftsmodell beschreibt diesen versprochenen Nutzen?
+B11-Y1|Der Anbieter unterscheidet im Geschäftsmodell kleine Handwerksbetriebe von großen Filialketten. Wie heißt jede dieser Gruppen mit unterschiedlichen Bedürfnissen?
+B11-Y2|Ein Softwareanbieter vertreibt sein Produkt über einen App-Marktplatz. Welches Element im Geschäftsmodell beschreibt diesen Weg zur Kundschaft?
+B12-Y0|Ein Papierarchiv wird gescannt und als digitale Bildsammlung abgelegt. Der Ablauf zur Genehmigung der Dokumente bleibt gleich. Was ist an den Informationen passiert?
+B12-Y1|Ein Händler verbindet Filialen, Lager und Webshop, verändert Zuständigkeiten und bietet Abholung in der Filiale an. Was beschreibt diesen tiefgreifenden Wandel des Geschäfts?
+B12-Y2|Neue Online-Angebote drängen die bisher marktführende lokale Vermittlung in kurzer Zeit an den Rand. Welcher Begriff beschreibt die Verdrängung?
+B13-Y0|Ein Team befragt zum ersten Mal 150 Kunden zu einer neuen Leistung. Welche Art von Marktforschung liegt nach der Herkunft der Daten vor?
+B13-Y1|Für die Standortentscheidung nutzt das Team vorhandene Bevölkerungsdaten und veröffentlichte Branchenberichte. Welche Art von Marktforschung betreibt es?
+B13-Y2|Die Umfrage erhebt Preiseinschätzungen auf einer Skala von 1 bis 10 und bildet Mittelwerte. Welche Erhebungsrichtung ist das?
+B14-Y0|Ein Unternehmen ergänzt für seine Warenwirtschaft einen barrierearmen mobilen Scanner-Modus. Zu welchem Teil des Marketing-Mix gehört diese Änderung an der Leistung?
+B14-Y1|Für die Verlängerung eines Abos legt das Unternehmen Beträge, Mengenstaffeln und Zahlungskonditionen fest. Welcher Teil des Marketing-Mix ist betroffen?
+B14-Y2|Ein Hersteller entscheidet zwischen eigenem Onlineshop und Wiederverkäufern. Zu welcher Marketingentscheidung gehören diese Verkaufswege?
+B15-Y0|Die SWOT-Analyse bewertet das eingespielte eigene Serviceteam als Vorteil. In welches Feld gehört dieser interne Faktor?
+B15-Y1|Die Software hat viele Altlasten und die Abteilung kann sie nur langsam anpassen. Welches Feld der SWOT-Analyse beschreibt diesen internen Nachteil?
+B15-Y2|Die Nachfrage nach digitalen Archivlösungen wächst. In welchem SWOT-Feld steht eine solche günstige Entwicklung des Markts?
+C01-Y0|Das Lager braucht einen Ersatzscanner. Es dokumentiert Menge und Einsatzort und gibt die Anforderung an den Einkauf. Welches interne Dokument entsteht?
+C01-Y1|Der Einkauf bittet drei Lieferanten um Preise und Lieferfristen. Wie heißt dieser Schritt im Beschaffungsprozess?
+C01-Y2|Ein Lieferant antwortet mit Modell, Menge, Preis und Liefertermin. Welches Dokument hat der Einkauf erhalten?
+C02-Y0|In einer Bezugskalkulation stehen zuerst 4.700 Euro aus dem Preisblatt. Lieferantenrabatt und Bezugskosten folgen in anderen Zeilen. Wie heißt der Ausgangsbetrag?
+C02-Y1|Der Lieferant zieht wegen der Bestellmenge 5 % vom Listenpreis ab, unabhängig davon, wann bezahlt wird. Welcher Nachlass ist das?
+C02-Y2|Ein Listenpreis von 1.000 Euro sinkt nach 10 % Lieferantenrabatt auf 900 Euro. Skonto und Fracht folgen erst danach. Wie heißt die Zwischensumme?
+C03-Y0|Bei einer verspäteten Lieferung sollen 20 Scanner als eiserne Reserve reichen. Wie heißt dieser Lagerbestand?
+C03-Y1|Die Beschaffung muss bei 70 Stück nachbestellen. Bis zur Lieferung werden 50 Stück entnommen. Wie heißt die Grenze von 70 Stück?
+C03-Y2|Für Gefahrstoffbehälter legt das Lager eine Obergrenze von 40 Stück fest. Welche Bestandsgröße beschreibt diese Grenze?
+C04-Y0|Der Betrieb zahlt einmalig für einen neuen Beamer, der ihm dauerhaft übereignet werden soll. Welcher Vertrag passt zu diesem Leistungsziel?
+C04-Y1|Ein Betrieb will einen Ersatzdrucker drei Monate nutzen, monatlich zahlen und ihn danach zurückgeben. Welcher Vertrag passt zur befristeten Nutzung?
+C04-Y2|Ein Dienstleister schuldet eine betriebsfertige und abnahmefähige Schnittstelle. Entscheidend ist das vereinbarte Ergebnis. Welcher Vertrag passt dazu?
+C05-Y0|Die Buchhaltung listet nach der Bestandsaufnahme alle Vermögensgegenstände und Schulden mit Einzelwerten. Wie heißt dieses Verzeichnis?
+C05-Y1|Zum Jahresende sollen die Vermögenswerte des Betriebs dem Eigen- und Fremdkapital gegenüberstehen. Wie heißt die stichtagsbezogene Darstellung?
+C05-Y2|Ein Transporter ist auf der Seite eingetragen, die zeigt, wofür das Unternehmen die Mittel verwendet. Wie heißt diese Seite der Bilanz?
+C06-Y0|Die monatliche Hallenmiete bleibt zwischen 20 und 200 produzierten Stück gleich. Wie werden diese Kosten nach ihrem Verhältnis zur Ausbringungsmenge eingeordnet?
+C06-Y1|Jedes weitere Gerät verbraucht eine zusätzliche Verpackung. Die Gesamtkosten für Verpackungen steigen mit der Gerätemenge. Welche Kostenart entsteht nach Mengenabhängigkeit?
+C06-Y2|Eine Rechnung weist nur die Speicherkarte für den Kundenauftrag 4711 aus. Welche Kostenart ergibt sich nach der direkten Zurechenbarkeit zum Auftrag?
+C07-Y0|Ein Betrieb setzt Kapital ein, um ein neues Lagerterminal zu kaufen und mehrere Jahre zu nutzen. Welche betriebswirtschaftliche Entscheidung trifft er?
+C07-Y1|Für ein neues Terminal legt der Betrieb fest, ob er eigene Mittel nutzt oder einen Kredit aufnimmt. Welcher Teil der Entscheidung betrifft die Beschaffung des Geldes?
+C07-Y2|Eine Erweiterung wird aus einbehaltenen Gewinnen bezahlt. Kein neuer Kredit und keine neue Einlage fließen zu. Welche Finanzierung nach Mittelherkunft liegt vor?
+C08-Y0|Ein Shop meldet für November 180 verkaufte Headsets. Wie heißt diese Größe, bevor ein Preis in die Berechnung eingeht?
+C08-Y1|Ein Shop verkauft 50 Adapter zu je 20 Euro netto. Nach welcher Größe fragt die Chefin, wenn sie den Verkaufswert von 1.000 Euro vor Kosten sehen möchte?
+C08-Y2|Die Erträge betragen 75.000 Euro, die Aufwendungen 62.000 Euro. Was stellt die positive Differenz von 13.000 Euro dar?
+C09-Y0|Die Abteilung verfolgt pro Monat die Quote fehlerfreier Importe. Welche Art von Steuerungsgröße fasst die Qualität hier in einer Zahl zusammen?
+C09-Y1|Die Serviceleitung setzt vor dem Quartal für die mittlere Reaktionszeit eine Grenze von zwei Stunden. Wie wird die angestrebte Größe im Soll-Ist-Vergleich genannt?
+C09-Y2|Das Team misst nach Ablauf des Quartals eine mittlere Reaktionszeit von 3,2 Stunden. Wie heißt dieser Messwert im Soll-Ist-Vergleich?
+C10-Y0|Ein physischer Server soll mehrere getrennte virtuelle Rechner mit jeweils eigenem Betriebssystem bereitstellen. Welche Technik abstrahiert dafür die Hardware?
+C10-Y1|Zwischen Rechnerhardware und den Gastbetriebssystemen liegt die Schicht, die virtuelle Maschinen startet und ihnen Ressourcen zuweist. Wie heißt diese Schicht?
+C10-Y2|Auf demselben Linux-Host laufen zwei isolierte Anwendungen. Beide benutzen dessen Kernel und haben kein vollständiges Gastbetriebssystem. In welcher Umgebung laufen sie?
+D01-Y0|Die erstmalige Einführung eines Ticketsystems hat ein Enddatum, einen eigenen Auftrag und ein festes Budget. Wie ordnest du das Vorhaben ein?
+D01-Y1|Jeden Freitag prüft der Betrieb die Sicherungsprotokolle nach demselben Ablauf. Was kennzeichnet diese Aufgabe im Vergleich zu einem einmaligen Vorhaben?
+D01-Y2|Die Leitung gibt Ziel, Budgetrahmen und Projektleitung schriftlich frei, bevor die Arbeit beginnt. Wie heißt dieses beauftragende Dokument?
+D02-Y0|Du willst mit horizontalen Balken auf einer Kalenderachse zeigen, wann Aufgaben beginnen und wie lange sie dauern. Welche Darstellung ist dafür gedacht?
+D02-Y1|Welche Darstellung nutzt du, um aus Dauern und Abhängigkeiten früheste Termine, Puffer und kritische Vorgänge abzuleiten?
+D02-Y2|Die Abnahme kann in deinem Plan erst beginnen, wenn die Installation abgeschlossen ist. Welche Rolle hat die Installation gegenüber der Abnahme?
+D03-Y0|Im Projektplan folgen Anforderungsanalyse, Entwurf, Umsetzung und Test streng aufeinander. Welche Modellbezeichnung passt zu diesem planorientierten Ablauf?
+D03-Y1|Ein Team liefert kleine funktionsfähige Schritte aus und passt seinen Plan nach jeder Rückmeldung an. Welche Vorgehensweise kennzeichnet dieser Umgang mit Änderungen?
+D03-Y2|Das Team nutzt Product Owner, Sprint Review und ein Product Backlog. Welches Rahmenwerk organisiert diese Arbeit?
+D04-Y0|Beim Prüfen der Anmeldung steht „Konto gesperrt, richtige Anmeldedaten eingeben, Zugriff verweigert“ im Prüfplan. Welche prüfbare Einheit beschreibt dieser Eintrag?
+D04-Y1|Die Entwickler prüfen eine einzelne Funktion zur Preisrundung mit simulierten Eingaben. Andere Systemteile sind bewusst ausgeklammert. Welche Teststufe ist das?
+D04-Y2|Nach bestandenen Einzelprüfungen soll geprüft werden, ob die Bestellmaske Daten korrekt an die Warenwirtschaft übergibt. Welche Teststufe untersucht dieses Zusammenspiel?
+D05-Y0|Die Dokumentation schildert, dass Aufträge vor dem Vorhaben per Fax ankamen. In welchen Abschnitt gehört dieser Zustand vor Beginn?
+D05-Y1|Im Projektbericht steht, dass der Pilot zwei Filialen umfasst und die übrigen Standorte erst später folgen. Wie heißt diese Festlegung des Umfangs?
+D05-Y2|Die Dokumentation legt Kosten, Nutzen und Risiken eines Eigenbetriebs neben die eines Clouddienstes. Wie heißt dieser Teil der Entscheidung?
+W01-Y0|Montags wird die Netzwerktechnik in der Berufsschule behandelt, später im Betrieb eingerichtet. Welches Ausbildungsprinzip verbindet diese beiden Lernorte?
+W01-Y1|Welche Rechtsgrundlage regelt unter anderem den Berufsausbildungsvertrag und Pflichten der Ausbildenden?
+W01-Y2|Ein Betrieb sucht die bundesweit verbindlichen Inhalte und Prüfungsanforderungen seines konkreten Ausbildungsberufs. Welches Regelwerk schaut er nach?
+W02-Y0|Beschäftigte eines Betriebs wählen eine Vertretung, die sich bei Entscheidungen des Arbeitgebers für ihre Interessen einsetzt. Welches Gremium ist gemeint?
+W02-Y1|Die Azubis eines Betriebs brauchen eine gewählte Vertretung für ihre besonderen Ausbildungsanliegen. Welche Vertretung arbeitet dafür mit dem Betriebsrat zusammen?
+W02-Y2|Beschäftigte verschiedener Betriebe organisieren sich gemeinsam, um Tarifverträge auszuhandeln. Welche Organisation nimmt diese Rolle wahr?
+W03-Y0|Auf dem betrachteten regionalen Markt für eine Leistung gibt es nur einen Anbieter, aber viele Kunden. Welche Marktform liegt auf der Anbieterseite vor?
+W03-Y1|Auf einem abgegrenzten Markt stehen vielen Kunden nur drei Anbieter gegenüber. Als welche Marktform lässt sich diese Anbieterseite beschreiben?
+W03-Y2|Viele Bäckereien verkaufen vergleichbare Waren an viele unabhängige Kunden. Welche Marktform beschreibt die Vielzahl auf beiden Seiten?
+W04-Y0|Eine natürliche Person gründet und betreibt ein Geschäft allein. Sie gründet dafür keine Kapitalgesellschaft. Welche Rechtsform liegt nahe?
+W04-Y1|Eine Firma hat eine Geschäftsführung und im Gesellschaftsvertrag festgelegte Geschäftsanteile. Ihr reguläres Stammkapital beträgt 25.000 Euro. Welche Gesellschaftsform ist gemeint?
+W04-Y2|Das Grundkapital einer Kapitalgesellschaft ist in Aktien aufgeteilt. Welche Rechtsform hat das Unternehmen?
+W05-Y0|Der Betrieb führt sichere Arbeitsmittel, Schutzmaßnahmen und regelmäßige Unterweisungen ein. Zu welchem übergeordneten Aufgabenbereich gehört dieses Paket?
+W05-Y1|Vor Einführung eines neuen Geräts ermittelt der Betrieb Belastungen, bewertet Risiken und legt Schutzmaßnahmen fest. Wie heißt dieses Verfahren?
+W05-Y2|Neue Beschäftigte üben vor der Arbeit am Gerät gemeinsam den sicheren Ablauf und das Verhalten bei Störungen. Welche Maßnahme führt der Betrieb durch?
+A03-Y4|Dreißig neue Rechner sollen denselben Stand wie ein vorbereitetes Gerät erhalten. Die IT speichert dessen komplette Installation in einer Datei. Unter welcher Bezeichnung legt sie diese Kopiervorlage ab?
+A05-Y11|Nach der Lösung eines Druckerproblems bewertet die Kundin im Portal, ob die Hilfe verständlich war. Wie nennt der Service diese Bewertung der erbrachten Leistung?
+A08-Y11|Ein Datenpaket benötigt 80 Millisekunden vom Absender zum Ziel. Welche Netzkenngröße beschreibt diese Laufzeit?
+A09-Y3|Eine Nachricht behauptet, vom Lieferanten zu stammen. Der Einkauf prüft die digitale Signatur, um sich über die Herkunft zu vergewissern. Welche Eigenschaft überprüft er?
+A14-Y8|Aus einer Produkttabelle wird für Artikel 57 der vollständige Eintrag mit Name, Preis und Lagerort exportiert. Wie heißt diese zusammengehörige Gruppe von Tabellenwerten?
+B01-Y4|Ein Auftrag durchläuft Verpackung und Versand. Am Ende steht ein versandfertiges Paket. Wie heißt die Rolle des Pakets im Eingabe-Verarbeitung-Ausgabe-Modell?
+B03-Y5|Eine BPMN-Zeichnung trennt den Einkauf und seinen externen Lieferanten in zwei eigenständige Teilnehmerbereiche. Nachrichten verlaufen zwischen den Bereichen. Wie heißt ein solcher Bereich?
+B08-Y6|Lageranwendung und Webshop zeigen nach dem Abgleich für dieselbe Artikelnummer zum selben Stichtag den gleichen Bestand. Welche Eigenschaft der Daten ist damit im Beispiel erfüllt?
+B12-Y10|Ein Modell wurde überwiegend mit Belegen großer Unternehmen trainiert. Es ordnet Belege kleiner Betriebe systematisch schlechter zu. Welches Problem beschreibt dieser gerichtete Fehler?
+C01-Y7|Nach der Lieferung verlangt der Lieferant 420 Euro und weist Leistungsdatum, Nettobetrag und Umsatzsteuer aus. Welcher Beleg enthält diese Zahlungsforderung?
+C10-Y4|Ein Server schreibt auf zwei Laufwerke jeweils eine vollständige identische Kopie. Ein einzelner Plattenausfall unterbricht den Zugriff nicht. Welches RAID-Verfahren wird eingesetzt?
+D02-Y4|Zwei Vorgänger einer Installation sind frühestens an Tag 3 und Tag 5 fertig. Welches Netzplanfeld enthält den Wert 5 für den frühestmöglichen Beginn der Installation?
+D02-Y5|Ein Vorgang kann an Tag 4 beginnen und dauert 3 Tage. Welches Feld im Netzplan trägt mit 7 sein erstes mögliches Abschlussdatum?
+D02-Y6|Ein dreitägiger Test muss spätestens an Tag 10 enden. In welches Netzplanfeld gehört der Wert 7, wenn es um den letzten möglichen Beginn geht?
+D02-Y7|Zwei direkte Nachfolger müssen spätestens an Tag 9 und Tag 11 starten. In welches Feld des Vorgängers gehört die 9 als letzte Frist für seinen Abschluss?
+W01-Y8|Eine GmbH unterschreibt mit dem Azubi den Vertrag. Eine Ausbilderin übernimmt die tägliche Anleitung. Wie heißt die GmbH in ihrer Rolle als Vertragspartnerin?

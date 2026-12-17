@@ -97,11 +97,11 @@ import kotlin.random.Random
                 if(r.game)Tool(17,"Bordcomputer"){manager.clearFocus();board=true}
                 else Tool(6,"Quiz beenden",click=exit)
                 Column(Modifier.weight(1f)) {
-                    Label(if(f==null)"QUIZ" else if(r.place.isNotBlank())r.place else f.rival?.name ?: f.route?.title ?: f.map.worlds.getOrNull(f.site)?.name ?: "SYSTEM ${f.sector}")
+                    Label(if(f==null)"QUIZ" else r.place.ifBlank { f.locationName ?: "SYSTEM ${f.sector}" })
                     Title("${r.index+1} / ${r.ids.size}",20)
                 }
                 if(f!=null) {
-                    if(f.boss>=0)Sun(f.boss,f.black,Modifier.size(46.dp))
+                    if(f.boss>=0)Sun(f.boss,f.black,Modifier.size(46.dp),f.map.sunNames.getValue(f.boss))
                     else if(f.site>=0)Planet(f.map.worlds[f.site],Modifier.size(44.dp),f.route)
                     Vitals(f,true)
                 }

@@ -4,6 +4,11 @@
 
 Learnaut ist das Update für Lunaut. Die Android-Kennung `de.tomczyk.lunaut`, der Signaturschlüssel und die Datenbank bleiben erhalten. Installiere das Update direkt über die bestehende App. Eine Deinstallation löscht den lokalen Verlauf.
 
+## Neu in 1.0.5
+
+- Sterne, Planeten und Monde tragen Namen aus derselben Schrift, demselben Ziffern- oder Zeichensatz wie ihr Sternensystem. Mondfunktionen und Bossfiguren bleiben als eigene Angaben sichtbar.
+- Die 600 Aufgaben mit der bisherigen Handbuch-Einleitung wurden neu formuliert. 166 davon haben individuell geschriebene Fälle aus Betrieb und Ausbildung. Die Aufgabenkennungen und Antwortschlüssel bleiben erhalten.
+
 ## Neu in 1.0.4
 
 „Impressum & Hilfe“ ist über das Einstellungssymbol unter „Design“ und während der Reise direkt im Bordcomputer erreichbar. Der Dialog nennt den Projektverantwortlichen, erklärt den Einsatz von KI und zeigt, wie sich unsichere Aufgaben für die Nachprüfung merken lassen.

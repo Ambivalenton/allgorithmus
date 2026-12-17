@@ -77,6 +77,32 @@ class ProgressionTest {
             check(hypot(pt.xAt(pt.current(.5f))-pt.x,pt.yAt(pt.current(.5f))-pt.y)>.3f)
         }
     }
+    @Test fun celestialNamesUseOneStylePerSystem() {
+        val seen=hashSetOf<NameStyle>()
+        repeat(450){idx->
+            val seed=(idx-225)*14627
+            val sector=1+idx%57
+            val system=galaxy(seed,sector)
+            check(galaxy(seed,sector)==system)
+            check(system.sunNames.keys==system.suns.toSet())
+            check(system.worlds.all {it.moonNames.size==it.moons.size})
+            val names=listOf(system.name)+system.sunNames.values+system.worlds.flatMap {listOf(it.name)+it.moonNames}
+            check(names.size==names.toSet().size)
+            val style=system.nameStyle
+            seen+=style
+            for(name in names)check(when(style) {
+                NameStyle.LATIN,NameStyle.WORDPLAY->name.matches(Regex("[A-Za-zÄÖÜäöüß]+"))
+                NameStyle.CALL_SIGN->name.matches(Regex("[A-Z]{2}-[0-9]{2,3}"))
+                NameStyle.ASCII->name.matches(Regex("\\([o^>T*x=\\-][_~.=v][o^<T*x=\\-]\\)"))
+                else->name.replace(Regex(style.symbols.joinToString("|",transform=Regex::escape)),"").isEmpty()
+            }){"$style: $name"}
+        }
+        check(seen==NameStyle.entries.toSet())
+
+        val old=Flight(12,Pilot.VEGA,5,mix=-1)
+        check(old.map.worlds.all {it.name.all(Char::isLetter)})
+        check(old.map.sunNames.keys==old.map.suns.toSet())
+    }
     @Test fun exactLocalRanking() {
         val f=Flight(42,Pilot.LUNA,score=java.math.BigInteger.ONE.shiftLeft(1024))
         val one=ranked(emptyList(),f,0)

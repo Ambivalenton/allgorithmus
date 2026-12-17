@@ -183,9 +183,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val response=if(picks.isEmpty())raw else picks.sorted().joinToString(" · "){q.options[it]}
         val day=java.time.LocalDate.now().toEpochDay()
         val newDay=!expired && (raw.isNotBlank() || picks.isNotEmpty()) && day !in state.days
-        val place=state.flight?.takeIf {r.game}?.let { f->
-            f.rival?.name ?: f.route?.title ?: f.map.worlds.getOrNull(f.site)?.name
-        }.orEmpty()
+        val place=state.flight?.takeIf {r.game}?.locationName.orEmpty()
         val result=r.copy(record=outcome!=null && outcome.flight.score>state.high,newDay=newDay,place=place,results=r.results+grade.score,feedback=true,draft="",selected=emptyList(),writing=false,answer=response,expired=expired,
             steps=outcome?.stages.orEmpty(),spent=ms)
         commit(state.copy(flight=outcome?.flight ?: state.flight,round=result,days=if(newDay)state.days+day else state.days),a)

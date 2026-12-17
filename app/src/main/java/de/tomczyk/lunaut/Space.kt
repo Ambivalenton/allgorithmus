@@ -54,16 +54,19 @@ val rivals=listOf(
 )
 val disciplines=listOf("BWL","Beschaffung","Datenanalyse","Datenbanken","Digitalisierung","IT-Arbeitsplatz",
     "IT-Sicherheit","Marketing","Netzwerke","Projekte","Prozesse","Software","WiSo")
-data class World(val name:String,val color:Int,val moons:List<Moon>,val kind:Kind,val advanced:Boolean?=null,val rings:Boolean=false) {
+data class World(val name:String,val color:Int,val moons:List<Moon>,val kind:Kind,val advanced:Boolean?=null,
+                 val rings:Boolean=false,val moonNames:List<String> = emptyList()) {
     val subject get()=disciplines[color]
     fun format(moon:Moon?)=if(moon==Moon.LAB)Kind.NUMBER else kind
 }
-data class SystemMap(val name:String,val worlds:List<World>,val suns:List<Int>,val hole:Boolean)
+data class SystemMap(val name:String,val worlds:List<World>,val suns:List<Int>,val hole:Boolean,
+                     val sunNames:Map<Int,String> = emptyMap(),internal val nameStyle:NameStyle=NameStyle.LATIN)
 private val front="Al Ce Lo Or Ti Ne Ve Cy Ma Ze Mi Io Ke Du Fa Phi".split(" ")
 private val tail="ra on ris nus si os na tis ron mia via io ka da lis ly".split(" ")
 fun galaxy(seed:Int,sector:Int,mix:Int=if(sector<4)0 else 55):SystemMap {
     val base=legacyGalaxy(seed,sector)
-    return if(mix<0)base else nextSystem(seed,sector,mix,base)
+    val map=if(mix<0)base else nextSystem(seed,sector,mix,base)
+    return nameBodies(seed,sector,map,legacy=mix<0)
 }
 private fun legacyGalaxy(seed:Int,sector:Int):SystemMap {
     val r=Random(seed.toLong()*1000003+sector)
@@ -115,6 +118,9 @@ data class Flight(
     val finished get()=trail.size==map.worlds.size
     val rival get()=rivals.getOrNull(boss)
     val route get()=map.worlds.getOrNull(site)?.moons?.getOrNull(moon)
+    val locationName get()=map.sunNames[boss] ?: map.worlds.getOrNull(site)?.let { world->
+        world.moonNames.getOrNull(moon) ?: world.name
+    }
     val black get()=boss>=0 && map.hole
     val salt get()=seed xor sector*31337 xor ((site+1)*109) xor ((moon+1)*77) xor ((boss+1)*357)
     val cipher get()=Random(salt).nextInt(5,255)
@@ -236,7 +242,7 @@ fun Flight.resolve(q:Exercise,correct:Boolean,written:Boolean,ms:Long,index:Int,
         if(pilot==Pilot.VEGA && moon>=0)times("Vega",2)
         if(boss>=0) {
             times(if(black)"Singularität" else "Sonne",if(black)8 else 2)
-            times(rival!!.name,when(boss/6) {
+            times(locationName ?: rival!!.name,when(boss/6) {
                 0->if(end && hits==index)4 else 1
                 1->if(written)3 else 1
                 2->if(hits%2==1)2 else 1

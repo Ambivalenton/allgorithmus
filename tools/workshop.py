@@ -120,9 +120,30 @@ def workshop(add, units):
                      f'{de(x)} × {de(Fraction(100+direction*pct,100))} ergibt {de(updated)}.')
 
 
-def transfer(add,tag,module,concepts):
+def transfer_question(module, concept, contrast, index):
+    """Vary the thinking step while keeping the answer and choice order stable."""
+    _, meaning, example = concept
+    labels, other_meaning, other_example = contrast
+    other = labels[0]
+    _, topic, _ = module
+    return (
+        f'Für eine Karte zum Thema „{topic}“ fehlt die Überschrift. Was steht über „{meaning}“?',
+        f'„{other}“ steht für „{other_meaning}“. Wie heißt im selben Fach der Begriff für „{meaning}“?',
+        f'Das Team fasst „{meaning}“ unter einem Stichwort zusammen. Wie nennt ihr den Eintrag?',
+        f'Lies beide Hinweise.\n„{example}“\nEs geht um „{meaning}“. Welche Option trifft beides?',
+        f'Welche Option gehört zum ersten Stichpunkt?\n1. {meaning[:1].upper() + meaning[1:]}\n2. {other} · {other_meaning}',
+        f'Eine Fachnotiz zu „{topic}“ verwendet „{other}“ für „{meaning}“. Ersetze die falsche Bezeichnung.',
+        f'„{other}“ ist in dieser Situation gefragt. {other_example}\nEin zweiter Eintrag beschreibt „{meaning}“. Wie lautet dessen Fachbegriff?',
+        f'Für eine Suche zum Thema „{topic}“ bekommst du die Beschreibung „{meaning}“. Welcher Fachbegriff hilft dir bei der Suche?',
+        f'Zwei Aussagen landen im Lernchat. Die erste lautet „{meaning}“, die zweite „{other_meaning}“. Welcher Begriff gehört zur ersten?',
+    )[index]
+
+
+def transfer(add,tag,module,concepts,authored):
     # Two distinct operations per workplace concept. No extra rows for switching answer mode.
     paired=set()
+    approaches=list(range(9))
+    random.Random(tag).shuffle(approaches)
     for i,(aliases,meaning,case) in enumerate(concepts):
         rng=random.Random(f'{tag}-{i}')
         order=[i]+rng.sample([k for k in range(12) if k!=i],3)
@@ -141,9 +162,19 @@ def transfer(add,tag,module,concepts):
             brief=f'Ordne beiden Notizen je einen Fachbegriff zu.\nA · {case}\nB · {story}'
         paired.add(pair)
         add(f'{tag}-X{i}',module,'multi',3,brief,aliases[0]+' · '+b[0],why,choices=labels,groups=[aliases,b])
-        add(f'{tag}-Y{i}',module,'single',2,
-            f'Im Handbuch wurde „{distractor}“ als Bezeichnung für „{meaning}“ eingetragen. Welcher Fachbegriff gehört stattdessen dorthin?',
-            aliases[0],f'{aliases[0]} passt zur Beschreibung. {distractor} bedeutet hier „{concepts[wrong][1]}“.',choices=labels,groups=[aliases])
+        code=f'{tag}-Y{i}'
+        approach=approaches[i-3] if i>=3 else None
+        prompt=authored.pop(code, None)
+        if prompt is None:
+            assert approach is not None, code
+            prompt=transfer_question(module, concepts[i], concepts[wrong], approach)
+            compare=approach in (1,4,5,6,8)
+        else:
+            compare=False
+        explanation=f'{aliases[0]} – {meaning}.'
+        if compare:
+            explanation+=f' {distractor} – {concepts[wrong][1]}.'
+        add(code,module,'single',2,prompt,aliases[0],explanation,choices=labels,groups=[aliases])
         if i%2==0:
             context='' if aliases[0].lower() in (b[0]+' '+ex).lower() else f'{b[0]} steht für „{ex}“. '
             add(f'{tag}-H{i}',module,'term',2,

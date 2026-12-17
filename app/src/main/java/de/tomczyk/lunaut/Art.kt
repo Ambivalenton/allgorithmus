@@ -230,7 +230,7 @@ private val crests=listOf(
     "M5 3H19V21H5ZM9 8H15M9 13H14M9 17L15 15",
     "M3 19V5L8 10L12 3L16 10L21 5V19ZM5 15H19"
 ).map { it.shape() }
-@Composable fun Sun(id:Int,hole:Boolean,modifier:Modifier) {
+@Composable fun Sun(id:Int,hole:Boolean,modifier:Modifier,name:String) {
     val t by drift(4700+id*57)
     val color=if(hole)artIris else artpalette[(id+2)%6]
     val path=remember(id) {
@@ -245,7 +245,7 @@ private val crests=listOf(
             close()
         }
     }
-    Canvas(modifier.semantics { contentDescription=rivals[id].name }) {
+    Canvas(modifier.semantics { contentDescription=name }) {
         scale(size.minDimension/100,Offset.Zero) {
             val o=Offset(50f,50f)
             if(hole) {
