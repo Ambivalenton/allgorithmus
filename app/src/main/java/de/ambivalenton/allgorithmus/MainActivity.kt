@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import java.math.BigInteger
@@ -123,14 +124,15 @@ internal fun Modifier.keycap(face:Color,edge:Color,ready:Boolean,glow:Boolean,pr
     val sound=LocalSound.current
     val ink=if(ready)Ink else Haze
     Box(modifier.fillMaxWidth().heightIn(min=62.dp)
+        // The click comes before the cleared semantics, so TalkBack keeps the click action of the key.
+        .clickable(source,null,enabled=ready) {
+            if(icon==23)sound.cue(Cue.START)
+            click()
+        }
         .clearAndSetSemantics {
             text=androidx.compose.ui.text.AnnotatedString(label)
             role=Role.Button
             if(!ready)disabled()
-        }
-        .clickable(source,null,enabled=ready) {
-            if(icon==23)sound.cue(Cue.START)
-            click()
         }
         .keycap(if(ready)tint else Haze.copy(.2f),if(ready)lerp(tint,Color.Black,.45f) else Haze.copy(.12f),ready,ready && !bright,{press})
         .padding(bottom=5.dp)
@@ -151,8 +153,8 @@ internal fun Modifier.keycap(face:Color,edge:Color,ready:Boolean,glow:Boolean,pr
     val sound=LocalSound.current
     val ink=if(ready)Ink else Haze
     Box(modifier.heightIn(min=62.dp).widthIn(min=62.dp)
-        .clearAndSetSemantics { contentDescription=desc;role=Role.Button;if(!ready)disabled() }
         .clickable(source,null,enabled=ready) { sound.cue(Cue.TAP);click() }
+        .clearAndSetSemantics { contentDescription=desc;role=Role.Button;if(!ready)disabled() }
         .keycap(if(ready)tint else Haze.copy(.2f),if(ready)lerp(tint,Color.Black,.45f) else Haze.copy(.12f),ready,false,{press})
         .padding(bottom=5.dp)
         .graphicsLayer { translationY=press*5.dp.toPx() }
@@ -164,14 +166,17 @@ internal fun Modifier.keycap(face:Color,edge:Color,ready:Boolean,glow:Boolean,pr
     }
 }
 /** Secondary action on glass, for choices that should not compete with the main button. */
-@Composable fun Ghost(label:String,icon:Int,tint:Color=Iris,ready:Boolean=true,modifier:Modifier=Modifier,trail:String?=null,click:()->Unit) {
+@Composable fun Ghost(label:String,icon:Int,tint:Color=Iris,ready:Boolean=true,modifier:Modifier=Modifier,trail:String?=null,note:String?=null,click:()->Unit) {
     val shape=RoundedCornerShape(18.dp)
     val fx=LocalSound.current
     Row(modifier.fillMaxWidth().heightIn(min=52.dp).clip(shape).background(GlassFill).border(1.dp,tint.copy(if(ready).4f else .15f),shape)
         .clickable(enabled=ready,role=Role.Button) { fx.cue(Cue.TAP);click() }.graphicsLayer { alpha=if(ready)1f else .5f }
         .padding(horizontal=16.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
         Glyph(icon,tint,Modifier.size(20.dp))
-        Text(label,Modifier.weight(1f),color=Milk,fontWeight=FontWeight.SemiBold,fontFamily=Grotesk,fontSize=15.sp,lineHeight=19.sp)
+        Column(Modifier.weight(1f)) {
+            Text(label,color=Milk,fontWeight=FontWeight.SemiBold,fontFamily=Grotesk,fontSize=15.sp,lineHeight=19.sp)
+            if(note!=null)Text(note,color=Haze,fontSize=12.sp,lineHeight=16.sp)
+        }
         if(trail!=null)Text(trail,color=tint,style=numerals,fontWeight=FontWeight.Bold,fontSize=13.sp)
     }
 }
@@ -201,6 +206,13 @@ internal fun Modifier.keycap(face:Color,edge:Color,ready:Boolean,glow:Boolean,pr
 @Composable fun Screen(bottom:Int=28,content:@Composable ColumnScope.()->Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start=20.dp,end=20.dp,top=10.dp,bottom=bottom.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp),content=content)
+}
+/** Lets a child reach past the side padding of its screen, for skies and maps that should run edge to edge. */
+fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
+    val extra=(2*x).roundToPx()
+    val width=constraints.maxWidth+extra
+    val placeable=measurable.measure(constraints.copy(minWidth=width,maxWidth=width))
+    layout(constraints.maxWidth,placeable.height) { placeable.place(-extra/2,0) }
 }
 @Composable fun Line(modifier:Modifier=Modifier,body:@Composable RowScope.()->Unit) {
     Row(modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically,content=body)

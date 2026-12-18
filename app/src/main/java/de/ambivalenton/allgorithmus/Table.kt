@@ -22,6 +22,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,7 +46,7 @@ fun fieldTitle(f:Int)=when(f) {
 @Composable fun formatTint(f:Format)=when(f) {
     Format.CHOICE->Iris; Format.GAP->Sea; Format.MULTI->palette[3]; Format.NUMBER->Honey; Format.TYPED->Volt; Format.FREE->Flare
 }
-val cometRules=listOf("Ziele +25 %","Kleine Planeten zahlen keine Funken","Revanche erst nach drei Kämpfen","Ein Tausch weniger",
+val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Revanche erst nach drei Kämpfen","Ein Tausch weniger",
     "Rivalen mit zwei Regeln","Zeitlimit im ganzen Lauf","Module verfallen nach acht Kämpfen","Nur eine Hülle")
 
 // ---- Shared pieces --------------------------------------------------------------------------
@@ -386,134 +388,149 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 
 // ---- Screens --------------------------------------------------------------------------------
 
-@Composable private fun StopNode(v:Voyage,stop:Int,modifier:Modifier) {
-    val current=stop==v.stop
-    val past=stop<v.stop
-    val pulse=if(current && !LocalCalm.current)drift(2400) else null
-    val ring=Honey
-    Box(modifier.drawBehind {
-        if(current) {
-            val k=((pulse?.value ?: 0f)*2f)%1f
-            drawCircle(Brush.radialGradient(listOf(ring.copy(.28f),Color.Transparent)),size.minDimension*.72f)
-            drawCircle(ring.copy(.55f*(1-k)),size.minDimension/2*(1f+.3f*k),style=Stroke(2.dp.toPx()))
+/** One fact of a target card: glyph, label and value. */
+@Composable private fun Fact(icon:Int,label:String,value:String,tint:Color,modifier:Modifier=Modifier) {
+    Column(modifier.clip(RoundedCornerShape(16.dp)).background(tint.copy(.09f)).border(1.dp,tint.copy(.18f),RoundedCornerShape(16.dp))
+        .semantics(mergeDescendants=true) {}.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+            Glyph(icon,tint,Modifier.size(12.dp))
+            Text(label.uppercase(),color=Haze,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=8.5.sp,letterSpacing=.8.sp,maxLines=1)
         }
-    }.graphicsLayer { alpha=if(past).5f else 1f },contentAlignment=Alignment.Center) {
-        if(stop==2) {
-            val rival=v.rivalAt(v.system,2)
-            Sun(rival,Modifier.fillMaxSize(.92f),rivalOf(rival)?.name ?: "Sonne")
-        } else Planet(v.fieldAt(v.system,stop),Modifier.fillMaxSize(),stop==1,"${Stop.entries[stop].title} · Lernfeld ${v.fieldAt(v.system,stop)}")
-        if(past)Box(Modifier.size(30.dp).background(Sea,CircleShape),contentAlignment=Alignment.Center){ Glyph(5,Ink,Modifier.size(18.dp)) }
+        Text(value,color=tint,style=numerals,fontWeight=FontWeight.Bold,fontSize=17.sp,maxLines=1)
     }
 }
 
-private val mapSpots=listOf(Offset(.27f,.80f),Offset(.72f,.53f),Offset(.36f,.255f))
-private val nextSpot=Offset(.70f,.04f)
-
-/** The flight path winds upward: three stops of this system, and above them the next system waiting. */
-@Composable private fun RouteChart(v:Voyage,modifier:Modifier) {
-    val gold=Honey
-    val dim=Haze
-    val flow=if(LocalCalm.current)null else drift(1800)
-    BoxWithConstraints(modifier) {
-        val w=maxWidth
-        val h=maxHeight
-        Canvas(Modifier.fillMaxSize()) {
-            val points=(listOf(Offset(.5f,1.06f))+mapSpots+listOf(nextSpot)).map { Offset(it.x*size.width,it.y*size.height) }
-            for(i in 0 until points.size-1) {
-                val a=points[i]
-                val b=points[i+1]
-                val mid=(a.y+b.y)/2
-                val path=Path().apply { moveTo(a.x,a.y);cubicTo(a.x,mid,b.x,mid,b.x,b.y) }
-                if(i<=v.stop) {
-                    drawPath(path,gold.copy(.16f),style=Stroke(9.dp.toPx(),cap=StrokeCap.Round))
-                    drawPath(path,gold,style=Stroke(2.6.dp.toPx(),cap=StrokeCap.Round))
-                } else drawPath(path,dim.copy(.45f),style=Stroke(2.dp.toPx(),cap=StrokeCap.Round,
-                    pathEffect=PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(),9.dp.toPx()),-(flow?.value ?: 0f)*11.dp.toPx())))
-            }
-        }
-        val names=listOf("KLEINER PLANET","GROSSER PLANET",if(v.examAt(v.system))"SONNE · PRÜFUNG" else "SONNE · RIVALE")
-        for(stop in 0..2) {
-            val spot=mapSpots[stop]
-            val node=when(stop){2->94.dp;1->78.dp;else->66.dp}
-            val cx=w*spot.x
-            val cy=h*spot.y
-            StopNode(v,stop,Modifier.offset(cx-node/2,cy-node/2).size(node))
-            val right=spot.x<.5f
-            val current=stop==v.stop
-            Column(Modifier.offset(if(right)cx+node/2+8.dp else 0.dp,cy-30.dp).width(if(right)w-cx-node/2-8.dp else cx-node/2-8.dp),
-                horizontalAlignment=if(right)Alignment.Start else Alignment.End) {
-                Text(names[stop],color=if(stop==2)Rose else Haze,fontFamily=Display,fontWeight=FontWeight.Medium,fontSize=8.sp,letterSpacing=.9.sp,maxLines=1)
-                Text(v.name(v.system,stop),color=if(current)Milk else Haze,fontSize=14.sp,lineHeight=17.sp,maxLines=2,
-                    fontFamily=Grotesk,fontWeight=FontWeight.Bold,textAlign=if(right)TextAlign.Start else TextAlign.End)
-                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Glyph(G.TARGET,if(current)gold else dim,Modifier.size(13.dp))
-                    Text(short(v.target(v.system,stop)),color=if(current)gold else dim,style=numerals,fontWeight=FontWeight.Bold,fontSize=13.sp)
-                }
-            }
-        }
-        val next=v.system+1
-        val exam=v.examAt(next)
-        val nx=w*nextSpot.x
-        val ny=h*nextSpot.y
-        Box(Modifier.offset(nx-15.dp,ny-15.dp).size(30.dp).clip(CircleShape).background(GlassFill).border(1.dp,if(exam)Rose.copy(.6f) else Hairline.let { Haze.copy(.4f) },CircleShape),
+/**
+ * Arrow keys at the foot of the map for stepping through the open targets without aiming at a moving body.
+ * The dots between them show how many targets there are and which one is chosen.
+ */
+@Composable private fun MapArrows(index:Int,count:Int,what:String,modifier:Modifier=Modifier,step:(Int)->Unit) {
+    val fx=LocalSound.current
+    val calm=LocalCalm.current
+    @Composable fun Arrow(forward:Boolean) {
+        val next=(index+(if(forward)1 else -1)).mod(count)
+        Box(Modifier.size(46.dp).clip(CircleShape).background(Night.copy(.6f)).border(1.dp,Hairline,CircleShape)
+            .clickable(role=Role.Button) { fx.cue(Cue.TAP);step(next) }
+            .semantics { contentDescription=(if(forward)"Nächstes Ziel" else "Vorheriges Ziel")+": $what ${next+1} von $count" },
             contentAlignment=Alignment.Center) {
-            Text("?",color=if(exam)Rose else Haze,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=13.sp)
+            Glyph(if(forward)3 else G.BACK,Milk,Modifier.size(18.dp))
         }
-        Column(Modifier.offset(0.dp,ny-14.dp).width(nx-24.dp),horizontalAlignment=Alignment.End) {
-            Text("SYSTEM $next",color=Haze,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=9.sp,letterSpacing=1.sp)
-            Text(if(exam)"Prüfungskommission" else "Ziele höher",color=if(exam)Rose else Haze.copy(.8f),fontSize=11.sp)
+    }
+    Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+        Arrow(false)
+        Row(Modifier.weight(1f).clearAndSetSemantics {},horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally),
+            verticalAlignment=Alignment.CenterVertically) {
+            repeat(count) { i->
+                val width by animateDpAsState(if(i==index)18.dp else 6.dp,if(calm)snap() else spring(.6f,500f),label="Zielpunkt")
+                Box(Modifier.size(width,6.dp).background(if(i==index)Honey else Milk.copy(.28f),CircleShape))
+            }
         }
+        Arrow(true)
     }
 }
 
+/** A landing site: what it costs, what it pays, what it trains. */
+@Composable private fun PlanetCard(vm:Cabin,v:Voyage,b:Body,due:Int) {
+    val tone=planetTone(b.field)
+    val reward=if(v.comet>=2 && b.kind==Stop.SMALL)0 else b.kind.reward
+    Tile(tint=tone.copy(.07f),pad=16) {
+        Line {
+            BodyPortrait(b,Modifier.size(62.dp))
+            Column(Modifier.weight(1f)) {
+                Label(b.kind.title.uppercase()+" · LF ${b.field}",lerp(surface(b.kind,tone),Milk,.2f))
+                Title(b.name,24)
+            }
+        }
+        Text(buildAnnotatedString {
+            append(fieldTitle(b.field)+" · "+b.kind.text)
+            if(due>0) { append(" · "); pushStyle(SpanStyle(color=Rose,fontWeight=FontWeight.SemiBold)); append(if(due==1)"1 Wiederholung fällig" else "$due Wiederholungen fällig"); pop() }
+        },color=Milk,fontSize=14.sp,lineHeight=19.sp)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Fact(G.TARGET,"Ziel",short(v.target(site=b.index)),Honey,Modifier.weight(1f))
+            Fact(G.COIN,"Beute",if(b.kind==Stop.DWARF)"Paket" else "+$reward",Sea,Modifier.weight(1f))
+            Fact(G.MOON,"Monde",if(b.moonCount==0)"keine" else "${b.moonCount}",Iris,Modifier.weight(1f))
+        }
+        if(b.moons.isNotEmpty())Copy("Nach dem Kampf erreichbar: "+b.moons.joinToString(" · ") { it.title },size=13)
+    }
+    Action("Landen",vm.hasGame && !vm.busy,Iris,23){vm.enter(b.index)}
+    Ghost("Vorbeifliegen · ${b.signal.title}",b.signal.glyph,Iris,!vm.busy,Modifier.testTag("skip"),note=b.signal.text){vm.skipStop(b.index)}
+}
+
+/** The centre: the rival of the chosen star, the singularity or the examination board. */
+@Composable private fun StarCard(vm:Cabin,v:Voyage) {
+    val rivals=v.rivalsAt(v.system)
+    val rival=v.rivalAt(v.system)
+    val boss=rivalOf(rival) ?: return
+    val cls=v.star
+    val exam=rival==COMMISSION_ID
+    val hole=rival==SINGULARITY_ID
+    val tint=when { hole->Iris; exam->Honey; else->Rose }
+    Tile(tint=tint.copy(.08f),pad=16) {
+        Line {
+            if(hole)HolePortrait(Modifier.size(58.dp)) else Sun(rival,Modifier.size(58.dp),boss.name,cls.takeIf { !exam })
+            Column(Modifier.weight(1f)) {
+                Label(when { exam->"PRÜFUNG"; hole->"SCHWARZES LOCH"; else->(cls?.title ?: "Stern").uppercase() },tint)
+                Title(boss.name,24)
+            }
+        }
+        Copy(if(hole)"Ereignishorizont · keine Antwortoptionen" else "Thema: ${boss.topic}",Milk,14)
+        Copy("„${boss.quote}“",Haze,13)
+        for(rule in v.rulesFor(rival)) {
+            Row(verticalAlignment=Alignment.Top,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Glyph(19,tint,Modifier.padding(top=3.dp).size(13.dp))
+                Text(buildAnnotatedString {
+                    pushStyle(SpanStyle(color=tint,fontWeight=FontWeight.SemiBold)); append(rule.title); pop()
+                    append(" · "+rule.text)
+                },color=Milk,fontSize=14.sp,lineHeight=19.sp)
+            }
+        }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Fact(G.TARGET,"Ziel",short(v.target()),Honey,Modifier.weight(1f))
+            Fact(G.COIN,"Beute",when { hole->"+5 · Legende"; exam->"+10"; else->"+${Stop.SUN.reward+(cls?.bonus ?: 0)}" },Sea,Modifier.weight(1f))
+            if(cls!=null && !exam)Fact(19,"Klasse",cls.letter,Color(cls.tone),Modifier.weight(1f))
+        }
+    }
+    Action("Herausfordern",vm.hasGame && !vm.busy,tint,23){vm.enter()}
+}
+
+/** The system map: the living orrery on top, the chosen target below. */
 @Composable fun StarMap(vm:Cabin,s:Save,v:Voyage,lab:()->Unit) {
     var board by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<Owned?>(null) }
     if(board)Board(vm,v,{board=false},{vm.retire()})
     detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
     if(v.pack!=null)PackOverlay(vm,v)
-    val rival=v.rivalAt(v.system,v.stop)
-    val boss=rivalOf(rival)
+    val sky=v.here
+    val centre=v.stop>=2
+    val due=remember(vm.mind,v.system,v.stop) { vm.mind.dueByField(System.currentTimeMillis()) }
+    val open=v.open
+    val target=if(centre)null else open.firstOrNull { it.index==v.site } ?: v.suggestion { due[it] ?: 0 }
     Screen(16) {
         VoyageBar(v){board=true}
-        AdaHint(s,v,"map","Jedes System hat drei Halte: zwei Planeten und eine Sonne mit Rivalin oder Rivale. Planeten darfst du für ein Signal überspringen.",vm)
-        RouteChart(v,Modifier.fillMaxWidth().height(340.dp))
-        Tile(tint=if(boss!=null)Rose.copy(.08f) else Panel) {
-            if(boss==null) {
-                val field=v.fieldAt(v.system,v.stop)
-                Label("${v.kind.title.uppercase()} · LERNFELD $field",planetTone(field))
-                Title(v.name(v.system,v.stop),26)
-                Copy("Schwerpunkt: ${fieldTitle(field)}. Die Lernplanung mischt fällige Wiederholungen dazu.",Milk,15)
-            } else {
-                Label(if(rival==COMMISSION_ID)"SONNE · PRÜFUNG" else "SONNE · RIVALE",Rose)
-                Title(boss.name,26)
-                Copy("Thema: ${boss.topic}",Milk)
-                Copy("„${boss.quote}“",Haze,14)
-                for(rule in v.rulesFor(rival)) {
-                    Line {
-                        Pill(rule.title,Rose,filled=true)
-                        Copy(rule.text,Milk,14,Modifier.weight(1f))
-                    }
-                    Label("Übt: ${rule.intent}",Haze)
-                }
+        AdaHint(s,v,"map","Tippe einen Planeten an oder blättere mit den Pfeilen. Gesteinsplaneten sind leicht, Gasriesen schwer, zahlen aber mehr. Nach zwei Landungen wartet der Stern.",vm)
+        val rivals=v.rivalsAt(v.system)
+        if(centre && rivals.size>1)AdaHint(s,v,"suns","Jeder Stern hat eine eigene Rivalin oder einen eigenen Rivalen. Tippe einen Stern an oder blättere mit den Pfeilen.",vm)
+        // The sky runs from edge to edge, the captions and arrow keys keep the margins of the screen.
+        Box(Modifier.fillMaxWidth().bleed(20.dp).height(268.dp)) {
+            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy)vm.select(it) },Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
+            if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Stern",Modifier.align(Alignment.BottomCenter)) { vm.select(it) }
+            else if(target!=null && open.size>1)MapArrows(open.indexOfFirst { it.index==target.index }.coerceAtLeast(0),open.size,"Planet",
+                Modifier.align(Alignment.BottomCenter)) { vm.select(open[it].index) }
+            Column(Modifier.align(Alignment.TopStart)) {
+                Label(sky.center.title.uppercase(),if(sky.center==Center.HOLE || sky.center==Center.NOVA)Rose else Haze)
+                Text(when(sky.center) {
+                    Center.HOLE->"Akkretionsscheibe"
+                    else->sky.stars.joinToString(" · ") { it.title }
+                },color=Haze.copy(.8f),fontSize=11.sp,lineHeight=14.sp)
             }
-            Line {
-                Glyph(G.TARGET,Honey,Modifier.size(20.dp))
-                Copy("Ziel",modifier=Modifier.weight(1f))
-                Digit(number(v.target()),20,Honey)
+            if(v.examAt(v.system+1))Column(Modifier.align(Alignment.TopEnd),horizontalAlignment=Alignment.End) {
+                Label("NÄCHSTES SYSTEM",Haze)
+                Text("Prüfungskommission",color=Rose,fontSize=11.sp,lineHeight=14.sp)
             }
-            Line {
-                Glyph(G.COIN,Sea,Modifier.size(20.dp))
-                Copy("Belohnung",modifier=Modifier.weight(1f))
-                Digit(if(v.comet>=2 && v.stop==0)"0" else "+${v.kind.reward}",18,Sea)
             }
         }
-        Action(if(boss!=null)"Herausfordern" else "Landen",vm.hasGame && !vm.busy,if(boss!=null)Rose else Iris,23){vm.enter()}
-        if(v.stop<2) {
-            val signal=v.signalAt(v.system,v.stop)
-            Ghost("Überspringen · ${signal.title}",signal.glyph,Iris,!vm.busy,Modifier.testTag("skip")){vm.skipStop()}
-            Copy(signal.text,size=13)
-        }
+        if(target!=null)PlanetCard(vm,v,target,due[target.field] ?: 0) else StarCard(vm,v)
         Fold("Bordausrüstung","${v.modules.size}/${v.slots} Module · ${v.tools.size} Werkzeuge") {
             ModuleRail(vm,v){detail=it}
             ToolShelf(vm,v,-1,false)
@@ -566,12 +583,17 @@ private val nextSpot=Offset(.70f,.04f)
             val t=(spin?.value ?: 0f)*360f
             rotate(t) { star(Offset(size.width/2,inset-9.dp.toPx()+2.dp.toPx()),2.5.dp.toPx(),ring.copy(.8f)) }
         },contentAlignment=Alignment.Center) {
-            if(rival!=null)Sun(f.rival,Modifier.fillMaxSize(.7f),rival.name)
-            else Planet(f.field,Modifier.fillMaxSize(.86f),f.stop==Stop.BIG)
+            val arena=v.arena
+            when {
+                f.rival==SINGULARITY_ID->HolePortrait(Modifier.fillMaxSize(.94f))
+                rival!=null->Sun(f.rival,Modifier.fillMaxSize(.7f),rival.name,v.star.takeIf { f.rival!=COMMISSION_ID })
+                arena!=null->BodyPortrait(arena,Modifier.fillMaxSize(.94f))
+                else->Planet(f.field,Modifier.fillMaxSize(.86f),f.stop==Stop.BIG)
+            }
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
             Label(if(rival!=null)rival.topic.uppercase() else "LERNFELD ${f.field} · ${fieldTitle(f.field).uppercase()}",Haze)
-            Title(rival?.name ?: v.name(v.system,v.stop),20)
+            Title(rival?.name ?: v.destination(),20)
             Row(verticalAlignment=Alignment.Bottom) {
                 Digit(number(f.score),26,if(done)Honey else Milk)
                 Text(" / "+short(f.target),color=Haze,style=numerals,fontSize=12.sp,modifier=Modifier.padding(bottom=3.dp))
@@ -660,15 +682,27 @@ private val nextSpot=Offset(.70f,.04f)
     val ending=v.hulls<=0
     Screen {
         Box(Modifier.fillMaxWidth().height(150.dp),contentAlignment=Alignment.Center) {
-            Sky(Modifier.fillMaxSize(),false)
+            if(o.nova)Supernova(Modifier.fillMaxSize()) else Sky(Modifier.fillMaxSize(),false)
             Mascot(v.pilot,Modifier.size(130.dp),mood=if(o.won)Mood.CHEER else Mood.WORRY)
         }
+        if(o.nova)Copy("Der Überriese ist explodiert. Zurück bleibt ein Pulsar.",Honey)
         Title(if(o.won)"Ziel erreicht!" else "Ziel verfehlt",32,if(o.won)Honey else Rose)
         TargetGauge(o.score,o.target,label=o.stop.title)
         if(!o.won)Copy("Es fehlten ${number(o.missing)} Punkte. Falsche Antworten kommen als Revanche zurück.",Milk)
         if(o.backup)Tile(tint=Sea.copy(.12f)){ Line { Glyph(G.SHIELD,Sea); Copy("Das Backup hat die Hülle gerettet und ist verbraucht.",Milk,modifier=Modifier.weight(1f)) } }
         if(o.hull)Tile(tint=Rose.copy(.12f)){ Line { Glyph(7,Rose); Copy("Hülle beschädigt · noch ${v.hulls} von ${v.hullsMax}",Milk,modifier=Modifier.weight(1f)) } }
         if(o.retry)Copy("Die Prüfungskommission gibt dir eine zweite Chance.",Honey)
+        o.prize?.let { prize->
+            Tile(tint=Iris.copy(.1f)) {
+                Line {
+                    Glyph(if(prize==PackKind.MODULES)G.FLAG else 19,Iris)
+                    Column(Modifier.weight(1f)) {
+                        Label(if(o.rival==SINGULARITY_ID)"LEGENDÄRE BEUTE" else "FUND AUF DEM ZWERGPLANETEN",Iris)
+                        Copy(prize.title+(if(o.rival==SINGULARITY_ID)" mit legendären Modulen" else "")+". Es öffnet sich im Shop.",Milk,14)
+                    }
+                }
+            }
+        }
         if(o.items.isNotEmpty())Tile {
             Label("ABRECHNUNG",Haze)
             for(item in o.items)Line {
@@ -698,13 +732,18 @@ private val nextSpot=Offset(.70f,.04f)
 @Composable fun Crossroads(vm:Cabin,v:Voyage) {
     var board by remember { mutableStateOf(false) }
     if(board)Board(vm,v,{board=false},{vm.retire()})
-    val moon=v.moon ?: Moon.FOUND
+    val options=v.moons.ifEmpty { listOf(v.moon ?: Moon.FOUND) }
+    val planet=if(v.stop<2)v.here.bodies.getOrNull(v.site) else null
+    val count=listOf("Kein Mond ist","Ein Mond ist","Zwei Monde sind","Drei Monde sind")[options.size.coerceIn(0,3)]
     Screen {
         VoyageBar(v){board=true}
         Title("Kurs wählen",30)
-        Copy("Vor dem Shop liegt ein Mond. Er hilft dir mit einer Aufgabe, kostet aber den Rabatt.",Milk)
+        Copy(if(planet!=null)"$count um ${planet.name} in Reichweite. Jeder hilft dir mit einer Aufgabe, kostet aber den Rabatt."
+            else "Vor dem Shop liegt eine Station. Sie hilft dir mit einer Aufgabe, kostet aber den Rabatt.",Milk)
         RouteOption(G.SHOP,"Direkt zum Shop","Alles kostet 1 Funken weniger.",Sea,"route-shop"){ if(!vm.busy)vm.route(false) }
-        RouteOption(G.MOON,"Mond · ${moon.title}",moon.text,Iris,"route-moon"){ if(!vm.busy)vm.route(true) }
+        options.forEachIndexed { i,moon->
+            RouteOption(G.MOON,"Mond · ${moon.title}",moon.text,Iris,if(i==0)"route-moon" else "route-moon-$i"){ if(!vm.busy)vm.route(true,i) }
+        }
     }
 }
 @Composable fun MoonView(vm:Cabin,v:Voyage) {
@@ -932,10 +971,28 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
         Label("LAUFBILANZ",Haze)
         Title("System ${v.system}",34,if(victory)Honey else Milk)
         Copy(when(st.exams) {
-            0->"Bis ${v.kind.title} in System ${v.system}. Jede Antwort hat deinen Lernplan verbessert."
+            0->"Bis System ${v.system} geflogen. Jede Antwort hat deinen Lernplan verbessert."
             1->"Eine Prüfungskommission überzeugt, bis System ${v.system} geflogen. Deine Antworten fließen in den Lernplan ein."
             else->"${st.exams} Prüfungskommissionen überzeugt, bis System ${v.system} geflogen. Deine Antworten fließen in den Lernplan ein."
         },Milk)
+        val place=s.ranking.indexOfFirst { it.id==v.id }
+        if(place>=0) {
+            val accent=when(place) { 0->Honey; 1->Sea; 2->Iris; else->Milk }
+            val shape=RoundedCornerShape(22.dp)
+            Line(Modifier.clip(shape).background(accent.copy(.1f)).border(1.dp,accent.copy(.32f),shape)
+                .semantics(mergeDescendants=true) {}.padding(horizontal=16.dp,vertical=12.dp)) {
+                Glyph(G.FLAG,accent,Modifier.size(22.dp))
+                Column(Modifier.weight(1f)) {
+                    Label("LOKALE RANGLISTE",Haze)
+                    Copy(when {
+                        place==0 && s.ranking.size>1->"Neuer Rekord: Kein Flug kam weiter."
+                        place==0->"Dein erster Eintrag in der Rangliste."
+                        else->"Platz ${place+1} von ${s.ranking.size}"
+                    },Milk,14)
+                }
+                Digit("#${place+1}",30,accent)
+            }
+        }
         Tile {
             Line { Copy("Schub gesamt",modifier=Modifier.weight(1f)); Digit(number(v.score),22,Honey) }
             Line { Copy("Beste Zündung",modifier=Modifier.weight(1f)); Digit(number(st.bestGain),20,Volt) }
@@ -948,6 +1005,7 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
         if(st.wrong.isNotEmpty())Fold("Kommt wieder · ${st.wrong.size}","Diese Aufgaben plant der Lernkern bald erneut ein") {
             for(id in st.wrong.take(12)) vm.mind.byId[id]?.let { q-> Copy("LF ${q.field} · ${q.topic}",Milk,14) }
         }
+        Standings(s,v.id)
         OutlinedButton(share,Modifier.fillMaxWidth().heightIn(min=52.dp)) {
             Glyph(G.SHARE,Iris,Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Bilanz teilen")
         }

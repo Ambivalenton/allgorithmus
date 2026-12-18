@@ -183,15 +183,18 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val v=state.voyage ?: error("Keine Reise aktiv.")
         commit(state.copy(voyage=transform(v)))
     }
-    fun enter()=work {
-        val v=state.voyage!!
+    /** Lands on body [site] (or, at the centre, challenges the chosen star). */
+    fun enter(site:Int=-1)=work {
+        val base=state.voyage!!
+        val v=if(site>=0 && base.stop<2 && base.site!=site)base.select(site) else base
         val next=withContext(io){v.enter(mind,System.currentTimeMillis(),goals)}
         require(next.fight!!.hand.isNotEmpty()){"Dieser Flug braucht den KDM-Katalog."}
         commit(state.copy(voyage=next))
     }
     /** Places a prepared run on the table. Used by tests and for restoring a shared seed. */
     internal fun travel(v:Voyage)=work { commit(state.copy(voyage=v,round=null,parked=null)) }
-    fun skipStop()=work { change { it.skip() } }
+    fun skipStop(site:Int=-1)=work { change { (if(site>=0 && it.site!=site)it.select(site) else it).skip() } }
+    fun select(index:Int)=work { change { it.select(index) } }
     fun swap(uid:Int)=work { change { it.swap(uid) } }
     fun moveModule(from:Int,to:Int)=work { change { it.move(from,to) } }
     fun weigh(uid:Int,format:Format)=work { change { it.weigh(uid,format) } }
@@ -207,11 +210,11 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val clock=v.clockFor(q)
         val seed=v.seed xor (v.fights*7919) xor card.uid
         commit(state.copy(voyage=v,round=Round(listOf(q.id),seed,true,typed,listOf(clock),options=if(p<.45)3 else 4,
-            place=v.fight.rival.takeIf { it>=0 }?.let { rivalOf(it)!!.name } ?: v.name(v.system,v.stop))))
+            place=v.destination())))
     }
     fun proceed()=work { change { it.proceed() } }
-    fun route(viaMoon:Boolean)=work {
-        val v=state.voyage!!.chooseRoute(viaMoon)
+    fun route(viaMoon:Boolean,index:Int=0)=work {
+        val v=state.voyage!!.chooseRoute(viaMoon,index)
         if(v.phase==Phase.MOON && v.moon!=Moon.LAB) {
             val now=System.currentTimeMillis()
             val pool=mind.bank.filter { it.dossier==null && !it.open && !it.id.startsWith("local-") }

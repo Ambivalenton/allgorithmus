@@ -43,8 +43,13 @@ const val EXAM_EVERY=4
 @Serializable enum class Edition(val title:String,val effect:String) {
     NONE("",""), CHROME("Chrom","+50 Energie"), NEBULA("Nebel","+10 Fokus"), AURORA("Polarlicht","Fokus ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
 }
-@Serializable enum class Stop(val title:String,val factor:Double,val reward:Int) {
-    SMALL("Kleiner Planet",1.0,3), BIG("Großer Planet",1.5,4), SUN("Sonne",2.0,5)
+/** Landing sites and the star. Harder bodies pay more; the dwarf planet pays with a pack instead of sparks. */
+@Serializable enum class Stop(val title:String,val factor:Double,val reward:Int,val text:String) {
+    SMALL("Gesteinsplanet",1.0,3,"Leichter Kampf"),
+    BIG("Gasriese",1.5,5,"Schwerer Kampf, viele Monde"),
+    SUN("Stern",2.0,5,"Rivalin oder Rivale mit eigener Regel"),
+    ICE("Eisriese",1.25,4,"Mittlerer Kampf, ein bis drei Monde"),
+    DWARF("Zwergplanet",.6,0,"Kurzer, leichter Kampf · Belohnung: ein Paket")
 }
 @Serializable enum class Phase { MAP, FIGHT, RESULT, ROUTE, MOON, SHOP, OVER }
 @Serializable enum class StepKind { BASE, CHAIN, SEAL, STREAK, MODULE, EDITION, PENALTY, SHIELD, MONEY, RESULT }
@@ -65,7 +70,7 @@ const val EXAM_EVERY=4
 @Serializable data class Fight(val stop:Stop,val target:Double,val turns:Int,val turnsMax:Int,val swaps:Int,val hand:List<Card>,val draw:List<Card>,
                                val rival:Int=-1,val rules:List<Rule> = emptyList(),val score:Double=0.0,val active:Int=-1,
                                val played:List<Played> = emptyList(),val shields:List<String> = emptyList(),val disabled:Set<Int> = emptySet(),
-                               val last:Ignition?=null,val field:Int=0) {
+                               val last:Ignition?=null,val field:Int=0,val site:Int=-1) {
     val activeCard get()=hand.firstOrNull { it.uid==active }
     val won get()=score>=target
 }
@@ -78,7 +83,7 @@ const val EXAM_EVERY=4
 @Serializable data class Item(val label:String,val value:Int)
 @Serializable data class Outcome(val won:Boolean,val stop:Stop,val items:List<Item>,val missing:Double,val hull:Boolean,val backup:Boolean,
                                  val retry:Boolean,val rival:Int,val turnsUsed:Int,val score:Double,val target:Double,
-                                 val exam:Boolean=false,val repaired:Boolean=false)
+                                 val exam:Boolean=false,val repaired:Boolean=false,val prize:PackKind?=null,val nova:Boolean=false)
 @Serializable data class Finale(val victory:Boolean,val system:Int,val stop:Int)
 /** Answers of a run: right, wrong and "Weiß ich nicht", the longest series and the best single ignition. */
 @Serializable data class Stats(val right:Int=0,val miss:Int=0,val won:Int=0,val lost:Int=0,val typed:Int=0,val due:Int=0,val fresh:Int=0,
@@ -113,11 +118,7 @@ internal fun nice(x:Double):Double {
     return round(x/unit)*unit
 }
 private val starters=listOf("taschenrechner","glossar","checkliste","zehnfinger","primaerschluessel","changemanagement","ticketsystem","sla","dailyscrum")
-private val front="Alo Cer Il Ul Ven Nox Tyr Ki Xy Ely Sol Iri Or Phae Ze Mi Sa Va Ny Ae Bela Trel Ca Ly".split(" ")
-private val tail="ra n tis on us ix ea ia a um os is ae un er onia ara io yl".split(" ")
-private val puns=("Skontopia Byteburg WLANtis Bilanzo PinguinIP Kassenova Buchhalley Sollara Habenius Nullheim Cashiopeia " +
-    "LANdung Cachemir Kostmos Excelion RAMbula Bitissimo Portuna Cloudorado").split(" ")
-private fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty().length<=32 }
+internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty().length<=32 }
 
 @Serializable data class Voyage(
     val id:String,val seed:Int,val pilot:Pilot,val mode:Tour,val comet:Int=0,
@@ -128,18 +129,37 @@ private fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty().
     val revenge:List<Revenge> = emptyList(),val order:List<Int> = emptyList(),val locked:Set<String> = emptySet(),
     val nextUid:Int=1,val fights:Int=0,val chain:List<Int> = emptyList(),val lastFormat:Format?=null,val streak:Int=0,
     val lastEnergy:Double=0.0,val cards:Int=0,val score:Double=0.0,val stats:Stats=Stats(),
-    val nonce:Int=0,val started:Long=0,val tutorial:Boolean=false,val discovered:Set<String> = emptySet()
+    val nonce:Int=0,val started:Long=0,val tutorial:Boolean=false,val discovered:Set<String> = emptySet(),
+    val site:Int=-1,val visited:List<Int> = emptyList(),val sun:Int=0,val moons:List<Moon> = emptyList()
 ) {
     val over get()=phase==Phase.OVER
-    val kind get()=Stop.entries[stop]
+    /** The planetary system of the current stage. */
+    val here get()=starSystem(seed,system)
+    /** Bodies of this system not yet landed on or passed. */
+    val open get()=here.bodies.filter { it.index !in visited }
+    /**
+     * The body the next landing goes to: the chosen one, otherwise the suggestion. The suggestion takes the
+     * easiest full fight and, among equal bodies, the learning field with the most due reviews ([due] counts
+     * them). A dwarf planet comes last: its short skirmish asks fewer questions.
+     */
+    fun suggestion(due:(Int)->Int={0})=open.sortedWith(compareBy<Body> { if(it.kind==Stop.DWARF)9.0 else it.kind.factor }
+        .thenByDescending { due(it.field) }.thenBy { it.orbit }).firstOrNull() ?: here.bodies.first()
+    fun body(index:Int=site)=open.firstOrNull { it.index==index } ?: suggestion()
+    /** The star of the rival chosen in a double or triple system. */
+    val star get()=here.stars.getOrNull(sun)
+    /** The body of the running fight, if it is a landing. */
+    val arena get()=fight?.let { f->here.bodies.getOrNull(f.site) }
+    val kind get()=when { stop>=2->Stop.SUN; arena!=null->arena!!.kind; else->body().kind }
     /** The examination board waits at the sun of every fourth system. */
     fun examAt(system:Int)=system%EXAM_EVERY==0
     /** Seconds per card: the clock starts in system 3 (comet 6: right away) and gets shorter every system. */
     fun clockFor(q:Exercise):Int {
-        val start=if(comet>=6)1 else 3
+        val nova=Rule.NOVA in activeRules
+        val start=if(comet>=6 || nova)1 else 3
         if(system<start)return 0
         val factor=(1.6-.08*(system-start)).coerceAtLeast(.6)
-        return (q.seconds*factor).roundToInt().coerceAtLeast(12)
+        // Near a supernova the clock runs twice as fast.
+        return if(nova)(q.seconds*factor/2).roundToInt().coerceAtLeast(8) else (q.seconds*factor).roundToInt().coerceAtLeast(12)
     }
     fun has(key:String)=modules.any { it.key==key }
     fun count(key:String)=modules.count { it.key==key }
@@ -159,38 +179,51 @@ private fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty().
         (3+(if(pilot==Pilot.BIT)1 else 0)+count("loadbalancer")+(if(Voucher.SWAP in vouchers)1 else 0)-(if(comet>=4)1 else 0)).coerceAtLeast(0)
     fun turnsFor(rules:List<Rule>)=(if(Rule.COMMISSION in rules)3 else 4)+count("ueberstunden")+(if(Voucher.TURN in vouchers)1 else 0)+
         (if(Signal.DOUBLE_SHIFT in signals)1 else 0)
-    fun rivalAt(system:Int,stop:Int=2)=when {
-        stop!=2->-1
-        examAt(system)->COMMISSION_ID
-        else->order[(system-1).mod(order.size)]
+    /**
+     * The rivals waiting at the centre of [system]: the board in every fourth system, the singularity at a
+     * black hole, otherwise one rival per star. In double and triple systems the learner picks one.
+     */
+    fun rivalsAt(system:Int):List<Int> {
+        if(examAt(system))return listOf(COMMISSION_ID)
+        val sky=starSystem(seed,system)
+        if(sky.center==Center.HOLE)return listOf(SINGULARITY_ID)
+        return listOf(0,11,19).take(sky.stars.size.coerceAtLeast(1)).map { order[(system-1+it).mod(order.size)] }
     }
-    /** From system 9 (comet 5: always) every rival brings a second rule. */
+    fun rivalAt(system:Int,stop:Int=2,sun:Int=if(system==this.system)this.sun else 0):Int {
+        if(stop!=2)return -1
+        val options=rivalsAt(system)
+        return options[sun.coerceIn(0,options.lastIndex)]
+    }
+    /** From system 9 (comet 5: always) every rival brings a second rule. An unstable supergiant adds the supernova. */
     fun rulesFor(rival:Int,system:Int=this.system):List<Rule> {
         val main=rivalOf(rival)?.rule ?: return emptyList()
-        if((comet<5 && system<9) || main==Rule.COMMISSION)return listOf(main)
+        if(main==Rule.COMMISSION || main==Rule.SINGULARITY)return listOf(main)
+        val nova=if(starSystem(seed,system).center==Center.NOVA)listOf(Rule.NOVA) else emptyList()
+        if(comet<5 && system<9)return listOf(main)+nova
         val extra=listOf(Rule.AUDIT,Rule.FIREWALL,Rule.PRIVACY,Rule.LEGACY).filter { it!=main }
-        return listOf(main,extra[(seed+rival*7).mod(extra.size)])
+        return listOf(main,extra[(seed+rival*7).mod(extra.size)])+nova
     }
-    fun target(system:Int=this.system,stop:Int=this.stop):Double {
-        val rules=rulesFor(rivalAt(system,stop),system)
-        var t=baseTarget(system)*Stop.entries[stop].factor
+    /** Target of a landing on [site] or, at the centre, of the rival at star [sun]. */
+    fun target(system:Int=this.system,stop:Int=this.stop,site:Int=this.site,sun:Int=if(system==this.system)this.sun else 0):Double {
+        val rival=rivalAt(system,stop,sun)
+        val rules=rulesFor(rival,system)
+        val sky=starSystem(seed,system)
+        val factor=when {
+            stop<2->(if(system==this.system)body(site) else sky.bodies.first()).kind.factor
+            Rule.COMMISSION in rules || Rule.SINGULARITY in rules->Stop.SUN.factor
+            else->Stop.SUN.factor*(sky.stars.getOrNull(sun)?.factor ?: 1.0)
+        }
+        var t=baseTarget(system)*factor
         // The commission allows only three turns with three open cards.
         if(Rule.COMMISSION in rules)t*=.6
+        if(Rule.SINGULARITY in rules)t*=1.2
         if(comet>=1)t*=1.25
         if(Rule.CONTROLLER in rules)t*=1.5
         t*=1.2.pow(count("ueberstunden"))
         return nice(t)
     }
-    fun fieldAt(system:Int,stop:Int):Int {
-        val r=Random(seed*31L+system*977+stop*13)
-        return if(system<=2)r.nextInt(1,7) else r.nextInt(1,13)
-    }
-    fun signalAt(system:Int,stop:Int)=Signal.entries[Random(seed*53L+system*331+stop*7).nextInt(Signal.entries.size)]
-    fun name(system:Int,stop:Int=-1):String {
-        val r=Random(seed*97537L+system*113+stop*17)
-        if(stop==2)return rivalOf(rivalAt(system))?.name ?: "Sonne"
-        return if(r.nextInt(4)==0)puns.random(r) else front.random(r)+tail.random(r)
-    }
+    /** Name of the current destination: the chosen body or the rival. */
+    fun destination()=when { stop>=2->rivalOf(rivalAt(system))?.name ?: "Stern"; arena!=null->arena!!.name; else->body().name }
     internal fun rng(salt:Int)=Random(seed*1_000_003L+system*7919L+stop*131L+fights*17L+nonce*31L+salt)
     fun moonFor():Moon {
         val options=Moon.entries.filter { it!=Moon.ECHO || revenge.isNotEmpty() }
@@ -262,8 +295,13 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
         val picked=mind.plan(open,wanted,seed xor (system*7919) xor (stop*31) xor (fights*131) xor (++salt*104729),now,level,course=true,goals=goals)
         for(q in picked)if(used.add(q.id))deck+=q
     }
-    val field=fieldAt(system,stop)
+    val landing=if(stop<2)body() else null
+    val field=landing?.field ?: (Random(seed*31L+system*977).nextInt(if(system<=2)6 else 12)+1)
     when {
+        Rule.SINGULARITY in rules->{
+            // Beyond the event horizon there are no options: only tasks answered without a list.
+            take(general.filter { !it.choice || (it.kind==Kind.SINGLE && concise(it)) },n)
+        }
         Rule.COMMISSION in rules->{
             val cases=mind.bank.filter { it.dossier!=null && it.open }.groupBy { it.family }.filterValues { it.size>=3 }
             if(cases.isNotEmpty()) {
@@ -318,18 +356,25 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
             trace!=null && now>=trace.due->Seal.DUE
             else->Seal.NONE
         }
-        val format=if(Rule.CONTROLLER in rules && q.kind!=Kind.NUMBER)Format.TYPED else formatOf(q,if(trace==null)0.0 else p,system)
+        val format=when {
+            Rule.CONTROLLER in rules && q.kind!=Kind.NUMBER->Format.TYPED
+            Rule.SINGULARITY in rules->formatOf(q,1.0,Int.MAX_VALUE)
+            else->formatOf(q,if(trace==null)0.0 else p,system)
+        }
         val roll=r.nextDouble()
-        val edition=if(kind==Stop.SMALL || roll>=.05)Edition.NONE else if(roll<.025)Edition.CHROME else if(roll<.043)Edition.NEBULA else Edition.AURORA
+        val edition=if(kind==Stop.SMALL || kind==Stop.DWARF || roll>=.05)Edition.NONE else if(roll<.025)Edition.CHROME else if(roll<.043)Edition.NEBULA else Edition.AURORA
         if(seal!=Seal.NEW && p<lowestP){lowest=cards.size;lowestP=p}
         cards+=Card(uid++,q.id,format,seal,edition)
     }
     if(lowest>=0 && cards[lowest].seal!=Seal.REMATCH)cards[lowest]=cards[lowest].copy(seal=Seal.FOCUS)
     val size=handSize(rules)
     val shields=buildList { if(pilot==Pilot.LUNA)add("Luna"); repeat(count("firewall")){add("Firewall")} }
-    val turns=turnsFor(rules)
-    val fight=Fight(kind,target(),turns,turns,swapsFor(rules),cards.take(size),cards.drop(size),rival,rules,shields=shields,field=field)
-    return copy(phase=Phase.FIGHT,fight=fight,nextUid=uid,revenge=revenge-due.toSet(),signals=signals-Signal.DOUBLE_SHIFT,nonce=nonce+1)
+    // A dwarf planet is a short skirmish: one turn less.
+    val turns=turnsFor(rules)-(if(kind==Stop.DWARF)1 else 0)
+    val fight=Fight(kind,target(),turns,turns,swapsFor(rules),cards.take(size),cards.drop(size),rival,rules,shields=shields,field=field,
+        site=landing?.index ?: -1)
+    return copy(phase=Phase.FIGHT,fight=fight,nextUid=uid,revenge=revenge-due.toSet(),signals=signals-Signal.DOUBLE_SHIFT,nonce=nonce+1,
+        site=landing?.index ?: site,visited=if(landing!=null)visited+landing.index else visited)
 }
 
 fun Voyage.play(uid:Int):Voyage {
@@ -483,6 +528,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
         else->{}
     }
     if(card.case){x*=2;step("Fallakte ×2",StepKind.SEAL)}
+    if(Rule.NOVA in f.rules){x*=2;step("Supernova ×2",StepKind.SEAL)}
     val series=streak+1
     if(series>=2){x*=streakFactor(series);step("Serie $series · ×"+factorText(streakFactor(series)),StepKind.STREAK)}
     var funds=if(card.seal==Seal.DUE)2 else 0
@@ -574,10 +620,18 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
 private fun Voyage.finish(won:Boolean):Voyage {
     val f=fight!!
     val items=ArrayList<Item>()
+    var prize:PackKind?=null
     if(won) {
         val base=if(comet>=2 && f.stop==Stop.SMALL)0 else f.stop.reward
         items+=Item("Sieg · "+if(f.rival>=0)rivalOf(f.rival)!!.name else f.stop.title,base)
         if(f.rival==COMMISSION_ID)items+=Item("Prüfung bestanden",5)
+        val hot=if(f.stop==Stop.SUN && f.rival!=COMMISSION_ID)star?.takeIf { it.bonus>0 } else null
+        if(hot!=null)items+=Item(hot.title,hot.bonus)
+        prize=when {
+            f.rival==SINGULARITY_ID->PackKind.MODULES
+            f.stop==Stop.DWARF->listOf(PackKind.STARS,PackKind.STARS,PackKind.TOOLS,PackKind.TOOLS,PackKind.MODULES)[rng(43).nextInt(5)]
+            else->null
+        }
         if(f.turns>0)items+=Item("Übrige Züge",f.turns)
         val interest=min(funds/5,interestCap)
         if(interest>0)items+=Item("Zinsen",interest)
@@ -626,25 +680,45 @@ private fun Voyage.finish(won:Boolean):Voyage {
     val repaired=won && exam && hulls<hullsMax
     if(repaired)hulls++
     val retry=!won && exam && hulls>0
-    val outcome=Outcome(won,f.stop,items,max(0.0,f.target-f.score),lost,backup,retry,f.rival,f.turnsMax-f.turns,f.score,f.target,exam,repaired)
-    return copy(phase=Phase.RESULT,funds=money,modules=leased,stars=starsNow,hulls=hulls,outcome=outcome,fights=fights+1,
+    val nova=won && Rule.NOVA in f.rules
+    val outcome=Outcome(won,f.stop,items,max(0.0,f.target-f.score),lost,backup,retry,f.rival,f.turnsMax-f.turns,f.score,f.target,exam,repaired,prize,nova)
+    // The prize waits until the shop: the singularity leaves a legendary module, a dwarf planet a pack.
+    val reward=prize?.let { kind->
+        val r2=rng(47)
+        if(f.rival==SINGULARITY_ID) {
+            val keys=catalog.filter { it.rarity==Rarity.LEGENDARY && it.key !in locked && !owns(it.key) }.shuffled(r2).take(3).map { it.key }
+                .ifEmpty { rollModules(r2,3,emptySet(),legendary=true) }
+            PackOpen(kind,keys,keys.map { editionRoll(r2,true) })
+        } else packFor(kind,r2)
+    }?.takeIf { it.choices.isNotEmpty() }
+    return copy(phase=Phase.RESULT,funds=money,modules=leased,stars=starsNow,hulls=hulls,outcome=outcome,fights=fights+1,pack=reward ?: pack,
         stats=stats.copy(won=stats.won+(if(won)1 else 0),lost=stats.lost+(if(won)0 else 1),exams=stats.exams+(if(won && exam)1 else 0)),
         nonce=nonce+1)
 }
 
 fun Voyage.proceed():Voyage {
     require(phase==Phase.RESULT)
-    val o=outcome!!
-    if(hulls<=0)return copy(phase=Phase.OVER,finale=Finale(false,system,stop),fight=null)
-    return copy(phase=Phase.ROUTE,fight=null,moon=moonFor())
+    if(hulls<=0)return copy(phase=Phase.OVER,finale=Finale(false,system,stop),fight=null,pack=null)
+    val options=moonOptions()
+    // A planet without moons leads straight to the shop, with the discount for the direct route.
+    if(options.isEmpty())return copy(fight=null,moons=emptyList()).openShop(1)
+    return copy(phase=Phase.ROUTE,fight=null,moon=options.first(),moons=options)
+}
+/** Moons in reach after a fight: those of the planet, or one station near the star. */
+fun Voyage.moonOptions():List<Moon> {
+    val f=fight
+    val planet=f?.takeIf { it.stop!=Stop.SUN }?.let { here.bodies.getOrNull(it.site) }
+    val options=planet?.moons ?: listOf(moonFor())
+    return options.filter { it!=Moon.ECHO || revenge.isNotEmpty() }
 }
 
-fun Voyage.chooseRoute(viaMoon:Boolean):Voyage {
+fun Voyage.chooseRoute(viaMoon:Boolean,index:Int=0):Voyage {
     require(phase==Phase.ROUTE)
     if(!viaMoon)return openShop(1)
-    return when(moon!!) {
+    val chosen=moons.getOrNull(index) ?: moon!!
+    return when(chosen) {
         Moon.ECHO->copy(revenge=revenge.sortedBy { it.due }.mapIndexed { i,it->if(i<2)it.copy(due=fights) else it }).openShop(0)
-        else->copy(phase=Phase.MOON)
+        else->copy(phase=Phase.MOON,moon=chosen)
     }
 }
 fun Voyage.moonDone(success:Boolean):Voyage {
@@ -792,14 +866,24 @@ fun Voyage.leave():Voyage {
         stop==2->system+1 to 0
         else->system to stop+1
     }
-    return copy(phase=Phase.MAP,shop=null,outcome=null,system=sys,stop=st)
+    val fresh=sys!=system
+    return copy(phase=Phase.MAP,shop=null,outcome=null,system=sys,stop=st,site=-1,moons=emptyList(),
+        visited=if(fresh)emptyList() else visited,sun=if(fresh)0 else sun)
 }
-/** Planets may be skipped for a signal. The skipped tasks remain in the learning plan. */
+/** Chooses the landing site, or at the centre the star whose rival is challenged. */
+fun Voyage.select(index:Int):Voyage {
+    require(phase==Phase.MAP && pack==null)
+    if(stop>=2)return copy(sun=index.coerceIn(0,rivalsAt(system).lastIndex))
+    require(open.any { it.index==index }){"Dieser Planet wurde schon besucht."}
+    return copy(site=index)
+}
+/** A fly-by: the body's signal instead of a landing. The skipped tasks remain in the learning plan. */
 fun Voyage.skip():Voyage {
     require(phase==Phase.MAP && stop<2 && pack==null)
-    val signal=signalAt(system,stop)
+    val passed=body()
+    val signal=passed.signal
     val r=rng(91)
-    var v=copy(stop=stop+1,stats=stats.copy(skipped=stats.skipped+1),nonce=nonce+1)
+    var v=copy(stop=stop+1,site=-1,visited=visited+passed.index,stats=stats.copy(skipped=stats.skipped+1),nonce=nonce+1)
     v=when(signal) {
         Signal.STARDUST->v.copy(pack=packFor(PackKind.STARS,r))
         Signal.TOOLBOX->v.copy(pack=packFor(PackKind.TOOLS,r))

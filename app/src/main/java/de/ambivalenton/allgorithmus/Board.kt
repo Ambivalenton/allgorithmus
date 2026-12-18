@@ -37,8 +37,8 @@ import androidx.compose.ui.window.Dialog
             val active=page==index
             val tint=if(active)Milk else Haze
             Row(Modifier.weight(1f).heightIn(min=48.dp).clip(RoundedCornerShape(19.dp))
-                .clearAndSetSemantics { selected=active;text=androidx.compose.ui.text.AnnotatedString(name);role=Role.Tab }
-                .clickable { fx.cue(Cue.TAP);select(index) },
+                .clickable { fx.cue(Cue.TAP);select(index) }
+                .clearAndSetSemantics { selected=active;text=androidx.compose.ui.text.AnnotatedString(name);role=Role.Tab },
                 horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.CenterVertically) {
                 val tip by animateFloatAsState(if(active)1f else 0f,if(calm)snap() else spring(.45f,400f),label="Kippmoment")
                 Glyph(if(index==0)23 else 1,if(active)color else Haze,Modifier.size(20.dp).graphicsLayer {rotationZ=-14*(1-tip);scaleX=1+.13f*tip;scaleY=scaleX})
@@ -148,17 +148,18 @@ import androidx.compose.ui.window.Dialog
     }
 }
 
-@Composable fun Standings(s:Save) {
+@Composable fun Standings(s:Save,highlight:String?=null) {
     Fold("Lokale Rangliste",if(s.ranking.isEmpty())"Noch keine Punkte" else "Top 30   ·   Rekord "+number(s.high)) {
         if(s.ranking.isEmpty())Copy("Dein erster Schub trägt die Reise hier ein.")
         val format=remember {java.text.SimpleDateFormat("dd.MM.yy HH:mm",java.util.Locale.GERMANY)}
         for((i,place) in s.ranking.withIndex())key(place.id) {
             val accent=when(i){0->Honey;1->Sea;2->Iris;else->Haze}
-            val active=place.id==s.voyage?.id && s.voyage?.over==false
+            val running=place.id==s.voyage?.id && s.voyage?.over==false
+            val active=running || place.id==highlight
             Line(Modifier.background(accent.copy(if(active).17f else .06f),RoundedCornerShape(18.dp)).padding(10.dp)) {
                 Label("#"+(i+1),accent)
                 Column(Modifier.weight(1f)) {
-                    Label(place.pilot+if(active)" · aktiv" else "",Milk)
+                    Label(place.pilot+when { running->" · aktiv"; active->" · dieser Flug"; else->"" },Milk)
                     if(place.sector>0)Copy("System ${place.sector}",size=12)
                     if(place.at>0)Copy(format.format(java.util.Date(place.at)),size=11)
                 }

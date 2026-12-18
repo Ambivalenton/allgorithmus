@@ -59,8 +59,8 @@ private fun shapeOf(level:Int)=when(level) {
     val ink=if(enabled)Ink else Haze
     val hint="+${c.right} / ${c.wrong}"
     Box(modifier.heightIn(min=70.dp).testTag("certainty-$level")
-        .clearAndSetSemantics { contentDescription=c.title+", "+hint;role=Role.Button;if(!enabled)disabled() }
         .clickable(source,null,enabled=enabled,onClick=click)
+        .clearAndSetSemantics { contentDescription=c.title+", "+hint;role=Role.Button;if(!enabled)disabled() }
         .keycap(if(enabled)tone else Haze.copy(.2f),if(enabled)lerp(tone,Color.Black,.45f) else Haze.copy(.12f),enabled,false,{press})
         .padding(bottom=5.dp).graphicsLayer { translationY=press*5.dp.toPx() }.padding(horizontal=4.dp,vertical=7.dp),
         contentAlignment=Alignment.Center) {
@@ -464,8 +464,8 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
     val sound=LocalSound.current
     val ink=if(ready)Milk else Haze
     Box(Modifier.heightIn(min=62.dp).widthIn(min=96.dp,max=128.dp).testTag("skip")
-        .clearAndSetSemantics { contentDescription=if(game)"Weiß ich nicht. Die Serie bleibt." else "Weiß ich nicht";role=Role.Button;if(!ready)disabled() }
         .clickable(source,null,enabled=ready) { sound.cue(Cue.TAP);click() }
+        .clearAndSetSemantics { contentDescription=if(game)"Weiß ich nicht. Die Serie bleibt." else "Weiß ich nicht";role=Role.Button;if(!ready)disabled() }
         .keycap(Loft,lerp(Loft,Color.Black,.55f),ready,false,{press})
         .padding(bottom=5.dp).graphicsLayer { translationY=press*5.dp.toPx() }.padding(horizontal=10.dp,vertical=6.dp),
         contentAlignment=Alignment.Center) {
