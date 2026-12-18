@@ -1,17 +1,23 @@
 # Abgleich von Allgorithmus mit Ausbildungsordnung und Rahmenlehrplan
 
-## Befund am 17. Dezember 2026
+## Befund am 18. Dezember 2026
 
-Die Übungsbank umfasst 5.808 Aufgaben in 1.666 Aufgabenfamilien. Der Katalog enthält 86 Einzelaufgaben mit 43 Schaubildern. Dazu kommen 36 Teilaufgaben in sechs vollständigen Prüfungsfällen mit 20 gemeinsamen Anlagen. Die Prüfungsfälle stehen im Quiz unter **Fallakte**.
+Die Übungsbank umfasst 3.372 Aufgaben in 1.641 Aufgabenfamilien. Der Katalog enthält 83 Einzelaufgaben mit 42 Schaubildern. Dazu kommen 36 Teilaufgaben in sechs vollständigen Prüfungsfällen mit 20 gemeinsamen Anlagen. Die Prüfungsfälle stehen im Quiz unter **Fallakte**.
 
 | Prüfungsschwerpunkt | Aufgaben | Auswahl einer Antwort | Auswahl zweier Antworten | Lücke | Rechnen | Offene Antwort |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| AP1 | 1.726 | 936 | 254 | 178 | 179 | 179 |
-| AP2 schriftliche Fachaufgaben | 3.080 | 1.702 | 431 | 272 | 372 | 303 |
-| Projekt | 575 | 310 | 87 | 58 | 47 | 73 |
-| WiSo | 427 | 213 | 89 | 58 | 11 | 56 |
+| AP1 | 972 | 412 | 190 | 138 | 70 | 162 |
+| AP2 schriftliche Fachaufgaben | 1.704 | 757 | 309 | 200 | 159 | 279 |
+| Projekt | 320 | 132 | 62 | 42 | 16 | 68 |
+| WiSo | 376 | 200 | 66 | 39 | 19 | 52 |
 
 Die Bank trennt Projekt und WiSo als eigene Filter vom übrigen zweiten Prüfungsteil. Bei AP1 richtet sich die Zuordnung nach den Kompetenzen der ersten 18 Monate aus den Berufsbildpositionen A1 bis A7 und dem entsprechenden Schulstoff. Die Nummer des Lernfelds allein entscheidet nicht über den Prüfungsteil. Ein Beispiel ist die Planung von Tätigkeiten für einen neuen Arbeitsplatz. Sie kann trotz des späteren Projektschwerpunkts bereits in AP1 relevant sein.
+
+## Abgleich im Dezember 2026
+
+Alle Berufsbildpositionen des Ausbildungsrahmenplans (A1 bis A15, B1 bis B5), die zwölf Lernfelder des Rahmenlehrplans und die Prüfungsanforderungen der Ausbildungsordnung wurden in einzelne Lernziele zerlegt. Zu jedem Lernziel wurden passende Aufgaben gesucht. Wo keine oder keine ausreichende Aufgabe existierte, entstanden die Aufgaben L001 bis L283 in [syllabus.txt](../tools/syllabus.txt). Als Gegenprobe dienten die vorliegenden PDF-Fassungen der Verordnung, des Ausbildungsrahmenplans und der sachlichen und zeitlichen Gliederung in der Fassung vom 28. Februar 2020. Sie stimmen mit der amtlichen Fassung überein.
+
+Danach wurden Fragen, Antworten und Erklärungen auf IHK-Niveau überarbeitet. Ablenker, die fachlich ebenfalls zutreffen könnten, sind in [overlaps.txt](../tools/overlaps.txt) als Konfliktpaare hinterlegt und erscheinen nie zusammen mit der Lösung. Jede Antwortoption einer Auswahlaufgabe hat eine eigene Erklärung. Doppelte Aufgaben wurden ausgemustert, wie im [Katalog](katalog.md#schlank-aber-mit-abwechslung) beschrieben. Auch nach dieser Verdichtung ist jede Position mit Aufgaben belegt.
 
 ## Betriebliche Kompetenzen
 
@@ -25,8 +31,8 @@ Die Kennungen entsprechen Abschnitt A und B der [Anlage zur Ausbildungsordnung](
 | A4 IT-Systeme und Software | H000, H002, H024, V14A | Anwendung anpassen, barrierefrei bedienen und testen |
 | A5 Qualität | H013, H025, H046 | Abweichung dokumentieren und Maßnahme nachprüfen |
 | A6 Sicherheit und Datenschutz | H021, H022, H087 | Schutzbedarf feststellen und Wiederherstellung erproben |
-| A7 Leistung und Abschluss | H007, H008, V04A | Einweisung durchführen und Abnahme protokollieren |
-| A8 Prozesse und Daten | H028, H044, V06B | Ist- und Sollablauf mit echten Prozessdaten vergleichen |
+| A7 Leistung und Abschluss | A05-G09, H008, V04A | Einweisung durchführen und Abnahme protokollieren |
+| A8 Prozesse und Daten | H028, B02-X2, V06B | Ist- und Sollablauf mit echten Prozessdaten vergleichen |
 | A9 Informationsbedarf und Datenbereitstellung | H032, H089, H122 | Import testen, Berechtigungen prüfen und Datenübergabe abnehmen |
 | A10 Digitale Geschäftsmodelle | H036, H091, V08B | Kundennutzen messen und Erlösmodell erproben |
 | A11 Verträge | H051, H052, H062 | Leistungsumfang und Finanzierung im Vertragsentwurf festhalten |
@@ -34,7 +40,7 @@ Die Kennungen entsprechen Abschnitt A und B der [Anlage zur Ausbildungsordnung](
 | A13 Steuerung und Kontrolle | H058, H094, H127, V10B | Betriebsabrechnungsbogen und Nachkalkulation erstellen |
 | A14 Datensicherheit | H047, H049, H092, V12A | Rechtekonzept und Wiederanlauf mit Fachbereich testen |
 | A15 Datenschutz und Schutzrechte | H106, H107, H135, H136 | Datenfluss, Freigaben und Geltung von Nachweisen abstimmen |
-| B1 Ausbildung und Arbeitsleben | H066, H098, H126, H134 | Abrechnung und persönliche Weiterbildungsziele erläutern |
+| B1 Ausbildung und Arbeitsleben | W01-G05, H098, H126, H134 | Abrechnung und persönliche Weiterbildungsziele erläutern |
 | B2 Betriebsorganisation | H105, H137 | Abläufe und Zuständigkeiten im eigenen Betrieb skizzieren |
 | B3 Arbeitsschutz | H067, H103 | An einer betrieblichen Unterweisung teilnehmen |
 | B4 Umwelt | H068, H097, V03B | Wiederverwendung und Verbrauch von Geräten beurteilen |
@@ -44,18 +50,20 @@ Die Kennungen entsprechen Abschnitt A und B der [Anlage zur Ausbildungsordnung](
 
 | LF | Gesamt | Ergänzt | Geprüfte und ergänzte Schwerpunkte |
 | --- | ---: | ---: | --- |
-| 1 | 427 | 17 | Organisation, Ausbildung, Entgelt, Arbeitsschutz und digitale Zusammenarbeit |
-| 2 | 620 | 13 | Bedarf, Komponenten, Lizenzen, Barrierefreiheit und Angebote |
-| 3 | 358 | 9 | Übertragungsrate, IPv4, IPv6 und Topologien |
-| 4 | 291 | 6 | Schutzbedarf, Rücksicherung und personenbezogene Daten |
-| 5 | 299 | 6 | Datenmodelle, Klassen, Kontrollfluss und Tests |
-| 6 | 158 | 13 | Servicezeiten, Einweisung, Deeskalation und englische Tickets |
-| 7 | 575 | 26 | Vorgehensmodelle, Softwareergonomie, Abnahme und Projektbegründung |
-| 8 | 583 | 12 | Beschaffung, Vertragsgestaltung, Bezugspreis und Mängel |
-| 9 | 149 | 10 | Rollen, Mandanten, Nachweise, Wiederanlauf und Datenhaltung |
-| 10 DM | 790 | 17 | Prozesskosten, Grenzkosten, Preisuntergrenze, Kalkulation und Bilanz |
-| 11 DM | 567 | 14 | Messqualität, Herkunft, Datenmigration, SQL und Visualisierung |
-| 12 DM | 991 | 25 | Geschäftsmodelle, Kundennutzen, Prozessintegration und KI |
+| 1 | 376 | 109 | Organisation, Ausbildung, Entgelt, Arbeitsschutz und digitale Zusammenarbeit |
+| 2 | 323 | 14 | Bedarf, Komponenten, Lizenzen, Barrierefreiheit und Angebote |
+| 3 | 193 | 3 | Übertragungsrate, IPv4, IPv6 und Topologien |
+| 4 | 197 | 30 | Schutzbedarf, Rücksicherung und personenbezogene Daten |
+| 5 | 180 | 11 | Datenmodelle, Klassen, Kontrollfluss und Tests |
+| 6 | 90 | 4 | Servicezeiten, Einweisung, Deeskalation und englische Tickets |
+| 7 | 309 | 3 | Vorgehensmodelle, Softwareergonomie, Abnahme und Projektbegründung |
+| 8 | 367 | 30 | Beschaffung, Vertragsgestaltung, Bezugspreis und Mängel |
+| 9 | 85 | 6 | Rollen, Mandanten, Nachweise, Wiederanlauf und Datenhaltung |
+| 10 DM | 388 | 26 | Prozesskosten, Grenzkosten, Preisuntergrenze, Kalkulation und Bilanz |
+| 11 DM | 319 | 15 | Messqualität, Herkunft, Datenmigration, SQL und Visualisierung |
+| 12 DM | 545 | 32 | Geschäftsmodelle, Kundennutzen, Prozessintegration und KI |
+
+„Ergänzt“ zählt die Aufgaben L001 bis L283 aus dem Abgleich im Dezember 2026.
 
 ## Quellen und Grenzen
 

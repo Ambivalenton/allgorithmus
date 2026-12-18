@@ -1,30 +1,41 @@
 # Übungskatalog für Digitalisierungsmanagement
 
-Allgorithmus enthält 5.808 einzeln gespeicherte Übungsaufgaben. Darin stecken 1.666 gruppierte Aufgabenfamilien und 1.214 feinere Kompetenzkennungen. Ein Familiencode hilft bei der Auswahl abwechslungsreicher Aufgaben. Er ist kein Nachweis für eine bestimmte Anzahl unabhängiger Prüfungsfälle. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
+Allgorithmus enthält 3.372 einzeln gespeicherte Übungsaufgaben in 1.641 Aufgabenfamilien mit 1.447 feineren Kompetenzkennungen. Eine Familie fasst die Varianten zusammen, die dieselbe Fähigkeit abfragen. Der Lernkern behandelt sie als eine Lerneinheit und zeigt höchstens eine Variante pro Runde. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
 
 | Aufgabenformat | Anzahl | Anteil |
 | --- | ---: | ---: |
-| Einzelwahl | 3.161 | 54,42 % |
-| Mehrfachwahl | 861 | 14,82 % |
-| Lückentext | 566 | 9,75 % |
-| Zahlenwert | 609 | 10,49 % |
-| Offener Fall | 611 | 10,52 % |
+| Einzelwahl | 1.501 | 44,51 % |
+| Mehrfachwahl | 627 | 18,59 % |
+| Lückentext | 419 | 12,43 % |
+| Zahlenwert | 264 | 7,83 % |
+| Offener Fall | 561 | 16,64 % |
 
-Die 4.022 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+Die 2.128 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Zu jeder Antwortoption gibt es eine eigene Erklärung: Wer daneben liegt, liest, warum genau die gewählte Option nicht passt. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+
+## Schlank, aber mit Abwechslung
+
+Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet. Weggefallen sind Aufgaben, die denselben Begriff mit demselben Hinweis nur anders formuliert noch einmal abfragen, und Zahlenklone derselben Formel. Abwechslung bleibt dort, wo sie beim Verstehen hilft:
+
+- Jeder der 600 Fachbegriffe hat drei Zugänge. Man erkennt den Begriff an seiner Definition (G), ordnet zwei Praxisfälle zwei Begriffen zu (X) und trägt den Begriff ohne Vorgaben ein oder korrigiert einen falschen Vorschlag (H, L oder U). Für 166 Begriffe kommt ein eigens geschriebener Transferfall (Y) dazu.
+- Jedes der 30 betrieblichen Rechenmodelle hat vier Aufgaben: zwei Rechnungen mit verschiedenen Zahlen, einen Soll-Ist-Vergleich und eine Planfortschreibung.
+- Die 41 Grundrechnungen erscheinen mit je zwei Zahlensätzen, einem zum Lernen und einem zur Kontrolle. Grundrechnungen, die ein Rechenmodell schon abdeckt, entfallen.
+- Doppelungen zwischen Grundlagen, Berufspraxis, Rivalenfällen und Fachbegriffen stehen in [retired.txt](../tools/retired.txt), jeweils mit der Aufgabe, die den Inhalt weiter abdeckt. Die Prüfung in [verify.py](../tools/verify.py) stellt sicher, dass diese Aufgabe existiert.
+
+Bei einer Wiederholung wählt der Lernkern die Variante, die am längsten nicht dran war. Bei einer neuen Familie nimmt er die Variante, deren vorhergesagte Erfolgschance am nächsten bei 78 % liegt. So begegnet einem derselbe Begriff in wechselnder Form. Man lernt die Bedeutung und nicht, welche Antwort zu welcher Frage gehört.
 
 Der [Abgleich mit dem Rahmenplan](rahmenplan.md) dokumentiert Lernfeldabdeckung, Quellen und offene Praxisnachweise.
 
 ## Prüfungsschwerpunkte
 
-| Prüfungsbereich | Anteil an der Abschlussprüfung | Übungen | Neu |
+| Prüfungsbereich | Anteil an der Abschlussprüfung | Übungen | Aus dem Rahmenplanabgleich |
 | --- | ---: | ---: | ---: |
-| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 1.726 | 47 |
-| AP2 · Digitale Entwicklung von Prozessen | 50 % | 575 | 26 |
-| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 1.779 | 49 |
-| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 1.301 | 29 |
-| AP2 · Wirtschafts- und Sozialkunde | 10 % | 427 | 17 |
+| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 972 | 51 |
+| AP2 · Digitale Entwicklung von Prozessen | 50 % | 320 | 14 |
+| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 995 | 55 |
+| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 709 | 54 |
+| AP2 · Wirtschafts- und Sozialkunde | 10 % | 376 | 109 |
 
-Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Allgorithmus übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
+Die letzte Spalte zählt die Aufgaben L001 bis L283, die beim Abgleich mit Ausbildungsrahmenplan, Rahmenlehrplan und Prüfungsanforderungen für bis dahin fehlende Inhalte entstanden sind. Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Allgorithmus übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
 
 Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilung auf alle zwölf Lernfelder. Für eine schriftliche Übungsrunde kannst du im Quiz Prüfungsschwerpunkt und Lernfeld wählen und anschließend beim Format Rechnen oder Offener Fall einstellen. Mit der Freitext-Option entfallen die Antwortvorgaben bei Auswahlaufgaben. [AkA-Prüfungsübersicht](https://www.ihk-aka.de/pruefungen/ap/berufe/detail/b6480)
 
@@ -32,18 +43,20 @@ Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilu
 
 | Umfang | Inhalt |
 | ---: | --- |
-| 120 | Grundlagen zu sechs Bereichen, darunter Netzwerke, Datenbanken, Wirtschaft und Prozesse |
-| 2.000 | Begriffe, betriebliche Situationen, Rechnungen, Lücken und Begründungen aus 50 Modulen |
-| 100 | 30 Bossfälle mit je drei Schritten, vier Gegenproben und sechs Aufgaben zur digitalen Entsorgung |
-| 1.800 | Transfer, Gegenüberstellung zweier Notizen, Korrekturen und Erklärungen zu 600 Fachbegriffen |
-| 1.200 | 30 betriebliche Rechenmodelle mit je zehn Datensätzen und vier Arbeitsaufträgen |
+| 67 | Grundlagen zu Netzwerken, Datenbanken, Wirtschaft und Prozessen, soweit kein Fachbegriff sie schon abdeckt |
+| 1.966 | 600 Fachbegriffe aus 50 Modulen: Definition, Praxisfall-Paar, Eingabe ohne Vorgaben und 166 Transferfälle |
+| 200 | Vier offene Arbeitsaufträge je Modul: drei betriebliche Entscheidungen und eine Erklärung für neue Kolleginnen |
+| 94 | 30 Rivalenfälle mit bis zu drei Schritten und Aufgaben zur digitalen Entsorgung |
+| 120 | 30 betriebliche Rechenmodelle mit je vier Arbeitsaufträgen |
+| 82 | [41 Grundrechnungen](../tools/calculations.py) mit je zwei Zahlensätzen |
 | 180 | 18 Fallakten zu Ausschlusskriterien, Kosten, Nutzwert, Budget und fachlichen Entscheidungen |
-| 138 | [Berufspraxis](../tools/fieldwork.txt) für AP1, AP2, Projekt und WiSo |
+| 126 | [Berufspraxis](../tools/fieldwork.txt) für AP1, AP2, Projekt und WiSo |
 | 42 | [Grafische Fälle](../tools/figures.py) mit einer gemeinsamen Datenquelle für Beschriftungen, Werte und Darstellung |
-| 60 | [Weitere Praxisaufgaben](../tools/practice_101.txt) zu Service, Betrieb, Arbeitsplatz, Daten, Geschäftsmodellen, Projektentscheidungen und WiSo |
-| 88 | [Neue Prüfungsübungen](../tools/exam_cases.txt) zu Arbeitsplatz, Service, vernetztem Betrieb, Datenanalyse, Geschäftsmodellen, Rechnungswesen, Projektarbeit und WiSo |
-| 44 | [22 neue Anlagen](../tools/exam_practice.py) mit Tabellen, Liniengrafiken, Abläufen und parallelen Arbeitspaketen |
+| 49 | [Weitere Praxisaufgaben](../tools/practice_101.txt) zu Service, Betrieb, Arbeitsplatz, Daten, Geschäftsmodellen, Projektentscheidungen und WiSo |
+| 86 | [Prüfungsübungen](../tools/exam_cases.txt) zu Arbeitsplatz, Service, vernetztem Betrieb, Datenanalyse, Geschäftsmodellen, Rechnungswesen, Projektarbeit und WiSo |
+| 41 | [21 Anlagen](../tools/exam_practice.py) mit Tabellen, Liniengrafiken, Abläufen und parallelen Arbeitspaketen |
 | 36 | [Sechs Prüfungsfälle](../tools/dossiers.py) mit 20 gemeinsamen Anlagen und 16 nachgerechneten Zahlenaufgaben |
+| 283 | [Rahmenplanabgleich](../tools/syllabus.txt) für Inhalte, die vorher fehlten, mit einer Erklärung zu jeder Option |
 
 Die Fallakte „Sperrmüllportal“ beginnt mit vier Angeboten. Einzelne Angebote kommen wegen fehlender Pflichtfunktionen nicht infrage. Die Monatsrate und der Gesamtpreis können zu unterschiedlichen Entscheidungen führen. Im nächsten Schritt ändert die Gewichtung von Anmeldung und Disposition den Vergleich. Die letzte Frage behandelt die Wirksamkeit des digitalisierten Ablaufs.
 
@@ -87,7 +100,7 @@ Im Ausgangsbestand begannen 300 Aufgaben mit „Glossar ergänzen“ und 575 wei
 
 Tabellen sind direkt in der Frage sichtbar. Auf schmalen Displays und bei größerer Schrift erscheinen die Spaltenwerte untereinander. Liniengrafiken zeigen zusätzlich die genauen Messwerte. Beim Vergrößern bleiben längere Anlagen scrollbar.
 
-Bei Auswahlaufgaben zu Fachbegriffen erklärt Allgorithmus auch die Bedeutung vieler abweichender Optionen. Rechenmodelle nennen die Regel und zeigen die eingesetzten Werte. Bei offenen Antworten stehen Musterlösung und Kriterien zur eigenen Nachprüfung bereit. Alle bestehenden Kennungen und die Lösungsschlüssel für Auswahl-, Zahlen- und Lückenaufgaben wurden beim Vergleich der beiden SQLite-Stände bestätigt.
+Bei jeder Auswahlaufgabe erklärt Allgorithmus jede Option einzeln. Die handgeschriebenen Erklärungen stehen in [feedback.txt](../tools/feedback.txt) und in den Quelldateien der Aufgaben. Rechenmodelle nennen die Regel und zeigen die eingesetzten Werte. Bei offenen Antworten stehen Musterlösung und Kriterien zur eigenen Nachprüfung bereit. Ausgemusterte Kennungen werden nicht wiederverwendet.
 
 Der neue Inhalt besteht aus selbst geschriebenen Beispieldaten, Aufgaben und Lösungen. Öffentliche Prüfungsrückblicke und amtliche Unterlagen dienten der Themenwahl. IHK-Klausuren werden über den Verlag angeboten. Veröffentlichung und Bearbeitung fremder Aufgaben und Grafiken können Nutzungsrechte voraussetzen. Bei erkennbaren Übernahmen ist eine neue Aufgabenidee mit anderer Situation, neuem Datenmaterial und eigenständiger Lösung erforderlich. Die Suche im Bestandskatalog nach Quellenvermerken und Prüfungsbezeichnungen ersetzt keinen Abgleich mit sämtlichen Originalklausuren. [IHK zu Prüfungsaufgaben und Katalogen](https://www.ihk.de/koeln/hauptnavigation/ausbildung/auszubildende/pruefungsaufgaben-und-pruefungskataloge-5209530) · [UrhG § 2](https://www.gesetze-im-internet.de/urhg/__2.html) · [UrhG § 23](https://www.gesetze-im-internet.de/urhg/__23.html)
 

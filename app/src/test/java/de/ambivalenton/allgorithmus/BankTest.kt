@@ -71,13 +71,14 @@ class BankTest {
     @Test fun repeatedQuestionFormsAlternateWhenThePoolAllowsIt() {
         val bank=bundled(RuntimeEnvironment.getApplication())
         if(bank.isEmpty())return
-        val gaps=bank.filter { it.promptPattern=="gap" }.take(8)
-        val cases=bank.filter { it.promptPattern=="gap-case" }.take(8)
-        val pool=gaps+cases
+        val definitions=bank.filter { it.promptPattern=="definition" }.take(8)
+        // Other families, so that the one-per-family rule does not decide the order instead of the wording.
+        val pairs=bank.filter { it.promptPattern=="pair-example" && definitions.none { d->d.family==it.family } }.take(8)
+        val pool=definitions+pairs
         val deck=variedQuestions(pool,10)
         check(deck.size==10 && deck.distinctBy { it.id }.size==10)
         check(deck.zipWithNext().all { (a,b)->a.promptPattern!=b.promptPattern })
-        check(variedQuestions(gaps,10).size==gaps.size)
+        check(variedQuestions(definitions,10).size==definitions.size)
     }
     @Test fun importPreviewDuplicatesMistakesAndResume() {
         val fresh=Mind(emptyList(),emptyList())

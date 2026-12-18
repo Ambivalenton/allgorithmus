@@ -10,6 +10,7 @@ def practice():
     tasks = []
 
     def case(unit_id, unit, prompt, formula, values, compute, level=2):
+        first = len(tasks)
         for i, row in enumerate(values.split()):
             args = [D(n) for n in row.split('/')]
             show = [fmt(a).replace('.', ',') for a in args]
@@ -18,7 +19,7 @@ def practice():
             if '.' in result:
                 label += ' Runde bei Bedarf auf zwei Nachkommastellen.'
             worked = formula.format(*show) + ' = ' + result.replace('.', ',') + ' ' + unit
-            tasks.append((unit_id, unit, label, result, worked, level))
+            tasks.append((unit_id, unit, label, result, worked, level, i, first))
 
     case('A01','GiB','{0} Speichermodule mit je {1} GiB. Wie groß ist der gesamte RAM?',
          '{0} × {1}','2/8 4/16 2/32 4/32',lambda a,b:a*b,1)
@@ -124,5 +125,10 @@ def practice():
          '({1} − {0}) ÷ {0} × 100','200/210 80/84 250/260 150/159',lambda a,b:(b-a)*100/a)
     case('W05','kg','Für eine Modellrechnung gelten {0} g CO₂ je kWh. Wie viel kg CO₂ spart eine Reduktion um {1} kWh?',
          '{0} × {1} ÷ 1000','300/240 400/150',lambda a,b:a*b/1000)
-    assert len(tasks) == 206
+    # IT security: availability as permitted downtime, and the key space of a numeric PIN.
+    case('A09','Stunden','Ein Dienst ist auf {0} % Verfügbarkeit im Jahr ausgelegt. Wie viele Stunden Ausfall sind damit bei 8760 Stunden im Jahr höchstens zulässig?',
+         '(100 − {0}) ÷ 100 × 8760','99 99.9',lambda a:(100-a)/100*8760,2)
+    case('A09','Kombinationen','Eine PIN hat {0} Stellen, jede Stelle ist eine Ziffer von 0 bis 9. Wie viele verschiedene PINs sind möglich?',
+         'Je Stelle 10 Möglichkeiten. 10 hoch {0}','4 6',lambda a:10**int(a),1)
+    assert len(tasks) == 210
     return tasks

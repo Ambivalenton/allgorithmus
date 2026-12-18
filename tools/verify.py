@@ -1,7 +1,7 @@
 """Validate the full shipped bank, release progression and detachable APK."""
 import argparse
 import json
-from math import isclose, isfinite
+from math import ceil, isclose, isfinite, log2
 import re
 from collections import Counter
 from pathlib import Path
@@ -22,19 +22,41 @@ def snapshot(path):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5808
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 3372
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
-    assert Counter(row[10] for row in rows) == dict(single=3161, multi=861, term=566, number=609, text=611)
+    assert Counter(row[10] for row in rows) == dict(single=1501, multi=627, term=419, number=264, text=561)
+    # A lean catalog: retired duplicates stay out, and no code shares a family with a calculation case.
+    retired = dict(line.split('|', 1) for line in (root/'tools/retired.txt').read_text(encoding='utf8').splitlines()
+                   if line.strip() and not line.startswith('#'))
+    codes = {r[0] for r in rows}
+    assert not retired.keys() & codes
+    # Each retired task names the tasks that still cover it.
+    for code, reason in retired.items():
+        cover = re.findall(r'\b(?:[A-Z]\d\d-[A-Z]\d+|[A-Z]\d{3}[A-Z]?|[VZ]\d\d[AB]|[BDINPW]\d\d)\b', reason)
+        assert cover and all(c in codes or c in {r[7] for r in rows} for c in cover), (code, reason)
+    assert all(re.fullmatch(r'P\d{3}[A-Z]', r[0]) for r in rows if re.fullmatch(r'P\d\d', r[7]))
+    families = {}
+    for r in rows:
+        families.setdefault(r[7], []).append(r[0])
+    # Per workplace concept: definition G, practice pair X, one answer without options, optional authored Y.
+    concept_families = {f: sorted(re.sub(r'\d', '', c.split('-')[1]) for c in codes)
+                        for f, codes in families.items() if re.fullmatch(r'[A-Z]\d\d\.\d+', f)}
+    assert len(concept_families) == 600
+    for f, kinds in concept_families.items():
+        core = [k for k in kinds if k != 'Y']
+        assert len(core) == 3 and core[0] == 'G' and core[2] == 'X' and core[1] in 'HLU' and len(kinds) <= 4, (f, kinds)
+    # Two number sets per formula, four steps per calculation case: two calculations, comparison, plan update.
+    assert all(len(codes) == 2 for f, codes in families.items() if re.fullmatch(r'R\d{3}', f))
+    assert all(sorted(c[-1] for c in codes) == list('SVZZ') for f, codes in families.items() if re.fullmatch(r'P\d\d', f))
     transfer_rows = [r for r in rows if re.fullmatch(r'[A-Z]\d\d-Y\d+', r[0])]
     authored = dict(line.split('|', 1) for line in (root/'tools/transfer_cases.txt').read_text(encoding='utf8').splitlines())
-    assert len(transfer_rows) == 600
-    assert {r[0]:r[11] for r in transfer_rows if r[0] in authored} == authored
+    assert {r[0]:r[11] for r in transfer_rows} == authored
     assert len(authored) == 166
     assert all(not re.search(r'Im Handbuch wurde .* eingetragen|^Glossar ergänzen[.]', r[11], re.I) for r in rows)
     transfer_gaps = [r for r in rows if re.fullmatch(r'[A-Z]\d{2}-H\d+', r[0])]
-    assert len(transfer_gaps) == 300
+    assert len(transfer_gaps) == 200
     intros = Counter(' '.join(r[11].split()[:3]) for r in rows)
     assert intros.most_common(1)[0][1] <= 90, intros.most_common(5)
     assert {'gap', 'gap-case'} == {json.loads(r[14])['pattern'] for r in transfer_gaps}
@@ -50,10 +72,11 @@ def check(rows):
             for alias in data['criteria'][0]:
                 assert not re.search(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', prompt, re.I), (code, alias)
         counts[area,kind] += 1
-        if data.get('optionFeedback'):
-            assert len(data['options']) == len(data['optionFeedback']),code
+        if kind in ('single', 'multi'):
+            # Every option explains itself, whichever answer was chosen.
+            assert len(data['options']) == len(data['optionFeedback']) == 4, code
             assert all(data['optionFeedback']),code
-        if re.fullmatch(r'[A-Z]\d{2}-[GF]\d+',code):
+        if re.fullmatch(r'[A-Z]\d{2}-G\d+',code):
             for alias in data['criteria'][0]:
                 if len(alias)>4 or alias.isupper() and len(alias)>=3:
                     assert not re.search(r'(?<!\w)'+re.escape(alias)+r'(?!\w)',prompt,re.I),(code,alias)
@@ -87,7 +110,7 @@ def check(rows):
     assert [float(r[12]) for r in rows if r[0].startswith('J') and r[10]=='number']==values
     assert [float(r[12]) for r in rows if r[0].startswith("H") and r[10]=="number"]==[2600-690-120,12000/80000*100,80/100*100,1024*768*24/8/1024]
     exhibits=[r for r in rows if 'figure' in json.loads(r[14])]
-    assert len(exhibits)==86 and len({r[7] for r in exhibits})==43
+    assert len(exhibits)==83 and len({r[7] for r in exhibits})==42
     for row in exhibits:
         fig=json.loads(row[14])['figure']
         code=row[0]
@@ -102,7 +125,7 @@ def check(rows):
             assert max(int(pair[1]) for pair in fig['rows'])>0,code
         family=visual_families.setdefault(row[7],[])
         family.append(fig)
-    assert all(len(figures)==2 and figures[0]==figures[1] for figures in visual_families.values())
+    assert all(len(figures) in (1,2) and figures[0]==figures[-1] for figures in visual_families.values())
     assert [int(r[12]) for r in exhibits if r[10]=='number' and r[0].startswith('V')]==[
         5-3,1+5+6,750*8//100,(90+30+10)*1500//1000,75-60,2**5-4,
         (42-12)*100//60,(4+5+5+6+40)//5,1680//(840-480-120),12+18,
@@ -111,7 +134,7 @@ def check(rows):
     new_numbers={
         'Z02B':100+8+11+6,'Z03B':89-24,'Z04B':10+2+3+0,'Z05B':3*145+12,
         'Z06B':250*68/100,'Z08B':48-24,'Z10B':24-8,'Z11B':3,'Z12B':20*(35-11)+40*(18-7),
-        'Z13B':1000*.06-40,'Z14B':(90-45)/90*100,'Z16B':7-4,'Z17B':120000/(190000+110000)*100,
+        'Z13B':1000*.06-40,'Z16B':7-4,'Z17B':120000/(190000+110000)*100,
         'Z18B':4000-3300,'Z19B':113-107,'Z20B':5150-4800,
         'U008':9000*8/60/60,'U024':7200-2100,'U027':540/18,'U033':55*32*.9*.98+36.40,
         'U036':2400-1850-300,'U038':24000/160000*100,'U039':230000/200000,
@@ -123,9 +146,28 @@ def check(rows):
     for code,expected in new_numbers.items():
         assert isclose(numeric[code],expected),code
     extensions=[r for r in rows if r[0][:1] in ('U','Z')]
-    assert len(extensions)==132
+    assert len(extensions)==127
     assert {r[4] for r in extensions}==set(range(1,13))
     assert len({json.loads(r[14])['features'][0] for r in extensions})==5
+    # Tasks that close gaps against the training regulations: every option explains itself,
+    # and each number is recomputed here from the premises in the prompt.
+    syllabus=[r for r in rows if re.fullmatch(r'L\d{3}', r[0])]
+    assert len(syllabus)==283 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
+    for row in syllabus:
+        meta=json.loads(row[14])
+        if row[10] in ('single','multi'):
+            assert len(meta['optionFeedback'])==4 and all(meta['optionFeedback']),row[0]
+    syllabus_numbers={
+        'L048':20,'L079':2+1+2+1,'L083':ceil(log2(1000+1)),'L091':2/40*100,'L094':3/12*100,
+        'L105':9,'L110':38,'L112':48000/1600,'L114':round(5500*.9524+6000*.9070-10000),
+        'L117':2*360/(30-10),'L122':48000/4+(48000-48000/4)*.08,'L149':10000*(9+1.27)/100*90/360,
+        'L162':25000,'L167':27,'L185':38*13.90,'L198':3000-350-630,'L199':1840-40,'L210':16,
+        'L211':5,'L225':60*5/100,'L259':7600-4300,'L271':(123-120)/120*100,'L272':4-2.5,'L276':24,
+    }
+    found={r[0]:float(r[12]) for r in syllabus if r[10]=='number'}
+    assert found.keys()==syllabus_numbers.keys()
+    for code,expected in syllabus_numbers.items():
+        assert isclose(found[code],expected),code
     # The complete case must remain readable regardless of task, format or filter.
     dossiers = {}
     dossier_numbers = {}

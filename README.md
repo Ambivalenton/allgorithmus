@@ -1,6 +1,6 @@
 # Allgorithmus
 
-Offline-Quiz und Sternenreise für **Kaufleute für Digitalisierungsmanagement**. Die Android-App enthält 5.808 eigenständig erstellte Übungen und hilft dir, dich auf AP1, AP2 und das Fachgespräch vorzubereiten.
+Offline-Quiz und Sternenreise für **Kaufleute für Digitalisierungsmanagement**. Die Android-App enthält 3.372 eigenständig erstellte Übungen und hilft dir, dich auf AP1, AP2 und das Fachgespräch vorzubereiten.
 
 **[Allgorithmus.apk herunterladen](https://github.com/Ambivalenton/allgorithmus/releases/latest/download/Allgorithmus.apk)** · [Aktuelles Release mit SHA-256-Prüfsumme](https://github.com/Ambivalenton/allgorithmus/releases/latest)
 
