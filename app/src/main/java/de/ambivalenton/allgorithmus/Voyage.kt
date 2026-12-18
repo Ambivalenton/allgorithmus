@@ -62,7 +62,8 @@ const val EXAM_EVERY=4
 }
 @Serializable data class Played(val id:String,val field:Int,val format:Format,val correct:Boolean,val skipped:Boolean,val gain:Double,val seal:Seal,
                               val subject:String="")
-@Serializable data class Step(val label:String,val energy:Double,val focus:Double,val kind:StepKind,val module:Int=-1)
+/** One step of an ignition: the running energy and focus after it, and [times], the factor it applied to focus (1 = none). */
+@Serializable data class Step(val label:String,val energy:Double,val focus:Double,val kind:StepKind,val module:Int=-1,val times:Double=1.0)
 @Serializable data class Ignition(val steps:List<Step>,val gain:Double,val before:Double,val after:Double,val correct:Boolean,
                                   val funds:Int,val card:Card,val skipped:Boolean,val points:Int,val penalty:Double=0.0,
                                   val base:Double=0.0,val shield:Boolean=false,val streak:Int=0) {
@@ -487,7 +488,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     val fmt=card.format
     var e=fmt.energy.toDouble()
     var x=fmt.focus.toDouble()
-    fun step(label:String,kind:StepKind,module:Int=-1){steps+=Step(label,e,x,kind,module)}
+    fun step(label:String,kind:StepKind,module:Int=-1,times:Double=1.0){steps+=Step(label,e,x,kind,module,times)}
     step(fmt.title,StepKind.BASE)
     val star=stars[fmt] ?: 0
     if(star>0){e+=star*fmt.starEnergy;x+=star*fmt.starFocus;step("${fmt.star} · Stufe $star",StepKind.BASE)}
@@ -528,14 +529,14 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     when(card.seal) {
         // Trying new material pays: a newcomer with recognition cards only still wins the first landing.
         Seal.NEW->{x+=1;step("Neu · +1 Fokus",StepKind.SEAL)}
-        Seal.FOCUS->{x*=2;step("Lernfokus ×2",StepKind.SEAL)}
-        Seal.REMATCH->{x*=3;step("Revanche ×3",StepKind.SEAL)}
+        Seal.FOCUS->{x*=2;step("Lernfokus ×2",StepKind.SEAL,times=2.0)}
+        Seal.REMATCH->{x*=3;step("Revanche ×3",StepKind.SEAL,times=3.0)}
         else->{}
     }
-    if(card.case){x*=2;step("Fallakte ×2",StepKind.SEAL)}
-    if(Rule.NOVA in f.rules){x*=2;step("Supernova ×2",StepKind.SEAL)}
+    if(card.case){x*=2;step("Fallakte ×2",StepKind.SEAL,times=2.0)}
+    if(Rule.NOVA in f.rules){x*=2;step("Supernova ×2",StepKind.SEAL,times=2.0)}
     val series=streak+1
-    if(series>=2){x*=streakFactor(series);step("Serie $series · ×"+factorText(streakFactor(series)),StepKind.STREAK)}
+    if(series>=2){x*=streakFactor(series);step("Serie $series · ×"+factorText(streakFactor(series)),StepKind.STREAK,times=streakFactor(series))}
     var funds=if(card.seal==Seal.DUE)2 else 0
     if(funds>0)steps+=Step("Fällig gelöst · +2 Funken",e,x,StepKind.MONEY)
     val ctx=Ctx(this,f,card,q,forecast,series,rng(97))
@@ -553,16 +554,16 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
         if(pareto && m.key!="pareto")effect=if(i==strongest)effect.twice() else effect.scaled(.8)
         if(!effect.empty) {
             e+=effect.e;x+=effect.f;x*=effect.x;funds+=effect.funds
-            step(m.def.name,if(effect.funds>0 && effect.e==0.0 && effect.f==0.0 && effect.x==1.0)StepKind.MONEY else StepKind.MODULE,m.uid)
+            step(m.def.name,if(effect.funds>0 && effect.e==0.0 && effect.f==0.0 && effect.x==1.0)StepKind.MONEY else StepKind.MODULE,m.uid,effect.x)
         }
         when(m.edition) {
             Edition.CHROME->{e+=50;step(m.def.name+" · Chrom",StepKind.EDITION,m.uid)}
             Edition.NEBULA->{x+=10;step(m.def.name+" · Nebel",StepKind.EDITION,m.uid)}
-            Edition.AURORA->{x*=1.5;step(m.def.name+" · Polarlicht",StepKind.EDITION,m.uid)}
+            Edition.AURORA->{x*=1.5;step(m.def.name+" · Polarlicht",StepKind.EDITION,m.uid,1.5)}
             else->{}
         }
     }
-    if(card.edition==Edition.AURORA){x*=1.5;step("Polarlicht ×1,5",StepKind.EDITION)}
+    if(card.edition==Edition.AURORA){x*=1.5;step("Polarlicht ×1,5",StepKind.EDITION,times=1.5)}
     x=max(1.0,x)
     e=max(0.0,e)
     val gain=floor(e*x)

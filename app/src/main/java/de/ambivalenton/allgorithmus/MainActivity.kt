@@ -224,8 +224,9 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
 @Composable internal fun Fold(label:String,hint:String,open:Boolean,onToggle:()->Unit,children:@Composable ColumnScope.()->Unit) {
     val shape by animateDpAsState(if(open)24.dp else 30.dp,spring(.7f,440f),label="Menü")
     val turn by animateFloatAsState(if(open)180f else 0f,label="Pfeil")
+    val fx=LocalSound.current
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(shape)).background(GlassFill).border(1.dp,Hairline,RoundedCornerShape(shape))) {
-        Line(Modifier.clickable(onClick=onToggle).heightIn(min=58.dp).padding(horizontal=18.dp,vertical=10.dp)) {
+        Line(Modifier.clickable { fx.flip(!open);onToggle() }.heightIn(min=58.dp).padding(horizontal=18.dp,vertical=10.dp)) {
             Column(Modifier.weight(1f)) {
                 Title(label,17)
                 if(hint.isNotBlank())Copy(hint,size=13)
@@ -238,9 +239,11 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     }
 }
 @Composable fun Toggle(label:String,checked:Boolean,info:String="",update:(Boolean)->Unit) {
-    Line(Modifier.clickable { update(!checked) }.heightIn(min=48.dp)) {
+    val fx=LocalSound.current
+    val flip={ on:Boolean-> fx.flip(on);update(on) }
+    Line(Modifier.clickable { flip(!checked) }.heightIn(min=48.dp)) {
         Column(Modifier.weight(1f)) { Copy(label,Milk,16);if(info.isNotBlank())Copy(info,size=13) }
-        Switch(checked,update)
+        Switch(checked,flip)
     }
 }
 

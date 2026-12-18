@@ -5,6 +5,8 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
@@ -14,8 +16,11 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.*
 
 internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
@@ -125,12 +130,24 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
     }
 }
 
-/** Score towards the target of the current fight. The bar turns gold once the target is reached. */
-@Composable fun TargetGauge(score:Double,target:Double,modifier:Modifier=Modifier,label:String="Ziel") {
+/**
+ * Score towards the target of the current fight. The bar turns gold once the target is reached; crossing it flashes once.
+ * [animate] off means the caller already counts the score up. A new [surge] sends a short pulse through the bar.
+ */
+@Composable fun TargetGauge(score:Double,target:Double,modifier:Modifier=Modifier,label:String="Ziel",animate:Boolean=true,surge:Int=0) {
     val calm=LocalCalm.current
     val fraction=(score/target.coerceAtLeast(1.0)).toFloat().coerceIn(0f,1f)
-    val shown by animateFloatAsState(fraction,if(calm)snap() else spring(.78f,190f),label="Zielbalken")
+    val shown by animateFloatAsState(fraction,if(calm || !animate)snap() else spring(.78f,190f),label="Zielbalken")
     val done=score>=target
+    val flash=remember { Animatable(0f) }
+    var reached by remember { mutableStateOf(done) }
+    LaunchedEffect(done) {
+        if(done && !reached && !calm) { flash.snapTo(1f);flash.animateTo(0f,tween(900,easing=LinearOutSlowInEasing)) }
+        reached=done
+    }
+    LaunchedEffect(surge) {
+        if(surge>0 && !calm && flash.value<.5f) { flash.snapTo(.55f);flash.animateTo(0f,tween(520,easing=LinearOutSlowInEasing)) }
+    }
     val fill=if(done)Honey else Volt
     val track=Haze.copy(.18f)
     val gap=Night.copy(.4f)
@@ -140,11 +157,13 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
         progressBarRangeInfo=ProgressBarRangeInfo(fraction,0f..1f)
     },verticalArrangement=Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment=Alignment.Bottom) {
-            Label(label.uppercase(),Haze,Modifier.weight(1f))
-            Digit(number(score),18,if(done)Honey else Milk)
+            Label(label,Haze,Modifier.weight(1f))
+            Digit(number(score),18,if(done)Honey else Milk,Modifier.graphicsLayer {
+                scaleX=1f+.16f*flash.value;scaleY=scaleX;transformOrigin=TransformOrigin(1f,1f)
+            })
             Text(" / "+number(target),color=Haze,style=digits,fontSize=14.sp)
         }
-        Canvas(Modifier.fillMaxWidth().height(12.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(12.dp).graphicsLayer { scaleY=1f+.3f*flash.value }) {
             val r=CornerRadius(size.height/2)
             drawRoundRect(track,cornerRadius=r)
             if(shown>0f) {
@@ -153,6 +172,13 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
                 val x=(w*((t*1.7f)%1f))
                 if(!calm && w>24f)drawRect(Brush.horizontalGradient(listOf(Color.Transparent,Color.White.copy(.35f),Color.Transparent),
                     x-18f,x+18f),Offset(max(0f,x-18f),0f),Size(min(36f,w-max(0f,x-18f)),size.height))
+                if(flash.value>0f) {
+                    drawRoundRect(Color.White.copy(.5f*flash.value),size=Size(w,size.height),cornerRadius=r)
+                    // The glow stays a flat oval around the head of the bar, never over the numbers above it.
+                    val g=size.height*(1.1f+1.6f*flash.value)
+                    drawOval(Brush.radialGradient(listOf(Color.White.copy(.8f*flash.value),fill.copy(.45f*flash.value),Color.Transparent),
+                        Offset(w,size.height/2),g),Offset(w-g,size.height*-.2f),Size(2*g,size.height*1.4f))
+                }
             }
             for(q in 1..3)drawLine(gap,Offset(size.width*q/4,2f),Offset(size.width*q/4,size.height-2f),1.dp.toPx())
         }
@@ -196,105 +222,211 @@ private fun icon(kind:StepKind)=when(kind) {
     StepKind.BASE->19; StepKind.CHAIN->2; StepKind.SEAL->9; StepKind.STREAK->G.TARGET; StepKind.MODULE->15
     StepKind.EDITION->8; StepKind.PENALTY->6; StepKind.SHIELD->G.SHIELD; StepKind.MONEY->G.COIN; StepKind.RESULT->25
 }
+@Composable private fun stepColor(kind:StepKind)=when(kind) {
+    StepKind.MODULE->Volt; StepKind.SEAL,StepKind.STREAK->Flare; StepKind.PENALTY->Rose; StepKind.EDITION->Iris
+    StepKind.MONEY->Sea; else->Honey
+}
+
+/** Dwell time per step: slow at first, then faster and faster, like a counter gathering speed. Long cascades are squeezed. */
+internal fun cascadeTimes(n:Int,speed:Int):LongArray {
+    val first=if(speed>=2)250.0 else 440.0
+    val least=if(speed>=2)75.0 else 125.0
+    val raw=DoubleArray(n) { k->max(least,first*.8.pow(k)) }
+    val cap=if(speed>=2)1900.0 else 3300.0
+    // Only the part above 60 ms shrinks: the order stays, no step gets shorter than 60 ms.
+    val floor=60.0
+    val squeeze=((cap-floor*n)/(raw.sum()-floor*n).coerceAtLeast(1.0)).coerceIn(0.0,1.0)
+    return LongArray(n) { k->(floor+(raw[k]-floor)*squeeze).roundToLong() }
+}
+
+/** The thrust after step [k]: energy times focus, after the last step the floored gain. */
+internal fun Ignition.thrustAt(k:Int):Double {
+    if(k<0 || !correct)return 0.0
+    val s=steps[k]
+    return if(s.kind==StepKind.RESULT)gain else max(0.0,s.energy*s.focus)
+}
 
 /**
- * The ignition plays step by step: card, chain, seals, series, modules from left to right.
- * Energy is counted in blue, focus in red, and the product lands on the target gauge.
+ * What a step changed, as short tags: energy ("+15", second = false) and focus ("+3" or "×2", second = true).
+ * Tags the label already shows, such as "Lernfokus ×2", stay out.
+ */
+internal fun stepChanges(prev:Step?,s:Step):List<Pair<String,Boolean>> {
+    if(prev==null || s.kind==StepKind.RESULT || s.kind==StepKind.PENALTY || s.kind==StepKind.SHIELD)return emptyList()
+    val out=ArrayList<Pair<String,Boolean>>()
+    val de=s.energy-prev.energy
+    if(abs(de)>=.5)out+=(if(de>0)"+"+fmt(de) else "−"+fmt(-de)) to false
+    val times=if(s.times>0)s.times else 1.0
+    val added=s.focus/times-prev.focus
+    if(abs(added)>=.05)out+=(if(added>0)"+"+fmt(added) else "−"+fmt(-added)) to true
+    if(abs(times-1)>1e-9)out+=("×"+factorText(times)) to true
+    return out.filter { it.first !in s.label }
+}
+
+/** The pop of a step: bigger jumps kick harder, a loss shrinks for a moment. */
+private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln(4.0)).coerceIn(0.0,1.0)).toFloat()
+
+/** A readout in the colour of its channel; it lights up while its value changes. */
+@Composable private fun Channel(text:String,color:Color,lit:Boolean,scale:Float) {
+    Box(Modifier.graphicsLayer { scaleX=scale;scaleY=scale }.clip(RoundedCornerShape(12.dp)).background(if(lit)color else color.copy(.16f))
+        .padding(horizontal=9.dp,vertical=3.dp)) { Digit(text,20,if(lit)Ink else color) }
+}
+
+/**
+ * The ignition counts up step by step: card, mixing, seals, series and modules from left to right.
+ * Every step pushes energy (blue) or focus (red) and with them the thrust, which climbs the target gauge at once,
+ * faster and faster, with a tick that grows stronger. The last step lands with a knock; crossing the target flashes.
+ * A tap during the count jumps to the end, a tap afterwards opens the steps. Reduced motion shows the result at once.
  */
 @Composable fun IgnitionCascade(ig:Ignition,target:Double,speed:Int=1,modifier:Modifier=Modifier) {
     val calm=LocalCalm.current
     val fx=LocalSound.current
     val steps=ig.steps
     val n=steps.size
+    val counting=ig.correct && !calm && n>1
+    val staged=counting || (ig.penalty>0 && !calm)
     var replay by remember(ig) { mutableIntStateOf(0) }
     var open by remember(ig) { mutableStateOf(false) }
-    val clock=remember(ig,replay) { Animatable(if(calm)n.toFloat() else 0f) }
-    LaunchedEffect(clock) {
-        if(!calm) {
-            val per=(if(speed>=2)120 else 230).coerceAtMost(2400/n.coerceAtLeast(1))
-            clock.animateTo(n.toFloat(),tween(per*n,easing=LinearEasing))
+    var rushed by remember(ig,replay) { mutableStateOf(false) }
+    var index by remember(ig,replay) { mutableIntStateOf(if(counting)0 else n-1) }
+    var done by remember(ig,replay) { mutableStateOf(!staged) }
+    var landed by remember(ig,replay) { mutableStateOf(false) }
+    val roll=remember(ig,replay) { Animatable(if(counting)0f else 1f) }
+    val kick=remember(ig,replay) { Animatable(0f) }
+    val crossing=ig.before<target && ig.after>=target
+    fun land() {
+        if(landed)return
+        landed=true
+        when {
+            ig.correct->{ fx.land(crossing);fx.cue(if(crossing)Cue.DAY else Cue.HIT_A,haptic=false) }
+            ig.skipped->fx.tick(.35f)
+            else->fx.cue(Cue.LEARN)
         }
     }
-    val index=floor(clock.value).toInt().coerceIn(0,n-1)
-    val done=clock.value>=n
-    LaunchedEffect(index,done) {
-        if(calm)return@LaunchedEffect
-        val step=steps[index]
-        when {
-            done && ig.correct->fx.cue(if(ig.gain>=target)Cue.DAY else Cue.HIT_A)
-            done && ig.penalty>0->fx.cue(Cue.LEARN)
-            !done && step.kind==StepKind.MODULE->fx.cue(Cue.SPARK)
+    LaunchedEffect(ig,replay,rushed) {
+        if(!counting || rushed) {
+            if(!rushed && staged)delay(380)
+            index=n-1;roll.snapTo(1f);kick.snapTo(0f);done=true
+            land()
+            return@LaunchedEffect
         }
+        val times=cascadeTimes(n,speed)
+        for(k in 0 until n) {
+            index=k
+            roll.snapTo(0f)
+            val from=ig.thrustAt(k-1)
+            val to=ig.thrustAt(k)
+            val ratio=if(from>0)to/from else 2.0
+            val heavy=k>0 && (steps[k].times>=1.5 || ratio>=1.8)
+            fx.tick(.2f+.8f*k/(n-1).coerceAtLeast(1),heavy)
+            if(heavy)fx.cue(Cue.SPARK)
+            launch { kick.snapTo(kickOf(ratio));kick.animateTo(0f,spring(.32f,420f)) }
+            roll.animateTo(1f,tween((times[k]*.7).toInt().coerceAtLeast(40),easing=FastOutSlowInEasing))
+            delay((times[k]*.3).toLong())
+        }
+        delay(if(speed>=2)110 else 200)
+        done=true
+        land()
     }
     val current=steps[index]
     val previous=steps.getOrNull(index-1)
-    val shownGain=if(done)ig.gain else 0.0
-    val tone=when { ig.correct->Honey; ig.penalty>0->Rose; else->Haze }
-    val pop by animateFloatAsState(if(done && !calm)1f else 0f,if(calm)snap() else spring(.38f,260f),label="Schub")
-    val volt=Volt
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
-        .background(Brush.linearGradient(listOf(Panel,tone.copy(.13f))))
-        .border(1.dp,tone.copy(.35f),RoundedCornerShape(26.dp))
-        .drawBehind {
-            if(pop<=0f || !ig.correct)return@drawBehind
-            val o=Offset(size.width*.82f,size.height*.18f)
-            for(k in 0 until 18) {
-                val a=k*2.39996f
-                val d=(18+pop*(40+7*(k%5))).dp.toPx()
-                star(o+Offset(cos(a),sin(a))*d,(2+2*(k%3)).dp.toPx()*(1.2f-pop*.6f),(if(k%2==0)tone else volt).copy(.8f*(1.4f-pop).coerceIn(0f,1f)))
+    val r=roll.value
+    val thrust=ig.thrustAt(index-1)+(ig.thrustAt(index)-ig.thrustAt(index-1))*r
+    val score=when { ig.correct->ig.before+thrust; done->ig.after; else->ig.before }
+    val fresh=steps.any { it.kind==StepKind.SHIELD } && !ig.shield
+    val tone=when { ig.correct->Honey; ig.penalty>0->Rose; ig.skipped->Iris; ig.shield || fresh->Sea; else->Rose }
+    val spoken=when {
+        ig.correct && done->"Zündung: Schub plus ${number(ig.gain)}. Ziel ${number(ig.after)} von ${number(target)}"
+        ig.correct->"Zündung läuft"
+        else->"${missTitle(ig,fresh)}. ${missText(ig,fresh)} Ziel ${number(score)} von ${number(target)}"
+    }
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+        .background(Brush.verticalGradient(listOf(tone.copy(.10f),tone.copy(.03f)))),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.fillMaxWidth().testTag("ignition")
+            .clickable(onClickLabel=if(done)(if(open)"Schritte schließen" else "Schritte zeigen") else "Überspringen") {
+                if(!done)rushed=true else open=!open
             }
-        }
-        .testTag("ignition").clickable { open=!open }.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Line {
-            Column(Modifier.weight(1f)) {
-                Label(when { ig.correct->"ZÜNDUNG"; ig.skipped->"WEISS ICH NICHT"; ig.shield->"ABGEFANGEN"; ig.penalty>0->"ABZUG"; else->"KEIN SCHUB" },tone)
-                AnimatedContent(current.label,Modifier.clipToBounds(),transitionSpec={
-                    if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
-                    else (slideInVertically { it/2 }+fadeIn()) togetherWith (slideOutVertically { -it/2 }+fadeOut())
-                },label="Schritt") { text-> Copy(text,Milk,15) }
+            .clearAndSetSemantics {
+                contentDescription=spoken
+                if(done)liveRegion=LiveRegionMode.Polite
+                progressBarRangeInfo=ProgressBarRangeInfo((score/target.coerceAtLeast(1.0)).toFloat().coerceIn(0f,1f),0f..1f)
+                onClick(if(done)(if(open)"Schritte schließen" else "Schritte zeigen") else "Überspringen") {
+                    if(!done)rushed=true else open=!open
+                    true
+                }
             }
-            Glyph(icon(current.kind),tone,Modifier.size(26.dp).graphicsLayer { rotationZ=if(calm)0f else (clock.value%1f)*20f })
-        }
-        if(ig.correct || ig.skipped || current.kind!=StepKind.PENALTY) {
-            val e=if(current.kind==StepKind.RESULT && !ig.correct)0.0 else current.energy
-            val f=if(current.kind==StepKind.RESULT && !ig.correct)0.0 else current.focus
-            val highlight=when {
-                previous==null->0
-                current.energy!=previous.energy->1
-                current.focus!=previous.focus->2
-                else->0
+            .padding(start=14.dp,end=14.dp,top=12.dp,bottom=if(open)4.dp else 12.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+            if(ig.correct) {
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Glyph(icon(current.kind),stepColor(current.kind),Modifier.size(20.dp).graphicsLayer { rotationZ=kick.value*120f })
+                    AnimatedContent(index,Modifier.weight(1f).clipToBounds(),transitionSpec={
+                        if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
+                        else (slideInVertically(tween(150)) { it }+fadeIn(tween(110))) togetherWith (slideOutVertically(tween(120)) { -it }+fadeOut(tween(80)))
+                    },label="Schritt") { k->
+                        val s=steps[k]
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                            BasicText(if(s.kind==StepKind.RESULT)"Schub" else s.label,Modifier.weight(1f,fill=false),
+                                TextStyle(color=Milk,fontFamily=Grotesk,fontWeight=FontWeight.SemiBold,fontSize=15.sp,lineHeight=19.sp),
+                                maxLines=1,autoSize=TextAutoSize.StepBased(11.sp,15.sp,.5.sp))
+                            for((text,focus) in stepChanges(steps.getOrNull(k-1),s))
+                                Text(text,color=if(focus)Flare else Volt,style=numerals,fontWeight=FontWeight.Bold,fontSize=14.sp,maxLines=1)
+                        }
+                    }
+                }
+                val changedE=previous!=null && current.energy!=previous.energy && !done
+                val changedF=previous!=null && current.focus!=previous.focus && !done
+                val e=(previous?.energy ?: current.energy)+(current.energy-(previous?.energy ?: current.energy))*r
+                val f=(previous?.focus ?: current.focus)+(current.focus-(previous?.focus ?: current.focus))*r
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    Channel(number(max(0.0,e)),Volt,changedE,if(changedE)1f+kick.value else 1f)
+                    Text("×",Modifier.padding(horizontal=6.dp),Haze,fontSize=18.sp,fontWeight=FontWeight.Bold)
+                    Channel(fmt(max(0.0,f)),Flare,changedF,if(changedF)1f+kick.value else 1f)
+                    Text("=",Modifier.padding(start=10.dp,end=8.dp),Haze,fontSize=18.sp,fontWeight=FontWeight.Bold)
+                    BasicText("+"+number(thrust),Modifier.weight(1f).graphicsLayer {
+                        scaleX=1f+kick.value*.8f;scaleY=scaleX;transformOrigin=TransformOrigin(1f,.5f)
+                    },numerals.copy(color=if(done)Honey else Milk,fontWeight=FontWeight.Bold,fontSize=30.sp,lineHeight=34.sp,
+                        textAlign=androidx.compose.ui.text.style.TextAlign.End),maxLines=1,autoSize=TextAutoSize.StepBased(15.sp,30.sp,1.sp))
+                }
+            } else {
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Glyph(when { ig.skipped->22; ig.shield || fresh->G.SHIELD; else->6 },tone,Modifier.size(22.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(missTitle(ig,fresh),color=tone,fontFamily=Grotesk,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp)
+                        Copy(missText(ig,fresh),Milk.copy(.78f),13)
+                    }
+                    if(ig.penalty>0)Digit("−"+number(ig.penalty),20,Rose)
+                }
             }
-            Thrust(e,f,20,highlight=if(done)0 else highlight)
-        }
-        if(ig.penalty>0)Line {
-            Glyph(6,Rose,Modifier.size(20.dp))
-            Copy("Abzug vom Kampfstand",Rose,14,Modifier.weight(1f))
-            Digit("−"+number(ig.penalty),20,Rose)
-        }
-        AnimatedVisibility(done && ig.correct) {
-            Line(Modifier.graphicsLayer { scaleX=1f+.12f*pop*(1-pop);scaleY=scaleX }) {
-                Title("Schub",22,Honey,Modifier.weight(1f))
-                Digit("+"+number(shownGain),30,Honey)
-            }
-        }
-        if(done)TargetGauge(ig.after,target)
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-            repeat(n) { k->
-                val c=steps[k]
-                val color=when(c.kind){StepKind.MODULE->Volt;StepKind.SEAL,StepKind.STREAK->Flare;StepKind.PENALTY->Rose;StepKind.EDITION->Iris;StepKind.MONEY->Sea;else->Honey}
-                Box(Modifier.weight(1f).height(4.dp).background(if(k<=index)color else Haze.copy(.18f),CircleShape))
+            TargetGauge(score,target,animate=!ig.correct,surge=if(done && ig.correct)1 else 0)
+            if(ig.correct)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+                repeat(n) { k->
+                    Box(Modifier.weight(1f).height(3.dp).background(if(k<=index)stepColor(steps[k].kind) else Haze.copy(.18f),CircleShape))
+                }
             }
         }
         AnimatedVisibility(open) {
-            Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.padding(start=14.dp,end=14.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                 for((k,s) in steps.withIndex())Line {
-                    Glyph(icon(s.kind),if(k==index)Honey else Haze,Modifier.size(18.dp))
+                    Glyph(icon(s.kind),if(k==index)stepColor(s.kind) else Haze,Modifier.size(18.dp))
                     Copy(s.label,if(k==index)Milk else Haze,14,Modifier.weight(1f))
                     if(s.kind==StepKind.PENALTY)Digit(number(-s.energy),14,Rose)
                     else if(s.kind!=StepKind.RESULT || ig.correct)Text(number(s.energy)+" × "+fmt(s.focus),color=Haze,style=digits,fontSize=13.sp)
                 }
-                if(!calm)TextButton({replay++}) { Glyph(20,Iris,Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Erneut abspielen") }
+                if(!calm && ig.correct)TextButton({replay++}) { Glyph(20,Iris,Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Erneut abspielen") }
             }
         }
     }
+}
+private fun missTitle(ig:Ignition,fresh:Boolean)=when {
+    ig.skipped->"Weiß ich nicht"
+    ig.shield->"Abgefangen"
+    fresh->"Neue Karte"
+    ig.penalty>0->"Abzug"
+    else->"Kein Schub"
+}
+private fun missText(ig:Ignition,fresh:Boolean)=when {
+    ig.skipped->"Der Zug ist verbraucht, deine Serie bleibt."
+    ig.shield->ig.steps.first { it.kind==StepKind.SHIELD }.label.substringBefore(" · ")+". Deine Serie bleibt."
+    fresh->"Erste Begegnung: kein Schub, aber deine Serie bleibt."
+    ig.penalty>0->"Die Auditorin nimmt 25 % deines Kampfstands."
+    else->"Diesmal kein Schub. Die Serie beginnt von vorn."
 }

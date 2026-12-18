@@ -61,6 +61,7 @@ private val trainerQuestions=listOf(
 /** Profile, diagnosis, packages and design. */
 @Composable fun Lab(vm:Cabin,close:()->Unit) {
     val context=LocalContext.current
+    val fx=LocalSound.current
     val mind=vm.mind
     val log=mind.history
     val meta=vm.state.meta
@@ -161,7 +162,11 @@ private val trainerQuestions=listOf(
                         Label("ANZAHL",Haze,Modifier.weight(1f))
                         Digit("$amount",20,Honey)
                     }
-                    Slider(amount.toFloat(),{ amount=((it/5f).roundToInt()*5).coerceIn(5,PROMPT_MAX);copied=false },
+                    Slider(amount.toFloat(),{
+                            val next=((it/5f).roundToInt()*5).coerceIn(5,PROMPT_MAX)
+                            if(next!=amount)fx.notch(.2f+.6f*next/PROMPT_MAX)
+                            amount=next;copied=false
+                        },
                         Modifier.fillMaxWidth().testTag("prompt-amount").semantics { contentDescription="Anzahl der Aufgaben" },
                         valueRange=5f..PROMPT_MAX.toFloat(),steps=PROMPT_MAX/5-2,
                         colors=SliderDefaults.colors(thumbColor=Honey,activeTrackColor=Honey,inactiveTrackColor=Haze.copy(.25f),

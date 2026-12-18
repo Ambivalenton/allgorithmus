@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.zIndex
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -194,7 +195,13 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
                     .pointerInput(m.uid,i,editable) {
                         if(editable)detectDragGesturesAfterLongPress(
                             onDragStart={ dragging=i;offset=0f;fx.cue(Cue.TAP) },
-                            onDrag={ change,amount-> change.consume();offset+=amount.x },
+                            onDrag={ change,amount->
+                                change.consume()
+                                val was=(offset/slot).roundToInt()
+                                offset+=amount.x
+                                // A notch each time the module passes a neighbour's slot.
+                                if((offset/slot).roundToInt()!=was && (i+(offset/slot).roundToInt()) in modules.indices)fx.notch()
+                            },
                             onDragEnd={
                                 val to=(i+(offset/slot).roundToInt()).coerceIn(0,modules.lastIndex)
                                 dragging=-1;offset=0f
@@ -211,6 +218,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
 
 @Composable fun ModuleSheet(vm:Cabin,v:Voyage,m:Owned,close:()->Unit) {
     val d=m.def
+    val fx=LocalSound.current
     val color=tint(d.family)
     val index=v.modules.indexOfFirst { it.uid==m.uid }
     val canEdit=v.fight?.active?.let { it<0 } ?: true
@@ -237,7 +245,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
             if(d.key=="nutzwertanalyse") {
                 Label("GEWICHTETES FORMAT")
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    for(f in Format.entries)FilterChip(m.param==f.ordinal,{vm.weigh(m.uid,f)},{Text(f.title)},enabled=canEdit)
+                    for(f in Format.entries)FilterChip(m.param==f.ordinal,{fx.notch();vm.weigh(m.uid,f)},{Text(f.title)},enabled=canEdit)
                 }
             }
             if(index>=0 && v.modules.size>1)Line {
@@ -364,7 +372,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 val x by animateDpAsState(start+step*i,spring(.8f,380f),label="Lage")
                 val printed=remember(card,v.stars,q) { if(q==null)0 to 0 else v.printed(card,q,vm.stars[q.field] ?: 0) }
                 val locked=project && i>0
-                GameCard(card,q,printed,active,locked,Modifier.zIndex(if(active)10f else i.toFloat()).offset(x=x,y=lift)
+                GameCard(card,q,printed,active,locked,Modifier.zIndex(if(active)10f else i.toFloat()).offset { IntOffset(x.roundToPx(),lift.roundToPx()) }
                     .size(width,height).graphicsLayer {
                         val d=deal.value
                         translationY=(1-d)*320.dp.toPx()
@@ -684,6 +692,9 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 @Composable fun Debrief(vm:Cabin,v:Voyage) {
     val o=v.outcome ?: return
     val ending=v.hulls<=0
+    val fx=LocalSound.current
+    // Win: a rising swell with a firm knock. Loss: the short double buzz of a miss.
+    LaunchedEffect(v.id,v.system,o.won) { delay(260);if(o.won)fx.land(true) else fx.cue(Cue.LEARN) }
     Screen {
         Box(Modifier.fillMaxWidth().height(150.dp),contentAlignment=Alignment.Center) {
             if(o.nova)Supernova(Modifier.fillMaxSize()) else Sky(Modifier.fillMaxSize(),false)

@@ -91,7 +91,7 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
                 val ring=palette[i%6]
                 val radius by animateDpAsState(if(on)16.dp else 24.dp,spring(.55f,380f),label="Helm")
                 val lift by animateDpAsState(if(on)(-4).dp else 0.dp,spring(.5f,420f),label="Helmhub")
-                Box(Modifier.offset(y=lift).size(54.dp)
+                Box(Modifier.offset { IntOffset(0,lift.roundToPx()) }.size(54.dp)
                     .semantics(mergeDescendants=true) {contentDescription=p.title+if(free)"" else ", gesperrt";selected=on}
                     .clickable { fx.cue(Cue.TAP);current=i }.testTag("pilot-$i")) {
                     Box(Modifier.size(50.dp).clip(RoundedCornerShape(radius))
