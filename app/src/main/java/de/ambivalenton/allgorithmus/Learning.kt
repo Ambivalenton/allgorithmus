@@ -139,6 +139,14 @@ data class Attempt(val id:String,val at:Long,val points:Int,val ms:Long,val writ
     val outcome get()=if(points>=100 && !aided)1.0 else 0.0
 }
 data class Prediction(val probability:Double,val seconds:Int,val evidence:Int)
+/** Why the quick round picked an exercise. */
+enum class Motive(val title:String) { SLIP("Fehler von zuletzt"), GAP("Schwachstelle"), DUE("Wiederholung"), FRESH("Neu") }
+/** Memory of a group of task families: sure (at least 90 % recall), fading, and all of them. */
+data class Mastery(val families:Int=0,val sure:Int=0,val fading:Int=0) {
+    val share get()=if(families==0)0f else sure.toFloat()/families
+    val seen get()=if(families==0)0f else (sure+fading).toFloat()/families
+    operator fun plus(o:Mastery)=Mastery(families+o.families,sure+o.sure,fading+o.fading)
+}
 data class Gap(val label:String,val count:Int,val errors:Int,val slow:Boolean,val group:String) {
     val summary get()=if(slow)"$count sichere Lösungen, mehrfach über dem Zeitbudget"
         else "$errors von $count Versuchen noch unsicher"
@@ -305,6 +313,75 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
                 it.q.id!=e.q.id && it.quality>=.8 }
         }
         unresolved?.q ?: gaps.firstOrNull()?.let { gap->seen.lastOrNull { gap.fits(it.q) }?.q }
+    }
+    /** Families answered wrong (or only with a tip) and not solved since, newest first. Open cases rate themselves and stay out. */
+    val struggles:List<String> by lazy {
+        val solved=hashSetOf<String>()
+        val out=LinkedHashSet<String>()
+        for(a in history.asReversed()) {
+            val q=byId[a.id] ?: continue
+            if(q.open || a.retry)continue
+            if(a.points>=100 && !a.aided)solved+=q.family
+            else if(q.family !in solved)out+=q.family
+            if(out.size>=40)break
+        }
+        out.toList()
+    }
+    /**
+     * A short round aimed at weak spots: unresolved mistakes first, asked as a sibling variant where the family has one,
+     * then the largest gaps, then due reviews and well-dosed new tasks from the regular plan. It opens and closes with the
+     * most likely successes; the hard part sits in the middle.
+     */
+    fun quick(pool:List<Exercise>,count:Int,seed:Int,now:Long,recall:Boolean=false,goals:Goals=Goals()):List<Pair<Exercise,Motive>> {
+        if(pool.isEmpty() || count<=0)return emptyList()
+        val rng=Random(seed)
+        val families=pool.groupBy { it.family }
+        val chosen=LinkedHashMap<String,Pair<Exercise,Motive>>()
+        // A different wording of the same family tests the idea instead of the remembered sentence.
+        fun variant(items:List<Exercise>)=items.minBy { (brain.lastSeen(it.id) ?: (Long.MIN_VALUE/2))+rng.nextInt(1000) }
+        for(family in struggles) {
+            if(chosen.size>=(count*3+3)/7)break
+            families[family]?.let { chosen[family]=variant(it) to Motive.SLIP }
+        }
+        for(gap in gaps) {
+            if(chosen.size>=(count*5+3)/7)break
+            val inside=pool.filter { gap.fits(it) && it.family !in chosen }
+            plan(inside,1,rng.nextInt(),now,recall=recall,goals=goals).firstOrNull()?.let { chosen[it.family]=it to Motive.GAP }
+        }
+        for(q in plan(pool.filter { it.family !in chosen },count-chosen.size,rng.nextInt(),now,recall=recall,goals=goals)) {
+            val trace=brain.trace(q.family)
+            chosen.putIfAbsent(q.family,q to if(trace==null)Motive.FRESH else Motive.DUE)
+        }
+        val ranked=chosen.values.sortedByDescending { brain.forecast(it.first,now,recall || !it.first.choice).mix }
+        if(ranked.size<3)return ranked
+        // Interleave the reasons and keep neighbours apart by topic where possible.
+        val lanes=ranked.subList(2,ranked.size).groupBy { it.second }.toSortedMap(compareBy { it.ordinal }).values.map { it.toMutableList() }
+        val order=ArrayList<Pair<Exercise,Motive>>(ranked.size)
+        order+=ranked[1]
+        while(lanes.any { it.isNotEmpty() })for(lane in lanes) {
+            if(lane.isEmpty())continue
+            val i=lane.indexOfFirst { it.first.topic!=order.last().first.topic }.takeIf { it>=0 } ?: 0
+            order+=lane.removeAt(i)
+        }
+        order+=ranked[0]
+        return order
+    }
+    /** Titles of the learning modules: the topic most of their exercises belong to. */
+    val modules:Map<String,String> by lazy {
+        bank.filter { !it.id.startsWith("local-") }.groupBy { it.module }.mapValues { (_,rows)->
+            rows.groupingBy { it.topic }.eachCount().maxBy { it.value }.key
+        }
+    }
+    /** Memory per learning module: families above 90 % recall, families in memory but fading, all families. */
+    fun mastery(now:Long):Map<String,Mastery> =bank.filter { !it.id.startsWith("local-") }.groupBy { it.module }.mapValues { (_,rows)->
+        var sure=0
+        var fading=0
+        val families=rows.mapTo(hashSetOf()) { it.family }
+        for(family in families) {
+            val r=brain.trace(family)?.recall(now) ?: continue
+            if(r>=.9)sure++ else fading++
+        }
+        Mastery(families.size,sure,fading)
     }
     /**
      * Without an exam date, the first journeys stay with AP1 and later content grows with breadth.

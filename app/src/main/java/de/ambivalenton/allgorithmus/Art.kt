@@ -81,11 +81,12 @@ private val icons=listOf(
     "M4 4H20V20H4Z M8 8H8.1 M16 8H16.1 M12 12H12.1 M8 16H8.1 M16 16H16.1",
     "M12 21A9 9 0 1 1 12 3A9 9 0 1 1 12 21M12 16A4 4 0 1 1 12 8A4 4 0 1 1 12 16M12 12H12.1",
     "M2 12Q12 3 22 12Q12 21 2 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12",
-    "M5 12H19"
+    "M5 12H19",
+    "M19 12H4M10 6L4 12L10 18"
 ).map { it.shape() }
 object G {
     const val SWAP=29; const val SHIELD=30; const val COIN=31; const val CARDS=32; const val TIME=33; const val FLAG=34
-    const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; const val TARGET=40; const val EYE=41; const val MINUS=42
+    const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; const val TARGET=40; const val EYE=41; const val MINUS=42; const val BACK=43
 }
 @Composable fun Glyph(i:Int,color:Color=Milk,modifier:Modifier=Modifier.size(22.dp)) {
     Canvas(modifier) { scale(size.minDimension/24,Offset.Zero) {
@@ -124,6 +125,8 @@ fun DrawScope.world(o:Offset,r:Float,index:Int,rings:Boolean=false,color:Color?=
         if(rings)drawArc(artMilk.copy(.84f),0f,180f,false,corner,box,style=Stroke(r*.085f))
     }
 }
+/** The planet colour of a learning field. */
+fun planetTone(field:Int)=fieldTint[(field-1).mod(12)]
 /** One planet per learning field. Big planets carry a ring. */
 @Composable fun Planet(field:Int,modifier:Modifier,rings:Boolean=false,label:String="Lernfeld $field") {
     val t by drift(9000+field*130)

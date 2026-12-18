@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -52,9 +53,22 @@ val palette @Composable get()=listOf(Iris,Sea,Honey,if(bright)Color(0xff075a94) 
 @Composable fun tint(r:Rarity)=when(r) { Rarity.COMMON->Haze; Rarity.RARE->Volt; Rarity.EPIC->Iris; Rarity.LEGENDARY->Honey }
 @Composable fun tint(s:Seal)=when(s) { Seal.FOCUS->Flare; Seal.DUE->Honey; Seal.REMATCH->Rose; Seal.NEW->Sea; Seal.NONE->Haze }
 
-/** Space Grotesk (SIL Open Font License 1.1) for headings and numbers with tabular figures. */
+/** Space Grotesk (SIL Open Font License 1.1) for running text, small labels and inline numbers. */
 val Grotesk=FontFamily(Font(R.font.space_grotesk,FontWeight.Normal),Font(R.font.space_grotesk,FontWeight.Medium),
     Font(R.font.space_grotesk,FontWeight.SemiBold),Font(R.font.space_grotesk,FontWeight.Bold))
+/** Unbounded (SIL Open Font License 1.1), a wide variable face for titles, big numbers and buttons. */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val Display=FontFamily(listOf(500,600,700,800,900).map { w->
+    Font(R.font.unbounded,FontWeight(w),variationSettings=FontVariation.Settings(FontVariation.weight(w)))
+})
+
+/** Glass panels: a translucent fill with a light top edge, so the sky shows through. */
+val GlassFill @Composable get()=if(Night.luminance()>.5f)
+    Brush.verticalGradient(listOf(Color.White.copy(.82f),Panel.copy(.68f)))
+    else Brush.verticalGradient(listOf(lerp(Panel,Milk,.06f).copy(.82f),Panel.copy(.66f)))
+val Hairline @Composable get()=if(Night.luminance()>.5f)
+    Brush.verticalGradient(listOf(Color.White,Iris.copy(.16f)))
+    else Brush.verticalGradient(listOf(Milk.copy(.18f),Milk.copy(.04f)))
 
 @Composable private fun scheme(look:Look):ColorScheme {
     val context=LocalContext.current
@@ -107,9 +121,10 @@ private fun Typography.grotesk():Typography {
     val type=remember { Typography().grotesk() }
     CompositionLocalProvider(LocalLook provides look,LocalCalm provides calm) {
         MaterialExpressiveTheme(colorScheme=target,motionScheme=MotionScheme.expressive(),typography=type) {
-            val bg by animateColorAsState(target.background,tween(if(calm)0 else 240),label="Himmel")
-            Box(Modifier.fillMaxSize().graphicsLayer { colorFilter=if(look==Look.MONO)mono else null }
-                .background(bg)) { content() }
+            Box(Modifier.fillMaxSize().graphicsLayer { colorFilter=if(look==Look.MONO)mono else null }) {
+                Backdrop(look,calm)
+                content()
+            }
         }
     }
 }
