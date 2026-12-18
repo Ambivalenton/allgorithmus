@@ -37,9 +37,9 @@ class VoyageTest {
     private fun card(q:Exercise,format:Format,uid:Int=1,seal:Seal=Seal.NONE,edition:Edition=Edition.NONE)=Card(uid,q.id,format,seal,edition)
     private fun owned(vararg keys:String)=keys.mapIndexed { i,k->Owned(50+i,k,paid=moduleByKey.getValue(k).price) }
     /** Plays the first hand card and returns the voyage after the ignition. */
-    private fun Voyage.answer(points:Int,certainty:Int,uid:Int=fight!!.hand.first().uid):Voyage {
+    private fun Voyage.answer(points:Int,skip:Boolean=false,uid:Int=fight!!.hand.first().uid):Voyage {
         val c=fight!!.hand.first { it.uid==uid }
-        return play(uid).resolve(byId.getValue(c.id),points,certainty)
+        return play(uid).resolve(byId.getValue(c.id),points,skip)
     }
 
     @Test fun startingConditionsAndRivalOrder() {
@@ -119,48 +119,60 @@ class VoyageTest {
     @Test fun ignitionFollowsThePrintedRules() {
         val single=q(Kind.SINGLE)
         val v=fresh()
-        // Base, certainty and "Weiß ich nicht".
-        check(table(v,card(single,Format.CHOICE)).answer(100,1).fight!!.last!!.gain==30.0)
-        check(table(v,card(single,Format.CHOICE)).answer(100,3).fight!!.last!!.gain==90.0)
-        val skip=table(v,card(single,Format.CHOICE),card(single,Format.CHOICE,2)).answer(100,0)
-        // "Weiß ich nicht" costs a turn but nothing else. The card returns later as a rematch.
-        check(skip.fight!!.last!!.gain==0.0 && skip.fight!!.turns==3 && skip.stats.calib[6]==1 && skip.revenge.single().id==single.id)
-        // Wrong answers: no thrust, certainty costs a multiple of the base energy, the score never drops below zero.
-        val scored=table(v,card(single,Format.CHOICE),card(single,Format.CHOICE,2)).let { it.copy(fight=it.fight!!.copy(score=100.0)) }
-        val miss=scored.answer(0,2)
-        check(miss.fight!!.score==40.0 && miss.fight!!.last!!.penalty==60.0 && miss.revenge.single().due==miss.fights+2)
-        check(scored.answer(0,3).fight!!.score==0.0)
-        check(scored.answer(0,1).fight!!.score==100.0)
-        check(table(v,card(single,Format.CHOICE,seal=Seal.NEW),card(single,Format.CHOICE,2)).answer(0,3).fight!!.last!!.penalty==0.0)
-        val luna=table(fresh(Pilot.LUNA),card(single,Format.CHOICE),card(single,Format.CHOICE,2)).let { it.copy(fight=it.fight!!.copy(shields=listOf("Luna"))) }
-        val caught=luna.answer(0,3)
-        check(caught.fight!!.last!!.shield && caught.fight!!.shields.isEmpty() && caught.fight!!.score==0.0)
+        // Base and series: the second hit in a row ×1,5, from the third on ×2.
+        check(table(v,card(single,Format.CHOICE)).answer(100).fight!!.last!!.gain==30.0)
+        check(table(v.copy(streak=1),card(single,Format.CHOICE)).answer(100).let { it.fight!!.last!!.gain==45.0 && it.streak==2 })
+        check(table(v.copy(streak=2),card(single,Format.CHOICE)).answer(100).fight!!.last!!.gain==60.0)
+        check(table(v.copy(streak=4),card(single,Format.CHOICE)).answer(100).fight!!.last!!.gain==60.0)
+        check(table(v.copy(streak=20),card(single,Format.CHOICE)).answer(100).let { it.fight!!.last!!.gain==60.0 && it.stats.bestStreak==21 })
+        check(table(v.copy(streak=1),card(single,Format.CHOICE)).answer(100).fight!!.last!!.steps.any { it.kind==StepKind.STREAK && it.label=="Serie 2 · ×1,5" })
+        // "Weiß ich nicht" costs the turn but keeps the series. The card returns later as a rematch.
+        val skip=table(v.copy(streak=3),card(single,Format.CHOICE),card(single,Format.CHOICE,2)).answer(0,skip=true)
+        check(skip.fight!!.last!!.gain==0.0 && skip.fight!!.last!!.skipped && skip.fight!!.turns==3 && skip.streak==3)
+        check(skip.stats.unknown==1 && skip.stats.miss==0 && skip.revenge.single().id==single.id)
+        // Wrong answers: no thrust and the series breaks, but the score stays.
+        val scored=table(v.copy(streak=3,chain=listOf(4,5)),card(single,Format.CHOICE),card(single,Format.CHOICE,2)).let { it.copy(fight=it.fight!!.copy(score=100.0)) }
+        val miss=scored.answer(0)
+        check(miss.fight!!.score==100.0 && miss.fight!!.last!!.penalty==0.0 && miss.streak==0 && miss.chain.isEmpty())
+        check(miss.stats.miss==1 && miss.revenge.single().due==miss.fights+2)
+        // New cards and shields keep the series. A shield waits while there is nothing to protect.
+        check(table(v.copy(streak=3),card(single,Format.CHOICE,seal=Seal.NEW),card(single,Format.CHOICE,2)).answer(0).streak==3)
+        fun luna(streak:Int)=table(fresh(Pilot.LUNA).copy(streak=streak),card(single,Format.CHOICE),card(single,Format.CHOICE,2))
+            .let { it.copy(fight=it.fight!!.copy(shields=listOf("Luna"))) }
+        val caught=luna(3).answer(0)
+        check(caught.fight!!.last!!.shield && caught.fight!!.shields.isEmpty() && caught.streak==3 && caught.stats.caught==1)
+        check(luna(0).answer(0).fight!!.shields==listOf("Luna"))
+        // The auditor takes a quarter of the fight score for a mistake, never for an honest "Weiß ich nicht".
+        val audit=table(v,card(single,Format.CHOICE),card(single,Format.CHOICE,2),rules=listOf(Rule.AUDIT)).let { it.copy(fight=it.fight!!.copy(score=400.0)) }
+        check(audit.answer(0).fight!!.let { it.score==300.0 && it.last!!.penalty==100.0 })
+        check(audit.answer(0,skip=true).fight!!.score==400.0)
+        check(luna(0).copy(fight=audit.fight!!.copy(shields=listOf("Luna"))).answer(0).fight!!.score==400.0)
         // Open answers count from half the points with proportional energy.
         val text=q(Kind.TEXT)
-        check(table(v,card(text,Format.FREE)).answer(50,1).fight!!.last!!.gain==160.0)
-        check(!table(v,card(text,Format.FREE)).answer(40,1).fight!!.last!!.correct)
+        check(table(v,card(text,Format.FREE)).answer(50).fight!!.last!!.gain==160.0)
+        check(!table(v,card(text,Format.FREE)).answer(40).fight!!.last!!.correct)
         // Seals, editions and the level bonus.
-        check(table(v,card(single,Format.CHOICE,seal=Seal.FOCUS)).answer(100,1).fight!!.last!!.gain==60.0)
-        check(table(v,card(single,Format.CHOICE,seal=Seal.REMATCH)).answer(100,1).fight!!.last!!.gain==90.0)
-        check(table(v,card(single,Format.CHOICE,edition=Edition.CHROME)).answer(100,1).fight!!.last!!.gain==80.0)
-        check(table(v,card(single,Format.CHOICE,edition=Edition.AURORA)).answer(100,2).fight!!.last!!.gain==90.0)
-        check(table(v,card(q(Kind.SINGLE,level=3),Format.CHOICE)).answer(100,1).fight!!.last!!.gain==60.0)
-        val due=table(v,card(single,Format.CHOICE,seal=Seal.DUE)).answer(100,1)
+        check(table(v,card(single,Format.CHOICE,seal=Seal.FOCUS)).answer(100).fight!!.last!!.gain==60.0)
+        check(table(v,card(single,Format.CHOICE,seal=Seal.REMATCH)).answer(100).fight!!.last!!.gain==90.0)
+        check(table(v,card(single,Format.CHOICE,edition=Edition.CHROME)).answer(100).fight!!.last!!.gain==80.0)
+        check(table(v,card(single,Format.CHOICE,edition=Edition.AURORA)).answer(100).fight!!.last!!.gain==45.0)
+        check(table(v,card(q(Kind.SINGLE,level=3),Format.CHOICE)).answer(100).fight!!.last!!.gain==60.0)
+        val due=table(v,card(single,Format.CHOICE,seal=Seal.DUE)).answer(100)
         check(due.funds==v.funds+2 && due.stats.due==1)
         // Three different learning fields in a row add three focus.
-        val mixed=table(v.copy(chain=listOf(2,3)),card(single,Format.CHOICE)).answer(100,1)
+        val mixed=table(v.copy(chain=listOf(2,3)),card(single,Format.CHOICE)).answer(100)
         check(mixed.fight!!.last!!.gain==30.0*4 && mixed.chain==listOf(2,3,1))
-        check(table(v.copy(chain=listOf(2,3)),card(single,Format.CHOICE),rules=listOf(Rule.LEGACY)).answer(100,1).fight!!.last!!.gain==30.0)
+        check(table(v.copy(chain=listOf(2,3)),card(single,Format.CHOICE),rules=listOf(Rule.LEGACY)).answer(100).fight!!.last!!.gain==30.0)
         // The tip halves the energy.
-        check(table(v,card(single,Format.CHOICE).copy(aided=true)).answer(100,1).fight!!.last!!.gain==15.0)
+        check(table(v,card(single,Format.CHOICE).copy(aided=true)).answer(100).fight!!.last!!.gain==15.0)
     }
 
     @Test fun modulesStackFromLeftToRight() {
         val number=q(Kind.NUMBER)
         val text=q(Kind.TEXT)
-        fun gain(vararg keys:String,format:Format=Format.NUMBER,question:Exercise=number,certainty:Int=1,turns:Int=4,voy:Voyage=fresh()):Double {
-            val v=table(voy.copy(modules=owned(*keys)),card(question,format),card(question,format,2),turns=turns)
-            return v.answer(100,certainty).fight!!.last!!.gain
+        fun gain(vararg keys:String,format:Format=Format.NUMBER,question:Exercise=number,streak:Int=0,turns:Int=4,voy:Voyage=fresh()):Double {
+            val v=table(voy.copy(modules=owned(*keys),streak=streak),card(question,format),card(question,format,2),turns=turns)
+            return v.answer(100).fight!!.last!!.gain
         }
         check(gain()==150.0)
         check(gain("taschenrechner")==(50+35)*3.0)
@@ -170,8 +182,11 @@ class VoyageTest {
         check(gain("kritischerpfad",turns=1)==150.0*3 && gain("kritischerpfad",turns=2)==150.0)
         check(gain("datensparsamkeit")==150.0*5)
         check(gain("kanban")==50*7.0 && gain("adakern","kanban")==50*(3+6+4).toDouble())
-        check(gain("sla",certainty=2)==50*(3*2+3).toDouble())
-        check(gain("pruefungsamt",certainty=3)==50*3*3*3.0)
+        // Series modules: SLA from the third hit, the second factor on every second one.
+        check(gain("sla",streak=2)==50*(3*2+3).toDouble() && gain("sla",streak=1)==50*3*1.5)
+        check(gain("zweifaktor",streak=1)==50*3*1.5*2 && gain("zweifaktor",streak=2)==50*3*2.0)
+        // The examination office triples answers without options.
+        check(gain("pruefungsamt")==50*3*3.0 && gain("pruefungsamt",format=Format.CHOICE,question=q(Kind.SINGLE))==30.0)
         // Contracts: three in the build triple the focus once.
         check(gain("kaufvertrag","werkvertrag","dienstvertrag",format=Format.FREE,question=text)==(80+60)*4*3.0)
         check(gain("kaufvertrag","werkvertrag",format=Format.FREE,question=text)==(80+40)*4.0)
@@ -179,43 +194,43 @@ class VoyageTest {
         check(gain("pareto","taschenrechner","pflichtenheft")==(50+70)*(3+1.6))
         // Growth modules keep what they learned.
         var grown=table(fresh().copy(modules=owned("kaizen")),card(number,Format.NUMBER),card(number,Format.NUMBER,2))
-        grown=grown.answer(100,1)
+        grown=grown.answer(100)
         check(grown.modules.single().bonus[Format.NUMBER]==2)
-        check(grown.answer(100,1).fight!!.last!!.gain==(50+2)*3.0)
+        check(grown.answer(100).fight!!.last!!.gain==(50+2)*3*streakFactor(2))
         // RAID 0 fails with its neighbours after a mistake.
-        val broken=table(fresh().copy(modules=owned("taschenrechner","raid0")),card(number,Format.NUMBER),card(number,Format.NUMBER,2)).answer(0,1)
-        check(broken.fight!!.disabled.size==1 && broken.answer(100,1).fight!!.last!!.gain==150.0)
+        val broken=table(fresh().copy(modules=owned("taschenrechner","raid0")),card(number,Format.NUMBER),card(number,Format.NUMBER,2)).answer(0)
+        check(broken.fight!!.disabled.size==1 && broken.answer(100).fight!!.last!!.gain==150.0)
         // Data protection silences economy modules.
         val privacy=table(fresh().copy(modules=owned("crowdfunding")),card(number,Format.NUMBER),card(number,Format.NUMBER,2),rules=listOf(Rule.PRIVACY))
-        check(privacy.answer(100,1).funds==fresh().funds)
-        check(table(fresh().copy(modules=owned("crowdfunding")),card(number,Format.NUMBER),card(number,Format.NUMBER,2)).answer(100,1).funds==fresh().funds+1)
+        check(privacy.answer(100).funds==fresh().funds)
+        check(table(fresh().copy(modules=owned("crowdfunding")),card(number,Format.NUMBER),card(number,Format.NUMBER,2)).answer(100).funds==fresh().funds+1)
     }
 
     @Test fun victoriesDefeatsHullsAndRetries() {
         val single=q(Kind.SINGLE)
         val v=fresh().copy(funds=12)
-        val won=table(v,card(single,Format.CHOICE),card(single,Format.CHOICE,2),target=50.0).answer(100,3)
+        val won=table(v,card(single,Format.CHOICE),card(single,Format.CHOICE,2),target=30.0).answer(100)
         val o=won.outcome!!
         check(won.phase==Phase.RESULT && o.won && o.items.first().value==Stop.SMALL.reward)
         check(won.funds==12+3+3+2 && o.items.any { it.label=="Zinsen" && it.value==2 })
         check(won.proceed().phase==Phase.ROUTE)
-        val lost=table(v,card(single,Format.CHOICE),turns=1,target=500.0).answer(0,1)
+        val lost=table(v,card(single,Format.CHOICE),turns=1,target=500.0).answer(0)
         check(lost.phase==Phase.RESULT && !lost.outcome!!.won && lost.hulls==1 && lost.outcome!!.hull)
-        val saved=table(v.copy(modules=owned("backup")),card(single,Format.CHOICE),turns=1,target=500.0).answer(0,1)
+        val saved=table(v.copy(modules=owned("backup")),card(single,Format.CHOICE),turns=1,target=500.0).answer(0)
         check(saved.hulls==2 && saved.outcome!!.backup && saved.modules.isEmpty())
-        val gone=table(v.copy(hulls=1),card(single,Format.CHOICE),turns=1,target=500.0).answer(0,1).proceed()
+        val gone=table(v.copy(hulls=1),card(single,Format.CHOICE),turns=1,target=500.0).answer(0).proceed()
         check(gone.over && gone.finale==Finale(false,1,0))
         // The board must be passed: a defeat with a hull left means another attempt.
         val board=fresh().copy(system=4,stop=2)
-        val retry=table(board,card(single,Format.CHOICE),turns=1,target=500.0,rival=COMMISSION_ID).answer(0,1)
+        val retry=table(board,card(single,Format.CHOICE),turns=1,target=500.0,rival=COMMISSION_ID).answer(0)
         check(retry.outcome!!.retry && retry.hulls==1 && retry.proceed().chooseRoute(false).leave().let { it.system==4 && it.stop==2 })
         // Passing it repairs a hull and pays a bonus, and the flight simply goes on.
-        val passed=table(board.copy(hulls=1),card(single,Format.CHOICE),target=10.0,rival=COMMISSION_ID).answer(100,1)
+        val passed=table(board.copy(hulls=1),card(single,Format.CHOICE),target=10.0,rival=COMMISSION_ID).answer(100)
         check(passed.outcome!!.exam && passed.outcome!!.repaired && passed.hulls==2 && passed.stats.exams==1)
         check(passed.outcome!!.items.any { it.label=="Prüfung bestanden" && it.value==5 })
         val next=passed.proceed()
         check(!next.over && next.phase==Phase.ROUTE && next.chooseRoute(false).leave().let { it.system==5 && it.stop==0 })
-        val full=table(board,card(single,Format.CHOICE),target=10.0,rival=COMMISSION_ID).answer(100,1)
+        val full=table(board,card(single,Format.CHOICE),target=10.0,rival=COMMISSION_ID).answer(100)
         check(!full.outcome!!.repaired && full.hulls==2)
     }
 
@@ -299,7 +314,7 @@ class VoyageTest {
     }
     /**
      * A simulated learner: [skill] is the chance to know a level-1 choice answer, harder formats cost a
-     * little. Known answers are played with "Ziemlich sicher" or "Todsicher", unknown ones with "Ahnung".
+     * little. Unknown cards are passed with "Weiß ich nicht" when a guess could not work or would risk a series.
      * The policy plays the strongest printed card, buys modules that fit its build, levels its main
      * format with star packs, keeps multipliers on the right and saves for interest.
      */
@@ -335,13 +350,16 @@ class VoyageTest {
                         // Shorter clocks in later systems cost a little, even for answers the learner knows.
                         val knows=rnd.nextDouble()<skill-cost-.04*(q.level-1)-.006*(v.system-2).coerceIn(0,25)
                         val lucky=!knows && c.format==Format.CHOICE && rnd.nextDouble()<.3
-                        var certainty=if(knows)(if(rnd.nextDouble()<.55)3 else 2) else 1
-                        if(certainty==1 && Rule.AUDIT in f.rules)certainty=0
-                        val points=if(knows || lucky)100 else 0
-                        val a=mind.record(q,Grade(points),20000,c.format.typed,false,"Reise",now,certainty)
+                        // Self-assessment is imperfect: a known answer slips now and then, and an unknown one sometimes
+                        // feels known. Otherwise an honest player passes unless a lucky guess is possible and little is at stake.
+                        val slip=knows && rnd.nextDouble()<.04
+                        val overconfident=!knows && rnd.nextDouble()<.2
+                        val pass=!knows && !overconfident && (Rule.AUDIT in f.rules || c.format!=Format.CHOICE || v.streak>=3)
+                        val points=if(!pass && !slip && (knows || lucky))100 else 0
+                        val a=mind.record(q,Grade(points),20000,c.format.typed,false,"Reise",now)
                         mind=mind.after(a)
                         playedFormats.merge(c.format,1,Int::plus)
-                        v.resolve(q,points,certainty,a.mix).also { n->gains.getOrPut(v.system){ArrayList()}+=n.fight!!.last!!.gain }
+                        v.resolve(q,points,pass,a.mix).also { n->gains.getOrPut(v.system){ArrayList()}+=n.fight!!.last!!.gain }
                     }
                 }
                 Phase.RESULT->v.proceed()
@@ -439,10 +457,10 @@ class VoyageTest {
             val modules=owned("paragrafenreiter","adakern","bigdata","pruefungsamt","kaizen").map {
                 if(it.key=="kaizen")it.copy(bonus=mapOf(Format.FREE to cards/3)) else it
             }
-            val v=fresh().copy(system=system,cards=cards,stars=mapOf(Format.FREE to system),modules=modules)
+            val v=fresh().copy(system=system,cards=cards,stars=mapOf(Format.FREE to system),modules=modules,streak=system)
             val target=v.target(system,2)
             val f=Fight(Stop.SUN,target,4,4,3,listOf(card(free,Format.FREE)),emptyList(),field=1)
-            val gain=v.ignite(f,f.hand.first(),free,100,3,-1.0,0).gain
+            val gain=v.ignite(f,f.hand.first(),free,100,false,-1.0,0).gain
             check(gain*3>=target){"System $system: Schub ${gain.toLong()} gegen Ziel ${target.toLong()}"}
         }
     }

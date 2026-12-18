@@ -162,7 +162,7 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
             Copy("Auf jedem Halt erreichst du mit vier Zügen eine Punktzahl. Jede Karte ist eine Prüfungsaufgabe. Schub = Energie × Fokus. Schwere Formate wie Freitext oder Rechnen bringen mehr.",Milk,14)
             Copy("Mit der Zeit wird es härter: Eine Uhr läuft mit, es kommen mehr Aufgaben ohne Antwortvorgaben, und Rivalen bringen zwei Regeln mit.",Milk,14)
             Copy("In jedem vierten System wartet die Prüfungskommission. Wer besteht, repariert eine Hülle und erhält einen Bonus.",Milk,14)
-            Copy("Vor dem Prüfen wählst du, wie sicher du bist. Sicherheit vervielfacht den Fokus, ein sicherer Irrtum kostet Punkte. So trainierst du ehrliche Selbsteinschätzung.",Milk,14)
+            Copy("Richtige Antworten in Folge bauen eine Serie auf: Die zweite gibt ×1,5 Fokus, ab der dritten ×2. Weißt du etwas nicht, tippe „Weiß ich nicht“. Der Zug ist weg, die Serie bleibt, und die Aufgabe kommt später als Revanche zurück. Ehrlich sein lohnt sich mehr als Raten.",Milk,14)
             Copy("Im Shop kaufst du Module. Sie wirken von links nach rechts und verstärken sich gegenseitig. Jedes Modul erklärt einen Fachbegriff.",Milk,14)
             Copy("Die Lernplanung wählt deine Karten: fällige Wiederholungen, Schwächen und Neues. Falsche Antworten kehren als Revanche zurück.",Milk,14)
         }

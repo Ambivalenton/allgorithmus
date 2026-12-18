@@ -45,21 +45,21 @@ val catalog=listOf(
     m("matrixorganisation","Matrixorganisation",Rarity.RARE,Family.FOCUS,7,"Mischung schon bei zwei verschiedenen Lernfeldern","In der Matrixorganisation berichten Mitarbeitende an Linie und Projekt zugleich."),
     m("ticketsystem","Ticketsystem",Rarity.COMMON,Family.FOCUS,5,"Fällige Karten: +3 Fokus","Ein Ticketsystem erfasst, priorisiert und dokumentiert Serviceanfragen."),
     m("dailyscrum","Daily Scrum",Rarity.COMMON,Family.FOCUS,4,"+1 Fokus je Zug, der in diesem Kampf schon gespielt wurde","Daily Scrum: täglich 15 Minuten zu Fortschritt, Plan und Hindernissen."),
-    m("sla","SLA",Rarity.COMMON,Family.FOCUS,5,"„Ziemlich sicher“: +3 Fokus","Ein Service Level Agreement legt messbare Leistungen wie Reaktionszeiten fest."),
+    m("sla","SLA",Rarity.COMMON,Family.FOCUS,5,"Ab Serie 3: +3 Fokus","Ein Service Level Agreement legt messbare Leistungen wie Verfügbarkeit und Reaktionszeiten fest."),
     m("vieraugen","Vier-Augen-Prinzip",Rarity.RARE,Family.FOCUS,7,"Mehrfachwahl: +4 Fokus","Beim Vier-Augen-Prinzip prüft und genehmigt eine zweite Person kritische Vorgänge."),
     m("stichprobe","Stichprobe",Rarity.COMMON,Family.FOCUS,4,"Zufällig +0 bis +6 Fokus","Eine Stichprobe schließt von einer Teilmenge auf die Grundgesamtheit."),
 
-    m("kritischerpfad","Kritischer Pfad",Rarity.RARE,Family.MULTIPLIER,8,"Letzter Zug: Fokus ×3, ein Fehler dort zählt doppelt","Der kritische Pfad hat keinen Puffer: Jede Verzögerung verschiebt das Projektende."),
+    m("kritischerpfad","Kritischer Pfad",Rarity.RARE,Family.MULTIPLIER,8,"Letzter Zug: Fokus ×3","Der kritische Pfad hat keinen Puffer: Jede Verzögerung verschiebt das Projektende."),
     m("breakeven","Break-even",Rarity.RARE,Family.MULTIPLIER,8,"Ab halbem Ziel: Fokus ×2","Im Break-even-Point decken die Erlöse alle Kosten. Danach beginnt der Gewinn."),
     m("pareto","Pareto",Rarity.RARE,Family.MULTIPLIER,8,"Stärkstes Modul wirkt doppelt, alle anderen −20 %","Pareto-Prinzip: Oft bewirken 20 Prozent der Ursachen 80 Prozent der Wirkung."),
-    m("zweifaktor","Zwei-Faktor",Rarity.RARE,Family.MULTIPLIER,7,"Zweites „Todsicher“ in Folge richtig: Fokus ×2","Zwei-Faktor-Authentisierung kombiniert zwei unabhängige Merkmale, etwa Wissen und Besitz."),
+    m("zweifaktor","Zwei-Faktor",Rarity.RARE,Family.MULTIPLIER,7,"Jede zweite richtige Antwort der Serie: Fokus ×2","Zwei-Faktor-Authentisierung kombiniert zwei unabhängige Merkmale, etwa Wissen und Besitz."),
     m("datensparsamkeit","Datensparsamkeit",Rarity.EPIC,Family.MULTIPLIER,10,"Fokus ×(1 + freie Modulplätze)","Datenminimierung (Art. 5 DSGVO): nur Daten erheben, die für den Zweck nötig sind.",
         Unlock("20 richtige Antworten in LF 4",field=4,correct=20)),
     m("netzwerkeffekt","Netzwerkeffekt",Rarity.EPIC,Family.MULTIPLIER,10,"Fokus ×1,25 je Modul ab dem fünften","Beim Netzwerkeffekt wird ein Dienst mit jeder weiteren Nutzerin wertvoller.",
         Unlock("10 Reisen begonnen",runs=10)),
     m("bigdata","Big Data",Rarity.EPIC,Family.MULTIPLIER,10,"Fokus +10 % je 10 gespielte Karten im Lauf","Big Data: große, schnelle und vielfältige Datenmengen (Volume, Velocity, Variety).",
         Unlock("300 verschiedene Aufgaben gesehen",seen=300)),
-    m("blockchain","Blockchain",Rarity.EPIC,Family.MULTIPLIER,10,"Fokus +20 % je richtiger Antwort in Folge","Eine Blockchain verkettet Datenblöcke per Hashwert. Nachträgliche Änderungen fallen auf.",
+    m("blockchain","Blockchain",Rarity.EPIC,Family.MULTIPLIER,10,"Fokus +10 % je Treffer der Serie","Eine Blockchain verkettet Datenblöcke per Hashwert. Nachträgliche Änderungen fallen auf.",
         Unlock("Eine Reise gewonnen",wins=1)),
     m("digitalerzwilling","Digitaler Zwilling",Rarity.EPIC,Family.MULTIPLIER,10,"Wirkt wie das Modul ganz rechts","Ein digitaler Zwilling bildet ein reales Objekt mit Live-Daten virtuell ab.",
         Unlock("System 5 erreicht",system=5)),
@@ -81,7 +81,7 @@ val catalog=listOf(
     m("raid0","RAID 0",Rarity.EPIC,Family.RULE,10,"Nachbarn wirken doppelt, ein Fehler legt beide lahm","RAID 0 verteilt Daten im Striping auf mehrere Platten: schnell, aber ohne Redundanz.",
         Unlock("20 richtige Antworten in LF 9",field=9,correct=20)),
     m("backup","Backup",Rarity.RARE,Family.RULE,7,"Einmal: verfehltes Ziel kostet keine Hülle","3-2-1-Regel: drei Kopien, zwei verschiedene Medien, eine Kopie außer Haus."),
-    m("firewall","Firewall",Rarity.RARE,Family.RULE,7,"Blockiert den ersten Gewissheitsabzug pro Kampf","Eine Firewall filtert Datenverkehr nach festgelegten Regeln."),
+    m("firewall","Firewall",Rarity.RARE,Family.RULE,7,"Fängt pro Kampf einen Fehler ab: Die Serie bleibt","Eine Firewall filtert Datenverkehr nach festgelegten Regeln."),
     m("ping","Ping",Rarity.COMMON,Family.RULE,3,"Zeigt vor dem Antworten die Erfolgsprognose","ping prüft per ICMP, ob ein Host erreichbar ist und wie lange die Antwort dauert."),
     m("loadbalancer","Load Balancer",Rarity.RARE,Family.RULE,7,"+1 Tausch pro Kampf","Ein Load Balancer verteilt eingehende Anfragen auf mehrere Server."),
     m("ueberstunden","Überstunden",Rarity.RARE,Family.RULE,8,"+1 Zug pro Kampf, Ziele +20 %","Überstunden begrenzt das Arbeitszeitgesetz. Sie werden ausgeglichen oder vergütet."),
@@ -97,13 +97,13 @@ val catalog=listOf(
 
     m("pruefungsfieber","Prüfungsfieber",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Fokus ×½ je System, mindestens ×1","Lampenfieber lässt sich trainieren: Simulation unter Zeitdruck, klarer Plan, Pausen."),
     m("adakern","Ada-Kern",Rarity.LEGENDARY,Family.FOCUS,15,"+3 Fokus je Modul an Bord","Ada Lovelace veröffentlichte 1843 das erste Programm für eine Rechenmaschine."),
-    m("pruefungsamt","Prüfungsamt",Rarity.LEGENDARY,Family.MULTIPLIER,15,"„Todsicher“ richtig: Fokus ×3","Der Prüfungsausschuss der IHK bewertet unabhängig und nach festen Kriterien.")
+    m("pruefungsamt","Prüfungsamt",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Antwort ohne Optionen richtig: Fokus ×3","Der Prüfungsausschuss der IHK bewertet unabhängig und nach festen Kriterien.")
 )
 val moduleByKey=catalog.associateBy { it.key }
 val contracts=setOf("kaufvertrag","werkvertrag","dienstvertrag")
 
 enum class Rule(val title:String,val text:String,val intent:String) {
-    AUDIT("Auditorin","„Ahnung“ ist gesperrt. Setze mindestens „Ziemlich sicher“.","Selbsteinschätzung unter Druck"),
+    AUDIT("Auditorin","Ein Fehler kostet ein Viertel deines Schubs. „Weiß ich nicht“ kostet nichts.","Ehrlich einschätzen statt raten"),
     CONTROLLER("Controller","Nur Rechenkarten. Ziel ×1,5.","Kalkulation sicher beherrschen"),
     PROJECT("Projektleitung","Feste Reihenfolge: Du spielst immer die Karte ganz links. Kein Tausch.","Planen statt Ausweichen"),
     FIREWALL("Firewall","Antwortoptionen erscheinen erst nach drei Sekunden.","Erst erinnern, dann wiedererkennen"),
@@ -158,7 +158,7 @@ val earlyRivals=listOf(1,2,3,4,5,6,7,11,12,26,27)
     CONVERTER("Formatwandler","Macht aus einer Auswahlkarte eine getippte Karte: schwerer und wertvoller.",18,true),
     STAMP("Siegelstempel","Gibt einer Handkarte das Lernfokus-Siegel.",9,true),
     CAPSULE("Zeitkapsel","+1 Zug in diesem Kampf.",20,false),
-    CRIB("Spickzettel","Zeigt einen Tipp ohne Abzug. Die Energie der Karte halbiert sich.",21,true),
+    CRIB("Spickzettel","Zeigt einen Tipp. Die Energie der Karte halbiert sich.",21,true),
     COPIER("Kopierer","Kopiert eine Handkarte als neue Formulierung derselben Aufgabenfamilie.",14,true),
     LOOKUP("Nachschlagewerk","Zeigt die Erklärung vor der Frage. Die Karte zählt als „Neu“.",22,true),
     CASEFILE("Fallakte","Ersetzt die Hand durch einen Prüfungsfall mit Anlagen. Fokus ×2.",16,false),

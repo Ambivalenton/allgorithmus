@@ -29,7 +29,7 @@ data class Filter(val mode:Mode=Mode.ADAPT,val paper:String="",val focus:Gap?=nu
     fun area(q:Exercise)=subjects.isEmpty() && modules.isEmpty() || q.subject in subjects || q.module in modules
     /** Seconds for one exercise at this pace. Typing the answer to a choice question takes a little longer. */
     fun clock(q:Exercise,typed:Boolean)=if(pace==Pace.OFF)0 else
-        ((q.seconds+(if(typed && q.choice)12 else 0))*pace.factor).roundToInt().coerceAtLeast(10)
+        (expectedSeconds(q,typed)*pace.factor).roundToInt().coerceAtLeast(10)
     /** A fresh selection that keeps the personal settings. */
     fun reset()=Filter(count=count,pace=pace,recall=recall)
     fun pool(mind:Mind,marks:Set<String>):List<Exercise> {
@@ -143,7 +143,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val s=v.stats
         var m=meta.copy(bestSystem=max(meta.bestSystem,v.system),modules=meta.modules+v.discovered+v.modules.map { it.key },
             editions=meta.editions+v.modules.filter { it.edition!=Edition.NONE }.map { it.edition.name },
-            sureRun=max(meta.sureRun,s.sureRun),endless=if(v.mode!=Tour.TRIAL)max(meta.endless,v.system) else meta.endless)
+            bestStreak=max(meta.bestStreak,s.bestStreak),endless=if(v.mode!=Tour.TRIAL)max(meta.endless,v.system) else meta.endless)
         if(s.bestGain>m.bestIgnition)m=m.copy(bestIgnition=s.bestGain,bestNote=s.bestNote)
         v.outcome?.takeIf { it.won && it.rival>=0 }?.let { m=m.copy(rivals=m.rivals+it.rival) }
         if(v.mode==Tour.DAILY)m=m.copy(daily=(m.daily+(java.time.LocalDate.now().toEpochDay() to max(m.daily[java.time.LocalDate.now().toEpochDay()] ?: 0.0,v.score)))
@@ -234,12 +234,6 @@ class Cabin(app:Application):AndroidViewModel(app) {
         if(v!=null && v.over) {
             val win=v.stats.exams>=2
             if(win && v.mode!=Tour.DAILY && v.mode!=Tour.TRIAL)meta=meta.copy(wins=meta.wins+1,comet=max(meta.comet,min(8,v.comet+1)))
-            val total=v.stats.answered
-            if(total>=6) {
-                val expected=(v.stats.calib[0]+v.stats.calib[1])*.5+(v.stats.calib[2]+v.stats.calib[3])*.75+(v.stats.calib[4]+v.stats.calib[5])*.9
-                val gap=kotlin.math.abs(expected-v.stats.correct)/total
-                if(meta.calibration<0 || gap<meta.calibration)meta=meta.copy(calibration=gap)
-            }
         }
         commit(state.copy(voyage=null,round=null,parked=null,meta=meta))
         page=0
@@ -366,7 +360,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         if(r.game && v!=null) {
             v=if(r.moon)v.moonDone(grade.correct) else {
                 val lf=stars[q.field] ?: 0
-                v.resolve(q,if(expired)0 else grade.score,if(skipped)0 else certainty.coerceAtLeast(1),a.mix,lf)
+                v.resolve(q,if(expired)0 else grade.score,skipped,a.mix,lf)
             }
         }
         val response=if(picks.isEmpty())raw else picks.sorted().joinToString(" · "){q.options[it]}

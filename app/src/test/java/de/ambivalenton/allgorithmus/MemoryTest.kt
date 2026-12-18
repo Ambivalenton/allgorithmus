@@ -43,6 +43,10 @@ class MemoryTest {
         check(rating(100,false,false,3,false)==3)
         check(rating(100,false,true,3,false)==4)
         check(rating(100,false,true,0,false)==3)
+        // Without a stated certainty the response time decides: fluent typing is easy, a long struggle is hard.
+        check(rating(100,false,true,0,false,8_000,30)==4 && rating(100,false,false,0,false,8_000,30)==3)
+        check(rating(100,false,true,0,false,60_000,30)==2 && rating(100,false,true,0,false,20_000,30)==3)
+        check(rating(100,false,true,2,false,8_000,30)==3 && rating(0,false,true,0,false,3_000,30)==1)
         check(rating(67,false,true,0,true)==2 && rating(30,false,true,0,true)==1)
         check(Certainty.entries.map { it.points(true) }==listOf(1,2,3))
         check(Certainty.entries.map { it.points(false) }==listOf(0,-2,-6))

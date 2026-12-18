@@ -193,7 +193,6 @@ private val trainerQuestions=listOf(
                 Tile(pad=14) {
                     Label("ZÜNDUNG")
                     Toggle("Schnelle Kaskade",meta.speed>=2,"Spielt die Zündung doppelt so schnell ab"){on->vm.meta { it.copy(speed=if(on)2 else 1) }}
-                    Toggle("Gewissheit im Quiz",meta.certainty,"Vor dem Prüfen angeben, wie sicher du bist"){on->vm.meta { it.copy(certainty=on) }}
                 }
                 Tile(pad=14) {
                     Label("KLANG & HAPTIK")
@@ -220,9 +219,8 @@ private val trainerQuestions=listOf(
         Line { Copy("Freigeschaltete Kometenstufe",modifier=Modifier.weight(1f)); Digit("${meta.comet}",17,Rose) }
         Line { Copy("Beste Zündung",modifier=Modifier.weight(1f)); Digit(number(meta.bestIgnition),17,Honey) }
         if(meta.bestNote.isNotBlank())Copy(meta.bestNote,size=12)
-        Line { Copy("Längste Todsicher-Serie",modifier=Modifier.weight(1f)); Digit("${meta.sureRun}",17,Flare) }
+        Line { Copy("Längste Serie",modifier=Modifier.weight(1f)); Digit("${meta.bestStreak}",17,Flare) }
         if(meta.endless>0)Line { Copy("Weitestes System",modifier=Modifier.weight(1f)); Digit("${meta.endless}",17,Iris) }
-        if(meta.calibration>=0)Line { Copy("Beste Kalibrierung · Abweichung",modifier=Modifier.weight(1f)); Digit("${(meta.calibration*100).roundToInt()} %",17,Sea) }
         Label("RIVALEN",Rose)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             for(id in 0..COMMISSION_ID) {
@@ -350,13 +348,12 @@ private val trainerQuestions=listOf(
         Copy("Punkte auf der Diagonale bedeuten: Eine Vorhersage von 70 % trifft auch in 70 % der Fälle zu.",size=12)
     }
     val certain=history.filter { it.certainty in 1..3 }
-    Tile {
+    if(certain.isNotEmpty())Tile {
         Label("GEWISSHEIT",Flare)
-        if(certain.isEmpty())Copy("Noch keine Antworten mit Gewissheit. Im Spiel und im Quiz kannst du vor dem Prüfen angeben, wie sicher du bist.",size=13)
-        else {
-            val calib=List(7){0}.toMutableList()
+        run {
+            val calib=MutableList(6){0}
             for(a in certain)calib[(a.certainty-1)*2+(if(a.outcome>=1.0)0 else 1)]++
-            Calibration(Stats(calib=calib))
+            Calibration(calib)
             val sure=certain.filter { it.certainty==3 }
             val rate=if(sure.isEmpty())1.0 else sure.count { it.outcome>=1.0 }.toDouble()/sure.size
             Copy(when {
@@ -382,7 +379,7 @@ private val trainerQuestions=listOf(
         Copy("Gedächtnis: Für jede Aufgabenfamilie schätzt ein FSRS-6-Modell Stabilität und Schwierigkeit. Wiederholt wird kurz bevor die Abrufwahrscheinlichkeit unter 90 % sinkt.",Milk,14)
         Copy("Können: Ein hierarchisches Elo-Modell schätzt deine Fähigkeit je Modul und die Schwierigkeit jeder Aufgabe. Neue Aufgaben werden so passend dosiert.",Milk,14)
         Copy("Mischer: Ein kleines, lokal lernendes logistisches Modell kombiniert beide Schätzungen, Antwortform und Zeit zu einer kalibrierten Trefferwahrscheinlichkeit.",Milk,14)
-        Copy("Gewissheit: Die Angabe vor dem Prüfen trennt sicheres Wissen von Glückstreffern. Ein sicherer Irrtum wird früher wiederholt als ein unsicherer.",Milk,14)
+        Copy("Sicherheit: Wie flüssig du antwortest, zählt mit. Ein schneller, getippter Treffer verlängert den Abstand bis zur nächsten Wiederholung, ein mühsamer verkürzt ihn. „Weiß ich nicht“ ist ehrlicher als Raten und wird genauso schnell wiederholt wie ein Fehler.",Milk,14)
         Copy("Auswahl: Abgerufen wird, was fällig ist, was dich am meisten weiterbringt und was abwechselt. Mischung über Lernfelder fördert den Transfer.",Milk,14)
         Copy("Alles bleibt auf diesem Gerät. Das alte neuronale Netz läuft nur noch als Vergleich mit.",Milk,14)
     }
