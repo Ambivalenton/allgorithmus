@@ -333,7 +333,7 @@ private fun shapeOf(level:Int)=when(level) {
             }
             TextButton({vm.answer(r,"",emptySet(),type,elapsed(),0)},enabled=!vm.busy,
                 modifier=Modifier.align(Alignment.CenterHorizontally).heightIn(min=if(compact)36.dp else 42.dp)) {
-                Glyph(22,Haze,Modifier.size(17.dp)); Text(if(r.game && !r.moon)"  Weiß ich nicht · kein Einsatz" else "  Weiß ich nicht",color=Haze)
+                Glyph(22,Haze,Modifier.size(17.dp)); Spacer(Modifier.width(8.dp)); Text(if(r.game && !r.moon)"Weiß ich nicht · kein Einsatz" else "Weiß ich nicht",color=Haze)
             }
         } else {
             val end=r.results.size==r.ids.size && !vm.relearns(r)
