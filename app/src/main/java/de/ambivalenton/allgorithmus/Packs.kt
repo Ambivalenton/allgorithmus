@@ -158,7 +158,7 @@ QUALITÄT AUF IHK-NIVEAU
 - Eindeutig: genau eine fachlich vertretbare Lösung, bei mehrfach genau zwei.
 - Ablenker sind plausibel, ähnlich lang und aus derselben Kategorie. Kein „alle“ oder „keine der genannten“, keine doppelte Verneinung.
 - Jede wahl-Aufgabe muss auch ohne sichtbare Optionen lösbar sein, denn die App fragt sie auch frei ab. Nennt die frage die Optionen („Welche der folgenden …“), gib in abruf dieselbe Frage ohne Bezug auf Optionen an.
-- stufe 1 Grundwissen, 2 Anwendung im Fall, 3 Analyse und Transfer. Mische etwa 40 % / 40 % / 20 %.
+- stufe 1 Grundwissen, 2 Verständnis an einem einfachen Beispiel, 3 Anwendung in einer Prüfungssituation, 4 Analyse eines Falls mit mehreren Angaben (verknüpfen, Fehler finden, mehrstufig rechnen), 5 Bewertung von Alternativen mit begründeter Empfehlung. Mische etwa 25 % / 30 % / 25 % / 12 % / 8 %.
 - Höchstens jede zehnte Aufgabe darf dezent im Raumfahrt-Umfeld spielen, etwa mit einem Satellitendienst als Kunden, und nur, wenn die Frage dadurch realistisch und verständlich bleibt.
 
 RÜCKMELDUNGEN FÜR DIE APP
@@ -170,7 +170,7 @@ DATEIFORMAT (verbindlich)
 Antworte nur mit Markdown. Erste Zeile exakt „$header“, darunter ein Codeblock ${fence}json mit einem JSON-Array. Bei mehr als 25 Aufgaben teile auf mehrere solche Blöcke auf, jeder mit eigener Zeile „$header“ davor.
 Felder je Aufgabe, alle Texte als Strings ohne HTML:
 - thema: exakt einer der oben genannten Themennamen
-- stufe: 1, 2 oder 3 als Zahl
+- stufe: 1 bis 5 als Zahl
 - typ: wahl, mehrfach, luecke, zahl oder offen
 - frage, loesung, grund und fehler
 - wahl: optionen (4 verschiedene Texte), loesung ist der exakte Text der richtigen Option, rueckmeldung (4), varianten (übliche Schreibweisen und Synonyme der Lösung, optional), abruf (optional)
@@ -262,7 +262,7 @@ fun parseBundle(raw:String,bank:List<Exercise>):BundlePreview {
                 return List(a.length()){ string(a.opt(it),key,max) }
             }
             val level=obj.opt("stufe")
-            require(level is Int && level in 1..3){"Stufe 1, 2 oder 3 angeben"}
+            require(level is Int && level in 1..LevelNames.size){"Stufe 1 bis 5 angeben"}
             val topic=text("thema",85)
             val anchor=topics[signature(topic)]?.first()
             val prompt=text("frage")

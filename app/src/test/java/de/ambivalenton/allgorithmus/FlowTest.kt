@@ -70,6 +70,19 @@ class FlowTest {
             bitmap.recycle()
         }
     }
+    /** Saves the topmost window, such as an open bottom sheet, which lives outside the activity view. */
+    private fun renderSheet(name:String) {
+        settle()
+        val root=ui.onAllNodes(isRoot()).onLast().fetchSemanticsNode().root as androidx.compose.ui.platform.ViewRootForTest
+        ui.runOnIdle {
+            val view=root.view.rootView
+            val bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            val folder=File("build/screens").also { it.mkdirs() }
+            File(folder,"$name.png").outputStream().use {bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}
+            bitmap.recycle()
+        }
+    }
     /** Enters the correct answer for the current card through the interface. */
     private fun solve() {
         val r=vm.state.round!!
@@ -87,7 +100,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)3372 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)3456 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.voyage==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -363,6 +376,12 @@ class FlowTest {
         settle()
         val selected=vm.filter.pool(vm.mind,emptySet())
         check(selected.isNotEmpty() && selected.all {it.exam=="AP2" && "Digitales Geschäftsmodell" in it.tags})
+        // The level filter offers all five levels, including analysis and evaluation.
+        ui.onNodeWithText("Bewertung").performScrollTo().performClick()
+        settle()
+        renderSheet("QuizNiveau")
+        val deep=vm.filter.pool(vm.mind,emptySet())
+        check(deep.isNotEmpty() && deep.all { it.level==5 && it.exam=="AP2" }){"${deep.size}"}
     }
 
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")

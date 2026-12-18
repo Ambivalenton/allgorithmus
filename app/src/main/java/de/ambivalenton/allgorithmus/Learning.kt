@@ -8,6 +8,9 @@ const val DAY = 86_400_000L
 enum class Kind(val title:String) {
     SINGLE("Eine Antwort"), MULTI("Mehrfachwahl"), TERM("Lückentext"), NUMBER("Rechnen"), TEXT("Offener Fall")
 }
+/** Five task levels: recall, understanding, application, analysis of a case, evaluation of alternatives. */
+val LevelNames=listOf("Einstieg","Grundlagen","Anwendung","Analyse","Bewertung")
+
 data class Exercise(
     val id:String, val subject:String, val topic:String, val module:String, val field:Int, val exam:String,
     val skill:String, val family:String, val task:String, val level:Int, val kind:Kind, val prompt:String,
@@ -26,7 +29,7 @@ data class Exercise(
     }+prompt.length/6+4*(level-1)+(if(dossier!=null)40 else if(exhibit!=null)18 else 0)
     val calculation=kind==Kind.NUMBER || skill.startsWith("fall.") || (choice && decimal(solution)!=null)
     val focus get()=if(field==0)exam else "$exam · LF $field"
-    val levelName get()=listOf("Einstieg","Grundlagen","Anwendung","Transfer","Vertiefung")[level-1]
+    val levelName get()=LevelNames[level-1]
 }
 
 /**
