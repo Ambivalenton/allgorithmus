@@ -58,14 +58,25 @@ object Fsrs {
     fun first(rating:Int)=initStability(rating) to initDifficulty(rating).coerceIn(1.0,10.0)
 }
 
-/** Maps one observed answer to an FSRS rating. Assisted or guessed hits stay "hard". */
-fun rating(points:Int,aided:Boolean,written:Boolean,certainty:Int,open:Boolean)=when {
+/**
+ * Maps one observed answer to an FSRS rating. Assisted or guessed hits stay "hard".
+ * Without a stated certainty the response time stands in for it, after the response-time based
+ * sequencing of Mettler, Massey and Kellman: a hit far beyond the expected time was hard work, a
+ * written answer in well under half of it is fluent recall. [expected] is in seconds.
+ */
+fun rating(points:Int,aided:Boolean,written:Boolean,certainty:Int,open:Boolean,ms:Long=-1,expected:Int=0)=when {
     open->when { points>=100->3; points>=50->2; else->1 }
     points<100->1
     aided || certainty==1->2
     certainty==3 && written->4
+    certainty>=2->3
+    ms<=0 || expected<=0->3
+    ms>expected*1600L->2
+    written && ms<=expected*400L->4
     else->3
 }
+/** Seconds a learner may take for an exercise in the given answer form. Typing an answer to a choice task takes longer. */
+fun expectedSeconds(q:Exercise,written:Boolean)=q.seconds+(if(written && q.choice)12 else 0)
 
 /** Memory of one exercise family. Variants of the same concept share it. */
 data class Trace(val stability:Double,val difficulty:Double,val last:Long,val due:Long,

@@ -284,7 +284,7 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         val previous=last[q.id]
         val retry=previous!=null && now-previous.at<600000
         val f=forecast(q,now,written)
-        val grade=rating(g.score,aided,written,certainty,q.open)
+        val grade=rating(g.score,aided,written,certainty,q.open,ms,expectedSeconds(q,written))
         val due=if(retry)previous!!.due else brain.schedule(q,now,grade,g.score).second
         return Attempt(q.id,now,g.score,ms,written,aided,f.net,due,origin,retry,certainty,grade,f.mix,f.fsrs,f.elo)
     }

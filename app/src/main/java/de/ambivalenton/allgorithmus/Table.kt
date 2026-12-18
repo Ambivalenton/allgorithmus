@@ -87,6 +87,7 @@ val cometRules=listOf("Ziele +25 %","Kleine Planeten zahlen keine Funken","Revan
                     maxLines=1,modifier=Modifier.padding(bottom=4.dp))
             }
         }
+        if(v.streak>0)StreakBadge(v.streak)
         Hulls(v)
         Funds(v.funds)
     }
@@ -611,7 +612,7 @@ private val nextSpot=Offset(.70f,.04f)
                 for(rule in f.rules)Pill(rule.title+" · "+rule.text,Rose)
             }
             if(rival!=null && f.played.isEmpty())Copy("„${rival.quote}“",Haze,14)
-            AdaHint(s,v,"table","Tippe eine Karte an und spiele sie. Danach wählst du, wie sicher du bist: Sicherheit vervielfacht den Fokus, ein Irrtum kostet Punkte.",vm)
+            AdaHint(s,v,"table","Tippe eine Karte an und spiele sie. Richtige Antworten in Folge bauen deine Serie auf, bis Fokus ×2. Weißt du es nicht, hält „Weiß ich nicht“ die Serie.",vm)
             ModuleRail(vm,v,f.active<0){detail=it}
             ToolShelf(vm,v,selected,true)
             if(f.shields.isNotEmpty())Line {
@@ -883,12 +884,13 @@ private data class Quad(val a:String,val b:String,val c:Color,val d:Boolean)
 
 /** Expected hit rates for the three certainty levels in certainty-based marking. */
 private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
-@Composable fun Calibration(stats:Stats) {
+/** [calib] holds right and wrong answers per stated certainty: Ahnung, Ziemlich sicher, Todsicher. */
+@Composable fun Calibration(calib:List<Int>) {
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         for(level in 1..3) {
             val c=Certainty.of(level)!!
-            val rate=stats.rate(level)
-            val n=stats.calib[(level-1)*2]+stats.calib[(level-1)*2+1]
+            val n=calib[(level-1)*2]+calib[(level-1)*2+1]
+            val rate=if(n==0)-1.0 else calib[(level-1)*2].toDouble()/n
             Line {
                 Column(Modifier.weight(1f)) {
                     Label(c.title,listOf(Sea,Volt,Flare)[level-1])
@@ -939,13 +941,9 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
             Line { Copy("Beste Zündung",modifier=Modifier.weight(1f)); Digit(number(st.bestGain),20,Volt) }
             if(st.bestNote.isNotBlank())Copy(st.bestNote,size=13)
             Line { Copy("Richtig",modifier=Modifier.weight(1f)); Digit("${st.correct} / ${st.answered}",18) }
-            Line { Copy("Längste Todsicher-Serie",modifier=Modifier.weight(1f)); Digit("${st.sureRun}",18,Flare) }
+            Line { Copy("Längste Serie",modifier=Modifier.weight(1f)); Digit("${st.bestStreak}",18,Flare) }
+            if(st.unknown>0)Line { Copy("Ehrlich gepasst",modifier=Modifier.weight(1f)); Digit("${st.unknown}",18,Sea) }
             Line { Copy("Fällige Karten gelöst",modifier=Modifier.weight(1f)); Digit("${st.due}",18,Honey) }
-        }
-        Tile {
-            Label("KALIBRIERUNG",Iris)
-            Copy("Wie gut passte deine Sicherheit zu deinen Treffern?",Milk,14)
-            Calibration(st)
         }
         if(st.wrong.isNotEmpty())Fold("Kommt wieder · ${st.wrong.size}","Diese Aufgaben plant der Lernkern bald erneut ein") {
             for(id in st.wrong.take(12)) vm.mind.byId[id]?.let { q-> Copy("LF ${q.field} · ${q.topic}",Milk,14) }

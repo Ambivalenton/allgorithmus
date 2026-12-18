@@ -22,7 +22,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.*
@@ -43,7 +47,7 @@ private fun shapeOf(level:Int)=when(level) {
     2->RoundedPolygon(6,1f,rounding=CornerRounding(.28f))
     else->RoundedPolygon.star(5,1f,.52f,rounding=CornerRounding(.14f))
 }
-@Composable private fun CertaintyButton(level:Int,game:Boolean,enabled:Boolean,modifier:Modifier,click:()->Unit) {
+@Composable private fun CertaintyButton(level:Int,enabled:Boolean,modifier:Modifier,click:()->Unit) {
     val c=Certainty.of(level)!!
     val tone=listOf(Sea,Volt,Flare)[level-1]
     val source=remember { MutableInteractionSource() }
@@ -53,7 +57,7 @@ private fun shapeOf(level:Int)=when(level) {
     val press by animateFloatAsState(if(pressed && enabled)1f else 0f,if(calm)snap() else spring(.5f,1100f),label="Gewissheitstaste")
     val morph=remember(level) { Morph(neutral,shapeOf(level)) }
     val ink=if(enabled)Ink else Haze
-    val hint=if(game)when(level){1->"×1 · kein Abzug";2->"×2 · Irrtum −2×";else->"×3 · Irrtum −6×"} else "+${c.right} / ${c.wrong}"
+    val hint="+${c.right} / ${c.wrong}"
     Box(modifier.heightIn(min=70.dp).testTag("certainty-$level")
         .clearAndSetSemantics { contentDescription=c.title+", "+hint;role=Role.Button;if(!enabled)disabled() }
         .clickable(source,null,enabled=enabled,onClick=click)
@@ -101,7 +105,8 @@ private fun shapeOf(level:Int)=when(level) {
     var budget by remember(id){mutableLongStateOf((r.budget-r.elapsed-r.spent).coerceAtLeast(0))}
     val rules=fight?.rules.orEmpty()
     val canAnswer=type && value.isNotBlank() || !type && picks.size==q.right.size
-    val certaintyOn=(r.game && !r.moon) || (!r.game && r.exam.isBlank() && s.meta.certainty)
+    // Stated certainty is an opt-in of the quiz. The game rewards a series instead and never asks.
+    val certaintyOn=!r.game && r.exam.isBlank() && s.meta.certainty
     fun submit(certainty:Int) {
         vm.answer(r,if(type)value else "",if(type)emptySet() else picks.toSet(),type,elapsed(),certainty)
     }
@@ -159,7 +164,6 @@ private fun shapeOf(level:Int)=when(level) {
         else->"Antwort falsch"
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact=maxHeight<475.dp
         Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(vertical=3.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -181,6 +185,7 @@ private fun shapeOf(level:Int)=when(level) {
                         else->"Frage ${r.index+1} von ${r.planned}"
                     },color=Milk,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=16.sp,maxLines=1)
                 }
+                if(v!=null && !r.moon && v.streak>0)StreakBadge(v.streak)
                 if(v!=null)Funds(v.funds)
                 if(r.budget>0)Text("%d:%02d".format(budget/60000,(budget/1000)%60),color=if(budget<300_000)Rose else Honey,style=numerals,
                     fontWeight=FontWeight.Bold,fontSize=16.sp)
@@ -313,27 +318,23 @@ private fun shapeOf(level:Int)=when(level) {
         if(r.rating) {
             // The rating buttons sit inside the panel above.
         } else if(!r.feedback) {
+            // One row: pass honestly, answer, or buy a tip. The game's tip costs three sparks.
+            val paid=r.game && !r.moon
+            val tipShown=!r.aid && (r.options>2 || type) && r.exam.isBlank() && !(r.game && Rule.COMMISSION in rules)
             if(certaintyOn) {
-                Line {
-                    Label(if(r.game)"WIE SICHER BIST DU?" else "WIE SICHER BIST DU? · LERNPUNKTE",Haze,Modifier.weight(1f))
-                    if(!r.aid && (r.options>2 || type) && !(r.game && Rule.COMMISSION in rules))TipChip(r.game && !r.moon,
-                        (!r.game || r.moon || (v?.funds ?: 0)>=3) && !vm.busy){picks=intArrayOf();vm.aid(elapsed())}
-                }
+                Label("WIE SICHER BIST DU? · LERNPUNKTE",Haze)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    for(level in 1..3) {
-                        val blocked=level==1 && Rule.AUDIT in rules
-                        CertaintyButton(level,r.game,canAnswer && !vm.busy && !blocked,Modifier.weight(1f)){ sound.cue(Cue.TAP);submit(level) }
-                    }
+                    for(level in 1..3)CertaintyButton(level,canAnswer && !vm.busy,Modifier.weight(1f)){ sound.cue(Cue.TAP);submit(level) }
                 }
-            } else Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    Action("Prüfen",canAnswer && !vm.busy,Sea,5){submit(0)}
-                }
-                if(!r.aid && (r.options>2 || type) && r.exam.isBlank())KeyButton(21,"Tipp",Honey,!vm.busy){picks=intArrayOf();vm.aid(elapsed())}
             }
-            TextButton({vm.answer(r,"",emptySet(),type,elapsed(),0)},enabled=!vm.busy,
-                modifier=Modifier.align(Alignment.CenterHorizontally).heightIn(min=if(compact)36.dp else 42.dp)) {
-                Glyph(22,Haze,Modifier.size(17.dp)); Spacer(Modifier.width(8.dp)); Text(if(r.game && !r.moon)"Weiß ich nicht · kein Einsatz" else "Weiß ich nicht",color=Haze)
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
+                SkipKey(paid,!vm.busy){vm.answer(r,"",emptySet(),type,elapsed(),0)}
+                if(certaintyOn)Spacer(Modifier.weight(1f))
+                else Box(Modifier.weight(1f)) {
+                    Action(if(paid)"Zünden" else "Prüfen",canAnswer && !vm.busy,Sea,if(paid)15 else 5){submit(0)}
+                }
+                if(tipShown)KeyButton(21,if(paid)"Tipp für 3 Funken" else "Tipp",Honey,!vm.busy && (!paid || (v?.funds ?: 0)>=3),
+                    badge=if(paid)"3" else null){picks=intArrayOf();vm.aid(elapsed())}
             }
         } else {
             val end=r.results.size==r.ids.size && !vm.relearns(r)
@@ -454,12 +455,25 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
     }
 }
 
-@Composable private fun TipChip(paid:Boolean,ready:Boolean,click:()->Unit) {
-    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(Honey.copy(if(ready).14f else .05f)).clickable(enabled=ready,onClick=click)
-        .semantics { contentDescription=if(paid)"Tipp für 3 Funken" else "Tipp" }.padding(horizontal=10.dp,vertical=6.dp),
-        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-        Glyph(21,Honey.copy(if(ready)1f else .4f),Modifier.size(16.dp))
-        Text(if(paid)"Tipp · 3" else "Tipp",color=Honey.copy(if(ready)1f else .4f),fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+/** "Weiß ich nicht": a quiet key that sits lower than the main button. In the game it keeps the series. */
+@Composable private fun SkipKey(game:Boolean,ready:Boolean,click:()->Unit) {
+    val source=remember { MutableInteractionSource() }
+    val pushed by source.collectIsPressedAsState()
+    val calm=LocalCalm.current
+    val press by animateFloatAsState(if(pushed && ready)1f else 0f,if(calm)snap() else spring(.5f,1100f),label="Passen")
+    val sound=LocalSound.current
+    val ink=if(ready)Milk else Haze
+    Box(Modifier.heightIn(min=62.dp).widthIn(min=96.dp,max=128.dp).testTag("skip")
+        .clearAndSetSemantics { contentDescription=if(game)"Weiß ich nicht. Die Serie bleibt." else "Weiß ich nicht";role=Role.Button;if(!ready)disabled() }
+        .clickable(source,null,enabled=ready) { sound.cue(Cue.TAP);click() }
+        .keycap(Loft,lerp(Loft,Color.Black,.55f),ready,false,{press})
+        .padding(bottom=5.dp).graphicsLayer { translationY=press*5.dp.toPx() }.padding(horizontal=10.dp,vertical=6.dp),
+        contentAlignment=Alignment.Center) {
+        Column(horizontalAlignment=Alignment.CenterHorizontally) {
+            BasicText("Weiß ich nicht",style=TextStyle(color=ink,fontFamily=Grotesk,fontWeight=FontWeight.SemiBold,fontSize=13.sp,
+                lineHeight=15.sp,textAlign=TextAlign.Center),maxLines=2,autoSize=TextAutoSize.StepBased(9.sp,13.sp,.5.sp))
+            if(game)Text("Serie bleibt",color=Haze,fontSize=10.sp,lineHeight=12.sp,maxLines=1)
+        }
     }
 }
 

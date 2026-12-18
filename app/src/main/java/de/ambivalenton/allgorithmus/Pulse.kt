@@ -174,15 +174,31 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
         }
     }
 }
+/** The running series: hits in a row and the focus factor the next hit brings. Pops on every new hit. */
+@Composable fun StreakBadge(streak:Int,modifier:Modifier=Modifier) {
+    val calm=LocalCalm.current
+    val pop=remember { Animatable(1f) }
+    LaunchedEffect(streak) { if(!calm && streak>0){ pop.snapTo(1.28f);pop.animateTo(1f,spring(.34f,420f)) } }
+    val next=streakFactor(streak+1)
+    val tone=if(streak>=2)Flare else Honey
+    val shape=RoundedCornerShape(12.dp)
+    Row(modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value }.clip(shape).background(tone.copy(.15f)).border(1.dp,tone.copy(.4f),shape)
+        .semantics(mergeDescendants=true) { contentDescription="Serie $streak. Nächster Treffer: Fokus mal ${factorText(next)}" }
+        .padding(horizontal=8.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+        Glyph(19,tone,Modifier.size(14.dp))
+        Digit("$streak",15,tone)
+        Text("×"+factorText(next),color=Milk.copy(.78f),style=digits,fontSize=11.sp,maxLines=1)
+    }
+}
 internal fun fmt(x:Double):String=if(abs(x-round(x))<.05)round(x).toLong().toString() else String.format(java.util.Locale.GERMANY,"%.1f",x)
 
 private fun icon(kind:StepKind)=when(kind) {
-    StepKind.BASE->19; StepKind.CHAIN->2; StepKind.SEAL->9; StepKind.CERTAINTY->G.TARGET; StepKind.MODULE->15
+    StepKind.BASE->19; StepKind.CHAIN->2; StepKind.SEAL->9; StepKind.STREAK->G.TARGET; StepKind.MODULE->15
     StepKind.EDITION->8; StepKind.PENALTY->6; StepKind.SHIELD->G.SHIELD; StepKind.MONEY->G.COIN; StepKind.RESULT->25
 }
 
 /**
- * The ignition plays step by step: card, chain, seals, certainty, modules from left to right.
+ * The ignition plays step by step: card, chain, seals, series, modules from left to right.
  * Energy is counted in blue, focus in red, and the product lands on the target gauge.
  */
 @Composable fun IgnitionCascade(ig:Ignition,target:Double,speed:Int=1,modifier:Modifier=Modifier) {
@@ -231,7 +247,7 @@ private fun icon(kind:StepKind)=when(kind) {
         .testTag("ignition").clickable { open=!open }.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Line {
             Column(Modifier.weight(1f)) {
-                Label(when { ig.correct->"ZÜNDUNG"; ig.certainty==0->"KEIN EINSATZ"; ig.shield->"ABGEFANGEN"; ig.penalty>0->"ABZUG"; else->"KEIN SCHUB" },tone)
+                Label(when { ig.correct->"ZÜNDUNG"; ig.skipped->"WEISS ICH NICHT"; ig.shield->"ABGEFANGEN"; ig.penalty>0->"ABZUG"; else->"KEIN SCHUB" },tone)
                 AnimatedContent(current.label,Modifier.clipToBounds(),transitionSpec={
                     if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
                     else (slideInVertically { it/2 }+fadeIn()) togetherWith (slideOutVertically { -it/2 }+fadeOut())
@@ -239,7 +255,7 @@ private fun icon(kind:StepKind)=when(kind) {
             }
             Glyph(icon(current.kind),tone,Modifier.size(26.dp).graphicsLayer { rotationZ=if(calm)0f else (clock.value%1f)*20f })
         }
-        if(ig.correct || ig.certainty==0 || current.kind!=StepKind.PENALTY) {
+        if(ig.correct || ig.skipped || current.kind!=StepKind.PENALTY) {
             val e=if(current.kind==StepKind.RESULT && !ig.correct)0.0 else current.energy
             val f=if(current.kind==StepKind.RESULT && !ig.correct)0.0 else current.focus
             val highlight=when {
@@ -265,7 +281,7 @@ private fun icon(kind:StepKind)=when(kind) {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
             repeat(n) { k->
                 val c=steps[k]
-                val color=when(c.kind){StepKind.MODULE->Volt;StepKind.SEAL,StepKind.CERTAINTY->Flare;StepKind.PENALTY->Rose;StepKind.EDITION->Iris;StepKind.MONEY->Sea;else->Honey}
+                val color=when(c.kind){StepKind.MODULE->Volt;StepKind.SEAL,StepKind.STREAK->Flare;StepKind.PENALTY->Rose;StepKind.EDITION->Iris;StepKind.MONEY->Sea;else->Honey}
                 Box(Modifier.weight(1f).height(4.dp).background(if(k<=index)color else Haze.copy(.18f),CircleShape))
             }
         }

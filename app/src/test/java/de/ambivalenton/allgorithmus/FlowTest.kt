@@ -100,21 +100,21 @@ class FlowTest {
             if(turn==0) {
                 ui.mainClock.autoAdvance=false
                 try {
-                    tag("certainty-3")
+                    tap("Zünden")
                     ui.mainClock.advanceTimeBy(900)
                     render("Zuendung")
                 } finally { ui.mainClock.autoAdvance=true }
                 settle()
                 val ig=vm.state.voyage!!.fight!!.last!!
-                check(ig.correct && ig.certainty==3 && ig.gain>0 && ig.steps.any { it.kind==StepKind.CERTAINTY })
+                check(ig.correct && !ig.skipped && ig.gain>0 && ig.streak==1)
                 render("Zuendung-Ende")
-            } else tag("certainty-3")
+            } else tap("Zünden")
             tap(if(vm.state.voyage!!.phase==Phase.RESULT)"Zur Auswertung" else "Zurück zum Tisch")
             turn++
         }
         val result=vm.state.voyage!!
-        check(result.phase==Phase.RESULT && result.outcome!!.won && result.stats.calib[4]==turn)
-        check(vm.mind.history.size==turn && vm.mind.history.all { it.origin=="Reise" && it.certainty==3 })
+        check(result.phase==Phase.RESULT && result.outcome!!.won && result.stats.right==turn && result.streak==turn)
+        check(vm.mind.history.size==turn && vm.mind.history.all { it.origin=="Reise" && it.certainty==0 })
         render("Auswertung")
         tap("Weiter")
         check(vm.state.voyage!!.phase==Phase.ROUTE)
@@ -291,7 +291,7 @@ class FlowTest {
         val gap=cards.first {it.solution=="Workflow"}
         val long=cards.maxBy {it.solution.length}
         step { quiz(listOf(gap.id,long.id,gap.id)) }
-        tap("Weiß ich nicht")
+        tag("skip")
         check(vm.state.days.isEmpty())
         tap("Weiter")
         ui.onNodeWithTag("answer").performTextInput("Datenzugriff")
@@ -399,7 +399,7 @@ class FlowTest {
         step { quiz(cards.map {it.id}) }
         for((i,card) in cards.withIndex()) {
             if(i==3)step {opt(calm=true)}
-            if(i==0)render("Gewissheit")
+            if(i==0)render("Antwortleiste")
             val r=vm.state.round!!
             step {answer(r,if(card.choice)"" else if(card.open)"Eine erste Idee" else card.solution,card.right,!card.choice,7000,2)}
             if(card.open) {
@@ -439,7 +439,7 @@ class FlowTest {
         tap("Reise")
         check(vm.state.parked==null && vm.state.round!!.ids==r.ids)
         if(!typed)ui.onNodeWithTag("option-${q.right.first()}").assertIsSelected()
-        tag("certainty-2")
+        tap("Zünden")
         check(vm.state.voyage!!.fight!!.last!!.correct)
         check(vm.state.ranking.single().points==vm.state.high)
         step {next()}
@@ -453,12 +453,12 @@ class FlowTest {
     @Test fun finishedRunBooksWinsAndCometStages() {
         settle()
         val v=voyage(5,Pilot.OTTA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.OVER,finale=Finale(false,9,1),system=9,stop=1,
-            score=123456.0,stats=Stats(calib=listOf(3,1,5,1,8,1,2),won=24,bestGain=40000.0,bestNote="Kanban + RAID 0",exams=2))
+            score=123456.0,stats=Stats(right=16,miss=3,unknown=2,won=24,bestStreak=7,bestGain=40000.0,bestNote="Kanban + RAID 0",exams=2))
         step { travel(v) }
         render("Laufbilanz")
         tap("Zum Hangar")
         check(vm.state.voyage==null && vm.state.meta.wins==1 && vm.state.meta.comet==1)
-        check(vm.state.meta.calibration in 0.0..1.0 && vm.state.ranking.first().points==thrust(123456.0))
+        check(vm.state.meta.bestStreak==7 && vm.state.ranking.first().points==thrust(123456.0))
         render("HangarNachSieg")
     }
 

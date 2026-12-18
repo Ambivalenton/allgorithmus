@@ -6,7 +6,7 @@ import kotlin.random.Random
 
 /** Thrust = energy × focus. Knowledge provides the energy, decisions and modules provide the focus. */
 @Serializable enum class Pilot(val title:String,val species:String,val power:String,val unlock:Unlock?=null) {
-    LUNA("Luna","Raumkatze","Fängt pro Kampf den ersten Gewissheitsabzug ab."),
+    LUNA("Luna","Raumkatze","Fängt pro Kampf den ersten Fehler ab: Deine Serie bleibt."),
     BIT("Bit","Taktroboter","+1 Tausch in jedem Kampf."),
     VEGA("Vega","Sternenrochen","+1 Handkarte."),
     NOVA("Nova","Eule mit Lesebrille","Freitext +2 Fokus und häufiger. Auswahlkarten geben nur halbe Energie.",
@@ -38,7 +38,7 @@ const val EXAM_EVERY=4
     FOCUS("Lernfokus","Deine schwächste Fertigkeit · Fokus ×2"),
     DUE("Fällig","Kurz vor dem Vergessen · +2 Funken bei Erfolg"),
     REMATCH("Revanche","Hier lagst du falsch · Fokus ×3"),
-    NEW("Neu","Erste Begegnung · Fehler ziehen nichts ab")
+    NEW("Neu","Erste Begegnung · ein Fehler kostet keine Serie")
 }
 @Serializable enum class Edition(val title:String,val effect:String) {
     NONE("",""), CHROME("Chrom","+50 Energie"), NEBULA("Nebel","+10 Fokus"), AURORA("Polarlicht","Fokus ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
@@ -47,7 +47,7 @@ const val EXAM_EVERY=4
     SMALL("Kleiner Planet",1.0,3), BIG("Großer Planet",1.5,4), SUN("Sonne",2.0,5)
 }
 @Serializable enum class Phase { MAP, FIGHT, RESULT, ROUTE, MOON, SHOP, OVER }
-@Serializable enum class StepKind { BASE, CHAIN, SEAL, CERTAINTY, MODULE, EDITION, PENALTY, SHIELD, MONEY, RESULT }
+@Serializable enum class StepKind { BASE, CHAIN, SEAL, STREAK, MODULE, EDITION, PENALTY, SHIELD, MONEY, RESULT }
 
 @Serializable data class Card(val uid:Int,val id:String,val format:Format,val seal:Seal=Seal.NONE,val edition:Edition=Edition.NONE,
                               val aided:Boolean=false,val peek:Boolean=false,val case:Boolean=false)
@@ -55,11 +55,11 @@ const val EXAM_EVERY=4
                                val bonus:Map<Format,Int> = emptyMap(),val param:Int=0,val lease:Int=0,val idle:Int=0,val life:Int=-1,val paid:Int=0) {
     val def get()=moduleByKey.getValue(key)
 }
-@Serializable data class Played(val id:String,val field:Int,val format:Format,val correct:Boolean,val certainty:Int,val gain:Double,val seal:Seal)
+@Serializable data class Played(val id:String,val field:Int,val format:Format,val correct:Boolean,val skipped:Boolean,val gain:Double,val seal:Seal)
 @Serializable data class Step(val label:String,val energy:Double,val focus:Double,val kind:StepKind,val module:Int=-1)
 @Serializable data class Ignition(val steps:List<Step>,val gain:Double,val before:Double,val after:Double,val correct:Boolean,
-                                  val funds:Int,val card:Card,val certainty:Int,val points:Int,val penalty:Double=0.0,
-                                  val base:Double=0.0,val shield:Boolean=false) {
+                                  val funds:Int,val card:Card,val skipped:Boolean,val points:Int,val penalty:Double=0.0,
+                                  val base:Double=0.0,val shield:Boolean=false,val streak:Int=0) {
     val modules get()=steps.filter { it.kind==StepKind.MODULE }.map { it.label }.distinct()
 }
 @Serializable data class Fight(val stop:Stop,val target:Double,val turns:Int,val turnsMax:Int,val swaps:Int,val hand:List<Card>,val draw:List<Card>,
@@ -80,14 +80,18 @@ const val EXAM_EVERY=4
                                  val retry:Boolean,val rival:Int,val turnsUsed:Int,val score:Double,val target:Double,
                                  val exam:Boolean=false,val repaired:Boolean=false)
 @Serializable data class Finale(val victory:Boolean,val system:Int,val stop:Int)
-/** Answers per certainty: [Ahnung richtig, falsch, Ziemlich sicher richtig, falsch, Todsicher richtig, falsch, übersprungen]. */
-@Serializable data class Stats(val calib:List<Int> = List(7){0},val won:Int=0,val lost:Int=0,val typed:Int=0,val due:Int=0,val fresh:Int=0,
-                               val rematch:Int=0,val sureRun:Int=0,val bestGain:Double=0.0,val bestNote:String="",
-                               val wrong:List<String> = emptyList(),val solid:List<String> = emptyList(),val skipped:Int=0,val exams:Int=0) {
-    val correct get()=calib[0]+calib[2]+calib[4]
-    val answered get()=calib.take(6).sum()
-    fun rate(level:Int)=calib[(level-1)*2].let { right->(right+calib[(level-1)*2+1]).let { n->if(n==0)-1.0 else right.toDouble()/n } }
+/** Answers of a run: right, wrong and "Weiß ich nicht", the longest series and the best single ignition. */
+@Serializable data class Stats(val right:Int=0,val miss:Int=0,val won:Int=0,val lost:Int=0,val typed:Int=0,val due:Int=0,val fresh:Int=0,
+                               val rematch:Int=0,val bestStreak:Int=0,val bestGain:Double=0.0,val bestNote:String="",
+                               val wrong:List<String> = emptyList(),val solid:List<String> = emptyList(),val skipped:Int=0,val exams:Int=0,
+                               val caught:Int=0,val unknown:Int=0) {
+    val correct get()=right
+    val answered get()=right+miss
 }
+/** The series multiplies the focus of a correct answer: ×1,5 for the second hit in a row, ×2 from the third on. */
+fun streakFactor(series:Int)=when { series>=3->2.0; series==2->1.5; else->1.0 }
+/** Share of the fight score the auditor takes for a wrong answer. */
+const val AUDIT_SHARE=.25
 
 /**
  * Targets rise by about 2.1 per system early and 1.4 later, tuned with the balance simulation in
@@ -123,7 +127,7 @@ private fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty().
     val pack:PackOpen?=null,val moon:Moon?=null,val outcome:Outcome?=null,val finale:Finale?=null,
     val revenge:List<Revenge> = emptyList(),val order:List<Int> = emptyList(),val locked:Set<String> = emptySet(),
     val nextUid:Int=1,val fights:Int=0,val chain:List<Int> = emptyList(),val lastFormat:Format?=null,val streak:Int=0,
-    val sureStreak:Int=0,val lastEnergy:Double=0.0,val cards:Int=0,val score:Double=0.0,val stats:Stats=Stats(),
+    val lastEnergy:Double=0.0,val cards:Int=0,val score:Double=0.0,val stats:Stats=Stats(),
     val nonce:Int=0,val started:Long=0,val tutorial:Boolean=false,val discovered:Set<String> = emptySet()
 ) {
     val over get()=phase==Phase.OVER
@@ -363,7 +367,7 @@ private data class Effect(val e:Double=0.0,val f:Double=0.0,val x:Double=1.0,val
     fun scaled(s:Double)=Effect(e*s,f*s,1+(x-1)*s,funds)
 }
 private val NONE=Effect()
-private class Ctx(val v:Voyage,val f:Fight,val card:Card,val q:Exercise,val certainty:Int,val forecast:Double,val streak:Int,val rnd:Random) {
+private class Ctx(val v:Voyage,val f:Fight,val card:Card,val q:Exercise,val forecast:Double,val streak:Int,val rnd:Random) {
     val fmt get()=card.format
     val turnIndex get()=f.turnsMax-f.turns
     val last get()=f.turns==1
@@ -395,16 +399,16 @@ private fun effect(m:Owned,c:Ctx):Effect {
         "fehlerkultur"->if(c.card.seal==Seal.REMATCH)Effect(f=6.0) else NONE
         "ticketsystem"->if(c.card.seal==Seal.DUE)Effect(f=3.0) else NONE
         "dailyscrum"->Effect(f=c.turnIndex.toDouble())
-        "sla"->if(c.certainty==2)Effect(f=3.0) else NONE
+        "sla"->if(c.streak>=3)Effect(f=3.0) else NONE
         "vieraugen"->if(c.fmt==Format.MULTI)Effect(f=4.0) else NONE
         "stichprobe"->Effect(f=c.rnd.nextInt(0,7).toDouble())
         "kritischerpfad"->if(c.last)Effect(x=3.0) else NONE
         "breakeven"->if(c.f.score>=c.f.target/2)Effect(x=2.0) else NONE
-        "zweifaktor"->if(c.certainty==3 && v.sureStreak>=1)Effect(x=2.0) else NONE
+        "zweifaktor"->if(c.streak>=2 && c.streak%2==0)Effect(x=2.0) else NONE
         "datensparsamkeit"->Effect(x=1.0+v.freeSlots)
         "netzwerkeffekt"->Effect(x=1.25.pow(max(0,v.modules.size-4)))
         "bigdata"->Effect(x=1+.1*(v.cards/10))
-        "blockchain"->Effect(x=1+.2*max(0,c.streak-1))
+        "blockchain"->Effect(x=1+.1*max(0,c.streak-1))
         "kiassistent"->if(c.forecast in 0.0..0.6)Effect(x=3.0) else NONE
         "crowdfunding"->Effect(funds=1)
         "mahnwesen"->if(c.card.seal==Seal.REMATCH)Effect(funds=3) else NONE
@@ -413,7 +417,7 @@ private fun effect(m:Owned,c:Ctx):Effect {
         "lessonslearned","wissensdatenbank"->Effect(e=m.counter.toDouble())
         "pruefungsfieber"->Effect(x=max(1.0,v.system*.5))
         "adakern"->Effect(f=3.0*v.modules.size)
-        "pruefungsamt"->if(c.certainty==3)Effect(x=3.0) else NONE
+        "pruefungsamt"->if(c.fmt.typed)Effect(x=3.0) else NONE
         else->NONE
     }
 }
@@ -430,8 +434,8 @@ private fun Voyage.resolveEffect(i:Int,c:Ctx,depth:Int=0):Effect {
     }
 }
 
-/** Builds energy and focus step by step. Order: card, chain, seals, certainty, modules from left to right, card edition. */
-internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,certainty:Int,forecast:Double,lfStar:Int):Ignition {
+/** Builds energy and focus step by step. Order: card, chain, seals, series, modules from left to right, card edition. */
+internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boolean,forecast:Double,lfStar:Int):Ignition {
     val steps=ArrayList<Step>()
     val fmt=card.format
     var e=fmt.energy.toDouble()
@@ -451,23 +455,22 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,certainty:Int
     val base=e
     val correct=if(fmt==Format.FREE)points>=50 else points>=100
     val before=f.score
-    if(certainty==0) {
-        steps+=Step("Weiß ich nicht · kein Einsatz",0.0,0.0,StepKind.RESULT)
-        return Ignition(steps,0.0,before,before,false,0,card,0,points,base=base)
+    if(skipped) {
+        steps+=Step("Weiß ich nicht · Serie bleibt",0.0,0.0,StepKind.RESULT)
+        return Ignition(steps,0.0,before,before,false,0,card,true,points,base=base,streak=streak)
     }
     if(!correct) {
-        var penalty=when(certainty){2->2*base;3->6*base;else->0.0}
-        if(penalty>0 && card.seal==Seal.NEW){steps+=Step("Neu · kein Abzug",base,0.0,StepKind.SHIELD);penalty=0.0}
-        val critical=modules.any { it.key=="kritischerpfad" && isActive(it,f) }
-        if(penalty>0 && f.turns==1 && critical){penalty*=2;steps+=Step("Kritischer Pfad · Abzug doppelt",base,0.0,StepKind.PENALTY)}
-        var shield=false
-        if(penalty>0 && f.shields.isNotEmpty()){
-            steps+=Step(f.shields.first()+" fängt den Abzug ab",base,0.0,StepKind.SHIELD);penalty=0.0;shield=true
-        }
-        if(penalty>0)steps+=Step(Certainty.of(certainty)!!.title+" daneben · −${Certainty.of(certainty)!!.wrong.absoluteValue} × Grundenergie",-penalty,0.0,StepKind.PENALTY)
-        val after=max(0.0,before-penalty)
+        // A new card or a shield keeps the series. The auditor takes a share of the fight score for a mistake.
+        val fresh=card.seal==Seal.NEW
+        val audit=Rule.AUDIT in f.rules && before>0
+        val shield=!fresh && f.shields.isNotEmpty() && (streak>0 || audit)
+        if(fresh)steps+=Step("Neu · Serie bleibt",0.0,0.0,StepKind.SHIELD)
+        if(shield)steps+=Step(f.shields.first()+" fängt den Fehler ab · Serie bleibt",0.0,0.0,StepKind.SHIELD)
+        val penalty=if(audit && !fresh && !shield)floor(before*AUDIT_SHARE) else 0.0
+        if(penalty>0)steps+=Step("Auditorin · −25 % Schub",-penalty,0.0,StepKind.PENALTY)
         steps+=Step("Keine Energie",0.0,0.0,StepKind.RESULT)
-        return Ignition(steps,0.0,before,after,false,0,card,certainty,points,penalty,base,shield)
+        val kept=if(fresh || shield)streak else 0
+        return Ignition(steps,0.0,before,before-penalty,false,0,card,false,points,penalty,base,shield,kept)
     }
     val fields=(chain+q.field).takeLast(3)
     val mixed=Rule.LEGACY !in f.rules && (if(has("matrixorganisation"))fields.takeLast(2).let { it.size==2 && it[0]!=it[1] }
@@ -480,10 +483,11 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,certainty:Int
         else->{}
     }
     if(card.case){x*=2;step("Fallakte ×2",StepKind.SEAL)}
-    if(certainty>1){x*=certainty;step(Certainty.of(certainty)!!.title+" ×$certainty",StepKind.CERTAINTY)}
+    val series=streak+1
+    if(series>=2){x*=streakFactor(series);step("Serie $series · ×"+factorText(streakFactor(series)),StepKind.STREAK)}
     var funds=if(card.seal==Seal.DUE)2 else 0
     if(funds>0)steps+=Step("Fällig gelöst · +2 Funken",e,x,StepKind.MONEY)
-    val ctx=Ctx(this,f,card,q,certainty,forecast,streak+1,rng(97))
+    val ctx=Ctx(this,f,card,q,forecast,series,rng(97))
     val raw=modules.indices.map { resolveEffect(it,ctx) }
     val pareto=modules.indices.any { modules[it].key=="pareto" && isActive(modules[it],f) }
     val strongest=if(!pareto)-1 else raw.indices.filter { !raw[it].empty }.maxByOrNull { i->
@@ -512,40 +516,39 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,certainty:Int
     e=max(0.0,e)
     val gain=floor(e*x)
     steps+=Step("Schub",e,x,StepKind.RESULT)
-    return Ignition(steps,gain,before,before+gain,true,funds,card,certainty,points,base=base)
+    return Ignition(steps,gain,before,before+gain,true,funds,card,false,points,base=base,streak=series)
 }
+/** 1.5 as "1,5", 2.0 as "2". */
+fun factorText(x:Double)=if(x==floor(x))x.toInt().toString() else "%.1f".format(java.util.Locale.GERMANY,x)
 
-/** Resolves the active card. [points] is 0 to 100; certainty 0 means "Weiß ich nicht". */
-fun Voyage.resolve(q:Exercise,points:Int,certainty:Int,forecast:Double=-1.0,lfStar:Int=0):Voyage {
+/** Resolves the active card. [points] is 0 to 100; [skipped] means "Weiß ich nicht": the turn is used, the series stays. */
+fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-1.0,lfStar:Int=0):Voyage {
     val f=fight!!
     val card=f.activeCard ?: error("Keine Karte gespielt")
     require(phase==Phase.FIGHT && card.id==q.id)
-    require(certainty!=1 || Rule.AUDIT !in f.rules)
-    val ig=ignite(f,card,q,points,certainty,forecast,lfStar)
+    val ig=ignite(f,card,q,points,skipped,forecast,lfStar)
     val hand=f.hand.toMutableList()
     val index=hand.indexOfFirst { it.uid==card.uid }
     hand.removeAt(index)
     val draw=f.draw.toMutableList()
     if(draw.isNotEmpty())hand.add(index.coerceAtMost(hand.size),draw.removeAt(0))
-    val skipped=certainty==0
     val ok=ig.correct
     val shields=if(ig.shield)f.shields.drop(1) else f.shields
     var disabled=f.disabled
     if(!ok && !skipped)for((i,m) in modules.withIndex())if(m.key=="raid0" && isActive(m,f))
         disabled=disabled+listOf(i-1,i+1).filter { it in modules.indices }.map { modules[it].uid }
-    val played=Played(q.id,q.field,card.format,ok,certainty,ig.gain,card.seal)
+    val played=Played(q.id,q.field,card.format,ok,skipped,ig.gain,card.seal)
     val next=f.copy(hand=hand,draw=draw,turns=f.turns-1,score=ig.after,active=-1,played=f.played+played,last=ig,
         shields=shields,disabled=disabled)
-    val calib=stats.calib.toMutableList()
-    if(skipped)calib[6]++ else calib[(certainty-1)*2+(if(ok)0 else 1)]++
     val note=ig.modules.take(3).joinToString(" + ")
-    var s=stats.copy(calib=calib,typed=stats.typed+(if(ok && card.format.typed)1 else 0),
+    val kept=skipped || ok || ig.shield || card.seal==Seal.NEW
+    var s=stats.copy(right=stats.right+(if(ok)1 else 0),miss=stats.miss+(if(!ok && !skipped)1 else 0),
+        unknown=stats.unknown+(if(skipped)1 else 0),caught=stats.caught+(if(ig.shield)1 else 0),typed=stats.typed+(if(ok && card.format.typed)1 else 0),
         due=stats.due+(if(ok && card.seal==Seal.DUE)1 else 0),fresh=stats.fresh+(if(card.seal==Seal.NEW)1 else 0),
         rematch=stats.rematch+(if(ok && card.seal==Seal.REMATCH)1 else 0),
         wrong=if(!ok)(stats.wrong+q.id).distinct().takeLast(40) else stats.wrong,
         solid=if(ok && (card.seal==Seal.DUE || card.seal==Seal.REMATCH))(stats.solid+q.id).distinct().takeLast(40) else stats.solid)
-    val sure=if(skipped)sureStreak else if(ok && certainty==3)sureStreak+1 else 0
-    if(sure>s.sureRun)s=s.copy(sureRun=sure)
+    if(ig.streak>s.bestStreak)s=s.copy(bestStreak=ig.streak)
     if(ig.gain>s.bestGain)s=s.copy(bestGain=ig.gain,bestNote=if(note.isBlank())card.format.title else note)
     val grown=modules.map { m->
         if(!ok)return@map m
@@ -559,8 +562,8 @@ fun Voyage.resolve(q:Exercise,points:Int,certainty:Int,forecast:Double=-1.0,lfSt
     }
     val returns=if(ok)revenge else revenge.filter { it.id!=q.id }+Revenge(q.id,fights+revengeDelay)
     var v=copy(fight=next,funds=funds+ig.funds,modules=grown,stats=s,revenge=returns,
-        chain=if(skipped)chain else if(ok)(chain+q.field).takeLast(3) else emptyList(),
-        lastFormat=if(skipped)lastFormat else card.format,streak=if(skipped)streak else if(ok)streak+1 else 0,sureStreak=sure,
+        chain=if(ok)(chain+q.field).takeLast(3) else if(kept)chain else emptyList(),
+        lastFormat=if(skipped)lastFormat else card.format,streak=ig.streak,
         lastEnergy=if(ok)ig.base else lastEnergy,
         cards=cards+1,score=score+ig.gain)
     if(next.won)v=v.finish(true)
@@ -592,7 +595,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
     }
     money=money.coerceAtLeast(0)
     val fullInterest=won && min(funds/5,interestCap)==interestCap
-    val clean=f.played.none { !it.correct && it.certainty>0 }
+    val clean=f.played.none { !it.correct && !it.skipped }
     val r=rng(41)
     var starsNow=stars
     leased=leased.mapNotNull { m->

@@ -45,9 +45,9 @@ fun thrust(x:Double):BigInteger=java.math.BigDecimal(floor(x.coerceAtLeast(0.0))
 @Serializable data class Meta(
     val comet:Int=0,val wins:Int=0,val runs:Int=0,val bestSystem:Int=0,
     val modules:Set<String> = emptySet(),val rivals:Set<Int> = emptySet(),val editions:Set<String> = emptySet(),
-    val bestIgnition:Double=0.0,val bestNote:String="",val sureRun:Int=0,val endless:Int=0,val calibration:Double=-1.0,
+    val bestIgnition:Double=0.0,val bestNote:String="",val bestStreak:Int=0,val endless:Int=0,
     val hints:Set<String> = emptySet(),val notice:String="",val ap1:Long=0,val ap2:Long=0,val project:Project=Project(),
-    val daily:Map<Long,Double> = emptyMap(),val certainty:Boolean=true,val speed:Int=1
+    val daily:Map<Long,Double> = emptyMap(),val certainty:Boolean=false,val speed:Int=1
 )
 
 data class Save(val voyage:Voyage?=null,val round:Round?=null,val high:BigInteger=BigInteger.ZERO,
