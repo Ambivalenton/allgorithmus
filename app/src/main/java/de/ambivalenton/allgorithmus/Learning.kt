@@ -183,6 +183,15 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
     fun dueCount(now:Long)=brain.traces().count { (family,t)->t.due<=now && family in liveFamilies }
     private val liveFamilies by lazy { bank.mapTo(hashSetOf()) { it.family } }
     fun forecast(q:Exercise,now:Long,written:Boolean=true)=brain.forecast(q,now,written,predict(q,now,written).probability)
+    /** Families due for review, counted per learning field: the planets of the map show them. */
+    fun dueByField(now:Long):Map<Int,Int> {
+        val out=HashMap<Int,Int>()
+        for((family,items) in bank.filter { !it.id.startsWith("local-") && it.dossier==null }.groupBy { it.family }) {
+            val t=brain.trace(family) ?: continue
+            if(now>=t.due)out.merge(items.first().field,1,Int::plus)
+        }
+        return out
+    }
     private val seen=ArrayList<Observation>()
     private val random=Random(311)
     private val layer=Array(12) { DoubleArray(20) { random.nextDouble(-.37,.37) } }

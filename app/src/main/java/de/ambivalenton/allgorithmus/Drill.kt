@@ -756,8 +756,8 @@ private fun soon(due:Long,now:Long):String {
     val halo=Iris
     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
         Box(Modifier.size(74.dp).testTag("quick")
-            .clearAndSetSemantics { contentDescription="Schnellrunde starten";role=Role.Button;if(!ready)disabled() }
             .clickable(source,null,enabled=ready) { sound.cue(Cue.START);start() }
+            .clearAndSetSemantics { contentDescription="Schnellrunde starten";role=Role.Button;if(!ready)disabled() }
             .drawBehind {
                 val d=5.dp.toPx()
                 val r=(size.minDimension-d)/2

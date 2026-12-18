@@ -448,10 +448,10 @@ private val crests=listOf(
     "M4 21H14M9 21V17M5 17H13M14 3L21 10M11 6L18 13M14.5 9.5L6 18"
 ).map { it.shape() }
 /** Rivals appear as suns with their crest. The commission sits inside a dark ring. */
-@Composable fun Sun(id:Int,modifier:Modifier,name:String) {
+@Composable fun Sun(id:Int,modifier:Modifier,name:String,cls:StarClass?=null) {
     val hole=id==COMMISSION_ID
     val t by drift(4700+id*57)
-    val color=if(hole)artIris else artpalette[(id+2)%6]
+    val color=if(hole)artIris else cls?.let { Color(it.tone) } ?: artpalette[(id+2)%6]
     val path=remember(id) {
         Path().apply {
             for(i in 0..180) {

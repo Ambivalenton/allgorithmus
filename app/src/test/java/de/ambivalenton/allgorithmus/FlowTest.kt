@@ -117,25 +117,63 @@ class FlowTest {
         check(vm.mind.history.size==turn && vm.mind.history.all { it.origin=="Reise" && it.certainty==0 })
         render("Auswertung")
         tap("Weiter")
-        check(vm.state.voyage!!.phase==Phase.ROUTE)
-        render("Kurs")
-        tag("route-shop")
+        // A planet with moons offers them, a moonless one leads straight to the shop.
+        val landed=result.here.bodies[result.fight!!.site]
+        if(landed.moons.any { it!=Moon.ECHO }) {
+            check(vm.state.voyage!!.phase==Phase.ROUTE)
+            render("Kurs")
+            tag("route-shop")
+        }
         val shop=vm.state.voyage!!
         check(shop.phase==Phase.SHOP && shop.shop!!.discount==1)
         render("Shop")
         val offer=shop.shop!!.offers.indexOfFirst { it.kind==OfferKind.MODULE && shop.price(it)<=shop.funds }
         if(offer>=0) {
-            tag("offer-$offer")
-            check(vm.state.voyage!!.modules.size==shop.modules.size+1)
+            // The card itself is only information, the purchase happens on its button.
+            val buy=ui.onNode(hasClickAction() and (hasText("Kaufen",substring=true) or hasText("Gratis nehmen")) and hasAnyAncestor(hasTestTag("offer-$offer")))
+            if(!buy.isDisplayed())buy.performScrollTo()
+            buy.performClick()
+            settle()
+            check(vm.state.voyage!!.modules.size==shop.modules.size+1){"modules=${vm.state.voyage!!.modules.size} before=${shop.modules.size}"}
         }
+        // Every key of the game keeps its click action for TalkBack.
+        ui.onNodeWithText("Weiterfliegen").assertHasClickAction()
         tap("Weiterfliegen")
         val next=vm.state.voyage!!
-        check(next.phase==Phase.MAP && next.stop==1 && next.system==1)
+        check(next.phase==Phase.MAP && next.stop==1 && next.system==1){"phase=${next.phase} stop=${next.stop} system=${next.system} pack=${next.pack} site=${next.site}"}
         // The run survives a restart of the app.
         val expected=vm.state
         check(vm.ledger.read()==expected)
         step { ledger.close(); load() }
         check(vm.state==expected)
+    }
+
+    @Test fun everyKindOfSystemHasItsMapAndCentre() {
+        settle()
+        step { hint("map") }
+        step { hint("suns") }
+        step { travel(voyage(1,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(system=EXAM_EVERY,stop=2)) }
+        render("Zentrum-PRUEFUNG")
+        ui.onNodeWithText("Herausfordern").assertIsDisplayed()
+        for(center in Center.entries) {
+            val (seed,system)=(1..600).firstNotNullOf { seed->(3..18).firstOrNull { it%EXAM_EVERY!=0 && starSystem(seed,it).center==center }?.let { seed to it } }
+            val sky=starSystem(seed,system)
+            step { travel(voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(system=system,stop=0)) }
+            ui.onNodeWithText("Landen").assertExists()
+            if(sky.bodies.size>1)ui.onNodeWithContentDescription("Nächstes Ziel",substring=true).assertExists()
+            render("System-$center")
+            step { travel(vm.state.voyage!!.copy(stop=2)) }
+            ui.onNodeWithText("Herausfordern").assertExists()
+            val rivals=vm.state.voyage!!.rivalsAt(system)
+            check(rivals.size==maxOf(1,if(center==Center.HOLE)1 else sky.stars.size)){"$center rivals=$rivals"}
+            if(rivals.size>1) {
+                ui.onNodeWithContentDescription("Nächstes Ziel",substring=true).performClick()
+                settle()
+                check(vm.state.voyage!!.sun==1)
+            }
+            render("Zentrum-$center")
+            ui.onNodeWithText("Herausfordern").assertIsDisplayed()
+        }
     }
 
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
@@ -445,8 +483,11 @@ class FlowTest {
         step {next()}
         step {retire()}
         render("Laufbilanz-Abbruch")
+        // The placement banner and the highlighted row of the table both show the first place.
+        ui.onNodeWithText("Dein erster Eintrag in der Rangliste.").assertExists()
         tap("Lokale Rangliste")
-        ui.onNodeWithText("#1").assertExists()
+        ui.onNodeWithText("dieser Flug",substring=true).assertExists()
+        check(ui.onAllNodesWithText("#1").fetchSemanticsNodes().size==2)
         render("Rangliste")
     }
 
@@ -518,6 +559,8 @@ class FlowTest {
         ui.onNodeWithText("B · Eingetragene IPv4-Adressen").assertExists()
         render("Fallakte-Anlage")
         step { answer(state.round!!,mind.byId.getValue("F011").solution,emptySet(),true,5000) }
+        check(vm.state.round!!.rating)
+        step { rate(100) }
         step { next() }
         ui.onNodeWithText("IPv4-Reserve berechnen").assertExists()
         ui.onNodeWithText("B · Eingetragene IPv4-Adressen").assertExists()
@@ -578,7 +621,11 @@ class FlowTest {
                 q.kind==Kind.MULTI->"SELECT · GROUP BY"
                 else->"falsch"
             }
-            step {answer(state.round!!,response,emptySet(),true,4000)}
+            val round=vm.state.round!!
+            if(id=="U018" && round.index !in round.typed) {
+                tag("option-${q.options.indexOf(response)}")
+                tap("Prüfen")
+            } else step {answer(state.round!!,response,emptySet(),true,4000)}
             ui.onNodeWithText("Antwort falsch").assertExists()
             if(id=="U018") {
                 ui.onNodeWithText("WHERE filtert einzelne Zeilen vor der Gruppierung.").assertExists()

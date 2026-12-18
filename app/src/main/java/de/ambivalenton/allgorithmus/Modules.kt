@@ -110,7 +110,9 @@ enum class Rule(val title:String,val text:String,val intent:String) {
     PRIVACY("Datenschützerin","Wirtschaftsmodule schweigen in diesem Kampf.","Abhängigkeiten im Aufbau lösen"),
     LEGACY("Legacy-Server","Nur vier Handkarten und kein Mischungsbonus.","Mit Einschränkungen arbeiten"),
     CLIENT("Kundin","Jede Karte ist eine offene Antwort zum Fach des Rivalen.","Erklären und beraten"),
-    COMMISSION("Prüfungskommission","Finale: drei offene Aufgaben zu einem Fall, drei Züge, kein Tausch.","Generalprobe für das Fachgespräch")
+    COMMISSION("Prüfungskommission","Finale: drei offene Aufgaben zu einem Fall, drei Züge, kein Tausch.","Generalprobe für das Fachgespräch"),
+    SINGULARITY("Singularität","Keine Antwortoptionen: Jede Karte wird frei beantwortet. Ziel ×1,2.","Wissen ohne Vorlage abrufen"),
+    NOVA("Supernova","Fokus ×2 auf jede richtige Antwort, aber die Uhr läuft doppelt so schnell.","Unter Zeitdruck sicher abrufen")
 }
 
 data class Rival(val name:String,val topic:String,val module:String,val rule:Rule,val quote:String)
@@ -150,7 +152,10 @@ val rivals=listOf(
 /** The final boss uses the theme of the former singularity, index 30. */
 val commission=Rival("Prüfungskommission","Fall mit Anlagen","D05",Rule.COMMISSION,"Wir prüfen fair. Begründen Sie Ihre Entscheidungen.")
 const val COMMISSION_ID=30
-fun rivalOf(id:Int)=if(id==COMMISSION_ID)commission else rivals.getOrNull(id)
+/** The black hole at the centre of rare systems. */
+val singularity=Rival("Singularität","Ereignishorizont","",Rule.SINGULARITY,"Hinter dem Ereignishorizont gibt es keine Auswahl mehr. Nur noch dich und dein Wissen.")
+const val SINGULARITY_ID=31
+fun rivalOf(id:Int)=when(id) { COMMISSION_ID->commission; SINGULARITY_ID->singularity; else->rivals.getOrNull(id) }
 /** Early systems draw rivals whose module belongs to the AP1 learning fields. */
 val earlyRivals=listOf(1,2,3,4,5,6,7,11,12,26,27)
 

@@ -61,19 +61,21 @@ class VoyageTest {
     }
 
     @Test fun targetsRiseAndStayReadable() {
-        val v=fresh()
+        check(Stop.DWARF.factor<Stop.SMALL.factor && Stop.SMALL.factor<Stop.ICE.factor && Stop.ICE.factor<Stop.BIG.factor && Stop.BIG.factor<Stop.SUN.factor)
         for(system in 1..60) {
-            val small=v.target(system,0)
-            check(small<v.target(system,1))
-            // The board allows only three turns, so its sun asks for less than the big planet.
-            if(!v.examAt(system))check(v.target(system,1)<v.target(system,2))
-            if(system>1)check(small>v.target(system-1,0))
-            for(stop in 0..2)v.target(system,stop).let { check(it==nice(it)) }
+            val v=fresh().copy(system=system)
+            if(system>1)check(baseTarget(system)>baseTarget(system-1))
+            // Every body asks for its own share of the system target; the rival of a star asks for more than any body.
+            val bodies=v.here.bodies.map { b->v.target(site=b.index).also { check(it==nice(baseTarget(system)*b.kind.factor)) } }
+            val star=v.copy(stop=2)
+            // The board allows only three turns, so it asks for less than a gas giant.
+            if(!v.examAt(system) && star.rivalAt(system)!=SINGULARITY_ID)check(star.target()>bodies.max())
+            for(t in bodies+star.target())check(t==nice(t))
         }
         // Endless, but never out of reach: after system 8 the targets grow polynomially, not exponentially.
         check(baseTarget(9)>baseTarget(8) && baseTarget(9)<baseTarget(8)*1.5)
         check(baseTarget(60)/baseTarget(59)<1.05 && baseTarget(60)<1e7)
-        check(fresh(comet=1).target(1,0)>v.target(1,0))
+        check(fresh(comet=1).target()>fresh().target())
         check(nice(1234.0)==1200.0 && nice(87.4)==87.0 && nice(150_123.0)==150_000.0)
     }
 
@@ -262,10 +264,10 @@ class VoyageTest {
         val map=fresh().copy(funds=8)
         val skipped=map.skip()
         check(skipped.stop==1 && skipped.stats.skipped==1)
-        when(map.signalAt(1,0)) {
+        when(map.body().signal) {
             Signal.INVEST->check(skipped.funds==16)
             Signal.STARDUST,Signal.TOOLBOX->check(skipped.pack!=null)
-            else->check(skipped.signals.single()==map.signalAt(1,0))
+            else->check(skipped.signals.single()==map.body().signal)
         }
         check(runCatching { fresh().copy(stop=2).skip() }.isFailure)
     }
@@ -336,7 +338,16 @@ class VoyageTest {
         while(!v.over && v.system<=cap && guard++<40000) {
             now+=45_000
             v=when(v.phase) {
-                Phase.MAP->v.enter(mind,now)
+                Phase.MAP->{
+                    // The first landing goes to the easiest body, the second to the best-paying one, like the old big planet.
+                    // At a double or triple star the player challenges the lowest target.
+                    val aimed=when {
+                        v.stop==1->v.open.filter { it.kind!=Stop.DWARF }.maxByOrNull { it.kind.reward }?.let { v.select(it.index) } ?: v
+                        v.stop==2 && v.rivalsAt(v.system).size>1->v.select(v.rivalsAt(v.system).indices.minBy { v.target(sun=it) })
+                        else->v
+                    }
+                    aimed.enter(mind,now)
+                }
                 Phase.FIGHT->{
                     val f=v.fight!!
                     if(f.active<0) {
@@ -368,6 +379,14 @@ class VoyageTest {
                 Phase.SHOP->{
                     var s=v
                     val focus=main()
+                    // A prize from a dwarf planet or the singularity waits at the door.
+                    s.pack?.let { p->
+                        s=when(p.kind) {
+                            PackKind.STARS->s.pick(p.choices.indexOf(focus.name).coerceAtLeast(0))
+                            PackKind.TOOLS->if(s.tools.size<s.toolSlots)s.pick(0) else s.skipPack()
+                            PackKind.MODULES->if(s.modules.size<s.slots)s.pick(p.choices.indices.maxBy { worth(p.choices[it],s,focus) }) else s.skipPack()
+                        }
+                    }
                     // Star packs level the format the build plays most.
                     val pack=s.shop!!.offers.indexOfFirst { !it.sold && it.kind==OfferKind.PACK && it.key==PackKind.STARS.name }
                     if(pack>=0 && s.funds>=s.price(s.shop!!.offers[pack])+3) {
