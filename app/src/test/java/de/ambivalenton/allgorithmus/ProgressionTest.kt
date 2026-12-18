@@ -30,7 +30,7 @@ class ProgressionTest {
         val multi=card.copy(kind=Kind.MULTI,options=listOf("a","b","c","d"),right=setOf(0,3))
         check(choicesFor(multi,3,2).size==4)
     }
-    @Test fun learningBroadensBeforeRemediation() {
+    @Test fun newMaterialStartsBroadAndDueMemoriesComeFirst() {
         val bank=List(1300){i->card.copy(id="q$i",subject="F${i%6}",topic="T${i%42}",family="U$i",skill="K$i",exam=if(i<700)"AP1" else "AP2")}
         fun at(n:Int):Mind {
             val attempts=bank.take(n).mapIndexed {i,q->Attempt(q.id,DAY,if(i%3==0)0 else 100,5000,false,false,.8,2*DAY,"Reise")}
@@ -42,17 +42,20 @@ class ProgressionTest {
             check(plan.distinctBy {it.id}.size==20)
             val upper=plan.count {it.exam!="AP1"}
             check(abs(upper-brain.advancedPercent*.20)<=1)
-            // Reviews follow the announced share; the rest is new material interleaved over all subjects.
+            // Due memories come first, up to the announced share; at least every tenth card is new.
             val reviews=plan.count {it.id in brain.last}
-            check(reviews<=(20*brain.reviewPercent/100.0).toInt()+1){"$n: $reviews"}
-            if(n<=60)check(upper==0 && plan.map {it.subject}.distinct().size==6)
-            if(n==400)check(upper==13 && brain.reviewPercent==70)
+            check(reviews<=(20*brain.reviewPercent/100.0).toInt()+1 && 20-reviews>=2){"$n: $reviews"}
+            if(n>0)check(reviews>0){"$n: $reviews"}
+            // A newcomer meets new material interleaved over all subjects.
+            if(n==0)check(upper==0 && plan.map {it.subject}.distinct().size==6)
+            if(n==60)check(upper==0)
+            if(n==400)check(upper==13 && brain.reviewPercent==90)
         }
         val errors=List(4){i->Attempt("q0",(402+i)*DAY,0,3000,true,false,.8,(403+i)*DAY,"Quiz")}
         val trained=Mind(bank,at(400).history+errors)
         val planned=trained.plan(bank,10,5,500*DAY)
         check(planned.first {it.id in trained.last}.id=="q0")
-        check(planned.count {it.id in trained.last} in 7..8)
+        check(planned.count {it.id in trained.last} in 9..10)
         check(Mind(bank,List(100){errors.first()}).ap1Breadth==1)
     }
     @Test fun noWaveDiscontinuity() {

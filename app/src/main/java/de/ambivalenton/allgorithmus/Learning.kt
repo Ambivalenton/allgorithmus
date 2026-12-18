@@ -29,6 +29,14 @@ data class Exercise(
     val levelName get()=listOf("Einstieg","Grundlagen","Anwendung","Transfer","Vertiefung")[level-1]
 }
 
+/**
+ * Due reviews come first, but at least every tenth question is new. In the learner simulation
+ * (LearningOutcomeTest) a share growing from 30 to 70 % left no more knowledge than random picks,
+ * because fading memories piled up. With 90 % the planner keeps up with a Leitner box on every
+ * tested exam horizon and still meets a quarter more of the material.
+ */
+const val REVIEW_SHARE=.9
+
 /** Keep the priority within each lane while looking ahead for a different formulation. */
 private fun wordingCost(candidate:Exercise,recent:List<Exercise>):Int {
     val previous=recent.lastOrNull() ?: return 0
@@ -178,8 +186,7 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         else previous.last+(history.last().id to history.last())
     val ap1Breadth by lazy { last.keys.count {byId[it]?.exam=="AP1" && !it.startsWith("local-")} }
     val advancedPercent get()=((ap1Breadth-80)*65/320).coerceIn(0,65)
-    private val maturity by lazy { (last.keys.count { it in byId && !it.startsWith("local-") }/400.0).coerceIn(0.0,1.0) }
-    val reviewPercent get()=(30+40*maturity).roundToInt()
+    val reviewPercent get()=(REVIEW_SHARE*100).roundToInt()
     fun dueCount(now:Long)=brain.traces().count { (family,t)->t.due<=now && family in liveFamilies }
     private val liveFamilies by lazy { bank.mapTo(hashSetOf()) { it.family } }
     fun forecast(q:Exercise,now:Long,written:Boolean=true)=brain.forecast(q,now,written,predict(q,now,written).probability)
@@ -401,7 +408,7 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
              goals:Goals=Goals()):List<Exercise> {
         if(pool.isEmpty() || count<=0)return emptyList()
         val today=Math.floorDiv(now,DAY)
-        val share=(.3+.4*maturity)
+        val share=REVIEW_SHARE
         val weight:(Exercise)->Double={ q->goals.weight(q,today)*(if(abs(q.level-level)>1).6 else 1.0) }
         // Exams are written in the morning. Memories must still hold then.
         val exam:(Exercise)->Long?={ q->goals.examDay(q,today)?.let { it*DAY+DAY/3 } }
