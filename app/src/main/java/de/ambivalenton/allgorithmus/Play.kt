@@ -154,7 +154,7 @@ private fun shapeOf(level:Int)=when(level) {
     }
     val parts=(if(type)q.recall else q.prompt).split("\n\nAnlage · ",limit=2)
     val progress=if(r.index>=r.planned)1f else (r.index+if(r.feedback)1f else .32f)/r.planned.coerceAtLeast(1)
-    val accent=if(playing!=null)formatTint(playing.format) else planetTone(q.field)
+    val accent=if(playing!=null)formatTint(playing.format) else subjectTone(q.subject)
     val picked=!type && q.choice && !focus
     val message=when {
         r.expired->"Zeit abgelaufen"

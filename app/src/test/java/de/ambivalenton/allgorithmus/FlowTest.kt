@@ -2,7 +2,15 @@ package de.ambivalenton.allgorithmus
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import org.junit.Rule
@@ -93,6 +101,11 @@ class FlowTest {
         render("Kartentisch")
         var turn=0
         while(vm.state.voyage!!.phase==Phase.FIGHT && turn<6) {
+            // A sensible player picks the strongest card of the hand.
+            val v=vm.state.voyage!!
+            val hand=v.fight!!.hand
+            val best=hand.indices.maxBy { i-> val q=vm.mind.byId.getValue(hand[i].id); v.printed(hand[i],q,vm.stars[q.field] ?: 0).let { it.first*it.second } }
+            if(best>0)tag("card-$best")
             tap("Karte spielen")
             check(vm.state.round!!.game)
             if(turn==0)render("Aufgabe")
@@ -113,7 +126,7 @@ class FlowTest {
             turn++
         }
         val result=vm.state.voyage!!
-        check(result.phase==Phase.RESULT && result.outcome!!.won && result.stats.right==turn && result.streak==turn)
+        check(result.phase==Phase.RESULT && result.outcome!!.won && result.stats.right==turn && result.streak==turn){"phase=${result.phase} won=${result.outcome?.won} right=${result.stats.right} streak=${result.streak} turn=$turn score=${result.fight?.score} target=${result.fight?.target}"}
         check(vm.mind.history.size==turn && vm.mind.history.all { it.origin=="Reise" && it.certainty==0 })
         render("Auswertung")
         tap("Weiter")
@@ -198,6 +211,51 @@ class FlowTest {
         val r=vm.state.round!!
         step { answer(r,mind.byId.getValue(r.current!!).solution,emptySet(),true,r.clock*1000L) }
         check(vm.state.round!!.expired && vm.state.round!!.correct==0)
+    }
+
+    @Test fun everyTongueHasItsLettering() {
+        settle()
+        val samples=Tongue.entries.map { t->
+            (1..400).firstNotNullOf { seed->(1..15).firstOrNull { tongueOf(seed,it)==t }?.let { starSystem(seed,it) } }
+        }
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                SpaceTheme(Look.DARK,true) {
+                    Column(Modifier.fillMaxSize().background(Night).padding(horizontal=16.dp,vertical=12.dp),
+                        verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                        for(sky in samples)Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                            Text(sky.tongue.title,Modifier.width(84.dp),color=Haze,fontSize=10.sp,lineHeight=12.sp)
+                            Column(Modifier.weight(1f)) {
+                                Lettered(sky.bodies[0].name,sky.tongue,sky.script,20)
+                                Text(sky.bodies[0].gloss,color=Haze,fontSize=10.sp,lineHeight=12.sp,maxLines=1)
+                            }
+                            Lettered(sky.title.text,sky.tongue,sky.script,12,Haze,Modifier.width(92.dp))
+                        }
+                    }
+                }
+            }
+        }
+        render("Namen")
+        // The three families of the alien script: constellations, hooks under a headline, rings.
+        val aliens=(0..2).map { family->
+            (1..2000).firstNotNullOf { seed->(1..15).firstOrNull { tongueOf(seed,it)==Tongue.ALIEN }?.let { starSystem(seed,it) }?.takeIf { it.script%3==family } }
+        }
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                SpaceTheme(Look.DARK,true) {
+                    Column(Modifier.fillMaxSize().background(Night).padding(16.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                        for(sky in aliens)for(b in sky.bodies.take(3))Column {
+                            Lettered(b.name,sky.tongue,sky.script,26)
+                            Text(b.gloss,color=Haze,fontSize=11.sp)
+                        }
+                    }
+                }
+            }
+        }
+        render("Alienschrift")
+        // TalkBack reads the transliteration of the alien script.
+        val alien=samples.first { it.tongue==Tongue.ALIEN }
+        ui.onNodeWithContentDescription(alien.bodies[0].name+", Alienschrift").assertExists()
     }
 
     @Test fun quizDeckQuickRoundAndSummary() {

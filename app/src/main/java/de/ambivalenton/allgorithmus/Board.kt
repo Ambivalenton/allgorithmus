@@ -91,7 +91,7 @@ import androidx.compose.ui.window.Dialog
                 if(v.revenge.isNotEmpty())Copy("${v.revenge.size} Revanche-Karten warten auf dich.",Rose,14)
                 Fold("So zündest du") {
                     Copy("Schub = Energie × Fokus. Die Karte bringt Grundenergie und Grundfokus, schwerere Formate mehr.",Milk,14)
-                    Copy("Mischung: Drei Karten aus drei verschiedenen Lernfeldern hintereinander geben +3 Fokus.",Milk,14)
+                    Copy("Mischung: Drei richtige Karten aus drei verschiedenen Fächern hintereinander geben +3 Fokus. Die Farbe einer Karte zeigt ihr Fach.",Milk,14)
                     Copy("Serie: Zwei richtige Antworten in Folge geben ×1,5 Fokus, ab drei ×2. Ein Fehler setzt die Serie zurück, „Weiß ich nicht“ nicht.",Milk,14)
                     Copy("Module wirken danach von links nach rechts. Reihenfolge zählt.",Milk,14)
                 }

@@ -308,13 +308,14 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         Column(Modifier.fillMaxSize().padding(horizontal=8.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 Text(formatCode[card.format] ?: "",color=color,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=14.sp,lineHeight=14.sp)
-                if(q!=null)Text("LF ${q.field}",color=Haze,fontSize=9.sp,fontFamily=Display,fontWeight=FontWeight.Medium,letterSpacing=.4.sp)
+                if(q!=null)Text((Subject.of(q.subject)?.short ?: q.subject).uppercase(),color=subjectTone(q.subject),fontSize=8.5.sp,fontFamily=Display,
+                    fontWeight=FontWeight.SemiBold,letterSpacing=.4.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
             if(q!=null)Canvas(Modifier.fillMaxWidth().weight(1f,false).heightIn(max=44.dp).aspectRatio(2f).clip(RoundedCornerShape(9.dp))
                 .background(Brush.verticalGradient(listOf(Color.Black.copy(.25f),Color.Black.copy(.05f))))) {
                 val o=Offset(size.width*.5f,size.height*.56f)
                 for(k in 0 until 7)drawCircle(Color.White.copy(.5f),.8.dp.toPx(),Offset(size.width*((k*37+11)%100)/100f,size.height*((k*53+7)%100)/100f))
-                world(o,size.height*.3f,q.field,q.field%3==0,planetTone(q.field))
+                world(o,size.height*.3f,q.field,q.field%3==0,subjectColor(q.subject))
             }
             Text(card.format.title.uppercase(),color=color,fontSize=8.sp,lineHeight=11.sp,fontWeight=FontWeight.SemiBold,fontFamily=Display,
                 letterSpacing=.6.sp,maxLines=1)
@@ -377,7 +378,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                     .testTag("card-$i")
                     .semantics {
                         this.selected=active
-                        contentDescription="${card.format.title}, Lernfeld ${q?.field}, ${q?.topic}, ${printed.first} Energie mal ${printed.second} Fokus"+
+                        contentDescription="${card.format.title}, ${q?.subject}, Lernfeld ${q?.field}, ${q?.topic}, ${printed.first} Energie mal ${printed.second} Fokus"+
                             (if(card.seal!=Seal.NONE)", Siegel ${card.seal.title}" else "")+(if(locked)", gesperrt" else "")
                     }
                     .clickable(enabled=!locked) { fx.cue(Cue.TAP);select(card.uid) })
@@ -431,18 +432,22 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 
 /** A landing site: what it costs, what it pays, what it trains. */
 @Composable private fun PlanetCard(vm:Cabin,v:Voyage,b:Body,due:Int) {
-    val tone=planetTone(b.field)
+    val tone=subjectTone(b.subject)
+    val sky=v.here
     val reward=if(v.comet>=2 && b.kind==Stop.SMALL)0 else b.kind.reward
-    Tile(tint=tone.copy(.07f),pad=16) {
+    Tile(tint=tone.copy(.08f),pad=16) {
         Line {
             BodyPortrait(b,Modifier.size(62.dp))
             Column(Modifier.weight(1f)) {
-                Label(b.kind.title.uppercase()+" · LF ${b.field}",lerp(surface(b.kind,tone),Milk,.2f))
-                Title(b.name,24)
+                Text(b.subject.title.uppercase(),color=tone,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=10.5.sp,lineHeight=15.sp,
+                    letterSpacing=1.1.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Lettered(b.name,sky.tongue,sky.script,24,modifier=Modifier.padding(vertical=2.dp))
+                if(b.gloss.isNotEmpty())Text(b.gloss,color=Haze,fontSize=12.sp,lineHeight=15.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
         }
         Text(buildAnnotatedString {
-            append(fieldTitle(b.field)+" · "+b.kind.text)
+            pushStyle(SpanStyle(fontWeight=FontWeight.SemiBold)); append(b.kind.title); pop()
+            append(" · "+b.kind.text)
             if(due>0) { append(" · "); pushStyle(SpanStyle(color=Rose,fontWeight=FontWeight.SemiBold)); append(if(due==1)"1 Wiederholung fällig" else "$due Wiederholungen fällig"); pop() }
         },color=Milk,fontSize=14.sp,lineHeight=19.sp)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -502,7 +507,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     if(v.pack!=null)PackOverlay(vm,v)
     val sky=v.here
     val centre=v.stop>=2
-    val due=remember(vm.mind,v.system,v.stop) { vm.mind.dueByField(System.currentTimeMillis()) }
+    val due=remember(vm.mind,v.system,v.stop) { vm.mind.dueBySubject(System.currentTimeMillis()) }
     val open=v.open
     val target=if(centre)null else open.firstOrNull { it.index==v.site } ?: v.suggestion { due[it] ?: 0 }
     Screen(16) {
@@ -512,17 +517,15 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         if(centre && rivals.size>1)AdaHint(s,v,"suns","Jeder Stern hat eine eigene Rivalin oder einen eigenen Rivalen. Tippe einen Stern an oder blättere mit den Pfeilen.",vm)
         // The sky runs from edge to edge, the captions and arrow keys keep the margins of the screen.
         Box(Modifier.fillMaxWidth().bleed(20.dp).height(268.dp)) {
-            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy)vm.select(it) },Modifier.fillMaxSize())
+            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy)vm.select(it) },Modifier.fillMaxSize(),rivals)
             Box(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
             if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Stern",Modifier.align(Alignment.BottomCenter)) { vm.select(it) }
             else if(target!=null && open.size>1)MapArrows(open.indexOfFirst { it.index==target.index }.coerceAtLeast(0),open.size,"Planet",
                 Modifier.align(Alignment.BottomCenter)) { vm.select(open[it].index) }
-            Column(Modifier.align(Alignment.TopStart)) {
+            Column(Modifier.align(Alignment.TopStart).fillMaxWidth(.62f).semantics(mergeDescendants=true) {}) {
+                // Two lines only, so the orbits below stay free: what the centre is and what the system is called.
                 Label(sky.center.title.uppercase(),if(sky.center==Center.HOLE || sky.center==Center.NOVA)Rose else Haze)
-                Text(when(sky.center) {
-                    Center.HOLE->"Akkretionsscheibe"
-                    else->sky.stars.joinToString(" · ") { it.title }
-                },color=Haze.copy(.8f),fontSize=11.sp,lineHeight=14.sp)
+                if(sky.title.text.isNotEmpty())Lettered(sky.title.text,sky.tongue,sky.script,16,Milk.copy(.92f))
             }
             if(v.examAt(v.system+1))Column(Modifier.align(Alignment.TopEnd),horizontalAlignment=Alignment.End) {
                 Label("NÄCHSTES SYSTEM",Haze)
@@ -530,7 +533,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             }
             }
         }
-        if(target!=null)PlanetCard(vm,v,target,due[target.field] ?: 0) else StarCard(vm,v)
+        if(target!=null)PlanetCard(vm,v,target,due[target.subject] ?: 0) else StarCard(vm,v)
         Fold("Bordausrüstung","${v.modules.size}/${v.slots} Module · ${v.tools.size} Werkzeuge") {
             ModuleRail(vm,v){detail=it}
             ToolShelf(vm,v,-1,false)
@@ -588,12 +591,13 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 f.rival==SINGULARITY_ID->HolePortrait(Modifier.fillMaxSize(.94f))
                 rival!=null->Sun(f.rival,Modifier.fillMaxSize(.7f),rival.name,v.star.takeIf { f.rival!=COMMISSION_ID })
                 arena!=null->BodyPortrait(arena,Modifier.fillMaxSize(.94f))
-                else->Planet(f.field,Modifier.fillMaxSize(.86f),f.stop==Stop.BIG)
+                else->Planet(f.subject,Modifier.fillMaxSize(.86f),f.stop==Stop.BIG)
             }
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            Label(if(rival!=null)rival.topic.uppercase() else "LERNFELD ${f.field} · ${fieldTitle(f.field).uppercase()}",Haze)
-            Title(rival?.name ?: v.destination(),20)
+            Label(if(rival!=null)rival.topic.uppercase() else f.subject.uppercase(),if(rival!=null)Haze else subjectTone(f.subject))
+            val arena=v.arena
+            if(rival==null && arena!=null)Lettered(arena.name,v.here.tongue,v.here.script,20) else Title(rival?.name ?: v.destination(),20)
             Row(verticalAlignment=Alignment.Bottom) {
                 Digit(number(f.score),26,if(done)Honey else Milk)
                 Text(" / "+short(f.target),color=Haze,style=numerals,fontSize=12.sp,modifier=Modifier.padding(bottom=3.dp))

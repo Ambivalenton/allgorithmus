@@ -9,6 +9,36 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34])
 class BankTest {
+    /**
+     * A newcomer without any history meets the first landing with recognition cards only. Whoever answers every card
+     * correctly must still win it, even when always playing the leftmost card.
+     */
+    @Test fun aNewcomerWhoAnswersEverythingWinsTheFirstLanding() {
+        val bank=bundled(RuntimeEnvironment.getApplication())
+        if(bank.isEmpty())return
+        val mind=Mind(bank,emptyList())
+        val totals=Array(2){ ArrayList<Double>() }
+        val wins=IntArray(2)
+        val seeds=1..240
+        for(seed in seeds)for(policy in 0..1) {
+            var v=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"n").enter(mind,10L)
+            while(v.phase==Phase.FIGHT) {
+                val f=v.fight!!
+                val card=if(policy==0)f.hand.first() else f.hand.maxBy { c->v.printed(c,mind.byId.getValue(c.id),0).let { it.first*it.second } }
+                v=v.play(card.uid).resolve(mind.byId.getValue(card.id),100)
+            }
+            totals[policy]+=v.stats.let { v.score }
+            if(v.outcome?.won==true)wins[policy]++
+        }
+        val n=seeds.count()
+        if(System.getenv("BALANCE_DIAG")!=null)for(p in 0..1) {
+            val s=totals[p].sorted()
+            println("Erster Kampf ${if(p==0)"linke Karte" else "stärkste Karte"}: Sieg ${wins[p]*100/n} % · Median ${s[s.size/2].toInt()} · 10 % ${s[s.size/10].toInt()}")
+        }
+        check(wins[1]==n){"stärkste Karte: ${wins[1]} von $n"}
+        check(wins[0]>=n*95/100){"linke Karte: ${wins[0]} von $n"}
+    }
+
     @Test fun allAnswersAndBossDecks() {
         val bank=bundled(RuntimeEnvironment.getApplication())
         if(bank.isEmpty())return

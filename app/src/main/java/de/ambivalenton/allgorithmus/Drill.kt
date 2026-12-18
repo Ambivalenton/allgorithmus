@@ -74,11 +74,6 @@ private val modeGlyphs=mapOf(Mode.ADAPT to 21,Mode.RANDOM to G.DICE,Mode.MARKS t
 @Composable internal fun motiveTone(m:Motive)=when(m) { Motive.SLIP->Rose; Motive.GAP->Flare; Motive.DUE->Honey; Motive.FRESH->Sea }
 private val motiveGlyphs=mapOf(Motive.SLIP to 20,Motive.GAP to G.TARGET,Motive.DUE to G.TIME,Motive.FRESH to 8)
 private val light @Composable get()=Night.luminance()>.5f
-/** Planet colours are pastel for dark skies. On light glass they darken so bars and borders stay visible. */
-@Composable private fun subjectTone(index:Int):Color {
-    val tone=planetTone(index+1)
-    return if(light)lerp(tone,Color.Black,.38f) else tone
-}
 
 @Composable fun Quiz(vm:Cabin,lab:()->Unit) {
     val f=vm.filter
@@ -407,7 +402,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
 
 @Composable private fun BranchRow(b:Branch,counts:Map<String,Int>,f:Filter,open:Boolean,order:Order,expand:()->Unit,tune:(Filter)->Unit) {
     val fx=LocalSound.current
-    val tone=subjectTone(b.index)
+    val tone=subjectTone(b.subject)
     val state=when {
         b.subject in f.subjects->ToggleableState.On
         b.modules.any { it.module in f.modules }->ToggleableState.Indeterminate
@@ -422,7 +417,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
         Row(Modifier.fillMaxWidth().clickable(onClickLabel=if(open)"Zuklappen" else "Module zeigen") { fx.cue(Cue.TAP);expand() }
             .padding(start=12.dp,top=10.dp,bottom=10.dp,end=6.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            Orb(b.index,b.mastery,Modifier.size(46.dp))
+            Orb(b.subject,b.index,b.mastery,Modifier.size(46.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Title(b.subject,16)
                 Text("${b.modules.size} Module · $count Fragen",color=Haze,fontSize=12.sp,fontFamily=Grotesk,maxLines=1,overflow=TextOverflow.Ellipsis)
@@ -488,9 +483,9 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
 }
 
 /** A subject planet inside a ring: the solid arc are sure memories, the light arc fading ones. */
-@Composable private fun Orb(index:Int,m:Mastery,modifier:Modifier) {
-    val tone=planetTone(index+1)
-    val ring=subjectTone(index)
+@Composable private fun Orb(subject:String,index:Int,m:Mastery,modifier:Modifier) {
+    val tone=subjectColor(subject)
+    val ring=subjectTone(subject)
     val track=Haze.copy(.18f)
     val spin by (if(LocalCalm.current)remember { mutableFloatStateOf(0f) } else drift(24000+index*1700))
     Canvas(modifier) {
