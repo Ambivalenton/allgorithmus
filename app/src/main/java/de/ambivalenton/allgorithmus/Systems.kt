@@ -32,18 +32,20 @@ enum class StarClass(val title:String,val letter:String,val tone:Long,val size:F
 }
 
 /**
- * A landing site. [orbit] is the semi-major axis as a share of the drawing radius, [eccentricity] and
- * [inclination] stay planet-like except for dwarf planets. [moons] offer their services after a fight here,
- * [moonCount] is the number drawn around the body.
+ * A landing site of one [subject]: its colour, its tasks. [orbit] is the semi-major axis as a share of the
+ * drawing radius, [eccentricity] and [inclination] stay planet-like except for dwarf planets. [moons] offer their
+ * services after a fight here, [moonCount] is the number drawn around the body.
  */
-data class Body(val index:Int,val kind:Stop,val field:Int,val name:String,val orbit:Float,val eccentricity:Float,
+data class Body(val index:Int,val kind:Stop,val subject:Subject,val name:String,val orbit:Float,val eccentricity:Float,
                 val periapsis:Float,val inclination:Float,val phase:Float,val moons:List<Moon>,val moonCount:Int,
-                val rings:Boolean,val size:Float,val signal:Signal) {
+                val rings:Boolean,val size:Float,val signal:Signal,val gloss:String="") {
     /** Kepler's third law: the period grows with the semi-major axis to the power of 1.5. */
     val period get()=ORBIT_SECONDS*orbit.pow(1.5f)
 }
 
-data class StarSystem(val system:Int,val center:Center,val stars:List<StarClass>,val bodies:List<Body>,val belt:Float) {
+/** [tongue] names the system and its bodies; [script] picks the glyphs when the tongue is drawn. */
+data class StarSystem(val system:Int,val center:Center,val stars:List<StarClass>,val bodies:List<Body>,val belt:Float,
+                      val tongue:Tongue=Tongue.LATIN,val title:Name=Name(""),val script:Int=0) {
     /** The outermost point any orbit reaches, for scaling the drawing. */
     val extent get()=max(bodies.maxOf { it.orbit*(1+it.eccentricity) },if(center==Center.TRINARY)FAR_STAR else 0f)
 }
@@ -102,12 +104,6 @@ fun StarSystem.starSpots(time:Float):List<Spot> {
     }
     return spots
 }
-
-private val front="Alo Cer Il Ul Ven Nox Tyr Ki Xy Ely Sol Iri Or Phae Ze Mi Sa Va Ny Ae Bela Trel Ca Ly".split(" ")
-private val tail="ra n tis on us ix ea ia a um os is ae un er onia ara io yl".split(" ")
-private val puns=("Skontopia Byteburg WLANtis Bilanzo PinguinIP Kassenova Buchhalley Sollara Habenius Nullheim Cashiopeia " +
-    "LANdung Cachemir Kostmos Excelion RAMbula Bitissimo Portuna Cloudorado").split(" ")
-private fun bodyName(r:Random)=if(r.nextInt(4)==0)puns.random(r) else front.random(r)+tail.random(r)
 
 private val systems=object:LinkedHashMap<Long,StarSystem>(16,.75f,true) {
     override fun removeEldestEntry(eldest:MutableMap.MutableEntry<Long,StarSystem>?)=size>24
@@ -178,7 +174,9 @@ private fun generate(seed:Int,system:Int):StarSystem {
     if(system<=2)while(kinds.count { it==Stop.BIG }>1)kinds[kinds.lastIndexOf(Stop.BIG)]=Stop.ICE
     val frost=kinds.indexOfFirst { it==Stop.BIG || it==Stop.ICE }
     val belt=if(frost>=1 && r.nextDouble()<.55)sqrt(orbits[frost-1]*orbits[frost]) else 0f
-    val fields=(1..(if(system<=2)6 else 12)).shuffled(r)
+    // Every body of a system belongs to another subject; the first systems keep to the first training year.
+    val subjects=(if(system<=2)Subject.gentle else Subject.entries).shuffled(r)
+    val naming=nameSystem(seed,system,List(count) { k->subjects[k%subjects.size] })
     // Neighbouring planets never cross: each eccentricity stays below the relative gap to its neighbours.
     // Dwarf planets may cross, as Pluto crosses Neptune, but in a triple system they stay inside the far star.
     val gaps=List(count) { k->
@@ -195,7 +193,7 @@ private fun generate(seed:Int,system:Int):StarSystem {
             else->if(r.nextDouble()<.35)1 else 0
         }
         val dwarf=kind==Stop.DWARF
-        Body(k,kind,fields[k%fields.size],bodyName(r),orbits[k],
+        Body(k,kind,subjects[k%subjects.size],naming.bodies[k].text,orbits[k],
             eccentricity=(if(dwarf).18f+r.nextFloat()*.16f else (.02f+r.nextFloat()*.14f).coerceAtMost(gaps[k]*.8f))
                 .coerceAtMost(if(center==Center.TRINARY)FAR_STAR*.9f/orbits[k]-1f else 1f).coerceAtLeast(0f),
             periapsis=r.nextFloat()*TAU,
@@ -204,7 +202,7 @@ private fun generate(seed:Int,system:Int):StarSystem {
             moons=Moon.entries.shuffled(r).take(min(3,moonCount)),moonCount=moonCount,
             rings=when(kind) { Stop.BIG->r.nextDouble()<.55; Stop.ICE->r.nextDouble()<.3; else->false },
             size=when(kind) { Stop.DWARF->.36f+r.nextFloat()*.06f; Stop.SMALL->.52f+r.nextFloat()*.16f; Stop.ICE->.8f+r.nextFloat()*.1f; else->1f+r.nextFloat()*.2f },
-            signal=Signal.entries[r.nextInt(Signal.entries.size)])
+            signal=Signal.entries[r.nextInt(Signal.entries.size)],gloss=naming.bodies[k].gloss)
     }
-    return StarSystem(system,center,stars,bodies,belt)
+    return StarSystem(system,center,stars,bodies,belt,naming.tongue,naming.title,naming.script)
 }

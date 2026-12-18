@@ -26,9 +26,6 @@ private val artPeach=Color(0xffffaf82)
 private val artLime=Color(0xffb9ec85)
 private val artpalette=listOf(artIris,artSea,artHoney,artSky,artRose,artPeach)
 private val pilotTint=listOf(artIris,artSea,artHoney,artSky,artRose,artLime,artPeach)
-/** Twelve learning fields, twelve planets. */
-private val fieldTint=listOf(artSky,artSea,artIris,artHoney,artRose,artPeach,artLime,Color(0xff7fd8ff),Color(0xffe7a6ff),
-    Color(0xffffc46b),Color(0xff8ff0b0),Color(0xffff9cc7))
 val LocalWave=staticCompositionLocalOf<State<Float>?> { null }
 val LocalCalm=staticCompositionLocalOf { false }
 
@@ -125,15 +122,13 @@ fun DrawScope.world(o:Offset,r:Float,index:Int,rings:Boolean=false,color:Color?=
         if(rings)drawArc(artMilk.copy(.84f),0f,180f,false,corner,box,style=Stroke(r*.085f))
     }
 }
-/** The planet colour of a learning field. */
-fun planetTone(field:Int)=fieldTint[(field-1).mod(12)]
-/** One planet per learning field. Big planets carry a ring. */
-@Composable fun Planet(field:Int,modifier:Modifier,rings:Boolean=false,label:String="Lernfeld $field") {
-    val t by drift(9000+field*130)
+/** A planet of a subject, used where no system body exists. Big planets carry a ring. */
+@Composable fun Planet(subject:String,modifier:Modifier,rings:Boolean=false,label:String=subject) {
+    val t by drift(9000+subject.length*130)
     Canvas(modifier.semantics { contentDescription=label }) {
         val r=size.minDimension*.3f
         val o=Offset(size.width/2,size.height/2+r*.06f*sin(t*6.283f))
-        world(o,r,field,rings,fieldTint[(field-1).mod(12)])
+        world(o,r,subject.length,rings,subjectColor(subject))
     }
 }
 @Composable fun Sky(modifier:Modifier=Modifier,decor:Boolean=true) {
@@ -447,42 +442,62 @@ private val crests=listOf(
     "M3 19V5L8 10L12 3L16 10L21 5V19ZM5 15H19",
     "M4 21H14M9 21V17M5 17H13M14 3L21 10M11 6L18 13M14.5 9.5L6 18"
 ).map { it.shape() }
-/** Rivals appear as suns with their crest. The commission sits inside a dark ring. */
-@Composable fun Sun(id:Int,modifier:Modifier,name:String,cls:StarClass?=null) {
-    val hole=id==COMMISSION_ID
-    val t by drift(4700+id*57)
-    val color=if(hole)artIris else cls?.let { Color(it.tone) } ?: artpalette[(id+2)%6]
-    val path=remember(id) {
-        Path().apply {
-            for(i in 0..180) {
-                val theta=i*PI/90
-                val radius=40+(4+id%4)*cos(theta*(5+id%7))
-                val x=(50+radius*cos(theta)).toFloat()
-                val y=(50+radius*sin(theta)).toFloat()
-                if(i==0)moveTo(x,y) else lineTo(x,y)
-            }
-            close()
+/** Unit outline of a rival's corona in a 100 × 100 box: a wobbly ring, a little different for every rival. */
+private val coronas=HashMap<Int,Path>()
+private fun corona(id:Int)=coronas.getOrPut(id) {
+    Path().apply {
+        for(i in 0..180) {
+            val theta=i*PI/90
+            val radius=40+(4+id%4)*cos(theta*(5+id%7))
+            val x=(50+radius*cos(theta)).toFloat()
+            val y=(50+radius*sin(theta)).toFloat()
+            if(i==0)moveTo(x,y) else lineTo(x,y)
         }
+        close()
     }
-    Canvas(modifier.semantics { contentDescription=name }) {
-        scale(size.minDimension/100,Offset.Zero) {
-            val o=Offset(50f,50f)
-            if(hole) {
-                drawCircle(Color.Black,55f,o)
-                rotate(-25f,o){drawOval(artHoney,Offset(-16f,41f),Size(132f,18f),style=Stroke(4f))}
+}
+
+/** The colour of a rival: the colour of its subject. The examination board keeps its violet, unknown rivals a pastel. */
+fun rivalColor(id:Int):Color=when(id) {
+    COMMISSION_ID->artIris
+    else->rivalOf(id)?.subject?.color ?: artpalette[(id+2).mod(6)]
+}
+
+/**
+ * A rival as a star with a face: wobbly corona in its subject colour, visor, eyes with the rival's own brows and
+ * its crest on the forehead. The examination board sits inside a dark ring. [r] is the radius of the corona,
+ * [spin] turns it (one unit is a full turn), [blink] closes the eyes for a moment, [glow] lights the sky behind it.
+ */
+fun DrawScope.boss(o:Offset,r:Float,id:Int,color:Color=rivalColor(id),spin:Float=0f,blink:Boolean=false,glow:Color?=null) {
+    if(glow!=null)drawCircle(Brush.radialGradient(listOf(glow.copy(.42f),glow.copy(.12f),Color.Transparent),o,r*2.3f),r*2.3f,o)
+    val k=r/46f
+    translate(o.x-50f*k,o.y-50f*k) {
+        scale(k,Offset.Zero) {
+            val c=Offset(50f,50f)
+            if(id==COMMISSION_ID) {
+                drawCircle(Color.Black,55f,c)
+                rotate(-25f,c){drawOval(artHoney,Offset(-16f,41f),Size(132f,18f),style=Stroke(4f))}
             }
-            rotate(t*360,o){drawPath(path,color)}
-            drawCircle(lerp(color,artMilk,.32f),34f,o)
+            rotate(spin*360,c){drawPath(corona(id),color)}
+            drawCircle(lerp(color,artMilk,.32f),34f,c)
             block(20f,44f,60f,28f,14f,artInk)
             for(i in 0..1) {
                 val x=32f+26*i
                 rotate((id%3-1)*25f*(1-2*i),Offset(x+5f,56f)){
-                    block(x,52f,10f,if(t>.96f)2f else 10f,if(id%2==0)6f else 1f,color)
+                    block(x,52f,10f,if(blink)2f else 10f,if(id%2==0)6f else 1f,color)
                 }
             }
             translate(38f,18f) { drawPath(crests[id.coerceIn(0,crests.lastIndex)],artInk,style=Stroke(2.6f,cap=StrokeCap.Round,join=StrokeJoin.Round)) }
             if(id%3==0)block(46f,65f,8f,2f,1f,artMilk)
             if(id%3==1)drawCircle(artMilk,3f,Offset(50f,65f))
         }
+    }
+}
+
+/** Rivals appear as suns with their face and crest, coloured by their subject; a star class adds its glow. */
+@Composable fun Sun(id:Int,modifier:Modifier,name:String,cls:StarClass?=null) {
+    val t by drift(4700+id*57)
+    Canvas(modifier.semantics { contentDescription=name }) {
+        boss(Offset(size.width/2,size.height/2),size.minDimension*.46f,id,spin=t,blink=t>.96f,glow=cls?.let { Color(it.tone) })
     }
 }

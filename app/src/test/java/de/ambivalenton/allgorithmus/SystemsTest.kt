@@ -32,8 +32,8 @@ class SystemsTest {
             if(sky.bodies.size>=3)check(sky.bodies.any { it.kind==Stop.BIG || it.kind==Stop.ICE })
             check(sky.bodies.all { it.moons.size==minOf(3,it.moonCount) && it.moons.distinct().size==it.moons.size })
             check(sky.bodies.all { it.rings==false || it.kind==Stop.BIG || it.kind==Stop.ICE })
-            if(system<=2)check(sky.bodies.size in 3..4 && sky.bodies.count { it.kind==Stop.BIG }<=1 && sky.bodies.all { it.field in 1..6 })
-            check(sky.bodies.map { it.field }.distinct().size==sky.bodies.size)
+            if(system<=2)check(sky.bodies.size in 3..4 && sky.bodies.count { it.kind==Stop.BIG }<=1 && sky.bodies.all { it.subject in Subject.gentle })
+            check(sky.bodies.map { it.subject }.distinct().size==sky.bodies.size)
             if(system%EXAM_EVERY==0)check(sky.center==Center.SINGLE)
             when(sky.center) {
                 Center.SINGLE->check(sky.stars.size==1)
@@ -66,7 +66,7 @@ class SystemsTest {
             val anomaly=kepler(m,e)
             check(abs(anomaly-e*kotlin.math.sin(anomaly)-((m%6.2832f)+6.2832f)%6.2832f)<1e-4)
         }
-        val b=Body(0,Stop.DWARF,1,"Probe",.8f,.25f,0f,0f,0f,emptyList(),0,false,.4f,Signal.RADIO)
+        val b=Body(0,Stop.DWARF,Subject.WISO,"Probe",.8f,.25f,0f,0f,0f,emptyList(),0,false,.4f,Signal.RADIO)
         // Closed orbit: after one period the body is back.
         val start=b.at(0f)
         val back=b.at(b.period)
@@ -94,7 +94,10 @@ class SystemsTest {
         check(aimed.kind==giant.kind && aimed.target()==nice(baseTarget(1)*giant.kind.factor) && aimed.destination()==giant.name)
         val fight=aimed.enter(mind,0L)
         check(fight.fight!!.stop==giant.kind && fight.fight!!.site==giant.index && fight.arena==giant && giant.index in fight.visited)
-        check(fight.fight!!.field==giant.field && fight.kind==giant.kind)
+        check(fight.fight!!.subject==giant.subject.title && fight.kind==giant.kind)
+        // A third of the hand and more comes from the subject of the body.
+        val cards=(fight.fight!!.hand+fight.fight!!.draw).map { mind.byId.getValue(it.id) }
+        check(cards.count { it.subject==giant.subject.title }*3>=cards.size){"${giant.subject}: ${cards.map { it.subject }}"}
         // Visited bodies cannot be chosen again; the next stop offers the others.
         check(runCatching { fight.copy(phase=Phase.MAP,fight=null).select(giant.index) }.isFailure)
         // A fly-by uses the stop and grants that body's signal.
@@ -102,9 +105,9 @@ class SystemsTest {
         check(passed.stop==1 && easy.index in passed.visited && passed.site==-1 && passed.open.none { it.index==easy.index })
         check(passed.stats.skipped==1)
         // Due reviews decide between equal bodies, but never send a beginner to a giant by default.
-        check(v.suggestion { if(it==giant.field)5 else 0 }.kind==Stop.SMALL)
+        check(v.suggestion { if(it==giant.subject)5 else 0 }.kind==Stop.SMALL)
         val (seed2,pair)=(1..500).firstNotNullOf { s->run(s).here.bodies.filter { it.kind==Stop.SMALL }.takeIf { it.size>=2 }?.let { s to it } }
-        check(run(seed2).suggestion { if(it==pair[1].field)2 else 0 }==pair[1] && run(seed2).suggestion()==pair[0])
+        check(run(seed2).suggestion { if(it==pair[1].subject)2 else 0 }==pair[1] && run(seed2).suggestion()==pair[0])
         // A new system starts fresh.
         val next=passed.copy(stop=2,phase=Phase.SHOP,shop=Shop(emptyList()),pack=null).leave()
         check(next.system==2 && next.stop==0 && next.visited.isEmpty() && next.site==-1 && next.sun==0)
@@ -184,5 +187,42 @@ class SystemsTest {
         check(won.outcome!!.nova)
         // Nowhere else.
         check(Rule.NOVA !in run(seed).rulesFor(run(seed).rivalAt(1)))
+    }
+
+    @Test fun everySystemSpeaksOneTongueWithNamesOfManyLengths() {
+        val plain=setOf(Tongue.PUN,Tongue.CATALOG,Tongue.LATIN)
+        val lengths=HashSet<Int>()
+        val heard=HashSet<Tongue>()
+        for(seed in 1..60) {
+            // The first system reads plainly, and no tongue returns before all others were heard.
+            check(tongueOf(seed,1) in plain)
+            check((1..Tongue.entries.size).map { tongueOf(seed,it) }.toSet().size==Tongue.entries.size)
+            check(tongueOf(seed,2)!=Tongue.ALIEN)
+            for(system in 1..18) {
+                val sky=starSystem(seed,system)
+                check(sky.tongue==tongueOf(seed,system) && sky.title.text.isNotBlank())
+                heard+=sky.tongue
+                val names=sky.bodies.map { it.name }
+                check(names.all { it.isNotBlank() } && names.toSet().size==names.size){"$seed/$system: $names"}
+                check(sky.bodies.all { it.gloss.isNotBlank() })
+                names.forEach { lengths+=it.length }
+                if(sky.tongue==Tongue.CATALOG)
+                    check(sky.bodies.withIndex().all { (k,b)->b.name==sky.title.text+" "+('b'+k) })
+                if(sky.tongue==Tongue.EMOJI)
+                    check(sky.bodies.all { b->!b.name.first().isLetterOrDigit() })
+            }
+        }
+        check(heard==Tongue.entries.toSet())
+        // Short and long names alike, not one fixed length.
+        check(lengths.min()<=4 && lengths.max()>=14 && lengths.size>=10){"$lengths"}
+    }
+
+    @Test fun inventedWordsStayFriendly() {
+        val blocked=listOf("nazi","hitler","heil","fick","fuck","shit","arsch","nigg","neger","hure","porn","sex")
+        for(seed in 1..400)for(system in 1..15) {
+            val sky=starSystem(seed,system)
+            if(sky.tongue!=Tongue.FANTASY && sky.tongue!=Tongue.ALIEN)continue
+            for(name in sky.bodies.map { it.name }+sky.title.text)check(blocked.none { it in name.lowercase() }){name}
+        }
     }
 }

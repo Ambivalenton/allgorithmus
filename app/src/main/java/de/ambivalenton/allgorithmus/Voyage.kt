@@ -38,7 +38,7 @@ const val EXAM_EVERY=4
     FOCUS("Lernfokus","Deine schwächste Fertigkeit · Fokus ×2"),
     DUE("Fällig","Kurz vor dem Vergessen · +2 Funken bei Erfolg"),
     REMATCH("Revanche","Hier lagst du falsch · Fokus ×3"),
-    NEW("Neu","Erste Begegnung · ein Fehler kostet keine Serie")
+    NEW("Neu","Erste Begegnung · +1 Fokus, ein Fehler kostet keine Serie")
 }
 @Serializable enum class Edition(val title:String,val effect:String) {
     NONE("",""), CHROME("Chrom","+50 Energie"), NEBULA("Nebel","+10 Fokus"), AURORA("Polarlicht","Fokus ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
@@ -60,7 +60,8 @@ const val EXAM_EVERY=4
                                val bonus:Map<Format,Int> = emptyMap(),val param:Int=0,val lease:Int=0,val idle:Int=0,val life:Int=-1,val paid:Int=0) {
     val def get()=moduleByKey.getValue(key)
 }
-@Serializable data class Played(val id:String,val field:Int,val format:Format,val correct:Boolean,val skipped:Boolean,val gain:Double,val seal:Seal)
+@Serializable data class Played(val id:String,val field:Int,val format:Format,val correct:Boolean,val skipped:Boolean,val gain:Double,val seal:Seal,
+                              val subject:String="")
 @Serializable data class Step(val label:String,val energy:Double,val focus:Double,val kind:StepKind,val module:Int=-1)
 @Serializable data class Ignition(val steps:List<Step>,val gain:Double,val before:Double,val after:Double,val correct:Boolean,
                                   val funds:Int,val card:Card,val skipped:Boolean,val points:Int,val penalty:Double=0.0,
@@ -70,7 +71,7 @@ const val EXAM_EVERY=4
 @Serializable data class Fight(val stop:Stop,val target:Double,val turns:Int,val turnsMax:Int,val swaps:Int,val hand:List<Card>,val draw:List<Card>,
                                val rival:Int=-1,val rules:List<Rule> = emptyList(),val score:Double=0.0,val active:Int=-1,
                                val played:List<Played> = emptyList(),val shields:List<String> = emptyList(),val disabled:Set<Int> = emptySet(),
-                               val last:Ignition?=null,val field:Int=0,val site:Int=-1) {
+                               val last:Ignition?=null,val subject:String="",val site:Int=-1) {
     val activeCard get()=hand.firstOrNull { it.uid==active }
     val won get()=score>=target
 }
@@ -127,7 +128,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     val stars:Map<Format,Int> = emptyMap(),val signals:List<Signal> = emptyList(),val fight:Fight?=null,val shop:Shop?=null,
     val pack:PackOpen?=null,val moon:Moon?=null,val outcome:Outcome?=null,val finale:Finale?=null,
     val revenge:List<Revenge> = emptyList(),val order:List<Int> = emptyList(),val locked:Set<String> = emptySet(),
-    val nextUid:Int=1,val fights:Int=0,val chain:List<Int> = emptyList(),val lastFormat:Format?=null,val streak:Int=0,
+    val nextUid:Int=1,val fights:Int=0,val mix:List<String> = emptyList(),val lastFormat:Format?=null,val streak:Int=0,
     val lastEnergy:Double=0.0,val cards:Int=0,val score:Double=0.0,val stats:Stats=Stats(),
     val nonce:Int=0,val started:Long=0,val tutorial:Boolean=false,val discovered:Set<String> = emptySet(),
     val site:Int=-1,val visited:List<Int> = emptyList(),val sun:Int=0,val moons:List<Moon> = emptyList()
@@ -139,11 +140,11 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     val open get()=here.bodies.filter { it.index !in visited }
     /**
      * The body the next landing goes to: the chosen one, otherwise the suggestion. The suggestion takes the
-     * easiest full fight and, among equal bodies, the learning field with the most due reviews ([due] counts
-     * them). A dwarf planet comes last: its short skirmish asks fewer questions.
+     * easiest full fight and, among equal bodies, the subject with the most due reviews ([due] counts them).
+     * A dwarf planet comes last: its short skirmish asks fewer questions.
      */
-    fun suggestion(due:(Int)->Int={0})=open.sortedWith(compareBy<Body> { if(it.kind==Stop.DWARF)9.0 else it.kind.factor }
-        .thenByDescending { due(it.field) }.thenBy { it.orbit }).firstOrNull() ?: here.bodies.first()
+    fun suggestion(due:(Subject)->Int={0})=open.sortedWith(compareBy<Body> { if(it.kind==Stop.DWARF)9.0 else it.kind.factor }
+        .thenByDescending { due(it.subject) }.thenBy { it.orbit }).firstOrNull() ?: here.bodies.first()
     fun body(index:Int=site)=open.firstOrNull { it.index==index } ?: suggestion()
     /** The star of the rival chosen in a double or triple system. */
     val star get()=here.stars.getOrNull(sun)
@@ -296,7 +297,8 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
         for(q in picked)if(used.add(q.id))deck+=q
     }
     val landing=if(stop<2)body() else null
-    val field=landing?.field ?: (Random(seed*31L+system*977).nextInt(if(system<=2)6 else 12)+1)
+    // A landing trains the subject of its body, a rival the subject of its topic.
+    val subject=landing?.subject ?: boss?.subject
     when {
         Rule.SINGULARITY in rules->{
             // Beyond the event horizon there are no options: only tasks answered without a list.
@@ -328,7 +330,7 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
         else->{
             val freeCount=openCards(system,pilot)
             if(boss!=null)take(general.filter { it.module==boss.module },n/2)
-            else take(general.filter { it.field==field },n*2/5)
+            else if(subject!=null)take(general.filter { it.subject==subject.title },n*2/5)
             val before=deck.size
             take(eligible.filter { it.open },freeCount)
             // Open cases do not belong at the very front of the first hand.
@@ -371,7 +373,7 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
     val shields=buildList { if(pilot==Pilot.LUNA)add("Luna"); repeat(count("firewall")){add("Firewall")} }
     // A dwarf planet is a short skirmish: one turn less.
     val turns=turnsFor(rules)-(if(kind==Stop.DWARF)1 else 0)
-    val fight=Fight(kind,target(),turns,turns,swapsFor(rules),cards.take(size),cards.drop(size),rival,rules,shields=shields,field=field,
+    val fight=Fight(kind,target(),turns,turns,swapsFor(rules),cards.take(size),cards.drop(size),rival,rules,shields=shields,subject=subject?.title ?: "",
         site=landing?.index ?: -1)
     return copy(phase=Phase.FIGHT,fight=fight,nextUid=uid,revenge=revenge-due.toSet(),signals=signals-Signal.DOUBLE_SHIFT,nonce=nonce+1,
         site=landing?.index ?: site,visited=if(landing!=null)visited+landing.index else visited)
@@ -416,7 +418,7 @@ private class Ctx(val v:Voyage,val f:Fight,val card:Card,val q:Exercise,val fore
     val fmt get()=card.format
     val turnIndex get()=f.turnsMax-f.turns
     val last get()=f.turns==1
-    val firstOfField get()=f.played.none { it.field==q.field }
+    val firstOfSubject get()=f.played.none { it.subject==q.subject }
 }
 private fun effect(m:Owned,c:Ctx):Effect {
     val v=c.v
@@ -436,7 +438,7 @@ private fun effect(m:Owned,c:Ctx):Effect {
             val set=contracts.all { v.has(it) } && v.modules.first { it.key in contracts }.uid==m.uid
             Effect(e=20.0,x=if(set)3.0 else 1.0)
         }
-        "primaerschluessel"->if(c.firstOfField)Effect(f=3.0) else NONE
+        "primaerschluessel"->if(c.firstOfSubject)Effect(f=3.0) else NONE
         "changemanagement"->if(v.lastFormat!=null && v.lastFormat!=c.fmt)Effect(f=2.0) else NONE
         "pflichtenheft"->Effect(f=if(v.has("lastenheft"))5.0 else 2.0)
         "nutzwertanalyse"->Effect(f=if(c.fmt.ordinal==m.param)4.0 else -1.0)
@@ -517,12 +519,15 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
         val kept=if(fresh || shield)streak else 0
         return Ignition(steps,0.0,before,before-penalty,false,0,card,false,points,penalty,base,shield,kept)
     }
-    val fields=(chain+q.field).takeLast(3)
-    val mixed=Rule.LEGACY !in f.rules && (if(has("matrixorganisation"))fields.takeLast(2).let { it.size==2 && it[0]!=it[1] }
-        else fields.size==3 && fields.distinct().size==3)
-    if(mixed){x+=3;step("Mischung · verschiedene Lernfelder",StepKind.CHAIN)}
+    // Mixing is visible: three hits in a row in three subject colours.
+    val colours=(mix+q.subject).takeLast(3)
+    val mixed=Rule.LEGACY !in f.rules && (if(has("matrixorganisation"))colours.takeLast(2).let { it.size==2 && it[0]!=it[1] }
+        else colours.size==3 && colours.distinct().size==3)
+    if(mixed){x+=3;step(if(colours.distinct().size==3)"Mischung · drei Fächer" else "Mischung · zwei Fächer",StepKind.CHAIN)}
     if(fmt==Format.FREE && points<100){e*=points/100.0;step("Teilweise gelöst · $points %",StepKind.BASE)}
     when(card.seal) {
+        // Trying new material pays: a newcomer with recognition cards only still wins the first landing.
+        Seal.NEW->{x+=1;step("Neu · +1 Fokus",StepKind.SEAL)}
         Seal.FOCUS->{x*=2;step("Lernfokus ×2",StepKind.SEAL)}
         Seal.REMATCH->{x*=3;step("Revanche ×3",StepKind.SEAL)}
         else->{}
@@ -583,7 +588,7 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
     var disabled=f.disabled
     if(!ok && !skipped)for((i,m) in modules.withIndex())if(m.key=="raid0" && isActive(m,f))
         disabled=disabled+listOf(i-1,i+1).filter { it in modules.indices }.map { modules[it].uid }
-    val played=Played(q.id,q.field,card.format,ok,skipped,ig.gain,card.seal)
+    val played=Played(q.id,q.field,card.format,ok,skipped,ig.gain,card.seal,q.subject)
     val next=f.copy(hand=hand,draw=draw,turns=f.turns-1,score=ig.after,active=-1,played=f.played+played,last=ig,
         shields=shields,disabled=disabled)
     val note=ig.modules.take(3).joinToString(" + ")
@@ -608,7 +613,7 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
     }
     val returns=if(ok)revenge else revenge.filter { it.id!=q.id }+Revenge(q.id,fights+revengeDelay)
     var v=copy(fight=next,funds=funds+ig.funds,modules=grown,stats=s,revenge=returns,
-        chain=if(ok)(chain+q.field).takeLast(3) else if(kept)chain else emptyList(),
+        mix=if(ok)(mix+q.subject).takeLast(3) else if(kept)mix else emptyList(),
         lastFormat=if(skipped)lastFormat else card.format,streak=ig.streak,
         lastEnergy=if(ok)ig.base else lastEnergy,
         cards=cards+1,score=score+ig.gain)

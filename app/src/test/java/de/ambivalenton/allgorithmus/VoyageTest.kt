@@ -15,7 +15,8 @@ class VoyageTest {
             for(copy in 0..1)for(field in 1..12)for((kind,count) in split)repeat(count) { j->
                 val id="S${n++}"
                 val choice=kind==Kind.SINGLE || kind==Kind.MULTI
-                add(Exercise(id,"Fach${field%6}","Thema $field ${kind.name}",modules[(field*7+j+copy) % modules.size],field,
+                val module=modules[(field*7+j+copy) % modules.size]
+                add(Exercise(id,moduleSubject.getValue(module).title,"Thema $field ${kind.name}",module,field,
                     if(field<=6)"AP1" else "AP2","skill-$field-${kind.name}-$j","family-$id","aufgabe",1+(j+copy)%3,kind,
                     "Frage $id","Lösung $id","Begründung",
                     options=if(choice)listOf("Alpha","Beta","Gamma","Delta") else emptyList(),
@@ -30,7 +31,7 @@ class VoyageTest {
         voyage(seed,pilot,mode,comet,emptySet(),0L,"test").copy(modules=emptyList())
     /** A fight with exactly the given cards in hand. */
     private fun table(v:Voyage,vararg cards:Card,turns:Int=4,target:Double=1e12,rules:List<Rule> = emptyList(),rival:Int=-1):Voyage {
-        val f=Fight(Stop.SMALL,target,turns,turns,3,cards.toList(),emptyList(),rival=rival,rules=rules,field=1)
+        val f=Fight(Stop.SMALL,target,turns,turns,3,cards.toList(),emptyList(),rival=rival,rules=rules)
         return v.copy(phase=Phase.FIGHT,fight=f,nextUid=100)
     }
     private fun q(kind:Kind,field:Int=1,level:Int=1)=bank.first { it.kind==kind && it.field==field && it.level==level }
@@ -133,9 +134,9 @@ class VoyageTest {
         check(skip.fight!!.last!!.gain==0.0 && skip.fight!!.last!!.skipped && skip.fight!!.turns==3 && skip.streak==3)
         check(skip.stats.unknown==1 && skip.stats.miss==0 && skip.revenge.single().id==single.id)
         // Wrong answers: no thrust and the series breaks, but the score stays.
-        val scored=table(v.copy(streak=3,chain=listOf(4,5)),card(single,Format.CHOICE),card(single,Format.CHOICE,2)).let { it.copy(fight=it.fight!!.copy(score=100.0)) }
+        val scored=table(v.copy(streak=3,mix=listOf("WiSo","BWL")),card(single,Format.CHOICE),card(single,Format.CHOICE,2)).let { it.copy(fight=it.fight!!.copy(score=100.0)) }
         val miss=scored.answer(0)
-        check(miss.fight!!.score==100.0 && miss.fight!!.last!!.penalty==0.0 && miss.streak==0 && miss.chain.isEmpty())
+        check(miss.fight!!.score==100.0 && miss.fight!!.last!!.penalty==0.0 && miss.streak==0 && miss.mix.isEmpty())
         check(miss.stats.miss==1 && miss.revenge.single().due==miss.fights+2)
         // New cards and shields keep the series. A shield waits while there is nothing to protect.
         check(table(v.copy(streak=3),card(single,Format.CHOICE,seal=Seal.NEW),card(single,Format.CHOICE,2)).answer(0).streak==3)
@@ -155,16 +156,20 @@ class VoyageTest {
         check(!table(v,card(text,Format.FREE)).answer(40).fight!!.last!!.correct)
         // Seals, editions and the level bonus.
         check(table(v,card(single,Format.CHOICE,seal=Seal.FOCUS)).answer(100).fight!!.last!!.gain==60.0)
+        check(table(v,card(single,Format.CHOICE,seal=Seal.NEW)).answer(100).fight!!.last!!.gain==60.0)
         check(table(v,card(single,Format.CHOICE,seal=Seal.REMATCH)).answer(100).fight!!.last!!.gain==90.0)
         check(table(v,card(single,Format.CHOICE,edition=Edition.CHROME)).answer(100).fight!!.last!!.gain==80.0)
         check(table(v,card(single,Format.CHOICE,edition=Edition.AURORA)).answer(100).fight!!.last!!.gain==45.0)
         check(table(v,card(q(Kind.SINGLE,level=3),Format.CHOICE)).answer(100).fight!!.last!!.gain==60.0)
         val due=table(v,card(single,Format.CHOICE,seal=Seal.DUE)).answer(100)
         check(due.funds==v.funds+2 && due.stats.due==1)
-        // Three different learning fields in a row add three focus.
-        val mixed=table(v.copy(chain=listOf(2,3)),card(single,Format.CHOICE)).answer(100)
-        check(mixed.fight!!.last!!.gain==30.0*4 && mixed.chain==listOf(2,3,1))
-        check(table(v.copy(chain=listOf(2,3)),card(single,Format.CHOICE),rules=listOf(Rule.LEGACY)).answer(100).fight!!.last!!.gain==30.0)
+        // Three subject colours in a row add three focus; a repeated colour does not.
+        val others=Subject.entries.map { it.title }.filter { it!=single.subject }
+        val mixed=table(v.copy(mix=others.take(2)),card(single,Format.CHOICE)).answer(100)
+        check(mixed.fight!!.last!!.gain==30.0*4 && mixed.mix==others.take(2)+single.subject)
+        check(mixed.fight!!.last!!.steps.any { it.kind==StepKind.CHAIN && it.label=="Mischung · drei Fächer" })
+        check(table(v.copy(mix=listOf(others[0],single.subject)),card(single,Format.CHOICE)).answer(100).fight!!.last!!.gain==30.0)
+        check(table(v.copy(mix=others.take(2)),card(single,Format.CHOICE),rules=listOf(Rule.LEGACY)).answer(100).fight!!.last!!.gain==30.0)
         // The tip halves the energy.
         check(table(v,card(single,Format.CHOICE).copy(aided=true)).answer(100).fight!!.last!!.gain==15.0)
     }
@@ -478,7 +483,7 @@ class VoyageTest {
             }
             val v=fresh().copy(system=system,cards=cards,stars=mapOf(Format.FREE to system),modules=modules,streak=system)
             val target=v.target(system,2)
-            val f=Fight(Stop.SUN,target,4,4,3,listOf(card(free,Format.FREE)),emptyList(),field=1)
+            val f=Fight(Stop.SUN,target,4,4,3,listOf(card(free,Format.FREE)),emptyList())
             val gain=v.ignite(f,f.hand.first(),free,100,false,-1.0,0).gain
             check(gain*3>=target){"System $system: Schub ${gain.toLong()} gegen Ziel ${target.toLong()}"}
         }
