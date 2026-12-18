@@ -4,6 +4,8 @@ package de.ambivalenton.allgorithmus
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.selection.*
@@ -200,8 +202,9 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
         plan.any { it.second==Motive.DUE }->"Fällige Wiederholungen festigen"
         else->"Dein Einstieg mit neuen Aufgaben"
     }
-    val seconds=plan.sumOf { (q,_)->if(pace==Pace.OFF)q.seconds else (q.seconds*pace.factor).roundToInt() }
-    val minutes=((seconds+59)/60).coerceAtLeast(1)
+    // The clock budget is generous; a typical answer takes about 60 % of it, and never more than the clock allows.
+    val seconds=plan.sumOf { (q,_)->if(pace==Pace.OFF)q.seconds*.6 else min(q.seconds*.6,q.seconds*pace.factor) }
+    val minutes=ceil(seconds/60).toInt().coerceAtLeast(1)
     val focus=plan.filter { it.second==Motive.SLIP || it.second==Motive.GAP }.map { it.first.topic }.distinct().take(3)
     val glow=Iris
     val edge=Flare
@@ -235,19 +238,24 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
                     }
                 }
             }
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                for(m in Motive.entries) {
-                    val n=plan.count { it.second==m }
-                    if(n==0)continue
-                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Box(Modifier.size(8.dp).background(motiveTone(m),CircleShape))
-                        Text("$n × ${m.title}",color=Milk,fontSize=12.sp,fontFamily=Grotesk,fontWeight=FontWeight.Medium)
+        }
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    for(m in Motive.entries) {
+                        val n=plan.count { it.second==m }
+                        if(n==0)continue
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                            Box(Modifier.size(8.dp).background(motiveTone(m),CircleShape))
+                            Text("$n × ${m.title}",color=Milk,fontSize=12.sp,fontFamily=Grotesk,fontWeight=FontWeight.Medium)
+                        }
                     }
                 }
+                if(focus.isNotEmpty())Copy("Zielt auf: "+focus.joinToString(" · "),Milk,13)
+                else if(plan.isEmpty())Copy("Sobald der Katalog geladen ist, stellt der Lernkern hier deine Runde zusammen.",size=13)
             }
-            if(focus.isNotEmpty())Copy("Zielt auf: "+focus.joinToString(" · "),Milk,13)
+            PlayDisk(ready && plan.isNotEmpty(),start)
         }
-        Action(if(plan.isEmpty())"Schnellrunde" else "Schnellrunde starten",ready && plan.isNotEmpty(),Iris,23,Modifier.testTag("quick"),start)
     }
 }
 
@@ -417,9 +425,11 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
             Orb(b.index,b.mastery,Modifier.size(46.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Title(b.subject,16)
-                Text("${b.modules.size} Module · $count Fragen · ${(b.mastery.share*100).roundToInt()} % sicher",color=Haze,fontSize=12.sp,
-                    fontFamily=Grotesk,maxLines=1,overflow=TextOverflow.Ellipsis)
-                MasteryBar(b.mastery,tone)
+                Text("${b.modules.size} Module · $count Fragen",color=Haze,fontSize=12.sp,fontFamily=Grotesk,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    MasteryBar(b.mastery,tone,Modifier.weight(1f))
+                    Text("${(b.mastery.share*100).roundToInt()} % sicher",color=Haze,style=digits,fontSize=11.sp,maxLines=1)
+                }
             }
             Glyph(4,Haze,Modifier.size(18.dp).rotate(turn))
             Gem(state,tone,"${b.subject} auswählen") { tune(f.toggle(b)) }
@@ -730,5 +740,38 @@ private fun soon(due:Long,now:Long):String {
         BasicText(value,style=TextStyle(color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=18.sp,fontFeatureSettings="tnum"),maxLines=1,
             autoSize=TextAutoSize.StepBased(11.sp,18.sp,.5.sp))
         Text(label,color=Haze,fontSize=11.sp,fontFamily=Grotesk,maxLines=1,overflow=TextOverflow.Ellipsis)
+    }
+}
+
+/** The round play key of the quick round: a different shape from the wide start keys, so the two never compete. */
+@Composable private fun PlayDisk(ready:Boolean,start:()->Unit) {
+    val source=remember { MutableInteractionSource() }
+    val pushed by source.collectIsPressedAsState()
+    val calm=LocalCalm.current
+    val press by animateFloatAsState(if(pushed && ready)1f else 0f,if(calm)snap() else spring(.5f,1100f),label="Los")
+    val breathe by (if(calm || !ready)remember { mutableFloatStateOf(0f) } else drift(2400))
+    val sound=LocalSound.current
+    val face=if(ready)Iris else Haze.copy(.25f)
+    val edge=if(ready)lerp(Iris,Color.Black,.45f) else Haze.copy(.12f)
+    val halo=Iris
+    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Box(Modifier.size(74.dp).testTag("quick")
+            .clearAndSetSemantics { contentDescription="Schnellrunde starten";role=Role.Button;if(!ready)disabled() }
+            .clickable(source,null,enabled=ready) { sound.cue(Cue.START);start() }
+            .drawBehind {
+                val d=5.dp.toPx()
+                val r=(size.minDimension-d)/2
+                val c=Offset(size.width/2,r)
+                if(ready)drawCircle(halo.copy(.22f+.12f*sin(breathe*6.283f)),r*1.32f,c+Offset(0f,d*.6f))
+                drawCircle(edge,r,c+Offset(0f,d))
+                val top=c+Offset(0f,d*press)
+                drawCircle(Brush.verticalGradient(listOf(lerp(face,Color.White,if(ready).28f else 0f),face),top.y-r,top.y+r),r,top)
+                drawCircle(Color.White.copy(if(ready).32f else .06f),r-1.5.dp.toPx(),top,style=Stroke(1.dp.toPx()))
+            },contentAlignment=Alignment.TopCenter) {
+            Box(Modifier.padding(top=((74-5)/2-14).dp).graphicsLayer { translationY=press*5.dp.toPx() }) {
+                Glyph(23,if(ready)Ink else Haze,Modifier.size(28.dp))
+            }
+        }
+        Text("LOS",color=if(ready)Iris else Haze,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=11.sp,letterSpacing=1.4.sp)
     }
 }

@@ -171,23 +171,33 @@ class FlowTest {
             var m=mind
             for(i in 0 until 24) {
                 val q=bank[i*37]
-                m=m.after(m.record(q,Grade(if(i%3==0)0 else 100),9000,!q.choice,false,"Quiz",now-(24-i)*60_000L,2))
+                val a=m.record(q,Grade(if(i%3==0)0 else 100),9000,!q.choice,false,"Quiz",now-(24-i)*60_000L,2)
+                ledger.write(state,a)
+                m=m.after(a)
             }
             tune(filter.copy(count=10))
         }
+        step { load() }
+        check(vm.mind.history.size==24 && vm.mind.struggles.size==8)
         ui.onNodeWithText("Quiz").performClick()
         settle()
         render("QuizDeck")
         val plan=vm.quickPlan(System.currentTimeMillis())
         check(plan.size==QUICK && plan.map { it.first.family }.distinct().size==QUICK)
+        // Unresolved mistakes come first in the plan and are asked again, as a sibling variant where possible.
+        check(plan.count { it.second==Motive.SLIP }==3 && plan.filter { it.second==Motive.SLIP }.all { it.first.family in vm.mind.struggles })
         ui.onNodeWithText("FÄCHER & THEMEN").performScrollTo()
         settle()
         val subject=vm.mind.atlas(System.currentTimeMillis()).first()
-        ui.onNodeWithText("${subject.subject} auswählen",useUnmergedTree=true).assertExists()
+        ui.onNodeWithContentDescription("${subject.subject} auswählen").assertExists()
         step { tune(filter.toggle(subject,subject.modules.first().module)) }
         check(vm.filter.modules==setOf(subject.modules.first().module) && vm.filter.pool(vm.mind,emptySet()).all { it.module==subject.modules.first().module })
         step { tune(filter.toggle(subject)) }
         check(vm.filter.subjects==setOf(subject.subject) && vm.filter.modules.isEmpty())
+        val other=vm.mind.atlas(System.currentTimeMillis()).first { it.subject=="Beschaffung" }
+        ui.onNodeWithText(other.subject).performScrollTo().performClick()
+        settle()
+        ui.onNodeWithText(other.modules.first().title).performScrollTo()
         render("QuizDeckFaecher")
         step { tune(filter.reset().copy(pace=Pace.SPRINT)) }
         tag("quick")
@@ -242,7 +252,7 @@ class FlowTest {
         ui.onNodeWithText("Quiz").performClick()
         settle()
         render("Quiz")
-        ui.onNodeWithText("Prüfung & Niveau").performClick()
+        ui.onNodeWithText("Prüfung & Niveau").performScrollTo().performClick()
         settle()
         ui.onNodeWithText("Digitales Geschäftsmodell").performClick()
         settle()
