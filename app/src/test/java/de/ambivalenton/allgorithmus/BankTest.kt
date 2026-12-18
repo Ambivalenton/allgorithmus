@@ -55,8 +55,9 @@ class BankTest {
         val pack=parseBundle(sample,emptyList())
         val example=java.io.File("../docs/beispiel.md").readText()
         check(parseBundle(example,emptyList()).exercises.size==4)
-        check(pack.exercises.size==4){pack.problems.joinToString()}
-        check(parseBundle(sample,pack.exercises).duplicates==4)
+        check(pack.exercises.size==5){pack.problems.joinToString()}
+        check(pack.exercises.map { it.kind }.toSet()==Kind.entries.toSet())
+        check(parseBundle(sample,pack.exercises).duplicates==5)
         val malformed=parseBundle(sample.replace("\"15\"","\"xyz\""),emptyList())
         check(malformed.problems.size==1)
         check(runCatching {parseBundle("X"+sample,emptyList())}.isFailure)
@@ -74,7 +75,9 @@ class BankTest {
         val plan=kotlin.system.measureNanoTime {
             val deck=model.plan(bank,10,42,now)
             check(deck.size==10 && deck.distinctBy { it.family }.size==10)
-            check(deck.any { it.id in model.last } && deck.any { it.id !in model.last })
+            // Reviews may bring back another variant of a family, so reviews and new material are told apart by family.
+            val seen=model.last.keys.mapNotNullTo(hashSetOf()) { id->bank.firstOrNull { it.id==id }?.family }
+            check(deck.any { it.family in seen } && deck.any { it.family !in seen })
         }
         println("Allgorithmus: Prognose aller Aufgaben ${full/1_000_000} ms, Planung ${plan/1_000_000} ms")
         check(full<20_000_000_000L && plan<5_000_000_000L)

@@ -481,6 +481,11 @@ class FlowTest {
         settle()
         ui.onNodeWithText("VORHERSAGEGÜTE").assertExists()
         render("Diagnose")
+        ui.onNodeWithText("Pakete").performClick()
+        settle()
+        ui.onNodeWithText("Neue Aufgaben von einer KI").assertExists()
+        ui.onNodeWithTag("prompt-amount").assertExists()
+        render("Pakete")
     }
 
     @Test fun dossierShowsAttachmentAndKeepsOrder() {
