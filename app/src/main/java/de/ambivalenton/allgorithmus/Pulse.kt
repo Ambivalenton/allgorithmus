@@ -148,6 +148,13 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
     LaunchedEffect(surge) {
         if(surge>0 && !calm && flash.value<.5f) { flash.snapTo(.55f);flash.animateTo(0f,tween(520,easing=LinearOutSlowInEasing)) }
     }
+    // Every gain makes the bar wobble like a liquid that was poured in.
+    val wobble=remember { Animatable(0f) }
+    var last by remember { androidx.compose.runtime.mutableDoubleStateOf(score) }
+    LaunchedEffect(score) {
+        if(score>last && !calm){ wobble.snapTo(1f);wobble.animateTo(0f,spring(.22f,260f)) }
+        last=score
+    }
     val fill=if(done)Honey else Volt
     val track=Haze.copy(.18f)
     val gap=Night.copy(.4f)
@@ -163,11 +170,14 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
             })
             Text(" / "+number(target),color=Haze,style=digits,fontSize=14.sp)
         }
-        Canvas(Modifier.fillMaxWidth().height(12.dp).graphicsLayer { scaleY=1f+.3f*flash.value }) {
+        Canvas(Modifier.fillMaxWidth().height(12.dp).graphicsLayer { scaleY=1f+.3f*flash.value+.45f*wobble.value;scaleX=1f-.012f*wobble.value }) {
             val r=CornerRadius(size.height/2)
             drawRoundRect(track,cornerRadius=r)
             if(shown>0f) {
                 val w=size.width*shown
+                // A soft glow under the head of the bar breathes with the shimmer.
+                if(!calm)drawOval(Brush.radialGradient(listOf(fill.copy(.28f+.12f*kotlin.math.sin(t*6.2832f)),Color.Transparent),
+                    Offset(w,size.height/2),size.height*1.6f),Offset(w-size.height*1.6f,-size.height*.3f),Size(size.height*3.2f,size.height*1.6f))
                 drawRoundRect(Brush.horizontalGradient(listOf(fill.copy(.7f),fill)),size=Size(w,size.height),cornerRadius=r)
                 val x=(w*((t*1.7f)%1f))
                 if(!calm && w>24f)drawRect(Brush.horizontalGradient(listOf(Color.Transparent,Color.White.copy(.35f),Color.Transparent),
@@ -365,7 +375,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
                         val s=steps[k]
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                             BasicText(if(s.kind==StepKind.RESULT)"Schub" else s.label,Modifier.weight(1f,fill=false),
-                                TextStyle(color=Milk,fontFamily=Grotesk,fontWeight=FontWeight.SemiBold,fontSize=15.sp,lineHeight=19.sp),
+                                TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=15.sp,lineHeight=19.sp),
                                 maxLines=1,autoSize=TextAutoSize.StepBased(11.sp,15.sp,.5.sp))
                             for((text,focus) in stepChanges(steps.getOrNull(k-1),s))
                                 Text(text,color=if(focus)Flare else Volt,style=numerals,fontWeight=FontWeight.Bold,fontSize=14.sp,maxLines=1)
@@ -390,7 +400,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                     Glyph(when { ig.skipped->22; ig.shield || fresh->G.SHIELD; else->6 },tone,Modifier.size(22.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(missTitle(ig,fresh),color=tone,fontFamily=Grotesk,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp)
+                        Text(missTitle(ig,fresh),color=tone,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp)
                         Copy(missText(ig,fresh),Milk.copy(.78f),13)
                     }
                     if(ig.penalty>0)Digit("−"+number(ig.penalty),20,Rose)

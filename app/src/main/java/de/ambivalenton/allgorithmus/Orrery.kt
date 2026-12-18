@@ -261,7 +261,17 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                     drawPath(path,gold.copy(.8f),style=Stroke(1.4.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(),5.dp.toPx()),-time*4.dp.toPx())))
                 }
                 b.index in visited->drawPath(path,haze.copy(.16f),style=Stroke(1.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(),6.dp.toPx()))))
-                else->drawPath(path,milk.copy(.2f),style=Stroke(1.dp.toPx()))
+                else->{
+                    drawPath(path,milk.copy(.17f),style=Stroke(1.dp.toPx()))
+                    // A glint runs along every open orbit, slower on the outer ones, like light on a wire.
+                    val length=PathMeasure().apply { setPath(path,false) }.length
+                    if(length>0f) {
+                        val glint=length*.09f
+                        val speed=length/(26f+b.index*9f)
+                        drawPath(path,milk.copy(.38f),style=Stroke(1.6.dp.toPx(),cap=StrokeCap.Round,
+                            pathEffect=PathEffect.dashPathEffect(floatArrayOf(glint,length-glint),-(time*speed+b.index*length*.37f)%length)))
+                    }
+                }
             }
         }
         if(sky.center==Center.TRINARY) {
@@ -301,11 +311,14 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         if(star && (sky.center==Center.HOLE || sky.center==Center.NOVA || sky.stars.size==1))
             items+=Item(.001f) { reticle(c,(if(sky.center==Center.NOVA)31 else if(sky.center==Center.HOLE)30 else 27).dp.toPx(),gold,time) }
         val nearest=starAt.firstOrNull() ?: c
+        // The caption of the target is drawn last, above every body and the rocket: no planet ever covers the text.
+        var caption:(()->Unit)?=null
         for(b in sky.bodies) {
             val s=b.at(time)
             val o=screen(s)
             val done=b.index in visited
-            val r=(4.5.dp.toPx()+8.dp.toPx()*b.size)*(1f+.14f*s.depth)
+            // Bodies breathe a little, each in its own rhythm: the system is alive, not a diagram.
+            val r=(4.5.dp.toPx()+8.dp.toPx()*b.size)*(1f+.14f*s.depth)*(1f+.035f*sin(time*1.15f+b.index*1.7f))
             val lightSource=starAt.minByOrNull { (it-o).getDistance() } ?: nearest
             val light=(lightSource-o).let { d->val l=d.getDistance().coerceAtLeast(1f);Offset(d.x/l,d.y/l) }
             val tone=b.subject.color
@@ -332,22 +345,72 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                 if(!star && b.index==chosen) {
                     reticle(o,r+9.dp.toPx(),gold,time)
                     // The subject, not the name: it tells at a glance what this landing trains.
-                    val text=measurer.measure(b.subject.title.uppercase(),TextStyle(color=tone,fontFamily=Display,fontWeight=FontWeight.Bold,
-                        fontSize=10.sp,letterSpacing=1.sp))
+                    val text=measurer.measure(b.subject.title,TextStyle(color=tone,fontFamily=Mono,fontWeight=FontWeight.SemiBold,
+                        fontSize=11.sp,letterSpacing=.2.sp))
                     val w=text.size.width+14.dp.toPx()
                     val h=text.size.height+6.dp.toPx()
                     val gap=r+13.dp.toPx()
                     val above=if(s.y<0)o.y-gap-h>0 else o.y+gap+h>size.height
                     val top=if(above)o.y-gap-h else o.y+gap
                     val left=(o.x-w/2).coerceIn(2.dp.toPx(),size.width-w-2.dp.toPx())
-                    drawRoundRect(glass.copy(.82f),Offset(left,top),Size(w,h),CornerRadius(h/2))
-                    drawRoundRect(tone.copy(.75f),Offset(left,top),Size(w,h),CornerRadius(h/2),style=Stroke(1.2.dp.toPx()))
-                    drawText(text,topLeft=Offset(left+7.dp.toPx(),top+3.dp.toPx()))
+                    caption={
+                        drawRoundRect(glass.copy(.88f),Offset(left,top),Size(w,h),CornerRadius(h/2))
+                        drawRoundRect(tone.copy(.75f),Offset(left,top),Size(w,h),CornerRadius(h/2),style=Stroke(1.2.dp.toPx()))
+                        drawText(text,topLeft=Offset(left+7.dp.toPx(),top+3.dp.toPx()))
+                    }
                 }
             }
         }
         items.sortedBy { it.depth }.forEach { it.draw() }
         belt(true)
+        // The rocket waits where the last landing was (or at the edge of the system) and shows its course to the target.
+        val goal=when {
+            star && sky.center!=Center.HOLE && sky.center!=Center.NOVA && starAt.size>1->starAt.getOrNull(chosen)
+            star->c
+            else->sky.bodies.getOrNull(chosen)?.let { screen(it.at(time)) }
+        }
+        if(goal!=null) {
+            val from=visited.lastOrNull()?.let { i->sky.bodies.getOrNull(i)?.let { screen(it.at(time))+Offset(14.dp.toPx(),-14.dp.toPx()) } }
+                ?: Offset(24.dp.toPx(),22.dp.toPx())
+            course(from,goal,gold,time)
+        }
+        caption?.invoke()
+    }
+}
+
+/** The flight path to the target, a curved dashed line that flows forward, and the rocket at its start. */
+private fun DrawScope.course(from:Offset,to:Offset,color:Color,t:Float) {
+    val d=to-from
+    val l=d.getDistance()
+    if(l<30.dp.toPx())return
+    val normal=Offset(-d.y/l,d.x/l)
+    val bend=from+d*.5f+normal*(l*.22f)
+    // Stop short of the target so the line ends at the reticle, not inside the planet.
+    val end=to-(to-bend)*(20.dp.toPx()/(to-bend).getDistance().coerceAtLeast(1f))
+    val path=Path().apply { moveTo(from.x,from.y);quadraticTo(bend.x,bend.y,end.x,end.y) }
+    drawPath(path,color.copy(.55f),style=Stroke(1.4.dp.toPx(),cap=StrokeCap.Round,
+        pathEffect=PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(),7.dp.toPx()),-t*14.dp.toPx())))
+    val heading=atan2(bend.y-from.y,bend.x-from.x)
+    rocket(from,heading,t)
+}
+
+/** A small rocket: a cream hull with a blue window, red fins and a flickering flame. [heading] in radians. */
+fun DrawScope.rocket(o:Offset,heading:Float,t:Float,scale:Float=1f) {
+    val u=1.dp.toPx()*scale
+    rotate(Math.toDegrees(heading.toDouble()).toFloat()+90f,o) {
+        val flame=7f+2.5f*sin(t*23f)+1.5f*sin(t*37f)
+        drawPath(Path().apply { moveTo(o.x-3*u,o.y+6*u);quadraticTo(o.x,o.y+(6+flame*2)*u,o.x+3*u,o.y+6*u);close() },
+            Brush.verticalGradient(listOf(Color(0xffffd27a),Color(0xffff6476).copy(.0f)),o.y+5*u,o.y+(6+flame*1.6f)*u))
+        drawPath(Path().apply { moveTo(o.x-4.5f*u,o.y+5*u);lineTo(o.x-7*u,o.y+9*u);lineTo(o.x-2*u,o.y+6.5f*u);close() },Color(0xffff6476))
+        drawPath(Path().apply { moveTo(o.x+4.5f*u,o.y+5*u);lineTo(o.x+7*u,o.y+9*u);lineTo(o.x+2*u,o.y+6.5f*u);close() },Color(0xffff6476))
+        drawPath(Path().apply {
+            moveTo(o.x,o.y-10*u)
+            cubicTo(o.x+5*u,o.y-6*u,o.x+5*u,o.y+2*u,o.x+3.5f*u,o.y+7*u)
+            lineTo(o.x-3.5f*u,o.y+7*u)
+            cubicTo(o.x-5*u,o.y+2*u,o.x-5*u,o.y-6*u,o.x,o.y-10*u)
+            close()
+        },Color(0xfff3eee5))
+        drawCircle(Color(0xff62c6ff),1.8f*u,Offset(o.x,o.y-3*u))
     }
 }
 

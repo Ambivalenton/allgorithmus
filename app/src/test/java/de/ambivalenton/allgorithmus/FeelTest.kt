@@ -6,6 +6,7 @@ import android.os.VibrationEffect.Composition.PRIMITIVE_TICK
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import androidx.activity.ComponentActivity
+import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -59,5 +60,21 @@ class FeelTest {
         deck.flip(true)
         check(shadowOf(view).lastHapticFeedbackPerformed()==HapticFeedbackConstants.TOGGLE_ON)
         deck.dispose()
+    }
+
+    /** Long German words break between syllables, never inside "sch", "ch" or "ck", and short words stay whole. */
+    @Test fun longWordsBreakBetweenSyllables() {
+        fun show(w:String)=syllables(w).replace('\u00AD','-')
+        assertEquals("Ta-schen-rech-ner",show("Taschenrechner"))
+        assertEquals("An-pas-sungs-fort-bil-dung",show("Anpassungsfortbildung"))
+        assertEquals("Be-rufs-schul-tag",show("Berufsschultag"))
+        assertEquals("Zu-cker-ma-schi-ne",show("Zuckermaschine"))
+        assertEquals("WLAN",show("WLAN"))
+        assertEquals("Be-triebs-rat",show("Betriebsrat"))
+        assertEquals("Wirt-schaft-lich-keit",show("Wirtschaftlichkeit"))
+        assertEquals("Da-ten-schutz-grund-ver-ord-nung",show("Datenschutzgrundverordnung"))
+        assertEquals("IT-Ar-beits-platz",show("IT-Arbeitsplatz"))
+        for(w in listOf("Datenschutzgrundverordnung","Mitbestimmung","Sozialversicherung"))
+            assertEquals(w,syllables(w).replace("\u00AD",""))
     }
 }

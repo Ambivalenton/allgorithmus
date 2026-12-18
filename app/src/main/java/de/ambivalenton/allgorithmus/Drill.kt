@@ -119,7 +119,7 @@ private val light @Composable get()=Night.luminance()>.5f
             },label="Spielart") { mode->
                 Copy(when(mode) {
                     Mode.ADAPT->if(f.guided) {
-                        if(mind.advancedPercent==0)"Die Lernplanung wählt: AP1 zuerst, neue Aufgaben und fällige Wiederholungen."
+                        if(mind.advancedPercent==0)"Die Lernplanung wählt: AP1, fällige Wiederholungen zuerst, mindestens jede zehnte Frage neu."
                         else "Die Lernplanung wählt: AP1 und AP2, fällige Wiederholungen zuerst, mindestens jede zehnte Frage neu."
                     } else f.focus?.label?.let { "Fokus · $it" } ?: "Die Lernplanung wählt aus deiner Auswahl, was dich am meisten weiterbringt."
                     Mode.RANDOM->"Zufällige Aufgaben aus deiner Auswahl, abwechslungsreich gemischt."
@@ -177,7 +177,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
         Box(Modifier.size(36.dp).background(Iris.copy(.14f),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center) { Glyph(glyph,Iris,Modifier.size(20.dp)) }
         Column(Modifier.weight(1f)) {
             Title(name,16)
-            Text(hint,color=Haze,maxLines=1,overflow=TextOverflow.Ellipsis,fontSize=13.sp,fontFamily=Grotesk)
+            Text(hint,color=Haze,maxLines=1,overflow=TextOverflow.Ellipsis,fontSize=13.sp,fontFamily=Prose)
         }
         Glyph(3,Haze)
     }
@@ -242,7 +242,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
                         if(n==0)continue
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                             Box(Modifier.size(8.dp).background(motiveTone(m),CircleShape))
-                            Text("$n × ${m.title}",color=Milk,fontSize=12.sp,fontFamily=Grotesk,fontWeight=FontWeight.Medium)
+                            Text("$n × ${m.title}",color=Milk,fontSize=12.sp,fontFamily=Prose,fontWeight=FontWeight.Medium)
                         }
                     }
                 }
@@ -297,21 +297,19 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
     val calm=LocalCalm.current
     val tone=modeTone(m)
     val lift by animateFloatAsState(if(on)1f else 0f,if(calm)snap() else spring(.5f,420f),label="Spielart")
-    val shape=RoundedCornerShape(22.dp)
-    val ink=if(on)Ink else Milk
+    val ink=NebulaInk
+    val source=remember { MutableInteractionSource() }
     Column(Modifier.width(100.dp).graphicsLayer { translationY=-6.dp.toPx()*lift;scaleX=1f+.04f*lift;scaleY=scaleX }
-        .clip(shape)
-        .background(if(on)Brush.verticalGradient(listOf(lerp(tone,Color.White,.2f),tone)) else GlassFill)
-        .border(1.dp,if(on)tone else tone.copy(.28f),shape)
-        .clickable(role=Role.Tab) { fx.cue(Cue.TAP);click() }
+        .springy(source).choice(on,tone,22.dp,m.ordinal*13+7)
+        .clickable(source,null,role=Role.Tab) { fx.cue(Cue.TAP);click() }
         .semantics { selected=on;contentDescription="${m.label}, $count" }
         .padding(horizontal=12.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(36.dp).background(if(on)Ink.copy(.14f) else tone.copy(.16f),CircleShape),contentAlignment=Alignment.Center) {
-            Glyph(modeGlyphs.getValue(m),if(on)Ink else tone,Modifier.size(20.dp).graphicsLayer { rotationZ=-12f*(1f-lift);scaleX=1f+.12f*lift;scaleY=scaleX })
+        Box(Modifier.size(36.dp).background(if(on)Deep.copy(.3f) else tone.copy(.16f),CircleShape),contentAlignment=Alignment.Center) {
+            Glyph(modeGlyphs.getValue(m),if(on)NebulaInk else lerp(nebulaOf(tone)[0],Color.White,.3f),Modifier.size(20.dp).graphicsLayer { rotationZ=-12f*(1f-lift);scaleX=1f+.12f*lift;scaleY=scaleX })
         }
-        BasicText(m.label,style=TextStyle(color=ink,fontFamily=Grotesk,fontWeight=FontWeight.Bold,fontSize=15.sp),maxLines=1,
+        BasicText(m.label,style=TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,shadow=NebulaShadow),maxLines=1,
             autoSize=TextAutoSize.StepBased(10.sp,15.sp,.5.sp))
-        Text(if(m==Mode.CASE)"$count Fälle" else "$count Fragen",color=if(on)Ink.copy(.75f) else Haze,style=numerals,fontSize=11.sp,maxLines=1)
+        Text(if(m==Mode.CASE)"$count Fälle" else "$count Fragen",color=ink.copy(.78f),style=numerals,fontSize=11.sp,maxLines=1)
     }
 }
 
@@ -332,7 +330,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
     Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Glyph(glyph,Haze,Modifier.size(18.dp))
-            Text(label,color=Milk,fontFamily=Grotesk,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
+            Text(label,color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
         }
         body()
     }
@@ -344,18 +342,19 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
     val shape=RoundedCornerShape(15.dp)
     val index=items.indexOf(chosen).coerceAtLeast(0)
     val slide by animateFloatAsState(index.toFloat(),if(calm)snap() else spring(.62f,520f),label="Segment")
-    val face=Brush.verticalGradient(listOf(lerp(tone,Color.White,.22f),tone))
-    BoxWithConstraints(Modifier.fillMaxWidth().height(46.dp).clip(shape).background(Haze.copy(.10f)).border(1.dp,Hairline,shape).selectableGroup()) {
+    // The chosen value is a drop of nebula that slides along a quiet groove.
+    val colors=remember(tone) { nebulaOf(tone) }
+    BoxWithConstraints(Modifier.fillMaxWidth().height(46.dp).clip(shape).background(Haze.copy(.10f)).selectableGroup()) {
         val w=maxWidth/items.size
         Box(Modifier.offset { IntOffset((w.toPx()*slide).roundToInt(),0) }.width(w).fillMaxHeight().padding(3.dp)
-            .clip(RoundedCornerShape(12.dp)).background(face))
+            .nebula(colors,true,.95f,amp=1.3.dp,corner=13.dp,glow=false,seed=items.size*11))
         Row(Modifier.fillMaxSize()) {
             items.forEachIndexed { i,item->
                 val on=i==index
-                val ink by animateColorAsState(if(on)Ink else Milk,tween(if(calm)0 else 160),label="Segmentfarbe")
+                val ink by animateColorAsState(if(on)NebulaInk else Milk,tween(if(calm)0 else 160),label="Segmentfarbe")
                 Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp))
                     .selectable(on,role=Role.RadioButton) { if(!on){fx.cue(Cue.TAP);pick(item)} },contentAlignment=Alignment.Center) {
-                    BasicText(name(item),Modifier.padding(horizontal=4.dp),TextStyle(color=ink,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp),
+                    BasicText(name(item),Modifier.padding(horizontal=4.dp),TextStyle(color=ink,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp),
                         maxLines=1,autoSize=TextAutoSize.StepBased(8.sp,12.5.sp,.5.sp))
                 }
             }
@@ -381,7 +380,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
                     picked==0->"Alle ${tree.size} Fächer"
                     else->listOfNotNull(f.subjects.size.takeIf { it>0 }?.let { if(it==1)"1 Fach" else "$it Fächer" },
                         f.modules.size.takeIf { it>0 }?.let { if(it==1)"1 Modul" else "$it Module" }).joinToString(" + ")+" gewählt"
-                },color=Milk,fontSize=13.sp,fontFamily=Grotesk)
+                },color=Milk,fontSize=13.sp,fontFamily=Prose)
             }
             if(picked>0)TextButton({ fx.cue(Cue.TAP);tune(f.copy(subjects=emptySet(),modules=emptySet(),file="")) }) { Text("Alle",color=Iris) }
             val shape=RoundedCornerShape(14.dp)
@@ -391,7 +390,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
                 .padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 Glyph(27,Iris,Modifier.size(16.dp))
                 AnimatedContent(order,transitionSpec={ (slideInVertically { -it }+fadeIn()).togetherWith(slideOutVertically { it }+fadeOut()) },
-                    label="Sortierung") { Text(it.title,color=Milk,fontSize=13.sp,fontFamily=Grotesk,fontWeight=FontWeight.SemiBold) }
+                    label="Sortierung") { Text(it.title,color=Milk,fontSize=13.sp,fontFamily=Prose,fontWeight=FontWeight.SemiBold) }
             }
         }
         for(b in sorted)key(b.subject) {
@@ -420,7 +419,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
             Orb(b.subject,b.index,b.mastery,Modifier.size(46.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Title(b.subject,16)
-                Text("${b.modules.size} Module · $count Fragen",color=Haze,fontSize=12.sp,fontFamily=Grotesk,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text("${b.modules.size} Module · $count Fragen",color=Haze,fontSize=12.sp,fontFamily=Prose,maxLines=1,overflow=TextOverflow.Ellipsis)
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     MasteryBar(b.mastery,tone,Modifier.weight(1f))
                     Text("${(b.mastery.share*100).roundToInt()} % sicher",color=Haze,style=digits,fontSize=11.sp,maxLines=1)
@@ -455,11 +454,11 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
         .padding(horizontal=8.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
         Column(Modifier.size(width=38.dp,height=38.dp).background(tone.copy(.14f),RoundedCornerShape(12.dp)),
             verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally) {
-            Text("LF",color=tone,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=8.sp,lineHeight=9.sp)
+            Text("LF",color=tone,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=8.sp,lineHeight=9.sp)
             Text("${leaf.field}",color=Milk,style=numerals,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=15.sp)
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-            Text(leaf.title,color=Milk,fontFamily=Grotesk,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=18.sp,maxLines=2)
+            Text(leaf.title,color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=18.sp,maxLines=2)
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 MasteryBar(leaf.mastery,tone,Modifier.weight(1f))
                 Text("$count · ${(leaf.mastery.share*100).roundToInt()} %",color=Haze,style=digits,fontSize=11.sp,maxLines=1)
@@ -529,15 +528,14 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
 @Composable internal fun Chip(text:String,on:Boolean,tone:Color=Iris,click:()->Unit) {
     val fx=LocalSound.current
     val calm=LocalCalm.current
-    val shape=RoundedCornerShape(14.dp)
     val pop by animateFloatAsState(if(on)1f else 0f,if(calm)snap() else spring(.42f,520f),label="Chip")
-    Row(Modifier.graphicsLayer { val s=1f+.06f*sin(pop*PI.toFloat());scaleX=s;scaleY=s }.clip(shape)
-        .background(if(on)Brush.verticalGradient(listOf(lerp(tone,Color.White,.2f),tone)) else GlassFill)
-        .border(1.dp,if(on)tone else tone.copy(.3f),shape)
-        .toggleable(on,role=Role.Checkbox) { fx.cue(Cue.TAP);click() }
+    val source=remember { MutableInteractionSource() }
+    Row(Modifier.graphicsLayer { val s=1f+.06f*sin(pop*PI.toFloat());scaleX=s;scaleY=s }.springy(source)
+        .choice(on,tone,16.dp,seedOf(text))
+        .toggleable(on,source,null,role=Role.Checkbox) { fx.cue(Cue.TAP);click() }
         .heightIn(min=40.dp).padding(horizontal=14.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-        if(on)Glyph(5,Ink,Modifier.size(14.dp))
-        Text(text,color=if(on)Ink else Milk,fontFamily=Grotesk,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=18.sp)
+        if(on)Glyph(5,NebulaInk,Modifier.size(14.dp))
+        Text(text,color=NebulaInk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=18.sp,style=TextStyle(shadow=NebulaShadow))
     }
 }
 @Composable private fun <T> Chips(items:List<T>,chosen:Set<T>,name:(T)->String={ it.toString() },tone:Color=Iris,update:(Set<T>)->Unit) {
@@ -656,7 +654,7 @@ private fun soon(due:Long,now:Long):String {
                 }
                 Column(horizontalAlignment=Alignment.CenterHorizontally) {
                     Text("${count.value.roundToInt()}",color=Milk,style=numerals,fontWeight=FontWeight.Black,fontSize=34.sp,lineHeight=36.sp)
-                    Text(if(exam)"PUNKTE" else "PROZENT",color=Haze,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=9.sp,letterSpacing=1.sp)
+                    Text(if(exam)"PUNKTE" else "PROZENT",color=Haze,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=9.sp,letterSpacing=1.sp)
                 }
             }
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -732,9 +730,9 @@ private fun soon(due:Long,now:Long):String {
     val shape=RoundedCornerShape(18.dp)
     Column(modifier.clip(shape).background(GlassFill).border(1.dp,tone.copy(.35f),shape).padding(horizontal=12.dp,vertical=10.dp),
         verticalArrangement=Arrangement.spacedBy(2.dp)) {
-        BasicText(value,style=TextStyle(color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=18.sp,fontFeatureSettings="tnum"),maxLines=1,
+        BasicText(value,style=TextStyle(color=Milk,fontFamily=Mono,fontWeight=FontWeight.Bold,fontSize=18.sp,fontFeatureSettings="tnum"),maxLines=1,
             autoSize=TextAutoSize.StepBased(11.sp,18.sp,.5.sp))
-        Text(label,color=Haze,fontSize=11.sp,fontFamily=Grotesk,maxLines=1,overflow=TextOverflow.Ellipsis)
+        Text(label,color=Haze,fontSize=11.sp,fontFamily=Prose,maxLines=1,overflow=TextOverflow.Ellipsis)
     }
 }
 
@@ -743,30 +741,16 @@ private fun soon(due:Long,now:Long):String {
     val source=remember { MutableInteractionSource() }
     val pushed by source.collectIsPressedAsState()
     val calm=LocalCalm.current
-    val press by animateFloatAsState(if(pushed && ready)1f else 0f,if(calm)snap() else spring(.5f,1100f),label="Los")
-    val breathe by (if(calm || !ready)remember { mutableFloatStateOf(0f) } else drift(2400))
+    val slosh=rememberSlosh(pushed && ready,calm)
     val sound=LocalSound.current
-    val face=if(ready)Iris else Haze.copy(.25f)
-    val edge=if(ready)lerp(Iris,Color.Black,.45f) else Haze.copy(.12f)
-    val halo=Iris
     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-        Box(Modifier.size(74.dp).testTag("quick")
+        // A round drop of nebula: a different shape from the wide start keys, so the two never compete.
+        Box(Modifier.size(74.dp).testTag("quick").springy(source,ready)
             .clickable(source,null,enabled=ready) { sound.cue(Cue.START);start() }
             .clearAndSetSemantics { contentDescription="Schnellrunde starten";role=Role.Button;if(!ready)disabled() }
-            .drawBehind {
-                val d=5.dp.toPx()
-                val r=(size.minDimension-d)/2
-                val c=Offset(size.width/2,r)
-                if(ready)drawCircle(halo.copy(.22f+.12f*sin(breathe*6.283f)),r*1.32f,c+Offset(0f,d*.6f))
-                drawCircle(edge,r,c+Offset(0f,d))
-                val top=c+Offset(0f,d*press)
-                drawCircle(Brush.verticalGradient(listOf(lerp(face,Color.White,if(ready).28f else 0f),face),top.y-r,top.y+r),r,top)
-                drawCircle(Color.White.copy(if(ready).32f else .06f),r-1.5.dp.toPx(),top,style=Stroke(1.dp.toPx()))
-            },contentAlignment=Alignment.TopCenter) {
-            Box(Modifier.padding(top=((74-5)/2-14).dp).graphicsLayer { translationY=press*5.dp.toPx() }) {
-                Glyph(23,if(ready)Ink else Haze,Modifier.size(28.dp))
-            }
+            .nebula(Sky,ready,1f,amp=2.6.dp,corner=37.dp,seed=41) { slosh.value },contentAlignment=Alignment.Center) {
+            Glyph(23,if(ready)NebulaInk else NebulaInk.copy(.6f),Modifier.size(28.dp))
         }
-        Text("LOS",color=if(ready)Iris else Haze,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=11.sp,letterSpacing=1.4.sp)
+        Text("LOS",color=if(ready)Iris else Haze,fontFamily=Mono,fontWeight=FontWeight.Bold,fontSize=11.sp,letterSpacing=1.4.sp)
     }
 }

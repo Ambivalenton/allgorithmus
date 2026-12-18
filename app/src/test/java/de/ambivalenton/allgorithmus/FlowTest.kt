@@ -117,10 +117,13 @@ class FlowTest {
             if(turn==0)render("Aufgabe")
             solve()
             if(turn==0) {
+                render("Zuendbereit")
                 ui.mainClock.autoAdvance=false
                 try {
                     tap("Zünden")
-                    ui.mainClock.advanceTimeBy(900)
+                    ui.mainClock.advanceTimeBy(200)
+                    render("Energiewelle")
+                    ui.mainClock.advanceTimeBy(700)
                     render("Zuendung")
                 } finally { ui.mainClock.autoAdvance=true }
                 settle()

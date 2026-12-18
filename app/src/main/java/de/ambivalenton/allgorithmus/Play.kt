@@ -37,7 +37,9 @@ import androidx.graphics.shapes.circle
 import androidx.graphics.shapes.star
 import androidx.graphics.shapes.toPath
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private val neutral=RoundedPolygon(4,1f,rounding=CornerRounding(.45f))
@@ -50,20 +52,16 @@ private fun shapeOf(level:Int)=when(level) {
 @Composable private fun CertaintyButton(level:Int,enabled:Boolean,modifier:Modifier,click:()->Unit) {
     val c=Certainty.of(level)!!
     val tone=listOf(Sea,Volt,Flare)[level-1]
-    val source=remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
+    val colors=remember(tone) { nebulaOf(tone) }
     val calm=LocalCalm.current
-    val t by animateFloatAsState(if(pressed || calm)1f else .35f,if(calm)snap() else spring(.42f,520f),label="Gewissheit")
-    val press by animateFloatAsState(if(pressed && enabled)1f else 0f,if(calm)snap() else spring(.5f,1100f),label="Gewissheitstaste")
+    var held by remember { mutableStateOf(false) }
+    val t by animateFloatAsState(if(held || calm)1f else .35f,if(calm)snap() else spring(.42f,520f),label="Gewissheit")
     val morph=remember(level) { Morph(neutral,shapeOf(level)) }
-    val ink=if(enabled)Ink else Haze
     val hint="+${c.right} / ${c.wrong}"
-    Box(modifier.heightIn(min=70.dp).testTag("certainty-$level")
-        .clickable(source,null,enabled=enabled,onClick=click)
-        .clearAndSetSemantics { contentDescription=c.title+", "+hint;role=Role.Button;if(!enabled)disabled() }
-        .keycap(if(enabled)tone else Haze.copy(.2f),if(enabled)lerp(tone,Color.Black,.45f) else Haze.copy(.12f),enabled,false,{press})
-        .padding(bottom=5.dp).graphicsLayer { translationY=press*5.dp.toPx() }.padding(horizontal=4.dp,vertical=7.dp),
-        contentAlignment=Alignment.Center) {
+    NebulaKey(enabled,colors,modifier.testTag("certainty-$level"),corner=24.dp,amp=2.dp,glow=false,seed=level*19,minHeight=70.dp,
+        pad=PaddingValues(horizontal=4.dp,vertical=7.dp),
+        semantics={ contentDescription=c.title+", "+hint;role=Role.Button;if(!enabled)disabled() },
+        onClick={ held=true;click() }) { ink->
         Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
             Canvas(Modifier.size(18.dp)) {
                 val p=android.graphics.Path()
@@ -74,7 +72,7 @@ private fun shapeOf(level:Int)=when(level) {
                 p.transform(m)
                 drawPath(p.asComposePath(),ink)
             }
-            Text(c.title,color=ink,fontSize=13.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,fontFamily=Grotesk,maxLines=1)
+            Text(c.title,color=ink,fontSize=13.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,fontFamily=Prose,maxLines=1,style=TextStyle(shadow=NebulaShadow))
             Text(hint,color=ink.copy(.85f),fontSize=10.sp,lineHeight=12.sp,maxLines=1,style=digits)
         }
     }
@@ -163,7 +161,9 @@ private fun shapeOf(level:Int)=when(level) {
         r.answer.isBlank()->"Nicht beantwortet"
         else->"Antwort falsch"
     }
+    var ignitions by remember(id) { mutableIntStateOf(0) }
     Box(Modifier.fillMaxSize()) {
+        EnergyWave(ignitions)
         Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(vertical=3.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -203,24 +203,22 @@ private fun shapeOf(level:Int)=when(level) {
             }
             QuestionCard(accent) {
                 Line {
-                    Box(Modifier.size(38.dp).background(Brush.verticalGradient(listOf(lerp(accent,Color.White,.2f),accent)),RoundedCornerShape(12.dp)),
-                        contentAlignment=Alignment.Center) {
-                        if(playing!=null)Text(playing.format.title.take(1),color=Ink,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=17.sp)
-                        else Glyph(q.kind.symbol(),Ink,Modifier.size(20.dp))
+                    Box(Modifier.size(38.dp).drawBehind { orb(accent,true) },contentAlignment=Alignment.Center) {
+                        if(playing!=null)Text(playing.format.title.take(1),color=Deep,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=17.sp)
+                        else Glyph(q.kind.symbol(),Deep,Modifier.size(20.dp))
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(q.topic,color=Milk,fontFamily=Grotesk,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=18.sp)
+                        Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=18.sp)
                         Text(listOf(q.subject.takeUnless { it==q.topic },q.focus,q.levelName).filterNotNull().joinToString(" · "),
                             color=Haze,fontSize=12.sp,lineHeight=16.sp)
                     }
-                    Text("LF ${q.field}",Modifier.background(accent.copy(.16f),RoundedCornerShape(8.dp)).padding(horizontal=7.dp,vertical=3.dp),
-                        accent,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=10.sp)
+                    Text("LF ${q.field}",color=accent,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
                 }
                 if(playing!=null && !r.feedback && v!=null) {
                     val printed=remember(playing,v.stars) { v.printed(playing,q,vm.stars[q.field] ?: 0) }
                     Line {
-                        Pill(playing.format.title,formatTint(playing.format),filled=true)
-                        if(playing.seal!=Seal.NONE)Pill(playing.seal.title,tint(playing.seal))
+                        Text(playing.format.title,color=formatTint(playing.format),fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
+                        if(playing.seal!=Seal.NONE)Text("· "+playing.seal.title,color=tint(playing.seal),fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
                         Spacer(Modifier.weight(1f))
                         Thrust(printed.first.toDouble(),printed.second.toDouble(),14)
                     }
@@ -272,9 +270,7 @@ private fun shapeOf(level:Int)=when(level) {
             } else {
                 if(q.choice && !focus)Line {
                     Label(if(q.right.size==2)"ZWEI ANTWORTEN" else "EINE ANTWORT",Haze,Modifier.weight(1f))
-                    Text(if(type)"Auswahl zeigen" else "Selbst schreiben",Modifier.clip(RoundedCornerShape(12.dp)).background(Iris.copy(.12f))
-                        .clickable { type=!type;picks=intArrayOf();value="" }.padding(horizontal=10.dp,vertical=6.dp),Iris,
-                        fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+                    NebulaChip(if(type)"Auswahl zeigen" else "Selbst schreiben") { type=!type;picks=intArrayOf();value="" }
                 }
                 AnimatedContent(type,label="Antwortform") { written->
                     if(written)Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -333,7 +329,8 @@ private fun shapeOf(level:Int)=when(level) {
                 SkipKey(paid,!vm.busy){vm.answer(r,"",emptySet(),type,elapsed(),0)}
                 if(certaintyOn)Spacer(Modifier.weight(1f))
                 else Box(Modifier.weight(1f)) {
-                    Action(if(paid)"Zünden" else "Prüfen",canAnswer && !vm.busy,Sea,if(paid)15 else 5){submit(0)}
+                    if(paid)Ignite(canAnswer && !vm.busy){ ignitions++;submit(0) }
+                    else Action("Prüfen",canAnswer && !vm.busy,Sea,5){submit(0)}
                 }
                 if(tipShown)KeyButton(21,if(paid)"Tipp für 3 Funken" else "Tipp",Honey,!vm.busy && (!paid || (v?.funds ?: 0)>=3),
                     badge=if(paid)"3" else null){picks=intArrayOf();vm.aid(elapsed())}
@@ -363,13 +360,28 @@ private fun optionText(q:Exercise,i:Int,removed:List<Int>)=when {
     else->q.options[i]
 }
 
-/** The question as the hero card: a coloured edge for format or learning field, the text large and calm. */
+/**
+ * The question stands free on the sky: no card, no frame, only a faint pool of its colour behind the words.
+ * Nothing competes with the text.
+ */
 @Composable private fun QuestionCard(accent:Color,content:@Composable ColumnScope.()->Unit) {
-    val shape=RoundedCornerShape(26.dp)
-    Column(Modifier.fillMaxWidth().clip(shape).background(GlassFill)
-        .background(Brush.verticalGradient(listOf(accent.copy(.16f),Color.Transparent),0f,420f))
-        .border(1.dp,Brush.verticalGradient(listOf(accent.copy(.7f),accent.copy(.1f))),shape)
-        .padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp),content=content)
+    Column(Modifier.fillMaxWidth().drawBehind {
+        drawOval(Brush.radialGradient(listOf(accent.copy(.11f),Color.Transparent),Offset(size.width*.32f,size.height*.4f),size.maxDimension*.62f),
+            Offset(-size.width*.25f,-size.height*.2f),Size(size.width*1.3f,size.height*1.4f))
+    }.padding(horizontal=2.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
+}
+
+/** A glowing orb that carries a letter or mark: the same round light everywhere a choice is named. */
+internal fun DrawScope.orb(tone:Color,lit:Boolean) {
+    val r=size.minDimension/2
+    val c=Offset(size.width/2,size.height/2)
+    if(lit) {
+        drawCircle(tone.copy(.28f),r*1.35f,c)
+        drawCircle(Brush.radialGradient(listOf(lerp(tone,Color.White,.5f),tone,lerp(tone,Deep,.35f)),c+Offset(-r*.3f,-r*.35f),r*1.5f),r,c)
+    } else {
+        drawCircle(Brush.radialGradient(listOf(tone.copy(.5f),tone.copy(.2f)),c+Offset(-r*.3f,-r*.35f),r*1.4f),r,c)
+        drawCircle(tone.copy(.55f),r-.6.dp.toPx(),c,style=Stroke(1.2.dp.toPx()))
+    }
 }
 
 internal enum class Pick { IDLE, CHOSEN, RIGHT, WRONG, MUTED }
@@ -394,47 +406,46 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
             else->{}
         }
     }
-    val fill by animateColorAsState(if(active)tone.copy(.2f) else Color.Transparent,label="Kachel")
-    val shape=RoundedCornerShape(18.dp)
-    val ink=Milk
-    Column(Modifier.fillMaxWidth().testTag(tag).graphicsLayer {
+    val sea=Sea
+    val rose=Rose
+    val colors=remember(state,mark,sea,rose) { nebulaOf(when(state) { Pick.RIGHT->sea;Pick.WRONG->rose;else->mark }) }
+    val glow=colors[0]
+    val energy by animateFloatAsState(when(state) { Pick.CHOSEN->.85f;Pick.RIGHT->.8f;Pick.WRONG->.7f;Pick.MUTED->.14f;else->.3f },
+        if(calm)snap() else spring(.7f,220f),label="Nebeldichte")
+    val source=remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val slosh=rememberSlosh(pressed && click!=null,calm)
+    Column(Modifier.fillMaxWidth().testTag(tag).springy(source,click!=null).graphicsLayer {
         val dt=pop.value
         val kick=kotlin.math.sin(dt*9.425f)*(1f-dt)
         scaleX=1f+kick*.035f;scaleY=1f+kick*.07f
         translationX=kotlin.math.sin(shake.value*28f)*shake.value*9.dp.toPx()
-        alpha=if(state==Pick.MUTED).5f else 1f
+        alpha=if(state==Pick.MUTED).55f else 1f
     }.semantics { selected=state==Pick.CHOSEN }
-        .clip(shape).background(GlassFill).background(fill)
-        .border(if(active)2.dp else 1.dp,if(active)SolidColor(tone) else Hairline,shape)
-        .drawBehind {
-            val dt=pop.value
-            if(dt<1f) {
-                drawCircle(tone.copy(.36f*(1-dt)),size.width*dt,Offset(30.dp.toPx(),size.height/2))
-                val sweep=dt*size.width*1.35f
-                drawLine(Color.White.copy(.22f),Offset(sweep,0f),Offset(sweep-42.dp.toPx(),size.height),24.dp.toPx())
-            }
-        }
-        .then(if(click!=null)Modifier.clickable(onClick=click) else Modifier)
-        .heightIn(min=54.dp).padding(horizontal=12.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        .then(if(click!=null)Modifier.clickable(source,null,onClick=click) else Modifier)
+        .nebula(colors,true,energy,veil=.16f,amp=1.7.dp,corner=22.dp,glow=active,seed=pos*7+3) { slosh.value }
+        .heightIn(min=56.dp).padding(horizontal=14.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(36.dp).background(if(active)SolidColor(tone) else Brush.verticalGradient(listOf(mark.copy(.28f),mark.copy(.14f))),
-                RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center) {
+            Box(Modifier.size(34.dp).drawBehind { orb(glow,active) },contentAlignment=Alignment.Center) {
                 AnimatedContent(state,transitionSpec={
                     (scaleIn(spring(.5f,420f),.25f)+fadeIn()) togetherWith (scaleOut()+fadeOut())
                 },label="Treffer") { st->
                     when(st) {
-                        Pick.CHOSEN,Pick.RIGHT->Glyph(5,Ink)
-                        Pick.WRONG->Glyph(6,Ink)
-                        else->if(letter==null)Box(Modifier.size(14.dp).border(1.5.dp,mark,CircleShape))
-                            else Text(letter,color=mark,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=15.sp)
+                        Pick.CHOSEN,Pick.RIGHT->Glyph(5,Deep)
+                        Pick.WRONG->Glyph(6,Deep)
+                        else->if(letter==null)Box(Modifier.size(14.dp).border(1.5.dp,lerp(glow,Color.White,.5f),CircleShape))
+                            else Text(letter,color=lerp(glow,Color.White,.6f),fontFamily=Mono,fontWeight=FontWeight.Bold,fontSize=14.sp)
                     }
                 }
             }
-            Text(text,Modifier.weight(1f),color=ink,fontSize=17.sp,lineHeight=22.sp,fontWeight=FontWeight.Medium)
-            if(state==Pick.RIGHT && click==null)Label("RICHTIG",Sea)
-            if(state==Pick.WRONG)Label("DEINE WAHL",Rose)
+            Text(text,Modifier.weight(1f),color=NebulaInk,fontSize=17.sp,lineHeight=22.sp,fontWeight=FontWeight.Medium,
+                style=TextStyle(shadow=NebulaShadow))
+            val verdict=lerp(glow,Color.White,.45f)
+            if(state==Pick.RIGHT && click==null)Text("Richtig",color=verdict,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
+            if(state==Pick.WRONG)Text("Deine Wahl",color=verdict,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
         }
-        if(reason.isNotBlank())Text(reason,Modifier.padding(start=48.dp),color=Milk.copy(.85f),fontSize=14.sp,lineHeight=19.sp)
+        if(reason.isNotBlank())Text(reason,Modifier.padding(start=46.dp),color=NebulaInk.copy(.88f),fontSize=14.sp,lineHeight=19.sp,
+            style=TextStyle(shadow=NebulaShadow))
     }
 }
 
@@ -462,27 +473,79 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
     }
 }
 
+/**
+ * The engine key of the game. Ready, it burns: a hot face over a flickering flame. Pressed, it recoils into its
+ * edge and springs back while an energy wave rises towards the target.
+ */
+@Composable private fun Ignite(ready:Boolean,click:()->Unit) {
+    val calm=LocalCalm.current
+    val recoil=remember { Animatable(0f) }
+    val scope=rememberCoroutineScope()
+    val sound=LocalSound.current
+    val clock=LocalNebula.current
+    val hot=Fire[1]
+    NebulaKey(ready,Fire,Modifier.fillMaxWidth()
+        .graphicsLayer {
+            val k=recoil.value
+            translationY=k*7.dp.toPx()
+            scaleX=1f+.04f*k;scaleY=1f-.06f*k
+        }
+        .drawBehind {
+            if(!ready)return@drawBehind
+            // The flame licks out below the key and flickers; it never reaches the text above.
+            val f=clock.value
+            val lick=.85f+.1f*kotlin.math.sin(f*9.1f)+.05f*kotlin.math.sin(f*23.7f)
+            val w=size.width*.8f
+            val h=size.height*.9f*lick
+            drawOval(Brush.radialGradient(listOf(hot.copy(.5f),Fire[2].copy(.16f),Color.Transparent),Offset(size.width/2,size.height*.9f),w*.55f),
+                Offset((size.width-w)/2,size.height*.55f),Size(w,h))
+        },
+        veil=.1f,amp=3.dp,seed=11,
+        semantics={ text=androidx.compose.ui.text.AnnotatedString("Zünden");role=Role.Button;if(!ready)disabled() },
+        onClick={
+            sound.cue(Cue.START)
+            if(!calm)scope.launch { recoil.snapTo(1f);recoil.animateTo(0f,spring(.32f,420f)) }
+            click()
+        }) { ink->
+        Text("Zünden",Modifier.weight(1f),color=ink,fontFamily=Prose,fontWeight=FontWeight.ExtraBold,fontSize=18.sp,style=TextStyle(shadow=NebulaShadow))
+        Glyph(15,ink)
+    }
+}
+
+/** Behind the page: after each ignition a band of energy (blue) and focus (red) rises from the engine to the target. */
+@Composable private fun EnergyWave(count:Int) {
+    if(LocalCalm.current)return
+    val rise=remember { Animatable(1f) }
+    LaunchedEffect(count) { if(count>0){ rise.snapTo(0f);rise.animateTo(1f,tween(620,easing=FastOutSlowInEasing)) } }
+    val volt=Volt
+    val flare=Flare
+    Spacer(Modifier.fillMaxSize().drawBehind {
+        val t=rise.value
+        if(t>=1f)return@drawBehind
+        val y=size.height*(.92f-.84f*t)
+        val band=size.height*.16f
+        val a=(1f-t)*.55f
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent,volt.copy(a),flare.copy(a*.8f),Color.Transparent),y-band/2,y+band/2),
+            Offset(0f,y-band/2),Size(size.width,band))
+    })
+}
+
 /** "Weiß ich nicht": a quiet key that sits lower than the main button. In the game it keeps the series. */
 @Composable private fun SkipKey(game:Boolean,ready:Boolean,click:()->Unit) {
-    val source=remember { MutableInteractionSource() }
-    val pushed by source.collectIsPressedAsState()
-    val calm=LocalCalm.current
-    val press by animateFloatAsState(if(pushed && ready)1f else 0f,if(calm)snap() else spring(.5f,1100f),label="Passen")
     val sound=LocalSound.current
-    val ink=if(ready)Milk else Haze
-    Box(Modifier.heightIn(min=62.dp).widthIn(min=96.dp,max=128.dp).testTag("skip")
-        .clickable(source,null,enabled=ready) { sound.cue(Cue.TAP);click() }
-        .clearAndSetSemantics { contentDescription=if(game)"Weiß ich nicht. Die Serie bleibt." else "Weiß ich nicht";role=Role.Button;if(!ready)disabled() }
-        .keycap(Loft,lerp(Loft,Color.Black,.55f),ready,false,{press})
-        .padding(bottom=5.dp).graphicsLayer { translationY=press*5.dp.toPx() }.padding(horizontal=10.dp,vertical=6.dp),
-        contentAlignment=Alignment.Center) {
+    NebulaKey(ready,Cool,Modifier.widthIn(min=96.dp,max=128.dp).testTag("skip"),energy=.6f,veil=.1f,corner=24.dp,amp=2.dp,glow=false,seed=23,
+        pad=PaddingValues(horizontal=10.dp,vertical=6.dp),
+        semantics={ contentDescription=if(game)"Weiß ich nicht. Die Serie bleibt." else "Weiß ich nicht";role=Role.Button;if(!ready)disabled() },
+        onClick={ sound.cue(Cue.TAP);click() }) { ink->
         Column(horizontalAlignment=Alignment.CenterHorizontally) {
-            BasicText("Weiß ich nicht",style=TextStyle(color=ink,fontFamily=Grotesk,fontWeight=FontWeight.SemiBold,fontSize=13.sp,
-                lineHeight=15.sp,textAlign=TextAlign.Center),maxLines=2,autoSize=TextAutoSize.StepBased(9.sp,13.sp,.5.sp))
-            if(game)Text("Serie bleibt",color=Haze,fontSize=10.sp,lineHeight=12.sp,maxLines=1)
+            BasicText("Weiß ich nicht",style=TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp,
+                lineHeight=15.sp,textAlign=TextAlign.Center,shadow=NebulaShadow),maxLines=2,autoSize=TextAutoSize.StepBased(9.sp,13.sp,.5.sp))
+            if(game)Text("Serie bleibt",color=ink.copy(.75f),fontSize=10.sp,lineHeight=12.sp,maxLines=1)
         }
     }
 }
+/** The quiet colours of "Weiß ich nicht": dusk blue, lilac and a little teal. */
+private val Cool=listOf(Color(0xff5d7bd8),Color(0xff8a6ee0),Color(0xff3fb3c4),Color(0xff9aa6c8))
 
 /** After the check: the verdict stays in view at the bottom, with the way on. */
 @Composable private fun FeedbackDock(message:String,tone:Color,ok:Boolean,open:Boolean,r:Round,pilot:Pilot?,action:@Composable ()->Unit) {

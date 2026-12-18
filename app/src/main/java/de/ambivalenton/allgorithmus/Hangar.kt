@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalLayoutApi::class)
 package de.ambivalenton.allgorithmus
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -112,21 +113,19 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
             AnimatedContent(pilot,label="Talent") { Copy(it.power,Milk,15) }
         }
         Label("FLUGMODUS",Haze)
-        val shape=RoundedCornerShape(20.dp)
-        Row(Modifier.fillMaxWidth().clip(shape).background(GlassFill).border(1.dp,Hairline,shape).padding(4.dp),
-            horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-            for(t in Tour.entries) {
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            for(t in Tour.entries) key(t) {
                 val active=t==tour
                 val tone=when(t){Tour.ENDLESS->Iris;Tour.DAILY->Honey;Tour.TRIAL->Sea}
-                val bg by animateColorAsState(if(active)tone else Color.Transparent,label="Flug")
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(bg)
-                    .semantics {selected=active}.clickable { fx.cue(Cue.TAP);tour=t }.testTag("tour-${t.name}")
-                    .heightIn(min=56.dp).padding(horizontal=6.dp,vertical=8.dp),
+                val source=remember { MutableInteractionSource() }
+                Column(Modifier.weight(1f).springy(source).choice(active,tone,20.dp,t.ordinal*31+5)
+                    .semantics {selected=active}.clickable(source,null) { fx.cue(Cue.TAP);tour=t }.testTag("tour-${t.name}")
+                    .heightIn(min=60.dp).padding(horizontal=6.dp,vertical=8.dp),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                    Glyph(when(t){Tour.ENDLESS->25;Tour.DAILY->G.CALENDAR;Tour.TRIAL->22},if(active)Ink else tone,Modifier.size(18.dp))
-                    BasicText(t.title.uppercase(),style=androidx.compose.ui.text.TextStyle(color=if(active)Ink else Milk,fontFamily=Display,
-                        fontWeight=FontWeight.SemiBold,fontSize=10.sp,letterSpacing=.6.sp),maxLines=1,
-                        autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(7.sp,10.sp,.5.sp))
+                    Glyph(when(t){Tour.ENDLESS->25;Tour.DAILY->G.CALENDAR;Tour.TRIAL->22},if(active)NebulaInk else lerp(nebulaOf(tone)[0],Color.White,.35f),Modifier.size(18.dp))
+                    BasicText(t.title,style=androidx.compose.ui.text.TextStyle(color=NebulaInk,fontFamily=Prose,
+                        fontWeight=FontWeight.Bold,fontSize=13.sp,shadow=NebulaShadow),maxLines=1,
+                        autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(9.sp,13.sp,.5.sp))
                 }
             }
         }
@@ -179,7 +178,7 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
                 Triple("FLÜGE","${m.runs}",Sea))) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants=true){},horizontalAlignment=Alignment.CenterHorizontally) {
                     Digit(value,22,tone)
-                    Text(label,color=Haze,fontFamily=Display,fontWeight=FontWeight.Medium,fontSize=8.sp,letterSpacing=.9.sp,maxLines=1)
+                    Text(label,color=Haze,fontFamily=Mono,fontWeight=FontWeight.Medium,fontSize=8.sp,letterSpacing=.9.sp,maxLines=1)
                 }
             }
         }
