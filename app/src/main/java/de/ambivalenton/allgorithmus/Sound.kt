@@ -1,8 +1,14 @@
 package de.ambivalenton.allgorithmus
 
+import android.annotation.SuppressLint
 import android.content.*
 import android.media.*
 import android.os.Build
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.compose.runtime.*
@@ -79,11 +85,73 @@ class SoundDeck(private val view:View) {
         pool=sounds
         clips=Cue.entries.associateWith {sounds.load(context,it.resource,1)}
     }
-    fun cue(event:Cue) {
+    private val vibrator:Vibrator?=try {
+        if(Build.VERSION.SDK_INT>=31)context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
+    } catch(_:Exception) { null }
+    /** Phones with a good actuator play single primitives at a chosen strength; others get the system haptics. */
+    private val primitives:Set<Int> = try {
+        if(Build.VERSION.SDK_INT>=30 && vibrator?.hasVibrator()==true) buildSet {
+            val wanted=intArrayOf(VibrationEffect.Composition.PRIMITIVE_TICK,VibrationEffect.Composition.PRIMITIVE_CLICK,
+                VibrationEffect.Composition.PRIMITIVE_QUICK_RISE)
+            val support=vibrator.arePrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_TICK,
+                VibrationEffect.Composition.PRIMITIVE_CLICK,VibrationEffect.Composition.PRIMITIVE_QUICK_RISE)
+            for(i in wanted.indices)if(support[i])add(wanted[i])
+        } else emptySet()
+    } catch(_:Exception) { emptySet() }
+    /** The system switch for touch feedback counts too, also for our own patterns. */
+    private fun systemTouch()=try { Settings.System.getInt(context.contentResolver,Settings.System.HAPTIC_FEEDBACK_ENABLED,1)!=0 } catch(_:Exception) { true }
+    /** Plays a pattern of primitives (kind, strength, delay in ms); false sends the caller to the system haptics. */
+    private fun play(vararg parts:Triple<Int,Float,Int>):Boolean=systemTouch() && compose(parts.toList())
+    /** The actuator itself. Tests listen in here; phones without these primitives answer false. */
+    internal var compose:(List<Triple<Int,Float,Int>>)->Boolean={ parts->
+        if(Build.VERSION.SDK_INT<30 || parts.any { it.first !in primitives })false else try {
+            val composition=VibrationEffect.startComposition()
+            for((primitive,scale,delay) in parts)composition.addPrimitive(primitive,scale.coerceIn(0f,1f),delay)
+            val effect=composition.compose()
+            if(Build.VERSION.SDK_INT>=33)vibrator!!.vibrate(effect,VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
+            else @Suppress("DEPRECATION") vibrator!!.vibrate(effect,AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build())
+            true
+        } catch(_:Exception) { false }
+    }
+    /**
+     * One step of a count: [strength] grows from 0 to 1 while a cascade climbs, [heavy] marks a multiplier.
+     * Without rich haptics the phone ticks with its own feedback.
+     */
+    // The primitive ids are compile-time constants; play() only hands them to the vibrator from Android 11 on.
+    @SuppressLint("InlinedApi")
+    fun tick(strength:Float,heavy:Boolean=false) {
+        if(!resumed || !touch)return
+        val primitive=if(heavy)VibrationEffect.Composition.PRIMITIVE_CLICK else VibrationEffect.Composition.PRIMITIVE_TICK
+        if(!play(Triple(primitive,.15f+.85f*strength,0)))
+            view.performHapticFeedback(if(heavy)HapticFeedbackConstants.CONTEXT_CLICK else HapticFeedbackConstants.CLOCK_TICK)
+    }
+    /** A switch flips: the system's own toggle feel where it has one. Haptics only, no sound. */
+    fun flip(on:Boolean) {
+        if(!resumed || !touch)return
+        view.performHapticFeedback(when {
+            Build.VERSION.SDK_INT>=34->if(on)HapticFeedbackConstants.TOGGLE_ON else HapticFeedbackConstants.TOGGLE_OFF
+            else->if(on)HapticFeedbackConstants.CONTEXT_CLICK else HapticFeedbackConstants.CLOCK_TICK
+        })
+    }
+    /** A notch: sliders, steppers and reordering tick once per step they pass. */
+    fun notch(strength:Float=.35f)=tick(strength)
+    /** The thrust lands on the gauge: a firm double knock, with a rising swell when the target falls. */
+    @SuppressLint("InlinedApi")
+    fun land(win:Boolean) {
+        if(!resumed || !touch)return
+        val click=VibrationEffect.Composition.PRIMITIVE_CLICK
+        val done=if(win)play(Triple(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE,.7f,0),Triple(click,1f,30),Triple(click,.6f,90))
+            else play(Triple(click,.9f,0),Triple(click,.45f,70))
+        if(!done)view.performHapticFeedback(if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
+    }
+    /** Sound and, unless [haptic] is off, the matching system haptics of an event. */
+    fun cue(event:Cue,haptic:Boolean=true) {
         if(!resumed)return
-        if(touch && event!=Cue.SPARK) {
+        if(touch && haptic && event!=Cue.SPARK) {
             val kind=when(event) {
-                Cue.LEARN->HapticFeedbackConstants.CLOCK_TICK
+                // A wrong answer gets its own short double buzz where the phone knows it.
+                Cue.LEARN->if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.REJECT else HapticFeedbackConstants.CLOCK_TICK
                 Cue.TAP->HapticFeedbackConstants.KEYBOARD_TAP
                 Cue.START,Cue.BUY->HapticFeedbackConstants.VIRTUAL_KEY
                 else->if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY

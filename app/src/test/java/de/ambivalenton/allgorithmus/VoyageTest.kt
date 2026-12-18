@@ -2,6 +2,7 @@ package de.ambivalenton.allgorithmus
 
 import org.junit.Test
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.random.Random
 
 /** Rules of the run: dealing, ignition, modules, shop, hulls, saving and a balance simulation. */
@@ -172,6 +173,52 @@ class VoyageTest {
         check(table(v.copy(mix=others.take(2)),card(single,Format.CHOICE),rules=listOf(Rule.LEGACY)).answer(100).fight!!.last!!.gain==30.0)
         // The tip halves the energy.
         check(table(v,card(single,Format.CHOICE).copy(aided=true)).answer(100).fight!!.last!!.gain==15.0)
+    }
+
+    /** The ignition counts what the printed rules add: every multiplication carries its factor, the count ends on the gain. */
+    @Test fun theCascadeCountsEveryStepUpToTheGain() {
+        val single=q(Kind.SINGLE)
+        val v=fresh().copy(streak=2,modules=owned("kanban","datensparsamkeit"))
+        val ig=table(v,card(single,Format.CHOICE,seal=Seal.FOCUS)).answer(100).fight!!.last!!
+        // 30 energy × (1 ×2 seal ×2 series +4 Kanban ×4 data minimisation with three free slots) = 30 × 32.
+        check(v.freeSlots==3 && ig.gain==960.0)
+        val steps=ig.steps
+        fun at(label:String)=steps.indexOfFirst { it.label==label }
+        val seal=at("Lernfokus ×2")
+        val series=at("Serie 3 · ×2")
+        val kanban=at("Kanban")
+        val data=at("Datensparsamkeit")
+        check(listOf(seal,series,kanban,data).all { it>0 } && seal<series && series<kanban && kanban<data)
+        check(steps[seal].times==2.0 && steps[series].times==2.0 && steps[kanban].times==1.0 && steps[data].times==4.0)
+        // Tags show what a step added; a label that already names its factor gets none.
+        check(stepChanges(steps[seal-1],steps[seal]).isEmpty() && stepChanges(steps[series-1],steps[series]).isEmpty())
+        check(stepChanges(steps[kanban-1],steps[kanban])==listOf("+4" to true))
+        check(stepChanges(steps[data-1],steps[data])==listOf("×4" to true))
+        // The thrust climbs step by step and lands exactly on the gain.
+        val thrust=steps.indices.map { ig.thrustAt(it) }
+        check(ig.thrustAt(-1)==0.0 && thrust.last()==ig.gain && thrust.zipWithNext().all { (a,b)->b>=a })
+        check(thrust[kanban]==30.0*8 && thrust[data]==960.0)
+        // A miss counts nothing.
+        val miss=table(v,card(single,Format.CHOICE)).answer(0).fight!!.last!!
+        check(miss.steps.indices.all { miss.thrustAt(it)==0.0 })
+        // Energy and mixed module effects get their own tags, a loss shows a minus.
+        check(stepChanges(Step("Auswahl",30.0,1.0,StepKind.BASE),Step("Niveau 2",45.0,1.0,StepKind.BASE))==listOf("+15" to false))
+        check(stepChanges(Step("Auswahl",45.0,1.0,StepKind.BASE),Step("Tipp · Energie halbiert",22.5,1.0,StepKind.BASE))==listOf("−22,5" to false))
+        check(stepChanges(Step("A",30.0,4.0,StepKind.BASE),Step("Doppelt",80.0,10.5,StepKind.MODULE,times=1.5))==
+            listOf("+50" to false,"+3" to true,"×1,5" to true))
+    }
+
+    /** The count starts slowly and gathers speed; long cascades stay short enough not to bore. */
+    @Test fun theCascadeGathersSpeed() {
+        val t=cascadeTimes(8,1)
+        check(t.first()==440L && t.toList().zipWithNext().all { (a,b)->b<=a } && t.last()>=125L)
+        check(cascadeTimes(8,2).sum()<t.sum() && cascadeTimes(1,1).single()==440L)
+        // Squeezed to about 3,3 s (1,9 s fast), but no step shorter than 60 ms, so even 60 steps stay readable.
+        for(n in listOf(1,5,12,30,60)) {
+            check(cascadeTimes(n,1).sum()<=max(3300L,60L*n)+n && cascadeTimes(n,2).sum()<=max(1900L,60L*n)+n)
+            check(cascadeTimes(n,1).all { it>=60L } && cascadeTimes(n,2).all { it>=60L })
+        }
+        check(cascadeTimes(30,1).sum()<=3330L)
     }
 
     @Test fun modulesStackFromLeftToRight() {

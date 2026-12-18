@@ -29,13 +29,14 @@ internal fun List<Exercise>.roundSize(limit:Int)=if(first().dossier!=null)size e
 }
 
 @Composable internal fun DossierPanel(dossier:Dossier,view:DossierViewState) {
+    val fx=LocalSound.current
     val selected=view.selected.coerceIn(dossier.attachments.indices)
     Fold("Unterlagen",dossier.title,open=view.open,onToggle={view.open=!view.open}) {
         Copy(dossier.brief,Milk,14)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             dossier.attachments.forEachIndexed { index,attachment->
                 val letter='A'+index
-                FilterChip(selected==index,{view.selected=index},{Text(letter.toString())},
+                FilterChip(selected==index,{ if(view.selected!=index)fx.notch();view.selected=index },{Text(letter.toString())},
                     modifier=Modifier.semantics {
                         contentDescription="Anlage $letter · "+attachment.title.substringAfter(" · ")
                     })

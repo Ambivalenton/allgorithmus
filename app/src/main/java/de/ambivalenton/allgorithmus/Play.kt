@@ -163,7 +163,7 @@ private fun shapeOf(level:Int)=when(level) {
         r.answer.isBlank()->"Nicht beantwortet"
         else->"Antwort falsch"
     }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(vertical=3.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -178,12 +178,14 @@ private fun shapeOf(level:Int)=when(level) {
                         r.index>=r.planned->r.label.ifBlank { "QUIZ" }+" · ZWEITER ANLAUF"
                         else->r.label.ifBlank { "QUIZ" }
                     },if(r.game)Haze else Iris)
-                    Text(when {
+                    // Shrinks instead of cutting off when the badges on the right need room.
+                    BasicText(when {
                         fight!=null->"Zug ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
                         r.moon->"Mondaufgabe"
                         r.index>=r.planned->"Fehler ${r.index-r.planned+1} von ${r.extra}"
                         else->"Frage ${r.index+1} von ${r.planned}"
-                    },color=Milk,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=16.sp,maxLines=1)
+                    },style=TextStyle(color=Milk,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=16.sp,lineHeight=20.sp),
+                        maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(10.sp,16.sp,.5.sp))
                 }
                 if(v!=null && !r.moon && v.streak>0)StreakBadge(v.streak)
                 if(v!=null)Funds(v.funds)
@@ -444,7 +446,12 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
     val shown by animateFloatAsState((left.toFloat()/total.coerceAtLeast(1)).coerceIn(0f,1f),tween(260),label="Uhr")
     val beat=remember { Animatable(1f) }
     val calm=LocalCalm.current
-    LaunchedEffect(left) { if(urgent && !calm){ beat.snapTo(1.18f);beat.animateTo(1f,spring(.4f,500f)) } }
+    val fx=LocalSound.current
+    LaunchedEffect(left) {
+        // The last five seconds tick, a little stronger each time.
+        if(left in 1..5)fx.notch(.3f+.14f*(5-left))
+        if(urgent && !calm){ beat.snapTo(1.18f);beat.animateTo(1f,spring(.4f,500f)) }
+    }
     Box(Modifier.size(46.dp).graphicsLayer { scaleX=beat.value;scaleY=beat.value }.drawBehind {
         val stroke=3.5.dp.toPx()
         val inset=stroke/2
