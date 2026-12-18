@@ -22,6 +22,7 @@ Allgorithmus läuft offline. Lernstand, Fehlerhistorie und selbst importierte Fr
 - [Beispiel für ein eigenes Fragenpaket](docs/beispiel.md)
 - [Lokales Lernmodell und Auswertung](docs/lernen.md)
 - [Lokale Rangliste](docs/rangliste.md)
+- [Gestaltung: Schrift, Farbe, Nebel-Knöpfe und Bewegung](docs/gestaltung.md)
 
 <details>
 <summary>Entwicklung und Build</summary>

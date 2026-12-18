@@ -6,6 +6,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
@@ -24,10 +25,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.zIndex
@@ -83,10 +88,10 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
         Column(Modifier.weight(1f)) {
             Label(v.mode.title.uppercase()+if(v.comet>0)" · K${v.comet}" else "",if(v.examAt(v.system))Rose else Haze)
             Row(verticalAlignment=Alignment.Bottom) {
-                Text("SYSTEM ",color=Haze,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=11.sp,letterSpacing=1.sp,
+                Text("SYSTEM ",color=Haze,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp,letterSpacing=1.sp,
                     modifier=Modifier.padding(bottom=3.dp))
                 Digit("${v.system}",24)
-                Text("   HALT ${v.stop.coerceIn(0,2)+1}/3",color=Haze,fontFamily=Display,fontWeight=FontWeight.Medium,fontSize=9.sp,letterSpacing=.8.sp,
+                Text("   HALT ${v.stop.coerceIn(0,2)+1}/3",color=Haze,fontFamily=Mono,fontWeight=FontWeight.Medium,fontSize=9.sp,letterSpacing=.8.sp,
                     maxLines=1,modifier=Modifier.padding(bottom=4.dp))
             }
         }
@@ -95,17 +100,36 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
         Funds(v.funds)
     }
 }
+/**
+ * ADA as a small hologram: a flickering face and one short message on a band of scan lines, no frame and no
+ * banner. It shows during the first flights and disappears for good once dismissed.
+ */
 @Composable fun AdaHint(s:Save,v:Voyage?,key:String,text:String,vm:Cabin) {
     val show=key !in s.meta.hints && (v?.tutorial==true || s.meta.runs<=2)
-    AnimatedVisibility(show,enter=expandVertically()+fadeIn(),exit=shrinkVertically()+fadeOut()) {
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Sea.copy(.12f)).border(1.dp,Sea.copy(.3f),RoundedCornerShape(24.dp))
-            .padding(12.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
-            Face(Guide.ADA,Modifier.size(52.dp),Mood.HAPPY)
-            Column(Modifier.weight(1f)) {
-                Label("ADA · BORDINTELLIGENZ",Sea)
-                Copy(text,Milk,14)
+    val calm=LocalCalm.current
+    AnimatedVisibility(show,enter=expandVertically(spring(.8f,400f))+fadeIn(),exit=shrinkVertically()+fadeOut()) {
+        val flicker=if(calm)null else rememberInfiniteTransition(label="Hologramm").animateFloat(0f,1f,
+            infiniteRepeatable(tween(4200,easing=LinearEasing)),label="Flackern")
+        val beam=Sea
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart=28.dp,topEnd=10.dp,bottomEnd=28.dp,bottomStart=10.dp))
+            .drawBehind {
+                drawRect(Brush.horizontalGradient(listOf(beam.copy(.16f),beam.copy(.05f),Color.Transparent)))
+                val step=3.dp.toPx()
+                var y=0f
+                while(y<size.height) { drawLine(beam.copy(.07f),Offset(0f,y),Offset(size.width,y),1f);y+=step }
             }
-            Knob(5,"Hinweis schließen",Sea){vm.hint(key)}
+            .padding(start=8.dp,top=6.dp,bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).graphicsLayer {
+                val t=flicker?.value ?: 0f
+                // Mostly steady, with a short double flicker once per cycle, like a projection.
+                alpha=if(t in .62f..0.64f || t in .67f..0.68f).55f else .95f
+                translationY=sin(t*6.2832f)*1.5.dp.toPx()
+            }) { Face(Guide.ADA,Modifier.fillMaxSize(),Mood.HAPPY) }
+            Text(text,Modifier.weight(1f),color=Milk,fontSize=13.5.sp,lineHeight=18.sp)
+            Box(Modifier.size(44.dp).clip(CircleShape).clickable(role=Role.Button) { vm.hint(key) }
+                .semantics { contentDescription="Hinweis schließen" },contentAlignment=Alignment.Center) {
+                Glyph(6,Haze,Modifier.size(16.dp))
+            }
         }
     }
 }
@@ -143,7 +167,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
             if(counter>0)Text("+$counter",Modifier.align(Alignment.TopEnd).offset(12.dp,(-4).dp).background(Honey,CircleShape).padding(horizontal=4.dp),
                 Ink,fontSize=9.sp,fontWeight=FontWeight.Bold,style=digits)
         }
-        Text(d.name,color=Milk,fontSize=10.sp,lineHeight=12.sp,maxLines=2,textAlign=TextAlign.Center,overflow=TextOverflow.Ellipsis,fontFamily=Grotesk,fontWeight=FontWeight.SemiBold)
+        FitWords(d.name,Milk,10f,7.5f,2,Modifier.fillMaxWidth(),FontWeight.SemiBold,TextAlign.Center)
         when {
             m.lease>0->Text("Rate ${m.lease}",color=Sea,fontSize=9.sp)
             m.idle>0->Text("im Bau ${m.idle}",color=Haze,fontSize=9.sp)
@@ -287,7 +311,11 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
  * A hand card in the manner of a playing card: format and learning field in the corner, the field's planet in the
  * window, energy × focus at the foot. Seals sit as a ribbon across the corner, editions add a moving foil.
  */
-@Composable fun GameCard(card:Card,q:Exercise?,printed:Pair<Int,Int>,selected:Boolean,locked:Boolean,modifier:Modifier) {
+/**
+ * One card of the hand. [room] is the part of the card that stays visible in the fan; the face lays out its text
+ * only there, so no word ever disappears under the neighbouring card.
+ */
+@Composable fun GameCard(card:Card,q:Exercise?,printed:Pair<Int,Int>,selected:Boolean,locked:Boolean,modifier:Modifier,room:Dp=Dp.Unspecified,strip:Boolean=false) {
     val color=formatTint(card.format)
     val shape=RoundedCornerShape(14.dp)
     val ring=editionBrush(card.edition)
@@ -313,11 +341,16 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         .then(if(ring!=null)Modifier.border(3.dp,ring,shape) else Modifier.border(if(selected)2.dp else 1.dp,color.copy(if(selected)1f else .45f),shape))
         .graphicsLayer { alpha=if(locked).5f else 1f }) {
         Glyph(card.format.glyph,color.copy(.07f),Modifier.size(86.dp).align(Alignment.BottomEnd).offset(18.dp,10.dp))
-        Column(Modifier.fillMaxSize().padding(horizontal=8.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+        Column(Modifier.fillMaxHeight().then(if(room!=Dp.Unspecified)Modifier.width(room) else Modifier.fillMaxWidth())
+            .padding(horizontal=8.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+            val narrow=room!=Dp.Unspecified && room<120.dp
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                 Text(formatCode[card.format] ?: "",color=color,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=14.sp,lineHeight=14.sp)
-                if(q!=null)Text((Subject.of(q.subject)?.short ?: q.subject).uppercase(),color=subjectTone(q.subject),fontSize=8.5.sp,fontFamily=Display,
-                    fontWeight=FontWeight.SemiBold,letterSpacing=.4.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                // The subject tag only where the whole card shows; in a covered strip the planet's colour says it.
+                if(q!=null && !strip)BasicText(Subject.of(q.subject)?.short ?: q.subject,
+                    Modifier.weight(1f,false).padding(end=if(card.seal!=Seal.NONE)22.dp else 0.dp),
+                    TextStyle(color=subjectTone(q.subject),fontSize=8.5.sp,fontFamily=Mono,fontWeight=FontWeight.SemiBold),
+                    maxLines=1,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(6.5.sp,8.5.sp,.5.sp))
             }
             if(q!=null)Canvas(Modifier.fillMaxWidth().weight(1f,false).heightIn(max=44.dp).aspectRatio(2f).clip(RoundedCornerShape(9.dp))
                 .background(Brush.verticalGradient(listOf(Color.Black.copy(.25f),Color.Black.copy(.05f))))) {
@@ -325,15 +358,14 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 for(k in 0 until 7)drawCircle(Color.White.copy(.5f),.8.dp.toPx(),Offset(size.width*((k*37+11)%100)/100f,size.height*((k*53+7)%100)/100f))
                 world(o,size.height*.3f,q.field,q.field%3==0,subjectColor(q.subject))
             }
-            Text(card.format.title.uppercase(),color=color,fontSize=8.sp,lineHeight=11.sp,fontWeight=FontWeight.SemiBold,fontFamily=Display,
+            Text(card.format.title.uppercase(),color=color,fontSize=8.sp,lineHeight=11.sp,fontWeight=FontWeight.SemiBold,fontFamily=Mono,
                 letterSpacing=.6.sp,maxLines=1)
-            Text(q?.topic ?: "",color=Milk,fontSize=11.sp,lineHeight=13.sp,maxLines=3,overflow=TextOverflow.Ellipsis,fontWeight=FontWeight.Medium)
-            Spacer(Modifier.weight(1f))
+            FitWords(q?.topic ?: "",Milk,11f,8.5f,if(narrow)5 else 3,Modifier.fillMaxWidth().weight(1f))
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Text(printed.first.toString(),Modifier.background(volt,RoundedCornerShape(6.dp)).padding(horizontal=5.dp),Ink,
+                Text(printed.first.toString(),Modifier.background(volt,RoundedCornerShape(6.dp)).padding(horizontal=4.dp),Ink,
                     fontSize=11.sp,style=numerals,fontWeight=FontWeight.Bold)
-                Text("×",Modifier.padding(horizontal=3.dp),Haze,fontSize=11.sp,fontWeight=FontWeight.Bold)
-                Text(printed.second.toString(),Modifier.background(flare,RoundedCornerShape(6.dp)).padding(horizontal=5.dp),Ink,
+                Text("×",Modifier.padding(horizontal=1.5.dp),Haze,fontSize=10.sp,fontWeight=FontWeight.Bold)
+                Text(printed.second.toString(),Modifier.background(flare,RoundedCornerShape(6.dp)).padding(horizontal=4.dp),Ink,
                     fontSize=11.sp,style=numerals,fontWeight=FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 if(card.peek)Glyph(G.EYE,Sea,Modifier.size(13.dp))
@@ -343,7 +375,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
         if(card.seal!=Seal.NONE)Text(card.seal.title.uppercase(),Modifier.align(Alignment.TopEnd).offset(x=26.dp,y=12.dp).rotate(42f)
             .background(seal).padding(horizontal=28.dp,vertical=1.dp),Ink,fontSize=7.sp,lineHeight=10.sp,fontWeight=FontWeight.Bold,
-            fontFamily=Display,letterSpacing=.5.sp,maxLines=1)
+            fontFamily=Mono,letterSpacing=.3.sp,maxLines=1)
         if(locked)Glyph(10,Milk,Modifier.size(22.dp).align(Alignment.Center))
     }
 }
@@ -372,7 +404,9 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 val x by animateDpAsState(start+step*i,spring(.8f,380f),label="Lage")
                 val printed=remember(card,v.stars,q) { if(q==null)0 to 0 else v.printed(card,q,vm.stars[q.field] ?: 0) }
                 val locked=project && i>0
-                GameCard(card,q,printed,active,locked,Modifier.zIndex(if(active)10f else i.toFloat()).offset { IntOffset(x.roundToPx(),lift.roundToPx()) }
+                // A card lies under its right neighbour; only its left strip shows. The chosen and the last card are whole.
+                val room=if(active || i==n-1)width else min(width,step)
+                GameCard(card,q,printed,active,locked,room=room,strip=room<width,modifier=Modifier.zIndex(if(active)10f else i.toFloat()).offset { IntOffset(x.roundToPx(),lift.roundToPx()) }
                     .size(width,height).graphicsLayer {
                         val d=deal.value
                         translationY=(1-d)*320.dp.toPx()
@@ -397,15 +431,40 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 
 // ---- Screens --------------------------------------------------------------------------------
 
-/** One fact of a target card: glyph, label and value. */
-@Composable private fun Fact(icon:Int,label:String,value:String,tint:Color,modifier:Modifier=Modifier) {
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(tint.copy(.09f)).border(1.dp,tint.copy(.18f),RoundedCornerShape(16.dp))
-        .semantics(mergeDescendants=true) {}.padding(horizontal=10.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(1.dp)) {
+/** One instrument readout of a target: a small label above a number, no box. */
+@Composable private fun Readout(icon:Int,label:String,value:String,tint:Color,modifier:Modifier=Modifier) {
+    Column(modifier.semantics(mergeDescendants=true) {},verticalArrangement=Arrangement.spacedBy(1.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-            Glyph(icon,tint,Modifier.size(12.dp))
-            Text(label.uppercase(),color=Haze,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=8.5.sp,letterSpacing=.8.sp,maxLines=1)
+            Glyph(icon,tint.copy(.8f),Modifier.size(12.dp))
+            Text(label,color=Haze,fontFamily=Mono,fontWeight=FontWeight.Medium,fontSize=10.sp,maxLines=1)
         }
-        Text(value,color=tint,style=numerals,fontWeight=FontWeight.Bold,fontSize=17.sp,maxLines=1)
+        Text(value,color=tint,style=numerals,fontWeight=FontWeight.Bold,fontSize=18.sp,maxLines=1)
+    }
+}
+/** A row of readouts, divided by thin rules like the gauges of a cockpit. */
+@Composable private fun Readouts(content:@Composable RowScope.()->Unit) {
+    val rule=Milk.copy(.12f)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).drawBehind {
+        drawLine(rule,Offset(0f,0f),Offset(size.width,0f),1f)
+    }.padding(top=10.dp),horizontalArrangement=Arrangement.spacedBy(14.dp),content=content)
+}
+
+/** The second choice beside a landing: fly past and pick up the body's signal instead. */
+@Composable private fun FlyBy(b:Body,ready:Boolean,modifier:Modifier=Modifier,click:()->Unit) {
+    val fx=LocalSound.current
+    val honey=Honey
+    val colors=remember(honey) { nebulaOf(honey) }
+    NebulaKey(ready,colors,modifier,energy=.7f,veil=.08f,corner=24.dp,amp=2.dp,glow=false,seed=seedOf(b.signal.title),
+        pad=PaddingValues(horizontal=14.dp,vertical=8.dp),
+        semantics={ contentDescription="Vorbeifliegen · ${b.signal.title}. ${b.signal.text}";role=Role.Button;if(!ready)disabled() },
+        onClick={ fx.cue(Cue.TAP);click() }) { ink->
+        Column(verticalArrangement=Arrangement.Center) {
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                Glyph(b.signal.glyph,lerp(colors[0],Color.White,.3f),Modifier.size(16.dp))
+                Text("Vorbei",color=ink,fontWeight=FontWeight.Bold,fontSize=15.sp,maxLines=1,style=TextStyle(shadow=NebulaShadow))
+            }
+            Text(b.signal.title,color=lerp(colors[0],Color.White,.5f),fontFamily=Mono,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -438,35 +497,40 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     }
 }
 
-/** A landing site: what it costs, what it pays, what it trains. */
+/** A landing site: what it trains, what it costs, what it pays. Open on the sky, without a frame. */
 @Composable private fun PlanetCard(vm:Cabin,v:Voyage,b:Body,due:Int) {
     val tone=subjectTone(b.subject)
     val sky=v.here
     val reward=if(v.comet>=2 && b.kind==Stop.SMALL)0 else b.kind.reward
-    Tile(tint=tone.copy(.08f),pad=16) {
+    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line {
-            BodyPortrait(b,Modifier.size(62.dp))
+            BodyPortrait(b,Modifier.size(54.dp))
             Column(Modifier.weight(1f)) {
-                Text(b.subject.title.uppercase(),color=tone,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=10.5.sp,lineHeight=15.sp,
-                    letterSpacing=1.1.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                Lettered(b.name,sky.tongue,sky.script,24,modifier=Modifier.padding(vertical=2.dp))
-                if(b.gloss.isNotEmpty())Text(b.gloss,color=Haze,fontSize=12.sp,lineHeight=15.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                Text(b.subject.title,color=tone,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp,lineHeight=14.sp,
+                    maxLines=1,overflow=TextOverflow.Ellipsis)
+                Lettered(b.name,sky.tongue,sky.script,22,modifier=Modifier.padding(vertical=1.dp))
+                Text(buildAnnotatedString {
+                    pushStyle(SpanStyle(color=Milk,fontWeight=FontWeight.SemiBold)); append(b.kind.title); pop()
+                    append(" · "+b.kind.text)
+                },color=Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
         }
-        Text(buildAnnotatedString {
-            pushStyle(SpanStyle(fontWeight=FontWeight.SemiBold)); append(b.kind.title); pop()
-            append(" · "+b.kind.text)
-            if(due>0) { append(" · "); pushStyle(SpanStyle(color=Rose,fontWeight=FontWeight.SemiBold)); append(if(due==1)"1 Wiederholung fällig" else "$due Wiederholungen fällig"); pop() }
-        },color=Milk,fontSize=14.sp,lineHeight=19.sp)
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Fact(G.TARGET,"Ziel",short(v.target(site=b.index)),Honey,Modifier.weight(1f))
-            Fact(G.COIN,"Beute",if(b.kind==Stop.DWARF)"Paket" else "+$reward",Sea,Modifier.weight(1f))
-            Fact(G.MOON,"Monde",if(b.moonCount==0)"keine" else "${b.moonCount}",Iris,Modifier.weight(1f))
+        if(due>0)Text(if(due==1)"1 Wiederholung fällig" else "$due Wiederholungen fällig",color=Rose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+        Readouts {
+            Readout(G.TARGET,"Ziel",short(v.target(site=b.index)),Honey,Modifier.weight(1f))
+            Readout(G.COIN,"Beute",if(b.kind==Stop.DWARF)"Paket" else "+$reward",Sea,Modifier.weight(1f))
+            Readout(G.MOON,"Monde",if(b.moonCount==0)"keine" else "${b.moonCount}",Milk,Modifier.weight(1f))
         }
-        if(b.moons.isNotEmpty())Copy("Nach dem Kampf erreichbar: "+b.moons.joinToString(" · ") { it.title },size=13)
+        if(b.moons.isNotEmpty())Text("Nach dem Kampf erreichbar: "+b.moons.joinToString(" · ") { it.title },color=Haze,fontSize=12.sp,lineHeight=16.sp,
+            maxLines=1,overflow=TextOverflow.Ellipsis)
+        if(b.gloss.isNotEmpty())Text(b.gloss,color=Haze.copy(.8f),fontSize=11.sp,lineHeight=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
     }
-    Action("Landen",vm.hasGame && !vm.busy,Iris,23){vm.enter(b.index)}
-    Ghost("Vorbeifliegen · ${b.signal.title}",b.signal.glyph,Iris,!vm.busy,Modifier.testTag("skip"),note=b.signal.text){vm.skipStop(b.index)}
+    Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { Action("Landen",vm.hasGame && !vm.busy,Iris,23){vm.enter(b.index)} }
+        val loot=LocalLoot.current
+        val gain=Honey
+        FlyBy(b,!vm.busy,Modifier.widthIn(max=128.dp).testTag("skip")){ loot(b.signal.glyph,gain);vm.skipStop(b.index) }
+    }
 }
 
 /** The centre: the rival of the chosen star, the singularity or the examination board. */
@@ -478,7 +542,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val exam=rival==COMMISSION_ID
     val hole=rival==SINGULARITY_ID
     val tint=when { hole->Iris; exam->Honey; else->Rose }
-    Tile(tint=tint.copy(.08f),pad=16) {
+    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line {
             if(hole)HolePortrait(Modifier.size(58.dp)) else Sun(rival,Modifier.size(58.dp),boss.name,cls.takeIf { !exam })
             Column(Modifier.weight(1f)) {
@@ -497,10 +561,10 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 },color=Milk,fontSize=14.sp,lineHeight=19.sp)
             }
         }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Fact(G.TARGET,"Ziel",short(v.target()),Honey,Modifier.weight(1f))
-            Fact(G.COIN,"Beute",when { hole->"+5 · Legende"; exam->"+10"; else->"+${Stop.SUN.reward+(cls?.bonus ?: 0)}" },Sea,Modifier.weight(1f))
-            if(cls!=null && !exam)Fact(19,"Klasse",cls.letter,Color(cls.tone),Modifier.weight(1f))
+        Readouts {
+            Readout(G.TARGET,"Ziel",short(v.target()),Honey,Modifier.weight(1f))
+            Readout(G.COIN,"Beute",when { hole->"+5 · Legende"; exam->"+10"; else->"+${Stop.SUN.reward+(cls?.bonus ?: 0)}" },Sea,Modifier.weight(1f))
+            if(cls!=null && !exam)Readout(19,"Klasse",cls.letter,Color(cls.tone),Modifier.weight(1f))
         }
     }
     Action("Herausfordern",vm.hasGame && !vm.busy,tint,23){vm.enter()}
@@ -518,35 +582,69 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val due=remember(vm.mind,v.system,v.stop) { vm.mind.dueBySubject(System.currentTimeMillis()) }
     val open=v.open
     val target=if(centre)null else open.firstOrNull { it.index==v.site } ?: v.suggestion { due[it] ?: 0 }
-    Screen(16) {
+    // The sky takes the room the screen leaves: on a phone the whole map, target and landing key fit without scrolling.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val viewport=maxHeight-22.dp
+    val rivals=v.rivalsAt(v.system)
+    Screen(12) {
+      SkyColumn(viewport,14.dp,200.dp,440.dp,above={
         VoyageBar(v){board=true}
         AdaHint(s,v,"map","Tippe einen Planeten an oder blättere mit den Pfeilen. Gesteinsplaneten sind leicht, Gasriesen schwer, zahlen aber mehr. Nach zwei Landungen wartet der Stern.",vm)
-        val rivals=v.rivalsAt(v.system)
         if(centre && rivals.size>1)AdaHint(s,v,"suns","Jeder Stern hat eine eigene Rivalin oder einen eigenen Rivalen. Tippe einen Stern an oder blättere mit den Pfeilen.",vm)
-        // The sky runs from edge to edge, the captions and arrow keys keep the margins of the screen.
-        Box(Modifier.fillMaxWidth().bleed(20.dp).height(268.dp)) {
+        // The caption sits above the sky, never on it: no orbit can run behind the text.
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {},verticalAlignment=Alignment.Bottom,
+            horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f)) {
+                Label(sky.center.title.uppercase(),if(sky.center==Center.HOLE || sky.center==Center.NOVA)Rose else Haze)
+                if(sky.title.text.isNotEmpty())Lettered(sky.title.text,sky.tongue,sky.script,16,Milk.copy(.92f))
+            }
+            if(v.examAt(v.system+1))Column(horizontalAlignment=Alignment.End) {
+                Label("NÄCHSTES SYSTEM",Haze)
+                Text("Prüfungskommission",color=Rose,fontSize=12.sp,lineHeight=15.sp)
+            }
+        }
+      },sky={
+        // The sky runs from edge to edge, the arrow keys keep the margins of the screen.
+        Box(Modifier.fillMaxWidth().bleed(20.dp)) {
             Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy)vm.select(it) },Modifier.fillMaxSize(),rivals)
             Box(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
             if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Stern",Modifier.align(Alignment.BottomCenter)) { vm.select(it) }
             else if(target!=null && open.size>1)MapArrows(open.indexOfFirst { it.index==target.index }.coerceAtLeast(0),open.size,"Planet",
                 Modifier.align(Alignment.BottomCenter)) { vm.select(open[it].index) }
-            Column(Modifier.align(Alignment.TopStart).fillMaxWidth(.62f).semantics(mergeDescendants=true) {}) {
-                // Two lines only, so the orbits below stay free: what the centre is and what the system is called.
-                Label(sky.center.title.uppercase(),if(sky.center==Center.HOLE || sky.center==Center.NOVA)Rose else Haze)
-                if(sky.title.text.isNotEmpty())Lettered(sky.title.text,sky.tongue,sky.script,16,Milk.copy(.92f))
-            }
-            if(v.examAt(v.system+1))Column(Modifier.align(Alignment.TopEnd),horizontalAlignment=Alignment.End) {
-                Label("NÄCHSTES SYSTEM",Haze)
-                Text("Prüfungskommission",color=Rose,fontSize=11.sp,lineHeight=14.sp)
-            }
             }
         }
+      },below={
         if(target!=null)PlanetCard(vm,v,target,due[target.subject] ?: 0) else StarCard(vm,v)
+      })
         Fold("Bordausrüstung","${v.modules.size}/${v.slots} Module · ${v.tools.size} Werkzeuge") {
             ModuleRail(vm,v){detail=it}
             ToolShelf(vm,v,-1,false)
             StarLevels(v)
             if(v.vouchers.isNotEmpty())Copy("Gutscheine · "+v.vouchers.joinToString { it.title },Milk,14)
+        }
+    }
+    }
+}
+
+/**
+ * A column of [above], the sky and [below] in which the sky gets exactly the height the viewport leaves, between
+ * [least] and [most]. However much the card below has to say, the landing key stays on screen; on very small screens
+ * the sky keeps its least height and the page scrolls.
+ */
+@Composable private fun SkyColumn(viewport:Dp,gap:Dp,least:Dp,most:Dp,above:@Composable ()->Unit,sky:@Composable ()->Unit,below:@Composable ()->Unit) {
+    Layout(contents=listOf(above,sky,below)) { (top,middle,bottom),constraints->
+        val free=constraints.copy(minHeight=0,maxHeight=Constraints.Infinity)
+        val g=gap.roundToPx()
+        val upper=top.map { it.measure(free) }
+        val lower=bottom.map { it.measure(free) }
+        val count=upper.size+lower.size+middle.size
+        val used=upper.sumOf { it.height }+lower.sumOf { it.height }+g*(count-1).coerceAtLeast(0)
+        val h=(viewport.roundToPx()-used).coerceIn(least.roundToPx(),most.roundToPx())
+        val sky=middle.map { it.measure(free.copy(minHeight=h,maxHeight=h)) }
+        val all=upper+sky+lower
+        layout(constraints.maxWidth,all.sumOf { it.height }+g*(all.size-1).coerceAtLeast(0)) {
+            var y=0
+            for(p in all){ p.place(0,y);y+=p.height+g }
         }
     }
 }
@@ -611,7 +709,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Text(" / "+short(f.target),color=Haze,style=numerals,fontSize=12.sp,modifier=Modifier.padding(bottom=3.dp))
             }
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                Text("ZÜGE",color=Volt,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=9.sp,letterSpacing=1.sp)
+                Text("ZÜGE",color=Volt,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=9.sp,letterSpacing=1.sp)
                 repeat(f.turnsMax) { k->
                     val left=k<f.turns
                     Box(Modifier.size(width=14.dp,height=6.dp).clip(CircleShape).background(if(left)Volt else Haze.copy(.22f)))
@@ -665,9 +763,10 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             val q=card?.let { vm.mind.byId[it.id] }
             if(card!=null && q!=null) {
                 Line {
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                         Label(card.format.title.uppercase()+" · "+q.levelName.uppercase(),formatTint(card.format))
-                        Text(if(card.seal!=Seal.NONE)card.seal.hint else q.subject,color=Milk,fontSize=13.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,lineHeight=19.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        Text(if(card.seal!=Seal.NONE)card.seal.hint else q.subject,color=Haze,fontSize=12.5.sp,lineHeight=16.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                     }
                     if(v.ping) {
                         val p=remember(card.uid,vm.mind) { vm.mind.forecast(q,System.currentTimeMillis(),card.format.typed).mix }
@@ -857,7 +956,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
             }
             Column(Modifier.weight(1f)) {
                 Title(if(o.key=="leasing")"Leasing" else d.name,19)
-                Text((d.rarity.title+" · "+d.family.title).uppercase(),color=rare,fontFamily=Display,fontWeight=FontWeight.Medium,fontSize=9.sp,letterSpacing=.8.sp)
+                Text((d.rarity.title+" · "+d.family.title).uppercase(),color=rare,fontFamily=Mono,fontWeight=FontWeight.Medium,fontSize=9.sp,letterSpacing=.8.sp)
             }
             if(o.edition!=Edition.NONE)Pill(o.edition.title,Iris)
         }

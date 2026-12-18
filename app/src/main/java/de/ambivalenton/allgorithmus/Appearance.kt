@@ -1,5 +1,8 @@
 package de.ambivalenton.allgorithmus
 
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import android.app.Activity
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
@@ -53,22 +56,32 @@ val palette @Composable get()=listOf(Iris,Sea,Honey,if(bright)Color(0xff075a94) 
 @Composable fun tint(r:Rarity)=when(r) { Rarity.COMMON->Haze; Rarity.RARE->Volt; Rarity.EPIC->Iris; Rarity.LEGENDARY->Honey }
 @Composable fun tint(s:Seal)=when(s) { Seal.FOCUS->Flare; Seal.DUE->Honey; Seal.REMATCH->Rose; Seal.NEW->Sea; Seal.NONE->Haze }
 
-/** Space Grotesk (SIL Open Font License 1.1) for running text, small labels and inline numbers. */
-val Grotesk=FontFamily(Font(R.font.space_grotesk,FontWeight.Normal),Font(R.font.space_grotesk,FontWeight.Medium),
-    Font(R.font.space_grotesk,FontWeight.SemiBold),Font(R.font.space_grotesk,FontWeight.Bold))
-/** Unbounded (SIL Open Font License 1.1), a wide variable face for titles, big numbers and buttons. */
+/**
+ * Three faces, each with one job (all SIL Open Font License 1.1):
+ * Atkinson Hyperlegible Next for everything that is read, above all questions and answers. Its letters were drawn
+ * so that I, l and 1 or O and 0 never look alike.
+ * Fraunces, soft and slightly wonky, for titles: the voice of the game.
+ * Martian Mono for instruments: labels, readouts and every number that counts.
+ */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val Prose=FontFamily(listOf(400,500,600,700,800).map { w->
+    Font(R.font.atkinson_next,FontWeight(w),variationSettings=FontVariation.Settings(FontVariation.weight(w)))
+})
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 val Display=FontFamily(listOf(500,600,700,800,900).map { w->
-    Font(R.font.unbounded,FontWeight(w),variationSettings=FontVariation.Settings(FontVariation.weight(w)))
+    Font(R.font.fraunces,FontWeight(w),variationSettings=FontVariation.Settings(FontVariation.weight(w),FontVariation.Setting("opsz",60f)))
+})
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val Mono=FontFamily(listOf(400,500,600,700,800).map { w->
+    Font(R.font.martian_mono,FontWeight(w),variationSettings=FontVariation.Settings(FontVariation.weight(w),FontVariation.width(87.5f)))
 })
 
-/** Glass panels: a translucent fill with a light top edge, so the sky shows through. */
-val GlassFill @Composable get()=if(Night.luminance()>.5f)
-    Brush.verticalGradient(listOf(Color.White.copy(.82f),Panel.copy(.68f)))
-    else Brush.verticalGradient(listOf(lerp(Panel,Milk,.06f).copy(.82f),Panel.copy(.66f)))
-val Hairline @Composable get()=if(Night.luminance()>.5f)
-    Brush.verticalGradient(listOf(Color.White,Iris.copy(.16f)))
-    else Brush.verticalGradient(listOf(Milk.copy(.18f),Milk.copy(.04f)))
+/**
+ * Panels are matte ink, not frosted glass: one flat, slightly translucent tone without a light edge. Structure comes
+ * from spacing and type; a frame is the exception.
+ */
+val GlassFill @Composable get()=SolidColor(if(Night.luminance()>.5f)Panel.copy(.9f) else Panel.copy(.8f)) as Brush
+val Hairline @Composable get()=SolidColor(if(Night.luminance()>.5f)Color.Black.copy(.08f) else Milk.copy(.07f)) as Brush
 
 @Composable private fun scheme(look:Look):ColorScheme {
     val context=LocalContext.current
@@ -81,14 +94,15 @@ val Hairline @Composable get()=if(Night.luminance()>.5f)
     val space=when(look) {
         Look.MONO->listOf(0xff101010,0xff1e1e1e,0xff303030,0xfff8f8f8,0xffdadada,0xffefefef,0xffd0d0d0)
         Look.POP->listOf(0xff1e0e37,0xff36184e,0xff522875,0xffffa7dc,0xff5dffe4,0xffffe66b,0xffffa899)
-        Look.OLED->listOf(0xff000000,0xff0f1018,0xff21232c,0xffc7b5ff,0xff87f1d2,0xffffdc86,0xffffacb0)
-        else->if(light)listOf(0xfff3f2ff,0xffffffff,0xffe6e5fa,0xff5943ac,0xff006957,0xff8f5000,0xffaa284c)
-            else listOf(0xff0b0e1d,0xff181c33,0xff252a47,0xffc7b5ff,0xff87f1d2,0xffffdc86,0xffffacb0)
+        Look.OLED->listOf(0xff000000,0xff0c1013,0xff1a2026,0xfff1e4c8,0xff7be0b8,0xffffd27a,0xffff7a85)
+        // Ink and moonlight: the frame stays neutral, so colour always means something (subject, energy, focus, gain, right or wrong).
+        else->if(light)listOf(0xfff4efe4,0xfffffcf5,0xffe9e1d1,0xff1f2b35,0xff006b55,0xff8a5800,0xffb3263e)
+            else listOf(0xff0a1016,0xff121b22,0xff1b2730,0xfff1e4c8,0xff7be0b8,0xffffd27a,0xffff7a85)
     }.map { Color(it) }
     val base=if(light)lightColorScheme() else darkColorScheme()
-    val text=if(light)Color(0xff17162a) else Color(0xfff6f5ff)
-    val faint=if(light)Color(0xff4c506b) else Color(0xffbfc3df)
-    val inverse=if(light)Color.White else Color(0xff120e1d)
+    val text=if(light)Color(0xff1b1a17) else Color(0xfff3eee5)
+    val faint=if(light)Color(0xff55524b) else Color(0xffb1b3ad)
+    val inverse=if(light)Color(0xfffffcf5) else Color(0xff10161b)
     return base.copy(primary=space[3],secondary=space[4],tertiary=space[5],error=space[6],
         onPrimary=inverse,onSecondary=inverse,onTertiary=inverse,background=space[0],onBackground=text,
         surface=space[1],surfaceVariant=space[2],onSurface=text,onSurfaceVariant=faint,
@@ -97,16 +111,22 @@ val Hairline @Composable get()=if(Night.luminance()>.5f)
         primaryContainer=space[2],onPrimaryContainer=text,secondaryContainer=lerp(space[2],space[3],.19f),onSecondaryContainer=text)
 }
 
-private fun Typography.grotesk():Typography {
-    fun TextStyle.g()=copy(fontFamily=Grotesk)
+/**
+ * Every style speaks Atkinson Hyperlegible Next and hyphenates German words, so long compounds like
+ * "Taschenrechner" break as "Taschen-rechner" in narrow cards instead of being cut in the middle of a syllable.
+ */
+private fun Typography.prose():Typography {
+    val german=LocaleList("de-DE")
+    fun TextStyle.g()=copy(fontFamily=Prose,hyphens=Hyphens.Auto,lineBreak=LineBreak.Paragraph,localeList=german)
     return copy(displayLarge=displayLarge.g(),displayMedium=displayMedium.g(),displaySmall=displaySmall.g(),
         headlineLarge=headlineLarge.g(),headlineMedium=headlineMedium.g(),headlineSmall=headlineSmall.g(),
         titleLarge=titleLarge.g(),titleMedium=titleMedium.g(),titleSmall=titleSmall.g(),
+        bodyLarge=bodyLarge.g(),bodyMedium=bodyMedium.g(),bodySmall=bodySmall.g(),
         labelLarge=labelLarge.g(),labelMedium=labelMedium.g(),labelSmall=labelSmall.g())
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable fun SpaceTheme(look:Look,calm:Boolean,content:@Composable ()->Unit) {
+@Composable fun SpaceTheme(look:Look,calm:Boolean,mood:Skylight=Skylight.Calm,content:@Composable ()->Unit) {
     val view=LocalView.current
     val target=scheme(look)
     val light=target.background.luminance()>.5f
@@ -118,11 +138,12 @@ private fun Typography.grotesk():Typography {
         }
     }
     val mono=remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) }
-    val type=remember { Typography().grotesk() }
-    CompositionLocalProvider(LocalLook provides look,LocalCalm provides calm) {
+    val type=remember { Typography().prose() }
+    val nebula=rememberNebulaClock(calm)
+    CompositionLocalProvider(LocalLook provides look,LocalCalm provides calm,LocalNebula provides nebula) {
         MaterialExpressiveTheme(colorScheme=target,motionScheme=MotionScheme.expressive(),typography=type) {
             Box(Modifier.fillMaxSize().graphicsLayer { colorFilter=if(look==Look.MONO)mono else null }) {
-                Backdrop(look,calm)
+                Backdrop(look,calm,mood)
                 content()
             }
         }

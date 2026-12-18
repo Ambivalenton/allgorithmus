@@ -1,6 +1,8 @@
 @file:OptIn(ExperimentalMaterial3Api::class,ExperimentalLayoutApi::class)
 package de.ambivalenton.allgorithmus
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.app.DatePickerDialog
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -86,11 +88,11 @@ private val trainerQuestions=listOf(
         Row(Modifier.padding(horizontal=18.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             listOf("Profil","Diagnose","Pakete","Design").forEachIndexed { index,name->
                 val active=tab==index
-                val bg by animateColorAsState(if(active)Iris else Panel,label="Bereich")
-                val shape by androidx.compose.animation.core.animateDpAsState(if(active)26.dp else 15.dp,label="Bereichsform")
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(shape)).background(bg).clickable {tab=index}
+                val source=remember { MutableInteractionSource() }
+                Box(Modifier.weight(1f).springy(source).choice(active,Iris,20.dp,index*17+3).clickable(source,null) {tab=index}
                     .semantics { this.selected=active }.heightIn(min=48.dp),contentAlignment=Alignment.Center) {
-                    Label(name,if(active)Ink else Milk)
+                    Text(name,color=NebulaInk,fontFamily=Prose,fontWeight=if(active)FontWeight.Bold else FontWeight.SemiBold,fontSize=14.sp,
+                        maxLines=1,style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow))
                 }
             }
         }
@@ -149,8 +151,7 @@ private val trainerQuestions=listOf(
             1->Diagnosis(vm)
             2->{
                 Title("Fragenpakete",24)
-                Tile {
-                    Label("01  /  PROMPT",Honey)
+                Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Title("Neue Aufgaben von einer KI",22)
                     Copy("Wähle Fächer und Anzahl. Den Feinschliff übernimmt dein Lernprofil: Es lenkt die Aufgaben auf die Themen, die bei dir noch nicht sitzen. Kopiert werden nur Themen, Bedarf und Dateiformat, keine Einzelantworten.",size=14)
                     Label("FÄCHER",Haze)
@@ -162,15 +163,12 @@ private val trainerQuestions=listOf(
                         Label("ANZAHL",Haze,Modifier.weight(1f))
                         Digit("$amount",20,Honey)
                     }
-                    Slider(amount.toFloat(),{
+                    NebulaSlider(amount.toFloat(),{
                             val next=((it/5f).roundToInt()*5).coerceIn(5,PROMPT_MAX)
                             if(next!=amount)fx.notch(.2f+.6f*next/PROMPT_MAX)
                             amount=next;copied=false
-                        },
-                        Modifier.fillMaxWidth().testTag("prompt-amount").semantics { contentDescription="Anzahl der Aufgaben" },
-                        valueRange=5f..PROMPT_MAX.toFloat(),steps=PROMPT_MAX/5-2,
-                        colors=SliderDefaults.colors(thumbColor=Honey,activeTrackColor=Honey,inactiveTrackColor=Haze.copy(.25f),
-                            activeTickColor=Ink.copy(.35f),inactiveTickColor=Haze.copy(.35f)))
+                        },5f..PROMPT_MAX.toFloat(),PROMPT_MAX/5-2,Honey,
+                        Modifier.fillMaxWidth().testTag("prompt-amount").semantics { contentDescription="Anzahl der Aufgaben" })
                     PromptPreview(plan)
                     Fold("Prompt ansehen") { SelectionContainer { Copy(prompt,size=13) } }
                     Action(if(copied)"Kopiert" else "Prompt kopieren",icon=if(copied)5 else 14) {
@@ -179,8 +177,9 @@ private val trainerQuestions=listOf(
                         copied=true
                     }
                 }
-                Tile {
-                    Label("02  /  IMPORT",Sea)
+                Spacer(Modifier.fillMaxWidth().height(1.dp).background(Hairline))
+                Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    Title("Antwort der KI übernehmen",22)
                     Copy("Lade die Markdown-Antwort oder füge sie als Text ein, auch mehrere Blöcke auf einmal. Prüfe jede Musterlösung vor dem Übernehmen. Eigene Aufgaben kommen ins Quiz und in die Schnellrunde und lernen dort mit, die Reise nutzt nur den geprüften Katalog.")
                     Action("Datei prüfen",!vm.busy,Sea,13){picker.launch(arrayOf("*/*"))}
                     Fold("Text einfügen"){
@@ -225,14 +224,14 @@ private val trainerQuestions=listOf(
 
 /** What the learning model makes of the chosen subjects: the topics with their share and the mix of answer forms. */
 @Composable private fun PromptPreview(plan:PromptPlan) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Honey.copy(.08f)).border(1.dp,Honey.copy(.22f),RoundedCornerShape(18.dp))
-        .padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Honey.copy(.07f))
+        .padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Label(if(plan.learned)"SO VERFEINERT DEIN LERNPROFIL" else "BREITE GRUNDLAGE",Honey)
         if(!plan.learned)Copy("Noch wenig Daten in diesen Fächern: "+(if(plan.answers==1)"1\u00A0Antwort" else "${plan.answers}\u00A0Antworten")+". Ab etwa $PROMPT_EVIDENCE\u00A0Antworten zielt der Prompt auf deine Schwachstellen.",size=13)
         for(t in plan.topics.take(5))Line {
             Text("${t.count}",Modifier.widthIn(min=30.dp),color=Honey,style=numerals,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold,fontSize=16.sp)
             Column(Modifier.weight(1f)) {
-                Text(t.topic,color=Milk,fontFamily=Grotesk,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold,fontSize=14.sp,
+                Text(t.topic,color=Milk,fontFamily=Prose,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold,fontSize=14.sp,
                     maxLines=1,overflow=TextOverflow.Ellipsis)
                 Text(t.subject+" · "+t.reason.title,color=Haze,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
