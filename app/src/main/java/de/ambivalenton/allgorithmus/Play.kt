@@ -415,7 +415,8 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
     val source=remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val slosh=rememberSlosh(pressed && click!=null,calm)
-    Column(Modifier.fillMaxWidth().testTag(tag).springy(source,click!=null).graphicsLayer {
+    val liquid=rememberLiquid()
+    Column(Modifier.fillMaxWidth().testTag(tag).springy(source,click!=null).jelly(liquid).graphicsLayer {
         val dt=pop.value
         val kick=kotlin.math.sin(dt*9.425f)*(1f-dt)
         scaleX=1f+kick*.035f;scaleY=1f+kick*.07f
@@ -423,7 +424,8 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
         alpha=if(state==Pick.MUTED).55f else 1f
     }.semantics { selected=state==Pick.CHOSEN }
         .then(if(click!=null)Modifier.clickable(source,null,onClick=click) else Modifier)
-        .nebula(colors,true,energy,veil=.16f,amp=1.7.dp,corner=22.dp,glow=active,seed=pos*7+3) { slosh.value }
+        .liquidTouch(liquid,click!=null)
+        .nebula(colors,true,energy,veil=.16f,amp=1.7.dp,corner=22.dp,glow=active,seed=pos*7+3,liquid=liquid) { slosh.value }
         .heightIn(min=56.dp).padding(horizontal=14.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(34.dp).drawBehind { orb(glow,active) },contentAlignment=Alignment.Center) {
