@@ -291,7 +291,7 @@ def add_dossiers(add, units):
         metadata = {k: case[k] for k in ('title', 'brief', 'attachments')}
         for index, (tag, topic, kind, prompt, solution, why, options) in enumerate(case['tasks'], 1):
             area, _, origin = units[tag]
-            add(f"{case['id']}{index}", (area, topic, origin), kind, 2 if index < 3 else 3,
+            add(f"{case['id']}{index}", (area, topic, origin), kind, 2 if index < 3 else 3 if index < 6 else 4,
                 prompt, solution, why, ref=tag, family_override=case['id'], dossier=metadata, **options)
             counts[kind] += 1
     return counts

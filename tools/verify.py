@@ -21,12 +21,23 @@ def snapshot(path):
         return db.execute('SELECT * FROM exercise ORDER BY id').fetchall()
 
 
+def tripled_until(limit):
+    """Desk check of L338: multiply by three while the value stays below the limit."""
+    x = 1
+    while x < limit:
+        x *= 3
+    return x
+
+
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 3372
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 3456
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
-    assert Counter(row[10] for row in rows) == dict(single=1501, multi=627, term=419, number=264, text=561)
+    # Levels 4 and 5 exist so that deep endless runs and the level filter find analysis and evaluation tasks.
+    levels = Counter(r[9] for r in rows)
+    assert set(levels) == {1, 2, 3, 4, 5} and levels[4] >= 40 and levels[5] >= 10, levels
+    assert Counter(row[10] for row in rows) == dict(single=1547, multi=636, term=422, number=278, text=573)
     # A lean catalog: retired duplicates stay out, and no code shares a family with a calculation case.
     retired = dict(line.split('|', 1) for line in (root/'tools/retired.txt').read_text(encoding='utf8').splitlines()
                    if line.strip() and not line.startswith('#'))
@@ -66,7 +77,7 @@ def check(rows):
     for row in rows:
         code, area, topic, module, field, exam, skill, family, task, level, kind, prompt, solution, why, details, origin = row
         assert all([area, topic, module, field, exam, skill, family, task, prompt, solution, origin]), code
-        assert level in (1, 2, 3) and (why or kind == 'text'), code
+        assert level in (1, 2, 3, 4, 5) and (why or kind == 'text'), code
         data = json.loads(details)
         if re.fullmatch(r'[A-Z]\d\d-Y\d+', code):
             for alias in data['criteria'][0]:
@@ -152,7 +163,7 @@ def check(rows):
     # Tasks that close gaps against the training regulations: every option explains itself,
     # and each number is recomputed here from the premises in the prompt.
     syllabus=[r for r in rows if re.fullmatch(r'L\d{3}', r[0])]
-    assert len(syllabus)==283 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
+    assert len(syllabus)==367 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
     for row in syllabus:
         meta=json.loads(row[14])
         if row[10] in ('single','multi'):
@@ -163,6 +174,12 @@ def check(rows):
         'L117':2*360/(30-10),'L122':48000/4+(48000-48000/4)*.08,'L149':10000*(9+1.27)/100*90/360,
         'L162':25000,'L167':27,'L185':38*13.90,'L198':3000-350-630,'L199':1840-40,'L210':16,
         'L211':5,'L225':60*5/100,'L259':7600-4300,'L271':(123-120)/120*100,'L272':4-2.5,'L276':24,
+        'L296':40*240-18*480,'L297':max(12,8,16),'L307':round((1-(1-.995)**2)*.998*100,2),
+        'L333':12*(980+120+3*45-1090),'L338':tripled_until(50),'L342':round(12000*.02-12000*.98*.11*20/360,2),
+        'L345':max(1200*a+800*s for a in range(6) for s in range(11) if 40*a+20*s<=280),
+        'L348':2700/(49-13),'L354':30*.6*20-240,'L356':round(18/(18+3*480)*100,2),
+        'L359':(6*450-2*600)/1000*8760*.30,'L360':max(3+5,3+2+4)+4-(3+5+4),'L361':(6+4*9+18)/6,
+        'L362':max(.3*20000,.05*150000,.6*4000),
     }
     found={r[0]:float(r[12]) for r in syllabus if r[10]=='number'}
     assert found.keys()==syllabus_numbers.keys()

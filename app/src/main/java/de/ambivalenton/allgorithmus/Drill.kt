@@ -136,7 +136,7 @@ private val light @Composable get()=Night.luminance()>.5f
             Atlas(tree,counts,f,order,opened,{ order=it },{ opened=it },vm::tune)
             val hints=listOf(
                 (f.exams+listOf(f.paper).filter { it.isNotBlank() }+f.fields.sorted().map { "LF $it" }+
-                    f.levels.sorted().map { listOf("Einstieg","Grundlagen","Anwendung")[it-1] }).joinToString().ifEmpty { "Alle Prüfungsteile und Lernfelder" },
+                    f.levels.sorted().map { LevelNames[it-1] }).joinToString().ifEmpty { "Alle Prüfungsteile und Lernfelder" },
                 (if(f.visual)listOf("Nur mit Schaubild") else emptyList<String>()).plus(f.kinds.map { it.title }).joinToString().ifEmpty { "Alle Fragetypen" },
                 dossiers[f.file]?.firstOrNull()?.caseTitle ?: "Zufälliger Fall")
             Column(Modifier.clip(RoundedCornerShape(22.dp)),verticalArrangement=Arrangement.spacedBy(3.dp)) {
@@ -215,7 +215,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
                     if(due>0)Pill("$due fällig",Honey)
                 }
                 Title(title,22)
-                Copy("${plan.size} Fragen · ca. $minutes Min"+if(pace!=Pace.OFF)" · Zeit ${pace.title.lowercase()}" else "",size=13)
+                Copy(counted(plan.size,"Frage","Fragen")+" · ca. $minutes Min"+if(pace!=Pace.OFF)" · Zeit ${pace.title.lowercase()}" else "",size=13)
             }
             Radar(plan,calm,Modifier.size(78.dp))
         }
@@ -309,7 +309,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
         }
         BasicText(m.label,style=TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,shadow=NebulaShadow),maxLines=1,
             autoSize=TextAutoSize.StepBased(10.sp,15.sp,.5.sp))
-        Text(if(m==Mode.CASE)"$count Fälle" else "$count Fragen",color=ink.copy(.78f),style=numerals,fontSize=11.sp,maxLines=1)
+        Text(if(m==Mode.CASE)counted(count,"Fall","Fälle") else counted(count,"Frage","Fragen"),color=ink.copy(.78f),style=numerals,fontSize=11.sp,maxLines=1)
     }
 }
 
@@ -379,7 +379,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
                 Text(when {
                     picked==0->"Alle ${tree.size} Fächer"
                     else->listOfNotNull(f.subjects.size.takeIf { it>0 }?.let { if(it==1)"1 Fach" else "$it Fächer" },
-                        f.modules.size.takeIf { it>0 }?.let { if(it==1)"1 Modul" else "$it Module" }).joinToString(" + ")+" gewählt"
+                        f.modules.size.takeIf { it>0 }?.let { counted(it,"Modul","Module") }).joinToString(" + ")+" gewählt"
                 },color=Milk,fontSize=13.sp,fontFamily=Prose)
             }
             if(picked>0)TextButton({ fx.cue(Cue.TAP);tune(f.copy(subjects=emptySet(),modules=emptySet(),file="")) }) { Text("Alle",color=Iris) }
@@ -419,7 +419,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
             Orb(b.subject,b.index,b.mastery,Modifier.size(46.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Title(b.subject,16)
-                Text("${b.modules.size} Module · $count Fragen",color=Haze,fontSize=12.sp,fontFamily=Prose,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text(counted(b.modules.size,"Modul","Module")+" · "+counted(count,"Frage","Fragen"),color=Haze,fontSize=12.sp,fontFamily=Prose,maxLines=1,overflow=TextOverflow.Ellipsis)
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     MasteryBar(b.mastery,tone,Modifier.weight(1f))
                     Text("${(b.mastery.share*100).roundToInt()} % sicher",color=Haze,style=digits,fontSize=11.sp,maxLines=1)
@@ -575,7 +575,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
                         Label("LERNFELDER",Haze)
                         Chips((1..12).toList(),f.fields,{ "LF $it" }) { vm.tune(f.copy(fields=it,file="")) }
                         Label("NIVEAU",Haze)
-                        Chips(listOf(1,2,3),f.levels,{ listOf("Einstieg","Grundlagen","Anwendung")[it-1] }) { vm.tune(f.copy(levels=it,file="")) }
+                        Chips((1..LevelNames.size).toList(),f.levels,{ LevelNames[it-1] }) { vm.tune(f.copy(levels=it,file="")) }
                     }
                     1->{
                         if(f.mode==Mode.CASE)Copy("Prüfungsfälle starten mit allen Teilaufgaben. Die Filter helfen bei der Auswahl.",size=13)
@@ -594,7 +594,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
                     }
                 }
             }
-            Action("Fertig · $total Fragen",icon=5,click=close)
+            Action("Fertig · "+counted(total,"Frage","Fragen"),icon=5,click=close)
         }
     }
 }
@@ -754,3 +754,6 @@ private fun soon(due:Long,now:Long):String {
         Text("LOS",color=if(ready)Iris else Haze,fontFamily=Mono,fontWeight=FontWeight.Bold,fontSize=11.sp,letterSpacing=1.4.sp)
     }
 }
+
+/** Number with the matching singular or plural noun, e.g. "1 Frage" and "3 Fragen". */
+private fun counted(n:Int,one:String,many:String)="$n "+if(n==1)one else many

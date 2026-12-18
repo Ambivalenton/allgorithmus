@@ -12,6 +12,8 @@ One line per task in syllabus.txt, columns separated by "|":
   with keyword groups, ``_alias~alias`` a term task; everything else is single or multiple choice.
 * Choice tasks always carry one feedback sentence per option: solutions first, then distractors.
 * ``\\n`` inside a prompt starts a new line.
+* Levels 1 to 3 cover recall, understanding and application. Level 4 asks to analyse a case with several
+  facts, level 5 to weigh alternatives and recommend one. Deep endless runs draw on levels 4 and 5.
 """
 from collections import Counter
 from pathlib import Path
@@ -31,7 +33,7 @@ def add_syllabus(add, units):
         subject, _, home = units[module]
         place = (subject, topic, area or home)
         prompt = prompt.replace('\\n', '\n')
-        assert 1 <= int(level) <= 3, (code, level)
+        assert 1 <= int(level) <= 5, (code, level)
         if answer.startswith('#'):
             unit, why = other
             value, _, tolerance = answer[1:].partition('@')
@@ -55,6 +57,8 @@ def add_syllabus(add, units):
             notes = feedback.split('~')
             assert len(notes) == len(choices) and all(notes), (code, len(notes))
             fmt = 'single' if len(keys) == 1 else 'multi'
+            # The app splits typed multiple answers at commas, semicolons and middle dots.
+            assert fmt == 'single' or not any(mark in c for c in choices for mark in ',;·'), code
             add(code, place, fmt, level, prompt, ' · '.join(keys), why,
                 choices=choices, groups=[[key] for key in keys], option_feedback=notes, ref=module)
         counts[fmt] += 1
