@@ -44,7 +44,7 @@ data class Exhibit(val style:String,val title:String,val rows:List<List<String>>
         .then(zoomAction).padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
         Line {
             Glyph(16,accent,Modifier.size(20.dp))
-            Title(fig.title,size+1,Milk,Modifier.weight(1f))
+            Title(fig.title,size+1,Milk,Modifier.weight(1f),prose=true)
             if(large)Knob(6,"Schaubild schließen",accent,click=click)
             else Glyph(12,accent,Modifier.size(18.dp))
         }
@@ -62,7 +62,7 @@ data class Exhibit(val style:String,val title:String,val rows:List<List<String>>
                         drawRoundRect(Brush.horizontalGradient(listOf(tone.copy(.55f),tone)),
                             size=Size(this.size.width*row[1].toFloat()/max*grow.value,this.size.height),cornerRadius=radius)
                     }
-                    Title(row[1],size,Milk,Modifier.widthIn(min=36.dp))
+                    Title(row[1],size,Milk,Modifier.widthIn(min=36.dp),prose=true)
                 }
             }
             "fork"->ForkChart(items,size,accent)
@@ -71,7 +71,7 @@ data class Exhibit(val style:String,val title:String,val rows:List<List<String>>
                     Line(Modifier.background(Night.copy(.43f),RoundedCornerShape(12.dp)).padding(horizontal=10.dp,vertical=5.dp)) {
                         Glyph(if(fig.style=="clock")15 else if(i==items.lastIndex)5 else 4,accent,Modifier.size(16.dp))
                         Copy(row[0],Milk,size,Modifier.weight(.85f))
-                        Title(row[1],size,accent,Modifier.weight(1f))
+                        Title(row[1],size,accent,Modifier.weight(1f),prose=true)
                     }
                 }
             }
@@ -95,7 +95,7 @@ data class Exhibit(val style:String,val title:String,val rows:List<List<String>>
                 for(values in fig.rows)Column(Modifier.fillMaxWidth()
                     .background(Night.copy(.43f),cellShape).padding(9.dp),
                     verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Title(fig.columns.first()+" · "+values.first(),size,Sea,Modifier.semantics { heading() })
+                    Title(fig.columns.first()+" · "+values.first(),size,Sea,Modifier.semantics { heading() },prose=true)
                     for(i in 1 until values.size)Line {
                         Copy(fig.columns[i],Haze,size,Modifier.weight(1f))
                         Copy(values[i],Milk,size,Modifier.weight(1f))

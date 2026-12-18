@@ -19,8 +19,13 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import java.math.BigInteger
@@ -54,51 +59,144 @@ fun short(x:Double):String {
     }
 }
 val digits=TextStyle(fontFamily=Grotesk,fontFeatureSettings="tnum")
+/** Big numbers in the display face; tabular figures keep their width while they count. */
+val numerals=TextStyle(fontFamily=Display,fontFeatureSettings="tnum")
+private val bright @Composable get()=Night.luminance()>.5f
 
-@Composable fun Title(s:String,size:Int=30,color:Color=Milk,modifier:Modifier=Modifier)=
-    Text(s,modifier,color,fontSize=size.sp,lineHeight=(size+5).sp,fontWeight=FontWeight.Bold,letterSpacing=(-size*.03).sp,fontFamily=Grotesk)
+/**
+ * Headings in the wide display face; long words shrink instead of breaking in the middle.
+ * Sentences such as questions stay in the text face, where they read best.
+ */
+@Composable fun Title(s:String,size:Int=30,color:Color=Milk,modifier:Modifier=Modifier,prose:Boolean=s.length>40) {
+    if(prose) {
+        Text(s,modifier,color,fontSize=size.sp,lineHeight=(size+5).sp,fontWeight=FontWeight.Bold,letterSpacing=(-size*.02).sp,fontFamily=Grotesk)
+        return
+    }
+    val px=size*.84f
+    BasicText(s,modifier,TextStyle(color=color,fontFamily=Display,fontWeight=if(size>=24)FontWeight.Bold else FontWeight.SemiBold,
+        fontSize=px.sp,lineHeight=(px*1.2f).sp,letterSpacing=(-px*.015f).sp),
+        maxLines=if(s.trim().contains(' '))2 else 1,autoSize=TextAutoSize.StepBased((px*.55f).sp,px.sp,.5.sp))
+}
 @Composable fun Copy(s:String,color:Color=Haze,size:Int=15,modifier:Modifier=Modifier)=
     Text(s,modifier,color,fontSize=size.sp,lineHeight=(size+6).sp)
-@Composable fun Label(s:String,color:Color=Iris,modifier:Modifier=Modifier)=
-    Text(s,modifier,color,fontWeight=FontWeight.SemiBold,fontSize=13.sp,lineHeight=18.sp,letterSpacing=.35.sp,fontFamily=Grotesk)
+/** Capital labels become tracked display type, mixed case stays in the text face. */
+@Composable fun Label(s:String,color:Color=Iris,modifier:Modifier=Modifier) {
+    if(s.any { it.isLetter() } && s.none { it.isLowerCase() })
+        Text(s,modifier,color,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=10.5.sp,lineHeight=15.sp,letterSpacing=1.1.sp)
+    else Text(s,modifier,color,fontWeight=FontWeight.SemiBold,fontSize=13.sp,lineHeight=18.sp,letterSpacing=.35.sp,fontFamily=Grotesk)
+}
 /** Numbers keep their width while they count, so nothing jumps. */
 @Composable fun Digit(s:String,size:Int=20,color:Color=Milk,modifier:Modifier=Modifier)=
-    Text(s,modifier,color,style=digits,fontSize=size.sp,lineHeight=(size+4).sp,fontWeight=FontWeight.Bold,maxLines=1)
+    Text(s,modifier,color,style=numerals,fontSize=(size*.84f).sp,lineHeight=(size+4).sp,fontWeight=FontWeight.Bold,maxLines=1,
+        letterSpacing=(-size*.02f).sp)
 @Composable fun Pill(s:String,color:Color,modifier:Modifier=Modifier,filled:Boolean=false) {
-    Text(s,modifier.background(if(filled)color else color.copy(.15f),CircleShape).padding(horizontal=10.dp,vertical=4.dp),
+    val shape=RoundedCornerShape(8.dp)
+    Text(s,modifier.clip(shape).background(if(filled)Brush.verticalGradient(listOf(lerp(color,Color.White,.18f),color))
+        else SolidColor(color.copy(.14f))).border(1.dp,color.copy(if(filled)0f else .32f),shape).padding(horizontal=9.dp,vertical=3.dp),
         if(filled)Ink else color,fontSize=12.sp,lineHeight=15.sp,fontWeight=FontWeight.SemiBold,fontFamily=Grotesk,maxLines=1)
 }
-@Composable fun Action(label:String,ready:Boolean=true,tint:Color=Iris,icon:Int=3,click:()->Unit) {
+
+/** A key: a darker edge below and a gradient face that sinks onto it while pressed. */
+internal fun Modifier.keycap(face:Color,edge:Color,ready:Boolean,glow:Boolean,press:()->Float,radius:Dp=18.dp,depth:Dp=5.dp)=drawBehind {
+    val d=depth.toPx()
+    val r=CornerRadius(radius.toPx())
+    val top=d*press()
+    val body=Size(size.width,size.height-d)
+    if(glow)drawOval(Brush.radialGradient(listOf(face.copy(.34f),Color.Transparent),Offset(size.width/2,size.height-d),size.width*.5f),
+        Offset(-size.width*.04f,size.height*.35f),Size(size.width*1.08f,size.height*.9f))
+    drawRoundRect(edge,Offset(0f,d),body,r)
+    drawRoundRect(Brush.verticalGradient(listOf(lerp(face,Color.White,if(ready).24f else 0f),face),top,top+body.height),Offset(0f,top),body,r)
+    val inset=1.5.dp.toPx()
+    drawRoundRect(Color.White.copy(if(ready).3f else .06f),Offset(inset,top+inset),Size(body.width-2*inset,body.height-2*inset),
+        CornerRadius(r.x-inset),style=Stroke(1.dp.toPx()))
+}
+
+/**
+ * The game button: a coloured face on a darker edge. Pressing sinks the face onto the edge, like a real key.
+ * The label is drawn in capitals but read and found as written.
+ */
+@Composable fun Action(label:String,ready:Boolean=true,tint:Color=Iris,icon:Int=3,modifier:Modifier=Modifier,click:()->Unit) {
     val source=remember {MutableInteractionSource()}
     val pushed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if(pushed).94f else 1f,if(LocalCalm.current)snap() else spring(.51f,680f),label="Impuls")
+    val calm=LocalCalm.current
+    val press by animateFloatAsState(if(pushed && ready)1f else 0f,if(calm)snap() else spring(.5f,1100f),label="Impuls")
     val sound=LocalSound.current
-    Button(onClick={
-        if(icon==23)sound.cue(Cue.START)
-        click()
-    },interactionSource=source,modifier=Modifier.fillMaxWidth().heightIn(min=55.dp)
-        .graphicsLayer {scaleX=scale;scaleY=scale},enabled=ready,
-        shapes=ButtonDefaults.shapes(),colors=ButtonDefaults.buttonColors(containerColor=tint,contentColor=Ink)) {
-        Text(label,Modifier.weight(1f),fontSize=17.sp,fontWeight=FontWeight.Bold,fontFamily=Grotesk)
-        if(icon>=0)Glyph(icon,Ink)
+    val ink=if(ready)Ink else Haze
+    Box(modifier.fillMaxWidth().heightIn(min=62.dp)
+        .clearAndSetSemantics {
+            text=androidx.compose.ui.text.AnnotatedString(label)
+            role=Role.Button
+            if(!ready)disabled()
+        }
+        .clickable(source,null,enabled=ready) {
+            if(icon==23)sound.cue(Cue.START)
+            click()
+        }
+        .keycap(if(ready)tint else Haze.copy(.2f),if(ready)lerp(tint,Color.Black,.45f) else Haze.copy(.12f),ready,ready && !bright,{press})
+        .padding(bottom=5.dp)
+        .graphicsLayer { translationY=press*5.dp.toPx() }
+        .padding(horizontal=20.dp,vertical=12.dp),contentAlignment=Alignment.Center) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            BasicText(label.uppercase(Locale.GERMANY),Modifier.weight(1f),TextStyle(color=ink,fontFamily=Display,fontWeight=FontWeight.SemiBold,
+                fontSize=15.sp,letterSpacing=.8.sp),maxLines=1,autoSize=TextAutoSize.StepBased(10.sp,15.sp,.5.sp))
+            if(icon>=0)Glyph(icon,ink)
+        }
     }
 }
+/** A square key beside the main button, for example to swap a card. */
+@Composable fun KeyButton(icon:Int,desc:String,tint:Color=Iris,ready:Boolean=true,badge:String?=null,modifier:Modifier=Modifier,click:()->Unit) {
+    val source=remember {MutableInteractionSource()}
+    val pushed by source.collectIsPressedAsState()
+    val press by animateFloatAsState(if(pushed && ready)1f else 0f,if(LocalCalm.current)snap() else spring(.5f,1100f),label="Taste")
+    val sound=LocalSound.current
+    val ink=if(ready)Ink else Haze
+    Box(modifier.heightIn(min=62.dp).widthIn(min=62.dp)
+        .clearAndSetSemantics { contentDescription=desc;role=Role.Button;if(!ready)disabled() }
+        .clickable(source,null,enabled=ready) { sound.cue(Cue.TAP);click() }
+        .keycap(if(ready)tint else Haze.copy(.2f),if(ready)lerp(tint,Color.Black,.45f) else Haze.copy(.12f),ready,false,{press})
+        .padding(bottom=5.dp)
+        .graphicsLayer { translationY=press*5.dp.toPx() }
+        .padding(horizontal=14.dp),contentAlignment=Alignment.Center) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+            Glyph(icon,ink,Modifier.size(20.dp))
+            if(badge!=null)Text(badge,color=ink,style=numerals,fontWeight=FontWeight.Bold,fontSize=14.sp)
+        }
+    }
+}
+/** Secondary action on glass, for choices that should not compete with the main button. */
+@Composable fun Ghost(label:String,icon:Int,tint:Color=Iris,ready:Boolean=true,modifier:Modifier=Modifier,trail:String?=null,click:()->Unit) {
+    val shape=RoundedCornerShape(18.dp)
+    val fx=LocalSound.current
+    Row(modifier.fillMaxWidth().heightIn(min=52.dp).clip(shape).background(GlassFill).border(1.dp,tint.copy(if(ready).4f else .15f),shape)
+        .clickable(enabled=ready,role=Role.Button) { fx.cue(Cue.TAP);click() }.graphicsLayer { alpha=if(ready)1f else .5f }
+        .padding(horizontal=16.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Glyph(icon,tint,Modifier.size(20.dp))
+        Text(label,Modifier.weight(1f),color=Milk,fontWeight=FontWeight.SemiBold,fontFamily=Grotesk,fontSize=15.sp,lineHeight=19.sp)
+        if(trail!=null)Text(trail,color=tint,style=numerals,fontWeight=FontWeight.Bold,fontSize=13.sp)
+    }
+}
+/** Round glass key for secondary actions. */
 @Composable fun Knob(i:Int,desc:String,tint:Color=Milk,on:Boolean=false,click:()->Unit) {
     val sound=LocalSound.current
     val source=remember {MutableInteractionSource()}
     val pushed by source.collectIsPressedAsState()
     val press by animateFloatAsState(if(pushed)1f else 0f,if(LocalCalm.current)snap() else spring(.52f,740f),label="Knopf")
-    FilledIconButton(onClick={sound.cue(Cue.TAP);click()},interactionSource=source,
-        modifier=Modifier.size(48.dp).graphicsLayer {
-            scaleX=1f-.13f*press;scaleY=scaleX;rotationZ=-16*press
-        }.semantics { contentDescription=desc },
-        colors=IconButtonDefaults.filledIconButtonColors(containerColor=if(on)Iris else Panel)) {
+    Box(Modifier.size(48.dp).graphicsLayer { scaleX=1f-.12f*press;scaleY=scaleX;rotationZ=-14*press }
+        .clip(CircleShape)
+        .background(if(on)Brush.verticalGradient(listOf(lerp(Iris,Color.White,.22f),Iris)) else GlassFill)
+        .border(1.dp,if(on)SolidColor(Color.Transparent) else Hairline,CircleShape)
+        .clickable(source,ripple(),role=Role.Button) { sound.cue(Cue.TAP);click() }
+        .semantics { contentDescription=desc },contentAlignment=Alignment.Center) {
         Glyph(i,if(on)Ink else tint)
     }
 }
+/** Glass panel. A tint colours the glass; the border picks up the tint. */
 @Composable fun Tile(modifier:Modifier=Modifier,tint:Color=Panel,pad:Int=18,content:@Composable ColumnScope.()->Unit) {
-    Column(modifier.fillMaxWidth().background(tint,RoundedCornerShape(26.dp)).padding(pad.dp),
-        verticalArrangement=Arrangement.spacedBy(8.dp),content=content)
+    val shape=RoundedCornerShape(24.dp)
+    val glass=tint==Panel
+    Column(modifier.fillMaxWidth().clip(shape).background(GlassFill).background(if(glass)Color.Transparent else tint)
+        .border(1.dp,if(glass)Hairline else SolidColor(tint.copy((tint.alpha*2.6f).coerceIn(.18f,.5f))),shape)
+        .padding(pad.dp),verticalArrangement=Arrangement.spacedBy(8.dp),content=content)
 }
 @Composable fun Screen(bottom:Int=28,content:@Composable ColumnScope.()->Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start=20.dp,end=20.dp,top=10.dp,bottom=bottom.dp),
@@ -112,9 +210,9 @@ val digits=TextStyle(fontFamily=Grotesk,fontFeatureSettings="tnum")
     Fold(label,hint,open,{open=!open},children)
 }
 @Composable internal fun Fold(label:String,hint:String,open:Boolean,onToggle:()->Unit,children:@Composable ColumnScope.()->Unit) {
-    val shape by animateDpAsState(if(open)24.dp else 34.dp,spring(.7f,440f),label="Menü")
+    val shape by animateDpAsState(if(open)24.dp else 30.dp,spring(.7f,440f),label="Menü")
     val turn by animateFloatAsState(if(open)180f else 0f,label="Pfeil")
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(shape)).background(Panel)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(shape)).background(GlassFill).border(1.dp,Hairline,RoundedCornerShape(shape))) {
         Line(Modifier.clickable(onClick=onToggle).heightIn(min=58.dp).padding(horizontal=18.dp,vertical=10.dp)) {
             Column(Modifier.weight(1f)) {
                 Title(label,17)
@@ -192,16 +290,20 @@ val digits=TextStyle(fontFamily=Grotesk,fontFeatureSettings="tnum")
 @Composable private fun MainPages(vm:Cabin,s:Save,lab:()->Unit) {
     val pager=rememberPagerState(vm.page){2}
     val scope=rememberCoroutineScope()
-    val fighting=s.voyage?.phase==Phase.FIGHT
+    val fighting=s.voyage?.phase==Phase.FIGHT && vm.page==0
+    val dock by animateDpAsState(if(fighting)0.dp else 78.dp,if(s.calm)snap() else spring(.8f,420f),label="Dock")
     LaunchedEffect(vm.page) { if(vm.page!=pager.currentPage)pager.scrollToPage(vm.page) }
     LaunchedEffect(pager.settledPage){if(!pager.isScrollInProgress)vm.page=pager.settledPage}
     Box(Modifier.fillMaxSize()) {
-        HorizontalPager(pager,userScrollEnabled=!fighting,modifier=Modifier.fillMaxSize().padding(bottom=82.dp),verticalAlignment=Alignment.Top) { page->
+        HorizontalPager(pager,userScrollEnabled=!fighting,modifier=Modifier.fillMaxSize().padding(bottom=dock.coerceAtLeast(0.dp)),verticalAlignment=Alignment.Top) { page->
             if(page==0)Journey(vm,s,lab) else Quiz(vm,lab)
         }
-        NavigationPill(pager.currentPage,Modifier.align(Alignment.BottomCenter)) { index->
-            if(index==0 && s.parked!=null)vm.resumeTrip()
-            else scope.launch {pager.animateScrollToPage(index)}
+        AnimatedVisibility(!fighting,Modifier.align(Alignment.BottomCenter),
+            enter=slideInVertically(spring(.8f,420f)){ it }+fadeIn(),exit=slideOutVertically(tween(180)){ it }+fadeOut(tween(140))) {
+            NavigationPill(pager.currentPage) { index->
+                if(index==0 && s.parked!=null)vm.resumeTrip()
+                else scope.launch {pager.animateScrollToPage(index)}
+            }
         }
     }
 }
@@ -212,20 +314,79 @@ private fun routeOf(v:Voyage?)=when {
     else->v.phase.name+v.system+"-"+v.stop
 }
 @Composable fun Journey(vm:Cabin,s:Save,lab:()->Unit) {
-    AnimatedContent(s,contentKey={routeOf(it.voyage)},transitionSpec={
-        if(s.calm)fadeIn(tween(90)) togetherWith fadeOut(tween(70))
-        else (slideInHorizontally(spring(.8f,420f)){it/4}+fadeIn()) togetherWith (scaleOut(targetScale=.86f)+fadeOut())
-    },label="Reise") { data->
-        val v=data.voyage
-        when {
-            v==null->Hangar(vm,data,lab)
-            v.phase==Phase.MAP->StarMap(vm,data,v,lab)
-            v.phase==Phase.FIGHT->Table(vm,data,v,lab)
-            v.phase==Phase.RESULT->Debrief(vm,v)
-            v.phase==Phase.ROUTE->Crossroads(vm,v)
-            v.phase==Phase.MOON->MoonView(vm,v)
-            v.phase==Phase.SHOP->ShopView(vm,data,v)
-            else->RunSummary(vm,data,v)
+    val v=s.voyage
+    val leg=v?.takeIf { !it.over }?.let { it.id to it.system }
+    var seen by remember { mutableStateOf(leg) }
+    var banner by remember { mutableStateOf<Voyage?>(null) }
+    LaunchedEffect(leg) {
+        if(leg!=null && leg!=seen && v!=null)banner=v
+        seen=leg
+    }
+    Box(Modifier.fillMaxSize()) {
+        AnimatedContent(s,contentKey={routeOf(it.voyage)},transitionSpec={
+            if(s.calm)fadeIn(tween(90)) togetherWith fadeOut(tween(70))
+            else (slideInVertically(spring(.82f,380f)){ it/7 }+scaleIn(spring(.8f,380f),initialScale=.94f)+fadeIn(tween(220))) togetherWith
+                (scaleOut(tween(200),targetScale=1.06f)+fadeOut(tween(160)))
+        },label="Reise") { data->
+            val w=data.voyage
+            when {
+                w==null->Hangar(vm,data,lab)
+                w.phase==Phase.MAP->StarMap(vm,data,w,lab)
+                w.phase==Phase.FIGHT->Table(vm,data,w,lab)
+                w.phase==Phase.RESULT->Debrief(vm,w)
+                w.phase==Phase.ROUTE->Crossroads(vm,w)
+                w.phase==Phase.MOON->MoonView(vm,w)
+                w.phase==Phase.SHOP->ShopView(vm,data,w)
+                else->RunSummary(vm,data,w)
+            }
+        }
+        banner?.let { b-> key(b.id,b.system) { SystemBanner(b){ banner=null } } }
+    }
+}
+/**
+ * The jump to a new system as a full-screen title card: the sky streaks past, the system number lands,
+ * then the card opens onto the map. One timeline drives it all, so it never lingers over the content.
+ */
+@Composable private fun SystemBanner(v:Voyage,done:()->Unit) {
+    val calm=LocalCalm.current
+    val time=remember { Animatable(0f) }
+    val sound=LocalSound.current
+    LaunchedEffect(Unit) {
+        if(v.system>1)sound.cue(Cue.START)
+        time.animateTo(1f,tween(if(calm)900 else 1700,easing=LinearEasing))
+        done()
+    }
+    val exam=v.examAt(v.system)
+    val t=time.value
+    val cover=when { t<.12f->t/.12f;t>.78f->((1f-t)/.22f);else->1f }.coerceIn(0f,1f)
+    val land=((t-.12f)/.3f).coerceIn(0f,1f)
+    val rays=remember { val r=kotlin.random.Random(9); List(80) { floatArrayOf(r.nextFloat()*6.2832f,r.nextFloat(),.5f+.5f*r.nextFloat()) } }
+    val night=lerp(Night,Color.Black,.25f)
+    val ray=if(Night.luminance()>.5f)Iris else Color.White
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha=cover }.background(night)
+        .pointerInput(Unit) { awaitPointerEventScope { while(true) awaitPointerEvent() } }
+        .drawBehind {
+            if(calm)return@drawBehind
+            val power=kotlin.math.sin((t*kotlin.math.PI).toFloat()).coerceAtLeast(0f)
+            val c=Offset(size.width/2,size.height*.45f)
+            val reach=kotlin.math.hypot(size.width,size.height)*.62f
+            for(r in rays) {
+                val dir=Offset(kotlin.math.cos(r[0]),kotlin.math.sin(r[0]))
+                val d=(r[1]+t*2.2f*r[2])%1f
+                val from=reach*d*d
+                val to=from+reach*(.04f+.34f*power)*(.3f+d)
+                drawLine(Brush.linearGradient(listOf(Color.Transparent,ray.copy(power*(.25f+.75f*d))),c+dir*from,c+dir*to),
+                    c+dir*from,c+dir*to,(.6f+2.2f*d)*density,StrokeCap.Round)
+            }
+        }.semantics(mergeDescendants=true) { liveRegion=LiveRegionMode.Polite },contentAlignment=Alignment.Center) {
+        Column(Modifier.graphicsLayer {
+            val k=if(calm)1f else 1.6f-.6f*FastOutSlowInEasing.transform(land)
+            scaleX=k;scaleY=k;alpha=land
+        },horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Label(if(v.system==1)v.mode.title.uppercase() else if(exam)"PRÜFUNGSSYSTEM" else "HYPERRAUMSPRUNG",if(exam)Rose else Sea)
+            Text("SYSTEM ${v.system}",color=Milk,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=44.sp,letterSpacing=(-.5).sp)
+            Text(if(exam)"An der Sonne wartet die Prüfungskommission." else if(v.system==1)"Flieg so weit, wie dein Wissen trägt."
+                else "Die Ziele steigen, die Uhr wird knapper.",color=Haze,fontSize=15.sp)
         }
     }
 }

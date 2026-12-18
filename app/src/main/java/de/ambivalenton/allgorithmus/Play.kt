@@ -17,6 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
@@ -48,13 +50,18 @@ private fun shapeOf(level:Int)=when(level) {
     val pressed by source.collectIsPressedAsState()
     val calm=LocalCalm.current
     val t by animateFloatAsState(if(pressed || calm)1f else .35f,if(calm)snap() else spring(.42f,520f),label="Gewissheit")
+    val press by animateFloatAsState(if(pressed && enabled)1f else 0f,if(calm)snap() else spring(.5f,1100f),label="Gewissheitstaste")
     val morph=remember(level) { Morph(neutral,shapeOf(level)) }
     val ink=if(enabled)Ink else Haze
-    Button(click,modifier.heightIn(min=66.dp).testTag("certainty-$level"),enabled=enabled,interactionSource=source,
-        shape=RoundedCornerShape(22.dp),contentPadding=PaddingValues(horizontal=4.dp,vertical=6.dp),
-        colors=ButtonDefaults.buttonColors(containerColor=tone,contentColor=Ink)) {
+    val hint=if(game)when(level){1->"×1 · kein Abzug";2->"×2 · Irrtum −2×";else->"×3 · Irrtum −6×"} else "+${c.right} / ${c.wrong}"
+    Box(modifier.heightIn(min=70.dp).testTag("certainty-$level")
+        .clearAndSetSemantics { contentDescription=c.title+", "+hint;role=Role.Button;if(!enabled)disabled() }
+        .clickable(source,null,enabled=enabled,onClick=click)
+        .keycap(if(enabled)tone else Haze.copy(.2f),if(enabled)lerp(tone,Color.Black,.45f) else Haze.copy(.12f),enabled,false,{press})
+        .padding(bottom=5.dp).graphicsLayer { translationY=press*5.dp.toPx() }.padding(horizontal=4.dp,vertical=7.dp),
+        contentAlignment=Alignment.Center) {
         Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            Canvas(Modifier.size(20.dp)) {
+            Canvas(Modifier.size(18.dp)) {
                 val p=android.graphics.Path()
                 morph.toPath(t,p)
                 val m=android.graphics.Matrix()
@@ -64,7 +71,6 @@ private fun shapeOf(level:Int)=when(level) {
                 drawPath(p.asComposePath(),ink)
             }
             Text(c.title,color=ink,fontSize=13.sp,lineHeight=15.sp,fontWeight=FontWeight.Bold,fontFamily=Grotesk,maxLines=1)
-            val hint=if(game)when(level){1->"×1 · kein Abzug";2->"×2 · Irrtum −2×";else->"×3 · Irrtum −6×"} else "+${c.right} / ${c.wrong}"
             Text(hint,color=ink.copy(.85f),fontSize=10.sp,lineHeight=12.sp,maxLines=1,style=digits)
         }
     }
@@ -142,12 +148,21 @@ private fun shapeOf(level:Int)=when(level) {
         }
     }
     val parts=(if(type)q.recall else q.prompt).split("\n\nAnlage · ",limit=2)
-    val progress=(r.index+if(r.feedback)1f else .32f)/r.ids.size
+    val progress=if(r.index>=r.planned)1f else (r.index+if(r.feedback)1f else .32f)/r.planned.coerceAtLeast(1)
+    val accent=if(playing!=null)formatTint(playing.format) else planetTone(q.field)
+    val picked=!type && q.choice && !focus
+    val message=when {
+        r.expired->"Zeit abgelaufen"
+        q.open->"Selbstbewertung · ${r.results.lastOrNull() ?: 0} %"
+        answered->listOf("Richtig!","Volltreffer!","Genau richtig!")[variant.mod(3)]
+        r.answer.isBlank()->"Nicht beantwortet"
+        else->"Antwort falsch"
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact=maxHeight<475.dp
-        Column(Modifier.fillMaxSize().padding(horizontal=17.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(vertical=3.dp),
-            verticalArrangement=Arrangement.spacedBy(11.dp)) {
+            verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Line {
                 if(r.game)Knob(17,"Bordcomputer"){manager.clearFocus();board=true}
                 else Knob(6,if(r.exam.isNotBlank())"Probe beenden" else "Quiz beenden",click=exit)
@@ -156,77 +171,92 @@ private fun shapeOf(level:Int)=when(level) {
                         r.moon->"MOND · "+r.place.uppercase()
                         r.game->r.place.uppercase()
                         r.exam.isNotBlank()->"PRÜFUNGSPROBE"
-                        r.index>=r.planned->"QUIZ · ZWEITER ANLAUF"
-                        else->"QUIZ"
-                    })
-                    Title(when {
+                        r.index>=r.planned->r.label.ifBlank { "QUIZ" }+" · ZWEITER ANLAUF"
+                        else->r.label.ifBlank { "QUIZ" }
+                    },if(r.game)Haze else Iris)
+                    Text(when {
                         fight!=null->"Zug ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
                         r.moon->"Mondaufgabe"
                         r.index>=r.planned->"Fehler ${r.index-r.planned+1} von ${r.extra}"
-                        else->"${r.index+1} / ${r.planned}"
-                    },20)
+                        else->"Frage ${r.index+1} von ${r.planned}"
+                    },color=Milk,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=16.sp,maxLines=1)
                 }
                 if(v!=null)Funds(v.funds)
-                if(r.budget>0)Digit("%d:%02d".format(budget/60000,(budget/1000)%60),18,if(budget<300_000)Rose else Honey)
+                if(r.budget>0)Text("%d:%02d".format(budget/60000,(budget/1000)%60),color=if(budget<300_000)Rose else Honey,style=numerals,
+                    fontWeight=FontWeight.Bold,fontSize=16.sp)
+                if(r.clock>0 && !r.feedback)ClockRing(left,r.clock)
                 Knob(9,if(mark)"Markierung entfernen" else "Frage merken",on=mark){vm.mark(q.id)}
             }
             val last=fight?.last?.takeIf { r.feedback && it.card.id==q.id }
             when {
                 last!=null->IgnitionCascade(last,fight.target,s.meta.speed)
                 fight!=null->TargetGauge(fight.score,fight.target)
-                else->WaveTrack(progress,signal=if(answered)1 else if(r.feedback)-1 else 0)
+                else->WaveTrack(progress,signal=if(answered)1 else if(r.feedback)-1 else 0,slots=if(r.exam.isBlank())r.planned else 0,
+                    marks=r.results.take(r.planned),height=30.dp)
             }
-            if(playing!=null && !r.feedback && v!=null) {
-                val printed=remember(playing,v.stars) { v.printed(playing,q,vm.stars[q.field] ?: 0) }
+            QuestionCard(accent) {
                 Line {
-                    Pill(playing.format.title,formatTint(playing.format),filled=true)
-                    if(playing.seal!=Seal.NONE)Pill(playing.seal.title,tint(playing.seal))
-                    Spacer(Modifier.weight(1f))
-                    Thrust(printed.first.toDouble(),printed.second.toDouble(),14)
-                }
-                if(v.ping) {
-                    val p=remember(q.id) { vm.mind.forecast(q,System.currentTimeMillis(),playing.format.typed).mix }
-                    Copy("Ping · Erfolgsprognose ${(p*100).roundToInt()} %",Sea,13)
-                }
-            }
-            Line {
-                Glyph(q.kind.symbol(),Iris,Modifier.size(21.dp))
-                Column(Modifier.weight(1f)) {
-                    Label(q.topic,Milk)
-                    Text(listOf(q.subject.takeUnless { it==q.topic },q.focus,q.levelName).filterNotNull().joinToString(" · "),
-                        color=Haze,fontSize=12.sp,lineHeight=16.sp)
-                }
-                if(r.clock>0 && !r.feedback)Title("$left s",19,if(left<=10)Rose else Honey)
-            }
-            if(r.feedback && !answered && !q.open)Line(Modifier.fillMaxWidth().background(Rose.copy(.17f),RoundedCornerShape(17.dp)).padding(11.dp)) {
-                Glyph(6,Rose)
-                Label(when {r.expired->"Zeit abgelaufen";r.answer.isBlank()->"Nicht beantwortet";else->"Antwort falsch"},Rose,Modifier.weight(1f))
-            }
-            Prompt(parts.first(),q,r,variant)
-            q.dossier?.let { dossier->
-                key(dossier.id){ DossierPanel(dossier,dossierView) }
-            }
-            q.exhibit?.let {FigurePreview(it)}
-            if(parts.size==2)key(r.feedback) {
-                Fold("Anlage",parts.last().substringBefore('\n'),initial=!r.feedback) {
-                    val lines=parts.last().lines()
-                    Copy(lines.getOrElse(1){""},size=14)
-                    lines.drop(2).forEach { line->
-                        var highlight by rememberSaveable {mutableStateOf(false)}
-                        Copy(line,if(highlight)Honey else Milk,14,Modifier.fillMaxWidth()
-                            .background(if(highlight)Honey.copy(.14f) else Loft,RoundedCornerShape(10.dp))
-                            .clickable { highlight=!highlight }.padding(9.dp))
+                    Box(Modifier.size(38.dp).background(Brush.verticalGradient(listOf(lerp(accent,Color.White,.2f),accent)),RoundedCornerShape(12.dp)),
+                        contentAlignment=Alignment.Center) {
+                        if(playing!=null)Text(playing.format.title.take(1),color=Ink,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=17.sp)
+                        else Glyph(q.kind.symbol(),Ink,Modifier.size(20.dp))
                     }
-                    Copy("Zeile antippen, um sie hervorzuheben.",size=12)
+                    Column(Modifier.weight(1f)) {
+                        Text(q.topic,color=Milk,fontFamily=Grotesk,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=18.sp)
+                        Text(listOf(q.subject.takeUnless { it==q.topic },q.focus,q.levelName).filterNotNull().joinToString(" · "),
+                            color=Haze,fontSize=12.sp,lineHeight=16.sp)
+                    }
+                    Text("LF ${q.field}",Modifier.background(accent.copy(.16f),RoundedCornerShape(8.dp)).padding(horizontal=7.dp,vertical=3.dp),
+                        accent,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=10.sp)
+                }
+                if(playing!=null && !r.feedback && v!=null) {
+                    val printed=remember(playing,v.stars) { v.printed(playing,q,vm.stars[q.field] ?: 0) }
+                    Line {
+                        Pill(playing.format.title,formatTint(playing.format),filled=true)
+                        if(playing.seal!=Seal.NONE)Pill(playing.seal.title,tint(playing.seal))
+                        Spacer(Modifier.weight(1f))
+                        Thrust(printed.first.toDouble(),printed.second.toDouble(),14)
+                    }
+                    if(v.ping) {
+                        val p=remember(q.id) { vm.mind.forecast(q,System.currentTimeMillis(),playing.format.typed).mix }
+                        Copy("Ping · Erfolgsprognose ${(p*100).roundToInt()} %",Sea,13)
+                    }
+                }
+                Prompt(parts.first(),q,r,variant)
+                q.dossier?.let { dossier->
+                    key(dossier.id){ DossierPanel(dossier,dossierView) }
+                }
+                q.exhibit?.let {FigurePreview(it)}
+                if(parts.size==2)key(r.feedback) {
+                    Fold("Anlage",parts.last().substringBefore('\n'),initial=!r.feedback) {
+                        val lines=parts.last().lines()
+                        Copy(lines.getOrElse(1){""},size=14)
+                        lines.drop(2).forEach { line->
+                            var highlight by rememberSaveable {mutableStateOf(false)}
+                            Copy(line,if(highlight)Honey else Milk,14,Modifier.fillMaxWidth()
+                                .background(if(highlight)Honey.copy(.14f) else Loft.copy(.6f),RoundedCornerShape(10.dp))
+                                .clickable { highlight=!highlight }.padding(9.dp))
+                        }
+                        Copy("Zeile antippen, um sie hervorzuheben.",size=12)
+                    }
                 }
             }
             if(r.rating) {
                 SelfRating(q,r,vm.busy){vm.rate(it)}
             } else if(r.feedback) {
-                Solution(q,r,v?.pilot,variant)
+                if(picked && !r.expired && r.answer.isNotBlank()) Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    for((pos,i) in order.withIndex()) {
+                        val right=i in q.right
+                        val chose=i in picks
+                        val reason=if(chose && !right)q.optionFeedback.getOrNull(i).orEmpty() else ""
+                        OptionTile(pos,optionText(q,i,removed),if(namedOffers)null else ('A'+pos).toString(),
+                            when { right->Pick.RIGHT;chose->Pick.WRONG;else->Pick.MUTED },variant,reason,"option-$i",null)
+                    }
+                }
+                Solution(q,r,v?.pilot,variant,listed=picked && !r.expired && r.answer.isNotBlank())
                 if(r.newDay)Arrival(variant,if(answered)570 else 820){DailyBadge(s,true)}
             } else if(!revealed && !type) {
-                Column(Modifier.fillMaxWidth().background(Iris.copy(.1f),RoundedCornerShape(22.dp)).padding(18.dp),
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(GlassFill).background(Iris.copy(.1f)).padding(18.dp),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Glyph(G.SHIELD,Iris,Modifier.size(30.dp))
                     Title("Firewall",19)
@@ -234,8 +264,10 @@ private fun shapeOf(level:Int)=when(level) {
                 }
             } else {
                 if(q.choice && !focus)Line {
-                    Label(if(q.right.size==2)"Zwei Antworten" else "Eine Antwort",modifier=Modifier.weight(1f))
-                    TextButton({type=!type;picks=intArrayOf();value=""}){Glyph(if(type)1 else 18,Iris,Modifier.size(18.dp)); Text(if(type)" Auswahl" else " Schreiben")}
+                    Label(if(q.right.size==2)"ZWEI ANTWORTEN" else "EINE ANTWORT",Haze,Modifier.weight(1f))
+                    Text(if(type)"Auswahl zeigen" else "Selbst schreiben",Modifier.clip(RoundedCornerShape(12.dp)).background(Iris.copy(.12f))
+                        .clickable { type=!type;picks=intArrayOf();value="" }.padding(horizontal=10.dp,vertical=6.dp),Iris,
+                        fontWeight=FontWeight.SemiBold,fontSize=13.sp)
                 }
                 AnimatedContent(type,label="Antwortform") { written->
                     if(written)Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -247,42 +279,22 @@ private fun shapeOf(level:Int)=when(level) {
                             else->"Deine Antwort"
                         }
                         OutlinedTextField(value,{if(it.length<=1800)value=it},Modifier.fillMaxWidth().testTag("answer"),
-                            label={Text(label)},minLines=if(q.open)4 else 1,maxLines=8,shape=RoundedCornerShape(22.dp),
+                            label={Text(label)},minLines=if(q.open)4 else 1,maxLines=8,shape=RoundedCornerShape(20.dp),
+                            textStyle=androidx.compose.ui.text.TextStyle(fontSize=18.sp,lineHeight=24.sp,color=Milk),
+                            colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=accent,unfocusedBorderColor=Haze.copy(.4f),
+                                focusedContainerColor=Panel.copy(.72f),unfocusedContainerColor=Panel.copy(.55f),focusedLabelColor=accent,cursorColor=accent),
                             keyboardActions=KeyboardActions(onDone={if(canAnswer && !vm.busy && !certaintyOn)submit(0) else manager.clearFocus()}),
                             keyboardOptions=KeyboardOptions(imeAction=if(q.open)ImeAction.Default else ImeAction.Done,
                                 keyboardType=if(q.kind==Kind.NUMBER)KeyboardType.Decimal else KeyboardType.Text))
                         if(q.open)Copy("Danach vergleichst du mit der Musterlösung und bewertest deine Antwort selbst.",size=13)
                         if(r.aid)Copy("Anfang · "+q.right.map { q.options[it] }.ifEmpty { listOf(q.solution) }.joinToString(" / "){it.take(1)+"…"},Honey)
-                    } else Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                    } else Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         for((pos,i) in order.withIndex()) {
                             val chosen=i in picks
-                            val calm=LocalCalm.current
-                            val pop=remember(i){Animatable(1f)}
-                            LaunchedEffect(chosen,calm){
-                                if(chosen && !calm) {
-                                    pop.snapTo(0f);pop.animateTo(1f,tween(535,easing=LinearEasing))
-                                } else pop.snapTo(1f)
-                            }
-                            val spark=Honey
-                            val tint by animateColorAsState(if(chosen)Iris else Panel,label="Auswahl")
-                            val shape by animateDpAsState(if(chosen)28.dp else 15.dp,spring(.56f,410f),label="Form")
-                            val ink=if(chosen)Ink else Milk
                             Arrival(variant+pos%2,35*pos) {
-                                Line(Modifier.testTag("option-$i").graphicsLayer {
-                                    val dt=pop.value
-                                    val kick=kotlin.math.sin(dt*9.425f)*(1f-dt)
-                                    scaleX=1f+kick*.041f;scaleY=1f+kick*.095f;translationY=-kick*3.dp.toPx()
-                                }.semantics {selected=chosen}.clip(RoundedCornerShape(shape)).background(tint).drawBehind {
-                                    val dt=pop.value
-                                    if(dt<1f) {
-                                        val origin=androidx.compose.ui.geometry.Offset(30.dp.toPx(),center.y)
-                                        drawCircle(spark.copy(.42f*(1-dt)),size.width*dt,origin)
-                                        val sweep=dt*size.width*1.35f
-                                        drawLine(Color.White.copy(.28f),androidx.compose.ui.geometry.Offset(sweep,0f),
-                                            androidx.compose.ui.geometry.Offset(sweep-42.dp.toPx(),size.height),24.dp.toPx())
-                                    }
-                                }
-                                    .clickable(enabled=i !in removed) {
+                                OptionTile(pos,optionText(q,i,removed),if(namedOffers)null else ('A'+pos).toString(),
+                                    if(i in removed)Pick.MUTED else if(chosen)Pick.CHOSEN else Pick.IDLE,variant,"","option-$i",
+                                    if(i in removed)null else {{
                                         sound.cue(Cue.TAP)
                                         picks=when {
                                             i in picks->picks.filterNot { it==i }.toIntArray()
@@ -290,22 +302,7 @@ private fun shapeOf(level:Int)=when(level) {
                                             picks.size<q.right.size->picks+i
                                             else->picks
                                         }
-                                    }.heightIn(min=52.dp).padding(horizontal=12.dp,vertical=8.dp)) {
-                                    Box(Modifier.size(36.dp).background(ink.copy(.10f),CircleShape),contentAlignment=Alignment.Center) {
-                                        AnimatedContent(chosen,transitionSpec={
-                                            (scaleIn(spring(.5f,420f),.25f)+fadeIn()) togetherWith (scaleOut()+fadeOut())
-                                        },label="Treffer") { selected->
-                                            if(selected)Glyph(5,ink)
-                                            else if(namedOffers)Box(Modifier.size(16.dp).border(1.dp,Haze,CircleShape))
-                                            else Label(('A'+pos).toString(),ink)
-                                        }
-                                    }
-                                    Copy(when {
-                                        i in removed->"Ausgeschlossen"
-                                        q.options.all { it.length==1 && it[0] in 'A'..'D' } && "Anlage" in q.tags->"Angebot "+q.options[i]
-                                        else->q.options[i]
-                                    },if(i in removed)Haze else ink,16,Modifier.weight(1f))
-                                }
+                                    }})
                             }
                         }
                     }
@@ -319,90 +316,183 @@ private fun shapeOf(level:Int)=when(level) {
             if(certaintyOn) {
                 Line {
                     Label(if(r.game)"WIE SICHER BIST DU?" else "WIE SICHER BIST DU? · LERNPUNKTE",Haze,Modifier.weight(1f))
-                    if(!r.aid && (r.options>2 || type) && !(r.game && Rule.COMMISSION in rules))TextButton({picks=intArrayOf();vm.aid(elapsed())},
-                        enabled=(!r.game || r.moon || (v?.funds ?: 0)>=3) && !vm.busy,
-                        modifier=Modifier.semantics { contentDescription=if(r.game && !r.moon)"Tipp für 3 Funken" else "Tipp" }) {
-                        Glyph(21,Honey,Modifier.size(18.dp)); Text(if(r.game && !r.moon)" Tipp · 3 ✦" else " Tipp",color=Honey)
-                    }
+                    if(!r.aid && (r.options>2 || type) && !(r.game && Rule.COMMISSION in rules))TipChip(r.game && !r.moon,
+                        (!r.game || r.moon || (v?.funds ?: 0)>=3) && !vm.busy){picks=intArrayOf();vm.aid(elapsed())}
                 }
-                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     for(level in 1..3) {
                         val blocked=level==1 && Rule.AUDIT in rules
                         CertaintyButton(level,r.game,canAnswer && !vm.busy && !blocked,Modifier.weight(1f)){ sound.cue(Cue.TAP);submit(level) }
                     }
                 }
-            } else Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp),verticalAlignment=Alignment.CenterVertically) {
+            } else Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
                     Action("Prüfen",canAnswer && !vm.busy,Sea,5){submit(0)}
                 }
-                if(!r.aid && (r.options>2 || type) && r.exam.isBlank())FilledTonalButton({
-                    picks=intArrayOf();vm.aid(elapsed())
-                },enabled=!vm.busy,modifier=Modifier.heightIn(min=50.dp).semantics {contentDescription="Tipp"},
-                    contentPadding=PaddingValues(horizontal=12.dp)) {
-                    Glyph(21,Honey,Modifier.size(19.dp)); Text(" Tipp")
-                }
+                if(!r.aid && (r.options>2 || type) && r.exam.isBlank())KeyButton(21,"Tipp",Honey,!vm.busy){picks=intArrayOf();vm.aid(elapsed())}
             }
             TextButton({vm.answer(r,"",emptySet(),type,elapsed(),0)},enabled=!vm.busy,
                 modifier=Modifier.align(Alignment.CenterHorizontally).heightIn(min=if(compact)36.dp else 42.dp)) {
-                Glyph(22,Haze,Modifier.size(17.dp)); Text(if(r.game && !r.moon)"Weiß ich nicht · kein Einsatz" else "Weiß ich nicht",color=Haze)
+                Glyph(22,Haze,Modifier.size(17.dp)); Text(if(r.game && !r.moon)"  Weiß ich nicht · kein Einsatz" else "  Weiß ich nicht",color=Haze)
             }
         } else {
             val end=r.results.size==r.ids.size && !vm.relearns(r)
-            Action(when {
-                r.moon->"Zum Shop"
-                r.game && v?.phase==Phase.RESULT->"Zur Auswertung"
-                r.game->"Zurück zum Tisch"
-                end || (r.budget>0 && r.elapsed>=r.budget)->"Auswertung"
-                vm.relearns(r)->"Weiter · am Ende noch einmal"
-                else->"Weiter"
-            },!vm.busy,if(answered)Sea else Iris,3){vm.next()}
+            val tone=if(q.open)Iris else if(answered)Sea else Rose
+            FeedbackDock(message,tone,answered,q.open,r,v?.pilot) {
+                Action(when {
+                    r.moon->"Zum Shop"
+                    r.game && v?.phase==Phase.RESULT->"Zur Auswertung"
+                    r.game->"Zurück zum Tisch"
+                    end || (r.budget>0 && r.elapsed>=r.budget)->"Auswertung"
+                    vm.relearns(r)->"Weiter · am Ende noch einmal"
+                    else->"Weiter"
+                },!vm.busy,tone,3){vm.next()}
+            }
         }
         }
         if(answered && !q.open && fight==null)Constellation(variant,Modifier.matchParentSize())
     }
 }
 
+private fun optionText(q:Exercise,i:Int,removed:List<Int>)=when {
+    i in removed->"Ausgeschlossen"
+    q.options.all { it.length==1 && it[0] in 'A'..'D' } && "Anlage" in q.tags->"Angebot "+q.options[i]
+    else->q.options[i]
+}
+
+/** The question as the hero card: a coloured edge for format or learning field, the text large and calm. */
+@Composable private fun QuestionCard(accent:Color,content:@Composable ColumnScope.()->Unit) {
+    val shape=RoundedCornerShape(26.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(GlassFill)
+        .background(Brush.verticalGradient(listOf(accent.copy(.16f),Color.Transparent),0f,420f))
+        .border(1.dp,Brush.verticalGradient(listOf(accent.copy(.7f),accent.copy(.1f))),shape)
+        .padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp),content=content)
+}
+
+internal enum class Pick { IDLE, CHOSEN, RIGHT, WRONG, MUTED }
+private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
+
+/**
+ * One answer as a tile with a coloured letter. Choosing pops it; after the check the right answer turns green,
+ * a wrong choice turns red, shakes once and explains itself.
+ */
+@Composable internal fun OptionTile(pos:Int,text:String,letter:String?,state:Pick,variant:Int,reason:String,tag:String,click:(()->Unit)?) {
+    val calm=LocalCalm.current
+    val mark=letterTints[pos%6]
+    val tone=when(state) { Pick.RIGHT->Sea;Pick.WRONG->Rose;Pick.CHOSEN->mark;else->mark }
+    val active=state==Pick.CHOSEN || state==Pick.RIGHT || state==Pick.WRONG
+    val pop=remember(tag){Animatable(1f)}
+    val shake=remember(tag){Animatable(0f)}
+    LaunchedEffect(state,calm) {
+        if(calm)return@LaunchedEffect
+        when(state) {
+            Pick.CHOSEN,Pick.RIGHT->{ pop.snapTo(0f);pop.animateTo(1f,tween(520,easing=LinearEasing)) }
+            Pick.WRONG->{ shake.snapTo(1f);shake.animateTo(0f,tween(520,easing=LinearEasing)) }
+            else->{}
+        }
+    }
+    val fill by animateColorAsState(if(active)tone.copy(.2f) else Color.Transparent,label="Kachel")
+    val shape=RoundedCornerShape(18.dp)
+    val ink=Milk
+    Column(Modifier.fillMaxWidth().testTag(tag).graphicsLayer {
+        val dt=pop.value
+        val kick=kotlin.math.sin(dt*9.425f)*(1f-dt)
+        scaleX=1f+kick*.035f;scaleY=1f+kick*.07f
+        translationX=kotlin.math.sin(shake.value*28f)*shake.value*9.dp.toPx()
+        alpha=if(state==Pick.MUTED).5f else 1f
+    }.semantics { selected=state==Pick.CHOSEN }
+        .clip(shape).background(GlassFill).background(fill)
+        .border(if(active)2.dp else 1.dp,if(active)SolidColor(tone) else Hairline,shape)
+        .drawBehind {
+            val dt=pop.value
+            if(dt<1f) {
+                drawCircle(tone.copy(.36f*(1-dt)),size.width*dt,Offset(30.dp.toPx(),size.height/2))
+                val sweep=dt*size.width*1.35f
+                drawLine(Color.White.copy(.22f),Offset(sweep,0f),Offset(sweep-42.dp.toPx(),size.height),24.dp.toPx())
+            }
+        }
+        .then(if(click!=null)Modifier.clickable(onClick=click) else Modifier)
+        .heightIn(min=54.dp).padding(horizontal=12.dp,vertical=8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(36.dp).background(if(active)SolidColor(tone) else Brush.verticalGradient(listOf(mark.copy(.28f),mark.copy(.14f))),
+                RoundedCornerShape(11.dp)),contentAlignment=Alignment.Center) {
+                AnimatedContent(state,transitionSpec={
+                    (scaleIn(spring(.5f,420f),.25f)+fadeIn()) togetherWith (scaleOut()+fadeOut())
+                },label="Treffer") { st->
+                    when(st) {
+                        Pick.CHOSEN,Pick.RIGHT->Glyph(5,Ink)
+                        Pick.WRONG->Glyph(6,Ink)
+                        else->if(letter==null)Box(Modifier.size(14.dp).border(1.5.dp,mark,CircleShape))
+                            else Text(letter,color=mark,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=15.sp)
+                    }
+                }
+            }
+            Text(text,Modifier.weight(1f),color=ink,fontSize=17.sp,lineHeight=22.sp,fontWeight=FontWeight.Medium)
+            if(state==Pick.RIGHT && click==null)Label("RICHTIG",Sea)
+            if(state==Pick.WRONG)Label("DEINE WAHL",Rose)
+        }
+        if(reason.isNotBlank())Text(reason,Modifier.padding(start=48.dp),color=Milk.copy(.85f),fontSize=14.sp,lineHeight=19.sp)
+    }
+}
+
+/** Seconds left on the clock as a shrinking ring; the last ten seconds beat. */
+@Composable private fun ClockRing(left:Int,total:Int) {
+    val urgent=left<=10
+    val tone=if(urgent)Rose else Honey
+    val track=Haze.copy(.2f)
+    val shown by animateFloatAsState((left.toFloat()/total.coerceAtLeast(1)).coerceIn(0f,1f),tween(260),label="Uhr")
+    val beat=remember { Animatable(1f) }
+    val calm=LocalCalm.current
+    LaunchedEffect(left) { if(urgent && !calm){ beat.snapTo(1.18f);beat.animateTo(1f,spring(.4f,500f)) } }
+    Box(Modifier.size(46.dp).graphicsLayer { scaleX=beat.value;scaleY=beat.value }.drawBehind {
+        val stroke=3.5.dp.toPx()
+        val inset=stroke/2
+        drawArc(track,0f,360f,false,Offset(inset,inset),Size(size.width-stroke,size.height-stroke),style=Stroke(stroke))
+        drawArc(tone,-90f,360f*shown,false,Offset(inset,inset),Size(size.width-stroke,size.height-stroke),style=Stroke(stroke,cap=StrokeCap.Round))
+    }.semantics { contentDescription="$left Sekunden" },contentAlignment=Alignment.Center) {
+        Text("$left",color=tone,style=numerals,fontWeight=FontWeight.Bold,fontSize=14.sp)
+    }
+}
+
+@Composable private fun TipChip(paid:Boolean,ready:Boolean,click:()->Unit) {
+    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(Honey.copy(if(ready).14f else .05f)).clickable(enabled=ready,onClick=click)
+        .semantics { contentDescription=if(paid)"Tipp für 3 Funken" else "Tipp" }.padding(horizontal=10.dp,vertical=6.dp),
+        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+        Glyph(21,Honey.copy(if(ready)1f else .4f),Modifier.size(16.dp))
+        Text(if(paid)"Tipp · 3" else "Tipp",color=Honey.copy(if(ready)1f else .4f),fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+    }
+}
+
+/** After the check: the verdict stays in view at the bottom, with the way on. */
+@Composable private fun FeedbackDock(message:String,tone:Color,ok:Boolean,open:Boolean,r:Round,pilot:Pilot?,action:@Composable ()->Unit) {
+    val calm=LocalCalm.current
+    val rise=remember(r.seed,r.index) { Animatable(if(calm)1f else 0f) }
+    LaunchedEffect(rise) { if(!calm)rise.animateTo(1f,spring(.62f,330f)) }
+    val shape=RoundedCornerShape(26.dp)
+    Column(Modifier.fillMaxWidth().graphicsLayer { translationY=(1f-rise.value)*60.dp.toPx();alpha=rise.value.coerceIn(0f,1f) }
+        .clip(shape).background(GlassFill).background(Brush.verticalGradient(listOf(tone.copy(.24f),tone.copy(.08f))))
+        .border(1.dp,tone.copy(.5f),shape).padding(12.dp)
+        .semantics(mergeDescendants=false) { liveRegion=LiveRegionMode.Polite },verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            if(ok && !open && pilot!=null) {
+                val pop=remember{Animatable(if(calm)1f else .38f)}
+                LaunchedEffect(Unit){if(!calm)pop.animateTo(1f,spring(.42f,305f))}
+                Mascot(pilot,Modifier.size(44.dp).graphicsLayer { scaleX=pop.value;scaleY=scaleX;rotationZ=(1f-pop.value)*48f },mood=Mood.CHEER)
+            } else Box(Modifier.size(40.dp).background(tone,CircleShape),contentAlignment=Alignment.Center) {
+                Glyph(if(open)18 else if(ok)5 else 6,Ink,Modifier.size(22.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(message,color=tone,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=19.sp,maxLines=1)
+                val points=Certainty.of(r.certainty)?.points(ok)
+                Text(listOfNotNull("${r.spent/1000} s",points?.takeIf { r.certainty>0 && !open }?.let { (if(it>0)"+$it" else "$it")+" Lernpunkte" },
+                    if(r.aid)"mit Tipp" else null).joinToString(" · "),color=Milk.copy(.8f),fontSize=13.sp)
+            }
+        }
+        action()
+    }
+}
 /** IHK grading key: points in percent to the school grade. */
 internal fun grade(percent:Int)=when {
     percent>=92->"1 · sehr gut"; percent>=81->"2 · gut"; percent>=67->"3 · befriedigend"
     percent>=50->"4 · ausreichend"; percent>=30->"5 · mangelhaft"; else->"6 · ungenügend"
-}
-@Composable fun Summary(vm:Cabin,r:Round) {
-    // Scores count the first attempt. Repeats at the end of the round are shown separately.
-    val total=r.planned
-    val first=r.results.take(total)
-    val points=first.sum()
-    val percent=if(total==0)0 else points/total
-    val repeats=r.results.drop(total)
-    val wrong=r.ids.take(total).filterIndexed { i,id->(first.getOrNull(i) ?: 100)<100 &&
-        r.ids.drop(total).indexOf(id).let { k->k<0 || (repeats.getOrNull(k) ?: 0)<100 } }.distinct()
-    val exam=r.exam.isNotBlank()
-    Screen {
-        Label(if(exam)"PRÜFUNGSPROBE  /  ${r.exam.uppercase()}" else "QUIZ  /  AUSWERTUNG")
-        Title(if(exam)"$percent von 100 Punkten" else "${first.count { it==100 }} von ${first.size} richtig",32)
-        WaveTrack(percent/100f)
-        if(exam) {
-            Tile(tint=if(percent>=50)Sea.copy(.12f) else Rose.copy(.12f)) {
-                Line { Copy("Note nach IHK-Schlüssel",modifier=Modifier.weight(1f)); Title(grade(percent),20,if(percent>=50)Sea else Rose) }
-                Copy("${r.results.size} von $total Aufgaben bearbeitet. Unbearbeitete zählen mit null Punkten. Bestanden ab 50 Punkten.",size=13)
-            }
-        } else Copy("$percent % Gesamtpunkte · Offene Antworten zählen mit deiner Selbstbewertung.")
-        if(repeats.isNotEmpty())Tile(tint=Iris.copy(.1f)) {
-            Label("ZWEITER ANLAUF",Iris)
-            Copy("${repeats.count { it==100 }} von ${repeats.size} Fehlern direkt nach der Erklärung gelöst. "+
-                "Die Wiederholung festigt, zählt aber nicht als neuer Abruf. Das Gedächtnismodell plant sie später erneut ein.",Milk,13)
-        }
-        if(wrong.isNotEmpty())Action("Unsichere wiederholen · ${wrong.size}",!vm.busy,Sea){vm.quiz(wrong)}
-        Action(if(exam)"Zurück zum Quiz" else "Zum Quiz",!vm.busy){vm.endQuiz()}
-        vm.mind.target?.let { Copy("Nächster Lernfokus · ${it.topic}",Honey) }
-        r.ids.take(total).forEachIndexed { i,id->
-            val q=vm.mind.byId[id] ?: return@forEachIndexed
-            val result=r.results.getOrNull(i)
-            val second=r.ids.drop(total).indexOf(id).takeIf { it>=0 }?.let { repeats.getOrNull(it) }
-            Fold("${i+1}  ·  ${q.topic}",(if(result==null)"nicht bearbeitet" else "$result %")+
-                (second?.let { "  →  $it %" } ?: "")+"   /   ${q.kind.title}") {
-                Copy(q.prompt,Milk);q.exhibit?.let {FigurePreview(it)};Copy(actual(q),Sea);Copy(q.why)
-            }
-        }
-    }
 }

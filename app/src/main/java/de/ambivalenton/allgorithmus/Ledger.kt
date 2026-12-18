@@ -16,7 +16,7 @@ data class Round(
     val aid:Boolean=false,val answer:String="",val expired:Boolean=false,val newDay:Boolean=false,val place:String="",val options:Int=4,
     val draft:String="",val selected:List<Int> = emptyList(),val writing:Boolean=false,val record:Boolean=false,
     val certainty:Int=0,val pending:Int=-1,val budget:Long=0,val elapsed:Long=0,val exam:String="",val moon:Boolean=false,
-    val extra:Int=0
+    val extra:Int=0,val label:String=""
 ) {
     val index get()=results.size-(if(feedback)1 else 0)
     val done get()=index==ids.size || budget>0 && elapsed>=budget && !feedback
@@ -58,12 +58,12 @@ internal val store=Json { ignoreUnknownKeys=true;encodeDefaults=true }
 // Index 10 held the receipt of the former scoring. It stays empty so older versions can still read the array.
 private fun Round.encode()=JSONArray(listOf(JSONArray(ids),seed,game,JSONArray(typed.toList()),JSONArray(clocks),
     JSONArray(results),spent,feedback,aid,answer,JSONArray(),expired,newDay,place,options,draft,JSONArray(selected),writing,record,
-    certainty,pending,budget,elapsed,exam,moon,extra))
+    certainty,pending,budget,elapsed,exam,moon,extra,label))
 private fun JSONArray.round()=Round(getJSONArray(0).strings(),getInt(1),getBoolean(2),getJSONArray(3).ints().toSet(),
     getJSONArray(4).ints(),getJSONArray(5).ints(),getLong(6),getBoolean(7),getBoolean(8),getString(9),
     getBoolean(11),optBoolean(12),optString(13,""),optInt(14,4),
     optString(15,""),optJSONArray(16)?.ints().orEmpty(),optBoolean(17),optBoolean(18),
-    optInt(19,0),optInt(20,-1),optLong(21,0),optLong(22,0),optString(23,""),optBoolean(24),optInt(25,0))
+    optInt(19,0),optInt(20,-1),optLong(21,0),optLong(22,0),optString(23,""),optBoolean(24),optInt(25,0),optString(26,""))
 fun Save.json()=JSONObject().put("voyage",voyage?.let { store.encodeToString(Voyage.serializer(),it) })
     .put("round",round?.encode()).put("parked",parked?.encode()).put("high",high.toString())
     .put("marks",JSONArray(marks.toList())).put("calm",calm).put("look",look.name).put("days",JSONArray(days.toList()))

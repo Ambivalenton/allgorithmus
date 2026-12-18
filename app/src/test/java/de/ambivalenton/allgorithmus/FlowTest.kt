@@ -156,10 +156,61 @@ class FlowTest {
         render("ShopSchmal")
         step { retire() }
         step { endRun() }
-        step { filter=Filter(timer=true,count=1);quiz() }
+        step { filter=Filter(pace=Pace.NORMAL,count=1);quiz() }
         val r=vm.state.round!!
         step { answer(r,mind.byId.getValue(r.current!!).solution,emptySet(),true,r.clock*1000L) }
         check(vm.state.round!!.expired && vm.state.round!!.correct==0)
+    }
+
+    @Test fun quizDeckQuickRoundAndSummary() {
+        settle()
+        // A little history gives the quick round mistakes and gaps to aim at.
+        val bank=vm.mind.bank.filter { it.dossier==null && !it.open && !it.id.startsWith("local-") }
+        step {
+            val now=System.currentTimeMillis()
+            var m=mind
+            for(i in 0 until 24) {
+                val q=bank[i*37]
+                m=m.after(m.record(q,Grade(if(i%3==0)0 else 100),9000,!q.choice,false,"Quiz",now-(24-i)*60_000L,2))
+            }
+            tune(filter.copy(count=10))
+        }
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        render("QuizDeck")
+        val plan=vm.quickPlan(System.currentTimeMillis())
+        check(plan.size==QUICK && plan.map { it.first.family }.distinct().size==QUICK)
+        ui.onNodeWithText("FÄCHER & THEMEN").performScrollTo()
+        settle()
+        val subject=vm.mind.atlas(System.currentTimeMillis()).first()
+        ui.onNodeWithText("${subject.subject} auswählen",useUnmergedTree=true).assertExists()
+        step { tune(filter.toggle(subject,subject.modules.first().module)) }
+        check(vm.filter.modules==setOf(subject.modules.first().module) && vm.filter.pool(vm.mind,emptySet()).all { it.module==subject.modules.first().module })
+        step { tune(filter.toggle(subject)) }
+        check(vm.filter.subjects==setOf(subject.subject) && vm.filter.modules.isEmpty())
+        render("QuizDeckFaecher")
+        step { tune(filter.reset().copy(pace=Pace.SPRINT)) }
+        tag("quick")
+        val r=vm.state.round!!
+        check(r.label=="SCHNELLRUNDE" && r.ids.size==QUICK && r.clocks.all { it>0 })
+        ui.onNodeWithText("SCHNELLRUNDE").assertExists()
+        render("Schnellrunde")
+        var k=0
+        while(!vm.state.round!!.done) {
+            val round=vm.state.round!!
+            val q=vm.mind.byId.getValue(round.current!!)
+            val typed=round.index in round.typed
+            val good=k++%2==0 || round.index>=round.planned
+            val text=if(!typed || !good)"" else if(q.kind==Kind.NUMBER)q.solution.replace('.',',') else q.solution
+            step { answer(round,text,if(!typed && good)q.right else emptySet(),typed,4000,2) }
+            if(vm.state.round!!.rating)step { rate(if(good)100 else 0) }
+            if(k==3)render("SchnellrundeFeedback")
+            step { next() }
+        }
+        settle()
+        render("SchnellrundeBilanz")
+        ui.onNodeWithText("Noch eine Schnellrunde").assertExists()
+        step { tune(Filter()) }
     }
 
     @Test fun everyLookOnTheTable() {

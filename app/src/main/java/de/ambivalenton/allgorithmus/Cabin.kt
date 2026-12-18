@@ -8,17 +8,34 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.random.Random
 
 enum class Mode(val label:String) { ADAPT("Lernbedarf"), RANDOM("Zufall"), MARKS("Gemerkt"), ERRORS("Fehler"), OWN("Import"), CASE("Fallakte") }
+/** Time per question relative to the exercise's own estimate. */
+enum class Pace(val title:String,val hint:String,val factor:Double) {
+    OFF("Aus","Ohne Zeitlimit",0.0), CALM("Locker","Anderthalbfache Richtzeit",1.5),
+    NORMAL("Normal","Richtzeit je Aufgabe",1.0), SPRINT("Sprint","Nur 70 % der Richtzeit",.7)
+}
+/** Questions in a quick round: about four minutes. */
+const val QUICK=7
 data class Filter(val mode:Mode=Mode.ADAPT,val paper:String="",val focus:Gap?=null,val file:String="",val subjects:Set<String> = emptySet(),val topics:Set<String> = emptySet(),
     val kinds:Set<Kind> = emptySet(),val exams:Set<String> = emptySet(),val fields:Set<Int> = emptySet(),
-    val levels:Set<Int> = emptySet(),val count:Int=10,val timer:Boolean=false,val recall:Boolean=false,val visual:Boolean=false) {
-    val guided get()=mode==Mode.ADAPT && exams.isEmpty() && fields.isEmpty() && paper.isBlank() && subjects.isEmpty() && topics.isEmpty() && focus==null && !visual
+    val levels:Set<Int> = emptySet(),val count:Int=10,val pace:Pace=Pace.OFF,val recall:Boolean=false,val visual:Boolean=false,
+    val modules:Set<String> = emptySet()) {
+    val guided get()=mode==Mode.ADAPT && exams.isEmpty() && fields.isEmpty() && paper.isBlank() && subjects.isEmpty() && modules.isEmpty() &&
+        topics.isEmpty() && focus==null && !visual
+    /** Whole subjects and single learning modules add up, like checking a folder or a few files inside it. */
+    fun area(q:Exercise)=subjects.isEmpty() && modules.isEmpty() || q.subject in subjects || q.module in modules
+    /** Seconds for one exercise at this pace. Typing the answer to a choice question takes a little longer. */
+    fun clock(q:Exercise,typed:Boolean)=if(pace==Pace.OFF)0 else
+        ((q.seconds+(if(typed && q.choice)12 else 0))*pace.factor).roundToInt().coerceAtLeast(10)
+    /** A fresh selection that keeps the personal settings. */
+    fun reset()=Filter(count=count,pace=pace,recall=recall)
     fun pool(mind:Mind,marks:Set<String>):List<Exercise> {
         val matches=mind.bank.filter { q->
             (!visual || q.exhibit!=null || q.dossier!=null) && (focus?.fits(q)!=false) &&
-            (subjects.isEmpty() || q.subject in subjects) && (topics.isEmpty() || q.topic in topics) &&
+            area(q) && (topics.isEmpty() || q.topic in topics) &&
             (kinds.isEmpty() || q.kind in kinds) && (levels.isEmpty() || q.level in levels) &&
             (paper.isEmpty() || paper in q.tags) && (fields.isEmpty() || q.field in fields) && (exams.isEmpty() || q.exam in exams) &&
             when(mode) {
@@ -67,7 +84,9 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var ready by mutableStateOf(false)
         private set
     var issue by mutableStateOf<String?>(null)
-    var filter by mutableStateOf(Filter())
+    private val habits=app.getSharedPreferences("quiz",android.content.Context.MODE_PRIVATE)
+    var filter by mutableStateOf(Filter(count=habits.getInt("count",10).coerceIn(1,50),
+        pace=Pace.entries.find { it.name==habits.getString("pace","") } ?: Pace.OFF,recall=habits.getBoolean("recall",false)))
     var page by mutableIntStateOf(0)
     var profilePage by mutableIntStateOf(0)
     private var base=listOf<Exercise>()
@@ -261,7 +280,26 @@ class Cabin(app:Application):AndroidViewModel(app) {
         }
         require(rows.isNotEmpty()){"Die Filter treffen auf keine Aufgabe zu."}
         val typed=rows.indices.filter { !rows[it].choice || f.recall }.toSet()
-        commit(state.copy(round=Round(rows.map { it.id },seed,false,typed,rows.map { if(f.timer)it.seconds else 0 })))
+        commit(state.copy(round=Round(rows.map { it.id },seed,false,typed,rows.mapIndexed { i,q->f.clock(q,i in typed) },
+            label=if(repeat!=null)"WIEDERHOLUNG" else "")))
+    }
+    /** The quick round shown on the quiz page, so the start button plays exactly what the card promised. */
+    fun quickPlan(now:Long)=mind.quick(mind.bank.filter { it.dossier==null },QUICK,quickSeed(),now,filter.recall,goals)
+    private fun quickSeed()=mind.history.size*7919+(System.currentTimeMillis()/DAY).toInt()
+    /** One tap: a short round on the learner's weak spots with the remembered pace and answer form. */
+    fun quick(ids:List<String>)=work {
+        require(state.round?.game!=true)
+        val f=filter
+        val rows=ids.mapNotNull { mind.byId[it] }
+        require(rows.isNotEmpty()){"Noch keine Aufgaben verfügbar."}
+        val typed=rows.indices.filter { !rows[it].choice || f.recall }.toSet()
+        commit(state.copy(round=Round(rows.map { it.id },Random.nextInt(),false,typed,rows.mapIndexed { i,q->f.clock(q,i in typed) },
+            label="SCHNELLRUNDE")))
+    }
+    /** Settings act at once. Count, pace and answer form are remembered for the next start. */
+    fun tune(f:Filter) {
+        filter=f
+        habits.edit().putInt("count",f.count).putString("pace",f.pace.name).putBoolean("recall",f.recall).apply()
     }
     /** Exam rehearsal: the real duration for one examination area, without any game layer. */
     fun rehearse(area:Rehearsal)=work {

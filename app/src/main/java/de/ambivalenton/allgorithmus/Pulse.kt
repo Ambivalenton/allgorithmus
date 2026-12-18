@@ -20,18 +20,37 @@ import kotlin.math.*
 
 internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
 
-/** A value, two harmonics, and a moving impulse on each hit. Only drawing reads the idle clock. */
-@Composable fun WaveTrack(fraction:Float,modifier:Modifier=Modifier,signal:Int=0,beat:Float=0f) {
+/**
+ * The multi-wave: a value, two harmonics and a quieter third voice, with a moving impulse on each hit.
+ * With [slots] it also carries one bead per question, coloured by its result. Only drawing reads the idle clock.
+ */
+@Composable fun WaveTrack(fraction:Float,modifier:Modifier=Modifier,signal:Int=0,beat:Float=0f,slots:Int=0,marks:List<Int> = emptyList(),
+                          height:Dp=24.dp) {
     val t by (LocalWave.current ?: drift(2850))
     val calm=LocalCalm.current
     val high by animateColorAsState(when {signal<0->Rose;signal>0->Honey;else->Sea},tween(if(calm)0 else 240),label="Sternenspur")
     val low=if(signal<0)Haze else Iris
+    val third=Volt
     val bg=Haze.copy(.23f)
+    val good=Sea
+    val half=Honey
+    val miss=Rose
+    val now=Iris
     val progress by animateFloatAsState(fraction,if(calm)snap() else spring(.71f,270f),label="Kurs")
+    // A hit sends a surge through the wave and a burst of stars from its head; a miss damps it for a moment.
+    val burst=remember { Animatable(0f) }
+    val damp=remember { Animatable(1f) }
+    LaunchedEffect(signal) {
+        if(calm)return@LaunchedEffect
+        if(signal>0){burst.snapTo(1f);burst.animateTo(0f,tween(1100,easing=LinearOutSlowInEasing))}
+        if(signal<0){damp.snapTo(.25f);damp.animateTo(1f,spring(.35f,90f))}
+    }
     val path=remember { Path() }
     val echo=remember { Path() }
-    Canvas(modifier.fillMaxWidth().height(24.dp).semantics {
+    val voice=remember { Path() }
+    Canvas(modifier.fillMaxWidth().height(height).semantics {
         progressBarRangeInfo=ProgressBarRangeInfo(fraction.coerceIn(0f,1f),0f..1f)
+        if(slots>0)stateDescription="${marks.size} von $slots beantwortet, ${marks.count { it>=100 }} richtig"
     }) {
         val h=center.y
         val w=size.width
@@ -40,7 +59,8 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
         val length=w-2*start
         val len=length*progress.coerceIn(0f,1f)
         val time=t*6.283185f
-        val strength=if(calm)0f else beat.coerceIn(0f,1f)
+        val strength=if(calm)0f else max(beat.coerceIn(0f,1f),burst.value)
+        val calmWave=damp.value
         val end=Offset(start+len,h)
         drawLine(bg,Offset(start,h),Offset(w-start,h),2.dp.toPx(),StrokeCap.Round)
         val next=w-start
@@ -55,31 +75,52 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
             drawPath(echo,low.copy(.34f),style=Stroke(1.3.dp.toPx(),cap=StrokeCap.Round))
         }
         if(len>.1f) {
-            path.rewind();echo.rewind()
+            path.rewind();echo.rewind();voice.rewind()
             val samples=(len/2.dp.toPx()).roundToInt().coerceIn(15,240)
             for(i in 0..samples) {
                 val u=i.toFloat()/samples
                 val x=len*u
                 val fall=sin(u*PI.toFloat()).coerceAtLeast(0f).pow(.67f)
-                val crest=h*fall*(if(signal<0).16f else .32f+.4f*strength)
+                // The surge travels from the head backwards along the wave.
+                val surge=strength*exp(-((1f-u)*4.5f-(1f-strength)*3f).pow(2))
+                val crest=h*fall*(if(signal<0).16f else .32f+.28f*strength+.3f*surge)*calmWave
                 val theta=x/10.dp.toPx()-time
                 val y=h+crest*(sin(theta)+.22f*sin(theta*2-time))
                 val y2=h-crest*.74f*echoWave(x/10.dp.toPx(),time)
-                if(i==0){path.moveTo(start,y);echo.moveTo(start,y2)}
-                else {path.lineTo(x+start,y);echo.lineTo(x+start,y2)}
+                val y3=h+crest*.5f*sin(x/6.5.dp.toPx()+time*1.6f+1.3f)
+                if(i==0){path.moveTo(start,y);echo.moveTo(start,y2);voice.moveTo(start,y3)}
+                else {path.lineTo(x+start,y);echo.lineTo(x+start,y2);voice.lineTo(x+start,y3)}
             }
+            drawPath(voice,third.copy(.28f),style=Stroke(1.dp.toPx(),cap=StrokeCap.Round))
             drawPath(echo,low.copy(.55f),style=Stroke(1.45.dp.toPx(),cap=StrokeCap.Round))
-            drawPath(path,high.copy(.13f),style=Stroke((6+3*strength).dp.toPx(),cap=StrokeCap.Round))
+            drawPath(path,high.copy(.13f+.1f*strength),style=Stroke((6+5*strength).dp.toPx(),cap=StrokeCap.Round))
             drawPath(path,Brush.horizontalGradient(listOf(low,high),start,end.x),
                 style=Stroke(2.7.dp.toPx(),cap=StrokeCap.Round))
         }
-        val glow=h*(.84f+.15f*sin(time)+strength*.46f)
+        if(slots>0) {
+            val pulse=.5f+.5f*sin(time*2f)
+            for(i in 0 until slots) {
+                val p=Offset(start+length*(i+1)/slots,h)
+                val result=marks.getOrNull(i)
+                when {
+                    result!=null->{
+                        val c=when { result>=100->good; result>0->half; else->miss }
+                        drawCircle(c.copy(.28f),h*.42f,p)
+                        drawCircle(c,h*.2f,p)
+                        drawCircle(Color.White.copy(.6f),h*.07f,p-Offset(h*.06f,h*.06f))
+                    }
+                    i==marks.size->drawCircle(now.copy(.55f+.35f*pulse),h*(.17f+.05f*pulse),p,style=Stroke(1.6.dp.toPx()))
+                    else->drawCircle(bg.copy(.9f),h*.13f,p,style=Stroke(1.2.dp.toPx()))
+                }
+            }
+        }
+        val glow=h*(.84f+.15f*sin(time)+strength*.6f)
         drawCircle(Brush.radialGradient(listOf(high.copy(.54f),Color.Transparent),end,glow),glow,end)
-        rotate(11f*sin(time)+35*strength,end){ star(end,h*(.6f+strength*.26f),high) }
-        if(strength>0f)for(i in 0..4) {
-            val a=i*2.39f
-            val point=end+Offset(cos(a),sin(a))*h*(1.9f-strength)
-            star(point,h*.18f*strength,high.copy(strength))
+        rotate(11f*sin(time)+120*strength,end){ star(end,h*(.6f+strength*.3f),high) }
+        if(strength>0f)for(i in 0..6) {
+            val a=i*2.39f+time*.2f
+            val point=end+Offset(cos(a),sin(a))*h*(2.4f-1.6f*strength)
+            star(point,h*.2f*strength,lerp(high,Color.White,.3f).copy(strength))
         }
     }
 }
@@ -191,7 +232,7 @@ private fun icon(kind:StepKind)=when(kind) {
         Line {
             Column(Modifier.weight(1f)) {
                 Label(when { ig.correct->"ZÜNDUNG"; ig.certainty==0->"KEIN EINSATZ"; ig.shield->"ABGEFANGEN"; ig.penalty>0->"ABZUG"; else->"KEIN SCHUB" },tone)
-                AnimatedContent(current.label,transitionSpec={
+                AnimatedContent(current.label,Modifier.clipToBounds(),transitionSpec={
                     if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
                     else (slideInVertically { it/2 }+fadeIn()) togetherWith (slideOutVertically { -it/2 }+fadeOut())
                 },label="Schritt") { text-> Copy(text,Milk,15) }

@@ -65,7 +65,7 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
 /** TextLayoutResult supplies the real glyph path, including wrapping, font scale and punctuation. */
 @Composable private fun Cloze(text:String,q:Exercise,r:Round,variant:Int) {
     val start=text.indexOf("___")
-    if(start<0){Title(text,20);return}
+    if(start<0){Title(text,20,prose=true);return}
     val ok=r.feedback && r.results.last()==100
     val wrong=r.feedback && !ok && !r.expired && r.answer.isNotBlank()
     val fill=if(r.feedback)q.solution else "                  "
@@ -133,14 +133,14 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
     if(q.kind==Kind.TERM) { Cloze(text,q,r,variant);return }
     val parts=text.lines()
     if(parts.size==3 && parts[1].startsWith("A · ") && parts[2].startsWith("B · ")) {
-        Title(parts.first(),20)
+        Title(parts.first(),20,prose=true)
         for(i in 1..2)Arrival(variant+i,55*i) {
             Line(Modifier.background(Panel.copy(.62f),RoundedCornerShape(17.dp)).padding(12.dp)) {
                 Label(parts[i].take(1),if(i==1)Sea else Honey)
                 Copy(parts[i].drop(4),Milk,16,Modifier.weight(1f))
             }
         }
-    } else Arrival(variant){Title(text,when { text.length>200->17;text.length>130->19;else->21 })}
+    } else Arrival(variant){Title(text,when { text.length>200->17;text.length>130->19;else->21 },prose=true)}
 }
 
 @Composable fun Constellation(seed:Int,modifier:Modifier=Modifier) {
@@ -192,35 +192,19 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
     },color=tone,fontWeight=FontWeight.Bold,fontSize=28.sp,lineHeight=34.sp,onTextLayout={layout=it})
 }
 
-@Composable fun Solution(q:Exercise,r:Round,pilot:Pilot?,variant:Int) {
+/**
+ * Solution and explanation after the check. The verdict itself sits in the dock below; when the answer tiles
+ * already show the right and the chosen options ([listed]), they are not repeated here.
+ */
+@Composable fun Solution(q:Exercise,r:Round,pilot:Pilot?,variant:Int,listed:Boolean=false) {
     val points=r.results.last()
     val ok=points==100 && !r.expired
     val shade=if(q.open)Iris else if(ok)Sea else Rose
-    val message=when {
-        r.expired->"Zeit abgelaufen"
-        q.open->"Selbstbewertung · $points %"
-        ok->listOf("Richtig!","Volltreffer!","Genau richtig!")[variant.mod(3)]
-        r.answer.isBlank()->"Ausgelassen"
-        else->"Falsch"
-    }
+    val shape=RoundedCornerShape(24.dp)
     Arrival(variant,if(q.kind==Kind.TERM && !ok)325 else 30) {
-        Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(shade.copy(.115f),Panel)),
-            RoundedCornerShape(25.dp)).then(if(ok || q.open)Modifier else Modifier.border(1.5.dp,Rose,RoundedCornerShape(25.dp))).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-            Line {
-                if(ok && !q.open) {
-                    val calm=LocalCalm.current
-                    val pop=remember{Animatable(if(calm)1f else .38f)}
-                    LaunchedEffect(Unit){if(!calm)pop.animateTo(1f,spring(.42f,305f))}
-                    Mascot(pilot ?: Pilot.LUNA,Modifier.size(52.dp).graphicsLayer {
-                        scaleX=pop.value;scaleY=scaleX;rotationZ=(1f-pop.value)*48f
-                    })
-                } else Box(Modifier.size(37.dp).background(shade.copy(.17f),CircleShape),contentAlignment=Alignment.Center) {
-                    Glyph(if(q.open)18 else 6,shade)
-                }
-                Title(message,20,shade,Modifier.weight(1f))
-                Label("${r.spent/1000} s",Haze)
-            }
-            if(!ok && !q.open && r.answer.isNotBlank()) {
+        Column(Modifier.fillMaxWidth().clip(shape).background(GlassFill).background(Brush.verticalGradient(listOf(shade.copy(.12f),Color.Transparent)))
+            .border(1.dp,shade.copy(.35f),shape).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+            if(!ok && !q.open && r.answer.isNotBlank() && !listed) {
                 Label("DEINE ANTWORT",Rose)
                 val entries=if(q.kind==Kind.MULTI)choiceReview(q,r.answer) else listOf(r.answer to false)
                 for((part,hit) in entries) {
@@ -239,15 +223,17 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                     }
                 }
             }
-            if(!ok && !q.open && q.kind!=Kind.TERM)Label("RICHTIGE LÖSUNG",Sea)
+            if(!ok && !q.open && q.kind!=Kind.TERM && !listed)Label("RICHTIGE LÖSUNG",Sea)
             if(q.kind==Kind.TERM && "___" in q.prompt) {
                 if(!ok)Label("Lösung im Satz",Sea)
             } else if(q.choice) {
-                val correct=q.right.sorted().map {q.options[it]}
-                for((i,answer) in correct.withIndex())Arrival(variant+i,80+i*105) {
-                    Line(Modifier.background(Sea.copy(.11f),RoundedCornerShape(17.dp)).padding(11.dp)) {
-                        Glyph(5,Sea,Modifier.size(19.dp))
-                        Copy(answer,Sea,17,Modifier.weight(1f))
+                if(!listed) {
+                    val correct=q.right.sorted().map {q.options[it]}
+                    for((i,answer) in correct.withIndex())Arrival(variant+i,80+i*105) {
+                        Line(Modifier.background(Sea.copy(.11f),RoundedCornerShape(17.dp)).padding(11.dp)) {
+                            Glyph(5,Sea,Modifier.size(19.dp))
+                            Copy(answer,Sea,17,Modifier.weight(1f))
+                        }
                     }
                 }
             } else if(q.kind==Kind.NUMBER) {
@@ -259,9 +245,9 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
             if(q.why.isNotBlank())Arrival(variant+2,130) {
                 Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
                     Label(when(q.kind) {
-                        Kind.NUMBER->"Rechenweg"
-                        Kind.TEXT->"Worauf es ankommt"
-                        else->"Erklärung"
+                        Kind.NUMBER->"RECHENWEG"
+                        Kind.TEXT->"WORAUF ES ANKOMMT"
+                        else->"ERKLÄRUNG"
                     },shade)
                     Copy(q.why,Milk,16)
                 }
@@ -279,9 +265,7 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
             }
             if(r.answer.isNotBlank() && q.open)
                 Copy("Deine Antwort · ${r.answer}",size=13)
-            if(r.aid)Copy("Tipp verwendet",size=13)
-            if(r.certainty>0 && !q.open)Copy("Sicherheit: "+Certainty.of(r.certainty)!!.title+" · "+
-                Certainty.of(r.certainty)!!.points(ok).let { if(it>0)"+$it" else "$it" }+" Lernpunkte",if(ok)Sea else Rose,13)
+            if(r.certainty>0 && !q.open)Copy("Sicherheit: "+Certainty.of(r.certainty)!!.title,if(ok)Sea else Rose,13)
         }
     }
 }
@@ -289,7 +273,8 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
 /** Open answers: the learner compares with the model solution and rates the answer. The keyword match is only a hint. */
 @Composable fun SelfRating(q:Exercise,r:Round,busy:Boolean,rate:(Int)->Unit) {
     val missing=remember(q,r.answer){ evaluate(q,r.answer).missing }
-    Column(Modifier.fillMaxWidth().background(Brush.linearGradient(listOf(Iris.copy(.12f),Panel)),RoundedCornerShape(25.dp)).padding(16.dp),
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(GlassFill).background(Brush.verticalGradient(listOf(Iris.copy(.14f),Color.Transparent)))
+        .border(1.dp,Iris.copy(.35f),RoundedCornerShape(24.dp)).padding(16.dp),
         verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Label("DEINE ANTWORT",Iris)
         Copy(r.answer,Milk,15)
@@ -306,10 +291,7 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
         Title("Wie vollständig war deine Antwort?",18)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             for((label,points,tone) in listOf(Triple("Daneben",0,Rose),Triple("Teilweise",50,Honey),Triple("Vollständig",100,Sea))) {
-                Button({rate(points)},Modifier.weight(1f).heightIn(min=52.dp).testTag("rate-$points"),enabled=!busy,
-                    colors=ButtonDefaults.buttonColors(containerColor=tone,contentColor=Ink),contentPadding=PaddingValues(horizontal=6.dp)) {
-                    Text(label,fontWeight=FontWeight.Bold,fontFamily=Grotesk,fontSize=14.sp,maxLines=1)
-                }
+                Box(Modifier.weight(1f)) { Action(label,!busy,tone,-1,Modifier.testTag("rate-$points")){rate(points)} }
             }
         }
         Copy("Ehrlich bewerten lohnt sich: Die Lernplanung richtet die Wiederholung danach aus.",size=12)
