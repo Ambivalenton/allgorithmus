@@ -352,7 +352,8 @@ class VoyageTest {
 
     /** One simulated flight: the system it ended in (above the cap: still flying), boards passed and the build. */
     private data class Run(val open:Boolean,val system:Int,val fights:Int,val score:Double,val gains:Map<Int,List<Double>> = emptyMap(),
-                           val build:String="",val exams:Int=0)
+                           val build:String="",val exams:Int=0,val modules:Set<String> = emptySet(),val offered:Set<String> = emptySet(),
+                           val main:Format=Format.CHOICE,val formats:Map<Format,Int> = emptyMap())
     /** How a sensible player rates a module for a build that mostly plays [main]. */
     private fun worth(key:String,v:Voyage,main:Format):Double=when(key) {
         "adakern"->10.0; "pruefungsamt","pruefungsfieber"->9.0; "kanban","breakeven"->8.0
@@ -384,6 +385,7 @@ class VoyageTest {
         }
         val playedFormats=HashMap<Format,Int>()
         val gains=HashMap<Int,MutableList<Double>>()
+        val offered=HashSet<String>()
         fun main()=playedFormats.maxByOrNull { it.value }?.key ?: Format.CHOICE
         var v=voyage(seed,pilot,mode,comet,emptySet(),now,"sim")
         var guard=0
@@ -431,6 +433,8 @@ class VoyageTest {
                 Phase.SHOP->{
                     var s=v
                     val focus=main()
+                    fun seen(){ offered+=s.shop!!.offers.filter { it.kind==OfferKind.MODULE }.map { it.key }; s.pack?.takeIf { it.kind==PackKind.MODULES }?.let { offered+=it.choices } }
+                    seen()
                     // A prize from a dwarf planet or the singularity waits at the door.
                     s.pack?.let { p->
                         s=when(p.kind) {
@@ -450,7 +454,7 @@ class VoyageTest {
                     var rolls=0
                     while(true) {
                         s=shopModules(s,focus)
-                        if(rolls<5 && s.funds-s.rerollPrice>=s.interestCap*5+6){s=s.reroll();rolls++} else break
+                        if(rolls<5 && s.funds-s.rerollPrice>=s.interestCap*5+6){s=s.reroll();rolls++;seen()} else break
                     }
                     val voucher=s.shop!!.offers.indexOfFirst { !it.sold && it.kind==OfferKind.VOUCHER }
                     if(voucher>=0 && s.funds>=s.price(s.shop!!.offers[voucher])+12)s=s.buy(voucher)
@@ -465,7 +469,7 @@ class VoyageTest {
         check(v.over || v.system>cap){"Lauf hängt in ${v.phase}"}
         val build=v.modules.joinToString { it.key+(if(it.edition!=Edition.NONE)"/"+it.edition.name.take(3) else "")+(if(it.counter>0)"#"+it.counter else "") }+
             " | Sterne "+v.stars.entries.joinToString { it.key.name.take(3)+it.value }+" | Funken ${v.funds} | Haupt ${main()}"
-        return Run(!v.over,v.system,v.fights,v.score,gains,build,v.stats.exams)
+        return Run(!v.over,v.system,v.fights,v.score,gains,build,v.stats.exams,v.modules.map { it.key }.toSet(),offered,main(),playedFormats)
     }
     /** Buys the modules that fit the build best and sells the weakest one when all slots are taken. */
     private fun shopModules(start:Voyage,focus:Format):Voyage {
@@ -519,6 +523,44 @@ class VoyageTest {
         check(weak.board8<good.board8 && good.board8<=top.board8 && top.board8 in .3..0.95)
         // Even this simple policy rarely flies on and on: depth comes from knowledge and a good build.
         check(top.open<=.25)
+    }
+    /**
+     * Replay value: flights of equally strong players differ in sky, rivals and build. The simulated player always
+     * follows the same fixed module ranking, so the measured variety is a lower bound for real players.
+     */
+    @Test fun flightsDifferInSkyRivalsAndBuild() {
+        val n=30
+        val runs=List(n){ simulate(3000+it,Tour.ENDLESS,.9,pilot=Pilot.entries[it%Pilot.entries.size]) }
+        val builds=runs.map { it.modules }.filter { it.size>=2 }
+        var sum=0.0; var pairs=0
+        for(i in builds.indices)for(j in i+1 until builds.size) {
+            sum+=(builds[i] intersect builds[j]).size.toDouble()/(builds[i] union builds[j]).size; pairs++
+        }
+        val overlap=sum/pairs
+        val used=runs.flatMap { it.modules }.toSet()
+        val offered=runs.flatMap { it.offered }.toSet()
+        val identical=builds.groupingBy { it }.eachCount().values.max()
+        // Rivals of the first seven systems (without the examination board) and the skies of the first twelve.
+        val seeds=3000 until 3000+n
+        val openings=seeds.map { seed->val v=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"r"); (1..7).filter { it%EXAM_EVERY!=0 }.map { v.rivalAt(it) } }
+        val firstRival=openings.map { it.first() }.toSet().size
+        var rivalShare=0.0; var rivalPairs=0
+        for(i in openings.indices)for(j in i+1 until openings.size){ rivalShare+=(openings[i].toSet() intersect openings[j].toSet()).size/openings[i].size.toDouble(); rivalPairs++ }
+        val skies=seeds.flatMap { seed->(1..12).map { s->starSystem(seed,s).let { k->k.center to k.bodies.map { b->b.kind to b.subject } } } }
+        val distinctSkies=skies.toSet().size
+        val centres=seeds.map { seed->(1..12).map { starSystem(seed,it).center }.toSet().size }.average()
+        val mains=runs.groupingBy { it.main }.eachCount()
+        println("Wiederspielwert: Bau-Überschneidung Ø ${"%.0f".format(overlap*100)} % (Jaccard) · ${used.size} von ${catalog.size} Modulen in Endbauten"+
+            " · ${offered.size} von ${catalog.size} im Laden gesehen · gleiche Endbauten höchstens $identical×")
+        println("Wiederspielwert: ${distinctSkies} verschiedene von ${skies.size} Himmeln · Ø ${"%.1f".format(centres)} Zentrumsarten in zwölf Systemen"+
+            " · erster Rivale ${firstRival} verschiedene · gemeinsame Rivalen zweier Flüge Ø ${"%.0f".format(rivalShare/rivalPairs*100)} %"+
+            " · Hauptformate ${mains.entries.joinToString { it.key.name+" "+it.value }}")
+        check(overlap<.5){"Bauten zu ähnlich: $overlap"}
+        check(identical<=2){"gleiche Endbauten: $identical"}
+        check(used.size>=catalog.size/3 && offered.size>=catalog.size*9/10){"${used.size} / ${offered.size}"}
+        // Only the small gentle starter systems repeat now and then.
+        check(distinctSkies>=skies.size*98/100){"$distinctSkies"}
+        check(centres>=2.0 && firstRival>=5 && rivalShare/rivalPairs<.5)
     }
     /** The endless flight stays winnable in theory: a build that grows with the run keeps up with the targets. */
     @Test fun aGrowingBuildKeepsUpWithTheTargetsForever() {

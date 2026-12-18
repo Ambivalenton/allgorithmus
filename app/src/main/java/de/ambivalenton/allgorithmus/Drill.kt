@@ -120,7 +120,7 @@ private val light @Composable get()=Night.luminance()>.5f
                 Copy(when(mode) {
                     Mode.ADAPT->if(f.guided) {
                         if(mind.advancedPercent==0)"Die Lernplanung wählt: AP1 zuerst, neue Aufgaben und fällige Wiederholungen."
-                        else "Die Lernplanung wählt: AP1 und AP2, etwa ${mind.reviewPercent} % fällige Wiederholungen."
+                        else "Die Lernplanung wählt: AP1 und AP2, fällige Wiederholungen zuerst, mindestens jede zehnte Frage neu."
                     } else f.focus?.label?.let { "Fokus · $it" } ?: "Die Lernplanung wählt aus deiner Auswahl, was dich am meisten weiterbringt."
                     Mode.RANDOM->"Zufällige Aufgaben aus deiner Auswahl, abwechslungsreich gemischt."
                     Mode.MARKS->"Deine gemerkten Fragen. Merken kannst du jede Frage über das Lesezeichen."
