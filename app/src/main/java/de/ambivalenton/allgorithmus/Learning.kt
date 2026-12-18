@@ -15,7 +15,7 @@ data class Exercise(
     val aliases:List<String> = emptyList(), val criteria:List<List<String>> = emptyList(), val unit:String="",
     val tolerance:Double=0.0, val tags:List<String> = emptyList(), val source:String="", val recall:String=prompt,
     val exhibit:Exhibit?=null, val promptPattern:String="", val optionFeedback:List<String> = emptyList(),
-    val dossier:Dossier?=null
+    val dossier:Dossier?=null, val pitfall:String=""
 ) {
     internal val promptStart=prompt.lineSequence().first().trim().split(Regex("\\s+"),limit=5)
         .take(4).joinToString(" ").lowercase()

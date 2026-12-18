@@ -69,12 +69,13 @@ private val trainerQuestions=listOf(
     val today=remember(mind){mind.dueCount(now)}
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){if(it!=null)vm.inspect(it)}
     var raw by remember { mutableStateOf("") }
-    var selected by rememberSaveable { mutableStateOf("") }
     var copied by remember { mutableStateOf(false) }
-    val topics=remember(mind){mind.bank.filter { !it.id.startsWith("local-") }.distinctBy { it.topic }.sortedBy { it.topic }}
-    val anchor=topics.find { it.topic==selected } ?: mind.target?.takeUnless { it.id.startsWith("local-") }
-        ?: topics.find { it.module=="C02" }
-    val prompt=remember(mind,anchor){mind.promptFor(anchor)}
+    // Only the subjects are chosen here. The learning model refines the topics inside them.
+    var picked by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var amount by rememberSaveable { mutableIntStateOf(20) }
+    val subjects=remember(mind){ mind.bank.filter { !it.id.startsWith("local-") }.map { it.subject }.distinct().sorted() }
+    val plan=remember(mind,picked,amount){ mind.promptPlan(picked.toSet(),amount,now) }
+    val prompt=remember(plan){ promptFor(plan) }
     var tab by rememberSaveable {mutableIntStateOf(vm.profilePage)}
     Column(Modifier.fillMaxSize().padding(top=8.dp)) {
         Line(Modifier.padding(horizontal=18.dp)) {
@@ -149,14 +150,23 @@ private val trainerQuestions=listOf(
                 Title("Fragenpakete",24)
                 Tile {
                     Label("01  /  PROMPT",Honey)
-                    Title(anchor?.topic ?: "Angebotsvergleich",22)
-                    Copy("Lass dir von einer KI deiner Wahl zehn neue Fälle erstellen. Kopiert werden Thema, Übungsbedarf und Dateiformat. Einzelantworten bleiben hier.",size=14)
-                    Fold("Thema ändern") {
-                        TextButton({selected="";copied=false}){Text("Automatisch wählen")}
-                        FlowRow(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                            topics.forEach { q->FilterChip(selected==q.topic,{selected=q.topic;copied=false},{Text(q.topic)}) }
-                        }
+                    Title("Neue Aufgaben von einer KI",22)
+                    Copy("Wähle Fächer und Anzahl. Den Feinschliff übernimmt dein Lernprofil: Es lenkt die Aufgaben auf die Themen, die bei dir noch nicht sitzen. Kopiert werden nur Themen, Bedarf und Dateiformat, keine Einzelantworten.",size=14)
+                    Label("FÄCHER",Haze)
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                        Chip("Alle Fächer",picked.isEmpty(),Honey){ picked=emptyList();copied=false }
+                        for(s in subjects)Chip(s,s in picked,Honey){ picked=if(s in picked)picked-s else picked+s;copied=false }
                     }
+                    Line {
+                        Label("ANZAHL",Haze,Modifier.weight(1f))
+                        Digit("$amount",20,Honey)
+                    }
+                    Slider(amount.toFloat(),{ amount=((it/5f).roundToInt()*5).coerceIn(5,PROMPT_MAX);copied=false },
+                        Modifier.fillMaxWidth().testTag("prompt-amount").semantics { contentDescription="Anzahl der Aufgaben" },
+                        valueRange=5f..PROMPT_MAX.toFloat(),steps=PROMPT_MAX/5-2,
+                        colors=SliderDefaults.colors(thumbColor=Honey,activeTrackColor=Honey,inactiveTrackColor=Haze.copy(.25f),
+                            activeTickColor=Ink.copy(.35f),inactiveTickColor=Haze.copy(.35f)))
+                    PromptPreview(plan)
                     Fold("Prompt ansehen") { SelectionContainer { Copy(prompt,size=13) } }
                     Action(if(copied)"Kopiert" else "Prompt kopieren",icon=if(copied)5 else 14) {
                         (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
@@ -166,7 +176,7 @@ private val trainerQuestions=listOf(
                 }
                 Tile {
                     Label("02  /  IMPORT",Sea)
-                    Copy("Lade die Markdown-Antwort oder füge sie als Text ein. Prüfe jede Musterlösung vor dem Übernehmen. Eigene Pakete werden nur im Quiz abgefragt.")
+                    Copy("Lade die Markdown-Antwort oder füge sie als Text ein, auch mehrere Blöcke auf einmal. Prüfe jede Musterlösung vor dem Übernehmen. Eigene Aufgaben kommen ins Quiz und in die Schnellrunde und lernen dort mit, die Reise nutzt nur den geprüften Katalog.")
                     Action("Datei prüfen",!vm.busy,Sea,13){picker.launch(arrayOf("*/*"))}
                     Fold("Text einfügen"){
                         OutlinedTextField(raw,{if(it.length<=524288)raw=it},Modifier.fillMaxWidth(),minLines=3,maxLines=7,label={Text("Markdown")})
@@ -205,6 +215,26 @@ private val trainerQuestions=listOf(
             }
           }
         }
+    }
+}
+
+/** What the learning model makes of the chosen subjects: the topics with their share and the mix of answer forms. */
+@Composable private fun PromptPreview(plan:PromptPlan) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Honey.copy(.08f)).border(1.dp,Honey.copy(.22f),RoundedCornerShape(18.dp))
+        .padding(12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+        Label(if(plan.learned)"SO VERFEINERT DEIN LERNPROFIL" else "BREITE GRUNDLAGE",Honey)
+        if(!plan.learned)Copy("Noch wenig Daten in diesen Fächern: "+(if(plan.answers==1)"1\u00A0Antwort" else "${plan.answers}\u00A0Antworten")+". Ab etwa $PROMPT_EVIDENCE\u00A0Antworten zielt der Prompt auf deine Schwachstellen.",size=13)
+        for(t in plan.topics.take(5))Line {
+            Text("${t.count}",Modifier.widthIn(min=30.dp),color=Honey,style=numerals,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold,fontSize=16.sp)
+            Column(Modifier.weight(1f)) {
+                Text(t.topic,color=Milk,fontFamily=Grotesk,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold,fontSize=14.sp,
+                    maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text(t.subject+" · "+t.reason.title,color=Haze,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+            }
+        }
+        if(plan.topics.size>5)Copy("und ${plan.topics.size-5} weitere Themen",size=12)
+        Text(plan.kinds.entries.joinToString("  ·  ") { (k,c)->"$c "+when(k){Kind.SINGLE->"Auswahl";Kind.MULTI->"Mehrfachwahl";Kind.TERM->"Lücke";Kind.NUMBER->"Rechnen";Kind.TEXT->"Freitext"} },
+            color=Haze,fontSize=12.sp,lineHeight=16.sp)
     }
 }
 

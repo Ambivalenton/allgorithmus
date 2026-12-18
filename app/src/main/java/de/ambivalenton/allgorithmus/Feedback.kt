@@ -252,6 +252,12 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                     Copy(q.why,Milk,16)
                 }
             }
+            if(!ok && q.pitfall.isNotBlank())Arrival(variant+3,170) {
+                Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                    Label("TYPISCHER DENKFEHLER",Honey)
+                    Copy(q.pitfall,Milk,15)
+                }
+            }
             if(q.open) {
                 val missing=remember(q,r.answer){ evaluate(q,r.answer).missing }
                 if(missing.isNotEmpty()) {
