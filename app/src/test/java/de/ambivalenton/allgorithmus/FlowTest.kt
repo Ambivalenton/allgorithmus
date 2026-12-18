@@ -41,15 +41,21 @@ class FlowTest {
         ui.runOnIdle { m.block() }
         settle()
     }
+    /** Scrolls to a node only inside a scrolling list. Elsewhere it waits until an entering animation has brought it on screen. */
+    private fun reach(item:SemanticsNodeInteraction) {
+        if(item.isDisplayed())return
+        val scrollable=runCatching { item.assert(hasAnyAncestor(hasScrollAction())) }.isSuccess
+        if(scrollable)item.performScrollTo() else ui.waitUntil(10000) { item.isDisplayed() }
+    }
     private fun tap(text:String) {
         val item=ui.onNodeWithText(text)
-        if(!item.isDisplayed())item.performScrollTo()
+        reach(item)
         item.performClick()
         settle()
     }
     private fun tag(name:String) {
         val item=ui.onNodeWithTag(name)
-        if(!item.isDisplayed())item.performScrollTo()
+        reach(item)
         item.performClick()
         settle()
     }
