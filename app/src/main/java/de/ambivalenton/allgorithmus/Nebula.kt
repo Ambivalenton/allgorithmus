@@ -3,12 +3,15 @@ package de.ambivalenton.allgorithmus
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -21,10 +24,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,12 +44,16 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
@@ -50,14 +61,18 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /*
  * Liquid nebulae: every button is a small window into space. Its edge moves in slow, uneven waves like the skin of
- * a drop, and coloured gas clouds drift through it. A press makes the liquid slosh. The label always sits on a dark
- * core in light letters with a soft shadow, so it stays readable whatever the clouds are doing.
+ * a drop, and coloured gas clouds drift through it. A press makes the liquid slosh. A finger resting on it draws the
+ * liquid towards itself, and a full tap sets the whole drop wobbling. The label always sits on a dark core in light
+ * letters with a soft shadow, so it stays readable whatever the clouds are doing.
  */
 
 /** Seconds on one clock shared by every nebula surface. With reduced motion the clock stands still. */
@@ -110,10 +125,81 @@ private fun asleep(colors:List<Color>)=colors.map { lerp(Color(0xff6c7180),it,.1
 }
 
 /**
+ * How a nebula answers a finger. A light touch draws the liquid towards the finger: the edge swells there, the gas
+ * gathers, a light blooms under the fingertip and a ring spreads out. Releasing lets the swell spring back past its
+ * rest once. A full tap sets the whole drop wobbling like jelly. Positions are local pixels of the surface.
+ * With reduced motion nothing moves.
+ */
+@Stable internal class Liquid(private val scope:CoroutineScope,private val calm:Boolean) {
+    /** Where the finger is, or where it was last: the swell relaxes in place. */
+    var at by mutableStateOf(Offset.Zero)
+        private set
+    /** Where the latest ring started. */
+    var ringAt by mutableStateOf(Offset.Zero)
+        private set
+    /** How firmly the finger rests, from 0 to 1. After release it swings once below zero and settles. */
+    val touch=Animatable(0f)
+    /** Age of the latest ring: 0 when it starts, 1 when it has faded. */
+    val ring=Animatable(1f)
+    /** The jelly swing after a tap, around zero and fading. */
+    val wobble=Animatable(0f)
+
+    fun down(p:Offset) {
+        if(calm)return
+        at=p;ringAt=p
+        scope.launch { touch.animateTo(1f,spring(.5f,380f)) }
+        scope.launch { ring.snapTo(0f);ring.animateTo(1f,tween(950,easing=LinearOutSlowInEasing)) }
+    }
+    fun move(p:Offset) { if(!calm)at=p }
+    fun up() { if(!calm)scope.launch { touch.animateTo(0f,spring(.24f,150f)) } }
+    /** A full tap: the drop is kicked and swings a few times, quickly losing energy. */
+    fun splash() { if(!calm)scope.launch { wobble.snapTo(0f);wobble.animateTo(0f,spring(.18f,260f),initialVelocity=8f) } }
+}
+
+@Composable internal fun rememberLiquid():Liquid {
+    val scope=rememberCoroutineScope()
+    val calm=LocalCalm.current
+    return remember(scope,calm) { Liquid(scope,calm) }
+}
+
+/**
+ * Follows a finger on the surface. It only listens and never consumes, so clicks, toggles and scrolling work as before.
+ * A touch that stays within the touch slop counts as a tap and splashes the drop, unless [tappable] is false, as for
+ * a key that is not ready: that one still feels liquid under the finger but does not wobble.
+ */
+internal fun Modifier.liquidTouch(liquid:Liquid,tappable:Boolean=true):Modifier=pointerInput(liquid,tappable) {
+    awaitEachGesture {
+        val first=awaitFirstDown(requireUnconsumed=false,pass=PointerEventPass.Initial)
+        fun inside(p:Offset)=Offset(p.x.coerceIn(0f,size.width.toFloat()),p.y.coerceIn(0f,size.height.toFloat()))
+        liquid.down(inside(first.position))
+        var tap=true
+        while(true) {
+            val change=awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id==first.id } ?: break
+            if(!change.pressed)break
+            liquid.move(inside(change.position))
+            if((change.position-first.position).getDistance()>viewConfiguration.touchSlop)tap=false
+        }
+        liquid.up()
+        if(tap && tappable)liquid.splash()
+    }
+}
+
+/** The jelly swing of a tapped drop, wider then taller, pivoting where the finger was. */
+internal fun Modifier.jelly(liquid:Liquid):Modifier=graphicsLayer {
+    val w=liquid.wobble.value
+    if(w!=0f && size.width>0f && size.height>0f) {
+        scaleX=1f+.09f*w
+        scaleY=1f-.12f*w
+        transformOrigin=TransformOrigin((liquid.at.x/size.width).coerceIn(0f,1f),(liquid.at.y/size.height).coerceIn(0f,1f))
+    }
+}
+
+/**
  * A rounded rectangle whose edge breathes in three overlapping waves. The wave counts per lap are whole numbers, so
  * the outline closes without a seam; the shape is inset by its amplitude and never leaves its box.
  */
-private fun outline(path:Path,points:FloatArray,size:Size,corner:Float,amp:Float,t:Float,seed:Int) {
+private fun outline(path:Path,points:FloatArray,size:Size,corner:Float,amp:Float,t:Float,seed:Int,
+    at:Offset=Offset.Zero,swell:Float=0f,reach:Float=1f,ripple:Float=0f) {
     val inset=amp
     val w=size.width-2*inset
     val h=size.height-2*inset
@@ -147,7 +233,15 @@ private fun outline(path:Path,points:FloatArray,size:Size,corner:Float,amp:Float
             else->{ s-=2*sw+3*arc+2*sh;corner(r,r,PI) }
         }
         val u=(2*PI*i/n).toFloat()
-        val d=amp*(.55f*sin(3*u+t*1.05f+seed*.7f)+.3f*sin(5*u-t*.83f+seed*1.3f)+.15f*sin(8*u+t*1.61f))
+        var d=amp*(.55f*sin(3*u+t*1.05f+seed*.7f)+.3f*sin(5*u-t*.83f+seed*1.3f)+.15f*sin(8*u+t*1.61f))
+        // The skin swells towards a resting finger, strongest at the nearest stretch of edge.
+        if(swell!=0f) {
+            val dx=inset+x-at.x
+            val dy=inset+y-at.y
+            d+=swell*exp(-(dx*dx+dy*dy)/(2f*reach*reach))
+        }
+        // After a tap, quick waves run round the edge while the drop wobbles.
+        if(ripple!=0f)d+=ripple*sin(7*u-t*3.1f)
         points[2*i]=inset+x+nx*d
         points[2*i+1]=inset+y+ny*d
     }
@@ -167,15 +261,19 @@ private fun hash(i:Int,seed:Int):Float {
 }
 
 /** Gas clouds, dust lanes, stars and a dark reading core, all inside the outline. */
-private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,veil:Float,seed:Int) {
+private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,veil:Float,seed:Int,liquid:Liquid?=null) {
     val w=size.width
     val h=size.height
+    val pull=(liquid?.touch?.value ?: 0f).coerceAtLeast(0f)
+    val at=liquid?.at ?: Offset.Zero
     clipPath(path) {
         drawRect(lerp(Deep,colors[0],.16f))
         for(k in 0 until 4) {
             val c=colors[k%colors.size]
-            val cx=w*(.5f+.5f*sin(t*(.21f+.06f*k)+k*1.9f+seed))
-            val cy=h*(.5f+.62f*sin(t*(.29f+.05f*k)+k*2.7f+seed*.5f))
+            // A resting finger gathers the gas: every cloud leans towards it, the nearer ones more.
+            val lean=pull*(.42f-.07f*k)
+            val cx=w*(.5f+.5f*sin(t*(.21f+.06f*k)+k*1.9f+seed)).let { it+(at.x-it)*lean }
+            val cy=h*(.5f+.62f*sin(t*(.29f+.05f*k)+k*2.7f+seed*.5f)).let { it+(at.y-it)*lean }
             val rx=max(w*(.34f+.07f*sin(t*.37f+k)),h*.85f)
             val ry=h*(.8f+.15f*sin(t*.5f+k*1.3f))
             withTransform({ scale(1f,ry/rx,Offset(cx,cy)) }) {
@@ -194,6 +292,27 @@ private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,v
             val a=.25f+.45f*(.5f+.5f*sin(t*(1.4f+hash(i,seed))+i*2.1f))
             drawCircle(Color.White.copy(a*(.4f+.6f*energy)),(.6f+.7f*hash(i+9,seed)).dp.toPx(),Offset(w*hash(i,seed),h*hash(i+31,seed)))
         }
+        if(liquid!=null) {
+            // Light blooms under the fingertip, bright even on a quiet surface, so every touch is answered.
+            if(pull>.01f) {
+                val r=(30f+16f*pull).dp.toPx()
+                val glow=max(energy,.7f)*pull
+                drawCircle(Brush.radialGradient(0f to lerp(colors[0],Color.White,.55f).copy(glow),.35f to colors[1].copy(.7f*glow),
+                    .7f to colors[2].copy(.25f*glow),1f to Color.Transparent,center=at,radius=r),r,at,blendMode=BlendMode.Screen)
+            }
+            // A soft wave of light runs outwards from where the finger came down and fades as it widens.
+            val age=liquid.ring.value
+            if(age<1f) {
+                val fade=(1f-age)*(1f-age)
+                val band=(10f+8f*age).dp.toPx()
+                val r=4.dp.toPx()+age*max(w,h)*.8f
+                val outer=r+band
+                val c=lerp(colors[0],Color.White,.4f)
+                drawCircle(Brush.radialGradient(0f to Color.Transparent,((r-band)/outer).coerceAtLeast(0f) to Color.Transparent,
+                    (r/outer) to c.copy(.8f*fade),1f to Color.Transparent,center=liquid.ringAt,radius=outer),outer,liquid.ringAt,
+                    blendMode=BlendMode.Screen)
+            }
+        }
         if(veil>0f)drawRect(Deep.copy(veil))
         // The reading core: a soft darkness behind the label, wide enough for the whole line. The colour lives at the edges.
         withTransform({ scale(1f,h/w*2.3f,Offset(w/2,h/2)) }) {
@@ -210,7 +329,7 @@ private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,v
  * [energy] is how vivid the gas is, [veil] darkens it evenly for surfaces with long text, [slosh] is the press.
  */
 internal fun Modifier.nebula(colors:List<Color>,ready:Boolean=true,energy:Float=1f,veil:Float=0f,amp:Dp=2.6.dp,corner:Dp=26.dp,
-    glow:Boolean=true,seed:Int=0,slosh:()->Float={0f}):Modifier=composed {
+    glow:Boolean=true,seed:Int=0,liquid:Liquid?=null,slosh:()->Float={0f}):Modifier=composed {
     val clock=LocalNebula.current
     val path=remember { Path() }
     val points=remember { FloatArray(2*112) }
@@ -219,12 +338,14 @@ internal fun Modifier.nebula(colors:List<Color>,ready:Boolean=true,energy:Float=
         val k=slosh()
         val t=clock.value*(if(ready)1f else .3f)+k*1.6f+seed*.37f
         val a=amp.toPx()*(1f+2.2f*abs(k))
-        outline(path,points,size,corner.toPx(),a,t,seed)
+        if(liquid==null)outline(path,points,size,corner.toPx(),a,t,seed)
+        else outline(path,points,size,corner.toPx(),a,t,seed,liquid.at,liquid.touch.value*4.5.dp.toPx(),
+            max(24.dp.toPx(),size.height*.42f),abs(liquid.wobble.value)*3.dp.toPx())
         val c=if(ready)colors else sleepy
         val e=if(ready)energy else .32f
         if(glow && ready)for((width,alpha) in listOf(16f to .045f,9f to .07f,4f to .11f))
             drawPath(path,c[0].copy(alpha*e),style=Stroke(width.dp.toPx()))
-        clouds(path,c,t,e,veil,seed)
+        clouds(path,c,t,e,veil,seed,liquid)
         val rim=Brush.linearGradient(listOf(c[0].copy(.95f*e),c[1].copy(.5f*e),c[2].copy(.9f*e),c[3].copy(.45f*e)),
             Offset(size.width*(.5f+.5f*sin(t*.3f)),0f),Offset(size.width*(.5f-.5f*sin(t*.3f)),size.height))
         drawPath(path,rim,style=Stroke(1.4.dp.toPx()))
@@ -243,12 +364,15 @@ internal fun Modifier.nebula(colors:List<Color>,ready:Boolean=true,energy:Float=
     val pressed by source.collectIsPressedAsState()
     val calm=LocalCalm.current
     val slosh=rememberSlosh(pressed && ready,calm)
+    val liquid=rememberLiquid()
     val ink=if(ready)NebulaInk else NebulaInk.copy(.62f)
     Box(modifier.heightIn(min=minHeight).widthIn(min=minWidth)
         .springy(source,ready)
+        .jelly(liquid)
         .clickable(source,null,enabled=ready,onClick=onClick)
         .clearAndSetSemantics(semantics)
-        .nebula(colors,ready,energy,veil,amp,corner,glow,seed) { slosh.value }
+        .liquidTouch(liquid,ready)
+        .nebula(colors,ready,energy,veil,amp,corner,glow,seed,liquid) { slosh.value }
         .padding(pad),contentAlignment=Alignment.Center) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(gap)) { content(ink) }
     }
@@ -260,7 +384,9 @@ internal fun Modifier.nebula(colors:List<Color>,ready:Boolean=true,energy:Float=
     val calm=LocalCalm.current
     val energy by androidx.compose.animation.core.animateFloatAsState(if(active).95f else .22f,
         if(calm)androidx.compose.animation.core.snap() else spring(.7f,200f),label="Auswahlnebel")
-    return nebula(colors,true,energy,veil=if(active).1f else .2f,amp=if(active)1.8.dp else 1.2.dp,corner=corner,glow=active,seed=seed)
+    val liquid=rememberLiquid()
+    return jelly(liquid).liquidTouch(liquid)
+        .nebula(colors,true,energy,veil=if(active).1f else .2f,amp=if(active)1.8.dp else 1.2.dp,corner=corner,glow=active,seed=seed,liquid=liquid)
 }
 
 /** A stable wave seed per label, so two buttons side by side never ripple in step. */

@@ -742,13 +742,15 @@ private fun soon(due:Long,now:Long):String {
     val pushed by source.collectIsPressedAsState()
     val calm=LocalCalm.current
     val slosh=rememberSlosh(pushed && ready,calm)
+    val liquid=rememberLiquid()
     val sound=LocalSound.current
     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
         // A round drop of nebula: a different shape from the wide start keys, so the two never compete.
-        Box(Modifier.size(74.dp).testTag("quick").springy(source,ready)
+        Box(Modifier.size(74.dp).testTag("quick").springy(source,ready).jelly(liquid)
             .clickable(source,null,enabled=ready) { sound.cue(Cue.START);start() }
             .clearAndSetSemantics { contentDescription="Schnellrunde starten";role=Role.Button;if(!ready)disabled() }
-            .nebula(Sky,ready,1f,amp=2.6.dp,corner=37.dp,seed=41) { slosh.value },contentAlignment=Alignment.Center) {
+            .liquidTouch(liquid,ready)
+            .nebula(Sky,ready,1f,amp=2.6.dp,corner=37.dp,seed=41,liquid=liquid) { slosh.value },contentAlignment=Alignment.Center) {
             Glyph(23,if(ready)NebulaInk else NebulaInk.copy(.6f),Modifier.size(28.dp))
         }
         Text("LOS",color=if(ready)Iris else Haze,fontFamily=Mono,fontWeight=FontWeight.Bold,fontSize=11.sp,letterSpacing=1.4.sp)

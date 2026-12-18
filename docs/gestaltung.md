@@ -42,6 +42,14 @@ Jeder Knopf ist ein kleines Fenster ins All (`Nebula.kt`):
 
 Alle Nebel laufen an einer gemeinsamen Uhr. Mit **Bewegung reduzieren** steht sie still, Wellen und Schwappen entfallen.
 
+### Berührung
+
+Knöpfe, Antworten und Auswahlflächen spüren den Finger. Ruht er auf dem Nebel, wölbt sich die Haut an der nächsten Stelle zu ihm hin, die Gaswolken ziehen zusammen, unter der Fingerkuppe blüht Licht auf und eine weiche Lichtwelle läuft nach außen. Gleitet der Finger, wandert das Licht mit. Beim Loslassen federt die Haut zurück und schwingt einmal über die Ruhelage hinaus.
+
+Ein ganzer Tipp lässt den Tropfen nachschwingen wie Wackelpudding: erst breiter und flacher, dann schmaler und höher, ein paar Mal, schnell ausklingend, mit dem Drehpunkt dort, wo der Finger lag. Wellen laufen dabei um den Rand. Ein Knopf, der gerade nicht bereit ist, fühlt sich unter dem Finger flüssig an, schwingt aber nicht nach.
+
+Die Berührung wird nur gelesen, nicht verbraucht. Klicks, Schalter und Scrollen funktionieren unverändert, und wer zum Scrollen über einen Knopf wischt, löst kein Nachschwingen aus. Licht und Welle liegen unter dem dunklen Lesekern, die Beschriftung bleibt lesbar. Mit **Bewegung reduzieren** bleibt die Oberfläche still. Die Haptik kommt weiter vom Klick selbst, damit ein Wisch über die Liste nicht bei jedem Knopf vibriert.
+
 ### Lesbarkeit
 
 Die Beschriftung steht immer hell mit weichem Schatten auf einem dunklen Lesekern in der Mitte des Knopfs. Die Farbe lebt an den Rändern. Der Untergrund jedes Nebels ist ein dunkles Blauschwarz, auch im hellen Design. So bleibt der Kontrast unabhängig davon, wohin die Wolken gerade ziehen.
