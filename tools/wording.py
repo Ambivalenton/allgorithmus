@@ -5,39 +5,15 @@ PROMPTS = {
         '„{a}“ – nach welchem Fachbegriff suchst du?',
         '„{a}“ ist die Umschreibung. Welcher Fachausdruck passt dazu?',
         'Wähle die Bezeichnung für „{a}“.',
-        'Welche Beschriftung beschreibt genau diese Funktion? „{a}“',
-        'Eine Lernkarte erklärt „{a}“. Was gehört als Stichwort auf die Vorderseite?',
-        'Was ist unter „{a}“ im Fach zu verstehen?',
+        'Welcher Begriff passt genau zu dieser Beschreibung? „{a}“',
+        'In einer Besprechung wird „{a}“ erklärt. Welchen Fachbegriff notierst du dazu?',
+        'Welcher Fachbegriff steht für „{a}“?',
         'Erkennst du den Begriff an diesem Merkmal? „{a}“',
         'Dein Gegenüber umschreibt einen Begriff als „{a}“. Welchen meint es?',
-        'Du suchst im Register unter „{a}“. Welches Stichwort führt zum passenden Eintrag?',
-        'Welche Option lässt sich durch „{a}“ definieren?',
+        'Eine Kundin fragt nach „{a}“. Wie heißt das fachlich?',
+        'Welcher Begriff wird durch „{a}“ definiert?',
         'Gesucht ist eine Bezeichnung aus dem Fachgebiet. Der Hinweis lautet „{a}“.',
         'Welche der Bezeichnungen deckt sich mit dieser Definition? „{a}“',
-    ),
-    'example': (
-        '{a}\nWie würdest du den beschriebenen Sachverhalt fachlich benennen?',
-        'Was veranschaulicht dieses Beispiel? {a}',
-        '{a}\nWähle die Bezeichnung, die zur Situation passt.',
-        'Welches Konzept erkennst du hier? {a}',
-        '{a}\nAuf welchen Fachbegriff kommt es dabei an?',
-        'Ordne der folgenden Situation den passenden Begriff zu. {a}',
-        '{a}\nWelche der Optionen bezeichnet den beschriebenen Fall?',
-        'Lies den Praxisfall. {a}\nWelche Bezeichnung passt?',
-        '{a}\nUnter welchem Begriff lässt sich der Fall einordnen?',
-        'Wie heißt das in der Fachsprache? {a}',
-        '{a}\nWelcher Begriff erklärt den entscheidenden Punkt?',
-        'Welches Stichwort würdest du bei diesem Beispiel notieren? {a}',
-    ),
-    'pair-definition': (
-        'Zwei Definitionen, zwei Begriffe. Welche passen?\n1. {a}\n2. {b}',
-        'Wähle je eine Bezeichnung zu A und B.\nA · {a}\nB · {b}',
-        'Welche beiden Begriffe grenzen diese Beschreibungen voneinander ab?\n1. {a}\n2. {b}',
-        'Unter welchen Stichwörtern schlägst du diese beiden Definitionen nach?\n1. {a}\n2. {b}',
-        'Für zwei Lernkarten fehlen die Überschriften.\nA · {a}\nB · {b}\nWas gehört auf die Karten?',
-        'Entscheide, welche zwei Fachausdrücke die Stichpunkte bezeichnen.\n1. {a}\n2. {b}',
-        'Die Schulungsfolie enthält zwei Definitionen. Ergänze die zugehörigen Begriffe.\n1. {a}\n2. {b}',
-        'Welche Optionen decken zusammen beide Beschreibungen ab?\nA · {a}\nB · {b}',
     ),
     'pair-example': (
         '{a}\n{b}\nWelche zwei Begriffe passen zu den Beispielen?',
@@ -57,19 +33,19 @@ PROMPTS = {
         '„{a}“ beschreibt den Fachbegriff ___.',
         'Zur Beschreibung „{a}“ passt der Begriff ___.',
         'Die passende Bezeichnung lautet ___. Umschrieben ist damit „{a}“.',
-        'In der Übersicht fehlt das Stichwort. „{a}“ steht dort bei ___.',
+        '„{a}“ – im Betrieb sagt man dazu ___.',
         '___ ist die gesuchte Bezeichnung für „{a}“.',
         'Beim Nachschlagen führt „{a}“ zum Eintrag ___.',
         '„{a}“ lässt sich im Protokoll mit dem Fachwort ___ benennen.',
-        'Ergänze die Bezeichnung in dieser Lernnotiz. „{a}“ gehört zu ___.',
+        'Fachlich heißt „{a}“ ___.',
         'Unter ___ findest du diese Definition. „{a}“',
-        'Die Kurzbeschreibung „{a}“ soll einen Titel bekommen. Er lautet ___.',
+        'Für „{a}“ verwendet man den Begriff ___.',
         'Ziel ist die genaue Bezeichnung. Für „{a}“ lautet sie ___.',
         'Wie formulierst du das fachlich knapp? „{a}“ steht für ___.',
     ),
     'gap-case': (
         '{b}\nIn diesem Beispiel ist ___ der Begriff für „{a}“.',
-        '{b}\nAuf der Lernkarte gehört dieses Beispiel zum Begriff ___. Gemeint ist „{a}“.',
+        '{b}\nDas Beispiel zeigt ___, also „{a}“.',
         'Am Beispiel wird deutlich, was mit „{a}“ gemeint ist. {b}\nDer Fachbegriff lautet ___.',
         'Für den Praxisfall fehlt die Bezeichnung. {b}\n„{a}“ heißt hier ___.',
         '{b}\nPassend zu diesem Fall wird „{a}“ als ___ bezeichnet.',
@@ -91,8 +67,6 @@ PROMPTS = {
 def concept_prompt(form, module, index, a, b=''):
     choices = PROMPTS[form]
     offset = int(module[1:]) * 5 + ord(module[0]) * 3 + index
-    if form == 'example' and a.endswith('?'):
-        return a
     return choices[offset % len(choices)].format(a=a, b=b)
 
 

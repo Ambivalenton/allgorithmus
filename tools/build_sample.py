@@ -12,7 +12,9 @@ from calculations import practice
 from figures import add_figures, add_diagrams
 from exam_practice import add_exam_practice
 from dossiers import add_dossiers
+from syllabus import add_syllabus
 from wording import concept_prompt, term_feedback
+from overlaps import load as load_overlaps, clean
 
 root = pathlib.Path(__file__).resolve().parents[1]
 output = root / 'app/build/generated/catalog/sample.db'
@@ -22,8 +24,22 @@ def lines(name):
     return (root / 'tools' / name).read_text(encoding='utf8').splitlines()
 
 
+def table(name):
+    """CODE|text lines; '#' starts a comment. Used for hand-written feedback and retired codes."""
+    rows = [row.split('|', 1) for row in lines(name) if row.strip() and not row.startswith('#')]
+    codes = [code for code, _ in rows]
+    assert len(codes) == len(set(codes)), name
+    return dict(rows)
+
+
 def build(target):
     prompts, formats, units = set(), Counter(), {}
+    # Hand-written explanations for every option of older choice items, in stored option order.
+    feedback = {code: text.split('~') for code, text in table('feedback.txt').items()}
+    # Items that repeat another item of the catalog without adding a new thinking step.
+    retired = table('retired.txt')
+    assert not feedback.keys() & retired.keys()
+    dropped = set()
     with sqlite3.connect(target) as db:
         db.execute('PRAGMA foreign_keys=ON')
         db.executescript((root / 'app/src/main/assets/catalog.sql').read_text(encoding='utf8'))
@@ -38,6 +54,11 @@ def build(target):
         def add(code, module, fmt, level, prompt, answer, why='', unit='', tol=0,
                 choices=(), groups=(), aliases=(), version=1, ref=None, figure=None,
                 pattern="", option_feedback=(), family_override=None, dossier=None):
+            if code in retired:
+                dropped.add(code)
+                return
+            if choices and not option_feedback and code in feedback:
+                option_feedback = feedback.pop(code)
             subject, topic, area = module
             assert prompt and len(prompt)<=680 and prompt not in prompts, (code,prompt)
             assert answer and why or fmt=='text'
@@ -76,8 +97,6 @@ def build(target):
                 if detail[0] in 'MT': family=code
                 if detail[0]=='Y': activity='anwenden'
                 if detail[0]=='G': activity='benennen'
-            elif code.startswith('R') and code[1:].isdigit():
-                family=topic+'.'+unit
             elif code in ('K000','K002','K300','K301','K302','K303','K312'):
                 skill='bwl.bezugskalkulation.basis'
                 family=code[:3] if code.startswith('K0') else code
@@ -95,7 +114,7 @@ def build(target):
             details=dict(options=choices,right=[choices.index(g[0]) for g in groups] if choices else [],
                 aliases=aliases,criteria=groups,unit=unit,tolerance=float(tol),
                 features=[paper]+[k for k,yes in {'mehrstufig':len(prompt)>155,'Fallakte':code.startswith(('K31','E')), 'Anlage':'Anlage ·' in prompt,
-                    'Einheiten':unit in ('s','kWh','Mbit/s','MB','GB','min'),'Praxisfall':code.startswith(('K','P')) or '-F' in code,
+                    'Einheiten':unit in ('s','kWh','Mbit/s','MB','GB','min'),'Praxisfall':code.startswith(('K','P')) or '-X' in code or '-Y' in code,
                     'Prozent': '%' in prompt or unit=='%', 'Belegauswahl':code in ('K000','K300','K301','K312')}.items() if yes])
             if pattern:
                 details['pattern'] = pattern
@@ -124,7 +143,9 @@ def build(target):
             n = int(code[1:])
             args = code, (subject,topic,'Grundlagen'), int(level)
             def original(fmt, answer, *other, **kwargs):
-                add(args[0], args[1], fmt, args[2], prompt, answer, *other, version=2, **kwargs)
+                # P01 to P20 would otherwise share a family code with the calculation cases P00 to P29.
+                family = 'Grundlagen.'+code if code.startswith('P') else None
+                add(args[0], args[1], fmt, args[2], prompt, answer, *other, version=2, family_override=family, **kwargs)
             if n <= 10:
                 aliases = solution.split(',')
                 original('term', aliases[0], rest[0], aliases=aliases)
@@ -145,6 +166,13 @@ def build(target):
         assert len(briefs)==100
         blanks = {tag: variants for tag,*variants in (r.split('|') for r in lines('gaps.txt'))}
         transfer_cases = dict(line.split('|', 1) for line in lines('transfer_cases.txt'))
+        labels = {}
+        for row in lines('kdm.txt'):
+            if row.startswith('@'):
+                current = labels.setdefault(row[1:4], [])
+            elif not row.startswith('!'):
+                current.append(row.split('|')[0].split(','))
+        overlaps = load_overlaps(labels)
         assert len(transfer_cases) == 166
         for row in lines('kdm.txt'):
             if row.startswith('@'):
@@ -164,23 +192,22 @@ def build(target):
                     # Stable distractors from the same topic. Android reshuffles on each new session.
                     rng = random.Random(tag+suffix)
                     others = rng.sample([i for i in range(12) if i not in targets], 4-len(targets))
+                    others = clean(tag, overlaps, targets, others, tag+suffix+'-clean')
                     order = sorted(targets + others)
                     correct = [concepts[i][0] for i in order if i in targets]
                     why = '\n\n'.join(term_feedback(concepts[i]) for i in targets)
-                    pattern = {'G':'definition', 'F':'example', 'M':'pair-definition'}[suffix[1]]
+                    pattern = 'definition'
                     add(tag+suffix,module,'single' if len(targets)==1 else 'multi',level,question,
                         ' · '.join(v[0] for v in correct),why,choices=[names[i] for i in order],groups=correct,
                         pattern=pattern, option_feedback=[term_feedback(concepts[i], example=False)
                                                           for i in order])
 
-                transfer(add,tag,module,concepts,transfer_cases)
+                indices = [0,3,7,10] if tag in ('A01','A02') else [2,6,11]
+                transfer(add,tag,module,concepts,transfer_cases,overlaps,gapped=indices)
+                # G asks the definition. The practice example appears in the pair item X and in the open
+                # items, so a separate example item (F) would ask the same term with the same cue again.
                 for i,(aliases,meaning,case) in enumerate(concepts):
                     choose(f'-G{i:02}',[i],1,concept_prompt('definition',tag,i,meaning))
-                    choose(f'-F{i:02}',[i],2,concept_prompt('example',tag,i,case))
-                for i in range(4 if tag.startswith('A') and int(tag[1:])<=8 else 5):
-                    a,b = i, i+6
-                    choose(f'-M{i}',[a,b],3,concept_prompt('pair-definition',tag,i,concepts[a][1],concepts[b][1]))
-                indices = [0,3,7,10] if tag in ('A01','A02') else [2,6,11]
                 for i,prompt in zip(indices,blanks.pop(tag),strict=True):
                     aliases, meaning, case = concepts[i]
                     add(f'{tag}-L{i}',module,'term',2,prompt,aliases[0],term_feedback(concepts[i]),aliases=aliases)
@@ -205,8 +232,10 @@ def build(target):
                     answer = marked.replace('[','').replace(']','')
                     add(tag+f'-T{idx}',module,'text',3,prompt,answer,groups=[[v,v] for v in targets])
         assert not briefs and not blanks and not transfer_cases
-        for i,(tag,unit,prompt,result,steps,level) in enumerate(practice()):
-            add(f'R{i+1:03}',units[tag],'number',level,prompt,result,steps,unit)
+        # Two number sets per formula: one to learn, one to check. Each formula is its own family.
+        for i,(tag,unit,prompt,result,steps,level,variant,first) in enumerate(practice()):
+            if variant<2:
+                add(f'R{i+1:03}',units[tag],'number',level,prompt,result,steps,unit,family_override=f'R{first+1:03}')
         # Versioned, ordered three-stage encounters and independent transfer exercises.
         group = -1
         for line in lines("offices.txt"):
@@ -256,8 +285,10 @@ def build(target):
                     add(*item,'single',level,prompt,variants[0],other[-1],choices=[variants[0]]+other[:3],groups=[variants])
         add_figures(add, units)
         add_diagrams(add, units)
-        added = add_exam_practice(add, units) + add_dossiers(add, units)
-        assert len(units)==50 and formats == Counter(term=564, single=3094, multi=854, text=564, number=564) + added, formats
+        added = add_exam_practice(add, units) + add_dossiers(add, units) + add_syllabus(add, units)
+        assert dropped == retired.keys(), retired.keys() - dropped
+        assert not feedback, sorted(feedback)
+        assert len(units)==50 and formats == Counter(single=1191, multi=611, text=512, term=412, number=195) + added, formats
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         print(len(prompts), formats)

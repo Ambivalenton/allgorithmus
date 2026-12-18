@@ -81,7 +81,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)5808 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)3372 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.voyage==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -655,8 +655,9 @@ class FlowTest {
     @Test fun illustratedCardsAndErrorDetails() {
         settle()
         val visual=Filter(visual=true)
-        check(visual.pool(vm.mind,emptySet()).size==86)
-        val cards=listOf("V00A","V01B","V02A","V15A","V04A","V19A","B06-M1","Z01A","Z03A","U018")
+        val illustrated=visual.pool(vm.mind,emptySet()).size
+        check(illustrated==83){"visual=$illustrated"}
+        val cards=listOf("V00A","V01B","V02A","V15A","V04A","V19A","B06-X1","Z01A","Z03A","U018")
         step {quiz(cards)}
         for((i,id) in cards.withIndex()) {
             val q=vm.mind.byId.getValue(id)
@@ -699,7 +700,7 @@ class FlowTest {
     fun newExhibitsStayInTheQuizOnNarrowScreens() {
         settle()
         val cards=vm.mind.bank.filter { it.id.matches(Regex("Z[0-9]{2}A")) }
-        check(cards.size==22)
+        check(cards.size==20)
         step { quiz(cards.map { it.id }) }
         for(q in cards) {
             val figure=checkNotNull(q.exhibit)
