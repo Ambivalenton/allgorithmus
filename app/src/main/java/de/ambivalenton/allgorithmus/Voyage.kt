@@ -105,9 +105,41 @@ const val AUDIT_SHARE=.25
  * VoyageTest. After system 8 they grow polynomially (about system^2.3), as fast as builds with
  * growing modules and stars can grow. The flight gets harder through the questions instead: longer
  * answers, shorter clocks, higher levels. A strong learner with the right modules can go on forever.
+ * The first systems start gently: four new level-1 choice cards reach the first goal even without a
+ * series, so a newcomer may make one mistake. From there [Voyage.ease] follows the player (see [adapt]).
  */
-private val bases=doubleArrayOf(300.0,650.0,1300.0,2200.0,3400.0,5000.0,7000.0,9500.0)
+private val bases=doubleArrayOf(200.0,450.0,900.0,1600.0,2600.0,4000.0,6000.0,8500.0)
 fun baseTarget(system:Int)=if(system<=8)bases[system-1] else bases[7]*(system/8.0).pow(2.3)
+/**
+ * The running difficulty after a fight: goals beaten by far or with turns to spare make the next ones a little higher, close calls a
+ * little lower and defeats clearly lower. The steps are small, so the flight gets harder gently, and the range is
+ * bounded, so neither luck nor a bad day runs away with it.
+ */
+fun adapt(ease:Double,score:Double,target:Double,won:Boolean,used:Int=1,turns:Int=1):Double {
+    // A fight ends as soon as the goal is reached, so turns to spare count as beating it, too.
+    val ratio=(if(target<=0)1.0 else score/target)*sqrt(turns.toDouble()/used.coerceAtLeast(1))
+    // Small steps both ways: a huge first win never makes the next goal much harder, and after defeats it eases
+    // off piece by piece, fight by fight.
+    val step=when {
+        !won->.94
+        ratio<1.15->.98
+        ratio<1.6->1.02
+        else->1.05
+    }
+    return (ease*step).coerceIn(.7,1.5)
+}
+
+/**
+ * The most a fight can bring with its own cards if every answer is right: the strongest printed cards among the
+ * hand and the cards that can be swapped in before the first play, the weakest first so the series multiplies the
+ * strongest. Cards drawn later only add to this.
+ * Modules only add to this, so a target at or below it can always be reached.
+ */
+fun reachable(printed:List<Int>,reach:Int,turns:Int,nova:Boolean,ordered:Boolean):Double {
+    val pool=if(ordered)printed.take(turns) else printed.take(reach).sortedDescending().take(turns).sorted()
+    return pool.withIndex().sumOf { (i,p)->p*streakFactor(i+1)*(if(nova)2.0 else 1.0) }
+}
+
 /** Question level of a system: 1 in systems 1 to 3, then one step every three systems up to 5. */
 fun levelAt(system:Int)=(1+(system-1)/3).coerceIn(1,5)
 /** How well an answer must be known before a choice card is played without options. Falls with every system. */
@@ -132,7 +164,9 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     val nextUid:Int=1,val fights:Int=0,val mix:List<String> = emptyList(),val lastFormat:Format?=null,val streak:Int=0,
     val lastEnergy:Double=0.0,val cards:Int=0,val score:Double=0.0,val stats:Stats=Stats(),
     val nonce:Int=0,val started:Long=0,val tutorial:Boolean=false,val discovered:Set<String> = emptySet(),
-    val site:Int=-1,val visited:List<Int> = emptyList(),val sun:Int=0,val moons:List<Moon> = emptyList()
+    val site:Int=-1,val visited:List<Int> = emptyList(),val sun:Int=0,val moons:List<Moon> = emptyList(),
+    /** The running difficulty: above 1 after goals beaten by far, below 1 after close calls and defeats. */
+    val ease:Double=1.0
 ) {
     val over get()=phase==Phase.OVER
     /** The planetary system of the current stage. */
@@ -222,6 +256,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
         if(comet>=1)t*=1.25
         if(Rule.CONTROLLER in rules)t*=1.5
         t*=1.2.pow(count("ueberstunden"))
+        t*=ease
         return nice(t)
     }
     /** Name of the current destination: the chosen body or the rival. */
@@ -374,7 +409,11 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
     val shields=buildList { if(pilot==Pilot.LUNA)add("Luna"); repeat(count("firewall")){add("Firewall")} }
     // A dwarf planet is a short skirmish: one turn less.
     val turns=turnsFor(rules)-(if(kind==Stop.DWARF)1 else 0)
-    val fight=Fight(kind,target(),turns,turns,swapsFor(rules),cards.take(size),cards.drop(size),rival,rules,shields=shields,subject=subject?.title ?: "",
+    // The goal never exceeds what the dealt cards can reach with every answer right.
+    val printedAll=cards.map { c->mind.byId[c.id]?.let { printed(c,it,0).let { (e,x)->e*x } } ?: 0 }
+    val best=reachable(printedAll,size+swapsFor(rules),turns,Rule.NOVA in rules,Rule.PROJECT in rules)
+    val goal=target().let { t->if(best>0 && t>best)floor(best/10)*10 else t }
+    val fight=Fight(kind,goal,turns,turns,swapsFor(rules),cards.take(size),cards.drop(size),rival,rules,shields=shields,subject=subject?.title ?: "",
         site=landing?.index ?: -1)
     return copy(phase=Phase.FIGHT,fight=fight,nextUid=uid,revenge=revenge-due.toSet(),signals=signals-Signal.DOUBLE_SHIFT,nonce=nonce+1,
         site=landing?.index ?: site,visited=if(landing!=null)visited+landing.index else visited)
@@ -698,6 +737,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
         } else packFor(kind,r2)
     }?.takeIf { it.choices.isNotEmpty() }
     return copy(phase=Phase.RESULT,funds=money,modules=leased,stars=starsNow,hulls=hulls,outcome=outcome,fights=fights+1,pack=reward ?: pack,
+        ease=adapt(ease,f.score,f.target,won,f.turnsMax-f.turns,f.turnsMax),
         stats=stats.copy(won=stats.won+(if(won)1 else 0),lost=stats.lost+(if(won)0 else 1),exams=stats.exams+(if(won && exam)1 else 0)),
         nonce=nonce+1)
 }
@@ -1002,6 +1042,8 @@ fun Voyage.printed(card:Card,q:Exercise,lfStar:Int):Pair<Int,Int> {
     if(pilot==Pilot.NOVA && card.format==Format.FREE)x+=2
     if(pilot==Pilot.NOVA && card.format==Format.CHOICE)e/=2
     if(card.aided)e/=2
+    // The seals that are certain go on the card, so the printed points match a correct answer without a series.
+    if(card.seal==Seal.NEW)x+=1
     if(card.seal==Seal.FOCUS)x*=2
     if(card.seal==Seal.REMATCH)x*=3
     if(card.case)x*=2
