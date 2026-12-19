@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.*
@@ -162,70 +163,67 @@ private fun shapeOf(level:Int)=when(level) {
         else->"Antwort falsch"
     }
     var ignitions by remember(id) { mutableIntStateOf(0) }
+    val listed=picked && !r.expired && r.answer.isNotBlank()
     Box(Modifier.fillMaxSize()) {
         EnergyWave(ignitions)
-        Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(vertical=3.dp),
-            verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Line {
-                if(r.game)Knob(17,"Bordcomputer"){manager.clearFocus();board=true}
-                else Knob(6,if(r.exam.isNotBlank())"Probe beenden" else "Quiz beenden",click=exit)
-                Column(Modifier.weight(1f)) {
-                    Label(when {
-                        r.moon->"MOND · "+r.place.uppercase()
-                        r.game->r.place.uppercase()
-                        r.exam.isNotBlank()->"PRÜFUNGSPROBE"
-                        r.index>=r.planned->r.label.ifBlank { "QUIZ" }+" · ZWEITER ANLAUF"
-                        else->r.label.ifBlank { "QUIZ" }
-                    },if(r.game)Haze else Iris)
-                    // Shrinks instead of cutting off when the badges on the right need room.
-                    BasicText(when {
-                        fight!=null->"Zug ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
-                        r.moon->"Mondaufgabe"
-                        r.index>=r.planned->"Fehler ${r.index-r.planned+1} von ${r.extra}"
-                        else->"Frage ${r.index+1} von ${r.planned}"
-                    },style=TextStyle(color=Milk,fontFamily=Display,fontWeight=FontWeight.SemiBold,fontSize=16.sp,lineHeight=20.sp),
-                        maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(10.sp,16.sp,.5.sp))
-                }
-                if(v!=null && !r.moon && v.streak>0)StreakBadge(v.streak)
-                if(v!=null)Funds(v.funds)
-                if(r.budget>0)Text("%d:%02d".format(budget/60000,(budget/1000)%60),color=if(budget<300_000)Rose else Honey,style=numerals,
-                    fontWeight=FontWeight.Bold,fontSize=16.sp)
-                if(r.clock>0 && !r.feedback)ClockRing(left,r.clock)
-                Knob(9,if(mark)"Markierung entfernen" else "Frage merken",on=mark){vm.mark(q.id)}
+        Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        // The top stays put: menu, where you are, the badges and the bookmark.
+        Line {
+            if(r.game)Knob(17,"Bordcomputer"){manager.clearFocus();board=true}
+            else Knob(6,if(r.exam.isNotBlank())"Probe beenden" else "Quiz beenden",click=exit)
+            Column(Modifier.weight(1f)) {
+                Label(when {
+                    r.moon->"Mond · "+r.place
+                    r.game->r.place
+                    r.exam.isNotBlank()->"Prüfungsprobe"
+                    r.index>=r.planned->r.label.ifBlank { "Quiz" }+" · Zweiter Anlauf"
+                    else->r.label.ifBlank { "Quiz" }
+                },Haze)
+                // Shrinks instead of cutting off when the badges on the right need room.
+                BasicText(when {
+                    fight!=null->"Zug ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
+                    r.moon->"Mondaufgabe"
+                    r.index>=r.planned->"Fehler ${r.index-r.planned+1} von ${r.extra}"
+                    else->"Frage ${r.index+1} von ${r.planned}"
+                },style=TextStyle(color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp),
+                    maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(10.sp,16.sp,.5.sp))
             }
-            val last=fight?.last?.takeIf { r.feedback && it.card.id==q.id }
-            when {
-                last!=null->IgnitionCascade(last,fight.target,s.meta.speed)
-                fight!=null->TargetGauge(fight.score,fight.target)
-                else->WaveTrack(progress,signal=if(answered)1 else if(r.feedback)-1 else 0,slots=if(r.exam.isBlank())r.planned else 0,
-                    marks=r.results.take(r.planned),height=30.dp)
-            }
+            if(v!=null && !r.moon && v.streak>0)StreakBadge(v.streak)
+            if(v!=null)Funds(v.funds)
+            if(r.budget>0)Text("%d:%02d".format(budget/60000,(budget/1000)%60),color=if(budget<300_000)Rose else Honey,style=numerals,
+                fontWeight=FontWeight.Bold,fontSize=16.sp)
+            if(r.clock>0 && !r.feedback)ClockRing(left,r.clock)
+            Knob(9,if(mark)"Markierung entfernen" else "Frage merken",on=mark){vm.mark(q.id)}
+        }
+        val last=fight?.last?.takeIf { r.feedback && it.card.id==q.id }
+        when {
+            last!=null->IgnitionCascade(last,fight.target,s.meta.speed)
+            fight!=null->TargetGauge(fight.score,fight.target)
+            else->WaveTrack(progress,signal=if(answered)1 else if(r.feedback)-1 else 0,slots=if(r.exam.isBlank())r.planned else 0,
+                marks=r.results.take(r.planned),height=26.dp)
+        }
+        // The middle holds the question and the answers. It is laid out to fit; only a very long case scrolls.
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             QuestionCard(accent) {
                 Line {
-                    Box(Modifier.size(38.dp).drawBehind { orb(accent,true) },contentAlignment=Alignment.Center) {
-                        if(playing!=null)Text(playing.format.title.take(1),color=Deep,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=17.sp)
-                        else Glyph(q.kind.symbol(),Deep,Modifier.size(20.dp))
+                    Box(Modifier.size(30.dp).drawBehind { orb(accent,true) },contentAlignment=Alignment.Center) {
+                        if(playing!=null)Text(playing.format.title.take(1),color=Deep,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=14.sp)
+                        else Glyph(q.kind.symbol(),Deep,Modifier.size(16.dp))
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=18.sp)
-                        Text(listOf(q.subject.takeUnless { it==q.topic },q.focus,q.levelName).filterNotNull().joinToString(" · "),
-                            color=Haze,fontSize=12.sp,lineHeight=16.sp)
+                        Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=18.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        Text(listOf(q.subject.takeUnless { it==q.topic },q.levelName).filterNotNull().joinToString(" · "),
+                            color=Haze,fontSize=12.sp,lineHeight=15.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
                     }
-                    Text("LF ${q.field}",color=accent,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
+                    if(playing!=null && !r.feedback && v!=null) {
+                        val printed=remember(playing,v.stars) { v.printed(playing,q,vm.stars[q.field] ?: 0) }
+                        Thrust(printed.first.toDouble(),printed.second.toDouble(),13)
+                    } else Text("LF ${q.field}",color=accent,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=12.sp)
                 }
-                if(playing!=null && !r.feedback && v!=null) {
-                    val printed=remember(playing,v.stars) { v.printed(playing,q,vm.stars[q.field] ?: 0) }
-                    Line {
-                        Text(playing.format.title,color=formatTint(playing.format),fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
-                        if(playing.seal!=Seal.NONE)Text("· "+playing.seal.title,color=tint(playing.seal),fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
-                        Spacer(Modifier.weight(1f))
-                        Thrust(printed.first.toDouble(),printed.second.toDouble(),14)
-                    }
-                    if(v.ping) {
-                        val p=remember(q.id) { vm.mind.forecast(q,System.currentTimeMillis(),playing.format.typed).mix }
-                        Copy("Ping · Erfolgsprognose ${(p*100).roundToInt()} %",Sea,13)
-                    }
+                if(playing!=null && !r.feedback && v!=null && (playing.seal!=Seal.NONE || v.ping)) {
+                    val p=if(v.ping)remember(q.id) { vm.mind.forecast(q,System.currentTimeMillis(),playing.format.typed).mix } else null
+                    Text(listOfNotNull(playing.seal.takeIf { it!=Seal.NONE }?.title,p?.let { "Erfolgsprognose ${(it*100).roundToInt()} %" }).joinToString(" · "),
+                        color=if(playing.seal!=Seal.NONE)tint(playing.seal) else Sea,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
                 }
                 Prompt(parts.first(),q,r,variant)
                 q.dossier?.let { dossier->
@@ -249,29 +247,24 @@ private fun shapeOf(level:Int)=when(level) {
             if(r.rating) {
                 SelfRating(q,r,vm.busy){vm.rate(it)}
             } else if(r.feedback) {
-                if(picked && !r.expired && r.answer.isNotBlank()) Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                // After the check the answers shrink: the right one and your choice stay readable, the rest step back.
+                if(listed) Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
                     for((pos,i) in order.withIndex()) {
                         val right=i in q.right
                         val chose=i in picks
                         val reason=if(chose && !right)q.optionFeedback.getOrNull(i).orEmpty() else ""
                         OptionTile(pos,optionText(q,i,removed),if(namedOffers)null else ('A'+pos).toString(),
-                            when { right->Pick.RIGHT;chose->Pick.WRONG;else->Pick.MUTED },variant,reason,"option-$i",null)
+                            when { right->Pick.RIGHT;chose->Pick.WRONG;else->Pick.MUTED },variant,reason,"option-$i",true,null)
                     }
-                }
-                Solution(q,r,v?.pilot,variant,listed=picked && !r.expired && r.answer.isNotBlank())
-                if(r.newDay)Arrival(variant,if(answered)570 else 820){DailyBadge(s,true)}
+                } else Solution(q,r,v?.pilot,variant)
             } else if(!revealed && !type) {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(GlassFill).background(Iris.copy(.1f)).padding(18.dp),
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(GlassFill).border(1.dp,Hairline,RoundedCornerShape(20.dp)).padding(18.dp),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Glyph(G.SHIELD,Iris,Modifier.size(30.dp))
                     Title("Firewall",19)
                     Copy("Erst erinnern, dann wiedererkennen: Die Optionen erscheinen gleich.",Milk,14)
                 }
             } else {
-                if(q.choice && !focus)Line {
-                    Label(if(q.right.size==2)"ZWEI ANTWORTEN" else "EINE ANTWORT",Haze,Modifier.weight(1f))
-                    NebulaChip(if(type)"Auswahl zeigen" else "Selbst schreiben") { type=!type;picks=intArrayOf();value="" }
-                }
                 AnimatedContent(type,label="Antwortform") { written->
                     if(written)Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         val label=when(q.kind) {
@@ -282,7 +275,7 @@ private fun shapeOf(level:Int)=when(level) {
                             else->"Deine Antwort"
                         }
                         OutlinedTextField(value,{if(it.length<=1800)value=it},Modifier.fillMaxWidth().testTag("answer"),
-                            label={Text(label)},minLines=if(q.open)4 else 1,maxLines=8,shape=RoundedCornerShape(20.dp),
+                            label={Text(label)},minLines=if(q.open)4 else 1,maxLines=8,shape=RoundedCornerShape(16.dp),
                             textStyle=androidx.compose.ui.text.TextStyle(fontSize=18.sp,lineHeight=24.sp,color=Milk),
                             colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=accent,unfocusedBorderColor=Haze.copy(.4f),
                                 focusedContainerColor=Panel.copy(.72f),unfocusedContainerColor=Panel.copy(.55f),focusedLabelColor=accent,cursorColor=accent),
@@ -292,11 +285,12 @@ private fun shapeOf(level:Int)=when(level) {
                         if(q.open)Copy("Danach vergleichst du mit der Musterlösung und bewertest deine Antwort selbst.",size=13)
                         if(r.aid)Copy("Anfang · "+q.right.map { q.options[it] }.ifEmpty { listOf(q.solution) }.joinToString(" / "){it.take(1)+"…"},Honey)
                     } else Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        if(q.right.size==2)Label("Zwei Antworten",Haze)
                         for((pos,i) in order.withIndex()) {
                             val chosen=i in picks
                             Arrival(variant+pos%2,35*pos) {
                                 OptionTile(pos,optionText(q,i,removed),if(namedOffers)null else ('A'+pos).toString(),
-                                    if(i in removed)Pick.MUTED else if(chosen)Pick.CHOSEN else Pick.IDLE,variant,"","option-$i",
+                                    if(i in removed)Pick.MUTED else if(chosen)Pick.CHOSEN else Pick.IDLE,variant,"","option-$i",false,
                                     if(i in removed)null else {{
                                         sound.cue(Cue.TAP)
                                         picks=when {
@@ -310,8 +304,15 @@ private fun shapeOf(level:Int)=when(level) {
                         }
                     }
                 }
+                // Writing instead of choosing: a quiet text link, so the keys below keep their room.
+                if(q.choice && !focus)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
+                    TextButton({ sound.cue(Cue.TAP);type=!type;picks=intArrayOf();value="" },Modifier.heightIn(min=40.dp)) {
+                        Glyph(if(type)1 else 18,Iris,Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(if(type)"Auswahl zeigen" else "Selbst schreiben",color=Iris,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
+                    }
+                }
             }
-            Spacer(Modifier.height(3.dp))
         }
         if(r.rating) {
             // The rating buttons sit inside the panel above.
@@ -320,7 +321,7 @@ private fun shapeOf(level:Int)=when(level) {
             val paid=r.game && !r.moon
             val tipShown=!r.aid && (r.options>2 || type) && r.exam.isBlank() && !(r.game && Rule.COMMISSION in rules)
             if(certaintyOn) {
-                Label("WIE SICHER BIST DU? · LERNPUNKTE",Haze)
+                Label("Wie sicher bist du?",Haze)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     for(level in 1..3)CertaintyButton(level,canAnswer && !vm.busy,Modifier.weight(1f)){ sound.cue(Cue.TAP);submit(level) }
                 }
@@ -338,7 +339,7 @@ private fun shapeOf(level:Int)=when(level) {
         } else {
             val end=r.results.size==r.ids.size && !vm.relearns(r)
             val tone=if(q.open)Iris else if(answered)Sea else Rose
-            FeedbackDock(message,tone,answered,q.open,r,v?.pilot) {
+            FeedbackDock(message,tone,answered,q.open,r,q,v?.pilot,if(r.newDay)s else null) {
                 Action(when {
                     r.moon->"Zum Shop"
                     r.game && v?.phase==Phase.RESULT->"Zur Auswertung"
@@ -361,14 +362,13 @@ private fun optionText(q:Exercise,i:Int,removed:List<Int>)=when {
 }
 
 /**
- * The question stands free on the sky: no card, no frame, only a faint pool of its colour behind the words.
- * Nothing competes with the text.
+ * The question sits in a calm frame: a dark, even panel with a fine edge in its subject colour. The frame holds the
+ * text together against the moving sky without competing with it.
  */
 @Composable private fun QuestionCard(accent:Color,content:@Composable ColumnScope.()->Unit) {
-    Column(Modifier.fillMaxWidth().drawBehind {
-        drawOval(Brush.radialGradient(listOf(accent.copy(.11f),Color.Transparent),Offset(size.width*.32f,size.height*.4f),size.maxDimension*.62f),
-            Offset(-size.width*.25f,-size.height*.2f),Size(size.width*1.3f,size.height*1.4f))
-    }.padding(horizontal=2.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
+    val shape=RoundedCornerShape(20.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(Panel.copy(.82f)).border(1.dp,accent.copy(.28f),shape)
+        .padding(horizontal=14.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
 }
 
 /** A glowing orb that carries a letter or mark: the same round light everywhere a choice is named. */
@@ -391,7 +391,7 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
  * One answer as a tile with a coloured letter. Choosing pops it; after the check the right answer turns green,
  * a wrong choice turns red, shakes once and explains itself.
  */
-@Composable internal fun OptionTile(pos:Int,text:String,letter:String?,state:Pick,variant:Int,reason:String,tag:String,click:(()->Unit)?) {
+@Composable internal fun OptionTile(pos:Int,text:String,letter:String?,state:Pick,variant:Int,reason:String,tag:String,compact:Boolean=false,click:(()->Unit)?) {
     val calm=LocalCalm.current
     val mark=letterTints[pos%6]
     val tone=when(state) { Pick.RIGHT->Sea;Pick.WRONG->Rose;Pick.CHOSEN->mark;else->mark }
@@ -426,9 +426,10 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
         .then(if(click!=null)Modifier.clickable(source,null,onClick=click) else Modifier)
         .liquidTouch(liquid,click!=null)
         .nebula(colors,true,energy,veil=.16f,amp=1.7.dp,corner=22.dp,glow=active,seed=pos*7+3,liquid=liquid) { slosh.value }
-        .heightIn(min=56.dp).padding(horizontal=14.dp,vertical=9.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        .heightIn(min=if(compact && state==Pick.MUTED)38.dp else if(compact)46.dp else 54.dp)
+        .padding(horizontal=12.dp,vertical=if(compact)5.dp else 8.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(34.dp).drawBehind { orb(glow,active) },contentAlignment=Alignment.Center) {
+            Box(Modifier.size(if(compact && state==Pick.MUTED)24.dp else 30.dp).drawBehind { orb(glow,active) },contentAlignment=Alignment.Center) {
                 AnimatedContent(state,transitionSpec={
                     (scaleIn(spring(.5f,420f),.25f)+fadeIn()) togetherWith (scaleOut()+fadeOut())
                 },label="Treffer") { st->
@@ -436,17 +437,19 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
                         Pick.CHOSEN,Pick.RIGHT->Glyph(5,Deep)
                         Pick.WRONG->Glyph(6,Deep)
                         else->if(letter==null)Box(Modifier.size(14.dp).border(1.5.dp,lerp(glow,Color.White,.5f),CircleShape))
-                            else Text(letter,color=lerp(glow,Color.White,.6f),fontFamily=Mono,fontWeight=FontWeight.Bold,fontSize=14.sp)
+                            else Text(letter,color=lerp(glow,Color.White,.6f),fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp)
                     }
                 }
             }
-            Text(text,Modifier.weight(1f),color=NebulaInk,fontSize=17.sp,lineHeight=22.sp,fontWeight=FontWeight.Medium,
-                style=TextStyle(shadow=NebulaShadow))
+            val muted=compact && state==Pick.MUTED
+            Text(text,Modifier.weight(1f),color=NebulaInk.copy(if(muted).8f else 1f),fontSize=if(muted)14.sp else if(compact)16.sp else 17.sp,
+                lineHeight=if(muted)18.sp else 21.sp,fontWeight=FontWeight.Medium,style=TextStyle(shadow=NebulaShadow),
+                maxLines=if(muted)1 else Int.MAX_VALUE,overflow=TextOverflow.Ellipsis)
             val verdict=lerp(glow,Color.White,.45f)
-            if(state==Pick.RIGHT && click==null)Text("Richtig",color=verdict,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
-            if(state==Pick.WRONG)Text("Deine Wahl",color=verdict,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
+            if(state==Pick.RIGHT && click==null)Text("Richtig",color=verdict,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
+            if(state==Pick.WRONG)Text("Deine Wahl",color=verdict,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
         }
-        if(reason.isNotBlank())Text(reason,Modifier.padding(start=46.dp),color=NebulaInk.copy(.88f),fontSize=14.sp,lineHeight=19.sp,
+        if(reason.isNotBlank())Text(reason,Modifier.padding(start=42.dp),color=NebulaInk.copy(.88f),fontSize=14.sp,lineHeight=19.sp,
             style=TextStyle(shadow=NebulaShadow))
     }
 }
@@ -509,7 +512,7 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
             if(!calm)scope.launch { recoil.snapTo(1f);recoil.animateTo(0f,spring(.32f,420f)) }
             click()
         }) { ink->
-        Text("Zünden",Modifier.weight(1f),color=ink,fontFamily=Prose,fontWeight=FontWeight.ExtraBold,fontSize=18.sp,style=TextStyle(shadow=NebulaShadow))
+        Text("Zünden",Modifier.weight(1f),color=ink,fontFamily=Prose,fontWeight=FontWeight.ExtraBold,fontSize=18.sp,maxLines=1,style=TextStyle(shadow=NebulaShadow))
         Glyph(15,ink)
     }
 }
@@ -549,31 +552,38 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
 /** The quiet colours of "Weiß ich nicht": dusk blue, lilac and a little teal. */
 private val Cool=listOf(Color(0xff5d7bd8),Color(0xff8a6ee0),Color(0xff3fb3c4),Color(0xff9aa6c8))
 
-/** After the check: the verdict stays in view at the bottom, with the way on. */
-@Composable private fun FeedbackDock(message:String,tone:Color,ok:Boolean,open:Boolean,r:Round,pilot:Pilot?,action:@Composable ()->Unit) {
+/**
+ * After the check: verdict, explanation and the way on stay together at the bottom, always in view. Nobody has to
+ * scroll to learn why an answer was right or wrong.
+ */
+@Composable private fun FeedbackDock(message:String,tone:Color,ok:Boolean,open:Boolean,r:Round,q:Exercise,pilot:Pilot?,day:Save?,action:@Composable ()->Unit) {
     val calm=LocalCalm.current
     val rise=remember(r.seed,r.index) { Animatable(if(calm)1f else 0f) }
-    LaunchedEffect(rise) { if(!calm)rise.animateTo(1f,spring(.62f,330f)) }
-    val shape=RoundedCornerShape(26.dp)
-    Column(Modifier.fillMaxWidth().graphicsLayer { translationY=(1f-rise.value)*60.dp.toPx();alpha=rise.value.coerceIn(0f,1f) }
-        .clip(shape).background(GlassFill).background(Brush.verticalGradient(listOf(tone.copy(.24f),tone.copy(.08f))))
-        .border(1.dp,tone.copy(.5f),shape).padding(12.dp)
+    LaunchedEffect(rise) { if(!calm)rise.animateTo(1f,spring(.8f,330f)) }
+    val shape=RoundedCornerShape(20.dp)
+    Column(Modifier.fillMaxWidth().graphicsLayer { translationY=(1f-rise.value)*40.dp.toPx();alpha=rise.value.coerceIn(0f,1f) }
+        .clip(shape).background(Panel.copy(.9f)).border(1.dp,tone.copy(.4f),shape).padding(14.dp)
         .semantics(mergeDescendants=false) { liveRegion=LiveRegionMode.Polite },verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             if(ok && !open && pilot!=null) {
-                val pop=remember{Animatable(if(calm)1f else .38f)}
-                LaunchedEffect(Unit){if(!calm)pop.animateTo(1f,spring(.42f,305f))}
-                Mascot(pilot,Modifier.size(44.dp).graphicsLayer { scaleX=pop.value;scaleY=scaleX;rotationZ=(1f-pop.value)*48f },mood=Mood.CHEER)
-            } else Box(Modifier.size(40.dp).background(tone,CircleShape),contentAlignment=Alignment.Center) {
-                Glyph(if(open)18 else if(ok)5 else 6,Ink,Modifier.size(22.dp))
+                val pop=remember{Animatable(if(calm)1f else .5f)}
+                LaunchedEffect(Unit){if(!calm)pop.animateTo(1f,spring(.5f,305f))}
+                Mascot(pilot,Modifier.size(36.dp).graphicsLayer { scaleX=pop.value;scaleY=scaleX },mood=Mood.CHEER)
+            } else Box(Modifier.size(28.dp).background(tone,CircleShape),contentAlignment=Alignment.Center) {
+                Glyph(if(open)18 else if(ok)5 else 6,Ink,Modifier.size(16.dp))
             }
-            Column(Modifier.weight(1f)) {
-                Text(message,color=tone,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=19.sp,maxLines=1)
-                val points=Certainty.of(r.certainty)?.points(ok)
-                Text(listOfNotNull("${r.spent/1000} s",points?.takeIf { r.certainty>0 && !open }?.let { (if(it>0)"+$it" else "$it")+" Lernpunkte" },
-                    if(r.aid)"mit Tipp" else null).joinToString(" · "),color=Milk.copy(.8f),fontSize=13.sp)
-            }
+            Text(message,Modifier.weight(1f),color=tone,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=18.sp,maxLines=1)
+            val points=Certainty.of(r.certainty)?.points(ok)
+            Text(listOfNotNull(
+                "${r.spent/1000} s",
+                points?.takeIf { r.certainty>0 && !open }?.let { (if(it>0)"+$it" else "$it")+" Lernpunkte" },
+                if(r.aid)"mit Tipp" else null,
+                day?.let { "+1 Lerntag" }).joinToString(" · "),color=Haze,fontSize=12.sp,maxLines=1)
         }
+        if(q.why.isNotBlank() && !open) {
+            Text(q.why,color=Milk,fontSize=15.sp,lineHeight=21.sp)
+        }
+        if(!ok && !open && q.pitfall.isNotBlank())Text("Typischer Denkfehler: "+q.pitfall,color=Honey,fontSize=13.sp,lineHeight=18.sp)
         action()
     }
 }

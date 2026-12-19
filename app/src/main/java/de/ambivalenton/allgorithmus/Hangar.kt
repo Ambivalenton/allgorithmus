@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.geometry.*
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import kotlin.math.*
 
 /** Days until the next exam, if the learner entered one. */
@@ -40,13 +41,18 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
     val fx=LocalSound.current
     val today=rememberToday()
     val accent=palette[current%6]
-    Screen(16) {
+    var log by rememberSaveable { mutableStateOf(false) }
+    if(log)Logbook(vm,s,today,lab) { log=false }
+    // One screen: crew on the stage, choice of crew and flight below, the start key at the bottom. Records, ranking
+    // and the guide live in the logbook.
+    Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Line {
             AllgorithmusMark()
             Column(Modifier.weight(1f)) {
-                Label("ALLGORITHMUS",Milk)
+                Title("Allgorithmus",18)
                 Copy("Lernflug für KDM-Azubis",size=12)
             }
+            Knob(G.FLAG,"Logbuch: Rekorde, Rangliste und Anleitung"){log=true}
             Knob(2,"Lernprofil und Pakete",Iris){vm.profilePage=0;lab()}
             Knob(17,"Design und Bewegung"){vm.profilePage=3;lab()}
         }
@@ -54,14 +60,10 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
             Copy(meta.notice,Milk)
             TextButton({vm.dismissNotice()}){Text("Verstanden")}
         }
-        Column {
-            Label("STERNENREISE",accent)
-            Text("Wie weit trägt dein Wissen?",style=androidx.compose.ui.text.TextStyle(
-                brush=Brush.linearGradient(listOf(Milk,lerp(Milk,accent,.75f))),fontFamily=Display,fontWeight=FontWeight.Black,
-                fontSize=26.sp,lineHeight=31.sp,letterSpacing=(-.4).sp))
-        }
-        Box(Modifier.fillMaxWidth().heightIn(max=300.dp).aspectRatio(1.3f)) {
+        Box(Modifier.fillMaxWidth().weight(1f).heightIn(min=140.dp)) {
             HangarStage(pilot,open,accent,Modifier.fillMaxSize())
+            Box(Modifier.align(Alignment.CenterStart)) { Knob(G.BACK,"Vorherige Crew",accent){current=(current-1).mod(Pilot.entries.size)} }
+            Box(Modifier.align(Alignment.CenterEnd)) { Knob(3,"Nächste Crew",accent){current=(current+1)%Pilot.entries.size} }
             if(!open)Row(Modifier.align(Alignment.BottomCenter).clip(RoundedCornerShape(14.dp)).background(GlassFill)
                 .border(1.dp,Honey.copy(.4f),RoundedCornerShape(14.dp)).padding(horizontal=12.dp,vertical=7.dp),
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -69,101 +71,98 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
                 Text(pilot.unlock!!.text,color=Honey,fontSize=12.sp,fontWeight=FontWeight.SemiBold,maxLines=2)
             }
         }
-        Line {
-            Knob(G.BACK,"Vorherige Crew",accent){current=(current-1).mod(Pilot.entries.size)}
-            Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
-                AnimatedContent(pilot,transitionSpec={
-                    val dir=if(targetState.ordinal>initialState.ordinal)1 else -1
-                    (slideInHorizontally { it/3*dir }+fadeIn()) togetherWith (slideOutHorizontally { -it/3*dir }+fadeOut())
-                },label="Crewname") { p->
-                    Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                        Title(p.title,28)
-                        Label(p.species.uppercase(),palette[p.ordinal%6])
-                    }
+        AnimatedContent(pilot,transitionSpec={
+            val dir=if(targetState.ordinal>initialState.ordinal)1 else -1
+            (slideInHorizontally { it/4*dir }+fadeIn()) togetherWith (slideOutHorizontally { -it/4*dir }+fadeOut())
+        },label="Crewname") { p->
+            Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment=Alignment.Bottom,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Title(p.title,24)
+                    Text(p.species,Modifier.padding(bottom=3.dp),color=palette[p.ordinal%6],fontWeight=FontWeight.SemiBold,fontSize=13.sp)
                 }
+                Text(p.power,color=Milk.copy(.85f),fontSize=14.sp,lineHeight=19.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center,
+                    minLines=2,maxLines=2)
             }
-            Knob(3,"Nächste Crew",accent){current=(current+1)%Pilot.entries.size}
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical=6.dp),
-            horizontalArrangement=Arrangement.spacedBy(10.dp,Alignment.CenterHorizontally)) {
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally)) {
             Pilot.entries.forEachIndexed { i,p->
                 val free=vm.pilotOpen(p)
                 val on=i==current
                 val ring=palette[i%6]
-                val radius by animateDpAsState(if(on)16.dp else 24.dp,spring(.55f,380f),label="Helm")
-                val lift by animateDpAsState(if(on)(-4).dp else 0.dp,spring(.5f,420f),label="Helmhub")
-                Box(Modifier.offset { IntOffset(0,lift.roundToPx()) }.size(54.dp)
+                Box(Modifier.weight(1f).aspectRatio(1f).widthIn(max=50.dp)
                     .semantics(mergeDescendants=true) {contentDescription=p.title+if(free)"" else ", gesperrt";selected=on}
                     .clickable { fx.cue(Cue.TAP);current=i }.testTag("pilot-$i")) {
-                    Box(Modifier.size(50.dp).clip(RoundedCornerShape(radius))
-                        .background(if(on)Brush.verticalGradient(listOf(ring.copy(.38f),ring.copy(.12f))) else GlassFill)
-                        .border(if(on)2.dp else 1.dp,if(on)SolidColor(ring) else Hairline,RoundedCornerShape(radius))) {
+                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))
+                        .background(if(on)SolidColor(ring.copy(.2f)) else GlassFill)
+                        .border(if(on)2.dp else 1.dp,if(on)SolidColor(ring) else Hairline,RoundedCornerShape(14.dp))) {
                         Mascot(p,Modifier.fillMaxSize().padding(4.dp).graphicsLayer { alpha=if(free)1f else .4f },false)
                     }
-                    if(!free)Box(Modifier.align(Alignment.BottomEnd).size(22.dp).background(Night,CircleShape).border(1.5.dp,Honey,CircleShape),
-                        contentAlignment=Alignment.Center) { Glyph(10,Honey,Modifier.size(13.dp)) }
+                    if(!free)Box(Modifier.align(Alignment.BottomEnd).size(18.dp).background(Night,CircleShape).border(1.5.dp,Honey,CircleShape),
+                        contentAlignment=Alignment.Center) { Glyph(10,Honey,Modifier.size(11.dp)) }
                 }
             }
         }
-        Tile {
-            Line {
-                Glyph(19,accent,Modifier.size(20.dp))
-                Label("TALENT",accent,Modifier.weight(1f))
-            }
-            AnimatedContent(pilot,label="Talent") { Copy(it.power,Milk,15) }
-        }
-        Label("FLUGMODUS",Haze)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             for(t in Tour.entries) key(t) {
                 val active=t==tour
                 val tone=when(t){Tour.ENDLESS->Iris;Tour.DAILY->Honey;Tour.TRIAL->Sea}
                 val source=remember { MutableInteractionSource() }
-                Column(Modifier.weight(1f).springy(source).choice(active,tone,20.dp,t.ordinal*31+5)
+                Row(Modifier.weight(1f).springy(source).choice(active,tone,16.dp,t.ordinal*31+5)
                     .semantics {selected=active}.clickable(source,null) { fx.cue(Cue.TAP);tour=t }.testTag("tour-${t.name}")
-                    .heightIn(min=60.dp).padding(horizontal=6.dp,vertical=8.dp),
-                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                    Glyph(when(t){Tour.ENDLESS->25;Tour.DAILY->G.CALENDAR;Tour.TRIAL->22},if(active)NebulaInk else lerp(nebulaOf(tone)[0],Color.White,.35f),Modifier.size(18.dp))
+                    .heightIn(min=48.dp).padding(horizontal=8.dp,vertical=6.dp),
+                    horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.CenterVertically) {
+                    Glyph(when(t){Tour.ENDLESS->25;Tour.DAILY->G.CALENDAR;Tour.TRIAL->22},if(active)NebulaInk else lerp(tone,Color.White,.3f),Modifier.size(16.dp))
                     BasicText(t.title,style=androidx.compose.ui.text.TextStyle(color=NebulaInk,fontFamily=Prose,
                         fontWeight=FontWeight.Bold,fontSize=13.sp,shadow=NebulaShadow),maxLines=1,
                         autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(9.sp,13.sp,.5.sp))
                 }
             }
         }
-        AnimatedContent(tour,label="Flugtext") { Copy(it.text,size=13) }
-        if(meta.comet>0 && tour==Tour.ENDLESS)Tile(tint=Rose.copy(.08f)) {
-            Line {
-                Column(Modifier.weight(1f)) {
-                    Label("KOMETENSTUFE",Rose)
-                    Title(if(comet==0)"Ohne Kometen" else "Stufe $comet",20)
-                }
-                Knob(G.MINUS,"Stufe senken"){if(comet>0)comet--}
-                Knob(12,"Stufe erhöhen",Rose){if(comet<meta.comet)comet++}
+        if(meta.comet>0 && tour==Tour.ENDLESS)Line {
+            Column(Modifier.weight(1f)) {
+                Text(if(comet==0)"Ohne Kometen" else "Kometenstufe $comet",color=if(comet>0)Rose else Milk,fontWeight=FontWeight.Bold,fontSize=15.sp)
+                Text(if(comet>0)cometRules.take(comet).joinToString(" · ") else Tour.ENDLESS.text,color=Haze,fontSize=12.sp,maxLines=1,
+                    overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
-            if(comet>0)Copy(cometRules.take(comet).joinToString(" · "),Milk,13)
-        }
+            Knob(G.MINUS,"Stufe senken"){if(comet>0)comet--}
+            Knob(12,"Stufe erhöhen",Rose){if(comet<meta.comet)comet++}
+        } else AnimatedContent(tour,label="Flugtext") { Text(it.text,color=Haze,fontSize=13.sp,maxLines=1) }
         Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy && open,accent,23){vm.launch(pilot,tour,comet)}
-        Records(s)
-        countdown(meta,today)?.let { (name,days)->
-            Line(Modifier.clip(RoundedCornerShape(22.dp)).background(Volt.copy(.12f)).border(1.dp,Volt.copy(.3f),RoundedCornerShape(22.dp))
-                .clickable {vm.profilePage=0;lab()}.padding(12.dp)) {
-                Glyph(G.CALENDAR,Volt)
-                Column(Modifier.weight(1f)) {
-                    Title(if(days==0L)"$name ist heute" else "$name in $days Tagen",17,Volt)
-                    Copy("Die Lernplanung gewichtet die Prüfungsbereiche danach.",size=12)
+        if(!vm.hasGame)Copy("In diesem Build kannst du über das Lernprofil eigene Pakete ins Quiz laden.",size=12)
+    }
+}
+
+/** Records, exam countdown, learning days, the local ranking and the guide to the journey, in one sheet. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable private fun Logbook(vm:Cabin,s:Save,today:Long,lab:()->Unit,close:()->Unit) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    ModalBottomSheet(onDismissRequest=close,containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).padding(bottom=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Title("Logbuch",22)
+            Segments(listOf(0,1),tab,{ if(it==0)"Rekorde" else "So geht's" },Iris) { tab=it }
+            Column(Modifier.fillMaxWidth().weight(1f,false).nestedScroll(SheetGuard).verticalScroll(rememberScrollState()),
+                verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                if(tab==0) {
+                    Records(s)
+                    countdown(s.meta,today)?.let { (name,days)->
+                        Line(Modifier.clickable { close();vm.profilePage=0;lab() }) {
+                            Glyph(G.CALENDAR,Volt)
+                            Column(Modifier.weight(1f)) {
+                                Text(if(days==0L)"$name ist heute" else "$name in $days Tagen",color=Volt,fontWeight=FontWeight.Bold,fontSize=16.sp)
+                                Copy("Die Lernplanung gewichtet die Prüfungsbereiche danach.",size=12)
+                            }
+                        }
+                    }
+                    DailyBadge(s){ close();vm.profilePage=0;lab() }
+                    Standings(s)
+                } else {
+                    Copy("Die Reise hat kein Ende. Jedes System hat zwei Planeten und eine Sonne, und mit jedem System steigen die Ziele. Du fliegst, bis die letzte Hülle bricht.",Milk,14)
+                    Copy("Auf jedem Halt erreichst du mit vier Zügen eine Punktzahl. Jede Karte ist eine Prüfungsaufgabe. Schub = Energie × Fokus. Schwere Formate wie Freitext oder Rechnen bringen mehr.",Milk,14)
+                    Copy("Mit der Zeit wird es härter: Eine Uhr läuft mit, es kommen mehr Aufgaben ohne Antwortvorgaben, und Rivalen bringen zwei Regeln mit. In jedem vierten System wartet die Prüfungskommission.",Milk,14)
+                    Copy("Richtige Antworten in Folge bauen eine Serie auf: Die zweite gibt ×1,5 Fokus, ab der dritten ×2. Weißt du etwas nicht, tippe „Weiß ich nicht“. Der Zug ist weg, die Serie bleibt, und die Aufgabe kommt später als Revanche zurück.",Milk,14)
+                    Copy("Im Shop kaufst du Module. Sie wirken von links nach rechts und verstärken sich gegenseitig. Jedes Modul erklärt einen Fachbegriff.",Milk,14)
                 }
             }
-        }
-        DailyBadge(s){vm.profilePage=0;lab()}
-        Standings(s)
-        if(!vm.hasGame)Copy("In diesem Build kannst du über das Lernprofil eigene Pakete ins Quiz laden.")
-        Fold("So funktioniert die Reise") {
-            Copy("Die Reise hat kein Ende. Jedes System hat zwei Planeten und eine Sonne, und mit jedem System steigen die Ziele. Du fliegst, bis die letzte Hülle bricht.",Milk,14)
-            Copy("Auf jedem Halt erreichst du mit vier Zügen eine Punktzahl. Jede Karte ist eine Prüfungsaufgabe. Schub = Energie × Fokus. Schwere Formate wie Freitext oder Rechnen bringen mehr.",Milk,14)
-            Copy("Mit der Zeit wird es härter: Eine Uhr läuft mit, es kommen mehr Aufgaben ohne Antwortvorgaben, und Rivalen bringen zwei Regeln mit.",Milk,14)
-            Copy("In jedem vierten System wartet die Prüfungskommission. Wer besteht, repariert eine Hülle und erhält einen Bonus.",Milk,14)
-            Copy("Richtige Antworten in Folge bauen eine Serie auf: Die zweite gibt ×1,5 Fokus, ab der dritten ×2. Weißt du etwas nicht, tippe „Weiß ich nicht“. Der Zug ist weg, die Serie bleibt, und die Aufgabe kommt später als Revanche zurück. Ehrlich sein lohnt sich mehr als Raten.",Milk,14)
-            Copy("Im Shop kaufst du Module. Sie wirken von links nach rechts und verstärken sich gegenseitig. Jedes Modul erklärt einen Fachbegriff.",Milk,14)
-            Copy("Die Lernplanung wählt deine Karten: fällige Wiederholungen, Schwächen und Neues. Falsche Antworten kehren als Revanche zurück.",Milk,14)
         }
     }
 }
@@ -173,12 +172,12 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
     val m=s.meta
     Tile(pad=14) {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-            for((label,value,tone) in listOf(Triple("WEITESTES SYSTEM",if(m.endless>0)"${m.endless}" else "–",Iris),
-                Triple("BESTER SCHUB",if(m.bestIgnition>0)short(m.bestIgnition) else "–",Honey),
-                Triple("FLÜGE","${m.runs}",Sea))) {
+            for((label,value,tone) in listOf(Triple("Weitestes System",if(m.endless>0)"${m.endless}" else "–",Iris),
+                Triple("Bester Schub",if(m.bestIgnition>0)short(m.bestIgnition) else "–",Honey),
+                Triple("Flüge","${m.runs}",Sea))) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants=true){},horizontalAlignment=Alignment.CenterHorizontally) {
                     Digit(value,22,tone)
-                    Text(label,color=Haze,fontFamily=Mono,fontWeight=FontWeight.Medium,fontSize=8.sp,letterSpacing=.9.sp,maxLines=1)
+                    Text(label,color=Haze,fontWeight=FontWeight.Medium,fontSize=12.sp,maxLines=1)
                 }
             }
         }
