@@ -176,7 +176,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val today=java.time.LocalDate.now().toEpochDay()
         val seed=when(mode){Tour.DAILY->today.toInt()*7919+2027;Tour.TRIAL->1843;else->Random.nextInt()}
         val v=voyage(seed,pilot,mode,if(mode==Tour.ENDLESS)comet.coerceIn(0,state.meta.comet) else 0,
-            lockedModules(),System.currentTimeMillis())
+            lockedModules(),System.currentTimeMillis()).let { if(mode==Tour.ENDLESS)it.copy(ease=state.meta.ease) else it }
         commit(state.copy(voyage=v,round=null,meta=state.meta.copy(runs=state.meta.runs+1)))
     }
     private suspend fun change(transform:(Voyage)->Voyage) {
@@ -237,12 +237,14 @@ class Cabin(app:Application):AndroidViewModel(app) {
             val win=v.stats.exams>=2
             if(win && v.mode!=Tour.DAILY && v.mode!=Tour.TRIAL)meta=meta.copy(wins=meta.wins+1,comet=max(meta.comet,min(8,v.comet+1)))
         }
+        // The difficulty carries over to the next endless flight, so it keeps adapting game by game.
+        if(v!=null && v.mode==Tour.ENDLESS)meta=meta.copy(ease=v.ease)
         commit(state.copy(voyage=null,round=null,parked=null,meta=meta))
         page=0
     }
     fun retire()=work {
         val v=state.voyage
-        if(v==null || v.over){commit(state.copy(voyage=null,round=null,parked=null));page=0;return@work}
+        if(v==null || v.over){commit(state.copy(voyage=null,round=null,parked=null,meta=if(v?.mode==Tour.ENDLESS)state.meta.copy(ease=v.ease) else state.meta));page=0;return@work}
         commit(state.copy(voyage=v.copy(phase=Phase.OVER,finale=Finale(false,v.system,v.stop),fight=null,shop=null,pack=null),round=null,parked=null))
         page=0
     }

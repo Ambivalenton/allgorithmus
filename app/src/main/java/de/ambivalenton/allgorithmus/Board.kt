@@ -119,6 +119,7 @@ internal val SheetGuard=object:NestedScrollConnection {
                             Copy("Schub = Energie × Multiplikator. Die Karte bringt Grundenergie und einen Grundmultiplikator, schwerere Formate mehr.",Milk,14)
                             Copy("Mischung: Drei richtige Karten aus drei verschiedenen Fächern hintereinander geben Multiplikator +3. Die Farbe einer Karte zeigt ihr Fach.",Milk,14)
                             Copy("Serie: Zwei richtige Antworten in Folge geben Multiplikator ×1,5, ab drei ×2. Ein Fehler setzt die Serie zurück.",Milk,14)
+                            Copy("Ziele: Sie passen sich dir an. Übertriffst du sie deutlich, steigen sie etwas, nach knappen Siegen und Niederlagen sinken sie. Jedes Ziel ist mit deinen Karten erreichbar, wenn alle Antworten stimmen.",Milk,14)
                             Copy("Module wirken danach von links nach rechts. Die Reihenfolge zählt.",Milk,14)
                             Copy("Zinsen: Nach jedem Sieg gibt es pro fünf gesparte Funken einen dazu, höchstens ${v.interestCap}.",Milk,14)
                         }

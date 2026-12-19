@@ -44,6 +44,67 @@ class VoyageTest {
         return play(uid).resolve(byId.getValue(c.id),points,skip)
     }
 
+    /** The running difficulty rises gently after clear wins, falls after defeats and stays within its bounds. */
+    @Test fun difficultyFollowsThePlayer() {
+        check(adapt(1.0,500.0,300.0,true,4,4)>1.0 && adapt(1.0,310.0,300.0,true,4,4)<1.0 && adapt(1.0,200.0,300.0,false,4,4)<1.0)
+        // Piece by piece: one huge win or one defeat moves the difficulty by a few percent only.
+        check(adapt(1.0,3000.0,300.0,true,1,4)<=1.05 && adapt(1.0,0.0,300.0,false,4,4)>=.94)
+        // Reaching the goal with turns to spare counts as beating it.
+        check(adapt(1.0,310.0,300.0,true,2,4)>1.0)
+        check((1..50).fold(1.0) { e,_->adapt(e,900.0,300.0,true,1,4) }==1.5)
+        check((1..50).fold(1.0) { e,_->adapt(e,0.0,300.0,false,4,4) }==.7)
+        val start=fresh()
+        check(start.copy(ease=1.3).target(2,0)>start.target(2,0) && start.copy(ease=.8).target(2,0)<start.target(2,0))
+    }
+
+    /**
+     * Every goal can be reached with the dealt cards when all answers are right, even at the highest difficulty:
+     * the player keeps the strongest cards for the end of the series and swaps weak ones away.
+     */
+    @Test fun everyGoalIsReachableWithTheDealtCards() {
+        val mind=Mind(bank,emptyList())
+        var fights=0
+        for(seed in 1..25)for(system in listOf(1,2,3,5,8,12)) {
+            var v=voyage(seed,Pilot.BIT,Tour.ENDLESS,0,emptySet(),0L,"reach").copy(modules=emptyList(),system=system,ease=1.5)
+            v=v.enter(mind,0L)
+            val f0=v.fight!!
+            if(Rule.COMMISSION in f0.rules || Rule.SINGULARITY in f0.rules || Rule.AUDIT in f0.rules)continue
+            fun value(c:Card)=v.printed(c,byId.getValue(c.id),0).let { (e,x)->e*x }
+            val all=f0.hand+f0.draw
+            val reach=all.take(f0.hand.size+f0.swaps)
+            val chosen=if(Rule.PROJECT in f0.rules)all.take(f0.turns).map { it.uid }.toSet()
+                else reach.sortedByDescending { value(it) }.take(f0.turns).map { it.uid }.toSet()
+            while(v.phase==Phase.FIGHT) {
+                val f=v.fight!!
+                // First swap the weak cards for the chosen ones, then play the chosen ones from weakest to strongest.
+                val missing=chosen.size-f.hand.count { it.uid in chosen }-f.played.size
+                if(Rule.PROJECT !in f.rules && missing>0 && f.swaps>0 && f.hand.any { it.uid !in chosen }) {
+                    v=v.swap(f.hand.first { it.uid !in chosen }.uid);continue
+                }
+                val next=if(Rule.PROJECT in f.rules)f.hand.first() else f.hand.filter { it.uid in chosen }.minByOrNull { value(it) } ?: f.hand.first()
+                v=v.play(next.uid).resolve(byId.getValue(next.id),100)
+            }
+            check(v.outcome?.won==true) { "Seed $seed, System $system: ${v.outcome?.score} von ${f0.target}, Regeln ${f0.rules}, Werte ${all.map { value(it) }}, gewählt ${all.filter { it.uid in chosen }.map { value(it) }}, Hand ${f0.hand.size} Züge ${f0.turns} Tausch ${f0.swaps}, Zündungen ${v.fight?.played?.map { it.gain }}" }
+            fights++
+        }
+        check(fights>=100) { "nur $fights Kämpfe geprüft" }
+    }
+
+    /** A newcomer's first landing: four new level-1 choice cards reach the goal, and one mistake still wins. */
+    @Test fun firstLandingForgivesOneMistake() {
+        val start=voyage(11,Pilot.BIT,Tour.ENDLESS,0,emptySet(),0L,"test").copy(modules=emptyList())
+        val target=start.target(1,0,start.open.first { it.kind==Stop.SMALL }.index)
+        check(target==200.0) { "Ziel $target" }
+        val q1=q(Kind.SINGLE,1,1)
+        val hand=List(4) { card(q1,Format.CHOICE,uid=it+1,seal=Seal.NEW) }
+        check(start.printed(hand[0],q1,0).let { it.first*it.second }*4>=target) { "Die Karten zeigen zu wenig Punkte" }
+        for(miss in 0..3) {
+            var v=table(start,*hand.toTypedArray(),target=target)
+            for(turn in 0..3)if(v.phase==Phase.FIGHT)v=v.answer(if(turn==miss)0 else 100,uid=v.fight!!.hand.first().uid)
+            check(v.outcome?.won==true) { "Fehler in Zug ${miss+1}: ${v.fight?.score ?: v.outcome?.score}" }
+        }
+    }
+
     /** Lab riddles cover binary, hexadecimal, octal and subnetting, and every solution is correct. */
     @Test fun labRiddlesAreVariedAndCorrect() {
         val riddles=(1..400).map { fresh(seed=it).riddle() }
@@ -376,7 +437,7 @@ class VoyageTest {
     /** One simulated flight: the system it ended in (above the cap: still flying), boards passed and the build. */
     private data class Run(val open:Boolean,val system:Int,val fights:Int,val score:Double,val gains:Map<Int,List<Double>> = emptyMap(),
                            val build:String="",val exams:Int=0,val modules:Set<String> = emptySet(),val offered:Set<String> = emptySet(),
-                           val main:Format=Format.CHOICE,val formats:Map<Format,Int> = emptyMap())
+                           val main:Format=Format.CHOICE,val formats:Map<Format,Int> = emptyMap(),val firstWon:Boolean=false)
     /** How a sensible player rates a module for a build that mostly plays [main]. */
     private fun worth(key:String,v:Voyage,main:Format):Double=when(key) {
         "adakern"->10.0; "pruefungsamt","pruefungsfieber"->9.0; "kanban","breakeven"->8.0
@@ -396,13 +457,13 @@ class VoyageTest {
      * The policy plays the strongest printed card, buys modules that fit its build, levels its main
      * format with star packs, keeps multipliers on the right and saves for interest.
      */
-    private fun simulate(seed:Int,mode:Tour,skill:Double,comet:Int=0,pilot:Pilot=Pilot.LUNA,cap:Int=40):Run {
+    private fun simulate(seed:Int,mode:Tour,skill:Double,comet:Int=0,pilot:Pilot=Pilot.LUNA,cap:Int=40,practice:Int=140):Run {
         val rnd=Random(seed*7919+13)
         var now=40*DAY
         var mind=Mind(bank,emptyList())
         // A returning learner: earlier practice spread over five weeks.
-        val times=List(140){ rnd.nextLong(5*DAY,39*DAY) }.sorted()
-        for((i,q) in bank.shuffled(Random(seed)).take(140).withIndex()) {
+        val times=List(practice){ rnd.nextLong(5*DAY,39*DAY) }.sorted()
+        for((i,q) in bank.shuffled(Random(seed)).take(practice).withIndex()) {
             val a=mind.record(q,Grade(if(rnd.nextDouble()<skill)100 else 0),20000,!q.choice,false,"Quiz",times[i])
             mind=mind.after(a)
         }
@@ -411,6 +472,7 @@ class VoyageTest {
         val offered=HashSet<String>()
         fun main()=playedFormats.maxByOrNull { it.value }?.key ?: Format.CHOICE
         var v=voyage(seed,pilot,mode,comet,emptySet(),now,"sim")
+        var firstWon:Boolean?=null
         var guard=0
         while(!v.over && v.system<=cap && guard++<40000) {
             now+=45_000
@@ -438,16 +500,17 @@ class VoyageTest {
                         // Shorter clocks in later systems cost a little, even for answers the learner knows.
                         val knows=rnd.nextDouble()<skill-cost-.04*(q.level-1)-.006*(v.system-2).coerceIn(0,25)
                         val lucky=!knows && c.format==Format.CHOICE && rnd.nextDouble()<.3
-                        // Self-assessment is imperfect: a known answer slips now and then, and an unknown one sometimes
-                        // feels known. Otherwise an honest player passes unless a lucky guess is possible and little is at stake.
+                        // A known answer slips now and then. The game has no "Weiß ich nicht": every card is answered.
                         val slip=knows && rnd.nextDouble()<.04
-                        val overconfident=!knows && rnd.nextDouble()<.2
-                        val pass=!knows && !overconfident && (Rule.AUDIT in f.rules || c.format!=Format.CHOICE || v.streak>=3)
-                        val points=if(!pass && !slip && (knows || lucky))100 else 0
+                        val pass=false
+                        val points=if(!slip && (knows || lucky))100 else 0
                         val a=mind.record(q,Grade(points),20000,c.format.typed,false,"Reise",now)
                         mind=mind.after(a)
                         playedFormats.merge(c.format,1,Int::plus)
-                        v.resolve(q,points,pass,a.mix).also { n->gains.getOrPut(v.system){ArrayList()}+=n.fight!!.last!!.gain }
+                        v.resolve(q,points,pass,a.mix).also { n->
+                            gains.getOrPut(v.system){ArrayList()}+=n.fight!!.last!!.gain
+                            if(v.fights==0 && firstWon==null && n.phase!=Phase.FIGHT)firstWon=n.outcome?.won==true
+                        }
                     }
                 }
                 Phase.RESULT->v.proceed()
@@ -492,7 +555,7 @@ class VoyageTest {
         check(v.over || v.system>cap){"Lauf hängt in ${v.phase}"}
         val build=v.modules.joinToString { it.key+(if(it.edition!=Edition.NONE)"/"+it.edition.name.take(3) else "")+(if(it.counter>0)"#"+it.counter else "") }+
             " | Sterne "+v.stars.entries.joinToString { it.key.name.take(3)+it.value }+" | Funken ${v.funds} | Haupt ${main()}"
-        return Run(!v.over,v.system,v.fights,v.score,gains,build,v.stats.exams,v.modules.map { it.key }.toSet(),offered,main(),playedFormats)
+        return Run(!v.over,v.system,v.fights,v.score,gains,build,v.stats.exams,v.modules.map { it.key }.toSet(),offered,main(),playedFormats,firstWon==true)
     }
     /** Buys the modules that fit the build best and sells the weakest one when all slots are taken. */
     private fun shopModules(start:Voyage,focus:Format):Voyage {
@@ -513,12 +576,12 @@ class VoyageTest {
             s=s.buy(offer.index)
         }
     }
-    private class Spread(val mean:Double,val median:Int,val p90:Int,val best:Int,val board8:Double,val open:Double)
+    private class Spread(val mean:Double,val median:Int,val p90:Int,val best:Int,val board8:Double,val open:Double,val firstWon:Double=0.0)
     private fun report(label:String,runs:List<Run>):Spread {
         val systems=runs.map { it.system }.sorted()
         val spread=Spread(systems.average(),systems[systems.size/2],systems[(systems.size*9)/10],systems.last(),
-            runs.count { it.exams>=2 }.toDouble()/runs.size,runs.count { it.open }.toDouble()/runs.size)
-        println("Balance $label: Ø System ${"%.1f".format(spread.mean)} · Median ${spread.median} · 90 % ${spread.p90} · bestes ${spread.best}"+
+            runs.count { it.exams>=2 }.toDouble()/runs.size,runs.count { it.open }.toDouble()/runs.size,runs.count { it.firstWon }.toDouble()/runs.size)
+        println("Balance $label: erste Landung gewonnen ${"%.0f".format(runs.count { it.firstWon }*100.0/runs.size)} % · Ø System ${"%.1f".format(spread.mean)} · Median ${spread.median} · 90 % ${spread.p90} · bestes ${spread.best}"+
             " · Prüfung System 8 bestanden ${"%.0f".format(spread.board8*100)} % · noch im Flug ${"%.0f".format(spread.open*100)} %")
         return spread
     }
@@ -540,6 +603,10 @@ class VoyageTest {
         val good=report("80 %",List(n){ simulate(1000+it,Tour.ENDLESS,.80) })
         val top=report("95 %",List(n){ simulate(1000+it,Tour.ENDLESS,.95) })
         val comet=report("95 % · Komet 8",List(n){ simulate(2000+it,Tour.ENDLESS,.95,8) })
+        // A newcomer without any practice must not lose the very first landing to a single mistake.
+        val fresh=report("80 % · neu",List(n){ simulate(4000+it,Tour.ENDLESS,.80,cap=1,practice=0) })
+        val freshWeak=report("60 % · neu",List(n){ simulate(4000+it,Tour.ENDLESS,.60,cap=1,practice=0) })
+        check(fresh.firstWon>=.9 && freshWeak.firstWon>=.6) { "Die erste Landung ist für Neue zu schwer" }
         // Knowledge decides how far a flight goes; the comet stages stay harder.
         check(weak.mean<good.mean && good.mean<top.mean && comet.mean<top.mean)
         check(weak.mean in 2.5..7.0 && good.mean in 5.0..12.0 && top.mean>=8.0 && top.p90>=12)
