@@ -1012,8 +1012,8 @@ dialog.viewer[open] { animation: pop .45s var(--spring); }
   .world.flip .world-word { text-align: left; }
   .home-copy, .crossing { grid-column: 1; grid-row: auto; }
   .crossing { order: 2; width: min(100%, 460px); margin: -10px auto 0; justify-self: center; }
-  .sign.one { left: 0; top: 3%; }
-  .sign.two { left: auto; right: 0; bottom: 4%; }
+  .sign.one { left: auto; right: 0; top: 14%; }
+  .sign.two { left: 0; right: auto; bottom: 5%; }
   .board-stage { padding-top: 10px; }
   .board-phone { display: none; }
   .board { width: 100%; }
