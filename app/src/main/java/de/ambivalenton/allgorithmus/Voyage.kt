@@ -9,10 +9,10 @@ import kotlin.random.Random
     LUNA("Luna","Raumkatze","Fängt pro Kampf den ersten Fehler ab: Deine Serie bleibt."),
     BIT("Bit","Taktroboter","+1 Tausch in jedem Kampf."),
     VEGA("Vega","Sternenrochen","+1 Handkarte."),
-    NOVA("Nova","Eule mit Lesebrille","Freitext +2 Fokus und häufiger. Auswahlkarten geben nur halbe Energie.",
+    NOVA("Nova","Eule mit Lesebrille","Freitext: Multiplikator +2 und häufiger. Auswahlkarten geben nur halbe Energie.",
         Unlock("30 Aufgaben ohne Optionen richtig getippt",typed=30)),
     KERNEL("Kernel","Bärtierchen im Schutzanzug","Zwei Werkzeugplätze mehr und zwei Werkzeuge, aber kein Startmodul.",Unlock("System 3 erreicht",system=3)),
-    PIXEL("Pixel","Chamäleon","Startet mit Formatwandler. Ein Formatwechsel gibt +1 Fokus.",Unlock("150 verschiedene Aufgaben gesehen",seen=150)),
+    PIXEL("Pixel","Chamäleon","Startet mit Formatwandler. Ein Formatwechsel gibt Multiplikator +1.",Unlock("150 verschiedene Aufgaben gesehen",seen=150)),
     OTTA("Otta","Otter mit Münze","Zinsdeckel 10, startet aber ohne Funken.",Unlock("An 5 Tagen gelernt",days=5))
 }
 /** Every flight is endless: systems keep coming until the last hull is gone. Only the start differs. */
@@ -35,13 +35,13 @@ const val EXAM_EVERY=4
 }
 @Serializable enum class Seal(val title:String,val hint:String) {
     NONE("",""),
-    FOCUS("Lernfokus","Deine schwächste Fertigkeit · Fokus ×2"),
+    FOCUS("Lernfokus","Deine schwächste Fertigkeit · Multiplikator ×2"),
     DUE("Fällig","Kurz vor dem Vergessen · +2 Funken bei Erfolg"),
-    REMATCH("Revanche","Hier lagst du falsch · Fokus ×3"),
-    NEW("Neu","Erste Begegnung · +1 Fokus, ein Fehler kostet keine Serie")
+    REMATCH("Revanche","Hier lagst du falsch · Multiplikator ×3"),
+    NEW("Neu","Erste Begegnung · Multiplikator +1, ein Fehler kostet keine Serie")
 }
 @Serializable enum class Edition(val title:String,val effect:String) {
-    NONE("",""), CHROME("Chrom","+50 Energie"), NEBULA("Nebel","+10 Fokus"), AURORA("Polarlicht","Fokus ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
+    NONE("",""), CHROME("Chrom","+50 Energie"), NEBULA("Nebel","Multiplikator +10"), AURORA("Polarlicht","Multiplikator ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
 }
 /** Landing sites and the star. Harder bodies pay more; the dwarf planet pays with a pack instead of sparks. */
 @Serializable enum class Stop(val title:String,val factor:Double,val reward:Int,val text:String) {
@@ -528,7 +528,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     if(fmt==Format.FREE && points<100){e*=points/100.0;step("Teilweise gelöst · $points %",StepKind.BASE)}
     when(card.seal) {
         // Trying new material pays: a newcomer with recognition cards only still wins the first landing.
-        Seal.NEW->{x+=1;step("Neu · +1 Fokus",StepKind.SEAL)}
+        Seal.NEW->{x+=1;step("Neu · Multiplikator +1",StepKind.SEAL)}
         Seal.FOCUS->{x*=2;step("Lernfokus ×2",StepKind.SEAL,times=2.0)}
         Seal.REMATCH->{x*=3;step("Revanche ×3",StepKind.SEAL,times=3.0)}
         else->{}
@@ -748,8 +748,56 @@ fun Voyage.moonDone(success:Boolean):Voyage {
     }
     return v.openShop(0)
 }
-/** The cipher of the lab moon: set the byte that equals the shown number. */
-fun Voyage.cipher()=Random(seed xor system*31337 xor stop*109 xor fights*77).nextInt(5,255)
+/** How a lab riddle is answered: eight bit switches, digit wheels in base 16 or 8, or one of four choices. */
+enum class RiddleInput(val base:Int,val digits:Int) { BITS(2,8), HEX(16,2), OCTAL(8,3), CHOICE(0,0) }
+
+/**
+ * A number riddle of the lab moon, as in the IHK exams: binary, hexadecimal, octal and subnetting.
+ * [answer] is the number to enter; for choices [options] holds four numbers and [labels] how they read.
+ * The input never shows the value entered so far, so the riddle is solved by converting, not by trying.
+ */
+data class Riddle(val title:String,val task:String,val shown:String,val input:RiddleInput,val answer:Int,
+                  val options:List<Int> = emptyList(),val labels:List<String> = emptyList(),val solution:String="")
+
+/** The binary digits of a byte in two groups of four, e.g. "1011 0111". */
+fun byteText(n:Int)=n.toString(2).padStart(8,'0').let { it.take(4)+" "+it.drop(4) }
+private fun grouped(n:Int)=String.format(java.util.Locale.GERMANY,"%,d",n)
+private fun hexText(n:Int)=n.toString(16).uppercase().padStart(2,'0')
+
+/** The riddle of the lab moon at this stop. The same stop always asks the same riddle. */
+fun Voyage.riddle():Riddle {
+    val r=Random(seed xor system*31337 xor stop*109 xor fights*77)
+    val n=r.nextInt(17,255)
+    fun four(right:Int,wrong:List<Int>):List<Int> =(listOf(right)+wrong.filter { it!=right && it>0 }.distinct().take(3)).shuffled(r)
+    return when(r.nextInt(8)) {
+        0->Riddle("Byte-Rätsel","Stelle die Dezimalzahl als Byte ein.","$n",RiddleInput.BITS,n,solution=byteText(n))
+        1->Riddle("Hex-Rätsel","Stelle die Hexadezimalzahl als Byte ein.","0x${hexText(n)}",RiddleInput.BITS,n,solution=byteText(n))
+        2->Riddle("Hex-Rätsel","Schreibe die Dezimalzahl hexadezimal.","$n",RiddleInput.HEX,n,solution="0x${hexText(n)}")
+        3->Riddle("Hex-Rätsel","Schreibe das Byte hexadezimal.",byteText(n),RiddleInput.HEX,n,solution="0x${hexText(n)}")
+        4->Riddle("Oktal-Rätsel","Schreibe die Dezimalzahl als Oktalzahl.","$n",RiddleInput.OCTAL,n,solution=n.toString(8).padStart(3,'0'))
+        5->{
+            val p=r.nextInt(25,31)
+            val octet=256-(1 shl (32-p))
+            Riddle("Subnetz-Rätsel","Stelle das letzte Oktett der Subnetzmaske als Byte ein.","/$p",RiddleInput.BITS,octet,
+                solution="255.255.255.$octet = ${byteText(octet)}")
+        }
+        6->{
+            val p=r.nextInt(17,31)
+            val mask=(0xffffffffL shl (32-p)) and 0xffffffffL
+            val text=(3 downTo 0).joinToString(".") { "${(mask shr (8*it)) and 255}" }
+            val options=four(p,listOf(p-1,p+1,p+2,p-2,p+3))
+            Riddle("Subnetz-Rätsel","Welches Präfix gehört zu dieser Subnetzmaske?",text,RiddleInput.CHOICE,p,options,options.map { "/$it" },
+                solution="$text = /$p")
+        }
+        else->{
+            val p=r.nextInt(22,31)
+            val hosts=(1 shl (32-p))-2
+            val options=four(hosts,listOf(hosts+2,hosts+1,(1 shl (31-p))-2,(1 shl (33-p))-2))
+            Riddle("Subnetz-Rätsel","Wie viele Hosts sind in diesem Netz nutzbar?","/$p",RiddleInput.CHOICE,hosts,options,
+                options.map { grouped(it) },solution="2^${32-p} − 2 = ${grouped(hosts)}")
+        }
+    }
+}
 
 private fun Voyage.rollModules(r:Random,count:Int,exclude:Set<String>,legendary:Boolean=false):List<String> {
     val pool=catalog.filter { it.key !in locked && it.key !in exclude && !owns(it.key) &&

@@ -91,11 +91,14 @@ class LiquidTest {
         key.performTouchInput { down(Offset(width*.2f,height*.5f)) }
         ui.mainClock.advanceTimeBy(220)
         val held=capture("LiquidBeruehrt")
-        // Around the fingertip the gas lights up clearly.
-        val fx=(box.left+box.width*.2f).toInt()
-        val fy=(box.top+box.height*.5f).toInt()
-        val near=glow(held,fx-24,fx+24,fy-24,fy+24)
-        check(near>glow(rest,fx-24,fx+24,fy-24,fy+24)*1.25) { "Unter dem Finger leuchtet nichts auf" }
+        // A small ripple of light answers the touch.
+        var lit=0
+        for(y in box.top.toInt()+12 until box.bottom.toInt()-12)for(x in box.left.toInt()+12 until box.right.toInt()-12) {
+            val a=rest.getPixel(x,y);val b=held.getPixel(x,y)
+            fun sum(c:Int)=((c shr 16) and 255)+((c shr 8) and 255)+(c and 255)
+            if(sum(b)-sum(a)>40)lit++
+        }
+        check(lit>150) { "Die Berührung bleibt ohne Antwort: $lit Pixel" }
         // The finger slides to the right and lifts: one click, and the whole drop swings.
         key.performTouchInput { moveTo(Offset(width*.22f,height*.55f));up() }
         ui.mainClock.advanceTimeBy(70)
@@ -111,6 +114,27 @@ class LiquidTest {
         ui.onNodeWithTag("option-0").performTouchInput { up() }
         ui.mainClock.autoAdvance=true
         ui.waitForIdle()
+    }
+
+    /** Touching without clicking (the finger slides off and lifts) must not make the colours pulse on and off. */
+    @Test fun abortedTouchDoesNotPulse() {
+        var clicks=0
+        stage(false) { clicks++ }
+        ui.mainClock.autoAdvance=false
+        val key=ui.onNodeWithText("Kurs setzen")
+        val box=key.fetchSemanticsNode().boundsInRoot
+        val x0=box.left.toInt()+4;val x1=box.right.toInt()-4;val y0=box.top.toInt()+4;val y1=box.bottom.toInt()-4
+        key.performTouchInput { down(Offset(width*.3f,height*.5f)) }
+        ui.mainClock.advanceTimeBy(400)
+        key.performTouchInput { moveTo(Offset(width*.3f,height*4f));up() }
+        // After the ripple has faded, the light inside the key only drifts slowly with the gas, frame by frame.
+        ui.mainClock.advanceTimeBy(700)
+        val samples=List(14) { ui.mainClock.advanceTimeBy(50);glow(capture("LiquidAbbruch"),x0,x1,y0,y1) }
+        val steps=samples.zipWithNext { a,b->kotlin.math.abs(a-b).toDouble()/a }
+        check(steps.max()<.03) { "Der Knopf pulsiert nach der Berührung: $steps" }
+        ui.mainClock.autoAdvance=true
+        ui.waitForIdle()
+        check(clicks==0) { "Ein abgebrochener Tipp darf nicht klicken" }
     }
 
     @Test fun reducedMotionKeepsTheSurfaceStill() {
