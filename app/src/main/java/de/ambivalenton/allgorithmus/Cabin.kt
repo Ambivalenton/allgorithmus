@@ -193,7 +193,6 @@ class Cabin(app:Application):AndroidViewModel(app) {
     }
     /** Places a prepared run on the table. Used by tests and for restoring a shared seed. */
     internal fun travel(v:Voyage)=work { commit(state.copy(voyage=v,round=null,parked=null)) }
-    fun skipStop(site:Int=-1)=work { change { (if(site>=0 && it.site!=site)it.select(site) else it).skip() } }
     fun select(index:Int)=work { change { it.select(index) } }
     fun swap(uid:Int)=work { change { it.swap(uid) } }
     fun moveModule(from:Int,to:Int)=work { change { it.move(from,to) } }
@@ -224,7 +223,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
                 moon=true,place=v.moon!!.title)))
         } else commit(state.copy(voyage=v))
     }
-    fun cipher(bits:Int)=work { change { it.moonDone(bits==it.cipher()) } }
+    fun cipher(value:Int)=work { change { it.moonDone(value==it.riddle().answer) } }
     fun buy(index:Int,build:Boolean=false)=work { change { it.buy(index,build) } }
     fun reroll()=work { change { it.reroll() } }
     fun pick(choice:Int)=work { change { it.pick(choice) } }

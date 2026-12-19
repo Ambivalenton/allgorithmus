@@ -36,16 +36,16 @@ Jeder Knopf ist ein kleines Fenster ins All (`Nebula.kt`):
 |---|---|
 | Hauptknopf (`Action`) | voll leuchtend, mit Schein |
 | Zünden | Feuer aus Amber, Orange, Koralle und Violett, mit Flamme unter dem Knopf, Rückstoß und Energiewelle zum Zielbalken |
-| Weiß ich nicht, Ghost, Vorbeifliegen | leiser Nebel ohne Schein |
+| Weiß ich nicht, Ghost | leiser Nebel ohne Schein |
 | Antworten | ruhiger Nebel in der Buchstabenfarbe; gewählt, richtig oder falsch wird er dichter |
 | Auswahl (Flugmodus, Reiter, Fächer, Spielarten, Segmente, Navigation) | gewählt leuchtet der Nebel, sonst ruht er als stiller Rauch |
 | Regler | gefüllte Spur aus Nebel, Kugel als Griff, Funkenschweif beim Ziehen |
 
-Alle Nebel laufen an einer gemeinsamen Uhr. Druck und Schwappen verändern nur die Form, nie die Zeit der Wolken: sonst springen sie beim Tippen hin und her und die Farben wechseln. Ist ein Knopf kurz beschäftigt, blendet er seine Farben in einer halben Sekunde ab, statt umzuspringen. Beim Antippen läuft eine Lichtwelle (Ripple) vom Finger nach außen. Mit **Bewegung reduzieren** steht sie still, Wellen und Schwappen entfallen.
+Alle Nebel laufen an einer gemeinsamen Uhr. Druck und Schwappen verändern nur die Form, nie die Zeit der Wolken: sonst springen sie beim Tippen hin und her und die Farben wechseln. Ist ein Knopf kurz beschäftigt, blendet er seine Farben in einer halben Sekunde ab, statt umzuspringen. Beim Antippen läuft ein kleiner Lichtring (Ripple) vom Finger nach außen. Sonst leuchtet nichts auf, und keine Feder schwingt über ihre Ruhelage: Eine Berührung ohne Klick darf die Farben nicht an- und ausgehen lassen (`LiquidTest.abortedTouchDoesNotPulse`). Mit **Bewegung reduzieren** steht sie still, Wellen und Schwappen entfallen.
 
 ### Berührung
 
-Knöpfe, Antworten und Auswahlflächen spüren den Finger. Ruht er auf dem Nebel, wölbt sich die Haut an der nächsten Stelle zu ihm hin, die Gaswolken ziehen zusammen, unter der Fingerkuppe blüht Licht auf und eine weiche Lichtwelle läuft nach außen. Gleitet der Finger, wandert das Licht mit. Beim Loslassen federt die Haut zurück und schwingt einmal über die Ruhelage hinaus.
+Knöpfe, Antworten und Auswahlflächen spüren den Finger. Setzt er auf, wölbt sich die Haut an der nächsten Stelle leicht zu ihm hin, und ein kleiner Lichtring läuft von dort nach außen. Die Gaswolken bleiben auf ihrer Bahn. Beim Loslassen legt sich die Haut ohne Nachschwingen zurück.
 
 Ein ganzer Tipp lässt den Tropfen nachschwingen wie Wackelpudding: erst breiter und flacher, dann schmaler und höher, ein paar Mal, schnell ausklingend, mit dem Drehpunkt dort, wo der Finger lag. Wellen laufen dabei um den Rand. Ein Knopf, der gerade nicht bereit ist, fühlt sich unter dem Finger flüssig an, schwingt aber nicht nach.
 
@@ -84,7 +84,7 @@ Kein Bildschirm soll scrollen müssen. Jede Ansicht ist für 390 × 844 dp gebau
 - **Übergänge:** Landen ist eine Kamerafahrt in den Planeten. Beute fliegt im Bogen zur Funkenanzeige.
 - **Zielbalken:** wackelt bei jedem Gewinn wie eingegossene Flüssigkeit.
 - **Animiert werden nur Zeichnung und Lage:** Der Inhalt springt nicht und Texte überlagern sich nicht.
-- **Sternkarte:** Die Pfeile gleiten zum nächsten Ziel: Fadenkreuz, Kurslinie und Umlaufbahn wandern weich mit, die Zielbeschreibung schiebt sich in Pfeilrichtung herein. Die Höhe der Systemansicht richtet sich nach dem freien Platz (`SkyColumn`). Landen und Vorbeifliegen bleiben ohne Scrollen sichtbar. Die Fachbeschriftung des Ziels liegt über allen Himmelskörpern.
+- **Sternkarte:** Die Pfeile gleiten zum nächsten Ziel: Fadenkreuz, Kurslinie und Umlaufbahn wandern weich mit, die Zielbeschreibung schiebt sich in Pfeilrichtung herein. Die Höhe der Systemansicht richtet sich nach dem freien Platz (`SkyColumn`). Landen bleibt ohne Scrollen sichtbar. Seitenpunkte unter den Pfeilen gibt es nicht. Die Fachbeschriftung des Ziels liegt über allen Himmelskörpern.
 
 ## Was bewusst fehlt
 

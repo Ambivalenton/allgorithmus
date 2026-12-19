@@ -748,8 +748,56 @@ fun Voyage.moonDone(success:Boolean):Voyage {
     }
     return v.openShop(0)
 }
-/** The cipher of the lab moon: set the byte that equals the shown number. */
-fun Voyage.cipher()=Random(seed xor system*31337 xor stop*109 xor fights*77).nextInt(5,255)
+/** How a lab riddle is answered: eight bit switches, digit wheels in base 16 or 8, or one of four choices. */
+enum class RiddleInput(val base:Int,val digits:Int) { BITS(2,8), HEX(16,2), OCTAL(8,3), CHOICE(0,0) }
+
+/**
+ * A number riddle of the lab moon, as in the IHK exams: binary, hexadecimal, octal and subnetting.
+ * [answer] is the number to enter; for choices [options] holds four numbers and [labels] how they read.
+ * The input never shows the value entered so far, so the riddle is solved by converting, not by trying.
+ */
+data class Riddle(val title:String,val task:String,val shown:String,val input:RiddleInput,val answer:Int,
+                  val options:List<Int> = emptyList(),val labels:List<String> = emptyList(),val solution:String="")
+
+/** The binary digits of a byte in two groups of four, e.g. "1011 0111". */
+fun byteText(n:Int)=n.toString(2).padStart(8,'0').let { it.take(4)+" "+it.drop(4) }
+private fun grouped(n:Int)=String.format(java.util.Locale.GERMANY,"%,d",n)
+private fun hexText(n:Int)=n.toString(16).uppercase().padStart(2,'0')
+
+/** The riddle of the lab moon at this stop. The same stop always asks the same riddle. */
+fun Voyage.riddle():Riddle {
+    val r=Random(seed xor system*31337 xor stop*109 xor fights*77)
+    val n=r.nextInt(17,255)
+    fun four(right:Int,wrong:List<Int>):List<Int> =(listOf(right)+wrong.filter { it!=right && it>0 }.distinct().take(3)).shuffled(r)
+    return when(r.nextInt(8)) {
+        0->Riddle("Byte-Rätsel","Stelle die Dezimalzahl als Byte ein.","$n",RiddleInput.BITS,n,solution=byteText(n))
+        1->Riddle("Hex-Rätsel","Stelle die Hexadezimalzahl als Byte ein.","0x${hexText(n)}",RiddleInput.BITS,n,solution=byteText(n))
+        2->Riddle("Hex-Rätsel","Schreibe die Dezimalzahl hexadezimal.","$n",RiddleInput.HEX,n,solution="0x${hexText(n)}")
+        3->Riddle("Hex-Rätsel","Schreibe das Byte hexadezimal.",byteText(n),RiddleInput.HEX,n,solution="0x${hexText(n)}")
+        4->Riddle("Oktal-Rätsel","Schreibe die Dezimalzahl als Oktalzahl.","$n",RiddleInput.OCTAL,n,solution=n.toString(8).padStart(3,'0'))
+        5->{
+            val p=r.nextInt(25,31)
+            val octet=256-(1 shl (32-p))
+            Riddle("Subnetz-Rätsel","Stelle das letzte Oktett der Subnetzmaske als Byte ein.","/$p",RiddleInput.BITS,octet,
+                solution="255.255.255.$octet = ${byteText(octet)}")
+        }
+        6->{
+            val p=r.nextInt(17,31)
+            val mask=(0xffffffffL shl (32-p)) and 0xffffffffL
+            val text=(3 downTo 0).joinToString(".") { "${(mask shr (8*it)) and 255}" }
+            val options=four(p,listOf(p-1,p+1,p+2,p-2,p+3))
+            Riddle("Subnetz-Rätsel","Welches Präfix gehört zu dieser Subnetzmaske?",text,RiddleInput.CHOICE,p,options,options.map { "/$it" },
+                solution="$text = /$p")
+        }
+        else->{
+            val p=r.nextInt(22,31)
+            val hosts=(1 shl (32-p))-2
+            val options=four(hosts,listOf(hosts+2,hosts+1,(1 shl (31-p))-2,(1 shl (33-p))-2))
+            Riddle("Subnetz-Rätsel","Wie viele Hosts sind in diesem Netz nutzbar?","/$p",RiddleInput.CHOICE,hosts,options,
+                options.map { grouped(it) },solution="2^${32-p} − 2 = ${grouped(hosts)}")
+        }
+    }
+}
 
 private fun Voyage.rollModules(r:Random,count:Int,exclude:Set<String>,legendary:Boolean=false):List<String> {
     val pool=catalog.filter { it.key !in locked && it.key !in exclude && !owns(it.key) &&
