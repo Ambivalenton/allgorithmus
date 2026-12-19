@@ -29,7 +29,10 @@ Handgeschriebenes HTML, CSS und etwas JavaScript, ohne Build-Schritt, ohne Cooki
 | `apps/oepen-v/` | Öpen‑V: Netzplan, Planung, Reisebegleitung, Anzeigetafel |
 | `404.html` | Seite für Adressen, die ins Leere führen |
 | `site.css`, `site.js` | Gestaltung und Bewegung aller Seiten |
+| `tools/stempel.py` | hängt an `site.css` und `site.js` in allen Seiten einen Inhaltsstempel an |
 | `assets/app/`, `assets/oepen-v/` | Bildschirmfotos aus den Apps |
 | `assets/fonts/` | Atkinson Hyperlegible Next, Fraunces und Martian Mono unter der SIL Open Font License 1.1, Lizenztexte daneben |
 
 Zum lokalen Ansehen im Ordner über diesem Repository `python3 -m http.server` starten und `http://localhost:8000/allgorithmus/` öffnen. So stimmen auch die absoluten Pfade der 404-Seite, die wie bei GitHub Pages unter `/allgorithmus/` liegen.
+
+Nach jeder Änderung an `site.css` oder `site.js` einmal `python3 tools/stempel.py` ausführen. Das Skript schreibt einen kurzen Prüfwert hinter beide Dateinamen (`site.css?v=…`). GitHub Pages lässt Browser Dateien zehn Minuten lang zwischenspeichern; ohne neuen Stempel kann neues HTML mit altem CSS zusammentreffen, und die Seite sieht dann kaputt aus.
