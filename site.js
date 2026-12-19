@@ -120,20 +120,10 @@
   measure();
 
   // ---------- Nebel-Knöpfe ----------
-  // Der Nebel wird so gestaucht, dass er immer etwa eine halbe Knopfhöhe über den Rand hinausreicht,
-  // egal wie lang die Beschriftung ist. Leichte Berührung: Licht sammelt sich an der Stelle, eine Welle
-  // läuft nach außen, der Nebel lehnt sich hin. Ein Klick zündet eine helle Schale aus der Mitte und lässt
-  // den ganzen Knopf wie Wackelpudding nachschwingen, ausgehend vom Berührungspunkt.
+  // Leichte Berührung: Licht sammelt sich an der Stelle, eine Welle läuft nach außen, der Nebel lehnt
+  // sich ein wenig zum Finger. Ein Klick lässt eine helle Wolke aufblühen. Der Knopf selbst bewegt sich
+  // nicht, damit der Nebel hinter dem übrigen Inhalt bleibt.
   const buttons = [...document.querySelectorAll('.nebula-btn')];
-  const shape = () => buttons.forEach((btn) => {
-    const { offsetWidth: w, offsetHeight: h } = btn;
-    if (w) btn.style.setProperty('--squash', Math.min(0.62, Math.max(0.24, (h * 2) / (w * 1.28))).toFixed(3));
-  });
-  shape();
-  if ('ResizeObserver' in window) {
-    const watch = new ResizeObserver(shape);
-    buttons.forEach((btn) => watch.observe(btn));
-  }
   buttons.forEach((btn) => {
     const cloud = btn.querySelector('.cloud');
     if (!cloud) return;
@@ -142,12 +132,14 @@
     cloud.append(spot);
     const place = (event) => {
       const box = btn.getBoundingClientRect();
-      const x = event.clientX - box.left;
-      const y = event.clientY - box.top;
+      // Spot und Welle liegen im Nebel, der größer ist als der Knopf und mittig darüber sitzt.
+      const x = event.clientX - box.left + (cloud.offsetWidth - box.width) / 2;
+      const y = event.clientY - box.top + (cloud.offsetHeight - box.height) / 2;
       spot.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      btn.style.transformOrigin = `${x.toFixed(0)}px ${y.toFixed(0)}px`;
       // Der Nebel neigt sich ein paar Pixel zum Finger.
-      cloud.style.translate = `${((x / box.width - 0.5) * 8).toFixed(1)}px ${((y / box.height - 0.5) * 5).toFixed(1)}px`;
+      const lx = ((event.clientX - box.left) / box.width - 0.5) * 10;
+      const ly = ((event.clientY - box.top) / box.height - 0.5) * 6;
+      cloud.style.translate = `calc(-50% + ${lx.toFixed(1)}px) calc(-50% + ${ly.toFixed(1)}px)`;
       return [x, y];
     };
     const release = () => {
@@ -179,13 +171,7 @@
       const nova = document.createElement('b');
       nova.className = 'nova';
       cloud.append(nova);
-      setTimeout(() => nova.remove(), 950);
-      btn.classList.remove('splash');
-      void btn.offsetWidth; // Animation neu starten, auch bei schnellen Doppelklicks
-      btn.classList.add('splash');
-    });
-    btn.addEventListener('animationend', (event) => {
-      if (event.animationName === 'jelly') btn.classList.remove('splash');
+      setTimeout(() => nova.remove(), 1700);
     });
   });
 
