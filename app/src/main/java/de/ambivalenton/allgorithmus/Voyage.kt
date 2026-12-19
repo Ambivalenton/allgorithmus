@@ -9,10 +9,10 @@ import kotlin.random.Random
     LUNA("Luna","Raumkatze","Fängt pro Kampf den ersten Fehler ab: Deine Serie bleibt."),
     BIT("Bit","Taktroboter","+1 Tausch in jedem Kampf."),
     VEGA("Vega","Sternenrochen","+1 Handkarte."),
-    NOVA("Nova","Eule mit Lesebrille","Freitext +2 Fokus und häufiger. Auswahlkarten geben nur halbe Energie.",
+    NOVA("Nova","Eule mit Lesebrille","Freitext: Multiplikator +2 und häufiger. Auswahlkarten geben nur halbe Energie.",
         Unlock("30 Aufgaben ohne Optionen richtig getippt",typed=30)),
     KERNEL("Kernel","Bärtierchen im Schutzanzug","Zwei Werkzeugplätze mehr und zwei Werkzeuge, aber kein Startmodul.",Unlock("System 3 erreicht",system=3)),
-    PIXEL("Pixel","Chamäleon","Startet mit Formatwandler. Ein Formatwechsel gibt +1 Fokus.",Unlock("150 verschiedene Aufgaben gesehen",seen=150)),
+    PIXEL("Pixel","Chamäleon","Startet mit Formatwandler. Ein Formatwechsel gibt Multiplikator +1.",Unlock("150 verschiedene Aufgaben gesehen",seen=150)),
     OTTA("Otta","Otter mit Münze","Zinsdeckel 10, startet aber ohne Funken.",Unlock("An 5 Tagen gelernt",days=5))
 }
 /** Every flight is endless: systems keep coming until the last hull is gone. Only the start differs. */
@@ -35,13 +35,13 @@ const val EXAM_EVERY=4
 }
 @Serializable enum class Seal(val title:String,val hint:String) {
     NONE("",""),
-    FOCUS("Lernfokus","Deine schwächste Fertigkeit · Fokus ×2"),
+    FOCUS("Lernfokus","Deine schwächste Fertigkeit · Multiplikator ×2"),
     DUE("Fällig","Kurz vor dem Vergessen · +2 Funken bei Erfolg"),
-    REMATCH("Revanche","Hier lagst du falsch · Fokus ×3"),
-    NEW("Neu","Erste Begegnung · +1 Fokus, ein Fehler kostet keine Serie")
+    REMATCH("Revanche","Hier lagst du falsch · Multiplikator ×3"),
+    NEW("Neu","Erste Begegnung · Multiplikator +1, ein Fehler kostet keine Serie")
 }
 @Serializable enum class Edition(val title:String,val effect:String) {
-    NONE("",""), CHROME("Chrom","+50 Energie"), NEBULA("Nebel","+10 Fokus"), AURORA("Polarlicht","Fokus ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
+    NONE("",""), CHROME("Chrom","+50 Energie"), NEBULA("Nebel","Multiplikator +10"), AURORA("Polarlicht","Multiplikator ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
 }
 /** Landing sites and the star. Harder bodies pay more; the dwarf planet pays with a pack instead of sparks. */
 @Serializable enum class Stop(val title:String,val factor:Double,val reward:Int,val text:String) {
@@ -528,7 +528,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     if(fmt==Format.FREE && points<100){e*=points/100.0;step("Teilweise gelöst · $points %",StepKind.BASE)}
     when(card.seal) {
         // Trying new material pays: a newcomer with recognition cards only still wins the first landing.
-        Seal.NEW->{x+=1;step("Neu · +1 Fokus",StepKind.SEAL)}
+        Seal.NEW->{x+=1;step("Neu · Multiplikator +1",StepKind.SEAL)}
         Seal.FOCUS->{x*=2;step("Lernfokus ×2",StepKind.SEAL,times=2.0)}
         Seal.REMATCH->{x*=3;step("Revanche ×3",StepKind.SEAL,times=3.0)}
         else->{}

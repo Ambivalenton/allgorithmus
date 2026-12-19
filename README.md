@@ -8,11 +8,11 @@ Prüfungstraining für **Kaufleute für Digitalisierungsmanagement**, gebaut als
 
 Ab Android 8, offline, ohne Konto und ohne Werbung.
 
-<img src="docs/bilder/screens.webp" width="100%" alt="Fünf Bildschirme: Sternenkarte mit Planeten im Orbit, Kartentisch mit Handkarten, Zündkaskade mit Energie mal Fokus, Quiz-Start mit Schnellrunde und eine Fallakte mit Anlage.">
+<img src="docs/bilder/screens.webp" width="100%" alt="Fünf Bildschirme: Sternenkarte mit Planeten im Orbit, Kartentisch mit Handkarten, Zündkaskade mit Energie mal Multiplikator, Quiz-Start mit Schnellrunde und eine Fallakte mit Anlage.">
 
 ## Wie ein Flug geht
 
-Du setzt Kurs auf einen Planeten. Seine Farbe verrät das Fach, seine Art die Schwere: vom kurzen Kampf auf einem Zwergplaneten bis zum Gasriesen mit vielen Monden. Am Kartentisch spielst du Aufgaben aus deiner Hand: Auswahl, Lücke, Rechnung, Freitext oder ganzer Fall. Richtige Antworten laden Energie, Serien laden Fokus. Beim Zünden laufen deine Module der Reihe nach durch und treiben **Energie × Fokus** Schritt für Schritt nach oben, mit Zähler, Haptik und Kaskade.
+Du setzt Kurs auf einen Planeten. Seine Farbe verrät das Fach, seine Art die Schwere: vom kurzen Kampf auf einem Zwergplaneten bis zum Gasriesen mit vielen Monden. Am Kartentisch spielst du Aufgaben aus deiner Hand: Auswahl, Lücke, Rechnung, Freitext oder ganzer Fall. Richtige Antworten laden Energie, Serien treiben den Multiplikator. Beim Zünden laufen deine Module der Reihe nach durch und treiben **Energie × Multiplikator** Schritt für Schritt nach oben, mit Zähler, Haptik und Kaskade.
 
 - **Endlos:** Es gibt keinen letzten Level. Mit jedem System läuft öfter eine Uhr mit, es kommen mehr Aufgaben ohne Antwortvorgaben, und Rivalen bringen eigene Regeln mit. In jedem vierten System wartet die Prüfungskommission.
 - **63 Module, 31 Rivalen, 7 Piloten:** Module wirken von links nach rechts und bilden Synergien. Kein Flug gleicht dem anderen.

@@ -114,7 +114,7 @@ private val light @Composable get()=Night.luminance()>.5f
         val focus=f.focus?.label ?: f.topics.takeIf { it.isNotEmpty() }?.joinToString()
         AnimatedContent(f.mode to focus,transitionSpec={ fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },label="Spielart") { (mode,aim)->
             Text(when {
-                aim!=null->"Fokus · $aim"
+                aim!=null->"Lernfokus · $aim"
                 mode==Mode.ADAPT->if(mind.advancedPercent==0)"Fällige Wiederholungen zuerst, mindestens jede zehnte Frage neu."
                     else "AP1 und AP2: fällige Wiederholungen zuerst, mindestens jede zehnte Frage neu."
                 mode==Mode.RANDOM->"Zufällige Aufgaben aus deiner Auswahl, abwechslungsreich gemischt."
@@ -501,7 +501,7 @@ private val sheetNames=listOf("Prüfung und Niveau","Fragetypen","Fallakte","Fä
                     }
                     3->{
                         val focus=f.focus?.label ?: f.topics.takeIf { it.isNotEmpty() }?.joinToString()
-                        if(focus!=null)Ghost("Fokus · $focus",6,Flare,trail="Lösen") { vm.tune(f.copy(focus=null,topics=emptySet())) }
+                        if(focus!=null)Ghost("Lernfokus · $focus",6,Flare,trail="Lösen") { vm.tune(f.copy(focus=null,topics=emptySet())) }
                         Atlas(tree,counts,f,order,opened,setOrder,open,vm::tune)
                     }
                     4->{

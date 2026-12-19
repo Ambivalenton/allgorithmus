@@ -410,7 +410,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                     .testTag("card-$i")
                     .semantics {
                         this.selected=active
-                        contentDescription="${card.format.title}, ${q?.subject}, Lernfeld ${q?.field}, ${q?.topic}, ${printed.first} Energie mal ${printed.second} Fokus"+
+                        contentDescription="${card.format.title}, ${q?.subject}, Lernfeld ${q?.field}, ${q?.topic}, ${printed.first} Energie mal Multiplikator ${printed.second}"+
                             (if(card.seal!=Seal.NONE)", Siegel ${card.seal.title}" else "")+(if(locked)", gesperrt" else "")
                     }
                     .clickable(enabled=!locked) { fx.cue(Cue.TAP);select(card.uid) })
@@ -711,7 +711,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 for(rule in f.rules)Pill(rule.title+" · "+rule.text,Rose)
             }
             if(rival!=null && f.played.isEmpty())Copy("„${rival.quote}“",Haze,14)
-            AdaHint(s,v,"table","Wähle eine Karte und spiele sie. Richtige Antworten in Folge bauen eine Serie auf. „Weiß ich nicht“ hält sie.",vm)
+            AdaHint(s,v,"table","Wähle eine Karte und spiele sie. Richtige Antworten in Folge erhöhen den Multiplikator.",vm)
             // In a fight only the modules that act are shown; free slots matter in the shop.
             if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false){detail=it}
             ToolShelf(vm,v,selected,true)
@@ -1036,7 +1036,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
                 val (title,text,color,enabled)=when(p.kind) {
                     PackKind.STARS->Format.valueOf(key).let { f->
                         val level=(v.stars[f] ?: 0)+1
-                        Quad("${f.star} · ${f.title}","Stufe $level · +${f.starEnergy} Energie und +${f.starFocus} Fokus für jede ${f.title}-Karte",formatTint(f),true)
+                        Quad("${f.star} · ${f.title}","Stufe $level · +${f.starEnergy} Energie und Multiplikator +${f.starFocus} für jede ${f.title}-Karte",formatTint(f),true)
                     }
                     PackKind.TOOLS->Tool.valueOf(key).let { Quad(it.title,it.text,Sea,v.tools.size<v.toolSlots) }
                     PackKind.MODULES->moduleByKey.getValue(key).let { d->
