@@ -278,7 +278,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
 /** A readout in the colour of its channel; it lights up while its value changes. */
 @Composable private fun Channel(text:String,color:Color,lit:Boolean,scale:Float) {
     Box(Modifier.graphicsLayer { scaleX=scale;scaleY=scale }.clip(RoundedCornerShape(12.dp)).background(if(lit)color else color.copy(.16f))
-        .padding(horizontal=9.dp,vertical=3.dp)) { Digit(text,20,if(lit)Ink else color) }
+        .padding(horizontal=7.dp,vertical=2.dp)) { Digit(text,16,if(lit)Ink else color) }
 }
 
 /**
@@ -349,8 +349,9 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
         ig.correct->"Zündung läuft"
         else->"${missTitle(ig,fresh)}. ${missText(ig,fresh)} Ziel ${number(score)} von ${number(target)}"
     }
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-        .background(Brush.verticalGradient(listOf(tone.copy(.10f),tone.copy(.03f)))),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+    val frame=RoundedCornerShape(20.dp)
+    Column(modifier.fillMaxWidth().clip(frame).background(Panel.copy(.82f)).border(1.dp,tone.copy(.3f),frame),
+        verticalArrangement=Arrangement.spacedBy(2.dp)) {
         Column(Modifier.fillMaxWidth().testTag("ignition")
             .clickable(onClickLabel=if(done)(if(open)"Schritte schließen" else "Schritte zeigen") else "Überspringen") {
                 if(!done)rushed=true else open=!open
@@ -364,37 +365,31 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
                     true
                 }
             }
-            .padding(start=14.dp,end=14.dp,top=12.dp,bottom=if(open)4.dp else 12.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+            .padding(start=14.dp,end=14.dp,top=10.dp,bottom=if(open)4.dp else 10.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             if(ig.correct) {
-                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Glyph(icon(current.kind),stepColor(current.kind),Modifier.size(20.dp).graphicsLayer { rotationZ=kick.value*120f })
-                    AnimatedContent(index,Modifier.weight(1f).clipToBounds(),transitionSpec={
-                        if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
-                        else (slideInVertically(tween(150)) { it }+fadeIn(tween(110))) togetherWith (slideOutVertically(tween(120)) { -it }+fadeOut(tween(80)))
-                    },label="Schritt") { k->
-                        val s=steps[k]
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-                            BasicText(if(s.kind==StepKind.RESULT)"Schub" else s.label,Modifier.weight(1f,fill=false),
-                                TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=15.sp,lineHeight=19.sp),
-                                maxLines=1,autoSize=TextAutoSize.StepBased(11.sp,15.sp,.5.sp))
-                            for((text,focus) in stepChanges(steps.getOrNull(k-1),s))
-                                Text(text,color=if(focus)Flare else Volt,style=numerals,fontWeight=FontWeight.Bold,fontSize=14.sp,maxLines=1)
-                        }
-                    }
-                }
+                // One line: the step that is counting, energy × focus, and the thrust it makes.
                 val changedE=previous!=null && current.energy!=previous.energy && !done
                 val changedF=previous!=null && current.focus!=previous.focus && !done
                 val e=(previous?.energy ?: current.energy)+(current.energy-(previous?.energy ?: current.energy))*r
                 val f=(previous?.focus ?: current.focus)+(current.focus-(previous?.focus ?: current.focus))*r
-                Row(verticalAlignment=Alignment.CenterVertically) {
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    Glyph(icon(current.kind),stepColor(current.kind),Modifier.size(18.dp).graphicsLayer { rotationZ=kick.value*120f })
+                    AnimatedContent(index,Modifier.weight(1f).clipToBounds(),transitionSpec={
+                        if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
+                        else (slideInVertically(tween(150)) { it }+fadeIn(tween(110))) togetherWith (slideOutVertically(tween(120)) { -it }+fadeOut(tween(80)))
+                    },label="Schritt") { k->
+                        val st=steps[k]
+                        BasicText(if(st.kind==StepKind.RESULT)"Schub" else st.label,Modifier.fillMaxWidth(),
+                            TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=18.sp),
+                            maxLines=1,autoSize=TextAutoSize.StepBased(10.sp,14.sp,.5.sp))
+                    }
                     Channel(number(max(0.0,e)),Volt,changedE,if(changedE)1f+kick.value else 1f)
-                    Text("×",Modifier.padding(horizontal=6.dp),Haze,fontSize=18.sp,fontWeight=FontWeight.Bold)
+                    Text("×",color=Haze,fontSize=15.sp,fontWeight=FontWeight.Bold)
                     Channel(fmt(max(0.0,f)),Flare,changedF,if(changedF)1f+kick.value else 1f)
-                    Text("=",Modifier.padding(start=10.dp,end=8.dp),Haze,fontSize=18.sp,fontWeight=FontWeight.Bold)
-                    BasicText("+"+number(thrust),Modifier.weight(1f).graphicsLayer {
-                        scaleX=1f+kick.value*.8f;scaleY=scaleX;transformOrigin=TransformOrigin(1f,.5f)
-                    },numerals.copy(color=if(done)Honey else Milk,fontWeight=FontWeight.Bold,fontSize=30.sp,lineHeight=34.sp,
-                        textAlign=androidx.compose.ui.text.style.TextAlign.End),maxLines=1,autoSize=TextAutoSize.StepBased(15.sp,30.sp,1.sp))
+                    BasicText("+"+number(thrust),Modifier.widthIn(min=56.dp).graphicsLayer {
+                        scaleX=1f+kick.value*.5f;scaleY=scaleX;transformOrigin=TransformOrigin(1f,.5f)
+                    },numerals.copy(color=if(done)Honey else Milk,fontWeight=FontWeight.Bold,fontSize=24.sp,lineHeight=28.sp,
+                        textAlign=androidx.compose.ui.text.style.TextAlign.End),maxLines=1,autoSize=TextAutoSize.StepBased(13.sp,24.sp,1.sp))
                 }
             } else {
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -407,11 +402,6 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
                 }
             }
             TargetGauge(score,target,animate=!ig.correct,surge=if(done && ig.correct)1 else 0)
-            if(ig.correct)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-                repeat(n) { k->
-                    Box(Modifier.weight(1f).height(3.dp).background(if(k<=index)stepColor(steps[k].kind) else Haze.copy(.18f),CircleShape))
-                }
-            }
         }
         AnimatedVisibility(open) {
             Column(Modifier.padding(start=14.dp,end=14.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {

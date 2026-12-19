@@ -26,6 +26,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.*
 import kotlin.math.*
 
@@ -100,88 +101,58 @@ private val light @Composable get()=Night.luminance()>.5f
     var sheet by rememberSaveable { mutableIntStateOf(-1) }
     var order by rememberSaveable { mutableStateOf(Order.NEED) }
     var opened by rememberSaveable { mutableStateOf("") }
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=18.dp).padding(top=8.dp,bottom=18.dp),
-            verticalArrangement=Arrangement.spacedBy(14.dp)) {
-            Line {
-                Column(Modifier.weight(1f)) {
-                    Label("QUIZ · TRAINING",Iris)
-                    Title("Was trainierst du heute?",26)
-                }
-                Knob(20,"Auswahl zurücksetzen") { vm.tune(f.reset()) }
-                Knob(2,"Lernprofil und Pakete",Iris) { vm.profilePage=0;lab() }
-            }
-            QuickCard(quick,due,f.pace,!vm.busy) { vm.quick(quick.map { it.first.id }) }
-            Label("EIGENE RUNDE",Haze,Modifier.padding(top=6.dp))
-            ModeRail(f.mode,modes) { m-> vm.tune(f.copy(mode=m,focus=null,file="")) }
-            AnimatedContent(f.mode,transitionSpec={
-                (fadeIn(tween(220))+slideInVertically { it/3 }).togetherWith(fadeOut(tween(120)))
-            },label="Spielart") { mode->
-                Copy(when(mode) {
-                    Mode.ADAPT->if(f.guided) {
-                        if(mind.advancedPercent==0)"Die Lernplanung wählt: AP1, fällige Wiederholungen zuerst, mindestens jede zehnte Frage neu."
-                        else "Die Lernplanung wählt: AP1 und AP2, fällige Wiederholungen zuerst, mindestens jede zehnte Frage neu."
-                    } else f.focus?.label?.let { "Fokus · $it" } ?: "Die Lernplanung wählt aus deiner Auswahl, was dich am meisten weiterbringt."
-                    Mode.RANDOM->"Zufällige Aufgaben aus deiner Auswahl, abwechslungsreich gemischt."
-                    Mode.MARKS->"Deine gemerkten Fragen. Merken kannst du jede Frage über das Lesezeichen."
-                    Mode.ERRORS->"Aufgaben, die beim letzten Versuch noch nicht saßen."
-                    Mode.OWN->"Deine aktivierten Fragenpakete."
-                    Mode.CASE->"Prüfungsfälle mit gemeinsamen Unterlagen und zusammenhängenden Teilaufgaben."
-                },size=14)
-            }
-            if(f.mode==Mode.OWN)Ghost("Fragenpakete verwalten",13) { vm.profilePage=2;lab() }
-            Settings(f,vm.state.meta.certainty,{ on-> vm.meta { it.copy(certainty=on) } },vm::tune)
-            val focus=f.focus?.label ?: f.topics.takeIf { it.isNotEmpty() }?.joinToString()
-            if(focus!=null)Ghost("Fokus · $focus",6,Flare,trail="Lösen") { vm.tune(f.copy(focus=null,topics=emptySet())) }
-            Atlas(tree,counts,f,order,opened,{ order=it },{ opened=it },vm::tune)
-            val hints=listOf(
-                (f.exams+listOf(f.paper).filter { it.isNotBlank() }+f.fields.sorted().map { "LF $it" }+
-                    f.levels.sorted().map { LevelNames[it-1] }).joinToString().ifEmpty { "Alle Prüfungsteile und Lernfelder" },
-                (if(f.visual)listOf("Nur mit Schaubild") else emptyList<String>()).plus(f.kinds.map { it.title }).joinToString().ifEmpty { "Alle Fragetypen" },
-                dossiers[f.file]?.firstOrNull()?.caseTitle ?: "Zufälliger Fall")
-            Column(Modifier.clip(RoundedCornerShape(22.dp)),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                for(i in 0..if(f.mode==Mode.CASE)2 else 1)SheetRow(sheetNames[i],hints[i],listOf(11,17,1)[i]) { sheet=i }
-            }
-            Fold("Prüfungsprobe","Echte Dauer, kein Spiel, Note nach IHK-Schlüssel") {
-                for(area in Rehearsal.entries) {
-                    val shape=RoundedCornerShape(18.dp)
-                    Line(Modifier.clip(shape).background(Volt.copy(.08f)).border(1.dp,Volt.copy(.24f),shape)
-                        .clickable(enabled=!vm.busy,role=Role.Button) { vm.rehearse(area) }
-                        .testTag("rehearsal-${area.name}").padding(12.dp)) {
-                        Box(Modifier.size(38.dp).background(Volt.copy(.16f),CircleShape),contentAlignment=Alignment.Center) { Glyph(G.TIME,Volt) }
-                        Column(Modifier.weight(1f)) {
-                            Title(area.title,15)
-                            Copy("${area.minutes} Minuten · ${area.count} Aufgaben · ${area.text}",size=12)
-                        }
-                        Glyph(3,Haze)
-                    }
-                }
-                Copy("Die Probe nutzt die Lernplanung, aber ohne Tipps und Gewissheit. Unbearbeitete Aufgaben zählen null Punkte.",size=12)
-            }
+    // One screen, no scrolling: the quick round on top, then the own round in three rows, the filters as four keys.
+    Column(Modifier.fillMaxSize().padding(horizontal=18.dp).padding(top=8.dp,bottom=6.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Line {
+            Title("Was trainierst du heute?",24,modifier=Modifier.weight(1f))
+            Knob(20,"Auswahl zurücksetzen") { vm.tune(f.reset()) }
+            Knob(2,"Lernprofil und Pakete",Iris) { vm.profilePage=0;lab() }
         }
-        Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent,Night.copy(.78f))))
-            .padding(horizontal=18.dp).padding(top=6.dp,bottom=6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            AnimatedVisibility(total==0) { Copy("Keine Treffer · Auswahl ändern",Honey,14) }
-            Action(startLabel,total>0 && !vm.busy,Sea) { vm.quiz() }
+        QuickCard(quick,due,f.pace,!vm.busy) { vm.quick(quick.map { it.first.id }) }
+        Label("Eigene Runde",Haze)
+        ModeGrid(f.mode,modes) { m-> vm.tune(f.copy(mode=m,focus=null,file="")) }
+        val focus=f.focus?.label ?: f.topics.takeIf { it.isNotEmpty() }?.joinToString()
+        AnimatedContent(f.mode to focus,transitionSpec={ fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },label="Spielart") { (mode,aim)->
+            Text(when {
+                aim!=null->"Fokus · $aim"
+                mode==Mode.ADAPT->if(mind.advancedPercent==0)"Fällige Wiederholungen zuerst, mindestens jede zehnte Frage neu."
+                    else "AP1 und AP2: fällige Wiederholungen zuerst, mindestens jede zehnte Frage neu."
+                mode==Mode.RANDOM->"Zufällige Aufgaben aus deiner Auswahl, abwechslungsreich gemischt."
+                mode==Mode.MARKS->"Deine gemerkten Fragen. Merken geht über das Lesezeichen."
+                mode==Mode.ERRORS->"Aufgaben, die beim letzten Versuch noch nicht saßen."
+                mode==Mode.OWN->"Deine aktivierten Fragenpakete."
+                else->"Prüfungsfälle mit gemeinsamen Unterlagen."
+            },color=if(aim!=null)Flare else Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
         }
+        Settings(f,vm::tune)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            val picked=f.subjects.size+f.modules.size+f.topics.size+(if(f.focus!=null)1 else 0)
+            FilterKey("Fächer",11,picked>0,Modifier.weight(1f)) { sheet=3 }
+            FilterKey("Prüfung",17,f.exams.isNotEmpty() || f.paper.isNotBlank() || f.fields.isNotEmpty() || f.levels.isNotEmpty(),Modifier.weight(1f)) { sheet=0 }
+            FilterKey("Typen",1,f.kinds.isNotEmpty() || f.visual || vm.state.meta.certainty,Modifier.weight(1f)) { sheet=1 }
+            if(f.mode==Mode.CASE)FilterKey("Fall",34,f.file.isNotBlank(),Modifier.weight(1f)) { sheet=2 }
+            else FilterKey("Probe",G.TIME,false,Modifier.weight(1f)) { sheet=4 }
+        }
+        Spacer(Modifier.weight(1f))
+        AnimatedVisibility(total==0) { Copy("Keine Treffer · Auswahl ändern",Honey,14) }
+        Action(startLabel,total>0 && !vm.busy,Sea) { vm.quiz() }
     }
-    if(sheet>=0)FilterSheet(vm,sheet,dossiers,total) { sheet=-1 }
+    if(sheet>=0)FilterSheet(vm,sheet,dossiers,total,tree,counts,order,opened,{ order=it },{ opened=it }) { sheet=-1 }
 }
 
-private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fallakte")
-
-@Composable private fun SheetRow(name:String,hint:String,glyph:Int,click:()->Unit) {
+/** A key that opens one group of filters; a dot shows that something in it is chosen. */
+@Composable private fun FilterKey(label:String,glyph:Int,active:Boolean,modifier:Modifier=Modifier,click:()->Unit) {
     val fx=LocalSound.current
-    Line(Modifier.background(GlassFill).clickable(role=Role.Button) { fx.cue(Cue.TAP);click() }.heightIn(min=62.dp)
-        .padding(horizontal=16.dp,vertical=9.dp)) {
-        Box(Modifier.size(36.dp).background(Iris.copy(.14f),RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center) { Glyph(glyph,Iris,Modifier.size(20.dp)) }
-        Column(Modifier.weight(1f)) {
-            Title(name,16)
-            Text(hint,color=Haze,maxLines=1,overflow=TextOverflow.Ellipsis,fontSize=13.sp,fontFamily=Prose)
-        }
-        Glyph(3,Haze)
+    val shape=RoundedCornerShape(16.dp)
+    Column(modifier.clip(shape).background(Panel.copy(.72f)).border(1.dp,if(active)Iris.copy(.6f) else Milk.copy(.08f),shape)
+        .clickable(role=Role.Button) { fx.cue(Cue.TAP);click() }.semantics { contentDescription=label+if(active)", gefiltert" else "" }
+        .padding(vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Glyph(glyph,if(active)Iris else Haze,Modifier.size(20.dp))
+        Text(label,color=if(active)Milk else Haze,fontWeight=FontWeight.SemiBold,fontSize=13.sp,maxLines=1)
     }
 }
+
+private val sheetNames=listOf("Prüfung und Niveau","Fragetypen","Fallakte","Fächer und Themen","Prüfungsprobe")
 
 /**
  * The quick round: one tap, seven questions chosen by the learning model. The dots preview the round in order,
@@ -201,138 +172,80 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
     val seconds=plan.sumOf { (q,_)->if(pace==Pace.OFF)q.seconds*.6 else min(q.seconds*.6,q.seconds*pace.factor) }
     val minutes=ceil(seconds/60).toInt().coerceAtLeast(1)
     val focus=plan.filter { it.second==Motive.SLIP || it.second==Motive.GAP }.map { it.first.topic }.distinct().take(3)
-    val glow=Iris
-    val edge=Flare
-    Column(Modifier.fillMaxWidth().clip(shape)
-        .background(GlassFill)
-        .background(Brush.linearGradient(listOf(glow.copy(.20f),edge.copy(.08f),Sea.copy(.10f))))
-        .border(1.dp,Brush.linearGradient(listOf(glow.copy(.75f),edge.copy(.35f),Sea.copy(.55f))),shape)
-        .padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment=Alignment.Top) {
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Label("SCHNELLRUNDE",Iris)
-                    if(due>0)Pill("$due fällig",Honey)
-                }
-                Title(title,22)
-                Copy(counted(plan.size,"Frage","Fragen")+" · ca. $minutes Min"+if(pace!=Pace.OFF)" · Zeit ${pace.title.lowercase()}" else "",size=13)
-            }
-            Radar(plan,calm,Modifier.size(78.dp))
-        }
-        if(plan.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().semantics { contentDescription=plan.joinToString { it.second.title } },
-                horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                plan.forEachIndexed { i,(_,motive)->
-                    val grow=remember { Animatable(if(calm)1f else 0f) }
-                    LaunchedEffect(Unit) { if(!calm)grow.animateTo(1f,tween(420,delayMillis=90+i*70,easing=EaseOutBack)) }
-                    val tone=motiveTone(motive)
-                    Box(Modifier.weight(1f).aspectRatio(1f).widthIn(max=40.dp).graphicsLayer { scaleX=grow.value;scaleY=grow.value;alpha=grow.value.coerceIn(0f,1f) }
-                        .background(Brush.verticalGradient(listOf(lerp(tone,Color.White,.22f),tone)),CircleShape),
-                        contentAlignment=Alignment.Center) {
-                        Glyph(motiveGlyphs.getValue(motive),Ink,Modifier.fillMaxSize(.52f))
-                    }
-                }
-            }
-        }
-        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    for(m in Motive.entries) {
-                        val n=plan.count { it.second==m }
-                        if(n==0)continue
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                            Box(Modifier.size(8.dp).background(motiveTone(m),CircleShape))
-                            Text("$n × ${m.title}",color=Milk,fontSize=12.sp,fontFamily=Prose,fontWeight=FontWeight.Medium)
-                        }
-                    }
-                }
-                if(focus.isNotEmpty())Copy("Zielt auf: "+focus.joinToString(" · "),Milk,13)
-                else if(plan.isEmpty())Copy("Sobald der Katalog geladen ist, stellt der Lernkern hier deine Runde zusammen.",size=13)
+    Column(Modifier.fillMaxWidth().clip(shape).background(Panel.copy(.82f)).border(1.dp,Milk.copy(.1f),shape)
+        .padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                Label("Schnellrunde",Iris)
+                Title(title,20)
+                Copy(listOfNotNull(counted(plan.size,"Frage","Fragen"),"ca. $minutes Min",
+                    if(pace!=Pace.OFF)"Zeit ${pace.title.lowercase()}" else null,if(due>0)"$due fällig" else null).joinToString(" · "),size=13)
             }
             PlayDisk(ready && plan.isNotEmpty(),start)
         }
+        if(plan.isNotEmpty()) {
+            // The round in order as one quiet bar: each question a segment in the colour of why it was chosen.
+            Row(Modifier.fillMaxWidth().height(6.dp).semantics { contentDescription=plan.joinToString { it.second.title } },
+                horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+                plan.forEachIndexed { i,(_,motive)->
+                    val grow=remember { Animatable(if(calm)1f else 0f) }
+                    LaunchedEffect(Unit) { if(!calm)grow.animateTo(1f,tween(320,delayMillis=60+i*50,easing=FastOutSlowInEasing)) }
+                    Box(Modifier.weight(1f).fillMaxHeight().graphicsLayer { scaleX=grow.value;transformOrigin=TransformOrigin(0f,.5f) }
+                        .background(motiveTone(motive),CircleShape))
+                }
+            }
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                for(m in Motive.entries) {
+                    val n=plan.count { it.second==m }
+                    if(n==0)continue
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                        Box(Modifier.size(7.dp).background(motiveTone(m),CircleShape))
+                        Text("$n × ${m.title}",color=Milk,fontSize=12.sp,fontFamily=Prose,fontWeight=FontWeight.Medium)
+                    }
+                }
+            }
+            if(focus.isNotEmpty())Text("Zielt auf: "+focus.joinToString(" · "),color=Haze,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+        } else Copy("Sobald der Katalog geladen ist, stellt der Lernkern hier deine Runde zusammen.",size=13)
     }
 }
 
-/** A sweeping radar with a blip for every question of the quick round. Still in calm mode. */
-@Composable private fun Radar(plan:List<Pair<Exercise,Motive>>,calm:Boolean,modifier:Modifier) {
-    val sweep by (if(calm)remember { mutableFloatStateOf(.12f) } else drift(3600))
-    val tones=plan.map { motiveTone(it.second) }
-    val line=Haze.copy(.28f)
-    val beam=Iris
-    Canvas(modifier.semantics { contentDescription="Radar: Ziele der Schnellrunde" }) {
-        val c=center
-        val r=size.minDimension/2*.94f
-        for(k in 1..3)drawCircle(line,r*k/3,c,style=Stroke(1.dp.toPx()))
-        drawLine(line,c-Offset(r,0f),c+Offset(r,0f),1.dp.toPx())
-        drawLine(line,c-Offset(0f,r),c+Offset(0f,r),1.dp.toPx())
-        val a=sweep*360f
-        rotate(a,c) {
-            drawArc(Brush.sweepGradient(listOf(Color.Transparent,beam.copy(.0f),beam.copy(.42f)),c),-60f,60f,true,
-                c-Offset(r,r),Size(r*2,r*2))
-            drawLine(beam.copy(.9f),c,c+Offset(r,0f),1.6.dp.toPx(),StrokeCap.Round)
-        }
-        tones.forEachIndexed { i,tone->
-            val angle=(i*137.5f+23f)
-            val dist=r*(.32f+.6f*((i*.618f)%1f))
-            val p=c+Offset(cos(Math.toRadians(angle.toDouble()).toFloat()),sin(Math.toRadians(angle.toDouble()).toFloat()))*dist
-            // A blip lights up when the beam passes and fades until the next turn.
-            val behind=((a-angle).mod(360f))/360f
-            val light=if(calm).8f else (1f-behind).pow(2.2f)*.85f+.15f
-            drawCircle(tone.copy(.25f*light),r*.16f,p)
-            drawCircle(tone.copy(light),r*.07f,p)
+/** The six ways to put a round together, as a grid of three by two: all visible, nothing to scroll sideways. */
+@Composable private fun ModeGrid(active:Mode,counts:Map<Mode,Int>,pick:(Mode)->Unit) {
+    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        for(row in Mode.entries.chunked(3))Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            for(m in row)Cartridge(m,m==active,counts[m] ?: 0,Modifier.weight(1f)) { pick(m) }
         }
     }
 }
-
-/** Game cartridges for the six ways to put a round together. */
-@Composable private fun ModeRail(active:Mode,counts:Map<Mode,Int>,pick:(Mode)->Unit) {
-    val scroll=rememberScrollState()
-    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(top=8.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        for(m in Mode.entries)Cartridge(m,m==active,counts[m] ?: 0) { pick(m) }
-    }
-}
-@Composable private fun Cartridge(m:Mode,on:Boolean,count:Int,click:()->Unit) {
+@Composable private fun Cartridge(m:Mode,on:Boolean,count:Int,modifier:Modifier=Modifier,click:()->Unit) {
     val fx=LocalSound.current
-    val calm=LocalCalm.current
     val tone=modeTone(m)
-    val lift by animateFloatAsState(if(on)1f else 0f,if(calm)snap() else spring(.5f,420f),label="Spielart")
-    val ink=NebulaInk
     val source=remember { MutableInteractionSource() }
-    Column(Modifier.width(100.dp).graphicsLayer { translationY=-6.dp.toPx()*lift;scaleX=1f+.04f*lift;scaleY=scaleX }
-        .springy(source).choice(on,tone,22.dp,m.ordinal*13+7)
+    Row(modifier.heightIn(min=52.dp).springy(source).choice(on,tone,16.dp,m.ordinal*13+7)
         .clickable(source,null,role=Role.Tab) { fx.cue(Cue.TAP);click() }
-        .semantics { selected=on;contentDescription="${m.label}, $count" }
-        .padding(horizontal=12.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(36.dp).background(if(on)Deep.copy(.3f) else tone.copy(.16f),CircleShape),contentAlignment=Alignment.Center) {
-            Glyph(modeGlyphs.getValue(m),if(on)NebulaInk else lerp(nebulaOf(tone)[0],Color.White,.3f),Modifier.size(20.dp).graphicsLayer { rotationZ=-12f*(1f-lift);scaleX=1f+.12f*lift;scaleY=scaleX })
+        .semantics(mergeDescendants=true) { selected=on;contentDescription="${m.label}, $count" }
+        .padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        Glyph(modeGlyphs.getValue(m),if(on)NebulaInk else lerp(tone,Color.White,.25f),Modifier.size(18.dp))
+        Column {
+            BasicText(m.label,style=TextStyle(color=NebulaInk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,shadow=NebulaShadow),maxLines=1,
+                autoSize=TextAutoSize.StepBased(9.sp,14.sp,.5.sp))
+            Text("$count",color=NebulaInk.copy(.72f),style=numerals,fontSize=11.sp,maxLines=1)
         }
-        BasicText(m.label,style=TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,shadow=NebulaShadow),maxLines=1,
-            autoSize=TextAutoSize.StepBased(10.sp,15.sp,.5.sp))
-        Text(if(m==Mode.CASE)counted(count,"Fall","Fälle") else counted(count,"Frage","Fragen"),color=ink.copy(.78f),style=numerals,fontSize=11.sp,maxLines=1)
     }
 }
 
-/** Count, clock and answer form stay visible: the three choices that shape a round the most. */
-@Composable private fun Settings(f:Filter,certainty:Boolean,setCertainty:(Boolean)->Unit,tune:(Filter)->Unit) {
-    Tile(pad=16) {
-        Label("EINSTELLUNGEN",Haze)
-        Setting("Fragen",28) { Segments(listOf(5,10,15,20,30,50),f.count,{ it.toString() },Iris) { tune(f.copy(count=it)) } }
-        Setting("Zeit",G.TIME) { Segments(Pace.entries,f.pace,{ it.title },Honey) { tune(f.copy(pace=it)) } }
-        AnimatedContent(f.pace,label="Tempo") { Copy(it.hint,size=12,modifier=Modifier.padding(start=30.dp)) }
-        Setting("Antwort",24) { Segments(listOf(false,true),f.recall,{ if(it)"Freitext" else "Auswahl" },Sea) { tune(f.copy(recall=it)) } }
-        Copy(if(f.recall)"Auch Auswahlfragen tippst du frei. Das festigt am stärksten." else "Auswahlfragen zeigen Optionen, alles andere tippst du.",
-            size=12,modifier=Modifier.padding(start=30.dp))
-        Toggle("Gewissheit angeben",certainty,"Vor dem Prüfen sagen, wie sicher du bist",setCertainty)
+/** Count, clock and answer form: the three choices that shape a round the most, one row each. */
+@Composable private fun Settings(f:Filter,tune:(Filter)->Unit) {
+    Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        Setting("Fragen") { Segments(listOf(5,10,15,20,30,50),f.count,{ it.toString() },Iris) { tune(f.copy(count=it)) } }
+        Setting("Zeit") { Segments(Pace.entries,f.pace,{ it.title },Honey) { tune(f.copy(pace=it)) } }
+        Setting("Antwort") { Segments(listOf(false,true),f.recall,{ if(it)"Freitext" else "Auswahl" },Sea) { tune(f.copy(recall=it)) } }
     }
 }
-@Composable private fun Setting(label:String,glyph:Int,body:@Composable ()->Unit) {
-    Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Glyph(glyph,Haze,Modifier.size(18.dp))
-            Text(label,color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
-        }
-        body()
+@Composable private fun Setting(label:String,body:@Composable ()->Unit) {
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Text(label,Modifier.width(62.dp),color=Haze,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+        Box(Modifier.weight(1f)) { body() }
     }
 }
 /** A segmented choice with a sliding, springy indicator. */
@@ -344,7 +257,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
     val slide by animateFloatAsState(index.toFloat(),if(calm)snap() else spring(.62f,520f),label="Segment")
     // The chosen value is a drop of nebula that slides along a quiet groove.
     val colors=remember(tone) { nebulaOf(tone) }
-    BoxWithConstraints(Modifier.fillMaxWidth().height(46.dp).clip(shape).background(Haze.copy(.10f)).selectableGroup()) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(40.dp).clip(shape).background(Haze.copy(.10f)).selectableGroup()) {
         val w=maxWidth/items.size
         Box(Modifier.offset { IntOffset((w.toPx()*slide).roundToInt(),0) }.width(w).fillMaxHeight().padding(3.dp)
             .nebula(colors,true,.95f,amp=1.3.dp,corner=13.dp,glow=false,seed=items.size*11))
@@ -354,8 +267,8 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
                 val ink by animateColorAsState(if(on)NebulaInk else Milk,tween(if(calm)0 else 160),label="Segmentfarbe")
                 Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp))
                     .selectable(on,role=Role.RadioButton) { if(!on){fx.cue(Cue.TAP);pick(item)} },contentAlignment=Alignment.Center) {
-                    BasicText(name(item),Modifier.padding(horizontal=4.dp),TextStyle(color=ink,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=12.5.sp),
-                        maxLines=1,autoSize=TextAutoSize.StepBased(8.sp,12.5.sp,.5.sp))
+                    BasicText(name(item),Modifier.padding(horizontal=4.dp),TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp),
+                        maxLines=1,autoSize=TextAutoSize.StepBased(8.sp,13.sp,.5.sp))
                 }
             }
         }
@@ -375,7 +288,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line(Modifier.padding(top=4.dp)) {
             Column(Modifier.weight(1f)) {
-                Label("FÄCHER & THEMEN",Haze)
+                Label("Fächer und Themen",Haze)
                 Text(when {
                     picked==0->"Alle ${tree.size} Fächer"
                     else->listOfNotNull(f.subjects.size.takeIf { it>0 }?.let { if(it==1)"1 Fach" else "$it Fächer" },
@@ -454,7 +367,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
         .padding(horizontal=8.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
         Column(Modifier.size(width=38.dp,height=38.dp).background(tone.copy(.14f),RoundedCornerShape(12.dp)),
             verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally) {
-            Text("LF",color=tone,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=8.sp,lineHeight=9.sp)
+            Text("LF",color=tone,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=8.sp,lineHeight=9.sp)
             Text("${leaf.field}",color=Milk,style=numerals,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=15.sp)
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
@@ -547,41 +460,65 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
     }
 }
 
-@Composable private fun FilterSheet(vm:Cabin,section:Int,dossiers:Map<String,List<Exercise>>,total:Int,close:()->Unit) {
+@Composable private fun FilterSheet(vm:Cabin,section:Int,dossiers:Map<String,List<Exercise>>,total:Int,tree:List<Branch>,counts:Map<String,Int>,
+                                    order:Order,opened:String,setOrder:(Order)->Unit,open:(String)->Unit,close:()->Unit) {
     val f=vm.filter
     val bank=vm.mind.bank
     ModalBottomSheet(onDismissRequest=close,containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).padding(bottom=18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Line {
                 Title(sheetNames[section],22,modifier=Modifier.weight(1f))
-                TextButton({ vm.tune(when(section) {
+                if(section!=4)TextButton({ vm.tune(when(section) {
                     0->f.copy(exams=emptySet(),paper="",levels=emptySet(),fields=emptySet(),file="")
                     1->f.copy(kinds=emptySet(),visual=false)
+                    3->f.copy(subjects=emptySet(),modules=emptySet(),topics=emptySet(),focus=null,file="")
                     else->f.copy(file="")
                 }) }) { Text("Alle",color=Iris) }
             }
-            Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f,fill=false).nestedScroll(SheetGuard).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 when(section) {
                     0->{
-                        Label("PRÜFUNGSBEZUG",Haze)
+                        Label("Prüfungsbezug",Haze)
                         Chips(remember(bank) { bank.map { it.exam }.distinct().sorted() },f.exams) { vm.tune(f.copy(exams=it,paper="",file="")) }
                         if(f.exams.isEmpty() || "AP2" in f.exams) {
-                            Label("SCHRIFTLICHE AP2",Haze)
+                            Label("Schriftliche AP2",Haze)
                             FlowRow(horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                                 for(paper in listOf("Digitales Geschäftsmodell","Kaufmännische Unterstützung"))
                                     Chip(paper,f.paper==paper) { vm.tune(f.copy(paper=if(f.paper==paper)"" else paper,file="")) }
                             }
                         }
-                        Label("LERNFELDER",Haze)
+                        Label("Lernfelder",Haze)
                         Chips((1..12).toList(),f.fields,{ "LF $it" }) { vm.tune(f.copy(fields=it,file="")) }
-                        Label("NIVEAU",Haze)
+                        Label("Niveau",Haze)
                         Chips((1..LevelNames.size).toList(),f.levels,{ LevelNames[it-1] }) { vm.tune(f.copy(levels=it,file="")) }
                     }
                     1->{
                         if(f.mode==Mode.CASE)Copy("Prüfungsfälle starten mit allen Teilaufgaben. Die Filter helfen bei der Auswahl.",size=13)
                         Toggle("Nur mit Schaubild",f.visual) { vm.tune(f.copy(visual=it)) }
-                        Label("FRAGETYPEN",Haze)
+                        Label("Fragetypen",Haze)
                         Chips(Kind.entries,f.kinds,{ it.title }) { vm.tune(f.copy(kinds=it)) }
+                        Toggle("Gewissheit angeben",vm.state.meta.certainty,"Vor dem Prüfen sagen, wie sicher du bist") { on-> vm.meta { it.copy(certainty=on) } }
+                    }
+                    3->{
+                        val focus=f.focus?.label ?: f.topics.takeIf { it.isNotEmpty() }?.joinToString()
+                        if(focus!=null)Ghost("Fokus · $focus",6,Flare,trail="Lösen") { vm.tune(f.copy(focus=null,topics=emptySet())) }
+                        Atlas(tree,counts,f,order,opened,setOrder,open,vm::tune)
+                    }
+                    4->{
+                        Copy("Echte Dauer, kein Spiel, Note nach IHK-Schlüssel. Ohne Tipps und Gewissheit; unbearbeitete Aufgaben zählen null Punkte.",size=13)
+                        for(area in Rehearsal.entries) {
+                            val shape=RoundedCornerShape(18.dp)
+                            Line(Modifier.clip(shape).background(Panel.copy(.6f)).border(1.dp,Milk.copy(.08f),shape)
+                                .clickable(enabled=!vm.busy,role=Role.Button) { close();vm.rehearse(area) }
+                                .testTag("rehearsal-${area.name}").padding(12.dp)) {
+                                Glyph(G.TIME,Volt)
+                                Column(Modifier.weight(1f)) {
+                                    Title(area.title,15)
+                                    Copy("${area.minutes} Minuten · ${area.count} Aufgaben · ${area.text}",size=12)
+                                }
+                                Glyph(3,Haze)
+                            }
+                        }
                     }
                     else->{
                         Ghost("Zufälliger Fall",G.DICE,trail=if(f.file.isBlank())"✓" else null) { vm.tune(f.copy(file=""));close() }
@@ -594,7 +531,7 @@ private val sheetNames=listOf("Prüfung & Niveau","Fragetypen & Schaubilder","Fa
                     }
                 }
             }
-            Action("Fertig · "+counted(total,"Frage","Fragen"),icon=5,click=close)
+            if(section!=4)Action("Fertig · "+counted(total,"Frage","Fragen"),icon=5,click=close)
         }
     }
 }
@@ -616,6 +553,7 @@ private fun soon(due:Long,now:Long):String {
 /** The end of a round: score, stars, the beads of every answer and when each task comes back. */
 @Composable fun Summary(vm:Cabin,r:Round) {
     // Scores count the first attempt. Repeats at the end of the round are shown separately.
+    // Everything fits one screen: verdict, a few figures, one dot per question and the next step. Details open in a sheet.
     val total=r.planned
     val first=r.results.take(total)
     val points=first.sum()
@@ -624,7 +562,7 @@ private fun soon(due:Long,now:Long):String {
     val wrong=r.ids.take(total).filterIndexed { i,id->(first.getOrNull(i) ?: 100)<100 &&
         r.ids.drop(total).indexOf(id).let { k->k<0 || (repeats.getOrNull(k) ?: 0)<100 } }.distinct()
     val exam=r.exam.isNotBlank()
-    val quick=r.label=="SCHNELLRUNDE"
+    val quick=r.label.equals("Schnellrunde",ignoreCase=true)
     val calm=LocalCalm.current
     val mind=vm.mind
     val now=remember(mind) { System.currentTimeMillis() }
@@ -637,76 +575,76 @@ private fun soon(due:Long,now:Long):String {
     }
     val streak=remember(first) { var best=0;var run=0;for(x in first){run=if(x==100)run+1 else 0;best=max(best,run)};best }
     val tone=if(exam)(if(percent>=50)Sea else Rose) else if(percent>=75)Sea else if(percent>=50)Honey else Rose
-    Screen {
-        Label(if(exam)"PRÜFUNGSPROBE  /  ${r.exam.uppercase()}" else (r.label.ifBlank { "QUIZ" })+"  /  AUSWERTUNG")
+    var shown by remember { mutableStateOf(-1) }
+    Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=22.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Label(if(exam)"Prüfungsprobe · ${r.exam}" else (r.label.ifBlank { "Quiz" })+" · Auswertung")
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
-            Box(Modifier.size(118.dp),contentAlignment=Alignment.Center) {
+            Box(Modifier.size(96.dp),contentAlignment=Alignment.Center) {
                 val track=Haze.copy(.18f)
                 Canvas(Modifier.fillMaxSize()) {
-                    val stroke=9.dp.toPx()
+                    val stroke=8.dp.toPx()
                     val box=Size(size.width-stroke,size.height-stroke)
                     val corner=Offset(stroke/2,stroke/2)
                     drawArc(track,0f,360f,false,corner,box,style=Stroke(stroke))
-                    val sweep=360f*count.value/100f
-                    drawArc(tone.copy(.25f),-90f,sweep,false,corner,box,style=Stroke(stroke*2.2f,cap=StrokeCap.Round))
-                    drawArc(Brush.sweepGradient(listOf(lerp(tone,Color.White,.3f),tone,lerp(tone,Color.White,.3f))),-90f,sweep,false,corner,box,
-                        style=Stroke(stroke,cap=StrokeCap.Round))
+                    drawArc(tone,-90f,360f*count.value/100f,false,corner,box,style=Stroke(stroke,cap=StrokeCap.Round))
                 }
                 Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                    Text("${count.value.roundToInt()}",color=Milk,style=numerals,fontWeight=FontWeight.Black,fontSize=34.sp,lineHeight=36.sp)
-                    Text(if(exam)"PUNKTE" else "PROZENT",color=Haze,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=9.sp,letterSpacing=1.sp)
+                    Text("${count.value.roundToInt()}",color=Milk,style=numerals,fontWeight=FontWeight.Black,fontSize=28.sp,lineHeight=30.sp)
+                    Text(if(exam)"Punkte" else "Prozent",color=Haze,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
                 }
             }
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                Title(if(exam)"$percent von 100 Punkten" else "$right von ${first.size} richtig",26)
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                Title(if(exam)"$percent von 100 Punkten" else "$right von ${first.size} richtig",24)
                 if(!exam)Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(i in 0 until 3) {
                         val pop=remember { Animatable(if(calm || i>=stars)1f else 0f) }
                         LaunchedEffect(stars) { if(!calm && i<stars)pop.animateTo(1f,tween(480,delayMillis=700+i*220,easing=EaseOutBack)) }
-                        val on=i<stars
-                        val gold=Honey
-                        val dim=Haze.copy(.3f)
-                        Canvas(Modifier.size(30.dp).graphicsLayer { scaleX=pop.value;scaleY=pop.value;rotationZ=(1f-pop.value)*-60f }) {
-                            star(center,size.minDimension*.5f,if(on)gold else dim)
+                        val fill=if(i<stars)Honey else Haze.copy(.3f)
+                        Canvas(Modifier.size(24.dp).graphicsLayer { scaleX=pop.value;scaleY=pop.value;rotationZ=(1f-pop.value)*-60f }) {
+                            star(center,size.minDimension*.5f,fill)
                         }
                     }
                 }
-                Copy(if(exam)"Note nach IHK-Schlüssel: ${grade(percent)}" else when(stars) {
+                Copy(if(exam)"Note nach IHK-Schlüssel: ${grade(percent)}. Bestanden ab 50 Punkten." else when(stars) {
                     3->"Makellos. Alles saß beim ersten Versuch."
                     2->"Stark. Die Lücken plant das Gedächtnismodell gezielt ein."
-                    1->"Solide Basis. Wiederhole die unsicheren Aufgaben gleich noch einmal."
-                    else->"Jeder Fehler zeigt dem Lernkern, was du brauchst. Gleich noch einmal üben lohnt sich."
+                    1->"Solide Basis. Wiederhole die unsicheren Aufgaben gleich."
+                    else->"Jeder Fehler zeigt dem Lernkern, was du brauchst."
                 },Milk,13)
             }
         }
-        if(!exam)WaveTrack(if(total==0)0f else 1f,signal=if(stars>=2)1 else 0,slots=total,marks=first,height=30.dp)
-        else WaveTrack(percent/100f)
-        if(exam) {
-            Tile(tint=if(percent>=50)Sea.copy(.12f) else Rose.copy(.12f)) {
-                Line { Copy("Note nach IHK-Schlüssel",modifier=Modifier.weight(1f)); Title(grade(percent),20,if(percent>=50)Sea else Rose) }
-                Copy("${r.results.size} von $total Aufgaben bearbeitet. Unbearbeitete zählen mit null Punkten. Bestanden ab 50 Punkten.",size=13)
-            }
-        } else {
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                Stat("${(r.elapsed/1000/total.coerceAtLeast(1))} s","pro Frage",Iris,Modifier.weight(1f))
-                Stat("$streak","beste Serie",Honey,Modifier.weight(1f))
-                Stat("$percent %","Gesamtpunkte",tone,Modifier.weight(1f))
-            }
-            Copy("Offene Antworten zählen mit deiner Selbstbewertung.",size=12)
+        if(exam)Copy("${r.results.size} von $total Aufgaben bearbeitet. Unbearbeitete zählen mit null Punkten.",size=12)
+        else Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Stat("${(r.elapsed/1000/total.coerceAtLeast(1))} s","pro Frage",Modifier.weight(1f))
+            Stat("$streak","beste Serie",Modifier.weight(1f))
+            Stat("$percent %","Gesamtpunkte",Modifier.weight(1f))
         }
-        if(returns.isNotEmpty())Tile {
-            Label("SO PLANT DEIN GEDÄCHTNISMODELL",Sea)
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                for((label,n) in returns.entries.sortedBy { e->listOf("gleich noch einmal","heute","morgen").indexOf(e.key).let { if(it<0)9 else it } })
-                    Pill("$n × $label",Sea)
+        // One dot per question, coloured by the first attempt. A tap opens the question with its solution.
+        Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Text("Aufgaben · antippen für die Lösung",color=Haze,fontFamily=Prose,fontSize=12.sp)
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                r.ids.take(total).forEachIndexed { i,id->
+                    val result=r.results.getOrNull(i)
+                    val c=when { result==null->Haze.copy(.5f); result==100->Sea; result>=50->Honey; else->Rose }
+                    val q=mind.byId[id]
+                    Box(Modifier.size(32.dp).clip(CircleShape).background(c.copy(.16f)).border(1.dp,c.copy(.6f),CircleShape)
+                        .clickable(enabled=q!=null) { shown=i }
+                        .semantics { contentDescription="Aufgabe ${i+1}: "+(if(result==null)"nicht bearbeitet" else "$result Prozent") },
+                        contentAlignment=Alignment.Center) {
+                        Text("${i+1}",color=Milk,style=numerals,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                    }
+                }
             }
-            Copy("Wiederholt wird kurz bevor du etwas vergessen würdest. So hält Wissen mit wenig Aufwand am längsten.",size=12)
         }
-        if(repeats.isNotEmpty())Tile(tint=Iris.copy(.1f)) {
-            Label("ZWEITER ANLAUF",Iris)
-            Copy("${repeats.count { it==100 }} von ${repeats.size} Fehlern direkt nach der Erklärung gelöst. "+
-                "Die Wiederholung festigt, zählt aber nicht als neuer Abruf. Das Gedächtnismodell plant sie später erneut ein.",Milk,13)
+        if(returns.isNotEmpty())Copy("Gedächtnismodell: "+returns.entries
+            .sortedBy { e->listOf("gleich noch einmal","heute","morgen").indexOf(e.key).let { if(it<0)9 else it } }
+            .joinToString(" · ") { (label,n)->"$n × $label" },size=13)
+        if(repeats.isNotEmpty())Line {
+            Text("Zweiter Anlauf",color=Iris,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+            Copy("${repeats.count { it==100 }} von ${repeats.size} nach der Erklärung gelöst",size=13,modifier=Modifier.weight(1f))
         }
+        Spacer(Modifier.weight(1f))
+        mind.target?.let { Copy("Nächster Lernfokus · ${it.topic}",Honey,13) }
         if(wrong.isNotEmpty())Action("Unsichere wiederholen · ${wrong.size}",!vm.busy,Sea) { vm.quiz(wrong) }
         if(quick)Action("Noch eine Schnellrunde",!vm.busy,Iris,23) {
             val plan=vm.quickPlan(System.currentTimeMillis())
@@ -714,24 +652,27 @@ private fun soon(due:Long,now:Long):String {
         }
         val back=if(exam)"Zurück zum Quiz" else "Zum Quiz"
         if(wrong.isEmpty() && !quick)Action(back,!vm.busy,Sea) { vm.endQuiz() } else Ghost(back,G.BACK,ready=!vm.busy) { vm.endQuiz() }
-        mind.target?.let { Copy("Nächster Lernfokus · ${it.topic}",Honey) }
-        r.ids.take(total).forEachIndexed { i,id->
-            val q=mind.byId[id] ?: return@forEachIndexed
-            val result=r.results.getOrNull(i)
-            val second=r.ids.drop(total).indexOf(id).takeIf { it>=0 }?.let { repeats.getOrNull(it) }
-            Fold("${i+1}  ·  ${q.topic}",(if(result==null)"nicht bearbeitet" else "$result %")+
-                (second?.let { "  →  $it %" } ?: "")+"   /   ${q.kind.title}") {
+    }
+    if(shown>=0)r.ids.getOrNull(shown)?.let { mind.byId[it] }?.let { q->
+        val result=r.results.getOrNull(shown)
+        val second=r.ids.drop(total).indexOf(q.id).takeIf { it>=0 }?.let { repeats.getOrNull(it) }
+        ModalBottomSheet(onDismissRequest={ shown=-1 },containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+            Column(Modifier.fillMaxWidth().nestedScroll(SheetGuard).verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=22.dp),
+                verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                Title("Aufgabe ${shown+1} · ${q.topic}",20)
+                Text((if(result==null)"nicht bearbeitet" else "$result %")+(second?.let { " → $it %" } ?: "")+" · ${q.kind.title}",
+                    color=Haze,fontFamily=Prose,fontSize=12.sp)
                 Copy(q.prompt,Milk);q.exhibit?.let { FigurePreview(it) };Copy(actual(q),Sea);Copy(q.why)
             }
         }
     }
 }
-@Composable private fun Stat(value:String,label:String,tone:Color,modifier:Modifier) {
-    val shape=RoundedCornerShape(18.dp)
-    Column(modifier.clip(shape).background(GlassFill).border(1.dp,tone.copy(.35f),shape).padding(horizontal=12.dp,vertical=10.dp),
-        verticalArrangement=Arrangement.spacedBy(2.dp)) {
-        BasicText(value,style=TextStyle(color=Milk,fontFamily=Mono,fontWeight=FontWeight.Bold,fontSize=18.sp,fontFeatureSettings="tnum"),maxLines=1,
-            autoSize=TextAutoSize.StepBased(11.sp,18.sp,.5.sp))
+@Composable private fun Stat(value:String,label:String,modifier:Modifier) {
+    val shape=RoundedCornerShape(16.dp)
+    Column(modifier.clip(shape).background(Panel.copy(.72f)).border(1.dp,Haze.copy(.18f),shape).padding(horizontal=12.dp,vertical=8.dp),
+        verticalArrangement=Arrangement.spacedBy(1.dp)) {
+        BasicText(value,style=TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=17.sp,fontFeatureSettings="tnum"),maxLines=1,
+            autoSize=TextAutoSize.StepBased(11.sp,17.sp,.5.sp))
         Text(label,color=Haze,fontSize=11.sp,fontFamily=Prose,maxLines=1,overflow=TextOverflow.Ellipsis)
     }
 }
@@ -753,7 +694,7 @@ private fun soon(due:Long,now:Long):String {
             .nebula(Sky,ready,1f,amp=2.6.dp,corner=37.dp,seed=41,liquid=liquid) { slosh.value },contentAlignment=Alignment.Center) {
             Glyph(23,if(ready)NebulaInk else NebulaInk.copy(.6f),Modifier.size(28.dp))
         }
-        Text("LOS",color=if(ready)Iris else Haze,fontFamily=Mono,fontWeight=FontWeight.Bold,fontSize=11.sp,letterSpacing=1.4.sp)
+        Text("Los",color=if(ready)Iris else Haze,fontWeight=FontWeight.Bold,fontSize=13.sp)
     }
 }
 

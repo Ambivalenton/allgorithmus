@@ -6,11 +6,12 @@ Allgorithmus soll sich wie ein Spiel anfühlen und trotzdem in jeder Lage lesbar
 
 | Rolle | Schrift | Einsatz |
 |---|---|---|
-| Text | Atkinson Hyperlegible Next | Fragen, Antworten, Erklärungen, Knöpfe |
-| Titel | Fraunces (SOFT 100, WONK 1, opsz 60) | Überschriften, Namen, große Momente |
-| Zahlen und Kennungen | Martian Mono (Breite 87,5) | Punkte, Zähler, kleine Etiketten |
+| Text und Titel | Atkinson Hyperlegible Next | Fragen, Antworten, Erklärungen, Knöpfe, Überschriften, Etiketten |
+| Zahlen | Martian Mono (Breite 87,5) | Punkte, Zähler, Uhren |
 
-Alle drei stehen unter der SIL Open Font License 1.1 und liegen als lateinische Teilmengen in `app/src/main/res/font/`. Die Lizenztexte stehen in `docs/lizenzen/` und in der App unter `assets/schrift-lizenz.txt`.
+Etiketten über Abschnitten stehen in normaler Schreibweise und halbfetter Textschrift, nie in Großbuchstaben oder Monospace. Eine verspielte Serifenschrift für Titel wurde bewusst entfernt, weil sie als typisches Merkmal generierter Oberflächen gilt.
+
+Beide stehen unter der SIL Open Font License 1.1 und liegen als lateinische Teilmengen in `app/src/main/res/font/`. Die Lizenztexte stehen in `docs/lizenzen/` und in der App unter `assets/schrift-lizenz.txt`.
 
 Deutsche Komposita werden nie mitten im Wort abgeschnitten. Alle Textstile trennen mit der deutschen Silbentrennung des Systems. Wo der Platz sehr knapp ist (Handkarten, Module), schrumpft `FitWords` die Schrift, bis das längste Wort in eine Zeile passt. Reicht das nicht, setzt eine einfache Silbenregel weiche Trennstriche: Ta-schen-rech-ner, Ar-beits-platz, Ver-ord-nung.
 
@@ -28,19 +29,19 @@ Die Lichtstimmung des Hintergrunds folgt dem Sternsystem: ruhig, rot pulsierend 
 
 Jeder Knopf ist ein kleines Fenster ins All (`Nebula.kt`):
 - **Rand:** bewegt sich in drei überlagerten, ungleichmäßigen Wellen wie die Haut eines Tropfens.
-- **Inneres:** vier Gaswolken ziehen auf Lissajous-Bahnen hindurch. Ihre Farben sind von der Knopffarbe abgeleitet und um den Farbkreis gedreht. Dazu kommen ein dunkles Staubband, funkelnde Sterne und ein leuchtender Rand.
+- **Inneres:** vier Gaswolken ziehen auf Lissajous-Bahnen hindurch. Ihre Farben sind enge Abstufungen der Knopffarbe, nie ein Regenbogen. Dazu kommen ein dunkles Staubband und ein feiner Rand ohne Leuchtschein.
 - **Druck:** gibt nach, und nach dem Loslassen schwappt die Flüssigkeit zurück. Die Wellen schwingen ein paar Mal über die Ruhelage hinaus.
 
 | Element | Nebel |
 |---|---|
 | Hauptknopf (`Action`) | voll leuchtend, mit Schein |
-| Zünden | Feuer aus Amber, Orange, Koralle und Violett, mit Flamme unter dem Knopf, Rückstoß und Energiewelle zum Zielbalken |
+| Zünden | Feuer aus Amber und Orange, mit Flamme unter dem Knopf, Rückstoß und Energiewelle zum Zielbalken |
 | Weiß ich nicht, Ghost, Vorbeifliegen | leiser Nebel ohne Schein |
 | Antworten | ruhiger Nebel in der Buchstabenfarbe; gewählt, richtig oder falsch wird er dichter |
 | Auswahl (Flugmodus, Reiter, Fächer, Spielarten, Segmente, Navigation) | gewählt leuchtet der Nebel, sonst ruht er als stiller Rauch |
 | Regler | gefüllte Spur aus Nebel, Kugel als Griff, Funkenschweif beim Ziehen |
 
-Alle Nebel laufen an einer gemeinsamen Uhr. Mit **Bewegung reduzieren** steht sie still, Wellen und Schwappen entfallen.
+Alle Nebel laufen an einer gemeinsamen Uhr. Druck und Schwappen verändern nur die Form, nie die Zeit der Wolken: sonst springen sie beim Tippen hin und her und der Knopf flackert. Mit **Bewegung reduzieren** steht sie still, Wellen und Schwappen entfallen.
 
 ### Berührung
 
@@ -69,14 +70,24 @@ Gemessen in den Bildschirmaufnahmen der Tests (WCAG-Kontrast; Hintergrund mindes
 
 Damit erreicht jede gemessene Beschriftung auch an der ungünstigsten Stelle mindestens WCAG AA (4,5 : 1). Das Messskript liegt nicht im Repository. Es zählt helle, ungesättigte Pixel als Schrift und alles mindestens 3 px daneben als Hintergrund.
 
+## Alles auf einen Blick
+
+Kein Bildschirm soll scrollen müssen. Jede Ansicht ist für 390 × 844 dp gebaut und bleibt bis 320 × 640 dp vollständig:
+- **Aufgabe:** Die Frage steht in einem Rahmen mit Fach, Niveau und Lernfeld. Nach dem Prüfen zeigt die untere Leiste Urteil, Erklärung und Weiter zusammen, die Antworten schrumpfen zu schmalen Zeilen.
+- **Seltenes und Ausführliches** liegt in Blättern mit Reitern (Bordcomputer, Logbuch, Filter im Quiz, Lösung einer einzelnen Aufgabe in der Auswertung) statt in langen Listen.
+- **Blätter rutschen nicht nach:** `SheetGuard` verbraucht den Rest eines Wischs am Listenende, damit das Blatt nicht eine halbe Sekunde später mitzieht.
+- Nur wenn ein Inhalt wirklich nicht passt (sehr lange Fragen mit großer Grafik), scrollt der Mittelteil, nie Kopf und Knöpfe.
+
 ## Bewegung
 
 - **Federn statt fester Kurven:** Antippen staucht ein Element leicht, dann federt es mit kleinem Überschwingen zurück (`springy`).
 - **Übergänge:** Landen ist eine Kamerafahrt in den Planeten. Beute fliegt im Bogen zur Funkenanzeige.
 - **Zielbalken:** wackelt bei jedem Gewinn wie eingegossene Flüssigkeit.
 - **Animiert werden nur Zeichnung und Lage:** Der Inhalt springt nicht und Texte überlagern sich nicht.
-- **Sternkarte:** Die Höhe der Systemansicht richtet sich nach dem freien Platz (`SkyColumn`). Landen und Vorbeifliegen bleiben ohne Scrollen sichtbar. Die Fachbeschriftung des Ziels liegt über allen Himmelskörpern.
+- **Sternkarte:** Die Pfeile gleiten zum nächsten Ziel: Fadenkreuz, Kurslinie und Umlaufbahn wandern weich mit, die Zielbeschreibung schiebt sich in Pfeilrichtung herein. Die Höhe der Systemansicht richtet sich nach dem freien Platz (`SkyColumn`). Landen und Vorbeifliegen bleiben ohne Scrollen sichtbar. Die Fachbeschriftung des Ziels liegt über allen Himmelskörpern.
 
 ## Was bewusst fehlt
 
-Kein Violett-Indigo-Verlauf mit Funkeln, kein Glas auf Glas, keine Karten mit farbigem Rand links, keine nummerierten Abschnittsetiketten, keine Großbuchstaben in Fließtext.
+Diese Merkmale gelten als typisch für generierte Oberflächen („AI Slop“) und kommen nicht vor: violett-pinke Verläufe, farbige Leuchtschatten, Funkeln und Glitzer, Etiketten in Großbuchstaben oder Monospace, Karten in Karten, Glas auf Glas, Karten mit farbigem Balken am Rand, pulsierende Statuspunkte, Regenbogenfarben, Verlaufstext, dekorative Lichtkreise und verspielte Serifentitel.
+
+Der Hintergrundnebel ist ein einziges Bild über den ganzen Schirm. Er wird nie als verschobene Ebene gezeichnet, weil deren Kante sonst als harte Linie am Rand sichtbar wird.

@@ -61,7 +61,6 @@ private class Tones(val top:Color,val bottom:Color,val star:Color,val warm:Color
         StarLayer(11,70,.45f,1.1f,420_000,t,calm,.55f)
         StarLayer(23,42,.8f,1.7f,260_000,t,calm,.75f)
         StarLayer(37,14,1.3f,2.4f,150_000,t,calm,.95f)
-        Sparkles(t,calm)
         if(!calm)Meteor(t)
         Grain(if(t.top.luminance()>.5f).05f else .07f)
         // A soft vignette pulls the eye to the middle, where questions and the system live.
@@ -86,34 +85,32 @@ private class Tones(val top:Color,val bottom:Color,val star:Color,val warm:Color
     val phase=if(calm)null else rememberInfiniteTransition(label="Nebel")
         .animateFloat(0f,1f,infiniteRepeatable(tween(90_000,easing=LinearEasing)),label="Nebelphase")
     val layers=listOf(Triple(c0,1,.24f),Triple(c1,2,.19f),Triple(c2,3,.13f))
-    for((colour,seed,strength) in layers) {
-        Spacer(Modifier.fillMaxSize().graphicsLayer {
+    // All clouds are drawn on one full-screen canvas and only their centres drift. A moved layer would show its own
+    // edge as a hard vertical line at the side of the screen; drawn this way, the screen edge is the only edge.
+    val clouds=remember { layers.map { (_,seed,_)->
+        val r=Random(seed*97)
+        val centre=floatArrayOf(.12f+.76f*r.nextFloat(),.08f+.84f*r.nextFloat())
+        List(3) { floatArrayOf(centre[0]+(r.nextFloat()-.5f)*.5f,centre[1]+(r.nextFloat()-.5f)*.25f,.38f+.32f*r.nextFloat(),.55f+.9f*r.nextFloat()) }
+    } }
+    Spacer(Modifier.fillMaxSize().drawBehind {
+        val w=size.width
+        val h=size.height
+        for((i,layer) in layers.withIndex()) {
+            val (colour,seed,strength)=layer
             val p=((phase?.value ?: 0f)*seed+seed*.31f)*6.2832f
-            translationX=sin(p)*size.width*.035f*seed
-            translationY=cos(p*.8f)*size.height*.02f*seed
-            val k=1.12f+.04f*sin(p*1.3f)
-            scaleX=k;scaleY=k
-            alpha=(strength*glow*3.4f).coerceIn(0f,1f)
-        }.drawWithCache {
-            val w=size.width
-            val h=size.height
-            val r=Random(seed*97)
-            // Three puffs per cloud, stretched and offset: the edge frays like gas, not like a lamp.
-            val centre=Offset(w*(.12f+.76f*r.nextFloat()),h*(.08f+.84f*r.nextFloat()))
-            val puffs=List(3) {
-                val o=centre+Offset((r.nextFloat()-.5f)*w*.5f,(r.nextFloat()-.5f)*h*.25f)
-                Triple(o,w*(.38f+.32f*r.nextFloat()),.55f+.9f*r.nextFloat())
-            }
-            val brushes=puffs.map { (o,rad,_)->
-                Brush.radialGradient(listOf(colour.copy(.55f),colour.copy(.22f),Color.Transparent),o,rad)
-            }
-            onDrawBehind {
-                puffs.forEachIndexed { i,(o,rad,stretch)->
-                    withTransform({ scale(stretch,1f/stretch,o) }) { drawCircle(brushes[i],rad,o) }
+            val shift=Offset(sin(p)*w*.035f*seed,cos(p*.8f)*h*.02f*seed)
+            // Quieter than before: the sky sets a mood, it is not a light show.
+            val a=(strength*glow*2.2f).coerceIn(0f,.8f)
+            for(puff in clouds[i]) {
+                val o=Offset(puff[0]*w,puff[1]*h)+shift
+                val rad=w*puff[2]*(1.12f+.04f*sin(p*1.3f))
+                val stretch=puff[3]
+                withTransform({ scale(stretch,1f/stretch,o) }) {
+                    drawCircle(Brush.radialGradient(listOf(colour.copy(.55f*a),colour.copy(.22f*a),Color.Transparent),o,rad),rad,o)
                 }
             }
-        })
-    }
+        }
+    })
 }
 
 /** Fine film grain, drawn from one small noise tile. It gives the flat colours a printed, handmade surface. */
@@ -154,30 +151,6 @@ private class Tones(val top:Color,val bottom:Color,val star:Color,val warm:Color
             }
         }
     })
-}
-
-/** Twelve bright stars in three groups that breathe out of step. */
-@Composable private fun Sparkles(t:Tones,calm:Boolean) {
-    val clock=if(calm)null else rememberInfiniteTransition(label="Funkeln")
-        .animateFloat(0f,1f,infiniteRepeatable(tween(6400,easing=LinearEasing)),label="Funkelphase")
-    for(g in 0..2) {
-        val spots=remember(g) { val r=Random(41+g); List(4) { Offset(r.nextFloat(),.04f+r.nextFloat()*.9f) } }
-        Spacer(Modifier.fillMaxSize().graphicsLayer {
-            val p=((clock?.value ?: .2f)+g/3f)*6.2832f
-            alpha=if(clock==null).7f else .2f+.8f*(.5f+.5f*sin(p))
-        }.drawWithCache {
-            val unit=1.dp.toPx()
-            onDrawBehind {
-                spots.forEachIndexed { i,o->
-                    val at=Offset(o.x*size.width,o.y*size.height)
-                    val col=if((i+g)%3==0)t.warm else t.star
-                    val halo=(10+4*(i%2))*unit
-                    drawCircle(Brush.radialGradient(listOf(col.copy(.32f*t.shine),Color.Transparent),at,halo),halo,at)
-                    star(at,(3f+1.8f*(i%2))*unit,col.copy(t.shine))
-                }
-            }
-        })
-    }
 }
 
 /** Now and then a shooting star crosses the upper sky. */
