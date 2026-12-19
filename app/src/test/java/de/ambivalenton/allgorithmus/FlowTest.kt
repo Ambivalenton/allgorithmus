@@ -163,7 +163,7 @@ class FlowTest {
             if(best>0)tag("card-$best")
             tap("Karte spielen")
             check(vm.state.round!!.game)
-            if(turn==0)render("Aufgabe")
+            if(turn==0) { render("Aufgabe");ui.onNodeWithTag("skip").assertDoesNotExist() }
             solve()
             if(turn==0) {
                 render("Zuendbereit")

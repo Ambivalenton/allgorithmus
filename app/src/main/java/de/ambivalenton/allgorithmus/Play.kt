@@ -327,7 +327,8 @@ private fun shapeOf(level:Int)=when(level) {
                 }
             }
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-                SkipKey(paid,!vm.busy){vm.answer(r,"",emptySet(),type,elapsed(),0)}
+                // In the game every turn counts for the highscore, so there is no "Weiß ich nicht". The quiz keeps it.
+                if(!r.game)SkipKey(!vm.busy){vm.answer(r,"",emptySet(),type,elapsed(),0)}
                 if(certaintyOn)Spacer(Modifier.weight(1f))
                 else Box(Modifier.weight(1f)) {
                     if(paid)Ignite(canAnswer && !vm.busy){ ignitions++;submit(0) }
@@ -535,17 +536,16 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
     })
 }
 
-/** "Weiß ich nicht": a quiet key that sits lower than the main button. In the game it keeps the series. */
-@Composable private fun SkipKey(game:Boolean,ready:Boolean,click:()->Unit) {
+/** "Weiß ich nicht": a quiet key that sits lower than the main button. Only in the quiz. */
+@Composable private fun SkipKey(ready:Boolean,click:()->Unit) {
     val sound=LocalSound.current
     NebulaKey(ready,Cool,Modifier.widthIn(min=96.dp,max=128.dp).testTag("skip"),energy=.6f,veil=.1f,corner=24.dp,amp=2.dp,glow=false,seed=23,
         pad=PaddingValues(horizontal=10.dp,vertical=6.dp),
-        semantics={ contentDescription=if(game)"Weiß ich nicht. Die Serie bleibt." else "Weiß ich nicht";role=Role.Button;if(!ready)disabled() },
+        semantics={ contentDescription="Weiß ich nicht";role=Role.Button;if(!ready)disabled() },
         onClick={ sound.cue(Cue.TAP);click() }) { ink->
         Column(horizontalAlignment=Alignment.CenterHorizontally) {
             BasicText("Weiß ich nicht",style=TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp,
                 lineHeight=15.sp,textAlign=TextAlign.Center,shadow=NebulaShadow),maxLines=2,autoSize=TextAutoSize.StepBased(9.sp,13.sp,.5.sp))
-            if(game)Text("Serie bleibt",color=ink.copy(.75f),fontSize=10.sp,lineHeight=12.sp,maxLines=1)
         }
     }
 }

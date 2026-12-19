@@ -19,7 +19,7 @@ Deutsche Komposita werden nie mitten im Wort abgeschnitten. Alle Textstile trenn
 
 Der Rahmen bleibt neutral: Tinte und Mondlicht. Farbe trägt immer eine Bedeutung:
 - das Fach (app-weit gleich, von den Planeten bis zu den Karten),
-- Energie (blau) und Fokus (rot),
+- Energie (blau) und Multiplikator (rot),
 - Gewinn (Honig),
 - richtig oder falsch.
 
@@ -36,7 +36,7 @@ Jeder Knopf ist ein kleines Fenster ins All (`Nebula.kt`):
 |---|---|
 | Hauptknopf (`Action`) | voll leuchtend, mit Schein |
 | Zünden | Feuer aus Amber, Orange, Koralle und Violett, mit Flamme unter dem Knopf, Rückstoß und Energiewelle zum Zielbalken |
-| Weiß ich nicht, Ghost | leiser Nebel ohne Schein |
+| Weiß ich nicht (nur im Quiz), Ghost | leiser Nebel ohne Schein |
 | Antworten | ruhiger Nebel in der Buchstabenfarbe; gewählt, richtig oder falsch wird er dichter |
 | Auswahl (Flugmodus, Reiter, Fächer, Spielarten, Segmente, Navigation) | gewählt leuchtet der Nebel, sonst ruht er als stiller Rauch |
 | Regler | gefüllte Spur aus Nebel, Kugel als Griff, Funkenschweif beim Ziehen |

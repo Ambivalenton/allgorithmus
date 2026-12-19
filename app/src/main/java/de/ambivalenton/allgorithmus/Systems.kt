@@ -13,7 +13,7 @@ enum class Center(val title:String,val text:String) {
     BINARY("Doppelstern","Zwei Sterne umkreisen ihren gemeinsamen Schwerpunkt. Du wählst, wen du herausforderst."),
     TRINARY("Dreifachstern","Ein enges Sternpaar und ein ferner Begleiter: drei mögliche Gegner."),
     HOLE("Schwarzes Loch","Die Singularität: keine Antwortoptionen. Wer besteht, wählt ein legendäres Modul."),
-    NOVA("Instabiler Überriese","Kurz vor der Supernova: Fokus ×2, aber die Uhr läuft doppelt so schnell.")
+    NOVA("Instabiler Überriese","Kurz vor der Supernova: Multiplikator ×2, aber die Uhr läuft doppelt so schnell.")
 }
 
 /** Spectral classes from cool to hot. Hotter stars raise the target of their rival and pay more sparks. */
