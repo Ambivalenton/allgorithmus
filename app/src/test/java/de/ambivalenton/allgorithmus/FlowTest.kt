@@ -106,6 +106,42 @@ class FlowTest {
         render(if(sample)"Home" else "OhneKatalog")
     }
 
+    @Test fun crewPortraitsAtHangarAndAvatarSize() {
+        settle()
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                SpaceTheme(Look.DARK,true) {
+                    Column(Modifier.fillMaxSize().background(Night).padding(16.dp),
+                        verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                        for(crew in Pilot.entries.chunked(3))Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                            for(pilot in crew)Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
+                                Mascot(pilot,Modifier.size(90.dp),animate=false)
+                                Text(pilot.title,color=Milk,fontSize=13.sp)
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Pilot.entries.forEach { Mascot(it,Modifier.size(36.dp),animate=false) }
+                        }
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+                            Guide.entries.forEach { guide ->
+                                Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                                    Face(guide,Modifier.size(90.dp))
+                                    Text(guide.title,color=Milk,fontSize=13.sp)
+                                }
+                            }
+                            Sun(COMMISSION_ID,Modifier.size(90.dp),"Prüfungskommission")
+                        }
+                    }
+                }
+            }
+        }
+        Pilot.entries.forEach {
+            check(ui.onAllNodesWithContentDescription(it.title).fetchSemanticsNodes().size==2)
+        }
+        Guide.entries.forEach { ui.onNodeWithContentDescription(it.title+" · "+it.role).assertIsDisplayed() }
+        render("Crew-Portraets")
+    }
+
     @Test fun voyageFromHangarThroughFightRouteAndShop() {
         settle()
         tag("pilot-0")

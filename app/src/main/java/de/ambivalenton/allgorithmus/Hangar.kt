@@ -195,7 +195,7 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
             (slideInHorizontally(spring(.7f,300f)) { it/2*dir }+scaleIn(spring(.6f,260f),initialScale=.6f)+fadeIn()) togetherWith
                 (slideOutHorizontally(tween(220)) { -it/2*dir }+scaleOut(targetScale=.6f)+fadeOut(tween(180)))
         },modifier=Modifier.fillMaxSize(.62f).offset(y=(-14).dp),label="Cockpit") { pilot->
-            Mascot(pilot,Modifier.fillMaxSize().graphicsLayer { alpha=if(open)1f else .55f },mood=if(open)Mood.HAPPY else Mood.WORRY)
+            Mascot(pilot,Modifier.fillMaxSize().graphicsLayer { alpha=if(open)1f else .55f })
         }
         Canvas(Modifier.fillMaxSize()) { stageLayer(t,glow,false) }
     }
