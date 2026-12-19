@@ -29,19 +29,19 @@ Die Lichtstimmung des Hintergrunds folgt dem Sternsystem: ruhig, rot pulsierend 
 
 Jeder Knopf ist ein kleines Fenster ins All (`Nebula.kt`):
 - **Rand:** bewegt sich in drei überlagerten, ungleichmäßigen Wellen wie die Haut eines Tropfens.
-- **Inneres:** vier Gaswolken ziehen auf Lissajous-Bahnen hindurch. Ihre Farben sind enge Abstufungen der Knopffarbe, nie ein Regenbogen. Dazu kommen ein dunkles Staubband und ein feiner Rand ohne Leuchtschein.
+- **Inneres:** vier Gaswolken ziehen auf Lissajous-Bahnen hindurch. Ihre Farben sind von der Knopffarbe abgeleitet und um den Farbkreis gedreht. Dazu kommen ein dunkles Staubband, funkelnde Sterne und ein leuchtender Rand.
 - **Druck:** gibt nach, und nach dem Loslassen schwappt die Flüssigkeit zurück. Die Wellen schwingen ein paar Mal über die Ruhelage hinaus.
 
 | Element | Nebel |
 |---|---|
 | Hauptknopf (`Action`) | voll leuchtend, mit Schein |
-| Zünden | Feuer aus Amber und Orange, mit Flamme unter dem Knopf, Rückstoß und Energiewelle zum Zielbalken |
+| Zünden | Feuer aus Amber, Orange, Koralle und Violett, mit Flamme unter dem Knopf, Rückstoß und Energiewelle zum Zielbalken |
 | Weiß ich nicht, Ghost, Vorbeifliegen | leiser Nebel ohne Schein |
 | Antworten | ruhiger Nebel in der Buchstabenfarbe; gewählt, richtig oder falsch wird er dichter |
 | Auswahl (Flugmodus, Reiter, Fächer, Spielarten, Segmente, Navigation) | gewählt leuchtet der Nebel, sonst ruht er als stiller Rauch |
 | Regler | gefüllte Spur aus Nebel, Kugel als Griff, Funkenschweif beim Ziehen |
 
-Alle Nebel laufen an einer gemeinsamen Uhr. Druck und Schwappen verändern nur die Form, nie die Zeit der Wolken: sonst springen sie beim Tippen hin und her und der Knopf flackert. Mit **Bewegung reduzieren** steht sie still, Wellen und Schwappen entfallen.
+Alle Nebel laufen an einer gemeinsamen Uhr. Druck und Schwappen verändern nur die Form, nie die Zeit der Wolken: sonst springen sie beim Tippen hin und her und die Farben wechseln. Ist ein Knopf kurz beschäftigt, blendet er seine Farben in einer halben Sekunde ab, statt umzuspringen. Beim Antippen läuft eine Lichtwelle (Ripple) vom Finger nach außen. Mit **Bewegung reduzieren** steht sie still, Wellen und Schwappen entfallen.
 
 ### Berührung
 
@@ -88,6 +88,6 @@ Kein Bildschirm soll scrollen müssen. Jede Ansicht ist für 390 × 844 dp gebau
 
 ## Was bewusst fehlt
 
-Diese Merkmale gelten als typisch für generierte Oberflächen („AI Slop“) und kommen nicht vor: violett-pinke Verläufe, farbige Leuchtschatten, Funkeln und Glitzer, Etiketten in Großbuchstaben oder Monospace, Karten in Karten, Glas auf Glas, Karten mit farbigem Balken am Rand, pulsierende Statuspunkte, Regenbogenfarben, Verlaufstext, dekorative Lichtkreise und verspielte Serifentitel.
+Die bunten Nebelknöpfe sind bewusst ein Markenzeichen der App und bleiben farbig. Außerhalb davon gelten diese Merkmale als typisch für generierte Oberflächen („AI Slop“) und kommen nicht vor: violett-pinke Verläufe als Flächenhintergrund, Etiketten in Großbuchstaben oder Monospace, Karten in Karten, Glas auf Glas, Karten mit farbigem Balken am Rand, pulsierende Statuspunkte, Verlaufstext, dekorative Lichtkreise und verspielte Serifentitel.
 
 Der Hintergrundnebel ist ein einziges Bild über den ganzen Schirm. Er wird nie als verschobene Ebene gezeichnet, weil deren Kante sonst als harte Linie am Rand sichtbar wird.
