@@ -55,65 +55,7 @@
   let lean = 0;
   let queued = false;
 
-  // Linienverlauf durch die Öpen‑V-Funktionen: Pfad aus den echten Positionen der Überschriften.
-  const route = document.querySelector('.route');
-  const routeState = { top: 0, height: 0, stops: [] };
-  function measureRoute() {
-    if (!route) return;
-    const box = route.parentElement;
-    if (!route.offsetParent) return; // auf schmalen Bildschirmen ausgeblendet
-    const width = box.offsetWidth;
-    const height = box.offsetHeight;
-    routeState.top = box.getBoundingClientRect().top + scrollY;
-    routeState.height = height;
-    const points = [...box.querySelectorAll('.feature')].map((feature) => {
-      const copy = feature.querySelector('.feature-copy');
-      const title = copy.querySelector('h3');
-      // offsetLeft/offsetTop ignorieren die Auftrittsbewegung und messen die Ruhelage;
-      // Bezug ist jeweils die Funktionszeile (.feature), weil sie positioniert ist.
-      return {
-        x: Math.max(14, feature.offsetLeft + copy.offsetLeft - 38),
-        y: feature.offsetTop + title.offsetTop + title.offsetHeight / 2
-      };
-    });
-    if (!points.length) return;
-    let d = `M${points[0].x} 0L${points[0].x} ${points[0].y}`;
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1];
-      const b = points[i];
-      const mid = (a.y + b.y) / 2;
-      d += `C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${b.y}`;
-    }
-    d += `L${points[points.length - 1].x} ${height}`;
-    route.querySelectorAll('svg').forEach((svg) => {
-      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      svg.querySelector('path').setAttribute('d', d);
-    });
-    route.querySelector('linearGradient')?.setAttribute('y2', height);
-    // Vorhandene Stationen wiederverwenden, damit sie beim Nachladen von Bildern nicht neu aufleuchten.
-    routeState.stops = points.map(({ x, y }, i) => {
-      let stop = routeState.stops[i]?.stop;
-      if (!stop) {
-        stop = document.createElement('span');
-        stop.className = 'stop';
-        route.append(stop);
-      }
-      stop.style.translate = `${x}px ${y}px`;
-      return { stop, y };
-    });
-  }
-  function drawRoute(y) {
-    if (!route || !routeState.height) return;
-    const h = routeState.height;
-    const progress = still() ? 1 : Math.min(1, Math.max(0, (y + viewport * 0.62 - routeState.top) / h));
-    const shift = (1 - progress) * h;
-    route.querySelector('.route-mask').style.transform = `translate3d(0, ${(-shift).toFixed(1)}px, 0)`;
-    route.querySelector('.route-inner').style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
-    for (const { stop, y: at } of routeState.stops) stop.classList.toggle('on', progress * h >= at - 4);
-  }
-
   function measure() {
-    measureRoute();
     viewport = innerHeight;
     range = Math.max(1, document.documentElement.scrollHeight - viewport);
     const y = scrollY;
@@ -145,7 +87,6 @@
         layer.el.style.transform = `translate3d(${(offset * layer.amount).toFixed(1)}px, 0, 0)`;
       }
     }
-    drawRoute(y);
     if (rocket && trail) {
       const progress = Math.min(1, Math.max(0, y / range));
       const velocity = y - lastY;
@@ -178,32 +119,40 @@
   });
   measure();
 
-  // ---------- Nebel-Knöpfe reagieren auf Finger und Maus ----------
-  // Leichte Berührung: Licht sammelt sich an der Stelle, eine Welle läuft nach außen, die Haut lehnt sich hin.
-  // Ein Klick lässt den ganzen Tropfen wie Wackelpudding nachschwingen, ausgehend vom Berührungspunkt.
-  document.querySelectorAll('.nebula-btn').forEach((btn) => {
-    const skin = btn.querySelector('.cloud i');
-    const rim = btn.querySelector('.cloud i:nth-child(2)');
-    if (!skin) return;
+  // ---------- Nebel-Knöpfe ----------
+  // Der Nebel wird so gestaucht, dass er immer etwa eine halbe Knopfhöhe über den Rand hinausreicht,
+  // egal wie lang die Beschriftung ist. Leichte Berührung: Licht sammelt sich an der Stelle, eine Welle
+  // läuft nach außen, der Nebel lehnt sich hin. Ein Klick zündet eine helle Schale aus der Mitte und lässt
+  // den ganzen Knopf wie Wackelpudding nachschwingen, ausgehend vom Berührungspunkt.
+  const buttons = [...document.querySelectorAll('.nebula-btn')];
+  const shape = () => buttons.forEach((btn) => {
+    const { offsetWidth: w, offsetHeight: h } = btn;
+    if (w) btn.style.setProperty('--squash', Math.min(0.62, Math.max(0.24, (h * 2) / (w * 1.28))).toFixed(3));
+  });
+  shape();
+  if ('ResizeObserver' in window) {
+    const watch = new ResizeObserver(shape);
+    buttons.forEach((btn) => watch.observe(btn));
+  }
+  buttons.forEach((btn) => {
+    const cloud = btn.querySelector('.cloud');
+    if (!cloud) return;
     const spot = document.createElement('b');
     spot.className = 'spot';
-    skin.append(spot);
+    cloud.append(spot);
     const place = (event) => {
       const box = btn.getBoundingClientRect();
       const x = event.clientX - box.left;
       const y = event.clientY - box.top;
       spot.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       btn.style.transformOrigin = `${x.toFixed(0)}px ${y.toFixed(0)}px`;
-      // Die Haut neigt sich ein paar Pixel zum Finger.
-      const lean = `${((x / box.width - 0.5) * 5).toFixed(1)}px ${((y / box.height - 0.5) * 4).toFixed(1)}px`;
-      skin.style.translate = lean;
-      if (rim) rim.style.translate = lean;
+      // Der Nebel neigt sich ein paar Pixel zum Finger.
+      cloud.style.translate = `${((x / box.width - 0.5) * 8).toFixed(1)}px ${((y / box.height - 0.5) * 5).toFixed(1)}px`;
       return [x, y];
     };
     const release = () => {
       btn.classList.remove('touched');
-      skin.style.translate = '';
-      if (rim) rim.style.translate = '';
+      cloud.style.translate = '';
     };
     btn.addEventListener('pointerenter', (event) => {
       if (still()) return;
@@ -218,15 +167,19 @@
       if (still()) return;
       const [x, y] = place(event);
       btn.classList.add('touched');
-      const wave = document.createElement('b');
-      wave.className = 'wave';
-      wave.style.left = `${x.toFixed(1)}px`;
-      wave.style.top = `${y.toFixed(1)}px`;
-      skin.append(wave);
-      wave.addEventListener('animationend', () => wave.remove(), { once: true });
+      const ripple = document.createElement('b');
+      ripple.className = 'ripple';
+      ripple.style.left = `${x.toFixed(1)}px`;
+      ripple.style.top = `${y.toFixed(1)}px`;
+      cloud.append(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
     });
     btn.addEventListener('click', () => {
       if (still()) return;
+      const nova = document.createElement('b');
+      nova.className = 'nova';
+      cloud.append(nova);
+      setTimeout(() => nova.remove(), 950);
       btn.classList.remove('splash');
       void btn.offsetWidth; // Animation neu starten, auch bei schnellen Doppelklicks
       btn.classList.add('splash');
@@ -432,6 +385,108 @@
     if (still()) return;
     flap.classList.add('wait');
     onReveal.set(flap, () => requestAnimationFrame(() => flap.classList.remove('wait')));
+  });
+
+  // ---------- Züge im Öpen‑V-Netz ----------
+  // Jeder Zug folgt seiner Linie. Die Bahn wird einmal abgetastet und als Transform-Animation abgespielt.
+  document.querySelectorAll('.network').forEach((svg) => {
+    const lines = [...svg.querySelectorAll('path')];
+    svg.querySelectorAll('[data-train]').forEach((train) => {
+      const path = lines[Number(train.dataset.train)];
+      if (!path || still() || !train.animate) return;
+      const length = path.getTotalLength();
+      const back = train.hasAttribute('data-back');
+      const frames = [];
+      for (let i = 0; i <= 60; i++) {
+        const point = path.getPointAtLength(length * (back ? 1 - i / 60 : i / 60));
+        frames.push({ transform: `translate(${point.x.toFixed(2)}px, ${point.y.toFixed(2)}px)` });
+      }
+      const duration = Number(train.dataset.dur) || 15000;
+      const ride = train.animate(frames, { duration, iterations: Infinity });
+      ride.currentTime = duration * (Number(train.dataset.at) || 0);
+      train.classList.add('run');
+    });
+  });
+
+  // ---------- Anzeigetafel: Fallblätter im Zeitraffer ----------
+  // Alle zweieinhalb Sekunden vergeht eine Minute. Wer abfährt, verschwindet oben, alle anderen rücken auf.
+  // Geänderte Zeichen klappen einzeln um. Das Design lässt sich wechseln; dann klappt die ganze Tafel.
+  document.querySelectorAll('[data-board]').forEach((board) => {
+    const pool = [
+      ['RB46', 'Gelsenkirchen', '2'], ['RB40', 'Essen Hbf', '8'], ['350', 'Hattingen Mitte', 'B1'], ['RE6', 'Minden (Westf)', '7'],
+      ['U35', 'Bochum Hustadt', 'U1'], ['365', 'Freiheitstraße', 'B4'], ['S1', 'Solingen Hbf', '3'], ['RE16', 'Iserlohn', '9'],
+      ['ICE', 'Berlin Hbf', '5'], ['RE1', 'Hamm (Westf)', '5'], ['U35', 'Herdecke Schloß', 'U2'], ['SB37', 'Ennepetal', 'B3']
+    ];
+    const widths = [4, 15, 2, 3];
+    const rows = [...board.querySelectorAll('.board-rows li')];
+    const clock = board.querySelector('.board-clock');
+    const pad = (text, width, right) => (right ? text.padStart(width) : text.padEnd(width)).slice(0, width);
+    const state = rows.map((row) => [...row.children].map((cell) => cell.textContent.trim()));
+    let next = 0;
+    let time = 10 * 60 + 42; // Tafeluhr in Minuten
+    const cells = rows.map((row) => [...row.children].map((cell, c) => {
+      const text = pad(cell.textContent.trim(), widths[c], c > 1);
+      cell.textContent = '';
+      return [...text].map((char) => {
+        const ch = document.createElement('span');
+        ch.className = 'ch';
+        ch.textContent = char;
+        cell.append(ch);
+        return ch;
+      });
+    }));
+    const flip = (ch, char, delay, force) => {
+      if (!force && ch.textContent === char) return;
+      if (still() || !ch.animate) { ch.textContent = char; return; }
+      const fold = ch.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)' }], { duration: 110, delay, easing: 'ease-in', fill: 'forwards' });
+      fold.onfinish = () => {
+        ch.textContent = char;
+        fold.cancel();
+        ch.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }], { duration: 190, easing: 'cubic-bezier(.2, 1.5, .4, 1)' });
+      };
+    };
+    const render = (force) => {
+      state.forEach((values, r) => values.forEach((value, c) => {
+        const text = pad(String(value), widths[c], c > 1);
+        cells[r][c].forEach((ch, k) => flip(ch, text[k], r * 70 + c * 40 + k * 24, force));
+      }));
+    };
+    const tick = () => {
+      time = (time + 1) % (24 * 60);
+      if (clock) clock.textContent = `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(time % 60).padStart(2, '0')}`;
+      state.forEach((values) => { values[3] = Math.max(0, Number(values[3]) - 1); });
+      if (state[0][3] === 0 && state[0].gone) {
+        state.shift();
+        const last = Number(state[state.length - 1][3]);
+        const [line, to, platform] = pool[next++ % pool.length];
+        state.push([line, to, platform, last + 1 + Math.floor(Math.random() * 3)]);
+      } else if (state[0][3] === 0) {
+        state[0].gone = true;
+      }
+      render(false);
+    };
+    let timer = 0;
+    let visible = false;
+    const run = () => {
+      clearInterval(timer);
+      timer = 0;
+      if (visible && !still() && !document.hidden) timer = setInterval(tick, 2500);
+    };
+    new IntersectionObserver((entries) => { visible = entries.some((entry) => entry.isIntersecting); run(); }).observe(board);
+    document.addEventListener('visibilitychange', run);
+    reduce.addEventListener('change', run);
+
+    const buttons = [...document.querySelectorAll('.board-pick button')];
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      const swap = () => {
+        board.classList.remove('design-flap', 'design-dots', 'design-ink');
+        board.classList.add(`design-${button.dataset.design}`);
+      };
+      if (still()) { swap(); return; }
+      render(true);
+      setTimeout(swap, 120);
+    }));
   });
 
   // ---------- Vergrößerte Screenshots ----------
