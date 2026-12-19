@@ -311,6 +311,8 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val seal=tint(card.seal)
     val foil=if(card.edition!=Edition.NONE && !LocalCalm.current)drift(2600) else null
     val base=Panel
+    // The face carries the subject's colour, the frame the task format's: subject and format read apart at a glance.
+    val face=if(q!=null)subjectColor(q.subject) else color
     val volt=Volt
     val flare=Flare
     Box(modifier
@@ -319,7 +321,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Size(size.width*1.5f,size.height*.7f))
         }
         .shadow(if(selected)14.dp else 4.dp,shape,ambientColor=color,spotColor=color).clip(shape)
-        .background(Brush.verticalGradient(listOf(lerp(base,color,.30f),lerp(base,color,.10f),base)))
+        .background(Brush.verticalGradient(listOf(lerp(base,face,.32f),lerp(base,face,.14f),lerp(base,face,.06f))))
         .drawWithContent {
             drawContent()
             val p=foil?.value ?: return@drawWithContent
@@ -331,7 +333,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
         .then(if(ring!=null)Modifier.border(3.dp,ring,shape) else Modifier.border(if(selected)2.dp else 1.dp,color.copy(if(selected)1f else .45f),shape))
         .graphicsLayer { alpha=if(locked).5f else 1f }) {
-        Glyph(card.format.glyph,color.copy(.07f),Modifier.size(86.dp).align(Alignment.BottomEnd).offset(18.dp,10.dp))
+        Glyph(card.format.glyph,color.copy(.09f),Modifier.size(118.dp).align(Alignment.BottomEnd).offset(26.dp,12.dp))
         Column(Modifier.fillMaxHeight().then(if(room!=Dp.Unspecified)Modifier.width(room) else Modifier.fillMaxWidth())
             .padding(horizontal=8.dp,vertical=7.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
             val narrow=room!=Dp.Unspecified && room<120.dp
@@ -343,24 +345,21 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                     TextStyle(color=subjectTone(q.subject),fontSize=8.5.sp,fontFamily=Prose,fontWeight=FontWeight.Bold),
                     maxLines=1,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(6.5.sp,8.5.sp,.5.sp))
             }
-            if(q!=null)Canvas(Modifier.fillMaxWidth().weight(1f,false).heightIn(max=44.dp).aspectRatio(2f).clip(RoundedCornerShape(9.dp))
-                .background(Brush.verticalGradient(listOf(Color.Black.copy(.25f),Color.Black.copy(.05f))))) {
-                val o=Offset(size.width*.5f,size.height*.56f)
-                for(k in 0 until 7)drawCircle(Color.White.copy(.5f),.8.dp.toPx(),Offset(size.width*((k*37+11)%100)/100f,size.height*((k*53+7)%100)/100f))
-                world(o,size.height*.3f,q.field,q.field%3==0,subjectColor(q.subject))
-            }
             Text(card.format.title,color=color,fontSize=9.sp,lineHeight=11.sp,fontWeight=FontWeight.Bold,maxLines=1)
-            FitWords(q?.topic ?: "",Milk,11f,8.5f,if(narrow)5 else 3,Modifier.fillMaxWidth().weight(1f))
-            Row(verticalAlignment=Alignment.CenterVertically) {
+            FitWords(q?.topic ?: "",Milk,14.5f,8.5f,if(narrow)6 else 5,Modifier.fillMaxWidth().weight(1f))
+            Box(Modifier.fillMaxWidth()) {
+                Row(Modifier.align(Alignment.Center),verticalAlignment=Alignment.CenterVertically) {
                 Text(printed.first.toString(),Modifier.background(volt,RoundedCornerShape(6.dp)).padding(horizontal=4.dp),Ink,
                     fontSize=11.sp,style=numerals,fontWeight=FontWeight.Bold)
                 Text("×",Modifier.padding(horizontal=1.5.dp),Haze,fontSize=10.sp,fontWeight=FontWeight.Bold)
                 Text(printed.second.toString(),Modifier.background(flare,RoundedCornerShape(6.dp)).padding(horizontal=4.dp),Ink,
                     fontSize=11.sp,style=numerals,fontWeight=FontWeight.Bold)
-                Spacer(Modifier.weight(1f))
-                if(card.peek)Glyph(G.EYE,Sea,Modifier.size(13.dp))
-                if(card.aided)Glyph(21,Honey,Modifier.size(13.dp))
-                if(card.case)Glyph(16,Honey,Modifier.size(13.dp))
+                }
+                Row(Modifier.align(Alignment.CenterEnd)) {
+                    if(card.peek)Glyph(G.EYE,Sea,Modifier.size(13.dp))
+                    if(card.aided)Glyph(21,Honey,Modifier.size(13.dp))
+                    if(card.case)Glyph(16,Honey,Modifier.size(13.dp))
+                }
             }
         }
         if(card.seal!=Seal.NONE)Text(card.seal.title.uppercase(),Modifier.align(Alignment.TopEnd).offset(x=26.dp,y=12.dp).rotate(42f)
