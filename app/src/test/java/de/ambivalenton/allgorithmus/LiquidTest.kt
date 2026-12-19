@@ -95,7 +95,7 @@ class LiquidTest {
         val fx=(box.left+box.width*.2f).toInt()
         val fy=(box.top+box.height*.5f).toInt()
         val near=glow(held,fx-24,fx+24,fy-24,fy+24)
-        check(near>glow(rest,fx-24,fx+24,fy-24,fy+24)*1.08) { "Unter dem Finger leuchtet nichts auf" }
+        check(near>glow(rest,fx-24,fx+24,fy-24,fy+24)*1.25) { "Unter dem Finger leuchtet nichts auf" }
         // The finger slides to the right and lifts: one click, and the whole drop swings.
         key.performTouchInput { moveTo(Offset(width*.22f,height*.55f));up() }
         ui.mainClock.advanceTimeBy(70)
