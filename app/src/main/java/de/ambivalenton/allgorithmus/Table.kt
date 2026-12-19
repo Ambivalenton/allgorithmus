@@ -27,6 +27,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,14 +87,9 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
     Line {
         Knob(17,"Bordcomputer",click=board)
         Column(Modifier.weight(1f)) {
-            Label(v.mode.title.uppercase()+if(v.comet>0)" · K${v.comet}" else "",if(v.examAt(v.system))Rose else Haze)
-            Row(verticalAlignment=Alignment.Bottom) {
-                Text("SYSTEM ",color=Haze,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp,letterSpacing=1.sp,
-                    modifier=Modifier.padding(bottom=3.dp))
-                Digit("${v.system}",24)
-                Text("   HALT ${v.stop.coerceIn(0,2)+1}/3",color=Haze,fontFamily=Mono,fontWeight=FontWeight.Medium,fontSize=9.sp,letterSpacing=.8.sp,
-                    maxLines=1,modifier=Modifier.padding(bottom=4.dp))
-            }
+            Text("Halt ${v.stop.coerceIn(0,2)+1} von 3 · "+v.mode.title+(if(v.comet>0)" · Komet ${v.comet}" else ""),
+                color=if(v.examAt(v.system))Rose else Haze,fontWeight=FontWeight.SemiBold,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+            Text("System ${v.system}",color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=18.sp,lineHeight=22.sp,maxLines=1)
         }
         if(v.streak>0)StreakBadge(v.streak)
         Hulls(v)
@@ -101,34 +97,20 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
     }
 }
 /**
- * ADA as a small hologram: a flickering face and one short message on a band of scan lines, no frame and no
- * banner. It shows during the first flights and disappears for good once dismissed.
+ * Ada's short tip during the first flights: her face, one sentence and a close key on a quiet, evenly rounded panel.
+ * It disappears for good once dismissed.
  */
 @Composable fun AdaHint(s:Save,v:Voyage?,key:String,text:String,vm:Cabin) {
     val show=key !in s.meta.hints && (v?.tutorial==true || s.meta.runs<=2)
-    val calm=LocalCalm.current
     AnimatedVisibility(show,enter=expandVertically(spring(.8f,400f))+fadeIn(),exit=shrinkVertically()+fadeOut()) {
-        val flicker=if(calm)null else rememberInfiniteTransition(label="Hologramm").animateFloat(0f,1f,
-            infiniteRepeatable(tween(4200,easing=LinearEasing)),label="Flackern")
-        val beam=Sea
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart=28.dp,topEnd=10.dp,bottomEnd=28.dp,bottomStart=10.dp))
-            .drawBehind {
-                drawRect(Brush.horizontalGradient(listOf(beam.copy(.16f),beam.copy(.05f),Color.Transparent)))
-                val step=3.dp.toPx()
-                var y=0f
-                while(y<size.height) { drawLine(beam.copy(.07f),Offset(0f,y),Offset(size.width,y),1f);y+=step }
-            }
-            .padding(start=8.dp,top=6.dp,bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).graphicsLayer {
-                val t=flicker?.value ?: 0f
-                // Mostly steady, with a short double flicker once per cycle, like a projection.
-                alpha=if(t in .62f..0.64f || t in .67f..0.68f).55f else .95f
-                translationY=sin(t*6.2832f)*1.5.dp.toPx()
-            }) { Face(Guide.ADA,Modifier.fillMaxSize(),Mood.HAPPY) }
-            Text(text,Modifier.weight(1f),color=Milk,fontSize=13.5.sp,lineHeight=18.sp)
-            Box(Modifier.size(44.dp).clip(CircleShape).clickable(role=Role.Button) { vm.hint(key) }
+        val shape=RoundedCornerShape(16.dp)
+        Row(Modifier.fillMaxWidth().clip(shape).background(Panel.copy(.72f)).border(1.dp,Milk.copy(.08f),shape)
+            .padding(start=10.dp,top=6.dp,bottom=6.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+            Face(Guide.ADA,Modifier.size(32.dp),Mood.HAPPY)
+            Text(text,Modifier.weight(1f),color=Milk.copy(.9f),fontSize=13.sp,lineHeight=17.sp)
+            Box(Modifier.size(40.dp).clip(CircleShape).clickable(role=Role.Button) { vm.hint(key) }
                 .semantics { contentDescription="Hinweis schließen" },contentAlignment=Alignment.Center) {
-                Glyph(6,Haze,Modifier.size(16.dp))
+                Glyph(6,Haze,Modifier.size(14.dp))
             }
         }
     }
@@ -154,7 +136,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
     val off=m.idle>0 || (f!=null && (m.uid in f.disabled || (Rule.PRIVACY in f.rules && d.family==Family.ECONOMY)))
     val ring=editionBrush(m.edition)
     val shape=RoundedCornerShape(16.dp)
-    Column(modifier.width(66.dp).height(86.dp).clip(shape)
+    Column(modifier.width(62.dp).height(84.dp).clip(shape)
         .background(Brush.verticalGradient(listOf(color.copy(if(off).06f else .22f),Panel.copy(.72f))))
         .drawBehind { drawRect(rare,size=Size(size.width,3.dp.toPx())) }
         .then(if(ring!=null)Modifier.border(2.dp,ring,shape) else Modifier.border(1.dp,color.copy(.3f),shape))
@@ -178,7 +160,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
 @Composable private fun EmptySlot() {
     val shape=RoundedCornerShape(16.dp)
     val line=Haze.copy(.3f)
-    Box(Modifier.width(66.dp).height(86.dp).clip(shape).drawBehind {
+    Box(Modifier.width(62.dp).height(84.dp).clip(shape).drawBehind {
         drawRoundRect(line,style=Stroke(1.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(),5.dp.toPx()))),
             cornerRadius=CornerRadius(16.dp.toPx()))
     },contentAlignment=Alignment.Center) {
@@ -187,9 +169,9 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
 }
 
 /** Modules act from left to right. Long press and drag to reorder; TalkBack offers the same as actions. */
-@Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,open:(Owned)->Unit) {
+@Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,empty:Boolean=true,open:(Owned)->Unit) {
     val density=LocalDensity.current
-    val slot=with(density){ 74.dp.toPx() }
+    val slot=with(density){ 70.dp.toPx() }
     var dragging by remember { mutableIntStateOf(-1) }
     var offset by remember { mutableFloatStateOf(0f) }
     val modules=v.modules
@@ -236,7 +218,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
                     .clickable(onClickLabel="Details") { open(m) })
             }
         }
-        repeat(v.freeSlots) { EmptySlot() }
+        if(empty)repeat(v.freeSlots) { EmptySlot() }
     }
 }
 
@@ -258,7 +240,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
             }
             Copy(d.effect,Milk,18)
             Tile(tint=Loft,pad=14) {
-                Label("FACHBEGRIFF",Sea)
+                Label("Fachbegriff",Sea)
                 Copy(d.term,Milk,15)
             }
             if(m.edition!=Edition.NONE)Pill(m.edition.title+" · "+m.edition.effect,Iris)
@@ -267,7 +249,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
             if(m.lease>0)Copy("Leasing: noch ${m.lease} Raten zu je 2 Funken. Danach gehört das Modul dir.",Sea,14)
             if(m.life>0)Copy("Verfällt nach ${m.life} weiteren Kämpfen.",Rose,14)
             if(d.key=="nutzwertanalyse") {
-                Label("GEWICHTETES FORMAT")
+                Label("Gewichtetes Format")
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                     for(f in Format.entries)FilterChip(m.param==f.ordinal,{fx.notch();vm.weigh(m.uid,f)},{Text(f.title)},enabled=canEdit)
                 }
@@ -286,10 +268,11 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
 
 @Composable fun ToolShelf(vm:Cabin,v:Voyage,selected:Int,fight:Boolean) {
     var open by remember { mutableIntStateOf(-1) }
-    if(v.tools.isEmpty() && v.toolSlots==0)return
+    // Empty slots say nothing worth the room; the shelf appears with the first tool.
+    if(v.tools.isEmpty())return
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp),
         verticalAlignment=Alignment.CenterVertically) {
-        Label("WERKZEUG ${v.tools.size}/${v.toolSlots}",Haze)
+        Label("Werkzeug ${v.tools.size}/${v.toolSlots}",Haze)
         v.tools.forEachIndexed { i,t->
             AssistChip({open=i},{Text(t.title)},leadingIcon={Glyph(t.glyph,Sea,Modifier.size(18.dp))},modifier=Modifier.testTag("tool-$i"))
         }
@@ -349,7 +332,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 // The subject tag only where the whole card shows; in a covered strip the planet's colour says it.
                 if(q!=null && !strip)BasicText(Subject.of(q.subject)?.short ?: q.subject,
                     Modifier.weight(1f,false).padding(end=if(card.seal!=Seal.NONE)22.dp else 0.dp),
-                    TextStyle(color=subjectTone(q.subject),fontSize=8.5.sp,fontFamily=Mono,fontWeight=FontWeight.SemiBold),
+                    TextStyle(color=subjectTone(q.subject),fontSize=8.5.sp,fontFamily=Prose,fontWeight=FontWeight.Bold),
                     maxLines=1,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(6.5.sp,8.5.sp,.5.sp))
             }
             if(q!=null)Canvas(Modifier.fillMaxWidth().weight(1f,false).heightIn(max=44.dp).aspectRatio(2f).clip(RoundedCornerShape(9.dp))
@@ -358,8 +341,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 for(k in 0 until 7)drawCircle(Color.White.copy(.5f),.8.dp.toPx(),Offset(size.width*((k*37+11)%100)/100f,size.height*((k*53+7)%100)/100f))
                 world(o,size.height*.3f,q.field,q.field%3==0,subjectColor(q.subject))
             }
-            Text(card.format.title.uppercase(),color=color,fontSize=8.sp,lineHeight=11.sp,fontWeight=FontWeight.SemiBold,fontFamily=Mono,
-                letterSpacing=.6.sp,maxLines=1)
+            Text(card.format.title,color=color,fontSize=9.sp,lineHeight=11.sp,fontWeight=FontWeight.Bold,maxLines=1)
             FitWords(q?.topic ?: "",Milk,11f,8.5f,if(narrow)5 else 3,Modifier.fillMaxWidth().weight(1f))
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Text(printed.first.toString(),Modifier.background(volt,RoundedCornerShape(6.dp)).padding(horizontal=4.dp),Ink,
@@ -375,7 +357,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
         if(card.seal!=Seal.NONE)Text(card.seal.title.uppercase(),Modifier.align(Alignment.TopEnd).offset(x=26.dp,y=12.dp).rotate(42f)
             .background(seal).padding(horizontal=28.dp,vertical=1.dp),Ink,fontSize=7.sp,lineHeight=10.sp,fontWeight=FontWeight.Bold,
-            fontFamily=Mono,letterSpacing=.3.sp,maxLines=1)
+            letterSpacing=.3.sp,maxLines=1)
         if(locked)Glyph(10,Milk,Modifier.size(22.dp).align(Alignment.Center))
     }
 }
@@ -436,7 +418,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Column(modifier.semantics(mergeDescendants=true) {},verticalArrangement=Arrangement.spacedBy(1.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
             Glyph(icon,tint.copy(.8f),Modifier.size(12.dp))
-            Text(label,color=Haze,fontFamily=Mono,fontWeight=FontWeight.Medium,fontSize=10.sp,maxLines=1)
+            Text(label,color=Haze,fontWeight=FontWeight.Medium,fontSize=12.sp,maxLines=1)
         }
         Text(value,color=tint,style=numerals,fontWeight=FontWeight.Bold,fontSize=18.sp,maxLines=1)
     }
@@ -463,7 +445,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Glyph(b.signal.glyph,lerp(colors[0],Color.White,.3f),Modifier.size(16.dp))
                 Text("Vorbei",color=ink,fontWeight=FontWeight.Bold,fontSize=15.sp,maxLines=1,style=TextStyle(shadow=NebulaShadow))
             }
-            Text(b.signal.title,color=lerp(colors[0],Color.White,.5f),fontFamily=Mono,fontSize=10.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+            Text(b.signal.title,color=lerp(colors[0],Color.White,.5f),fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
         }
     }
 }
@@ -506,7 +488,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         Line {
             BodyPortrait(b,Modifier.size(54.dp))
             Column(Modifier.weight(1f)) {
-                Text(b.subject.title,color=tone,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=11.sp,lineHeight=14.sp,
+                Text(b.subject.title,color=tone,fontWeight=FontWeight.Bold,fontSize=13.sp,lineHeight=16.sp,
                     maxLines=1,overflow=TextOverflow.Ellipsis)
                 Lettered(b.name,sky.tongue,sky.script,22,modifier=Modifier.padding(vertical=1.dp))
                 Text(buildAnnotatedString {
@@ -546,7 +528,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         Line {
             if(hole)HolePortrait(Modifier.size(58.dp)) else Sun(rival,Modifier.size(58.dp),boss.name,cls.takeIf { !exam })
             Column(Modifier.weight(1f)) {
-                Label(when { exam->"PRÜFUNG"; hole->"SCHWARZES LOCH"; else->(cls?.title ?: "Stern").uppercase() },tint)
+                Label(when { exam->"Prüfung"; hole->"Schwarzes Loch"; else->cls?.title ?: "Stern" },tint)
                 Title(boss.name,24)
             }
         }
@@ -589,17 +571,17 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Screen(12) {
       SkyColumn(viewport,14.dp,200.dp,440.dp,above={
         VoyageBar(v){board=true}
-        AdaHint(s,v,"map","Tippe einen Planeten an oder blättere mit den Pfeilen. Gesteinsplaneten sind leicht, Gasriesen schwer, zahlen aber mehr. Nach zwei Landungen wartet der Stern.",vm)
+        AdaHint(s,v,"map","Wähle mit den Pfeilen ein Ziel. Gasriesen sind schwer, zahlen aber mehr. Nach zwei Landungen wartet der Stern.",vm)
         if(centre && rivals.size>1)AdaHint(s,v,"suns","Jeder Stern hat eine eigene Rivalin oder einen eigenen Rivalen. Tippe einen Stern an oder blättere mit den Pfeilen.",vm)
         // The caption sits above the sky, never on it: no orbit can run behind the text.
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {},verticalAlignment=Alignment.Bottom,
             horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f)) {
-                Label(sky.center.title.uppercase(),if(sky.center==Center.HOLE || sky.center==Center.NOVA)Rose else Haze)
+                Label(sky.center.title,if(sky.center==Center.HOLE || sky.center==Center.NOVA)Rose else Haze)
                 if(sky.title.text.isNotEmpty())Lettered(sky.title.text,sky.tongue,sky.script,16,Milk.copy(.92f))
             }
             if(v.examAt(v.system+1))Column(horizontalAlignment=Alignment.End) {
-                Label("NÄCHSTES SYSTEM",Haze)
+                Label("Nächstes System",Haze)
                 Text("Prüfungskommission",color=Rose,fontSize=12.sp,lineHeight=15.sp)
             }
         }
@@ -614,14 +596,23 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             }
         }
       },below={
-        if(target!=null)PlanetCard(vm,v,target,due[target.subject] ?: 0) else StarCard(vm,v)
-      })
-        Fold("Bordausrüstung","${v.modules.size}/${v.slots} Module · ${v.tools.size} Werkzeuge") {
-            ModuleRail(vm,v){detail=it}
-            ToolShelf(vm,v,-1,false)
-            StarLevels(v)
-            if(v.vouchers.isNotEmpty())Copy("Gutscheine · "+v.vouchers.joinToString { it.title },Milk,14)
+        // The card below slides with the arrow keys: forward from the right, back from the left.
+        val key=if(target!=null)target.index else -1-v.sun
+        val calm=LocalCalm.current
+        AnimatedContent(key,transitionSpec={
+            val order=open.map { it.index }
+            val dir=if(targetState<0 && initialState<0)(if(-targetState>-initialState)1 else -1)
+                else if(order.indexOf(targetState)>=order.indexOf(initialState))1 else -1
+            if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
+            else ((slideInHorizontally(tween(340,easing=FastOutSlowInEasing)) { it/3*dir }+fadeIn(tween(260,delayMillis=60))) togetherWith
+                (slideOutHorizontally(tween(280,easing=FastOutSlowInEasing)) { -it/3*dir }+fadeOut(tween(160)))).using(SizeTransform(clip=false))
+        },label="Ziel") { k->
+            val body=if(k>=0)sky.bodies.firstOrNull { it.index==k } else null
+            Column(verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                if(body!=null)PlanetCard(vm,v,body,due[body.subject] ?: 0) else StarCard(vm,v)
+            }
         }
+      })
     }
     }
 }
@@ -701,7 +692,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             }
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            Label(if(rival!=null)rival.topic.uppercase() else f.subject.uppercase(),if(rival!=null)Haze else subjectTone(f.subject))
+            Label(if(rival!=null)rival.topic else f.subject,if(rival!=null)Haze else subjectTone(f.subject))
             val arena=v.arena
             if(rival==null && arena!=null)Lettered(arena.name,v.here.tongue,v.here.script,20) else Title(rival?.name ?: v.destination(),20)
             Row(verticalAlignment=Alignment.Bottom) {
@@ -709,7 +700,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Text(" / "+short(f.target),color=Haze,style=numerals,fontSize=12.sp,modifier=Modifier.padding(bottom=3.dp))
             }
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                Text("ZÜGE",color=Volt,fontFamily=Mono,fontWeight=FontWeight.SemiBold,fontSize=9.sp,letterSpacing=1.sp)
+                Text("Züge",color=Volt,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
                 repeat(f.turnsMax) { k->
                     val left=k<f.turns
                     Box(Modifier.size(width=14.dp,height=6.dp).clip(CircleShape).background(if(left)Volt else Haze.copy(.22f)))
@@ -744,8 +735,9 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 for(rule in f.rules)Pill(rule.title+" · "+rule.text,Rose)
             }
             if(rival!=null && f.played.isEmpty())Copy("„${rival.quote}“",Haze,14)
-            AdaHint(s,v,"table","Tippe eine Karte an und spiele sie. Richtige Antworten in Folge bauen deine Serie auf, bis Fokus ×2. Weißt du es nicht, hält „Weiß ich nicht“ die Serie.",vm)
-            ModuleRail(vm,v,f.active<0){detail=it}
+            AdaHint(s,v,"table","Wähle eine Karte und spiele sie. Richtige Antworten in Folge bauen eine Serie auf. „Weiß ich nicht“ hält sie.",vm)
+            // In a fight only the modules that act are shown; free slots matter in the shop.
+            if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false){detail=it}
             ToolShelf(vm,v,selected,true)
             if(f.shields.isNotEmpty())Line {
                 Glyph(G.SHIELD,Sea,Modifier.size(18.dp))
@@ -764,7 +756,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             if(card!=null && q!=null) {
                 Line {
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                        Label(card.format.title.uppercase()+" · "+q.levelName.uppercase(),formatTint(card.format))
+                        Label(card.format.title+" · "+q.levelName,formatTint(card.format))
                         Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,lineHeight=19.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                         Text(if(card.seal!=Seal.NONE)card.seal.hint else q.subject,color=Haze,fontSize=12.5.sp,lineHeight=16.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                     }
@@ -795,30 +787,28 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     // Win: a rising swell with a firm knock. Loss: the short double buzz of a miss.
     LaunchedEffect(v.id,v.system,o.won) { delay(260);if(o.won)fx.land(true) else fx.cue(Cue.LEARN) }
     Screen {
-        Box(Modifier.fillMaxWidth().height(150.dp),contentAlignment=Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(130.dp),contentAlignment=Alignment.Center) {
             if(o.nova)Supernova(Modifier.fillMaxSize()) else Sky(Modifier.fillMaxSize(),false)
-            Mascot(v.pilot,Modifier.size(130.dp),mood=if(o.won)Mood.CHEER else Mood.WORRY)
+            Mascot(v.pilot,Modifier.size(112.dp),mood=if(o.won)Mood.CHEER else Mood.WORRY)
         }
         if(o.nova)Copy("Der Überriese ist explodiert. Zurück bleibt ein Pulsar.",Honey)
         Title(if(o.won)"Ziel erreicht!" else "Ziel verfehlt",32,if(o.won)Honey else Rose)
         TargetGauge(o.score,o.target,label=o.stop.title)
         if(!o.won)Copy("Es fehlten ${number(o.missing)} Punkte. Falsche Antworten kommen als Revanche zurück.",Milk)
-        if(o.backup)Tile(tint=Sea.copy(.12f)){ Line { Glyph(G.SHIELD,Sea); Copy("Das Backup hat die Hülle gerettet und ist verbraucht.",Milk,modifier=Modifier.weight(1f)) } }
-        if(o.hull)Tile(tint=Rose.copy(.12f)){ Line { Glyph(7,Rose); Copy("Hülle beschädigt · noch ${v.hulls} von ${v.hullsMax}",Milk,modifier=Modifier.weight(1f)) } }
+        if(o.backup)Line { Glyph(G.SHIELD,Sea); Copy("Das Backup hat die Hülle gerettet und ist verbraucht.",Milk,modifier=Modifier.weight(1f)) }
+        if(o.hull)Line { Glyph(7,Rose); Copy("Hülle beschädigt · noch ${v.hulls} von ${v.hullsMax}",Milk,modifier=Modifier.weight(1f)) }
         if(o.retry)Copy("Die Prüfungskommission gibt dir eine zweite Chance.",Honey)
         o.prize?.let { prize->
-            Tile(tint=Iris.copy(.1f)) {
-                Line {
-                    Glyph(if(prize==PackKind.MODULES)G.FLAG else 19,Iris)
-                    Column(Modifier.weight(1f)) {
-                        Label(if(o.rival==SINGULARITY_ID)"LEGENDÄRE BEUTE" else "FUND AUF DEM ZWERGPLANETEN",Iris)
-                        Copy(prize.title+(if(o.rival==SINGULARITY_ID)" mit legendären Modulen" else "")+". Es öffnet sich im Shop.",Milk,14)
-                    }
+            Line {
+                Glyph(if(prize==PackKind.MODULES)G.FLAG else 19,Iris)
+                Column(Modifier.weight(1f)) {
+                    Label(if(o.rival==SINGULARITY_ID)"Legendäre Beute" else "Fund auf dem Zwergplaneten",Iris)
+                    Copy(prize.title+(if(o.rival==SINGULARITY_ID)" mit legendären Modulen" else "")+". Es öffnet sich im Shop.",Milk,14)
                 }
             }
         }
         if(o.items.isNotEmpty())Tile {
-            Label("ABRECHNUNG",Haze)
+            Label("Abrechnung",Haze)
             for(item in o.items)Line {
                 Copy(item.label,Milk,15,Modifier.weight(1f))
                 Digit((if(item.value>0)"+" else "")+item.value,17,if(item.value>=0)Sea else Rose)
@@ -832,12 +822,12 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 
 @Composable private fun RouteOption(icon:Int,title:String,text:String,tint:Color,tag:String,click:()->Unit) {
     val fx=LocalSound.current
-    val shape=RoundedCornerShape(26.dp)
-    Row(Modifier.fillMaxWidth().clip(shape).background(GlassFill).background(Brush.horizontalGradient(listOf(tint.copy(.18f),Color.Transparent)))
-        .border(1.dp,tint.copy(.4f),shape).clickable { fx.cue(Cue.TAP);click() }.testTag(tag).padding(18.dp),
+    val shape=RoundedCornerShape(20.dp)
+    Row(Modifier.fillMaxWidth().clip(shape).background(Panel.copy(.82f))
+        .border(1.dp,Milk.copy(.1f),shape).clickable { fx.cue(Cue.TAP);click() }.testTag(tag).padding(16.dp),
         horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=Alignment.CenterVertically) {
-        Box(Modifier.size(56.dp).background(Brush.radialGradient(listOf(tint.copy(.4f),tint.copy(.1f))),CircleShape),contentAlignment=Alignment.Center) {
-            Glyph(icon,tint,Modifier.size(28.dp))
+        Box(Modifier.size(44.dp).background(tint.copy(.14f),CircleShape),contentAlignment=Alignment.Center) {
+            Glyph(icon,tint,Modifier.size(24.dp))
         }
         Column(Modifier.weight(1f)) { Title(title,20); Copy(text,Milk,14) }
         Glyph(3,tint)
@@ -875,7 +865,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Screen {
         Line {
             Face(Guide.ADA,Modifier.size(58.dp),Mood.FOCUS)
-            Column(Modifier.weight(1f)) { Label("MOND · LABOR",Iris); Title("Byte-Rätsel",28) }
+            Column(Modifier.weight(1f)) { Label("Mondlabor",Iris); Title("Byte-Rätsel",28) }
         }
         Copy("Stelle die Dezimalzahl als Byte ein. Jedes Bit trägt seinen Stellenwert: 128, 64, 32 … 1.",Milk)
         Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) { Digit("$goal",56,Honey) }
@@ -911,83 +901,96 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
     if(board)Board(vm,v,{board=false},{vm.retire()})
     detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
     if(v.pack!=null)PackOverlay(vm,v)
-    val fx=LocalSound.current
-    Screen(16) {
+    // Everything on one screen: the offers side by side like goods on a counter, the hold below, the way on last.
+    Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         VoyageBar(v){board=true}
         Line {
-            Face(Guide.MIRA,Modifier.size(70.dp),if(shop.purchases>0)Mood.HAPPY else Mood.CALM)
-            Column(Modifier.weight(1f)) {
-                Title("Orbit-Shop",26)
-                Copy(miraLines[(v.nonce+shop.rerolls).mod(miraLines.size)],Milk,14)
+            Face(Guide.MIRA,Modifier.size(64.dp),if(shop.purchases>0)Mood.HAPPY else Mood.CALM)
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                Title("Orbit-Shop",22)
+                Copy(miraLines[(v.nonce+shop.rerolls).mod(miraLines.size)],Milk,13)
+                val deals=listOfNotNull(if(shop.discount>0)"Rabatt −${shop.discount} auf alles" else null,
+                    if(shop.skonto && shop.purchases==0)"Skonto: erster Kauf −3" else null)
+                if(deals.isNotEmpty())Text(deals.joinToString(" · "),color=Sea,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
             }
         }
         AdaHint(s,v,"shop","Module wirken von links nach rechts. Halte ein Modul gedrückt und ziehe es, um die Reihenfolge zu ändern.",vm)
-        if(shop.discount>0)Pill("Rabatt · −${shop.discount} auf alles",Sea)
-        if(shop.skonto && shop.purchases==0)Pill("Skonto · erster Kauf −3",Sea)
-        Label("MODULE",Haze)
-        shop.offers.withIndex().filter { it.value.kind==OfferKind.MODULE }.forEach { (i,o)-> ModuleOffer(vm,v,o,i) }
-        Label("PAKETE UND GUTSCHEINE",Haze)
-        shop.offers.withIndex().filter { it.value.kind!=OfferKind.MODULE }.forEach { (i,o)-> OtherOffer(vm,v,o,i) }
-        Ghost("Module neu würfeln",G.DICE,Iris,v.funds>=v.rerollPrice && !vm.busy,Modifier.testTag("reroll"),
-            if(v.rerollPrice==0)"gratis" else "${v.rerollPrice} Funken"){vm.reroll()}
-        Label("AN BORD · ${v.modules.size}/${v.slots}",Haze)
+        val modules=shop.offers.withIndex().filter { it.value.kind==OfferKind.MODULE }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            for((i,o) in modules)ModuleOffer(vm,v,o,i,Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            for((i,o) in shop.offers.withIndex().filter { it.value.kind!=OfferKind.MODULE })OtherOffer(vm,v,o,i,Modifier.weight(1f))
+        }
+        Line {
+            Label("An Bord · ${v.modules.size}/${v.slots}",Haze,Modifier.weight(1f))
+            if(v.tools.isNotEmpty() || v.toolSlots>0)Text("Werkzeug ${v.tools.size}/${v.toolSlots}",color=Haze,fontSize=12.sp)
+        }
         ModuleRail(vm,v){detail=it}
-        ToolShelf(vm,v,-1,false)
-        Action("Weiterfliegen",!vm.busy,Sea,23){vm.leaveShop()}
+        Spacer(Modifier.weight(1f))
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { Action("Weiterfliegen",!vm.busy,Sea,23){vm.leaveShop()} }
+            KeyButton(G.DICE,"Module neu würfeln, "+if(v.rerollPrice==0)"gratis" else "${v.rerollPrice} Funken",Iris,
+                v.funds>=v.rerollPrice && !vm.busy,if(v.rerollPrice==0)"0" else "${v.rerollPrice}",Modifier.testTag("reroll")){vm.reroll()}
+        }
     }
 }
-@Composable private fun ModuleOffer(vm:Cabin,v:Voyage,o:Offer,index:Int) {
+/** A module on the counter: emblem, name, what it does and its price. The technical term opens with a tap. */
+@Composable private fun ModuleOffer(vm:Cabin,v:Voyage,o:Offer,index:Int,modifier:Modifier=Modifier) {
     val d=moduleByKey[o.key] ?: return
     val color=tint(d.family)
-    val rare=tint(d.rarity)
     val price=v.price(o)
     val fx=LocalSound.current
     val ring=editionBrush(o.edition)
-    val shape=RoundedCornerShape(24.dp)
-    Column(Modifier.fillMaxWidth().graphicsLayer { alpha=if(o.sold).45f else 1f }.clip(shape).background(GlassFill)
-        .background(Brush.verticalGradient(listOf(color.copy(.2f),Color.Transparent),0f,300f))
-        .drawBehind { drawRect(rare,size=Size(size.width,4.dp.toPx())) }
-        .then(if(ring!=null)Modifier.border(2.dp,ring,shape) else Modifier.border(1.dp,color.copy(.35f),shape))
-        .testTag("offer-$index").padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    val shape=RoundedCornerShape(20.dp)
+    var term by remember { mutableStateOf(false) }
+    Column(modifier.graphicsLayer { alpha=if(o.sold).45f else 1f }.clip(shape).background(Panel.copy(.82f))
+        .then(if(ring!=null)Modifier.border(2.dp,ring,shape) else Modifier.border(1.dp,Milk.copy(.1f),shape))
+        .clickable(onClickLabel="Fachbegriff zeigen") { term=!term }
+        .testTag("offer-$index").padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
         Line {
-            Box(contentAlignment=Alignment.Center) {
-                Box(Modifier.size(54.dp).background(Brush.radialGradient(listOf(color.copy(.35f),Color.Transparent)),CircleShape))
-                Emblem(d.family,color,Modifier.size(40.dp))
-            }
+            Emblem(d.family,color,Modifier.size(32.dp))
             Column(Modifier.weight(1f)) {
-                Title(if(o.key=="leasing")"Leasing" else d.name,19)
-                Text((d.rarity.title+" · "+d.family.title).uppercase(),color=rare,fontFamily=Mono,fontWeight=FontWeight.Medium,fontSize=9.sp,letterSpacing=.8.sp)
+                FitWords(if(o.key=="leasing")"Leasing" else d.name,Milk,16f,10f,2,Modifier.fillMaxWidth(),FontWeight.Bold)
+                Text(d.rarity.title+" · "+d.family.title+if(o.edition!=Edition.NONE)" · "+o.edition.title else "",
+                    color=tint(d.rarity),fontSize=11.sp,lineHeight=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
-            if(o.edition!=Edition.NONE)Pill(o.edition.title,Iris)
         }
-        Text(d.effect,color=Milk,fontSize=16.sp,lineHeight=21.sp,fontWeight=FontWeight.SemiBold)
-        Row(Modifier.fillMaxWidth().background(Night.copy(.35f),RoundedCornerShape(14.dp)).padding(10.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Glyph(22,Haze,Modifier.size(16.dp))
-            Copy(d.term,size=13,modifier=Modifier.weight(1f))
+        AnimatedContent(term,label="Fachbegriff") { showTerm->
+            if(showTerm)Text(d.term,color=Haze,fontSize=12.sp,lineHeight=16.sp,minLines=4)
+            else Text(d.effect,color=Milk,fontSize=14.sp,lineHeight=18.sp,fontWeight=FontWeight.SemiBold,minLines=3)
         }
-        if(!o.sold)Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) {
-                Action(if(price==0)"Gratis nehmen" else "Kaufen · $price Funken",v.funds>=price && v.freeSlots>0 && !vm.busy,color,G.COIN){fx.cue(Cue.BUY);vm.buy(index)}
-            }
-            if(v.has("makeorbuy"))KeyButton(15,"Selbst bauen",Sea,v.freeSlots>0 && !vm.busy){vm.buy(index,true)}
-        } else Label("VERKAUFT",Haze)
-        if(!o.sold && v.freeSlots==0)Copy("Alle Plätze belegt. Verkaufe zuerst ein Modul.",Rose,13)
+        if(!o.sold) {
+            if(v.has("makeorbuy"))NebulaChip("Selbst bauen",Sea,Modifier.fillMaxWidth()) { if(v.freeSlots>0 && !vm.busy)vm.buy(index,true) }
+            Action(if(price==0)"Gratis nehmen" else "Kaufen · $price",v.funds>=price && v.freeSlots>0 && !vm.busy,color,-1){fx.cue(Cue.BUY);vm.buy(index)}
+            if(v.freeSlots==0)Text("Alle Plätze belegt",color=Rose,fontSize=12.sp)
+        } else Label("Verkauft",Haze)
     }
 }
-@Composable private fun OtherOffer(vm:Cabin,v:Voyage,o:Offer,index:Int) {
+@Composable private fun OtherOffer(vm:Cabin,v:Voyage,o:Offer,index:Int,modifier:Modifier=Modifier) {
     val price=v.price(o)
     val fx=LocalSound.current
     val (title,text,glyph)=when(o.kind) {
         OfferKind.PACK->PackKind.valueOf(o.key).let { Triple(it.title,it.text,G.CARDS) }
-        else->Voucher.valueOf(o.key).let { Triple("Gutschein · "+it.title,it.text,9) }
+        else->Voucher.valueOf(o.key).let { Triple(it.title,it.text,9) }
     }
-    val shape=RoundedCornerShape(22.dp)
-    Line(Modifier.graphicsLayer { alpha=if(o.sold).45f else 1f }.clip(shape).background(GlassFill).border(1.dp,Honey.copy(.3f),shape)
-        .padding(12.dp).testTag("offer-$index")) {
-        Box(Modifier.size(44.dp).background(Honey.copy(.16f),RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center) { Glyph(glyph,Honey,Modifier.size(24.dp)) }
-        Column(Modifier.weight(1f)) { Title(title,16); Copy(text,size=13) }
-        if(o.sold)Label("WEG",Haze)
-        else KeyButton(G.COIN,"$title kaufen für $price Funken",Honey,v.funds>=price && !vm.busy,"$price"){fx.cue(Cue.BUY);vm.buy(index)}
+    val shape=RoundedCornerShape(18.dp)
+    val ready=!o.sold && v.funds>=price && !vm.busy
+    Column(modifier.graphicsLayer { alpha=if(o.sold).45f else 1f }.clip(shape).background(Panel.copy(.82f)).border(1.dp,Milk.copy(.1f),shape)
+        .clickable(enabled=ready,role=Role.Button,onClickLabel="Kaufen") { fx.cue(Cue.BUY);vm.buy(index) }
+        .semantics { contentDescription="$title, $text, "+if(o.sold)"verkauft" else "$price Funken" }
+        .testTag("offer-$index").padding(10.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            Glyph(glyph,Honey,Modifier.size(18.dp))
+            Spacer(Modifier.weight(1f))
+            if(o.sold)Text("Verkauft",color=Haze,fontSize=11.sp)
+            else {
+                Glyph(G.COIN,if(ready)Honey else Haze,Modifier.size(14.dp))
+                Text("$price",color=if(ready)Honey else Haze,style=numerals,fontWeight=FontWeight.Bold,fontSize=13.sp)
+            }
+        }
+        FitWords(title,Milk,14f,9f,2,Modifier.fillMaxWidth(),FontWeight.Bold)
+        Text(text,color=Haze,fontSize=11.sp,lineHeight=14.sp,minLines=3,maxLines=3,overflow=TextOverflow.Ellipsis)
     }
 }
 
@@ -998,7 +1001,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
         Column(Modifier.padding(14.dp).widthIn(max=560.dp).fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Panel)
             .border(1.dp,Hairline,RoundedCornerShape(32.dp))
             .verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            Label(p.kind.title.uppercase(),Honey)
+            Label(p.kind.title,Honey)
             Title("Wähle eine Karte",24)
             Copy(p.kind.text,Milk,14)
             p.choices.forEachIndexed { i,key->
@@ -1078,12 +1081,13 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),"Laufbilanz teilen"))
     }
     Screen {
-        Box(Modifier.fillMaxWidth().height(170.dp),contentAlignment=Alignment.Center) {
-            Sky(Modifier.fillMaxSize())
-            Mascot(v.pilot,Modifier.size(140.dp),mood=if(victory)Mood.CHEER else Mood.CALM)
+        Line {
+            Mascot(v.pilot,Modifier.size(84.dp),mood=if(victory)Mood.CHEER else Mood.CALM)
+            Column(Modifier.weight(1f)) {
+                Label("Laufbilanz",Haze)
+                Title("System ${v.system}",30,if(victory)Honey else Milk)
+            }
         }
-        Label("LAUFBILANZ",Haze)
-        Title("System ${v.system}",34,if(victory)Honey else Milk)
         Copy(when(st.exams) {
             0->"Bis System ${v.system} geflogen. Jede Antwort hat deinen Lernplan verbessert."
             1->"Eine Prüfungskommission überzeugt, bis System ${v.system} geflogen. Deine Antworten fließen in den Lernplan ein."
@@ -1097,7 +1101,6 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
                 .semantics(mergeDescendants=true) {}.padding(horizontal=16.dp,vertical=12.dp)) {
                 Glyph(G.FLAG,accent,Modifier.size(22.dp))
                 Column(Modifier.weight(1f)) {
-                    Label("LOKALE RANGLISTE",Haze)
                     Copy(when {
                         place==0 && s.ranking.size>1->"Neuer Rekord: Kein Flug kam weiter."
                         place==0->"Dein erster Eintrag in der Rangliste."
@@ -1107,22 +1110,24 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
                 Digit("#${place+1}",30,accent)
             }
         }
-        Tile {
-            Line { Copy("Schub gesamt",modifier=Modifier.weight(1f)); Digit(number(v.score),22,Honey) }
-            Line { Copy("Beste Zündung",modifier=Modifier.weight(1f)); Digit(number(st.bestGain),20,Volt) }
-            if(st.bestNote.isNotBlank())Copy(st.bestNote,size=13)
-            Line { Copy("Richtig",modifier=Modifier.weight(1f)); Digit("${st.correct} / ${st.answered}",18) }
-            Line { Copy("Längste Serie",modifier=Modifier.weight(1f)); Digit("${st.bestStreak}",18,Flare) }
-            if(st.unknown>0)Line { Copy("Ehrlich gepasst",modifier=Modifier.weight(1f)); Digit("${st.unknown}",18,Sea) }
-            Line { Copy("Fällige Karten gelöst",modifier=Modifier.weight(1f)); Digit("${st.due}",18,Honey) }
+        // Six numbers in two rows, no box around them.
+        val figures=listOf(Triple("Schub gesamt",short(v.score.toDouble()),Honey),Triple("Beste Zündung",short(st.bestGain.toDouble()),Volt),
+            Triple("Richtig","${st.correct}/${st.answered}",Milk),Triple("Längste Serie","${st.bestStreak}",Flare),
+            Triple("Ehrlich gepasst","${st.unknown}",Sea),Triple("Fällige gelöst","${st.due}",Honey))
+        for(row in figures.chunked(3))Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            for((label,value,tone) in row)Column(Modifier.weight(1f).semantics(mergeDescendants=true) {}) {
+                Digit(value,20,tone)
+                Text(label,color=Haze,fontSize=12.sp,maxLines=1)
+            }
         }
+        if(st.bestNote.isNotBlank())Copy(st.bestNote,size=13)
         if(st.wrong.isNotEmpty())Fold("Kommt wieder · ${st.wrong.size}","Diese Aufgaben plant der Lernkern bald erneut ein") {
             for(id in st.wrong.take(12)) vm.mind.byId[id]?.let { q-> Copy("LF ${q.field} · ${q.topic}",Milk,14) }
         }
         Standings(s,v.id)
-        OutlinedButton(share,Modifier.fillMaxWidth().heightIn(min=52.dp)) {
-            Glyph(G.SHARE,Iris,Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("Bilanz teilen")
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { Action("Zum Hangar",!vm.busy,Sea,3){vm.endRun()} }
+            KeyButton(G.SHARE,"Bilanz teilen",Iris,click=share)
         }
-        Action("Zum Hangar",!vm.busy,Sea,3){vm.endRun()}
     }
 }

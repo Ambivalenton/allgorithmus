@@ -314,10 +314,53 @@ private fun DrawScope.mouth(mood:Mood,color:Color) {
     }
 }
 
+/**
+ * Mira, the trader: a fox in the same suit as the pilots, with the bubble helmet, the chest panel and the boots, so
+ * she belongs to the crew. Her ears stand out of the helmet, her tail curls behind her and she holds up a spark coin.
+ */
+private val foxEar="M24 40Q20 12 30 8Q38 10 46 28L54 28Q62 10 70 8Q80 12 76 40Z".shape()
+private val foxInner="M28 32L30 15L40 27M60 27L70 15L72 32".shape()
+private val foxTail="M64 84Q94 90 92 66Q90 54 80 60".shape()
+private val muzzle="M38 52Q50 66 62 52Q56 58 50 57Q44 58 38 52Z".shape()
+private fun DrawScope.mira(mood:Mood,t:Float) {
+    val a=t*6.283f
+    val fur=artPeach
+    val suit=Color(0xffd98a5f)
+    rotate(-4f+sin(a)*3,Offset(50f,50f)) {
+        drawPath(foxTail,fur,style=Stroke(10f,cap=StrokeCap.Round))
+        drawCircle(artMilk,5f,Offset(80f,60f))
+        for(x in listOf(33f,56f)){
+            block(x,78f,13f,16f,6f,suit)
+            block(x,85f,13f,7f,3f,artMilk)
+        }
+        // The left arm rests, the right one holds the coin up and swings a little.
+        rotate(32f,Offset(29f,71f)){block(20f,61f,13f,22f,6f,artMilk)}
+        rotate(-28f+8f*sin(a),Offset(71f,66f)){
+            block(66f,44f,13f,24f,6f,artMilk)
+            drawCircle(artHoney,8f,Offset(72.5f,40f))
+            drawCircle(Color(0xffc8932e),8f,Offset(72.5f,40f),style=Stroke(1.6f))
+            star(Offset(72.5f,40f),4f,artMilk)
+        }
+        block(29f,56f,42f,29f,13f,fur)
+        block(39f,66f,22f,15f,5f,artInk)
+        drawCircle(artHoney,3.2f,Offset(50f,73.5f))
+        drawCircle(artInk,1.4f,Offset(50f,73.5f))
+        drawPath(foxEar,fur);drawPath(foxInner,artMilk.copy(.85f),style=Stroke(2.2f,cap=StrokeCap.Round))
+        ellipse(14f,22f,72f,49f,fur)
+        ellipse(15f,20f,70f,47f,artMilk)
+        ellipse(21f,27f,58f,36f,artInk)
+        ellipse(27f,31f,45f,23f,artLoft)
+        drawPath(muzzle,artMilk.copy(.18f))
+        block(11f,40f,8f,15f,4f,artHoney);block(81f,40f,8f,15f,4f,artHoney)
+        drawArc(artMilk.copy(.6f),210f,52f,false,Offset(25f,30f),Size(48f,26f),style=Stroke(2.2f,cap=StrokeCap.Round))
+        drawCircle(artPeach,2.6f,Offset(50f,50f))
+        eyes(mood,t,artHoney,false)
+        mouth(if(mood==Mood.CALM)Mood.HAPPY else mood,artMilk)
+    }
+}
+
 /** Ada guides the trial flight, Mira runs the shop. */
 enum class Guide(val title:String,val role:String) { ADA("Ada","Bordintelligenz"), MIRA("Mira","Händlerin im Orbit") }
-private val foxEars="M22 40L26 10L44 30M78 40L74 10L56 30".shape()
-private val cap="M26 24Q50 0 74 24Z".shape()
 @Composable fun Face(g:Guide,modifier:Modifier,mood:Mood=Mood.CALM) {
     val t by drift(5300)
     Canvas(modifier.semantics { contentDescription=g.title+" · "+g.role }) {
@@ -330,23 +373,13 @@ private val cap="M26 24Q50 0 74 24Z".shape()
                             drawOval(artSea.copy(.55f),Offset(4f,38f),Size(92f,26f),style=Stroke(2.6f))
                             star(Offset(6f,51f),4f,artHoney)
                         }
-                        drawCircle(Brush.radialGradient(listOf(artSea.copy(.4f),Color.Transparent),Offset(50f,48f),46f),46f,Offset(50f,48f))
                         drawCircle(artMilk,30f,Offset(50f,48f))
                         drawCircle(artInk,24f,Offset(50f,48f))
                         drawArc(artSea,200f,140f,false,Offset(30f,30f),Size(40f,40f),style=Stroke(2f,cap=StrokeCap.Round))
                         eyes(mood,t,artSea,false,46f)
                         mouth(mood,artSea)
                     }
-                    Guide.MIRA->{
-                        drawPath(foxEars,artPeach)
-                        ellipse(16f,20f,68f,58f,artPeach)
-                        drawPath("M30 52Q50 86 70 52Q60 62 50 60Q40 62 30 52Z".shape(),artMilk)
-                        drawPath(cap,Color(0xff6c4bd6))
-                        drawCircle(artHoney,4f,Offset(50f,8f))
-                        ellipse(46f,56f,8f,5f,artInk)
-                        eyes(mood,t,artInk,false,44f)
-                        if(mood==Mood.HAPPY || mood==Mood.CHEER)drawPath("M42 62Q50 68 58 62".shape(),artInk,style=Stroke(1.8f,cap=StrokeCap.Round))
-                    }
+                    Guide.MIRA->mira(mood,t)
                 }
             }
         }

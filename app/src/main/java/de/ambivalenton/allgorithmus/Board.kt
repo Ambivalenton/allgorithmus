@@ -18,6 +18,9 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 /**
  * The dock: two destinations and a drop of light that flows between them. The front of the drop springs ahead,
@@ -58,62 +61,98 @@ import androidx.compose.ui.window.Dialog
     }
 }
 
-/** The on-board computer: equipment, rules of the run, sound and help. */
+/**
+ * Swallows what a list inside a sheet leaves over. Without it, a fling that reaches the end of the list is handed to
+ * the sheet, which then moves on its own a moment later.
+ */
+internal val SheetGuard=object:NestedScrollConnection {
+    override fun onPostScroll(consumed:Offset,available:Offset,source:NestedScrollSource)=available
+    override suspend fun onPostFling(consumed:Velocity,available:Velocity)=available
+}
+
+/** The on-board computer: equipment, rules of the run, sound and help, each on its own tab and without scrolling. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun Board(vm:Cabin,v:Voyage,close:()->Unit,giveUp:()->Unit,quiz:()->Unit={vm.page=1}) {
     var detail by remember { mutableStateOf<Owned?>(null) }
     detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val calm=LocalCalm.current
     ModalBottomSheet(onDismissRequest=close,containerColor=Panel,
         sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=18.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().padding(horizontal=18.dp),horizontalAlignment=Alignment.CenterHorizontally,
+            verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Line {
-                Mascot(v.pilot,Modifier.size(50.dp))
+                Mascot(v.pilot,Modifier.size(44.dp))
                 Column(Modifier.weight(1f)) {
-                    Title(v.pilot.title,21)
-                    Label(v.pilot.species,Haze)
+                    Title(v.pilot.title,20)
+                    Copy(v.pilot.power,size=13)
                 }
+            }
+            Segments(listOf(0,1,2),tab,{ listOf("Ausrüstung","So geht's","Optionen")[it] },Iris) { tab=it }
+            AnimatedContent(tab,Modifier.fillMaxWidth().weight(1f,false),transitionSpec={
+                val dir=if(targetState>initialState)1 else -1
+                if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
+                else (slideInHorizontally(tween(260,easing=FastOutSlowInEasing)) { it/4*dir }+fadeIn(tween(200))) togetherWith
+                    (slideOutHorizontally(tween(220,easing=FastOutSlowInEasing)) { -it/4*dir }+fadeOut(tween(140)))
+            },label="Bordcomputer") { page->
+                Column(Modifier.fillMaxWidth().nestedScroll(SheetGuard).verticalScroll(rememberScrollState()),
+                    verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    when(page) {
+                        0->{
+                            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                Stat("System","${v.system}",Milk,Modifier.weight(1f))
+                                Stat("Schub",short(v.score.toDouble()),Honey,Modifier.weight(1f))
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) { Copy("Hüllen",size=12); Hulls(v) }
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) { Copy("Funken",size=12); Funds(v.funds) }
+                            }
+                            if(v.comet>0)Copy("Kometenstufe ${v.comet}: "+cometRules.take(v.comet).joinToString(" · "),Rose,13)
+                            Label("Module · ${v.modules.size}/${v.slots}",Haze)
+                            if(v.modules.isEmpty())Copy("Noch keine Module. Im Shop findest du die ersten.",size=13)
+                            ModuleRail(vm,v,v.fight?.active?.let { it<0 } ?: true){detail=it}
+                            ToolShelf(vm,v,-1,false)
+                            Label("Sternkarten",Haze)
+                            StarLevels(v)
+                            if(v.vouchers.isNotEmpty())Copy("Gutscheine · "+v.vouchers.joinToString { it.title },Milk,13)
+                            if(v.revenge.isNotEmpty())Copy("${v.revenge.size} Revanche-Karten warten auf dich.",Rose,13)
+                        }
+                        1->{
+                            Copy("Schub = Energie × Fokus. Die Karte bringt Grundenergie und Grundfokus, schwerere Formate mehr.",Milk,14)
+                            Copy("Mischung: Drei richtige Karten aus drei verschiedenen Fächern hintereinander geben +3 Fokus. Die Farbe einer Karte zeigt ihr Fach.",Milk,14)
+                            Copy("Serie: Zwei richtige Antworten in Folge geben ×1,5 Fokus, ab drei ×2. Ein Fehler setzt die Serie zurück, „Weiß ich nicht“ nicht.",Milk,14)
+                            Copy("Module wirken danach von links nach rechts. Die Reihenfolge zählt.",Milk,14)
+                            Copy("Zinsen: Nach jedem Sieg gibt es pro fünf gesparte Funken einen dazu, höchstens ${v.interestCap}.",Milk,14)
+                        }
+                        else->{
+                            AudioOptions()
+                            Toggle("Weniger Bewegung",vm.state.calm){vm.opt(calm=it)}
+                            Standings(vm.state)
+                            AboutAllgorithmus()
+                        }
+                    }
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(bottom=12.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
                 TextButton({close();giveUp()},enabled=!vm.busy) {
-                    Text("Reise aufgeben",color=Rose)
+                    Glyph(6,Rose,Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Glyph(6,Rose,Modifier.size(22.dp))
+                    Text("Reise aufgeben",color=Rose)
+                }
+                Spacer(Modifier.weight(1f))
+                TextButton({ if(!vm.busy){close();quiz()} }) {
+                    Glyph(1,Iris,Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Zum Quiz",color=Iris)
                 }
             }
-            Column(Modifier.fillMaxWidth().weight(1f,false).verticalScroll(rememberScrollState()).padding(vertical=10.dp),
-                verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                Copy(v.pilot.power,Milk,14)
-                Tile(tint=Loft,pad=14) {
-                    Line { Copy("System",modifier=Modifier.weight(1f)); Digit("${v.system}",17) }
-                    Line { Copy("Hüllen",modifier=Modifier.weight(1f)); Hulls(v) }
-                    Line { Copy("Funken · Zinsdeckel ${v.interestCap}",modifier=Modifier.weight(1f)); Funds(v.funds) }
-                    Line { Copy("Schub gesamt",modifier=Modifier.weight(1f)); Digit(number(v.score),17,Honey) }
-                    if(v.comet>0)Copy("Kometenstufe ${v.comet}: "+cometRules.take(v.comet).joinToString(" · "),Rose,13)
-                }
-                Label("MODULE · ${v.modules.size}/${v.slots}",Haze)
-                if(v.modules.isEmpty())Copy("Noch keine Module. Im Shop findest du die ersten.",size=13)
-                ModuleRail(vm,v,v.fight?.active?.let { it<0 } ?: true){detail=it}
-                ToolShelf(vm,v,-1,false)
-                Label("STERNKARTEN",Haze)
-                StarLevels(v)
-                if(v.vouchers.isNotEmpty()) {
-                    Label("GUTSCHEINE",Haze)
-                    for(g in v.vouchers)Copy(g.title+" · "+g.text,Milk,14)
-                }
-                if(v.revenge.isNotEmpty())Copy("${v.revenge.size} Revanche-Karten warten auf dich.",Rose,14)
-                Fold("So zündest du") {
-                    Copy("Schub = Energie × Fokus. Die Karte bringt Grundenergie und Grundfokus, schwerere Formate mehr.",Milk,14)
-                    Copy("Mischung: Drei richtige Karten aus drei verschiedenen Fächern hintereinander geben +3 Fokus. Die Farbe einer Karte zeigt ihr Fach.",Milk,14)
-                    Copy("Serie: Zwei richtige Antworten in Folge geben ×1,5 Fokus, ab drei ×2. Ein Fehler setzt die Serie zurück, „Weiß ich nicht“ nicht.",Milk,14)
-                    Copy("Module wirken danach von links nach rechts. Reihenfolge zählt.",Milk,14)
-                }
-                Fold("Musik & Bewegung") {
-                    AudioOptions()
-                    Toggle("Weniger Bewegung",vm.state.calm){vm.opt(calm=it)}
-                }
-                Standings(vm.state)
-                AboutAllgorithmus()
-            }
-            NavigationPill(0) { if(!vm.busy){close();if(it==1)quiz()} }
         }
+    }
+}
+
+/** A number with a small caption, without a box. */
+@Composable private fun Stat(label:String,value:String,tone:Color,modifier:Modifier=Modifier) {
+    Column(modifier,verticalArrangement=Arrangement.spacedBy(2.dp)) {
+        Copy(label,size=12)
+        Digit(value,18,tone)
     }
 }
 
@@ -150,7 +189,7 @@ import androidx.compose.ui.window.Dialog
                         }
                         Copy("Tippe auf das Lesezeichen. Unter „Quiz“ → „Gemerkt“ findest du die Aufgabe wieder und kannst die Lösung mit deinen Unterrichtsunterlagen vergleichen.",Milk,14)
                     }
-                    Copy("Schriften: Atkinson Hyperlegible Next, Fraunces und Martian Mono, jeweils SIL Open Font License 1.1. Die Lizenzen liegen der App bei.",size=13)
+                    Copy("Schriften: Atkinson Hyperlegible Next und Martian Mono, beide SIL Open Font License 1.1. Die Lizenzen liegen der App bei.",size=13)
                 }
                 Action("Verstanden",icon=5){visible=false}
             }

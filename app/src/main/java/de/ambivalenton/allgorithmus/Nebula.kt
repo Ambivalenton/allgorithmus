@@ -92,14 +92,14 @@ internal val Deep=Color(0xff0a0e1a)
 internal val NebulaInk=Color(0xfffff8ee)
 internal val NebulaShadow=Shadow(Color(0xb3000000),Offset(0f,2f),10f)
 
-/** The default sky for colourless tints: teal, violet, rose and amber. */
-internal val Sky=listOf(Color(0xff4fd6c4),Color(0xff8f6bff),Color(0xffff6fa8),Color(0xffffc36b))
-/** Fire for the engine key: amber, orange, coral and a violet edge. */
-internal val Fire=listOf(Color(0xffffc04a),Color(0xffff7b3a),Color(0xffff4f6e),Color(0xffb85cff))
+/** The quiet default for colourless tints: slate blues close together, no rainbow. */
+internal val Sky=listOf(Color(0xff8fa3c4),Color(0xff7d93b8),Color(0xff9db0cc),Color(0xff6f84a8))
+/** Fire for the engine key: amber and orange only, the colours of one flame. */
+internal val Fire=listOf(Color(0xffffb347),Color(0xffff8a3d),Color(0xffffa64a),Color(0xffff7a33))
 
 /**
- * Four related colours for a nebula, turned around the colour wheel from a button's tint, so every button keeps its
- * meaning (honey stays warm, sea stays cool) and still glows in several colours.
+ * Four close shades of a button's tint. One hue per button: the colour keeps its meaning (honey stays warm, sea stays
+ * cool) and the gas only varies in lightness, never in a rainbow.
  */
 internal fun nebulaOf(tint:Color):List<Color> {
     val hsv=FloatArray(3)
@@ -107,7 +107,7 @@ internal fun nebulaOf(tint:Color):List<Color> {
     if(hsv[1]<.25f)return Sky
     fun turn(degrees:Float,saturation:Float=1f,value:Float=1f)=Color(android.graphics.Color.HSVToColor(floatArrayOf(
         (hsv[0]+degrees+360f)%360f,(hsv[1]*saturation).coerceIn(.4f,1f),(hsv[2]*value).coerceIn(.6f,1f))))
-    return listOf(turn(0f),turn(40f,1.05f),turn(-56f,1.1f),turn(155f,.85f,.95f))
+    return listOf(turn(0f),turn(8f,.92f,1.05f),turn(-8f,1.05f,.9f),turn(0f,.75f,.8f))
 }
 
 private fun asleep(colors:List<Color>)=colors.map { lerp(Color(0xff6c7180),it,.18f) }
@@ -119,14 +119,14 @@ private fun asleep(colors:List<Color>)=colors.map { lerp(Color(0xff6c7180),it,.1
     val slosh=remember { Animatable(0f) }
     LaunchedEffect(pressed,calm) {
         if(calm){ slosh.snapTo(0f);return@LaunchedEffect }
-        if(pressed)slosh.animateTo(1f,spring(.55f,420f)) else slosh.animateTo(0f,spring(.16f,90f))
+        if(pressed)slosh.animateTo(1f,spring(.7f,420f)) else slosh.animateTo(0f,spring(.4f,160f))
     }
     return slosh
 }
 
 /**
  * How a nebula answers a finger. A light touch draws the liquid towards the finger: the edge swells there, the gas
- * gathers, a light blooms under the fingertip and a ring spreads out. Releasing lets the swell spring back past its
+ * gathers and a soft light follows the fingertip. Releasing lets the swell spring back past its
  * rest once. A full tap sets the whole drop wobbling like jelly. Positions are local pixels of the surface.
  * With reduced motion nothing moves.
  */
@@ -134,26 +134,20 @@ private fun asleep(colors:List<Color>)=colors.map { lerp(Color(0xff6c7180),it,.1
     /** Where the finger is, or where it was last: the swell relaxes in place. */
     var at by mutableStateOf(Offset.Zero)
         private set
-    /** Where the latest ring started. */
-    var ringAt by mutableStateOf(Offset.Zero)
-        private set
     /** How firmly the finger rests, from 0 to 1. After release it swings once below zero and settles. */
     val touch=Animatable(0f)
-    /** Age of the latest ring: 0 when it starts, 1 when it has faded. */
-    val ring=Animatable(1f)
     /** The jelly swing after a tap, around zero and fading. */
     val wobble=Animatable(0f)
 
     fun down(p:Offset) {
         if(calm)return
-        at=p;ringAt=p
-        scope.launch { touch.animateTo(1f,spring(.5f,380f)) }
-        scope.launch { ring.snapTo(0f);ring.animateTo(1f,tween(950,easing=LinearOutSlowInEasing)) }
+        at=p
+        scope.launch { touch.animateTo(1f,spring(.8f,300f)) }
     }
     fun move(p:Offset) { if(!calm)at=p }
-    fun up() { if(!calm)scope.launch { touch.animateTo(0f,spring(.24f,150f)) } }
+    fun up() { if(!calm)scope.launch { touch.animateTo(0f,spring(.85f,180f)) } }
     /** A full tap: the drop is kicked and swings a few times, quickly losing energy. */
-    fun splash() { if(!calm)scope.launch { wobble.snapTo(0f);wobble.animateTo(0f,spring(.18f,260f),initialVelocity=8f) } }
+    fun splash() { if(!calm)scope.launch { wobble.snapTo(0f);wobble.animateTo(0f,spring(.35f,320f),initialVelocity=4f) } }
 }
 
 @Composable internal fun rememberLiquid():Liquid {
@@ -188,8 +182,8 @@ internal fun Modifier.liquidTouch(liquid:Liquid,tappable:Boolean=true):Modifier=
 internal fun Modifier.jelly(liquid:Liquid):Modifier=graphicsLayer {
     val w=liquid.wobble.value
     if(w!=0f && size.width>0f && size.height>0f) {
-        scaleX=1f+.09f*w
-        scaleY=1f-.12f*w
+        scaleX=1f+.035f*w
+        scaleY=1f-.045f*w
         transformOrigin=TransformOrigin((liquid.at.x/size.width).coerceIn(0f,1f),(liquid.at.y/size.height).coerceIn(0f,1f))
     }
 }
@@ -271,13 +265,13 @@ private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,v
         for(k in 0 until 4) {
             val c=colors[k%colors.size]
             // A resting finger gathers the gas: every cloud leans towards it, the nearer ones more.
-            val lean=pull*(.42f-.07f*k)
+            val lean=pull*(.16f-.03f*k)
             val cx=w*(.5f+.5f*sin(t*(.21f+.06f*k)+k*1.9f+seed)).let { it+(at.x-it)*lean }
             val cy=h*(.5f+.62f*sin(t*(.29f+.05f*k)+k*2.7f+seed*.5f)).let { it+(at.y-it)*lean }
             val rx=max(w*(.34f+.07f*sin(t*.37f+k)),h*.85f)
             val ry=h*(.8f+.15f*sin(t*.5f+k*1.3f))
             withTransform({ scale(1f,ry/rx,Offset(cx,cy)) }) {
-                drawCircle(Brush.radialGradient(listOf(c.copy(.9f*energy),c.copy(.38f*energy),Color.Transparent),Offset(cx,cy),rx),
+                drawCircle(Brush.radialGradient(listOf(c.copy(.55f*energy),c.copy(.22f*energy),Color.Transparent),Offset(cx,cy),rx),
                     rx,Offset(cx,cy),blendMode=BlendMode.Screen)
             }
         }
@@ -287,30 +281,13 @@ private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,v
         withTransform({ rotate(18f*sin(t*.13f+seed),Offset(lx,h/2));scale(1f,.32f,Offset(lx,h/2)) }) {
             drawCircle(Brush.radialGradient(listOf(Deep.copy(.5f*energy),Color.Transparent),Offset(lx,h/2),lr),lr,Offset(lx,h/2))
         }
-        // Stars twinkle in the gas.
-        for(i in 0 until 7) {
-            val a=.25f+.45f*(.5f+.5f*sin(t*(1.4f+hash(i,seed))+i*2.1f))
-            drawCircle(Color.White.copy(a*(.4f+.6f*energy)),(.6f+.7f*hash(i+9,seed)).dp.toPx(),Offset(w*hash(i,seed),h*hash(i+31,seed)))
-        }
         if(liquid!=null) {
-            // Light blooms under the fingertip, bright even on a quiet surface, so every touch is answered.
+            // A soft light under the fingertip answers the touch. It follows the finger and never flashes.
             if(pull>.01f) {
-                val r=(30f+16f*pull).dp.toPx()
-                val glow=max(energy,.7f)*pull
-                drawCircle(Brush.radialGradient(0f to lerp(colors[0],Color.White,.55f).copy(glow),.35f to colors[1].copy(.7f*glow),
-                    .7f to colors[2].copy(.25f*glow),1f to Color.Transparent,center=at,radius=r),r,at,blendMode=BlendMode.Screen)
-            }
-            // A soft wave of light runs outwards from where the finger came down and fades as it widens.
-            val age=liquid.ring.value
-            if(age<1f) {
-                val fade=(1f-age)*(1f-age)
-                val band=(10f+8f*age).dp.toPx()
-                val r=4.dp.toPx()+age*max(w,h)*.8f
-                val outer=r+band
-                val c=lerp(colors[0],Color.White,.4f)
-                drawCircle(Brush.radialGradient(0f to Color.Transparent,((r-band)/outer).coerceAtLeast(0f) to Color.Transparent,
-                    (r/outer) to c.copy(.8f*fade),1f to Color.Transparent,center=liquid.ringAt,radius=outer),outer,liquid.ringAt,
-                    blendMode=BlendMode.Screen)
+                val r=(34f+10f*pull).dp.toPx()
+                val glow=.32f*pull
+                drawCircle(Brush.radialGradient(0f to lerp(colors[0],Color.White,.3f).copy(glow),.5f to colors[0].copy(.4f*glow),
+                    1f to Color.Transparent,center=at,radius=r),r,at,blendMode=BlendMode.Screen)
             }
         }
         if(veil>0f)drawRect(Deep.copy(veil))
@@ -320,7 +297,7 @@ private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,v
                 Offset(w/2,h/2),w*.62f),w*.62f,Offset(w/2,h/2))
         }
         // A wet sheen along the very top, above the letters.
-        drawRect(Brush.verticalGradient(listOf(Color.White.copy(.13f),Color.Transparent),0f,h*.3f))
+        drawRect(Brush.verticalGradient(listOf(Color.White.copy(.06f),Color.Transparent),0f,h*.3f))
     }
 }
 
@@ -336,19 +313,17 @@ internal fun Modifier.nebula(colors:List<Color>,ready:Boolean=true,energy:Float=
     val sleepy=remember(colors) { asleep(colors) }
     drawBehind {
         val k=slosh()
-        val t=clock.value*(if(ready)1f else .3f)+k*1.6f+seed*.37f
-        val a=amp.toPx()*(1f+2.2f*abs(k))
+        // One steady time for every state: a press or a key that is briefly busy never makes the gas jump.
+        val t=clock.value+seed*.37f
+        val a=amp.toPx()*(1f+1.2f*abs(k))
         if(liquid==null)outline(path,points,size,corner.toPx(),a,t,seed)
         else outline(path,points,size,corner.toPx(),a,t,seed,liquid.at,liquid.touch.value*4.5.dp.toPx(),
             max(24.dp.toPx(),size.height*.42f),abs(liquid.wobble.value)*3.dp.toPx())
         val c=if(ready)colors else sleepy
         val e=if(ready)energy else .32f
-        if(glow && ready)for((width,alpha) in listOf(16f to .045f,9f to .07f,4f to .11f))
-            drawPath(path,c[0].copy(alpha*e),style=Stroke(width.dp.toPx()))
         clouds(path,c,t,e,veil,seed,liquid)
-        val rim=Brush.linearGradient(listOf(c[0].copy(.95f*e),c[1].copy(.5f*e),c[2].copy(.9f*e),c[3].copy(.45f*e)),
-            Offset(size.width*(.5f+.5f*sin(t*.3f)),0f),Offset(size.width*(.5f-.5f*sin(t*.3f)),size.height))
-        drawPath(path,rim,style=Stroke(1.4.dp.toPx()))
+        // One quiet rim in the button's own colour: no halo, no colour sweep.
+        drawPath(path,c[0].copy((if(glow).55f else .38f)*e.coerceAtLeast(.5f)),style=Stroke(1.dp.toPx()))
     }
 }
 

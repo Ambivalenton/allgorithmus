@@ -171,11 +171,9 @@ internal fun syllables(word:String):String {
 }
 @Composable fun Copy(s:String,color:Color=Haze,size:Int=15,modifier:Modifier=Modifier)=
     Text(s,modifier,color,fontSize=size.sp,lineHeight=(size+6).sp)
-/** Capital labels are small instrument readouts in the monospaced face, mixed case stays in the text face. */
+/** A small heading in the reading face, written as a sentence: no capitals, no monospace. */
 @Composable fun Label(s:String,color:Color=Iris,modifier:Modifier=Modifier) {
-    if(s.any { it.isLetter() } && s.none { it.isLowerCase() })
-        Text(s,modifier,color.copy(color.alpha*.82f),fontFamily=Mono,fontWeight=FontWeight.Medium,fontSize=10.sp,lineHeight=14.sp,letterSpacing=.4.sp)
-    else Text(s,modifier,color,fontWeight=FontWeight.SemiBold,fontSize=13.sp,lineHeight=18.sp,letterSpacing=.35.sp,fontFamily=Prose)
+    Text(s,modifier,color,fontWeight=FontWeight.SemiBold,fontSize=13.sp,lineHeight=17.sp,fontFamily=Prose)
 }
 /** Numbers keep their width while they count, so nothing jumps. */
 @Composable fun Digit(s:String,size:Int=20,color:Color=Milk,modifier:Modifier=Modifier)=
@@ -558,7 +556,7 @@ val LocalLoot=staticCompositionLocalOf<(Int,Color)->Unit> { { _,_->} }
             val k=if(calm)1f else 1.6f-.6f*FastOutSlowInEasing.transform(land)
             scaleX=k;scaleY=k;alpha=land
         },horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Label(if(v.system==1)v.mode.title.uppercase() else if(exam)"PRÜFUNGSSYSTEM" else "HYPERRAUMSPRUNG",if(exam)Rose else Sea)
+            Label(if(v.system==1)v.mode.title else if(exam)"Prüfungssystem" else "Hyperraumsprung",if(exam)Rose else Sea)
             Text("System ${v.system}",color=Milk,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=46.sp,letterSpacing=(-.6).sp)
             Text(if(exam)"An der Sonne wartet die Prüfungskommission." else if(v.system==1)"Flieg so weit, wie dein Wissen trägt."
                 else "Die Ziele steigen, die Uhr wird knapper.",color=Haze,fontSize=15.sp)

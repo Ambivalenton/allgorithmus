@@ -102,13 +102,13 @@ private val trainerQuestions=listOf(
             0->{
                 DailySettings(vm.state)
                 Tile {
-                    Label("PRÜFUNGSTERMINE",Volt)
+                    Label("Prüfungstermine",Volt)
                     ExamDate("AP1 · Teil 1",meta.ap1){d->vm.meta { it.copy(ap1=d) }}
                     ExamDate("AP2 · Teil 2",meta.ap2){d->vm.meta { it.copy(ap2=d) }}
                     Copy("Mit Termin gewichtet die Lernplanung den nächsten Prüfungsteil stärker, je näher er rückt.",size=12)
                 }
                 Tile {
-                    Label("AUF DIESEM GERÄT",Sea)
+                    Label("Auf diesem Gerät",Sea)
                     Title("$n / ${log.size}",34)
                     Copy("Richtig  ·  $today Wiederholungen fällig")
                     WaveTrack(n.toFloat()/log.size.coerceAtLeast(1))
@@ -154,13 +154,13 @@ private val trainerQuestions=listOf(
                 Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Title("Neue Aufgaben von einer KI",22)
                     Copy("Wähle Fächer und Anzahl. Den Feinschliff übernimmt dein Lernprofil: Es lenkt die Aufgaben auf die Themen, die bei dir noch nicht sitzen. Kopiert werden nur Themen, Bedarf und Dateiformat, keine Einzelantworten.",size=14)
-                    Label("FÄCHER",Haze)
+                    Label("Fächer",Haze)
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                         Chip("Alle Fächer",picked.isEmpty(),Honey){ picked=emptyList();copied=false }
                         for(s in subjects)Chip(s,s in picked,Honey){ picked=if(s in picked)picked-s else picked+s;copied=false }
                     }
                     Line {
-                        Label("ANZAHL",Haze,Modifier.weight(1f))
+                        Label("Anzahl",Haze,Modifier.weight(1f))
                         Digit("$amount",20,Honey)
                     }
                     NebulaSlider(amount.toFloat(),{
@@ -205,11 +205,11 @@ private val trainerQuestions=listOf(
                 Title("Design",25)
                 ThemeChooser(vm)
                 Tile(pad=14) {
-                    Label("ZÜNDUNG")
+                    Label("Zündung")
                     Toggle("Schnelle Kaskade",meta.speed>=2,"Spielt die Zündung doppelt so schnell ab"){on->vm.meta { it.copy(speed=if(on)2 else 1) }}
                 }
                 Tile(pad=14) {
-                    Label("KLANG & HAPTIK")
+                    Label("Klang und Haptik")
                     AudioOptions()
                 }
                 Copy("Systemfarbe folgt deinem Gerät. Die Farbe des App-Symbols stellst du im Launcher ein.",size=14)
@@ -226,7 +226,7 @@ private val trainerQuestions=listOf(
 @Composable private fun PromptPreview(plan:PromptPlan) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Honey.copy(.07f))
         .padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        Label(if(plan.learned)"SO VERFEINERT DEIN LERNPROFIL" else "BREITE GRUNDLAGE",Honey)
+        Label(if(plan.learned)"So verfeinert dein Lernprofil" else "Breite Grundlage",Honey)
         if(!plan.learned)Copy("Noch wenig Daten in diesen Fächern: "+(if(plan.answers==1)"1\u00A0Antwort" else "${plan.answers}\u00A0Antworten")+". Ab etwa $PROMPT_EVIDENCE\u00A0Antworten zielt der Prompt auf deine Schwachstellen.",size=13)
         for(t in plan.topics.take(5))Line {
             Text("${t.count}",Modifier.widthIn(min=30.dp),color=Honey,style=numerals,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold,fontSize=16.sp)
@@ -255,7 +255,7 @@ private val trainerQuestions=listOf(
         if(meta.bestNote.isNotBlank())Copy(meta.bestNote,size=12)
         Line { Copy("Längste Serie",modifier=Modifier.weight(1f)); Digit("${meta.bestStreak}",17,Flare) }
         if(meta.endless>0)Line { Copy("Weitestes System",modifier=Modifier.weight(1f)); Digit("${meta.endless}",17,Iris) }
-        Label("RIVALEN",Rose)
+        Label("Rivalen",Rose)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             for(id in 0..COMMISSION_ID) {
                 val beaten=id in meta.rivals
@@ -263,7 +263,7 @@ private val trainerQuestions=listOf(
                     (rivalOf(id)?.name ?: "")+if(beaten)", besiegt" else ", noch offen")
             }
         }
-        Label("MODUL-ALMANACH",Volt)
+        Label("Modul-Almanach",Volt)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             for(d in catalog) {
                 val seen=d.key in meta.modules
@@ -275,7 +275,7 @@ private val trainerQuestions=listOf(
                 }
             }
         }
-        Label("CREW",Sea)
+        Label("Crew",Sea)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             for(p in Pilot.entries) {
                 val open=vm.pilotOpen(p)
@@ -314,7 +314,7 @@ private val trainerQuestions=listOf(
         OutlinedTextField(result,{result=it.take(200)},Modifier.fillMaxWidth(),label={Text("Ergebnis")})
         if(changed)TextButton({vm.meta { it.copy(project=Project(title.trim(),goal.trim(),methods.trim(),result.trim())) }}){Text("Speichern")}
         if(project.title.isNotBlank()) {
-            Label("SO KÖNNTE DIE KOMMISSION FRAGEN",Rose)
+            Label("So könnte die Kommission fragen",Rose)
             trainerQuestions.forEachIndexed { i,template->
                 val text=template.format(project.title,project.goal.ifBlank { "dieses Ziel" },project.methods.ifBlank { "Ihr Vorgehen" },project.result.ifBlank { "Ihr Ergebnis" })
                 Line(Modifier.background(Loft,RoundedCornerShape(16.dp)).padding(10.dp)) {
@@ -343,7 +343,7 @@ private val trainerQuestions=listOf(
     Title("Diagnose",25)
     Copy("Vor jeder Antwort speichert Allgorithmus, wie wahrscheinlich ein Treffer ist. Hier siehst du, wie gut diese Vorhersagen später gepasst haben.",Milk,14)
     Tile {
-        Label("VORHERSAGEGÜTE",Iris)
+        Label("Vorhersagegüte",Iris)
         Line {
             Copy("Modell",size=12,modifier=Modifier.weight(1.6f))
             Copy("n",size=12,modifier=Modifier.weight(.6f))
@@ -362,7 +362,7 @@ private val trainerQuestions=listOf(
     }
     val mix=scores.first()
     if(mix.n>0)Tile {
-        Label("KALIBRIERUNG DES MISCHERS",Iris)
+        Label("Kalibrierung des Mischers",Iris)
         val line=Haze.copy(.3f)
         val dot=Sea
         val bar=Iris.copy(.25f)
@@ -383,7 +383,7 @@ private val trainerQuestions=listOf(
     }
     val certain=history.filter { it.certainty in 1..3 }
     if(certain.isNotEmpty())Tile {
-        Label("GEWISSHEIT",Flare)
+        Label("Gewissheit",Flare)
         run {
             val calib=MutableList(6){0}
             for(a in certain)calib[(a.certainty-1)*2+(if(a.outcome>=1.0)0 else 1)]++
@@ -398,7 +398,7 @@ private val trainerQuestions=listOf(
         }
     }
     Tile {
-        Label("GEDÄCHTNIS",Sea)
+        Label("Gedächtnis",Sea)
         val strong=traces.count { it.recall(now)>=.9 }
         val fading=traces.count { it.recall(now) in .7..<.9 }
         val weak=traces.size-strong-fading

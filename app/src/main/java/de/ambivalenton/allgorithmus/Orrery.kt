@@ -232,6 +232,19 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         val scale=min((size.width-2*mx)/bounds.width,(size.height-2*my)/bounds.height)
         return scale to Offset(size.width/2f,size.height/2f)-bounds.center*scale
     }
+    // Changing the target glides: the reticle, the course and the golden orbit move from the old target to the new
+    // one instead of jumping, whether the change came from a tap or from the arrow keys.
+    val calm=LocalCalm.current
+    val swap=remember(sky,star) { Animatable(1f) }
+    var from by remember(sky,star) { mutableIntStateOf(chosen) }
+    var to by remember(sky,star) { mutableIntStateOf(chosen) }
+    LaunchedEffect(chosen,sky,star) {
+        if(chosen!=to) {
+            from=to
+            to=chosen
+            if(calm)swap.snapTo(1f) else { swap.snapTo(0f);swap.animateTo(1f,tween(560,easing=FastOutSlowInEasing)) }
+        }
+    }
     val description="System ${sky.system} · ${sky.center.title} · ${sky.bodies.size} Himmelskörper"
     Canvas(modifier.semantics { contentDescription=description }.pointerInput(sky,visited,star) {
         detectTapGestures { tap->
@@ -249,16 +262,19 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
     }) {
         val (scale,c)=frame(size,this)
         fun screen(s:Spot)=c+Offset(s.x,s.y)*scale
+        val glide=swap.value
         val stars=sky.starSpots(time)
         val starAt=stars.map(::screen)
         // Orbits first: faint for open bodies, dashed for visited ones, golden for the target.
         for(b in sky.bodies) {
             val path=Path().apply { outlines[b.index].forEachIndexed { i,s->val p=screen(s);if(i==0)moveTo(p.x,p.y) else lineTo(p.x,p.y) } }
-            val target=!star && b.index==chosen
+            // The golden orbit fades from the old target to the new one.
+            val lit=when { star->0f; b.index==to && b.index==from->1f; b.index==to->glide; b.index==from->1f-glide; else->0f }
             when {
-                target->{
-                    drawPath(path,gold.copy(.16f),style=Stroke(5.dp.toPx()))
-                    drawPath(path,gold.copy(.8f),style=Stroke(1.4.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(),5.dp.toPx()),-time*4.dp.toPx())))
+                lit>.01f->{
+                    drawPath(path,milk.copy(.17f*(1f-lit)),style=Stroke(1.dp.toPx()))
+                    drawPath(path,gold.copy(.16f*lit),style=Stroke(5.dp.toPx()))
+                    drawPath(path,gold.copy(.8f*lit),style=Stroke(1.4.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(),5.dp.toPx()),-time*4.dp.toPx())))
                 }
                 b.index in visited->drawPath(path,haze.copy(.16f),style=Stroke(1.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(),6.dp.toPx()))))
                 else->{
@@ -304,7 +320,6 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                 val r=18.dp.toPx()*(.75f+.25f*cls.size)*(if(sky.stars.size>1).78f else 1f)
                 items+=Item(stars[i].depth) {
                     boss(o,r,face(i),spin=time/(36f+i*7f),blink=((time+i*2.3f)%6f)>5.85f,glow=Color(cls.tone))
-                    if(star && sky.stars.size>1 && i==chosen)reticle(o,r+8.dp.toPx(),gold,time)
                 }
             }
         }
@@ -343,9 +358,8 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                         haze,style=Stroke(1.4.dp.toPx(),cap=StrokeCap.Round))
                 }
                 if(!star && b.index==chosen) {
-                    reticle(o,r+9.dp.toPx(),gold,time)
                     // The subject, not the name: it tells at a glance what this landing trains.
-                    val text=measurer.measure(b.subject.title,TextStyle(color=tone,fontFamily=Mono,fontWeight=FontWeight.SemiBold,
+                    val text=measurer.measure(b.subject.title,TextStyle(color=tone,fontFamily=Prose,fontWeight=FontWeight.Bold,
                         fontSize=11.sp,letterSpacing=.2.sp))
                     val w=text.size.width+14.dp.toPx()
                     val h=text.size.height+6.dp.toPx()
@@ -353,21 +367,39 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                     val above=if(s.y<0)o.y-gap-h>0 else o.y+gap+h>size.height
                     val top=if(above)o.y-gap-h else o.y+gap
                     val left=(o.x-w/2).coerceIn(2.dp.toPx(),size.width-w-2.dp.toPx())
+                    // The caption appears once the reticle has nearly arrived.
+                    val show=((glide-.55f)/.45f).coerceIn(0f,1f)
                     caption={
-                        drawRoundRect(glass.copy(.88f),Offset(left,top),Size(w,h),CornerRadius(h/2))
-                        drawRoundRect(tone.copy(.75f),Offset(left,top),Size(w,h),CornerRadius(h/2),style=Stroke(1.2.dp.toPx()))
-                        drawText(text,topLeft=Offset(left+7.dp.toPx(),top+3.dp.toPx()))
+                        drawRoundRect(glass.copy(.88f*show),Offset(left,top),Size(w,h),CornerRadius(h/2))
+                        drawRoundRect(tone.copy(.75f*show),Offset(left,top),Size(w,h),CornerRadius(h/2),style=Stroke(1.2.dp.toPx()))
+                        drawText(text,topLeft=Offset(left+7.dp.toPx(),top+3.dp.toPx()),alpha=show)
                     }
                 }
             }
         }
         items.sortedBy { it.depth }.forEach { it.draw() }
         belt(true)
+        // Where a target is and how big its reticle is; the glide runs between the old and the new one.
+        fun aim(i:Int):Pair<Offset,Float>?=when {
+            star && sky.center!=Center.HOLE && sky.center!=Center.NOVA && starAt.size>1->starAt.getOrNull(i)?.let { o->
+                val cls=sky.stars[i]
+                o to 18.dp.toPx()*(.75f+.25f*cls.size)*.78f+8.dp.toPx()
+            }
+            star->null
+            else->sky.bodies.getOrNull(i)?.let { b->
+                val sp=b.at(time)
+                screen(sp) to (4.5.dp.toPx()+8.dp.toPx()*b.size)*(1f+.14f*sp.depth)+9.dp.toPx()
+            }
+        }
+        val end=aim(to)
+        val start=aim(from) ?: end
+        val target=if(end!=null && start!=null)lerp(start.first,end.first,glide) to (start.second+(end.second-start.second)*glide) else null
+        if(target!=null)reticle(target.first,target.second,gold,time)
         // The rocket waits where the last landing was (or at the edge of the system) and shows its course to the target.
         val goal=when {
-            star && sky.center!=Center.HOLE && sky.center!=Center.NOVA && starAt.size>1->starAt.getOrNull(chosen)
+            target!=null->target.first
             star->c
-            else->sky.bodies.getOrNull(chosen)?.let { screen(it.at(time)) }
+            else->null
         }
         if(goal!=null) {
             val from=visited.lastOrNull()?.let { i->sky.bodies.getOrNull(i)?.let { screen(it.at(time))+Offset(14.dp.toPx(),-14.dp.toPx()) } }

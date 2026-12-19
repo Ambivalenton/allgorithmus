@@ -304,7 +304,7 @@ class FlowTest {
         check(plan.size==QUICK && plan.map { it.first.family }.distinct().size==QUICK)
         // Unresolved mistakes come first in the plan and are asked again, as a sibling variant where possible.
         check(plan.count { it.second==Motive.SLIP }==3 && plan.filter { it.second==Motive.SLIP }.all { it.first.family in vm.mind.struggles })
-        ui.onNodeWithText("FÄCHER & THEMEN").performScrollTo()
+        ui.onNodeWithContentDescription("Fächer").performClick()
         settle()
         val subject=vm.mind.atlas(System.currentTimeMillis()).first()
         ui.onNodeWithContentDescription("${subject.subject} auswählen").assertExists()
@@ -317,11 +317,13 @@ class FlowTest {
         settle()
         ui.onNodeWithText(other.modules.first().title).performScrollTo()
         render("QuizDeckFaecher")
+        ui.onNodeWithText("Fertig",substring=true).performClick()
+        settle()
         step { tune(filter.reset().copy(pace=Pace.SPRINT)) }
         tag("quick")
         val r=vm.state.round!!
-        check(r.label=="SCHNELLRUNDE" && r.ids.size==QUICK && r.clocks.all { it>0 })
-        ui.onNodeWithText("SCHNELLRUNDE").assertExists()
+        check(r.label=="Schnellrunde" && r.ids.size==QUICK && r.clocks.all { it>0 })
+        ui.onNodeWithText("Schnellrunde").assertExists()
         render("Schnellrunde")
         var k=0
         while(!vm.state.round!!.done) {
@@ -370,7 +372,7 @@ class FlowTest {
         ui.onNodeWithText("Quiz").performClick()
         settle()
         render("Quiz")
-        ui.onNodeWithText("Prüfung & Niveau").performScrollTo().performClick()
+        ui.onNodeWithContentDescription("Prüfung").performClick()
         settle()
         ui.onNodeWithText("Digitales Geschäftsmodell").performClick()
         settle()
@@ -401,6 +403,7 @@ class FlowTest {
         val runId=vm.state.voyage!!.id
         ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
+        tap("Optionen")
         tap("Impressum & Hilfe")
         ui.onNodeWithText("Ein Projekt von Erik ambivalenton").assertIsDisplayed()
         tap("Verstanden")
@@ -439,13 +442,13 @@ class FlowTest {
         render("GapHit")
         check(vm.ledger.read()==vm.state)
         tap("Weiter")
-        ui.onNodeWithText("ZWEITER ANLAUF",substring=true).assertExists()
+        ui.onNodeWithText("Zweiter Anlauf",substring=true).assertExists()
         ui.onNodeWithTag("answer").performTextInput(long.solution)
         tap("Prüfen")
         check(vm.mind.history.last().retry && vm.state.round!!.results==listOf(0,0,100,100))
         tap("Auswertung")
         ui.onNodeWithText("1 von 3 richtig").assertExists()
-        ui.onNodeWithText("ZWEITER ANLAUF").assertExists()
+        ui.onNodeWithText("Zweiter Anlauf").assertExists()
         render("Auswertung-Quiz")
         tap("Zum Quiz")
     }
@@ -553,7 +556,7 @@ class FlowTest {
         settle()
         ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
-        tap("Quiz")
+        tap("Zum Quiz")
         check(vm.state.parked?.ids==r.ids && vm.state.round==null)
         if(!typed)check(vm.state.parked?.selected?.toSet()==q.right)
         step {filter=Filter(count=1);quiz()}
@@ -593,11 +596,12 @@ class FlowTest {
         settle()
         ui.onNodeWithText("Quiz").performClick()
         settle()
-        tap("Prüfungsprobe")
+        ui.onNodeWithContentDescription("Probe").performClick()
+        settle()
         tag("rehearsal-AP1")
         val r=vm.state.round!!
         check(r.budget==90*60_000L && r.exam.isNotBlank() && r.ids.size==30)
-        ui.onNodeWithText("PRÜFUNGSPROBE").assertExists()
+        ui.onNodeWithText("Prüfungsprobe").assertExists()
         ui.onNodeWithTag("certainty-1").assertDoesNotExist()
         render("Pruefungsprobe")
         step { endQuiz() }
@@ -606,7 +610,7 @@ class FlowTest {
         render("Profil")
         ui.onNodeWithText("Diagnose").performClick()
         settle()
-        ui.onNodeWithText("VORHERSAGEGÜTE").assertExists()
+        ui.onNodeWithText("Vorhersagegüte").assertExists()
         render("Diagnose")
         ui.onNodeWithText("Pakete").performClick()
         settle()
