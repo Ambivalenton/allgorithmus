@@ -334,17 +334,22 @@ internal fun Modifier.nebula(colors:List<Color>,ready:Boolean=true,energy:Float=
     val path=remember { Path() }
     val points=remember { FloatArray(2*112) }
     val sleepy=remember(colors) { asleep(colors) }
+    // A key that is briefly busy (right after a tap) fades its colours instead of switching them in one frame.
+    val awake by androidx.compose.animation.core.animateFloatAsState(if(ready)1f else 0f,
+        if(LocalCalm.current)androidx.compose.animation.core.snap() else tween(450),label="Bereitschaft")
     drawBehind {
         val k=slosh()
-        val t=clock.value*(if(ready)1f else .3f)+k*1.6f+seed*.37f
+        // One steady time for every state. A press or a busy key only reshapes the drop and never moves the gas in time:
+        // shifting the time made the clouds jump and the colours flicker back and forth after every touch.
+        val t=clock.value+seed*.37f
         val a=amp.toPx()*(1f+2.2f*abs(k))
         if(liquid==null)outline(path,points,size,corner.toPx(),a,t,seed)
         else outline(path,points,size,corner.toPx(),a,t,seed,liquid.at,liquid.touch.value*4.5.dp.toPx(),
             max(24.dp.toPx(),size.height*.42f),abs(liquid.wobble.value)*3.dp.toPx())
-        val c=if(ready)colors else sleepy
-        val e=if(ready)energy else .32f
-        if(glow && ready)for((width,alpha) in listOf(16f to .045f,9f to .07f,4f to .11f))
-            drawPath(path,c[0].copy(alpha*e),style=Stroke(width.dp.toPx()))
+        val c=if(awake>=1f)colors else if(awake<=0f)sleepy else List(colors.size) { i->lerp(sleepy[i],colors[i],awake) }
+        val e=.32f+(energy-.32f)*awake
+        if(glow && awake>0f)for((width,alpha) in listOf(16f to .045f,9f to .07f,4f to .11f))
+            drawPath(path,c[0].copy(alpha*e*awake),style=Stroke(width.dp.toPx()))
         clouds(path,c,t,e,veil,seed,liquid)
         val rim=Brush.linearGradient(listOf(c[0].copy(.95f*e),c[1].copy(.5f*e),c[2].copy(.9f*e),c[3].copy(.45f*e)),
             Offset(size.width*(.5f+.5f*sin(t*.3f)),0f),Offset(size.width*(.5f-.5f*sin(t*.3f)),size.height))

@@ -278,7 +278,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         require(rows.isNotEmpty()){"Die Filter treffen auf keine Aufgabe zu."}
         val typed=rows.indices.filter { !rows[it].choice || f.recall }.toSet()
         commit(state.copy(round=Round(rows.map { it.id },seed,false,typed,rows.mapIndexed { i,q->f.clock(q,i in typed) },
-            label=if(repeat!=null)"WIEDERHOLUNG" else "")))
+            label=if(repeat!=null)"Wiederholung" else "")))
     }
     /** The quick round shown on the quiz page, so the start button plays exactly what the card promised. */
     fun quickPlan(now:Long)=mind.quick(mind.bank.filter { it.dossier==null },QUICK,quickSeed(),now,filter.recall,goals)
@@ -291,7 +291,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         require(rows.isNotEmpty()){"Noch keine Aufgaben verfügbar."}
         val typed=rows.indices.filter { !rows[it].choice || f.recall }.toSet()
         commit(state.copy(round=Round(rows.map { it.id },Random.nextInt(),false,typed,rows.mapIndexed { i,q->f.clock(q,i in typed) },
-            label="SCHNELLRUNDE")))
+            label="Schnellrunde")))
     }
     /** Settings act at once. Count, pace and answer form are remembered for the next start. */
     fun tune(f:Filter) {

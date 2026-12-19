@@ -57,20 +57,17 @@ val palette @Composable get()=listOf(Iris,Sea,Honey,if(bright)Color(0xff075a94) 
 @Composable fun tint(s:Seal)=when(s) { Seal.FOCUS->Flare; Seal.DUE->Honey; Seal.REMATCH->Rose; Seal.NEW->Sea; Seal.NONE->Haze }
 
 /**
- * Three faces, each with one job (all SIL Open Font License 1.1):
- * Atkinson Hyperlegible Next for everything that is read, above all questions and answers. Its letters were drawn
- * so that I, l and 1 or O and 0 never look alike.
- * Fraunces, soft and slightly wonky, for titles: the voice of the game.
- * Martian Mono for instruments: labels, readouts and every number that counts.
+ * Two faces, each with one job (both SIL Open Font License 1.1):
+ * Atkinson Hyperlegible Next for everything that is read and for titles. Its letters were drawn so that I, l and 1
+ * or O and 0 never look alike. Titles use its heavy weights, so the whole app speaks with one voice.
+ * Martian Mono only for numbers that count: points, sparks, timers.
  */
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 val Prose=FontFamily(listOf(400,500,600,700,800).map { w->
     Font(R.font.atkinson_next,FontWeight(w),variationSettings=FontVariation.Settings(FontVariation.weight(w)))
 })
-@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-val Display=FontFamily(listOf(500,600,700,800,900).map { w->
-    Font(R.font.fraunces,FontWeight(w),variationSettings=FontVariation.Settings(FontVariation.weight(w),FontVariation.Setting("opsz",60f)))
-})
+/** Titles: the reading face in its heavy weights. */
+val Display=Prose
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 val Mono=FontFamily(listOf(400,500,600,700,800).map { w->
     Font(R.font.martian_mono,FontWeight(w),variationSettings=FontVariation.Settings(FontVariation.weight(w),FontVariation.width(87.5f)))

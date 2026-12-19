@@ -200,16 +200,18 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
     val points=r.results.last()
     val ok=points==100 && !r.expired
     val shade=if(q.open)Iris else if(ok)Sea else Rose
-    val shape=RoundedCornerShape(24.dp)
+    val shape=RoundedCornerShape(20.dp)
+    // A solved gap shows its answer in the sentence itself; an empty frame would only take room.
+    if(ok && !q.open && q.kind==Kind.TERM && "___" in q.prompt)return
     Arrival(variant,if(q.kind==Kind.TERM && !ok)325 else 30) {
-        Column(Modifier.fillMaxWidth().clip(shape).background(GlassFill).background(Brush.verticalGradient(listOf(shade.copy(.12f),Color.Transparent)))
-            .border(1.dp,shade.copy(.35f),shape).padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
+        Column(Modifier.fillMaxWidth().clip(shape).background(Panel.copy(.82f))
+            .border(1.dp,shade.copy(.3f),shape).padding(14.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
             if(!ok && !q.open && r.answer.isNotBlank() && !listed) {
-                Label("DEINE ANTWORT",Rose)
+                Label("Deine Antwort",Rose)
                 val entries=if(q.kind==Kind.MULTI)choiceReview(q,r.answer) else listOf(r.answer to false)
                 for((part,hit) in entries) {
                     val accent=if(hit)Sea else Rose
-                    Line(Modifier.background(accent.copy(.14f),RoundedCornerShape(15.dp)).padding(10.dp)) {
+                    Line {
                         Glyph(if(hit)5 else 6,accent,Modifier.size(21.dp))
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                             Copy(part.ifEmpty {"–"},accent,16)
@@ -223,14 +225,14 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                     }
                 }
             }
-            if(!ok && !q.open && q.kind!=Kind.TERM && !listed)Label("RICHTIGE LÖSUNG",Sea)
+            if(!ok && !q.open && q.kind!=Kind.TERM && !listed)Label("Richtige Lösung",Sea)
             if(q.kind==Kind.TERM && "___" in q.prompt) {
                 if(!ok)Label("Lösung im Satz",Sea)
             } else if(q.choice) {
                 if(!listed) {
                     val correct=q.right.sorted().map {q.options[it]}
                     for((i,answer) in correct.withIndex())Arrival(variant+i,80+i*105) {
-                        Line(Modifier.background(Sea.copy(.11f),RoundedCornerShape(17.dp)).padding(11.dp)) {
+                        Line {
                             Glyph(5,Sea,Modifier.size(19.dp))
                             Copy(answer,Sea,17,Modifier.weight(1f))
                         }
@@ -239,25 +241,11 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
             } else if(q.kind==Kind.NUMBER) {
                 NumericReveal(actual(q),variant)
             } else {
-                Label("MUSTERLÖSUNG",Sea)
+                Label("Musterlösung",Sea)
                 Arrival(variant+1,75){Copy(actual(q),Milk,17)}
             }
-            if(q.why.isNotBlank())Arrival(variant+2,130) {
-                Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Label(when(q.kind) {
-                        Kind.NUMBER->"RECHENWEG"
-                        Kind.TEXT->"WORAUF ES ANKOMMT"
-                        else->"ERKLÄRUNG"
-                    },shade)
-                    Copy(q.why,Milk,16)
-                }
-            }
-            if(!ok && q.pitfall.isNotBlank())Arrival(variant+3,170) {
-                Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Label("TYPISCHER DENKFEHLER",Honey)
-                    Copy(q.pitfall,Milk,15)
-                }
-            }
+            // Explanation and typical mistake stand in the panel at the bottom, together with the way on.
+            if(q.open && q.why.isNotBlank())Copy(q.why,Milk,15)
             if(q.open) {
                 val missing=remember(q,r.answer){ evaluate(q,r.answer).missing }
                 if(missing.isNotEmpty()) {
@@ -271,7 +259,6 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
             }
             if(r.answer.isNotBlank() && q.open)
                 Copy("Deine Antwort · ${r.answer}",size=13)
-            if(r.certainty>0 && !q.open)Copy("Sicherheit: "+Certainty.of(r.certainty)!!.title,if(ok)Sea else Rose,13)
         }
     }
 }
@@ -282,9 +269,9 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(GlassFill).background(Brush.verticalGradient(listOf(Iris.copy(.14f),Color.Transparent)))
         .border(1.dp,Iris.copy(.35f),RoundedCornerShape(24.dp)).padding(16.dp),
         verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Label("DEINE ANTWORT",Iris)
+        Label("Deine Antwort",Iris)
         Copy(r.answer,Milk,15)
-        Label("MUSTERLÖSUNG",Sea)
+        Label("Musterlösung",Sea)
         Copy(actual(q),Milk,16)
         if(q.why.isNotBlank())Copy(q.why,size=14)
         Line {
