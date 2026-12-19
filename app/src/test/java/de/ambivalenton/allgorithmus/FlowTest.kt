@@ -163,7 +163,7 @@ class FlowTest {
             if(best>0)tag("card-$best")
             tap("Karte spielen")
             check(vm.state.round!!.game)
-            if(turn==0)render("Aufgabe")
+            if(turn==0) { render("Aufgabe");ui.onNodeWithTag("skip").assertDoesNotExist() }
             solve()
             if(turn==0) {
                 render("Zuendbereit")
@@ -256,10 +256,20 @@ class FlowTest {
         tag("route-moon")
         val puzzle=vm.state.voyage!!
         check(puzzle.phase==Phase.MOON)
-        val goal=puzzle.cipher()
-        for(b in 0..7)if(goal and (1 shl b)!=0)tag("bit-$b")
+        val riddle=puzzle.riddle()
+        when(riddle.input) {
+            RiddleInput.BITS->for(b in 0..7)if(riddle.answer and (1 shl b)!=0)tag("bit-$b")
+            RiddleInput.CHOICE->tag("choice-${riddle.options.indexOf(riddle.answer)}")
+            else->{
+                var place=1
+                for(i in 0 until riddle.input.digits) { repeat(riddle.answer/place%riddle.input.base) { tag("digit-$i-up") };place*=riddle.input.base }
+            }
+        }
         render("Byte")
-        tap("Byte senden")
+        tap("Lösung senden")
+        ui.onNodeWithText("Richtig",substring=true).assertExists()
+        render("ByteGeloest")
+        tap("Weiter zum Shop")
         val after=vm.state.voyage!!
         check(after.phase==Phase.SHOP && after.stars.values.sum()==1 && after.shop!!.discount==0)
         render("ShopSchmal")

@@ -157,9 +157,9 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
                     Standings(s)
                 } else {
                     Copy("Die Reise hat kein Ende. Jedes System hat zwei Planeten und eine Sonne, und mit jedem System steigen die Ziele. Du fliegst, bis die letzte Hülle bricht.",Milk,14)
-                    Copy("Auf jedem Halt erreichst du mit vier Zügen eine Punktzahl. Jede Karte ist eine Prüfungsaufgabe. Schub = Energie × Fokus. Schwere Formate wie Freitext oder Rechnen bringen mehr.",Milk,14)
+                    Copy("Auf jedem Halt erreichst du mit vier Zügen eine Punktzahl. Jede Karte ist eine Prüfungsaufgabe. Schub = Energie × Multiplikator. Schwere Formate wie Freitext oder Rechnen bringen mehr.",Milk,14)
                     Copy("Mit der Zeit wird es härter: Eine Uhr läuft mit, es kommen mehr Aufgaben ohne Antwortvorgaben, und Rivalen bringen zwei Regeln mit. In jedem vierten System wartet die Prüfungskommission.",Milk,14)
-                    Copy("Richtige Antworten in Folge bauen eine Serie auf: Die zweite gibt ×1,5 Fokus, ab der dritten ×2. Weißt du etwas nicht, tippe „Weiß ich nicht“. Der Zug ist weg, die Serie bleibt, und die Aufgabe kommt später als Revanche zurück.",Milk,14)
+                    Copy("Richtige Antworten in Folge bauen eine Serie auf: Die zweite gibt Multiplikator ×1,5, ab der dritten ×2. Ein Fehler setzt die Serie zurück, und die Aufgabe kommt später als Revanche zurück.",Milk,14)
                     Copy("Im Shop kaufst du Module. Sie wirken von links nach rechts und verstärken sich gegenseitig. Jedes Modul erklärt einen Fachbegriff.",Milk,14)
                 }
             }

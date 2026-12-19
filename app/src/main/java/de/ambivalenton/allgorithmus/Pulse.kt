@@ -197,7 +197,7 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
 
 /** Energy (blue) times focus (red): the printed value of a card or the running value of an ignition. */
 @Composable fun Thrust(energy:Double,focus:Double,size:Int=16,modifier:Modifier=Modifier,highlight:Int=0) {
-    Row(modifier.semantics(mergeDescendants=true) { contentDescription="${number(energy)} Energie mal ${fmt(focus)} Fokus" },
+    Row(modifier.semantics(mergeDescendants=true) { contentDescription="${number(energy)} Energie mal Multiplikator ${fmt(focus)}" },
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         val e=Volt
         val f=Flare
@@ -219,7 +219,7 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
     val tone=if(streak>=2)Flare else Honey
     val shape=RoundedCornerShape(12.dp)
     Row(modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value }.clip(shape).background(tone.copy(.15f)).border(1.dp,tone.copy(.4f),shape)
-        .semantics(mergeDescendants=true) { contentDescription="Serie $streak. Nächster Treffer: Fokus mal ${factorText(next)}" }
+        .semantics(mergeDescendants=true) { contentDescription="Serie $streak. Nächster Treffer: Multiplikator mal ${factorText(next)}" }
         .padding(horizontal=8.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         Glyph(19,tone,Modifier.size(14.dp))
         Digit("$streak",15,tone)

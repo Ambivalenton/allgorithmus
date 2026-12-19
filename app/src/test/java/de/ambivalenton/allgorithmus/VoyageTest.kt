@@ -44,6 +44,29 @@ class VoyageTest {
         return play(uid).resolve(byId.getValue(c.id),points,skip)
     }
 
+    /** Lab riddles cover binary, hexadecimal, octal and subnetting, and every solution is correct. */
+    @Test fun labRiddlesAreVariedAndCorrect() {
+        val riddles=(1..400).map { fresh(seed=it).riddle() }
+        check(riddles.map { it.title }.toSet()==setOf("Byte-Rätsel","Hex-Rätsel","Oktal-Rätsel","Subnetz-Rätsel"))
+        check(RiddleInput.entries.all { k->riddles.any { it.input==k } })
+        for(r in riddles) {
+            when {
+                r.input==RiddleInput.CHOICE->check(r.options.size==4 && r.answer in r.options && r.options.toSet().size==4) { r.toString() }
+                else->check(r.answer in 0..255) { r.toString() }
+            }
+            when {
+                r.title=="Byte-Rätsel"->check(r.shown.toInt()==r.answer)
+                r.shown.startsWith("0x")->check(r.shown.drop(2).toInt(16)==r.answer)
+                r.input==RiddleInput.HEX && ' ' in r.shown->check(r.shown.replace(" ","").toInt(2)==r.answer)
+                r.input==RiddleInput.HEX || r.input==RiddleInput.OCTAL->check(r.shown.toInt()==r.answer)
+                r.input==RiddleInput.BITS->{ val p=r.shown.drop(1).toInt();check(r.answer==256-(1 shl (32-p))) }
+                '.' in r.shown->check(r.shown.split('.').sumOf { Integer.bitCount(it.toInt()) }==r.answer)
+                else->{ val p=r.shown.drop(1).toInt();check(r.answer==(1 shl (32-p))-2) }
+            }
+        }
+        check(byteText(183)=="1011 0111")
+    }
+
     @Test fun startingConditionsAndRivalOrder() {
         for(p in Pilot.entries) {
             val v=voyage(7,p,Tour.ENDLESS,0,emptySet(),0L,"a")

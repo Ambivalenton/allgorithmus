@@ -42,6 +42,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.cos
+import kotlin.math.PI
 import androidx.compose.foundation.Canvas
 
 /** Short names of the twelve learning fields as the catalog uses them. */
@@ -123,7 +124,12 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
         Edition.NONE->null
         Edition.CHROME->Brush.linearGradient(listOf(Color(0xffe8ecf5),Color(0xff8a93a8),Color(0xfff7f9ff)))
         Edition.NEBULA->Brush.linearGradient(listOf(Iris,Flare.copy(.8f),Iris))
-        Edition.AURORA->Brush.sweepGradient(listOf(Sea,Iris,Honey,Volt,Sea).let { c-> val k=(t*c.size).toInt()%c.size; c.drop(k)+c.take(k) })
+        // The aurora colours glide round the ring continuously instead of stepping from one stop to the next.
+        Edition.AURORA->listOf(Sea,Iris,Honey,Volt).let { c->
+            val shift=t*c.size
+            val stops=List(c.size) { i-> val at=i+shift;val k=at.toInt();lerp(c[k%c.size],c[(k+1)%c.size],at-k) }
+            Brush.sweepGradient(stops+stops[0])
+        }
         Edition.ANTIMATTER->Brush.linearGradient(listOf(Milk,Night,Milk))
     }
 }
@@ -317,8 +323,10 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         .drawWithContent {
             drawContent()
             val p=foil?.value ?: return@drawWithContent
+            // The shine fades in and out with the sweep, so the loop restarts invisibly instead of jumping back.
+            val shine=.22f*sin(PI.toFloat()*p).let { it*it }
             val x=(p*1.8f-.4f)*size.width
-            drawRect(Brush.linearGradient(listOf(Color.Transparent,Color.White.copy(.22f),Color.Transparent),
+            drawRect(Brush.linearGradient(listOf(Color.Transparent,Color.White.copy(shine),Color.Transparent),
                 Offset(x-size.width*.35f,0f),Offset(x+size.width*.35f,size.height)))
         }
         .then(if(ring!=null)Modifier.border(3.dp,ring,shape) else Modifier.border(if(selected)2.dp else 1.dp,color.copy(if(selected)1f else .45f),shape))
@@ -402,7 +410,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                     .testTag("card-$i")
                     .semantics {
                         this.selected=active
-                        contentDescription="${card.format.title}, ${q?.subject}, Lernfeld ${q?.field}, ${q?.topic}, ${printed.first} Energie mal ${printed.second} Fokus"+
+                        contentDescription="${card.format.title}, ${q?.subject}, Lernfeld ${q?.field}, ${q?.topic}, ${printed.first} Energie mal Multiplikator ${printed.second}"+
                             (if(card.seal!=Seal.NONE)", Siegel ${card.seal.title}" else "")+(if(locked)", gesperrt" else "")
                     }
                     .clickable(enabled=!locked) { fx.cue(Cue.TAP);select(card.uid) })
@@ -431,32 +439,11 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     }.padding(top=10.dp),horizontalArrangement=Arrangement.spacedBy(14.dp),content=content)
 }
 
-/** The second choice beside a landing: fly past and pick up the body's signal instead. */
-@Composable private fun FlyBy(b:Body,ready:Boolean,modifier:Modifier=Modifier,click:()->Unit) {
-    val fx=LocalSound.current
-    val honey=Honey
-    val colors=remember(honey) { nebulaOf(honey) }
-    NebulaKey(ready,colors,modifier,energy=.7f,veil=.08f,corner=24.dp,amp=2.dp,glow=false,seed=seedOf(b.signal.title),
-        pad=PaddingValues(horizontal=14.dp,vertical=8.dp),
-        semantics={ contentDescription="Vorbeifliegen · ${b.signal.title}. ${b.signal.text}";role=Role.Button;if(!ready)disabled() },
-        onClick={ fx.cue(Cue.TAP);click() }) { ink->
-        Column(verticalArrangement=Arrangement.Center) {
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                Glyph(b.signal.glyph,lerp(colors[0],Color.White,.3f),Modifier.size(16.dp))
-                Text("Vorbei",color=ink,fontWeight=FontWeight.Bold,fontSize=15.sp,maxLines=1,style=TextStyle(shadow=NebulaShadow))
-            }
-            Text(b.signal.title,color=lerp(colors[0],Color.White,.5f),fontSize=11.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-        }
-    }
-}
-
 /**
  * Arrow keys at the foot of the map for stepping through the open targets without aiming at a moving body.
- * The dots between them show how many targets there are and which one is chosen.
  */
 @Composable private fun MapArrows(index:Int,count:Int,what:String,modifier:Modifier=Modifier,step:(Int)->Unit) {
     val fx=LocalSound.current
-    val calm=LocalCalm.current
     @Composable fun Arrow(forward:Boolean) {
         val next=(index+(if(forward)1 else -1)).mod(count)
         Box(Modifier.size(46.dp).clip(CircleShape).background(Night.copy(.6f)).border(1.dp,Hairline,CircleShape)
@@ -468,13 +455,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     }
     Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Arrow(false)
-        Row(Modifier.weight(1f).clearAndSetSemantics {},horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally),
-            verticalAlignment=Alignment.CenterVertically) {
-            repeat(count) { i->
-                val width by animateDpAsState(if(i==index)18.dp else 6.dp,if(calm)snap() else spring(.6f,500f),label="Zielpunkt")
-                Box(Modifier.size(width,6.dp).background(if(i==index)Honey else Milk.copy(.28f),CircleShape))
-            }
-        }
+        Spacer(Modifier.weight(1f))
         Arrow(true)
     }
 }
@@ -507,12 +488,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             maxLines=1,overflow=TextOverflow.Ellipsis)
         if(b.gloss.isNotEmpty())Text(b.gloss,color=Haze.copy(.8f),fontSize=11.sp,lineHeight=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
     }
-    Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { Action("Landen",vm.hasGame && !vm.busy,Iris,23){vm.enter(b.index)} }
-        val loot=LocalLoot.current
-        val gain=Honey
-        FlyBy(b,!vm.busy,Modifier.widthIn(max=128.dp).testTag("skip")){ loot(b.signal.glyph,gain);vm.skipStop(b.index) }
-    }
+    Action("Landen",vm.hasGame && !vm.busy,Iris,23){vm.enter(b.index)}
 }
 
 /** The centre: the rival of the chosen star, the singularity or the examination board. */
@@ -735,7 +711,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 for(rule in f.rules)Pill(rule.title+" · "+rule.text,Rose)
             }
             if(rival!=null && f.played.isEmpty())Copy("„${rival.quote}“",Haze,14)
-            AdaHint(s,v,"table","Wähle eine Karte und spiele sie. Richtige Antworten in Folge bauen eine Serie auf. „Weiß ich nicht“ hält sie.",vm)
+            AdaHint(s,v,"table","Wähle eine Karte und spiele sie. Richtige Antworten in Folge erhöhen den Multiplikator.",vm)
             // In a fight only the modules that act are shown; free slots matter in the shop.
             if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false){detail=it}
             ToolShelf(vm,v,selected,true)
@@ -859,33 +835,83 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     }
 }
 @Composable private fun Cipher(vm:Cabin,v:Voyage) {
-    val goal=remember(v.nonce) { v.cipher() }
-    var bits by rememberSaveable(v.nonce) { mutableIntStateOf(0) }
+    val riddle=remember(v.nonce) { v.riddle() }
+    val input=riddle.input
+    // The entered number. Nothing on screen adds it up: the riddle is solved by converting, not by trying.
+    var value by rememberSaveable(v.nonce) { mutableIntStateOf(if(input==RiddleInput.CHOICE)-1 else 0) }
+    var sent by rememberSaveable(v.nonce) { mutableStateOf(false) }
     val fx=LocalSound.current
-    Screen {
+    val right=value==riddle.answer
+    Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=22.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Line {
-            Face(Guide.ADA,Modifier.size(58.dp),Mood.FOCUS)
-            Column(Modifier.weight(1f)) { Label("Mondlabor",Iris); Title("Byte-Rätsel",28) }
+            Face(Guide.ADA,Modifier.size(52.dp),if(!sent)Mood.FOCUS else if(right)Mood.CHEER else Mood.WORRY)
+            Column(Modifier.weight(1f)) { Label("Mondlabor",Iris); Title(riddle.title,26) }
         }
-        Copy("Stelle die Dezimalzahl als Byte ein. Jedes Bit trägt seinen Stellenwert: 128, 64, 32 … 1.",Milk)
-        Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) { Digit("$goal",56,Honey) }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-            for(b in 7 downTo 0) {
-                val value=1 shl b
-                val on=bits and value!=0
-                val bg by animateColorAsState(if(on)Iris else Panel,label="Bit")
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(bg)
-                    .semantics { selected=on;contentDescription="Bit $value ${if(on)"an" else "aus"}" }
-                    .clickable { fx.cue(Cue.TAP);bits=bits xor value }.testTag("bit-$b").padding(vertical=10.dp),
-                    horizontalAlignment=Alignment.CenterHorizontally) {
-                    Digit(if(on)"1" else "0",22,if(on)Ink else Milk)
-                    Text("$value",color=if(on)Ink else Haze,fontSize=10.sp,style=digits)
+        Copy(riddle.task,Milk)
+        Box(Modifier.fillMaxWidth().padding(vertical=6.dp),contentAlignment=Alignment.Center) {
+            Digit(riddle.shown,if(riddle.shown.length>9)34 else if(riddle.shown.length>5)44 else 56,Honey,Modifier.testTag("riddle"))
+        }
+        when(input) {
+            RiddleInput.BITS->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                for(b in 7 downTo 0) {
+                    val weight=1 shl b
+                    val on=value and weight!=0
+                    val bg by animateColorAsState(if(on)Iris else Panel,label="Bit")
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(bg).border(1.dp,Hairline,RoundedCornerShape(14.dp))
+                        .semantics { selected=on;contentDescription="Bit $weight ${if(on)"an" else "aus"}" }
+                        .clickable(enabled=!sent) { fx.cue(Cue.TAP);value=value xor weight }.testTag("bit-$b").padding(vertical=12.dp),
+                        horizontalAlignment=Alignment.CenterHorizontally) {
+                        Digit(if(on)"1" else "0",22,if(on)Ink else Milk)
+                        Text("$weight",color=if(on)Ink else Haze,fontSize=10.sp,style=digits)
+                    }
+                }
+            }
+            RiddleInput.HEX,RiddleInput.OCTAL->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp,Alignment.CenterHorizontally)) {
+                val base=input.base
+                for(i in input.digits-1 downTo 0) {
+                    val place=(0 until i).fold(1) { a,_->a*base }
+                    val digit=value/place%base
+                    fun turn(by:Int) { fx.cue(Cue.TAP);value+=(((digit+by)%base+base)%base-digit)*place }
+                    Column(Modifier.width(72.dp).clip(RoundedCornerShape(18.dp)).background(Panel).border(1.dp,Hairline,RoundedCornerShape(18.dp)),
+                        horizontalAlignment=Alignment.CenterHorizontally) {
+                        Box(Modifier.fillMaxWidth().height(44.dp).clickable(enabled=!sent,role=Role.Button) { turn(1) }
+                            .semantics { contentDescription="Stelle ${input.digits-i} erhöhen" }.testTag("digit-$i-up"),contentAlignment=Alignment.Center) {
+                            Glyph(3,Haze,Modifier.size(18.dp).graphicsLayer { rotationZ=-90f })
+                        }
+                        Digit(digit.toString(base).uppercase(),40,Milk,Modifier.semantics { contentDescription="Stelle ${input.digits-i}: ${digit.toString(base).uppercase()}" })
+                        Box(Modifier.fillMaxWidth().height(44.dp).clickable(enabled=!sent,role=Role.Button) { turn(-1) }
+                            .semantics { contentDescription="Stelle ${input.digits-i} verringern" }.testTag("digit-$i-down"),contentAlignment=Alignment.Center) {
+                            Glyph(3,Haze,Modifier.size(18.dp).graphicsLayer { rotationZ=90f })
+                        }
+                    }
+                }
+            }
+            RiddleInput.CHOICE->Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                riddle.options.chunked(2).forEachIndexed { row,pair->
+                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        pair.forEachIndexed { k,option->
+                            val i=row*2+k
+                            val on=value==option
+                            Box(Modifier.weight(1f).height(56.dp).choice(on,Iris,16.dp,i*17+3)
+                                .clickable(enabled=!sent,role=Role.Button) { fx.cue(Cue.TAP);value=option }
+                                .semantics { selected=on }.testTag("choice-$i"),contentAlignment=Alignment.Center) {
+                                Text(riddle.labels[i],color=NebulaInk,style=numerals,fontWeight=FontWeight.Bold,fontSize=18.sp)
+                            }
+                        }
+                    }
                 }
             }
         }
-        Line { Copy("Summe",modifier=Modifier.weight(1f)); Digit("$bits",24,if(bits==goal)Sea else Milk) }
-        Action("Byte senden",!vm.busy,Sea,5){vm.cipher(bits)}
-        TextButton({vm.cipher(-1)},Modifier.fillMaxWidth()){Text("Ohne Lösung weiter",color=Haze)}
+        if(sent) {
+            Text(if(right)"Richtig. Eine Sternkarte geht an Bord." else "Leider nicht richtig.",color=if(right)Sea else Rose,
+                fontWeight=FontWeight.Bold,fontSize=16.sp)
+            Copy("Lösung: ${riddle.solution}",Milk,14)
+        }
+        Spacer(Modifier.weight(1f))
+        if(!sent) {
+            Action("Lösung senden",!vm.busy && value>=0,Sea,5) { sent=true;fx.cue(if(right)Cue.SPARK else Cue.LEARN) }
+            TextButton({vm.cipher(-1)},Modifier.fillMaxWidth()){Text("Ohne Lösung weiter",color=Haze)}
+        } else Action("Weiter zum Shop",!vm.busy,Iris) { vm.cipher(value) }
     }
 }
 
@@ -1010,7 +1036,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
                 val (title,text,color,enabled)=when(p.kind) {
                     PackKind.STARS->Format.valueOf(key).let { f->
                         val level=(v.stars[f] ?: 0)+1
-                        Quad("${f.star} · ${f.title}","Stufe $level · +${f.starEnergy} Energie und +${f.starFocus} Fokus für jede ${f.title}-Karte",formatTint(f),true)
+                        Quad("${f.star} · ${f.title}","Stufe $level · +${f.starEnergy} Energie und Multiplikator +${f.starFocus} für jede ${f.title}-Karte",formatTint(f),true)
                     }
                     PackKind.TOOLS->Tool.valueOf(key).let { Quad(it.title,it.text,Sea,v.tools.size<v.toolSlots) }
                     PackKind.MODULES->moduleByKey.getValue(key).let { d->
