@@ -113,21 +113,22 @@ internal fun nebulaOf(tint:Color):List<Color> {
 private fun asleep(colors:List<Color>)=colors.map { lerp(Color(0xff6c7180),it,.18f) }
 
 /**
- * The press of a liquid: it gives way while held and sloshes back after release, swinging past its rest a few times.
+ * The press of a liquid: it gives way while held and settles back after release without swinging.
  */
 @Composable internal fun rememberSlosh(pressed:Boolean,calm:Boolean):Animatable<Float,AnimationVector1D> {
     val slosh=remember { Animatable(0f) }
     LaunchedEffect(pressed,calm) {
         if(calm){ slosh.snapTo(0f);return@LaunchedEffect }
-        if(pressed)slosh.animateTo(1f,spring(.55f,420f)) else slosh.animateTo(0f,spring(.16f,90f))
+        // Critically damped both ways: the press never swings back and forth, so nothing pulses after a touch.
+        if(pressed)slosh.animateTo(1f,spring(1f,420f)) else slosh.animateTo(0f,spring(1f,160f))
     }
     return slosh
 }
 
 /**
- * How a nebula answers a finger. A light touch draws the liquid towards the finger: the edge swells there, the gas
- * gathers, a light blooms under the fingertip and a ring spreads out. Releasing lets the swell spring back past its
- * rest once. A full tap sets the whole drop wobbling like jelly. Positions are local pixels of the surface.
+ * How a nebula answers a finger: the edge swells slightly towards it and one small ring of light ripples out from where
+ * it came down. Nothing else lights up, so a touch without a click never makes the colours pulse. Releasing lets the
+ * swell settle without swinging. A full tap sets the whole drop wobbling like jelly. Positions are local pixels.
  * With reduced motion nothing moves.
  */
 @Stable internal class Liquid(private val scope:CoroutineScope,private val calm:Boolean) {
@@ -137,7 +138,7 @@ private fun asleep(colors:List<Color>)=colors.map { lerp(Color(0xff6c7180),it,.1
     /** Where the latest ring started. */
     var ringAt by mutableStateOf(Offset.Zero)
         private set
-    /** How firmly the finger rests, from 0 to 1. After release it swings once below zero and settles. */
+    /** How firmly the finger rests, from 0 to 1. It never swings past zero. */
     val touch=Animatable(0f)
     /** Age of the latest ring: 0 when it starts, 1 when it has faded. */
     val ring=Animatable(1f)
@@ -147,11 +148,11 @@ private fun asleep(colors:List<Color>)=colors.map { lerp(Color(0xff6c7180),it,.1
     fun down(p:Offset) {
         if(calm)return
         at=p;ringAt=p
-        scope.launch { touch.animateTo(1f,spring(.5f,380f)) }
-        scope.launch { ring.snapTo(0f);ring.animateTo(1f,tween(950,easing=LinearOutSlowInEasing)) }
+        scope.launch { touch.animateTo(1f,spring(1f,380f)) }
+        scope.launch { ring.snapTo(0f);ring.animateTo(1f,tween(700,easing=LinearOutSlowInEasing)) }
     }
     fun move(p:Offset) { if(!calm)at=p }
-    fun up() { if(!calm)scope.launch { touch.animateTo(0f,spring(.24f,150f)) } }
+    fun up() { if(!calm)scope.launch { touch.animateTo(0f,spring(1f,200f)) } }
     /** A full tap: the drop is kicked and swings a few times, quickly losing energy. */
     fun splash() { if(!calm)scope.launch { wobble.snapTo(0f);wobble.animateTo(0f,spring(.18f,260f),initialVelocity=8f) } }
 }
@@ -264,16 +265,12 @@ private fun hash(i:Int,seed:Int):Float {
 private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,veil:Float,seed:Int,liquid:Liquid?=null) {
     val w=size.width
     val h=size.height
-    val pull=(liquid?.touch?.value ?: 0f).coerceAtLeast(0f)
-    val at=liquid?.at ?: Offset.Zero
     clipPath(path) {
         drawRect(lerp(Deep,colors[0],.16f))
         for(k in 0 until 4) {
             val c=colors[k%colors.size]
-            // A resting finger gathers the gas: every cloud leans towards it, the nearer ones more.
-            val lean=pull*(.42f-.07f*k)
-            val cx=w*(.5f+.5f*sin(t*(.21f+.06f*k)+k*1.9f+seed)).let { it+(at.x-it)*lean }
-            val cy=h*(.5f+.62f*sin(t*(.29f+.05f*k)+k*2.7f+seed*.5f)).let { it+(at.y-it)*lean }
+            val cx=w*(.5f+.5f*sin(t*(.21f+.06f*k)+k*1.9f+seed))
+            val cy=h*(.5f+.62f*sin(t*(.29f+.05f*k)+k*2.7f+seed*.5f))
             val rx=max(w*(.34f+.07f*sin(t*.37f+k)),h*.85f)
             val ry=h*(.8f+.15f*sin(t*.5f+k*1.3f))
             withTransform({ scale(1f,ry/rx,Offset(cx,cy)) }) {
@@ -292,27 +289,6 @@ private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,v
             val a=.25f+.45f*(.5f+.5f*sin(t*(1.4f+hash(i,seed))+i*2.1f))
             drawCircle(Color.White.copy(a*(.4f+.6f*energy)),(.6f+.7f*hash(i+9,seed)).dp.toPx(),Offset(w*hash(i,seed),h*hash(i+31,seed)))
         }
-        if(liquid!=null) {
-            // Light blooms under the fingertip, bright even on a quiet surface, so every touch is answered.
-            if(pull>.01f) {
-                val r=(30f+16f*pull).dp.toPx()
-                val glow=max(energy,.7f)*pull
-                drawCircle(Brush.radialGradient(0f to lerp(colors[0],Color.White,.55f).copy(glow),.35f to colors[1].copy(.7f*glow),
-                    .7f to colors[2].copy(.25f*glow),1f to Color.Transparent,center=at,radius=r),r,at,blendMode=BlendMode.Screen)
-            }
-            // A soft wave of light runs outwards from where the finger came down and fades as it widens.
-            val age=liquid.ring.value
-            if(age<1f) {
-                val fade=(1f-age)*(1f-age)
-                val band=(10f+8f*age).dp.toPx()
-                val r=4.dp.toPx()+age*max(w,h)*.8f
-                val outer=r+band
-                val c=lerp(colors[0],Color.White,.4f)
-                drawCircle(Brush.radialGradient(0f to Color.Transparent,((r-band)/outer).coerceAtLeast(0f) to Color.Transparent,
-                    (r/outer) to c.copy(.8f*fade),1f to Color.Transparent,center=liquid.ringAt,radius=outer),outer,liquid.ringAt,
-                    blendMode=BlendMode.Screen)
-            }
-        }
         if(veil>0f)drawRect(Deep.copy(veil))
         // The reading core: a soft darkness behind the label, wide enough for the whole line. The colour lives at the edges.
         withTransform({ scale(1f,h/w*2.3f,Offset(w/2,h/2)) }) {
@@ -321,6 +297,20 @@ private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,v
         }
         // A wet sheen along the very top, above the letters.
         drawRect(Brush.verticalGradient(listOf(Color.White.copy(.13f),Color.Transparent),0f,h*.3f))
+        if(liquid!=null) {
+            // One small ripple runs outwards above the reading core, from where the finger came down and fades as it widens.
+            val age=liquid.ring.value
+            if(age<1f) {
+                val fade=(1f-age)*(1f-age)
+                val band=(6f+4f*age).dp.toPx()
+                val r=4.dp.toPx()+age*(48.dp.toPx()+h*.4f)
+                val outer=r+band
+                val c=lerp(colors[0],Color.White,.4f)
+                drawCircle(Brush.radialGradient(0f to Color.Transparent,((r-band)/outer).coerceAtLeast(0f) to Color.Transparent,
+                    (r/outer) to c.copy(.55f*fade),1f to Color.Transparent,center=liquid.ringAt,radius=outer),outer,liquid.ringAt,
+                    blendMode=BlendMode.Screen)
+            }
+        }
     }
 }
 

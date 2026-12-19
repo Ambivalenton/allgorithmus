@@ -197,7 +197,7 @@ val earlyRivals=listOf(1,2,3,4,5,6,7,11,12,26,27)
 @Serializable enum class Moon(val title:String,val text:String) {
     STATION("Station","Eine richtige Antwort repariert eine Hülle."),
     FOUND("Fundbüro","Eine richtige Antwort bringt 6 Funken."),
-    LAB("Labor","Löse das Byte-Rätsel für eine Sternkarte."),
+    LAB("Labor","Löse ein Zahlenrätsel für eine Sternkarte."),
     ECHO("Echo","Zwei offene Revanchen kommen schon im nächsten Kampf."),
     WORKSHOP("Werkstatt","Eine richtige Antwort veredelt ein Modul."),
     RUSH("Eile","Eine Frage mit Zeitlimit bringt 8 Funken.")
