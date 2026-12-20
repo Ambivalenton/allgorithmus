@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -72,7 +73,7 @@ internal val SheetGuard=object:NestedScrollConnection {
 
 /** The on-board computer: equipment, rules of the run, sound and help, each on its own tab and without scrolling. */
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun Board(vm:Cabin,v:Voyage,close:()->Unit,giveUp:()->Unit,quiz:()->Unit={vm.page=1}) {
+@Composable fun Board(vm:Cabin,v:Voyage,close:()->Unit,giveUp:()->Unit) {
     var detail by remember { mutableStateOf<Owned?>(null) }
     detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -115,36 +116,115 @@ internal val SheetGuard=object:NestedScrollConnection {
                             if(v.vouchers.isNotEmpty())Copy("Gutscheine · "+v.vouchers.joinToString { it.title },Milk,13)
                             if(v.revenge.isNotEmpty())Copy("${v.revenge.size} Revanche-Karten warten auf dich.",Rose,13)
                         }
-                        1->{
-                            Copy("Schub = Energie × Multiplikator. Die Karte bringt Grundenergie und einen Grundmultiplikator, schwerere Formate mehr.",Milk,14)
-                            Copy("Mischung: Drei richtige Karten aus drei verschiedenen Fächern hintereinander geben Multiplikator +3. Die Farbe einer Karte zeigt ihr Fach.",Milk,14)
-                            Copy("Serie: Zwei richtige Antworten in Folge geben Multiplikator ×1,5, ab drei ×2. Ein Fehler setzt die Serie zurück.",Milk,14)
-                            Copy("Ziele: Sie passen sich dir an. Übertriffst du sie deutlich, steigen sie etwas, nach knappen Siegen und Niederlagen sinken sie. Jedes Ziel ist mit deinen Karten erreichbar, wenn alle Antworten stimmen.",Milk,14)
-                            Copy("Module wirken danach von links nach rechts. Die Reihenfolge zählt.",Milk,14)
-                            Copy("Zinsen: Nach jedem Sieg gibt es pro fünf gesparte Funken einen dazu, höchstens ${v.interestCap}.",Milk,14)
-                        }
+                        1->HowTo(v)
                         else->{
                             AudioOptions()
                             Toggle("Weniger Bewegung",vm.state.calm){vm.opt(calm=it)}
                             Standings(vm.state)
-                            AboutAllgorithmus()
+                            Ghost("Alle Einstellungen",17,Iris,ready=!vm.busy,modifier=Modifier.testTag("all-settings")) { close();vm.openSettings() }
                         }
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(bottom=12.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
-                TextButton({close();giveUp()},enabled=!vm.busy) {
-                    Glyph(6,Rose,Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Reise aufgeben",color=Rose)
-                }
-                Spacer(Modifier.weight(1f))
-                TextButton({ if(!vm.busy){close();quiz()} }) {
-                    Glyph(1,Iris,Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Zum Quiz",color=Iris)
-                }
-            }
+            GiveUpKey(!vm.busy,Modifier.padding(bottom=12.dp)) { close();giveUp() }
+        }
+    }
+}
+
+/** Bright red fire for the one key that ends the flight. */
+private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),Color(0xffff4f7a))
+
+/** Giving up is a real, fluid key, but bright red, so it can never be mistaken for going on. */
+@Composable private fun GiveUpKey(ready:Boolean,modifier:Modifier=Modifier,click:()->Unit) {
+    val fx=LocalSound.current
+    NebulaKey(ready,Alarm,modifier.fillMaxWidth().testTag("give-up"),energy=1f,corner=24.dp,amp=2.dp,seed=41,minHeight=54.dp,
+        pad=PaddingValues(horizontal=20.dp,vertical=10.dp),
+        semantics={ text=androidx.compose.ui.text.AnnotatedString("Reise aufgeben");role=Role.Button;if(!ready)disabled() },
+        onClick={ fx.cue(Cue.TAP);click() }) { ink->
+        Glyph(6,ink,Modifier.size(20.dp))
+        Text("Reise aufgeben",color=ink,fontFamily=Prose,fontWeight=FontWeight.ExtraBold,fontSize=17.sp,
+            style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow),modifier=Modifier.weight(1f))
+    }
+}
+
+/** A thin line of liquid light between two paragraphs: it waves slowly and fades out at both ends. */
+@Composable fun FluidDivider(modifier:Modifier=Modifier,seed:Int=0) {
+    val clock=LocalNebula.current
+    val path=remember { Path() }
+    Canvas(modifier.fillMaxWidth().height(12.dp).clearAndSetSemantics {}) {
+        val t=clock.value+seed*1.7f
+        val w=size.width
+        val mid=size.height/2
+        val amp=2.2.dp.toPx()
+        path.rewind()
+        val n=48
+        for(i in 0..n) {
+            val x=w*i/n
+            val u=i.toFloat()/n
+            val y=mid+amp*(.6f*kotlin.math.sin(u*12.6f+t*.9f)+.4f*kotlin.math.sin(u*7.1f-t*.6f+seed))
+            if(i==0)path.moveTo(x,y) else path.lineTo(x,y)
+        }
+        val c=Sky
+        val brush=Brush.horizontalGradient(0f to Color.Transparent,.15f to c[0].copy(.7f),.45f to c[1].copy(.8f),.7f to c[2].copy(.7f),
+            .88f to c[3].copy(.6f),1f to Color.Transparent)
+        drawPath(path,brush,style=androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx(),cap=StrokeCap.Round),alpha=.18f)
+        drawPath(path,brush,style=androidx.compose.ui.graphics.drawscope.Stroke(1.4.dp.toPx(),cap=StrokeCap.Round))
+    }
+}
+
+/** One rule of the game: an icon in its colour, a short title, a sentence and a small picture of how it works. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable private fun HowRule(icon:Int,tint:Color,title:String,text:String,picture:@Composable FlowRowScope.()->Unit) {
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {},horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(38.dp).background(Brush.radialGradient(listOf(tint.copy(.34f),tint.copy(.08f))),CircleShape),contentAlignment=Alignment.Center) {
+            Glyph(icon,tint,Modifier.size(20.dp))
+        }
+        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+            Text(title,color=tint,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,lineHeight=19.sp)
+            Text(text,color=Milk,fontSize=13.5.sp,lineHeight=19.sp)
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(4.dp),itemVerticalAlignment=Alignment.CenterVertically,content=picture)
+        }
+    }
+}
+
+@Composable private fun Token(text:String,tint:Color,icon:Int=-1) {
+    Row(Modifier.clip(RoundedCornerShape(9.dp)).background(tint.copy(.16f)).border(1.dp,tint.copy(.35f),RoundedCornerShape(9.dp))
+        .padding(horizontal=8.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+        if(icon>=0)Glyph(icon,tint,Modifier.size(14.dp))
+        Text(text,color=tint,fontWeight=FontWeight.Bold,fontSize=12.5.sp,lineHeight=15.sp,maxLines=1)
+    }
+}
+@Composable private fun Sign(s:String)=Text(s,color=Haze,fontWeight=FontWeight.Bold,fontSize=13.sp)
+
+/** The rules of a flight, each with a picture, separated by fluid lines. */
+@Composable private fun HowTo(v:Voyage) {
+    val volt=Volt
+    val flare=Flare
+    Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        HowRule(15,volt,"Schub","Jede Karte bringt Energie und einen Multiplikator. Schwerere Formate bringen mehr.") {
+            Token("Energie",volt,15);Sign("×");Token("Multiplikator",flare);Sign("=");Token("Schub",Honey)
+        }
+        FluidDivider(seed=1)
+        HowRule(19,flare,"Serie","Richtige Antworten in Folge vervielfachen den Schub. Ein Fehler setzt die Serie zurück.") {
+            Token("1.  ×1",Haze);Sign("→");Token("2.  ×1,5",Honey);Sign("→");Token("3.  ×2",flare)
+        }
+        FluidDivider(seed=2)
+        HowRule(32,Sea,"Mischung","Drei richtige Karten aus drei Fächern hintereinander geben Multiplikator +3. Die Farbe einer Karte zeigt ihr Fach.") {
+            for(sub in listOf(Subject.BWL,Subject.NETZWERKE,Subject.PROJEKTE))
+                Box(Modifier.size(14.dp).background(subjectTone(sub),CircleShape))
+            Sign("=");Token("+3",flare)
+        }
+        FluidDivider(seed=3)
+        HowRule(40,Honey,"Ziele","Sie passen sich dir an: deutlich übertroffen steigen sie etwas, nach knappen Siegen und Niederlagen sinken sie. Jedes Ziel ist mit deinen Karten erreichbar, in den ersten $FORGIVING_SYSTEMS Systemen sogar mit einem Fehler.") {
+            Token("Ziel erreicht, wenn die Kugel überschwappt",Honey)
+        }
+        FluidDivider(seed=4)
+        HowRule(26,Iris,"Module","Module wirken nach der Karte von links nach rechts. Die Reihenfolge zählt.") {
+            Token("1",Iris);Sign("→");Token("2",Iris);Sign("→");Token("3",Iris)
+        }
+        FluidDivider(seed=5)
+        HowRule(G.COIN,Honey,"Zinsen","Nach jedem Sieg gibt es pro fünf gesparte Funken einen dazu, höchstens ${v.interestCap}.") {
+            Token("5",Honey,G.COIN);Sign("→");Token("+1",Honey,G.COIN)
         }
     }
 }

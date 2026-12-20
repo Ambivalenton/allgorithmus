@@ -147,6 +147,24 @@ fun reachable(printed:List<Int>,reach:Int,turns:Int,nova:Boolean,ordered:Boolean
     return pool.withIndex().sumOf { (i,p)->p*streakFactor(i+1)*(if(nova)2.0 else 1.0) }
 }
 
+/**
+ * The least the same cards bring if exactly one answer goes wrong, wherever it happens: the miss scores nothing
+ * and starts the series again. In the first systems no goal is higher than this, so one mistake never decides a fight.
+ */
+fun forgiving(printed:List<Int>,reach:Int,turns:Int,nova:Boolean,ordered:Boolean):Double {
+    val pool=if(ordered)printed.take(turns) else printed.take(reach).sortedDescending().take(turns).sorted()
+    if(pool.size<2)return 0.0
+    return pool.indices.minOf { miss->
+        var series=0
+        pool.withIndex().sumOf { (i,p)->
+            if(i==miss) { series=0;0.0 } else { series++;p*streakFactor(series)*(if(nova)2.0 else 1.0) }
+        }
+    }
+}
+
+/** Systems in which one wrong answer must still leave the goal within reach. */
+const val FORGIVING_SYSTEMS=3
+
 /** Question level of a system: 1 in systems 1 to 3, then one step every three systems up to 5. */
 fun levelAt(system:Int)=(1+(system-1)/3).coerceIn(1,5)
 /** How well an answer must be known before a choice card is played without options. Falls with every system. */
@@ -419,7 +437,9 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
     // The goal never exceeds what the dealt cards can reach with every answer right.
     val printedAll=cards.map { c->mind.byId[c.id]?.let { printed(c,it,0).let { (e,x)->e*x } } ?: 0 }
     val best=reachable(printedAll,size+swapsFor(rules),turns,Rule.NOVA in rules,Rule.PROJECT in rules)
-    val goal=target().let { t->if(best>0 && t>best)floor(best/10)*10 else t }
+    // Early on the goal also stays reachable with one wrong answer.
+    val cap=if(system<=FORGIVING_SYSTEMS)forgiving(printedAll,size+swapsFor(rules),turns,Rule.NOVA in rules,Rule.PROJECT in rules) else best
+    val goal=target().let { t->if(cap>0 && t>cap)floor(cap/10)*10 else t }
     val fight=Fight(kind,goal,turns,turns,swapsFor(rules),cards.take(size),cards.drop(size),rival,rules,shields=shields,subject=subject?.title ?: "",
         site=landing?.index ?: -1)
     return copy(phase=Phase.FIGHT,fight=fight,nextUid=uid,revenge=revenge-due.toSet(),signals=signals-Signal.DOUBLE_SHIFT,nonce=nonce+1,

@@ -2,6 +2,14 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.5
+
+- **Leichterer Start:** In den ersten drei Systemen ist jedes Ziel auch mit einer falschen Antwort noch erreichbar, egal in welchem Zug sie passiert. Auch Gasriesen setzen am Anfang kein Ziel mehr, das nur ohne Fehler zu schaffen ist.
+- **Formel-Baukasten:** Die Formel steht in einer Zeile und wird bei Bedarf kleiner, statt mitten in der Formel umzubrechen. Unter den Bausteinen taucht kein Begriff mehr auf, der schon in der Formel steht.
+- **Startseite aufgeräumt:** Die Umlaufbahnen hinter der Figur sind weg.
+- **Bordcomputer:** „Reise aufgeben“ ist jetzt ein knallroter fluider Knopf, „Zum Quiz“ ist entfallen. Unter Optionen führt „Alle Einstellungen“ zu allen Einstellungen, dort liegen auch Impressum und Hilfe.
+- **So geht's** ist neu gestaltet: jede Regel mit Symbol, Farbe und einer kleinen Grafik, getrennt durch fluide Linien.
+
 ## 1.1.4
 
 - **Auf dem Planeten:** Am Kartentisch steht deine Figur jetzt groß auf dem Planeten, den du angeflogen hast, mit der Rakete daneben. Sie läuft herum, springt, winkt, schaut sich um und zeigt viel mehr Mimik. Richtige Antworten feiert sie mit einem Sprung, bei falschen lässt sie den Kopf hängen. Antippen bringt sie zum Hüpfen.

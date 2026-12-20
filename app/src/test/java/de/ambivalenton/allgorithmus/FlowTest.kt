@@ -797,11 +797,19 @@ class FlowTest {
         val runId=vm.state.voyage!!.id
         ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
+        tap("So geht's")
+        renderSheet("Bordcomputer-SoGehts")
         tap("Optionen")
+        ui.onNodeWithTag("give-up").assertIsDisplayed()
+        ui.onNodeWithText("Zum Quiz").assertDoesNotExist()
+        renderSheet("Bordcomputer-Optionen")
+        // "Alle Einstellungen" leads to the full settings, where help and imprint live.
+        tag("all-settings")
         tap("Impressum & Hilfe")
         ui.onNodeWithText("Ein Projekt von Erik ambivalenton").assertIsDisplayed()
         tap("Verstanden")
-        ui.onNodeWithText("Reise aufgeben").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Profil schließen").performClick()
+        settle()
         check(vm.state.voyage!!.id==runId)
     }
 
@@ -948,9 +956,8 @@ class FlowTest {
         if(typed)ui.onNodeWithTag("answer").performTextInput(q.solution.replace('.',','))
         else q.right.forEach { tag("option-$it") }
         settle()
-        ui.onNodeWithContentDescription("Bordcomputer").performClick()
-        settle()
-        tap("Zum Quiz")
+        // The on-board computer no longer offers a way to the quiz; parking itself still has to survive a restart.
+        step { park(r,1000L,if(typed)q.solution.replace('.',',') else "",if(typed)emptyList() else q.right.toList(),typed) }
         check(vm.state.parked?.ids==r.ids && vm.state.round==null)
         if(!typed)check(vm.state.parked?.selected?.toSet()==q.right)
         step {filter=Filter(count=1);quiz()}
