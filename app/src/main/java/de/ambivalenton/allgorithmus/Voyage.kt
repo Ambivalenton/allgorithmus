@@ -285,7 +285,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
         return p.coerceAtLeast(if(o.kind==OfferKind.MODULE && o.key=="leasing")0 else 1)
     }
     val rerollPrice get()=if((shop?.freeRerolls ?: 0)>0)0 else
-        (5+(shop?.rerolls ?: 0)-2*count("mengenrabatt")-(if(Voucher.DICE in vouchers)2 else 0)).coerceAtLeast(0)
+        (1+(shop?.rerolls ?: 0)-count("mengenrabatt")-(if(Voucher.DICE in vouchers)1 else 0)).coerceAtLeast(0)
     fun owns(key:String)=modules.any { it.key==key }
     val activeRules get()=fight?.rules.orEmpty()
 }
