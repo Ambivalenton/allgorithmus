@@ -2,11 +2,15 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
-## 1.1.5
+## 1.1.4
 
 - **Auf dem Planeten:** Am Kartentisch steht deine Figur jetzt groß auf dem Planeten, den du angeflogen hast, mit der Rakete daneben. Sie läuft herum, springt, winkt, schaut sich um und zeigt viel mehr Mimik. Richtige Antworten feiert sie mit einem Sprung, bei falschen lässt sie den Kopf hängen. Antippen bringt sie zum Hüpfen.
 - **Über Gasriesen und Sternen** schwebt die Rakete, und deine Figur hängt an einem Kabel draußen im All.
 - **Punkte als flüssige Kugel:** Statt des Rings um den Planeten wächst eine bunte, flüssige Kugel in einem dünnen Zielkreis. Jeder Gewinn lässt sie federnd anwachsen und aufleuchten, mit leichtem Vibrieren. Schwappt sie über den Kreis, ist das Ziel geschafft.
+- **Minispiele im Quiz:** Unter der neuen Taste „Spiele“ wählst du „Aus“, „Gemischt“ (nach etwa jeder vierten Frage ein Zwischenspiel) oder „Nur Spiele“ (eine Runde mit bis zu 10 Minispielen, von leicht bis schwer). Die Spiele passen zu den gewählten Fächern und zählen nur für die Runde, nicht fürs Lernprofil. Die Auswertung zeigt, wie viele geschafft sind.
+- **Einordnen und Blitzrunde:** Die Frage steht groß in einem leuchtenden Nebelrahmen oben, Karte und Antworttasten haben die fluiden Hintergründe.
+- **Rakete nach dem Mondbesuch:** Sie steht jetzt auf dem Rand des besuchten Mondes, die Spitze zeigt zum Planeten. Die verbogene kurze Kurslinie zwischen Mond und Planet ist weg.
+- Die Quiz-Seite passt wieder komplett auf den Bildschirm: Der Startknopf bleibt auch mit voller Schnellrunden-Karte und auf kleinen Handys sichtbar.
 
 ## 1.1.3
 
