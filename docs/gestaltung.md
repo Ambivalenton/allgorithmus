@@ -78,6 +78,30 @@ Kein Bildschirm soll scrollen müssen. Jede Ansicht ist für 390 × 844 dp gebau
 - **Blätter rutschen nicht nach:** `SheetGuard` verbraucht den Rest eines Wischs am Listenende, damit das Blatt nicht eine halbe Sekunde später mitzieht.
 - Nur wenn ein Inhalt wirklich nicht passt (sehr lange Fragen mit großer Grafik), scrollt der Mittelteil, nie Kopf und Knöpfe.
 
+## Module sind Speichermedien
+
+Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt der Familie, die Farbe dem, was das Modul bewirkt. So zeigt die Leiste auf einen Blick, was an Bord ist. Die Form ist reine Gestaltung und taucht in keinem Modulnamen auf.
+
+| Familie | Form | Farbe |
+|---|---|---|
+| Energie (Basis) | Speicherkarte mit Kontakten und Etikettfeld | blau |
+| Multiplikator + | Micro-Speicherkarte mit Stufe an der Seite | warmes Rot |
+| Multiplikator × | Scheibe, der Name läuft im Bogen um das Loch | Rot |
+| Wirtschaft | Stick mit Stecker, der Name steht längs | Honig |
+| Regelbrecher | Diskette mit Schieber | Violett |
+| Wachstum | Festplatte mit Schrauben und Anschluss | Grün |
+
+- Alle Medien füllen dieselbe Kachel (62 × 84 dp). Runde und quadratische Formen sind gleich breit und etwas kürzer.
+- Der Name steht klein und hell auf einem dunklen Etikett, wo das echte Medium seine Beschriftung trägt.
+- Die Farben bleiben nah an der Familienfarbe und drehen nur wenig um den Farbkreis, anders als die bunten Knöpfe.
+- Die Haut ist nur sehr leicht flüssig: Der Rand atmet kaum, wölbt sich zum Finger, und ein Tipp lässt das Medium kurz nachschwingen. Licht zieht langsam über die Oberfläche, sammelt sich unter dem Finger und läuft als Ring nach außen.
+- Ein seltenes Etikett gibt es nicht mehr als Linie oben, die Seltenheit steht im Modulblatt und im Shop.
+- Freie Plätze sind dezente, gestrichelte Kreise, die ebenso leicht atmen und dem Finger nachgeben.
+
+## Shop
+
+Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen untereinander: das Medium, Name, Wirkung und ein kleiner Kaufknopf. Pakete und Gutscheine teilen sich eine Reihe darunter. Auf kurzen Bildschirmen tritt Mira mit ihrem Spruch zurück, der Hinweis entfällt und die Beschreibungen der kleinen Angebote werden ausgeblendet. Weiterfliegen bleibt immer sichtbar.
+
 ## Bewegung
 
 - **Federn statt fester Kurven:** Antippen staucht ein Element leicht, dann federt es mit kleinem Überschwingen zurück (`springy`).
