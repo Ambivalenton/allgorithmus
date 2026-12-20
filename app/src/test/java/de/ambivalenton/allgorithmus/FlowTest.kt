@@ -287,7 +287,8 @@ class FlowTest {
         val start=vm.state.voyage!!
         val f=start.fight!!
         ui.onNodeWithTag("table-pilot").assertIsDisplayed()
-        ui.onNodeWithContentDescription("Ziel",substring=true).assertIsDisplayed()
+        // Exactly the score drop: a card topic such as "Zielgruppe" must not match as well.
+        ui.onNodeWithContentDescription("Ziel ${number(f.score)} von ${number(f.target)}").assertIsDisplayed()
         val rock=start.here.bodies.firstOrNull { it.kind!=Stop.BIG }
         if(rock!=null)step { travel(start.copy(fight=f.copy(site=rock.index,stop=rock.kind,score=f.target*.55))) }
         render("Buehne-Planet")
