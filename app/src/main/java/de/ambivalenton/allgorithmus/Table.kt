@@ -859,94 +859,13 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             else "Vor dem Shop liegt eine Station. Sie hilft dir mit einer Aufgabe, kostet aber den Rabatt.",Milk)
         RouteOption(G.SHOP,"Direkt zum Shop","Alles kostet 1 Funken weniger.",Sea,"route-shop"){ if(!vm.busy)vm.route(false) }
         options.forEachIndexed { i,moon->
-            RouteOption(G.MOON,"Mond · ${moon.title}",moon.text,Iris,if(i==0)"route-moon" else "route-moon-$i"){ if(!vm.busy)vm.route(true,i) }
+            val spec=v.moonSpec(-1,v.stop)
+            RouteOption(G.MOON,"Mond · ${moon.title}",if(moon==Moon.ECHO)moon.text else "${spec.game.title}, Stufe ${spec.level}: ${moon.reward(spec.level)}",
+                Iris,if(i==0)"route-moon" else "route-moon-$i"){ if(!vm.busy)vm.route(true,i) }
         }
     }
 }
-@Composable fun MoonView(vm:Cabin,v:Voyage) {
-    if(v.moon==Moon.LAB) { Cipher(vm,v);return }
-    MoonLanding(vm,v)
-}
-@Composable private fun Cipher(vm:Cabin,v:Voyage) {
-    val riddle=remember(v.nonce) { v.riddle() }
-    val input=riddle.input
-    // The entered number. Nothing on screen adds it up: the riddle is solved by converting, not by trying.
-    var value by rememberSaveable(v.nonce) { mutableIntStateOf(if(input==RiddleInput.CHOICE)-1 else 0) }
-    var sent by rememberSaveable(v.nonce) { mutableStateOf(false) }
-    val fx=LocalSound.current
-    val right=value==riddle.answer
-    Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=22.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        Line {
-            Face(Guide.ADA,Modifier.size(52.dp),if(!sent)Mood.FOCUS else if(right)Mood.CHEER else Mood.WORRY)
-            Column(Modifier.weight(1f)) { Label("Mondlabor",Iris); Title(riddle.title,26) }
-        }
-        Copy(riddle.task,Milk)
-        Box(Modifier.fillMaxWidth().padding(vertical=6.dp),contentAlignment=Alignment.Center) {
-            Digit(riddle.shown,if(riddle.shown.length>9)34 else if(riddle.shown.length>5)44 else 56,Honey,Modifier.testTag("riddle"))
-        }
-        when(input) {
-            RiddleInput.BITS->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-                for(b in 7 downTo 0) {
-                    val weight=1 shl b
-                    val on=value and weight!=0
-                    val bg by animateColorAsState(if(on)Iris else Panel,label="Bit")
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(bg).border(1.dp,Hairline,RoundedCornerShape(14.dp))
-                        .semantics { selected=on;contentDescription="Bit $weight ${if(on)"an" else "aus"}" }
-                        .clickable(enabled=!sent) { fx.cue(Cue.TAP);value=value xor weight }.testTag("bit-$b").padding(vertical=12.dp),
-                        horizontalAlignment=Alignment.CenterHorizontally) {
-                        Digit(if(on)"1" else "0",22,if(on)Ink else Milk)
-                        Text("$weight",color=if(on)Ink else Haze,fontSize=10.sp,style=digits)
-                    }
-                }
-            }
-            RiddleInput.HEX,RiddleInput.OCTAL->Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp,Alignment.CenterHorizontally)) {
-                val base=input.base
-                for(i in input.digits-1 downTo 0) {
-                    val place=(0 until i).fold(1) { a,_->a*base }
-                    val digit=value/place%base
-                    fun turn(by:Int) { fx.cue(Cue.TAP);value+=(((digit+by)%base+base)%base-digit)*place }
-                    Column(Modifier.width(72.dp).clip(RoundedCornerShape(18.dp)).background(Panel).border(1.dp,Hairline,RoundedCornerShape(18.dp)),
-                        horizontalAlignment=Alignment.CenterHorizontally) {
-                        Box(Modifier.fillMaxWidth().height(44.dp).clickable(enabled=!sent,role=Role.Button) { turn(1) }
-                            .semantics { contentDescription="Stelle ${input.digits-i} erhöhen" }.testTag("digit-$i-up"),contentAlignment=Alignment.Center) {
-                            Glyph(3,Haze,Modifier.size(18.dp).graphicsLayer { rotationZ=-90f })
-                        }
-                        Digit(digit.toString(base).uppercase(),40,Milk,Modifier.semantics { contentDescription="Stelle ${input.digits-i}: ${digit.toString(base).uppercase()}" })
-                        Box(Modifier.fillMaxWidth().height(44.dp).clickable(enabled=!sent,role=Role.Button) { turn(-1) }
-                            .semantics { contentDescription="Stelle ${input.digits-i} verringern" }.testTag("digit-$i-down"),contentAlignment=Alignment.Center) {
-                            Glyph(3,Haze,Modifier.size(18.dp).graphicsLayer { rotationZ=90f })
-                        }
-                    }
-                }
-            }
-            RiddleInput.CHOICE->Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                riddle.options.chunked(2).forEachIndexed { row,pair->
-                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        pair.forEachIndexed { k,option->
-                            val i=row*2+k
-                            val on=value==option
-                            Box(Modifier.weight(1f).height(56.dp).choice(on,Iris,16.dp,i*17+3)
-                                .clickable(enabled=!sent,role=Role.Button) { fx.cue(Cue.TAP);value=option }
-                                .semantics { selected=on }.testTag("choice-$i"),contentAlignment=Alignment.Center) {
-                                Text(riddle.labels[i],color=NebulaInk,style=numerals,fontWeight=FontWeight.Bold,fontSize=18.sp)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        if(sent) {
-            Text(if(right)"Richtig. Eine Sternkarte geht an Bord." else "Leider nicht richtig.",color=if(right)Sea else Rose,
-                fontWeight=FontWeight.Bold,fontSize=16.sp)
-            Copy("Lösung: ${riddle.solution}",Milk,14)
-        }
-        Spacer(Modifier.weight(1f))
-        if(!sent) {
-            Action("Lösung senden",!vm.busy && value>=0,Sea,5) { sent=true;fx.cue(if(right)Cue.SPARK else Cue.LEARN) }
-            TextButton({vm.cipher(-1)},Modifier.fillMaxWidth()){Text("Ohne Lösung weiter",color=Haze)}
-        } else Action(v.afterMoon,!vm.busy,Iris) { vm.cipher(value) }
-    }
-}
+@Composable fun MoonView(vm:Cabin,v:Voyage)=MoonLanding(vm,v)
 
 private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast alles mit Rückgaberecht.",
     "Ein Modul allein ist nur ein Modul. Zwei sind eine Synergie.","Zinsen sind die einzige Magie, die ich wirklich verstehe.",

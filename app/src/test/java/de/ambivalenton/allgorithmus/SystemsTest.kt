@@ -165,14 +165,23 @@ class SystemsTest {
         check(checked>20)
     }
 
-    @Test fun moonRewardsMatchTheirGames() {
-        val v=run(3).copy(hulls=1,hullsMax=2,funds=4,phase=Phase.MOON)
-        check(v.copy(moon=Moon.STATION).moonDone(true).hulls==2)
-        check(v.copy(moon=Moon.STATION).moonDone(false).hulls==1)
-        check(v.copy(moon=Moon.FOUND).moonDone(true).funds==10)
-        check(v.copy(moon=Moon.RUSH).moonDone(true,5).funds==9)
-        check(v.copy(moon=Moon.RUSH).moonDone(true,12).funds==12)
-        check(v.copy(moon=Moon.LAB).moonDone(true).stars.values.sum()==1)
+    @Test fun moonRewardsGrowWithTheLevel() {
+        val base=run(3).copy(hulls=1,hullsMax=2,funds=4,phase=Phase.MOON,orbit=null,modules=listOf(Owned(1,"taschenrechner")))
+        fun at(level:Int,moon:Moon):Voyage {
+            val v=(1..9).flatMap { s->(0..30).map { base.copy(system=s,stop=it) } }.first { it.moonHere.level==level }
+            return v.copy(moon=moon)
+        }
+        for(l in 1..3) {
+            check(at(l,Moon.STATION).moonDone(true).let { it.hulls==2 && it.funds==4+listOf(0,3,6)[l-1] })
+            check(at(l,Moon.STATION).moonDone(false).let { it.hulls==1 && it.funds==4 })
+            check(at(l,Moon.FOUND).moonDone(true).funds==4+foundSparks[l-1])
+            check(at(l,Moon.RUSH).moonDone(true,2).funds==4+2*l)
+            check(at(l,Moon.RUSH).moonDone(true,20).funds==4+rushCap[l-1])
+            check(at(l,Moon.LAB).moonDone(true).let { it.stars.values.sum()==(if(l==3)2 else 1) && it.funds==4+(if(l==2)3 else 0) })
+            check(at(l,Moon.WORKSHOP).moonDone(true).modules.single().edition==listOf(Edition.CHROME,Edition.NEBULA,Edition.AURORA)[l-1])
+            check(at(l,Moon.FOUND).moonDone(false).funds==4)
+        }
+        check(Moon.FOUND.reward(3)=="+9 Funken" && Moon.WORKSHOP.reward(1).contains(Edition.CHROME.title))
     }
 
     @Test fun binaryStarsLetTheLearnerChooseTheRival() {

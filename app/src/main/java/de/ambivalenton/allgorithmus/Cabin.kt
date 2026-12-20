@@ -223,7 +223,6 @@ class Cabin(app:Application):AndroidViewModel(app) {
     fun leaveOrbit()=work { change { it.leaveOrbit() } }
     /** The end of a moon game: [score] counts the right answers of a lightning round. */
     fun moonResult(success:Boolean,score:Int=-1)=work { change { it.moonDone(success,score) } }
-    fun cipher(value:Int)=work { change { it.moonDone(value==it.riddle().answer) } }
     fun buy(index:Int,build:Boolean=false)=work { change { it.buy(index,build) } }
     fun reroll()=work { change { it.reroll() } }
     fun pick(choice:Int)=work { change { it.pick(choice) } }
