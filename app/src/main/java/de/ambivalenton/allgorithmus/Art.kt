@@ -497,55 +497,61 @@ enum class Guide(val title:String,val role:String) { ADA("Ada","Bordintelligenz"
 }
 
 /** Six module families, six emblem shapes. */
+/**
+ * What a module does, readable at a glance. The large sign names what changes: a bolt for energy, a cross for the
+ * multiplier, a coin for sparks, a shield for rules, rising bars for lasting growth. The small badge names how: plus
+ * adds, times multiplies.
+ */
 @Composable fun Emblem(f:Family,color:Color,modifier:Modifier) {
     Canvas(modifier) {
         val s=size.minDimension
         val o=Offset(size.width/2,size.height/2)
-        val r=s*.42f
+        val r=s*.4f
         val fill=color.copy(.2f)
-        val line=Stroke(s*.075f,cap=StrokeCap.Round,join=StrokeJoin.Round)
+        val line=Stroke(s*.085f,cap=StrokeCap.Round,join=StrokeJoin.Round)
+        val heavy=Stroke(s*.13f,cap=StrokeCap.Round)
+        fun times(c:Offset,k:Float,stroke:Stroke,tone:Color) {
+            drawLine(tone,Offset(c.x-k,c.y-k),Offset(c.x+k,c.y+k),stroke.width,StrokeCap.Round)
+            drawLine(tone,Offset(c.x-k,c.y+k),Offset(c.x+k,c.y-k),stroke.width,StrokeCap.Round)
+        }
+        fun badge(plus:Boolean) {
+            val c=Offset(o.x+r*.86f,o.y-r*.86f)
+            val br=s*.17f
+            drawCircle(color,br,c)
+            val ink=Color(0xff0a0e1a)
+            val w=s*.055f
+            if(plus){ drawLine(ink,Offset(c.x-br*.55f,c.y),Offset(c.x+br*.55f,c.y),w,StrokeCap.Round)
+                drawLine(ink,Offset(c.x,c.y-br*.55f),Offset(c.x,c.y+br*.55f),w,StrokeCap.Round) }
+            else times(c,br*.4f,Stroke(w),ink)
+        }
         when(f) {
             Family.ENERGY->{
-                drawCircle(fill,r,o);drawCircle(color,r,o,style=line)
-                val bolt=Path().apply { moveTo(o.x+r*.1f,o.y-r*.62f);lineTo(o.x-r*.34f,o.y+r*.08f);lineTo(o.x+r*.04f,o.y+r*.08f)
-                    lineTo(o.x-r*.1f,o.y+r*.62f);lineTo(o.x+r*.36f,o.y-r*.1f);lineTo(o.x-r*.02f,o.y-r*.1f);close() }
+                val bolt=Path().apply { moveTo(o.x+r*.2f,o.y-r*.95f);lineTo(o.x-r*.5f,o.y+r*.12f);lineTo(o.x-r*.02f,o.y+r*.12f)
+                    lineTo(o.x-r*.22f,o.y+r*.95f);lineTo(o.x+r*.52f,o.y-r*.18f);lineTo(o.x+r*.04f,o.y-r*.18f);close() }
                 drawPath(bolt,color)
+                badge(true)
             }
-            Family.FOCUS->{
-                val d=Path().apply { moveTo(o.x,o.y-r);lineTo(o.x+r,o.y);lineTo(o.x,o.y+r);lineTo(o.x-r,o.y);close() }
-                drawPath(d,fill);drawPath(d,color,style=line);drawCircle(color,r*.22f,o)
-            }
-            Family.MULTIPLIER->{
-                val p=Path()
-                for(i in 0 until 10) {
-                    val ang=-PI/2+i*PI/5
-                    val rad=if(i%2==0)r else r*.45f
-                    val x=o.x+(rad*cos(ang)).toFloat()
-                    val y=o.y+(rad*sin(ang)).toFloat()
-                    if(i==0)p.moveTo(x,y) else p.lineTo(x,y)
-                }
-                p.close()
-                drawPath(p,fill);drawPath(p,color,style=line)
-            }
+            Family.FOCUS->{ times(Offset(o.x-r*.1f,o.y+r*.1f),r*.55f,heavy,color);badge(true) }
+            Family.MULTIPLIER->{ times(Offset(o.x-r*.1f,o.y+r*.1f),r*.55f,heavy,color);badge(false) }
             Family.ECONOMY->{
-                drawCircle(fill,r,o);drawCircle(color,r,o,style=line);drawCircle(color,r*.55f,o,style=Stroke(s*.05f))
+                drawCircle(fill,r,o);drawCircle(color,r,o,style=line);drawCircle(color,r*.42f,o,style=Stroke(s*.07f))
             }
             Family.RULE->{
-                val p=Path().apply { moveTo(o.x-r,o.y+r*.35f);lineTo(o.x+r*.2f,o.y+r*.35f);lineTo(o.x+r*.2f,o.y+r*.8f)
-                    lineTo(o.x+r,o.y);lineTo(o.x+r*.2f,o.y-r*.8f);lineTo(o.x+r*.2f,o.y-r*.35f);lineTo(o.x-r,o.y-r*.35f);close() }
-                drawPath(p,fill);drawPath(p,color,style=line)
+                val shield=Path().apply { moveTo(o.x,o.y-r);lineTo(o.x+r*.8f,o.y-r*.62f);lineTo(o.x+r*.8f,o.y+r*.02f)
+                    quadraticTo(o.x+r*.7f,o.y+r*.72f,o.x,o.y+r);quadraticTo(o.x-r*.7f,o.y+r*.72f,o.x-r*.8f,o.y+r*.02f)
+                    lineTo(o.x-r*.8f,o.y-r*.62f);close() }
+                drawPath(shield,fill);drawPath(shield,color,style=line)
+                drawLine(color,Offset(o.x,o.y-r*.55f),Offset(o.x,o.y+r*.6f),s*.07f,StrokeCap.Round)
             }
             Family.GROWTH->{
-                drawCircle(fill,r,o)
-                val p=Path()
-                for(i in 0..60) {
-                    val ang=i/60.0*PI*3.2
-                    val rad=r*.08f+r*.85f*i/60f
-                    val x=o.x+(rad*cos(ang)).toFloat()
-                    val y=o.y+(rad*sin(ang)).toFloat()
-                    if(i==0)p.moveTo(x,y) else p.lineTo(x,y)
+                val w=r*.42f
+                for((i,h) in listOf(.55f,.95f,1.4f).withIndex()) {
+                    val x=o.x-r*.95f+i*(w+r*.12f)
+                    drawRoundRect(if(i==2)color else color.copy(.55f),Offset(x,o.y+r-h*r),Size(w,h*r),CornerRadius(s*.03f))
                 }
-                drawPath(p,color,style=line)
+                drawLine(color,Offset(o.x-r*.9f,o.y-r*.05f),Offset(o.x+r*.55f,o.y-r*.95f),s*.07f,StrokeCap.Round)
+                val head=Path().apply { moveTo(o.x+r*.72f,o.y-r*1.05f);lineTo(o.x+r*.22f,o.y-r*1.02f);lineTo(o.x+r*.58f,o.y-r*.6f);close() }
+                drawPath(head,color)
             }
         }
     }

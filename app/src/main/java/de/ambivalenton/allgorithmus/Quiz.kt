@@ -267,9 +267,9 @@ private val trainerQuestions=listOf(
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             for(d in catalog) {
                 val seen=d.key in meta.modules
-                val color=if(seen)tint(d.family) else Haze.copy(.35f)
+                val color=if(seen)tint(d) else Haze.copy(.35f)
                 Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(.12f)).clickable { shown=d }
-                    .semantics { contentDescription=if(seen)d.name else "Unbekanntes Modul" },contentAlignment=Alignment.Center) {
+                    .semantics { contentDescription=if(seen)d.label else "Unbekanntes Modul" },contentAlignment=Alignment.Center) {
                     Emblem(d.family,color,Modifier.size(28.dp))
                     if(d.key in locked)Glyph(10,Milk,Modifier.size(14.dp).align(Alignment.BottomEnd))
                 }
@@ -288,8 +288,8 @@ private val trainerQuestions=listOf(
     }
     shown?.let { d->
         val seen=d.key in meta.modules
-        AlertDialog(onDismissRequest={shown=null},icon={Emblem(d.family,tint(d.family),Modifier.size(40.dp))},
-            title={Title(if(seen)d.name else "Noch nicht entdeckt",21)},
+        AlertDialog(onDismissRequest={shown=null},icon={Emblem(d.family,tint(d),Modifier.size(40.dp))},
+            title={Title(if(seen)d.label else "Noch nicht entdeckt",21)},
             text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 if(seen){Copy(d.effect,Milk);Copy(d.term)} else Copy("Taucht im Shop oder in Modulpaketen auf.")
                 d.unlock?.let { Copy((if(d.key in locked)"Freischalten: " else "Freigeschaltet: ")+it.text,Honey,13) }

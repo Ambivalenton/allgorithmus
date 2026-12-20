@@ -60,6 +60,8 @@ val palette @Composable get()=listOf(Iris,Sea,Honey,if(bright)Color(0xff075a94) 
     Family.ENERGY->Volt; Family.FOCUS->Ember; Family.MULTIPLIER->Flare
     Family.ECONOMY->Honey; Family.RULE->Orchid; Family.GROWTH->Lime
 }
+/** A module takes the colour of the format it works on; neutral modules are silver. */
+@Composable fun tint(d:ModuleDef)=d.format?.let { formatTint(it) } ?: if(bright)Color(0xffa3abbd) else Color(0xffd3d8e6)
 @Composable fun tint(r:Rarity)=when(r) { Rarity.COMMON->Haze; Rarity.RARE->Volt; Rarity.EPIC->Iris; Rarity.LEGENDARY->Honey }
 @Composable fun tint(s:Seal)=when(s) { Seal.FOCUS->Flare; Seal.DUE->Honey; Seal.REMATCH->Rose; Seal.NEW->Sea; Seal.NONE->Haze }
 

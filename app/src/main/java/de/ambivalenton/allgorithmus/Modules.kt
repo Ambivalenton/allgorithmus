@@ -26,19 +26,19 @@ val catalog=listOf(
     m("glossar","Glossar",Rarity.COMMON,Family.ENERGY,4,"Lücke: +30 Energie","Ein Glossar erklärt Fachbegriffe einheitlich und gehört in jede Projektdokumentation."),
     m("zehnfinger","Zehnfingersystem",Rarity.COMMON,Family.ENERGY,4,"Getippt: +40 Energie","Freies Erinnern ohne Vorgaben festigt Wissen stärker als bloßes Wiedererkennen."),
     m("checkliste","Checkliste",Rarity.COMMON,Family.ENERGY,4,"Mehrfachwahl: +35 Energie","Checklisten sichern Vollständigkeit, etwa bei Abnahme oder Übergabeprotokoll."),
-    m("lastenheft","Lastenheft",Rarity.COMMON,Family.ENERGY,5,"+20 Energie, mit Pflichtenheft +60","Das Lastenheft beschreibt die Anforderungen des Auftraggebers: was und wofür."),
+    m("lastenheft","Lastenheft",Rarity.COMMON,Family.ENERGY,5,"+20 Energie, mit Pflichtenheft-Modul +60","Das Lastenheft beschreibt die Anforderungen des Auftraggebers: was und wofür."),
     m("deckungsbeitrag","Deckungsbeitrag",Rarity.COMMON,Family.ENERGY,5,"+5 Energie je Funke über 10","Deckungsbeitrag = Erlös − variable Kosten. Er trägt die Fixkosten und danach den Gewinn."),
     m("cache","Cache",Rarity.COMMON,Family.ENERGY,5,"Grundenergie der letzten richtigen Antwort kommt dazu","Ein Cache hält zuletzt genutzte Daten bereit und beschleunigt so den Zugriff."),
     m("ergonomie","Ergonomie",Rarity.COMMON,Family.ENERGY,4,"+15 Energie je übrigem Zug","Ergonomie richtet den Bildschirmarbeitsplatz nach Arbeitsstättenverordnung gesund ein."),
     m("handbuch","Handbuch",Rarity.COMMON,Family.ENERGY,5,"Niveau 3: +50 Energie","Das Benutzerhandbuch erklärt Bedienung und Fehlerbehebung für die Anwender."),
     m("volumenlizenz","Volumenlizenz",Rarity.RARE,Family.ENERGY,7,"+10 Energie je Modul an Bord","Volumenlizenzen decken viele Installationen ab und senken den Preis pro Platz."),
-    m("kaufvertrag","Kaufvertrag",Rarity.COMMON,Family.ENERGY,5,"Freitext: +20 Energie · alle drei Verträge: Multiplikator ×3","Kaufvertrag (§ 433 BGB): Übergabe und Eigentum der Sache gegen den Kaufpreis."),
-    m("werkvertrag","Werkvertrag",Rarity.COMMON,Family.ENERGY,5,"Freitext: +20 Energie · alle drei Verträge: Multiplikator ×3","Werkvertrag (§ 631 BGB): geschuldet ist der Erfolg, zum Beispiel eine fertige Software."),
-    m("dienstvertrag","Dienstvertrag",Rarity.COMMON,Family.ENERGY,5,"Freitext: +20 Energie · alle drei Verträge: Multiplikator ×3","Dienstvertrag (§ 611 BGB): geschuldet ist die Tätigkeit, nicht ein bestimmter Erfolg."),
+    m("kaufvertrag","Kaufvertrag",Rarity.COMMON,Family.ENERGY,5,"Freitext: +20 Energie · alle drei Vertrags-Module: Multiplikator ×3","Kaufvertrag (§ 433 BGB): Übergabe und Eigentum der Sache gegen den Kaufpreis."),
+    m("werkvertrag","Werkvertrag",Rarity.COMMON,Family.ENERGY,5,"Freitext: +20 Energie · alle drei Vertrags-Module: Multiplikator ×3","Werkvertrag (§ 631 BGB): geschuldet ist der Erfolg, zum Beispiel eine fertige Software."),
+    m("dienstvertrag","Dienstvertrag",Rarity.COMMON,Family.ENERGY,5,"Freitext: +20 Energie · alle drei Vertrags-Module: Multiplikator ×3","Dienstvertrag (§ 611 BGB): geschuldet ist die Tätigkeit, nicht ein bestimmter Erfolg."),
 
     m("primaerschluessel","Primärschlüssel",Rarity.COMMON,Family.FOCUS,5,"Erste Karte eines Fachs im Kampf: Multiplikator +3","Ein Primärschlüssel identifiziert jeden Datensatz einer Tabelle eindeutig."),
     m("changemanagement","Change Management",Rarity.COMMON,Family.FOCUS,5,"Anderes Format als im letzten Zug: Multiplikator +2","Change Management begleitet Veränderungen: informieren, beteiligen, schulen."),
-    m("pflichtenheft","Pflichtenheft",Rarity.COMMON,Family.FOCUS,5,"Multiplikator +2, mit Lastenheft +5","Das Pflichtenheft beschreibt die Umsetzung durch den Auftragnehmer: wie und womit."),
+    m("pflichtenheft","Pflichtenheft",Rarity.COMMON,Family.FOCUS,5,"Multiplikator +2, mit Lastenheft-Modul +5","Das Pflichtenheft beschreibt die Umsetzung durch den Auftragnehmer: wie und womit."),
     m("nutzwertanalyse","Nutzwertanalyse",Rarity.RARE,Family.FOCUS,7,"Gewähltes Format: Multiplikator +4, alle anderen −1","Nutzwertanalyse: Kriterien gewichten, Alternativen bewerten, gewichtete Summen vergleichen."),
     m("kanban","Kanban",Rarity.RARE,Family.FOCUS,7,"Eine Handkarte weniger, jede Karte: Multiplikator +4","Kanban begrenzt die Arbeit in Bearbeitung (WIP-Limit) und macht Engpässe sichtbar."),
     m("fehlerkultur","Fehlerkultur",Rarity.RARE,Family.FOCUS,7,"Revanche-Karten: Multiplikator +6","Eine offene Fehlerkultur nutzt Fehler als Lernchance, statt Schuld zu verteilen."),
@@ -100,6 +100,16 @@ val catalog=listOf(
     m("pruefungsamt","Prüfungsamt",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Antwort ohne Optionen richtig: Multiplikator ×3","Der Prüfungsausschuss der IHK bewertet unabhängig und nach festen Kriterien.")
 )
 val moduleByKey=catalog.associateBy { it.key }
+
+/** The name as shown in the game: "Taschenrechner-Modul", "Kritischer-Pfad-Modul". */
+val ModuleDef.label get()=name.replace(' ','-')+"-Modul"
+
+/** Modules that work on one task format share its colour. All others are neutral and silver. */
+private val moduleFormat=mapOf(
+    "paragrafenreiter" to Format.FREE,"taschenrechner" to Format.NUMBER,"glossar" to Format.GAP,"zehnfinger" to Format.TYPED,
+    "checkliste" to Format.MULTI,"kaufvertrag" to Format.FREE,"werkvertrag" to Format.FREE,"dienstvertrag" to Format.FREE,
+    "vieraugen" to Format.MULTI)
+val ModuleDef.format get()=moduleFormat[key]
 val contracts=setOf("kaufvertrag","werkvertrag","dienstvertrag")
 
 enum class Rule(val title:String,val text:String,val intent:String) {
