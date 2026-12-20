@@ -52,8 +52,20 @@ fun fieldTitle(f:Int)=when(f) {
     6->"Service"; 7->"Projekte"; 8->"Beschaffung"; 9->"IT-Lösungen betreiben"; 10->"Kaufmännische Steuerung"
     11->"Datenanalyse"; 12->"Digitalisierung und Prozesse"; else->"Gemischt"
 }
-@Composable fun formatTint(f:Format)=when(f) {
-    Format.CHOICE->Iris; Format.GAP->Sea; Format.MULTI->palette[3]; Format.NUMBER->Honey; Format.TYPED->Volt; Format.FREE->Flare
+/**
+ * Six clear, nameable colours for the task formats: blue, yellow, violet, orange, green and red. They are fuller than
+ * the pastel subject colours, so a card's frame (format) and face (subject) read apart.
+ */
+@Composable fun formatTint(f:Format):Color {
+    val light=Night.luminance()>.5f
+    return Color(when(f) {
+        Format.CHOICE->if(light)0xff1f5fd6 else 0xff4f8dff
+        Format.GAP->if(light)0xff9a7400 else 0xffffd23f
+        Format.MULTI->if(light)0xff7a3fd1 else 0xffae78ff
+        Format.NUMBER->if(light)0xffb85400 else 0xffff8c2e
+        Format.TYPED->if(light)0xff1d8a4a else 0xff3fdc86
+        Format.FREE->if(light)0xffc4203a else 0xffff4f62
+    })
 }
 val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Revanche erst nach drei Kämpfen","Ein Tausch weniger",
     "Rivalen mit zwei Regeln","Zeitlimit im ganzen Lauf","Module verfallen nach acht Kämpfen","Nur eine Hülle")
@@ -145,7 +157,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
         m.life>0->"noch ${m.life}" to Rose
         else->null
     }
-    MediumTile(d.name,d.family,modifier,off,editionBrush(m.edition),m.counter+m.bonus.values.sum(),status)
+    MediumTile(d,modifier,off,editionBrush(m.edition),m.counter+m.bonus.values.sum(),status)
 }
 /** Modules act from left to right. Long press and drag to reorder; TalkBack offers the same as actions. */
 @Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,empty:Boolean=true,open:(Owned)->Unit) {
@@ -204,7 +216,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
 @Composable fun ModuleSheet(vm:Cabin,v:Voyage,m:Owned,close:()->Unit) {
     val d=m.def
     val fx=LocalSound.current
-    val color=tint(d.family)
+    val color=tint(d)
     val index=v.modules.indexOfFirst { it.uid==m.uid }
     val canEdit=v.fight?.active?.let { it<0 } ?: true
     ModalBottomSheet(onDismissRequest=close,containerColor=Panel) {
@@ -213,7 +225,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
             Line {
                 Emblem(d.family,color,Modifier.size(56.dp))
                 Column(Modifier.weight(1f)) {
-                    Title(d.name,24)
+                    Title(d.label,24)
                     Label(d.rarity.title+" · "+d.family.title,tint(d.rarity))
                 }
             }
@@ -599,11 +611,22 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     }
 }
 
+/** A format as a key: its colour name in colour, the format itself neutral, framed in the format colour. */
+@Composable fun FormatKey(f:Format,level:Int=0) {
+    val color=formatTint(f)
+    val shape=RoundedCornerShape(8.dp)
+    Text(buildAnnotatedString {
+        pushStyle(SpanStyle(color=color,fontWeight=FontWeight.Bold));append(f.hue);pop()
+        append(" = ${f.title}")
+        if(level>0){ pushStyle(SpanStyle(color=Haze));append(" · Stufe $level");pop() }
+    },Modifier.clip(shape).background(color.copy(if(level>0).16f else .07f)).border(1.dp,color.copy(.7f),shape).padding(horizontal=9.dp,vertical=3.dp),
+        Milk,fontSize=12.5.sp,lineHeight=15.sp,fontWeight=FontWeight.SemiBold,fontFamily=Prose,maxLines=1)
+}
 @Composable fun StarLevels(v:Voyage) {
     FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
         for(f in Format.entries) {
             val level=v.stars[f] ?: 0
-            Pill("${f.star} · ${f.title} ${if(level>0)"Stufe $level" else ""}".trim(),formatTint(f),filled=level>0)
+            FormatKey(f,level)
         }
     }
 }
@@ -993,7 +1016,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
  */
 @Composable private fun ModuleOffer(vm:Cabin,v:Voyage,o:Offer,index:Int,tight:Boolean,modifier:Modifier=Modifier) {
     val d=moduleByKey[o.key] ?: return
-    val color=tint(d.family)
+    val color=tint(d)
     val price=v.price(o)
     val fx=LocalSound.current
     val shape=RoundedCornerShape(20.dp)
@@ -1004,10 +1027,10 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
         horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
         val k=if(tight).68f else .8f
         Box(Modifier.size(TileWidth*k,TileHeight*k),contentAlignment=Alignment.Center) {
-            MediumTile(if(o.key=="leasing")"Leasing" else d.name,d.family,Modifier.wrapContentSize(unbounded=true).scale(k),ring=editionBrush(o.edition))
+            MediumTile(d,Modifier.wrapContentSize(unbounded=true).scale(k),ring=editionBrush(o.edition))
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            FitWords(if(o.key=="leasing")"Leasing" else d.name,Milk,16f,11f,1,Modifier.fillMaxWidth(),FontWeight.Bold)
+            FitWords(d.label,Milk,16f,11f,2,Modifier.fillMaxWidth(),FontWeight.Bold)
             Text(if(!o.sold && v.freeSlots==0)"Alle Plätze belegt"
                 else d.rarity.title+" · "+d.family.title+if(o.edition!=Edition.NONE)" · "+o.edition.title else "",
                 color=if(!o.sold && v.freeSlots==0)Rose else tint(d.rarity),fontSize=11.sp,lineHeight=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
@@ -1079,12 +1102,12 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
                 val (title,text,color,enabled)=when(p.kind) {
                     PackKind.STARS->Format.valueOf(key).let { f->
                         val level=(v.stars[f] ?: 0)+1
-                        Quad("${f.star} · ${f.title}","Stufe $level · +${f.starEnergy} Energie und Multiplikator +${f.starFocus} für jede ${f.title}-Karte",formatTint(f),true)
+                        Quad("${f.hue} = ${f.title}","Stufe $level · +${f.starEnergy} Energie und Multiplikator +${f.starFocus} für jede ${f.title}-Karte",formatTint(f),true)
                     }
                     PackKind.TOOLS->Tool.valueOf(key).let { Quad(it.title,it.text,Sea,v.tools.size<v.toolSlots) }
                     PackKind.MODULES->moduleByKey.getValue(key).let { d->
                         val ed=p.editions.getOrElse(i){Edition.NONE}
-                        Quad(d.name+if(ed!=Edition.NONE)" · ${ed.title}" else "",d.rarity.title+" · "+d.effect,tint(d.family),v.freeSlots>0)
+                        Quad(d.label+if(ed!=Edition.NONE)" · ${ed.title}" else "",d.rarity.title+" · "+d.effect,tint(d),v.freeSlots>0)
                     }
                 }
                 Row(Modifier.fillMaxWidth().graphicsLayer {
@@ -1195,7 +1218,7 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
         }
         Standings(s,v.id)
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { Action("Zum Hangar",!vm.busy,Sea,3){vm.endRun()} }
+            Box(Modifier.weight(1f)) { Action("Zur Startseite",!vm.busy,Sea,3){vm.endRun()} }
             KeyButton(G.SHARE,"Bilanz teilen",Iris,click=share)
         }
     }

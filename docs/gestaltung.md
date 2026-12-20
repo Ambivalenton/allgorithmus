@@ -80,23 +80,25 @@ Kein Bildschirm soll scrollen müssen. Jede Ansicht ist für 390 × 844 dp gebau
 
 ## Module sind Speichermedien
 
-Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt der Familie, die Farbe dem, was das Modul bewirkt. So zeigt die Leiste auf einen Blick, was an Bord ist. Die Form ist reine Gestaltung und taucht in keinem Modulnamen auf.
+Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt dem, was das Modul bewirkt. Auf dem Etikett steht kein Name, sondern ein Zeichen (`Emblem`): Das große Zeichen sagt, was sich ändert, das kleine Abzeichen, wie.
 
-| Familie | Form | Farbe |
+| Wirkung | Form | Zeichen |
 |---|---|---|
-| Energie (Basis) | Speicherkarte mit Kontakten und Etikettfeld | blau |
-| Multiplikator + | Micro-Speicherkarte mit Stufe an der Seite | warmes Rot |
-| Multiplikator × | Scheibe, der Name läuft im Bogen um das Loch | Rot |
-| Wirtschaft | Stick mit Stecker, der Name steht längs | Honig |
-| Regelbrecher | Diskette mit Schieber | Violett |
-| Wachstum | Festplatte mit Schrauben und Anschluss | Grün |
+| Energie | Speicherkarte | Blitz mit + |
+| Multiplikator + | Micro-Speicherkarte | × mit + |
+| Multiplikator × | Scheibe | × mit × |
+| Wirtschaft | Stick | Funken-Münze |
+| Regelbrecher | Diskette | Schild |
+| Wachstum | Festplatte | steigende Balken |
 
-- Alle Medien füllen dieselbe Kachel (62 × 84 dp). Runde und quadratische Formen sind gleich breit und etwas kürzer.
-- Der Name steht klein und hell auf einem dunklen Etikett, wo das echte Medium seine Beschriftung trägt.
-- Die Farben bleiben nah an der Familienfarbe und drehen nur wenig um den Farbkreis, anders als die bunten Knöpfe.
-- Die Haut ist nur sehr leicht flüssig: Der Rand atmet kaum, wölbt sich zum Finger, und ein Tipp lässt das Medium kurz nachschwingen. Licht zieht langsam über die Oberfläche, sammelt sich unter dem Finger und läuft als Ring nach außen.
-- Ein seltenes Etikett gibt es nicht mehr als Linie oben, die Seltenheit steht im Modulblatt und im Shop.
+- **Farbe:** Ein Modul, das zu einem Aufgabentyp gehört (zum Beispiel Taschenrechner zu Rechnen), trägt dessen Farbe. Alle anderen sind silbern.
+- **Name:** In Texten heißen Module „Taschenrechner-Modul“, „Kritischer-Pfad-Modul“. Die Form wird nie genannt.
+- Alle Medien füllen dieselbe Kachel (62 × 84 dp). Die Haut ist nur sehr leicht flüssig: Der Rand atmet kaum, wölbt sich zum Finger, ein Tipp lässt das Medium kurz nachschwingen. Licht zieht langsam über die Oberfläche.
 - Freie Plätze sind dezente, gestrichelte Kreise, die ebenso leicht atmen und dem Finger nachgeben.
+
+## Aufgabentypen und Fächer
+
+Die sechs Aufgabentypen haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb = Lücke, Violett = Mehrfachwahl, Orange = Rechnen, Grün = Getippt, Rot = Freitext. Sie sind voller als die 13 Pastelltöne der Fächer. Auf einer Karte trägt der Rahmen den Aufgabentyp und die Fläche das Fach. Die Sternkarten zeigen nur noch „Farbe = Aufgabentyp“, den Farbnamen in Farbe, den Typ neutral.
 
 ## Shop
 
