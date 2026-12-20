@@ -215,7 +215,7 @@ private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye) {
     val blink=1f-.84f*sin(PI.toFloat()*((t-.94f)/.06f).coerceIn(0f,1f))
     for((i,x) in listOf(38f,62f).withIndex())translate(x,44.5f) {
         when {
-            mood==Mood.HAPPY && eye!=Eye.OWL->drawPath(happyBrow,color,style=roundStroke(2.5f))
+            mood==Mood.HAPPY->drawPath(happyBrow,color,style=roundStroke(2.5f))
             mood==Mood.CHEER && i==1->drawPath(happyBrow,color,style=roundStroke(2.5f))
             mood==Mood.DELIGHT && i==1->drawPath(crescentWink,color,style=roundStroke(2.4f))
             else->{
