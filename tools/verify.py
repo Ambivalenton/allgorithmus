@@ -1,0 +1,272 @@
+"""Validate the full shipped bank, release progression and detachable APK."""
+import argparse
+import json
+from math import ceil, isclose, isfinite, log2
+import re
+from collections import Counter
+from pathlib import Path
+import sqlite3
+import tempfile
+import zipfile
+import io
+import wave
+
+from build_sample import build, root
+from version import next_release
+
+
+def snapshot(path):
+    with sqlite3.connect(path) as db:
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        return db.execute('SELECT * FROM exercise ORDER BY id').fetchall()
+
+
+def tripled_until(limit):
+    """Desk check of L338: multiply by three while the value stays below the limit."""
+    x = 1
+    while x < limit:
+        x *= 3
+    return x
+
+
+def check(rows):
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 3456
+    assert {r[4] for r in rows} == set(range(1, 13))
+    assert len({r[3] for r in rows}) == 50
+    assert len({r[6] for r in rows}) > 600
+    # Levels 4 and 5 exist so that deep endless runs and the level filter find analysis and evaluation tasks.
+    levels = Counter(r[9] for r in rows)
+    assert set(levels) == {1, 2, 3, 4, 5} and levels[4] >= 40 and levels[5] >= 10, levels
+    assert Counter(row[10] for row in rows) == dict(single=1547, multi=636, term=422, number=278, text=573)
+    # A lean catalog: retired duplicates stay out, and no code shares a family with a calculation case.
+    retired = dict(line.split('|', 1) for line in (root/'tools/retired.txt').read_text(encoding='utf8').splitlines()
+                   if line.strip() and not line.startswith('#'))
+    codes = {r[0] for r in rows}
+    assert not retired.keys() & codes
+    # Each retired task names the tasks that still cover it.
+    for code, reason in retired.items():
+        cover = re.findall(r'\b(?:[A-Z]\d\d-[A-Z]\d+|[A-Z]\d{3}[A-Z]?|[VZ]\d\d[AB]|[BDINPW]\d\d)\b', reason)
+        assert cover and all(c in codes or c in {r[7] for r in rows} for c in cover), (code, reason)
+    assert all(re.fullmatch(r'P\d{3}[A-Z]', r[0]) for r in rows if re.fullmatch(r'P\d\d', r[7]))
+    families = {}
+    for r in rows:
+        families.setdefault(r[7], []).append(r[0])
+    # Per workplace concept: definition G, practice pair X, one answer without options, optional authored Y.
+    concept_families = {f: sorted(re.sub(r'\d', '', c.split('-')[1]) for c in codes)
+                        for f, codes in families.items() if re.fullmatch(r'[A-Z]\d\d\.\d+', f)}
+    assert len(concept_families) == 600
+    for f, kinds in concept_families.items():
+        core = [k for k in kinds if k != 'Y']
+        assert len(core) == 3 and core[0] == 'G' and core[2] == 'X' and core[1] in 'HLU' and len(kinds) <= 4, (f, kinds)
+    # Two number sets per formula, four steps per calculation case: two calculations, comparison, plan update.
+    assert all(len(codes) == 2 for f, codes in families.items() if re.fullmatch(r'R\d{3}', f))
+    assert all(sorted(c[-1] for c in codes) == list('SVZZ') for f, codes in families.items() if re.fullmatch(r'P\d\d', f))
+    transfer_rows = [r for r in rows if re.fullmatch(r'[A-Z]\d\d-Y\d+', r[0])]
+    authored = dict(line.split('|', 1) for line in (root/'tools/transfer_cases.txt').read_text(encoding='utf8').splitlines())
+    assert {r[0]:r[11] for r in transfer_rows} == authored
+    assert len(authored) == 166
+    assert all(not re.search(r'Im Handbuch wurde .* eingetragen|^Glossar ergänzen[.]', r[11], re.I) for r in rows)
+    transfer_gaps = [r for r in rows if re.fullmatch(r'[A-Z]\d{2}-H\d+', r[0])]
+    assert len(transfer_gaps) == 200
+    intros = Counter(' '.join(r[11].split()[:3]) for r in rows)
+    assert intros.most_common(1)[0][1] <= 90, intros.most_common(5)
+    assert {'gap', 'gap-case'} == {json.loads(r[14])['pattern'] for r in transfer_gaps}
+    cases = {}
+    counts = Counter()
+    visual_families = {}
+    for row in rows:
+        code, area, topic, module, field, exam, skill, family, task, level, kind, prompt, solution, why, details, origin = row
+        assert all([area, topic, module, field, exam, skill, family, task, prompt, solution, origin]), code
+        assert level in (1, 2, 3, 4, 5) and (why or kind == 'text'), code
+        data = json.loads(details)
+        if re.fullmatch(r'[A-Z]\d\d-Y\d+', code):
+            for alias in data['criteria'][0]:
+                assert not re.search(r'(?<!\w)' + re.escape(alias) + r'(?!\w)', prompt, re.I), (code, alias)
+        counts[area,kind] += 1
+        if kind in ('single', 'multi'):
+            # Every option explains itself, whichever answer was chosen.
+            assert len(data['options']) == len(data['optionFeedback']) == 4, code
+            assert all(data['optionFeedback']),code
+        if re.fullmatch(r'[A-Z]\d{2}-G\d+',code):
+            for alias in data['criteria'][0]:
+                if len(alias)>4 or alias.isupper() and len(alias)>=3:
+                    assert not re.search(r'(?<!\w)'+re.escape(alias)+r'(?!\w)',prompt,re.I),(code,alias)
+        assert why.strip() and data['features'][0] in ('IT-Arbeitsplatz','Digitales Geschäftsmodell',
+            'Kaufmännische Unterstützung','Digitale Prozesse','Wirtschaft und Soziales'), code
+        if exam=='AP1':
+            assert not re.search(r'\b(SQL|RAID|Struktogramm|PAP|Programmablaufplan)\b',prompt+solution+details+why,re.I),code
+        if code.startswith('E'):
+            cases.setdefault(family,[]).append(code[-1])
+            if int(code[-1])<6:
+                assert 'Anlage ·' in prompt and module=='C02' and field==8, code
+        if kind=='term' and len(solution)>4:
+            assert solution.casefold() not in prompt.casefold(),code
+        if kind in ('multi', 'single'):
+            assert ' · '.join(data['options'][i] for i in data['right']) == solution, code
+            assert len(data['criteria']) == len(data['right']), code
+            assert all(data['criteria']), code
+        elif kind == 'number':
+            assert isfinite(float(solution)), code
+        elif kind == 'term':
+            assert prompt.count('___') == 1 and solution in data['aliases'], code
+        else:
+            assert kind == 'text' and data['criteria'], code
+    assert len(cases)==18 and all(stages==list('0123456789') for stages in cases.values())
+    for area in {row[1] for row in rows}:
+        for kind in ('single','multi','term','number'):
+            assert counts[area,kind]>=5,(area,kind)
+    # Independent reference calculations for the new cases, kept apart from their authoring file.
+    values=[117/180*100,36*8000/80/60,12*25*1600/1000*.32,4*240/60*30-150,
+            (125000-113750)/125000*100,82+51-120]
+    assert [float(r[12]) for r in rows if r[0].startswith('J') and r[10]=='number']==values
+    assert [float(r[12]) for r in rows if r[0].startswith("H") and r[10]=="number"]==[2600-690-120,12000/80000*100,80/100*100,1024*768*24/8/1024]
+    exhibits=[r for r in rows if 'figure' in json.loads(r[14])]
+    assert len(exhibits)==83 and len({r[7] for r in exhibits})==42
+    for row in exhibits:
+        fig=json.loads(row[14])['figure']
+        code=row[0]
+        assert fig['style'] in ('grid','clock','fork','bars','chain','table','line'),code
+        assert fig['title'] and fig['rows'],code
+        width=len(fig['columns']) if fig['style']=='table' else 2
+        assert all(len(cells)==width and all(cells) for cells in fig['rows']),code
+        if fig['style']=='fork':
+            assert len(fig['rows'])==4,code
+        if fig['style'] in ('bars','line'):
+            assert len(fig['rows'])>=2 and all(int(pair[1])>=0 for pair in fig['rows']),code
+            assert max(int(pair[1]) for pair in fig['rows'])>0,code
+        family=visual_families.setdefault(row[7],[])
+        family.append(fig)
+    assert all(len(figures) in (1,2) and figures[0]==figures[-1] for figures in visual_families.values())
+    assert [int(r[12]) for r in exhibits if r[10]=='number' and r[0].startswith('V')]==[
+        5-3,1+5+6,750*8//100,(90+30+10)*1500//1000,75-60,2**5-4,
+        (42-12)*100//60,(4+5+5+6+40)//5,1680//(840-480-120),12+18,
+        6000*100//400,2000*90*98//10000+70,70-60,60*100//200]
+    # Reference results from the premises, independent of the stored solution text.
+    new_numbers={
+        'Z02B':100+8+11+6,'Z03B':89-24,'Z04B':10+2+3+0,'Z05B':3*145+12,
+        'Z06B':250*68/100,'Z08B':48-24,'Z10B':24-8,'Z11B':3,'Z12B':20*(35-11)+40*(18-7),
+        'Z13B':1000*.06-40,'Z16B':7-4,'Z17B':120000/(190000+110000)*100,
+        'Z18B':4000-3300,'Z19B':113-107,'Z20B':5150-4800,
+        'U008':9000*8/60/60,'U024':7200-2100,'U027':540/18,'U033':55*32*.9*.98+36.40,
+        'U036':2400-1850-300,'U038':24000/160000*100,'U039':230000/200000,
+        'U042':(500-4)/500*100,'U050':30,'U058':6*35/1000*1800,
+        'U061':(60/600-50/1000)*100,'U062':36000/480000*100,'U063':28*45+8*85+60,
+    }
+    numeric={r[0]:float(r[12]) for r in rows if r[0][:1] in ('U','Z') and r[10]=='number'}
+    assert numeric.keys()==new_numbers.keys()
+    for code,expected in new_numbers.items():
+        assert isclose(numeric[code],expected),code
+    extensions=[r for r in rows if r[0][:1] in ('U','Z')]
+    assert len(extensions)==127
+    assert {r[4] for r in extensions}==set(range(1,13))
+    assert len({json.loads(r[14])['features'][0] for r in extensions})==5
+    # Tasks that close gaps against the training regulations: every option explains itself,
+    # and each number is recomputed here from the premises in the prompt.
+    syllabus=[r for r in rows if re.fullmatch(r'L\d{3}', r[0])]
+    assert len(syllabus)==367 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
+    for row in syllabus:
+        meta=json.loads(row[14])
+        if row[10] in ('single','multi'):
+            assert len(meta['optionFeedback'])==4 and all(meta['optionFeedback']),row[0]
+    syllabus_numbers={
+        'L048':20,'L079':2+1+2+1,'L083':ceil(log2(1000+1)),'L091':2/40*100,'L094':3/12*100,
+        'L105':9,'L110':38,'L112':48000/1600,'L114':round(5500*.9524+6000*.9070-10000),
+        'L117':2*360/(30-10),'L122':48000/4+(48000-48000/4)*.08,'L149':10000*(9+1.27)/100*90/360,
+        'L162':25000,'L167':27,'L185':38*13.90,'L198':3000-350-630,'L199':1840-40,'L210':16,
+        'L211':5,'L225':60*5/100,'L259':7600-4300,'L271':(123-120)/120*100,'L272':4-2.5,'L276':24,
+        'L296':40*240-18*480,'L297':max(12,8,16),'L307':round((1-(1-.995)**2)*.998*100,2),
+        'L333':12*(980+120+3*45-1090),'L338':tripled_until(50),'L342':round(12000*.02-12000*.98*.11*20/360,2),
+        'L345':max(1200*a+800*s for a in range(6) for s in range(11) if 40*a+20*s<=280),
+        'L348':2700/(49-13),'L354':30*.6*20-240,'L356':round(18/(18+3*480)*100,2),
+        'L359':(6*450-2*600)/1000*8760*.30,'L360':max(3+5,3+2+4)+4-(3+5+4),'L361':(6+4*9+18)/6,
+        'L362':max(.3*20000,.05*150000,.6*4000),
+    }
+    found={r[0]:float(r[12]) for r in syllabus if r[10]=='number'}
+    assert found.keys()==syllabus_numbers.keys()
+    for code,expected in syllabus_numbers.items():
+        assert isclose(found[code],expected),code
+    # The complete case must remain readable regardless of task, format or filter.
+    dossiers = {}
+    dossier_numbers = {}
+    for row in rows:
+        meta = json.loads(row[14])
+        if 'dossier' not in meta:
+            continue
+        code, family = row[0], row[7]
+        case = meta['dossier']
+        assert {'Fallakte', 'Anlage', 'Praxisfall'} <= set(meta['features']), code
+        dossiers.setdefault(family, []).append((code, case, meta['features'][0]))
+        if row[10]=='number':
+            dossier_numbers[code]=float(row[12])
+        for number, attachment in enumerate(case['attachments']):
+            letter = chr(ord('A')+number)
+            assert attachment['title'].startswith(letter+' · '), (family, letter)
+            width=len(attachment.get('columns', ())) if attachment['style']=='table' else 2
+            assert width>=2 and len(attachment['rows'])>=2, (family, letter)
+            assert all(len(cells)==width and all(cells) for cells in attachment['rows']), (family, letter)
+    assert set(dossiers)=={f'F{i:02}' for i in range(1,7)}
+    for family, tasks in dossiers.items():
+        assert [code for code,_,_ in tasks]==[family+str(i) for i in range(1,7)]
+        assert all((case,paper)==tasks[0][1:] for _,case,paper in tasks)
+    assert sum(len(tasks[0][1]['attachments']) for tasks in dossiers.values())==20
+    assert Counter(tasks[0][2] for tasks in dossiers.values()) == {
+        'IT-Arbeitsplatz':2, 'Digitales Geschäftsmodell':2, 'Kaufmännische Unterstützung':2,
+    }
+    reference_dossier_numbers = {
+        'F012': 2**5-2-(4+4+4)-8, 'F013':16-(3+4+8),
+        'F022':5*790+60, 'F023':5*(815-790)+20-60,
+        'F031':(4+3+2)-(0+2+1), 'F032':240*6/60*30-180, 'F033':2160/(240*6/60*30-180),
+        'F042':20+4-2+3-1, 'F043':(8+9+10)/(160+90+250)*100,
+        'F052':round(12*220*.95*.98+48,2), 'F053':round(12*215*.96*.99+24,2), 'F055':12-2,
+        'F061':47-25, 'F062':1760/(47-25), 'F064':90*(47-27)-1760,
+        'F065':100*(47-25)-90*(47-27),
+    }
+    assert dossier_numbers.keys()==reference_dossier_numbers.keys()
+    for code,value in dossier_numbers.items():
+        assert isclose(value,reference_dossier_numbers[code]), code
+    src = (root / 'app/src/main/java/de/ambivalenton/allgorithmus/Modules.kt').read_text(encoding='utf8')
+    for module, name, topic in [ln[1:].split('|') for ln in (root/'tools/offices.txt').read_text(encoding='utf8').splitlines() if ln.startswith('@')][:30]:
+        assert f'Rival("{name}","{topic}","{module}"' in src, name
+    print(len(set(r[7] for r in rows)), 'families,', len(set(r[6] for r in rows)), 'skills')
+
+
+assert next_release(['allgorithmus-1.0.2','allgorithmus-1.0.3']) == (4, '1.0.4')
+assert next_release(['vorschau-6']) == (0, '1.0.0')
+assert next_release(['allgorithmus-1.0.0']) == (1, '1.0.1')
+assert next_release(['allgorithmus-1.0.999', 'allgorithmus-1.0.0']) == (1000, '1.1.0')
+assert next_release(['allgorithmus-1.1.0']) == (1001, '1.1.1')
+cli = argparse.ArgumentParser(description=__doc__)
+cli.add_argument('apk', nargs='?', type=Path)
+cli.add_argument('--empty', action='store_true')
+args = cli.parse_args()
+with tempfile.TemporaryDirectory() as work:
+    fresh = Path(work) / 'new.db'
+    build(fresh)
+    rows = snapshot(fresh)
+    check(rows)
+    if args.apk:
+        with zipfile.ZipFile(args.apk) as archive:
+            assert archive.testzip() is None
+            assert 'assets/catalog.sql' in archive.namelist()
+            # Resource optimization may rename the files, so verify their actual PCM format.
+            tracks=[x for x in archive.namelist() if x.endswith('.wav')]
+            assert len(tracks)==41, tracks
+            lengths=[]
+            assert len({archive.getinfo(t).CRC for t in tracks})==41
+            for name in tracks:
+                assert archive.getinfo(name).compress_type==zipfile.ZIP_STORED
+                with wave.open(io.BytesIO(archive.read(name))) as clip:
+                    assert (clip.getnchannels(),clip.getsampwidth(),clip.getframerate())==(1,2,22050)
+                    lengths.append(clip.getnframes()/clip.getframerate())
+                    assert any(clip.readframes(4410))
+            assert 45<max(lengths)<46 and sum(0<x<1.3 for x in lengths)==9
+            assert sum(11<x<20 for x in lengths)==31
+            print('PCM verified: orbit, 30 rivals, singularity and nine cues')
+            if args.empty:
+                assert 'assets/sample.db' not in archive.namelist()
+            else:
+                assert archive.namelist().count('assets/sample.db') == 1
+                output = Path(work) / 'apk.db'
+                output.write_bytes(archive.read('assets/sample.db'))
+                assert rows == snapshot(output), 'APK catalog differs from source'
+            print('APK verified', args.apk.name, 'without sample' if args.empty else 'with sample')

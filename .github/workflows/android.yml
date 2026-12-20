@@ -1,0 +1,164 @@
+name: Allgorithmus
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Fragen, Spiel und Android prüfen
+    outputs:
+      version: ${{ steps.version.outputs.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Nächste veröffentlichte Version ermitteln
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' > "$RUNNER_TEMP/versions"
+          # Bis 1.0.6 erschien Allgorithmus im früheren privaten Repository. Neue Versionen zählen dort weiter.
+          echo allgorithmus-1.0.6 >> "$RUNNER_TEMP/versions"
+          python3 tools/version.py < "$RUNNER_TEMP/versions"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v4.0.3
+        with:
+          packages: 'platforms;android-36 build-tools;35.0.0'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/allgorithmus-sdk
+          key: android-api34-instrumented-i7-3fdac2d463f431c6
+      - name: Android-Testumgebung vorab laden und prüfen
+        run: |
+          set -euo pipefail
+          folder="$HOME/.cache/allgorithmus-sdk"
+          mkdir -p "$folder"
+          version="14-robolectric-10818077-i7"
+          jar="android-all-instrumented-$version.jar"
+          path="org/robolectric/android-all-instrumented/$version/$jar"
+          sum=3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701
+          valid() { [[ -f "$1" ]] && echo "$sum  $1" | sha256sum --check --status; }
+          if ! valid "$folder/$jar"; then
+            for source in https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2 https://repo1.maven.org/maven2; do
+              if curl --fail --location --silent --show-error --retry 2 --retry-delay 2 --max-time 100 \
+                  "$source/$path" -o "$folder/download.tmp" && valid "$folder/download.tmp"; then
+                mv "$folder/download.tmp" "$folder/$jar"
+                break
+              fi
+            done
+          fi
+          valid "$folder/$jar" || { echo "::error::Kein geprüftes Android-Test-SDK verfügbar"; exit 1; }
+          echo "ALLGORITHMUS_TEST_SDK=$folder" >> "$GITHUB_ENV"
+      - name: Testbank, Spielregeln und Release prüfen
+        run: |
+          set -euo pipefail
+          python3 tools/verify.py
+          ./gradlew --no-daemon --max-workers=3 testDebugUnitTest lintDebug assembleRelease
+          install -D app/build/outputs/apk/release/app-release-unsigned.apk dist/unsigned.apk
+          python3 tools/verify.py dist/unsigned.apk
+      - name: Abgekoppelte Testbank prüfen
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --max-workers=3 -PwithoutSample=true assembleDebug testDebugUnitTest --tests "*FlowTest.firstStartReflectsBundledCatalog"
+          python3 tools/verify.py --empty app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Allgorithmus-Ansichten
+          path: app/build/screens/*.png
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: gepruefter-build
+          path: dist/unsigned.apk
+          retention-days: 2
+          if-no-files-found: error
+
+  publish:
+    name: Signieren und unter Releases veröffentlichen
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: allgorithmus-releases
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gepruefter-build
+      - uses: android-actions/setup-android@v4.0.3
+        with:
+          packages: 'build-tools;35.0.0'
+      - name: Signieren und Zertifikat prüfen
+        env:
+          SIGNER: ${{ secrets.LERNWELLE_APK_SIGNER }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          keydir=$(mktemp -d)
+          trap 'rm -rf -- "$keydir"' EXIT
+          python3 - "$keydir" <<'PY'
+          import base64, json, os, sys
+          from pathlib import Path
+          keydir = Path(sys.argv[1])
+          data = json.loads(os.environ["SIGNER"])
+          for name, field in [("key.pk8","pkcs8"), ("cert.der","certificate")]:
+              (keydir/name).write_bytes(base64.b64decode(data[field], validate=True))
+          PY
+          unset SIGNER
+          "$tools/apksigner" sign --key "$keydir/key.pk8" --cert "$keydir/cert.der" \
+              --out Allgorithmus.apk unsigned.apk
+          "$tools/apksigner" verify --verbose --print-certs Allgorithmus.apk | tee verify.txt
+          grep -Fq 'certificate SHA-256 digest: f7fb119b101c3cbe0775f35c68d84c083ccd86d855f2e6d9c0821781038cbdc3' verify.txt
+          sha256sum Allgorithmus.apk > Allgorithmus.apk.sha256
+      - name: Aktuellen Stand von main veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.android.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" != "$GITHUB_SHA" ]]; then
+            echo "Ein neuerer Stand hat diesen Build abgelöst."
+            exit 0
+          fi
+          tag="allgorithmus-$VERSION"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Allgorithmus.apk > apk.txt
+          grep -Fq "package: name='de.ambivalenton.allgorithmus'" apk.txt
+          grep -Fq "versionName='$VERSION'" apk.txt
+          grep -Fxq "application-label:'Allgorithmus'" apk.txt
+          if ! gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
+            if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx true; then
+              gh release upload "$tag" Allgorithmus.apk Allgorithmus.apk.sha256 --clobber
+            else
+              gh release create "$tag" Allgorithmus.apk Allgorithmus.apk.sha256 --draft --target "$GITHUB_SHA" \
+                --title "Allgorithmus $VERSION" \
+                --notes "Sternenreise, adaptives Quiz und lokale Fragenpakete. Signiert für Android ab Version 8. Stand $GITHUB_SHA."
+            fi
+            gh release edit "$tag" --draft=false --latest
+          fi
+          gh release view "$tag" --json url,assets --jq '[.url, .assets[].url] | .[]'
+          gh release download "$tag" --pattern Allgorithmus.apk --dir verify
+          cmp Allgorithmus.apk verify/Allgorithmus.apk
