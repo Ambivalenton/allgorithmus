@@ -172,7 +172,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
 @Composable private fun Fact(label:String,value:String,tint:Color,modifier:Modifier=Modifier) {
     Column(modifier.semantics(mergeDescendants=true) {}) {
         Text(label,color=Haze,fontSize=12.sp,fontWeight=FontWeight.Medium,maxLines=1)
-        Text(value,color=tint,fontSize=16.sp,lineHeight=20.sp,fontWeight=FontWeight.Bold,maxLines=1,overflow=TextOverflow.Ellipsis)
+        Text(value,color=tint,fontSize=15.sp,lineHeight=18.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
     }
 }
 
@@ -241,11 +241,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
                     else Action("Landen",vm.hasGame && !vm.busy,Iris,23) { go { vm.enter() } }
                 } else {
                     val m=b.moons[k]
-                    Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                        Fact("Spiel",m.game,Milk,Modifier.weight(1.2f))
-                        Fact("Belohnung",m.reward,Sea,Modifier.weight(1f))
+                    val spec=v.moonSpec(b.index,k)
+                    Row(horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=Alignment.Bottom) {
+                        Fact("Spiel",spec.game.title,Milk,Modifier.weight(1.3f))
+                        Column(Modifier.weight(.6f)) { Text("Stufe",color=Haze,fontSize=12.sp,fontWeight=FontWeight.Medium);Box(Modifier.padding(vertical=6.dp)) { Level(spec.level) } }
+                        Fact("Belohnung",m.reward(spec.level),Sea,Modifier.weight(1.3f))
                     }
-                    if(!tight)Text(m.text,color=Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                    if(!tight)Text(spec.game.text,color=Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                     when {
                         o.moon==k->Text("Diesen Mond hast du schon besucht.",color=Haze,fontSize=13.sp)
                         o.moon>=0->Text("Der Treibstoff reichte nur für einen Mond.",color=Haze,fontSize=13.sp)
@@ -312,19 +314,13 @@ fun pickEntries(lex:List<Entry>,subject:String?,n:Int,r:Random,fits:(Entry)->Boo
 /** A word for the letter forge: letters only, four to eleven of them. */
 internal fun forgeable(e:Entry)=e.term.length in 4..11 && e.term.all { it.isLetter() }
 
-/** The seed of the moon game at this stop: the same moon always deals the same terms. */
-internal val Voyage.moonSeed get()=seed*31+system*977+stop*61+(moon?.ordinal ?: 0)*7+fights*13
-/** The terms a moon game deals: four pairs, three words or sixteen statements, first from the planet's subject. */
-internal fun Voyage.moonDeck(lex:List<Entry>):List<Entry> {
-    val subject=orbiting?.subject?.title
-    val r=Random(moonSeed)
-    return when(moon) {
-        Moon.STATION->pickEntries(lex,subject,4,r) { it.meaning.length<=56 }
-        Moon.FOUND->pickEntries(lex,subject,4,r) { it.meaning.length<=48 && it.term.length<=18 }
-        Moon.WORKSHOP->pickEntries(lex,subject,3,r,::forgeable)
-        Moon.RUSH->pickEntries(lex,subject,16,r)
-        else->emptyList()
-    }
+/** The seed of the moon game at this stop: the same moon always deals the same tasks. */
+internal val Voyage.moonSeed get()=seed*31+system*977+stop*61+fights*13+(orbit?.planet ?: -1)*101+(orbit?.moon ?: 0)*7
+/** What the visited moon deals. Term games need the catalog; null when it is missing. */
+internal fun Voyage.moonPlay(lex:List<Entry>):Play? {
+    val spec=moonHere
+    if(spec.game.words && lex.size<16)return null
+    return deal(spec,lex,orbiting?.subject,moonSeed)
 }
 /** The order of the meanings on the right side of the docking game. */
 internal fun dockOrder(items:List<Entry>)=items.indices.shuffled(Random(items.hashCode()))
@@ -351,46 +347,64 @@ internal fun blitzCards(items:List<Entry>,seed:Int):List<Triple<String,String,Bo
 private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
 
 /**
- * The landing on a moon: the surface with the planet in its sky, then the moon's game. Every game takes its terms
- * from the planet's subject. The result stays on screen until the learner continues.
+ * The landing on a moon: the surface with the planet in its sky, then the moon's game at its level. The result
+ * stays on screen until the learner continues.
  */
 @Composable fun MoonLanding(vm:Cabin,v:Voyage) {
     val m=v.moon ?: return
     val b=v.orbiting
+    val spec=v.moonHere
     val lex=remember(vm.hasGame,vm.mind.bank.size) { lexicon(vm.mind.bank) }
-    val seed=v.moonSeed
-    val deck=remember(lex,seed) { v.moonDeck(lex) }
+    val play=remember(lex,v.moonSeed,spec) { v.moonPlay(lex) }
     var end by remember(v.nonce) { mutableStateOf<MoonEnd?>(null) }
     val fx=LocalSound.current
     val finish:(Boolean,Int,String)->Unit={ ok,score,text->
         if(end==null) { end=MoonEnd(ok,score,text);fx.cue(if(ok)Cue.SPARK else Cue.LEARN) }
     }
-    Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
+    Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
         Line {
             Column(Modifier.weight(1f)) {
-                Label(m.game.ifEmpty { m.title },Iris)
-                Title("Mond · ${m.title}",24)
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    Label(spec.game.title,Iris)
+                    Level(spec.level)
+                }
+                Title("Mond · ${m.title}",if(tight)20 else 24)
             }
-            Pill(m.reward.ifEmpty { "Belohnung" },Sea)
+            Pill(m.reward(spec.level),Sea)
         }
-        MoonSurface(b,Modifier.fillMaxWidth().height(64.dp).bleed(20.dp))
+        MoonSurface(b,Modifier.fillMaxWidth().height(if(tight)44.dp else 64.dp).bleed(20.dp))
         Box(Modifier.fillMaxWidth().weight(1f)) {
-            val need=if(m==Moon.RUSH)16 else 4
-            if(lex.size<need)Text("Dieser Mond braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
-            else when(m) {
-                Moon.STATION->Docking(deck,end!=null,finish)
-                Moon.FOUND->Pairs(deck,seed,end!=null,finish)
-                Moon.WORKSHOP->Forge(deck,seed,end!=null,finish)
-                Moon.RUSH->Blitz(deck,seed,end!=null,finish)
-                else->Text(m.text,color=Milk,fontSize=15.sp)
+            val frozen=end!=null
+            val seed=v.moonSeed
+            when(play) {
+                null->Text("Dieser Mond braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
+                is MatchPlay->MatchGame(play,frozen,finish)
+                is MemoryPlay->MemoryGame(play,seed,frozen,finish)
+                is ForgePlay->ForgeGame(play,seed,frozen,finish)
+                is RushPlay->RushGame(play,frozen,finish)
+                is LadderPlay->LadderGame(play,seed,frozen,finish)
+                is SeriesPlay->SeriesGame(play,frozen,finish)
+                is FormulaPlay->FormulaGame(play,frozen,finish)
+                is BinsPlay->BinsGame(play,frozen,finish)
             }
         }
         val e=end
         if(e!=null) {
             Text(e.verdict,color=if(e.success)Sea else Rose,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp,modifier=Modifier.testTag("moon-verdict"))
             Action(v.afterMoon,!vm.busy,Iris) { vm.moonResult(e.success,e.score) }
-        } else if(lex.size<(if(m==Moon.RUSH)16 else 4) || m==Moon.ECHO) Action(v.afterMoon,!vm.busy,Iris) { vm.moonResult(false) }
+        } else if(play==null) Action(v.afterMoon,!vm.busy,Iris) { vm.moonResult(false) }
         else TextButton({ vm.moonResult(false) },Modifier.fillMaxWidth()) { Text("Ohne Belohnung weiter",color=Haze) }
+    }
+}
+
+/** The level as three small dots, filled up to [level]. */
+@Composable fun Level(level:Int,tint:Color=Honey) {
+    val faint=Haze
+    Row(horizontalArrangement=Arrangement.spacedBy(3.dp),modifier=Modifier.semantics(mergeDescendants=true) { contentDescription="Stufe $level von 3" }) {
+        repeat(3) { i->
+            Canvas(Modifier.size(7.dp)) { if(i<level)drawCircle(tint) else drawCircle(faint.copy(.6f),style=Stroke(1.2.dp.toPx())) }
+        }
     }
 }
 
@@ -418,343 +432,3 @@ private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
     }
 }
 
-/** A tappable card of a moon game, with a quiet nebula that lights up when chosen. */
-@Composable private fun GameCell(text:String,state:CellState,tint:Color,tag:String,term:Boolean,modifier:Modifier=Modifier,click:()->Unit) {
-    val fx=LocalSound.current
-    val color=when(state) { CellState.WRONG->Rose; CellState.LINKED->tint; else->tint }
-    val shift=remember { Animatable(0f) }
-    LaunchedEffect(state) {
-        if(state==CellState.WRONG)for(x in listOf(8f,-7f,5f,-3f,0f))shift.animateTo(x,tween(45))
-    }
-    Box(modifier.offset { IntOffset(shift.value.dp.roundToPx(),0) }
-        .choice(state==CellState.SELECTED || state==CellState.LINKED || state==CellState.WRONG,color,16.dp,tag.hashCode() and 63)
-        .clickable(enabled=state==CellState.IDLE || state==CellState.SELECTED,role=Role.Button) { fx.cue(Cue.TAP);click() }
-        .semantics { selected=state==CellState.SELECTED || state==CellState.LINKED }
-        .testTag(tag).padding(horizontal=10.dp,vertical=6.dp),contentAlignment=Alignment.Center) {
-        if(term)FitWords(text,NebulaInk,16f,11f,2,weight=FontWeight.Bold,align=TextAlign.Center)
-        else FitWords(text,NebulaInk,13.5f,10f,3,align=TextAlign.Center)
-    }
-}
-private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
-
-/** Three dots for the allowed mistakes: filled ones are used up. */
-@Composable private fun Misses(used:Int,allowed:Int,label:String="Fehlversuche") {
-    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp),
-        modifier=Modifier.semantics(mergeDescendants=true) { contentDescription="$label: $used von $allowed" }) {
-        Text(label,color=Haze,fontSize=12.sp)
-        val rose=Rose
-        val haze=Haze
-        repeat(allowed) { i->
-            Canvas(Modifier.size(9.dp)) {
-                if(i<used)drawCircle(rose) else drawCircle(haze.copy(.6f),style=Stroke(1.2.dp.toPx()))
-            }
-        }
-    }
-}
-
-/**
- * Docking at the station: four terms on the left, their meanings shuffled on the right. A cable connects a term to
- * the meaning chosen for it. Three wrong connections and the docking fails; otherwise a hull is repaired.
- */
-@Composable private fun Docking(items:List<Entry>,frozen:Boolean,finish:(Boolean,Int,String)->Unit) {
-    val n=items.size
-    val order=remember(items) { dockOrder(items) }
-    val links=remember(items) { mutableStateMapOf<Int,Int>() }
-    var left by remember(items) { mutableIntStateOf(-1) }
-    var right by remember(items) { mutableIntStateOf(-1) }
-    var wrong by remember(items) { mutableStateOf<Pair<Int,Int>?>(null) }
-    var misses by remember(items) { mutableIntStateOf(0) }
-    var revealed by remember(items) { mutableStateOf(false) }
-    val allowed=3
-    val tint=Sea
-    // A pair is judged the moment both sides are chosen; a wrong cable flashes red for a moment.
-    fun judge() {
-        if(left<0 || right<0 || frozen)return
-        if(order[right]==left) {
-            links[left]=right
-            if(links.size==n)finish(true,n,"Angedockt. Alle vier Verbindungen stimmen.")
-        } else { wrong=left to right;misses++ }
-        left=-1;right=-1
-    }
-    LaunchedEffect(wrong) {
-        if(wrong==null)return@LaunchedEffect
-        delay(450)
-        wrong=null
-        if(misses>=allowed && !revealed) { revealed=true;finish(false,links.size,"Andocken fehlgeschlagen. Die richtigen Verbindungen sind jetzt markiert.") }
-    }
-    val line=tint
-    val miss=Rose
-    val faint=Haze
-    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Line {
-            Text("Tippe einen Begriff und dann seine Bedeutung.",color=Milk,fontSize=13.sp,lineHeight=17.sp,modifier=Modifier.weight(1f))
-            Misses(misses,allowed)
-        }
-        Row(Modifier.fillMaxWidth().weight(1f)) {
-            Column(Modifier.weight(.4f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                for(i in 0 until n) {
-                    val state=when {
-                        wrong?.first==i->CellState.WRONG
-                        i in links || revealed->CellState.LINKED
-                        left==i->CellState.SELECTED
-                        else->CellState.IDLE
-                    }
-                    GameCell(items[i].term,if(frozen && state==CellState.IDLE)CellState.SHOWN else state,tint,"dock-term-$i",true,Modifier.fillMaxWidth().weight(1f)) { left=if(left==i)-1 else i;judge() }
-                }
-            }
-            // The cables between both columns.
-            Canvas(Modifier.width(30.dp).fillMaxHeight()) {
-                val gap=8.dp.toPx()
-                val cell=(size.height-gap*(n-1))/n
-                fun y(i:Int)=i*(cell+gap)+cell/2
-                val shown=if(revealed)(0 until n).associateWith { i->order.indexOf(i) } else links
-                for((i,j) in shown) {
-                    val a=Offset(0f,y(i))
-                    val z=Offset(size.width,y(j))
-                    val path=Path().apply { moveTo(a.x,a.y);cubicTo(size.width*.55f,a.y,size.width*.45f,z.y,z.x,z.y) }
-                    drawPath(path,(if(i in links)line else faint).copy(.9f),style=Stroke(2.4.dp.toPx(),cap=StrokeCap.Round))
-                    drawCircle(if(i in links)line else faint,3.dp.toPx(),a)
-                    drawCircle(if(i in links)line else faint,3.dp.toPx(),z)
-                }
-                wrong?.let { (i,j)->
-                    drawLine(miss,Offset(0f,y(i)),Offset(size.width,y(j)),2.dp.toPx(),StrokeCap.Round,
-                        PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(),4.dp.toPx())))
-                }
-            }
-            Column(Modifier.weight(.6f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                for(j in 0 until n) {
-                    val state=when {
-                        wrong?.second==j->CellState.WRONG
-                        order[j] in links || revealed->CellState.LINKED
-                        right==j->CellState.SELECTED
-                        else->CellState.IDLE
-                    }
-                    GameCell(items[order[j]].meaning,if(frozen && state==CellState.IDLE)CellState.SHOWN else state,tint,"dock-meaning-$j",false,Modifier.fillMaxWidth().weight(1f)) {
-                        right=if(right==j)-1 else j;judge()
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * The lost-property office: eight face-down cards, four terms and their four meanings. Two cards are turned at a
- * time; a matching pair stays open. All pairs within ten attempts bring six sparks.
- */
-@Composable private fun Pairs(items:List<Entry>,seed:Int,frozen:Boolean,finish:(Boolean,Int,String)->Unit) {
-    // Card c shows the term of pair c/2 when c is even, its meaning when odd.
-    val deck=remember(items) { pairDeck(items,seed) }
-    val found=remember(items) { mutableStateListOf<Int>() }
-    val open=remember(items) { mutableStateListOf<Int>() }
-    var tries by remember(items) { mutableIntStateOf(0) }
-    var revealed by remember(items) { mutableStateOf(false) }
-    val limit=10
-    LaunchedEffect(open.size) {
-        if(open.size<2)return@LaunchedEffect
-        val (a,b)=open[0] to open[1]
-        tries++
-        if(a/2==b/2) {
-            found+=a/2
-            open.clear()
-            if(found.size==items.size)finish(true,found.size,"Alle Paare gefunden, in $tries Versuchen.")
-        } else {
-            delay(900)
-            open.clear()
-            if(tries>=limit) { revealed=true;finish(false,found.size,"Die Versuche sind aufgebraucht. ${found.size} von ${items.size} Paaren gefunden.") }
-        }
-    }
-    val tint=Honey
-    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Line {
-            Text("Finde zu jedem Begriff seine Bedeutung.",color=Milk,fontSize=13.sp,lineHeight=17.sp,modifier=Modifier.weight(1f))
-            Text("Versuch ${(tries+if(open.size==1)1 else 0).coerceAtMost(limit)} von $limit",color=Haze,fontSize=12.sp)
-        }
-        for(row in deck.chunked(2)) {
-            Row(Modifier.fillMaxWidth().weight(1f),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                for(card in row) {
-                    val face=card/2 in found || card in open || revealed
-                    val entry=items[card/2]
-                    MemoryCard(if(card%2==0)entry.term else entry.meaning,card%2==0,face,card/2 in found,tint,"pair-$card",
-                        Modifier.weight(1f).fillMaxHeight()) {
-                        if(!frozen && !face && open.size<2)open+=card
-                    }
-                }
-            }
-        }
-    }
-}
-@Composable private fun MemoryCard(text:String,term:Boolean,face:Boolean,matched:Boolean,tint:Color,tag:String,modifier:Modifier,click:()->Unit) {
-    val calm=LocalCalm.current
-    val fx=LocalSound.current
-    val turn by animateFloatAsState(if(face)180f else 0f,if(calm)snap() else tween(320,easing=FastOutSlowInEasing),label="Karte")
-    val shape=RoundedCornerShape(16.dp)
-    val back=Panel
-    val haze=Haze
-    Box(modifier.graphicsLayer { rotationY=turn;cameraDistance=12*density }
-        .clickable(enabled=!face,role=Role.Button) { fx.cue(Cue.TAP);click() }
-        .semantics { contentDescription=if(face)text else "Verdeckte Karte" }.testTag(tag)) {
-        if(turn<90f) {
-            Box(Modifier.fillMaxSize().clip(shape).background(back).border(1.dp,Hairline,shape).drawBehind {
-                // The back of a card: a small moon with craters.
-                val c=center
-                val r=size.minDimension*.18f
-                drawCircle(haze.copy(.25f),r,c)
-                drawCircle(haze.copy(.35f),r*.28f,c+Offset(-r*.3f,r*.2f))
-                drawCircle(haze.copy(.3f),r*.18f,c+Offset(r*.38f,-r*.25f))
-            })
-        } else {
-            Box(Modifier.fillMaxSize().graphicsLayer { rotationY=180f }.choice(true,if(matched)tint else Iris,16.dp,tag.hashCode() and 63)
-                .padding(horizontal=10.dp,vertical=6.dp),contentAlignment=Alignment.Center) {
-                if(term)FitWords(text,NebulaInk,16f,11f,2,weight=FontWeight.Bold,align=TextAlign.Center)
-                else FitWords(text,NebulaInk,13.5f,10f,3,align=TextAlign.Center)
-            }
-        }
-    }
-}
-
-/**
- * The letter forge of the workshop: the meaning is given, the term lies in shuffled letters. Tapping a letter puts
- * it into the next free slot, tapping a slot gives it back. Each word has two attempts; two of three words refine a
- * module.
- */
-@Composable private fun Forge(items:List<Entry>,seed:Int,frozen:Boolean,finish:(Boolean,Int,String)->Unit) {
-    var word by remember(items) { mutableIntStateOf(0) }
-    var solved by remember(items) { mutableIntStateOf(0) }
-    var attempts by remember(items) { mutableIntStateOf(0) }
-    var state by remember(items) { mutableStateOf(CellState.IDLE) }
-    val entry=items.getOrNull(word) ?: items.last()
-    val letters=remember(items,word) { forgeLetters(entry.term,seed+word) }
-    val placed=remember(items,word) { mutableStateListOf<Int>() }
-    val fx=LocalSound.current
-    LaunchedEffect(placed.size,word) {
-        if(placed.size<letters.size || state!=CellState.IDLE)return@LaunchedEffect
-        val guess=placed.map { letters[it] }.joinToString("")
-        if(guess.equals(entry.term,ignoreCase=true)) {
-            state=CellState.LINKED;solved++;fx.cue(Cue.SPARK)
-        } else {
-            attempts++
-            state=if(attempts>=2)CellState.SHOWN else CellState.WRONG
-            fx.cue(Cue.LEARN)
-        }
-        delay(if(state==CellState.WRONG)650 else 1300)
-        if(state==CellState.WRONG) { placed.clear();state=CellState.IDLE;return@LaunchedEffect }
-        if(word==items.lastIndex) {
-            val ok=solved>=2
-            finish(ok,solved,if(ok)"$solved von ${items.size} Begriffen geschmiedet. Ein Modul wird veredelt." else "Nur $solved von ${items.size} Begriffen. Die Werkstatt bleibt kalt.")
-        } else { word++;attempts=0;state=CellState.IDLE }
-    }
-    val shift=remember { Animatable(0f) }
-    LaunchedEffect(state) { if(state==CellState.WRONG)for(x in listOf(9f,-8f,6f,-3f,0f))shift.animateTo(x,tween(45)) }
-    val slotTint=when(state) { CellState.LINKED->Sea; CellState.WRONG,CellState.SHOWN->Rose; else->Milk }
-    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Line {
-            Text("Begriff ${word+1} von ${items.size}",color=Haze,fontSize=12.sp,modifier=Modifier.weight(1f))
-            Misses(attempts,2,"Versuche")
-        }
-        // The meaning stands in a frame, like every question.
-        val shape=RoundedCornerShape(18.dp)
-        Box(Modifier.fillMaxWidth().clip(shape).background(Panel.copy(.7f)).border(1.dp,Hairline,shape).padding(14.dp)) {
-            Text(entry.meaning,color=Milk,fontSize=17.sp,lineHeight=23.sp,fontWeight=FontWeight.SemiBold)
-        }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val n=letters.size
-            val cell=minOf(36.dp,(maxWidth-4.dp*(n-1))/n)
-            Row(Modifier.fillMaxWidth().offset { IntOffset(shift.value.dp.roundToPx(),0) },horizontalArrangement=Arrangement.spacedBy(4.dp,Alignment.CenterHorizontally)) {
-                for(i in 0 until n) {
-                    val shown=if(state==CellState.SHOWN)entry.term[i].uppercaseChar().toString() else placed.getOrNull(i)?.let { letters[it].toString() } ?: ""
-                    val s=RoundedCornerShape(8.dp)
-                    Box(Modifier.width(cell).height(cell*1.25f).clip(s).background(Night.copy(.5f)).border(1.5.dp,slotTint.copy(if(shown.isEmpty()).25f else .8f),s)
-                        .clickable(enabled=!frozen && state==CellState.IDLE && i<placed.size,role=Role.Button) { fx.cue(Cue.TAP);placed.removeAt(i) }
-                        .testTag("slot-$i"),contentAlignment=Alignment.Center) {
-                        Text(shown,color=slotTint,fontWeight=FontWeight.Bold,fontSize=(cell.value*.5f).sp,maxLines=1)
-                    }
-                }
-            }
-        }
-        if(state==CellState.SHOWN)Text("Gesucht war: ${entry.term}",color=Rose,fontSize=14.sp)
-        else if(state==CellState.LINKED)Text("Richtig: ${entry.term}",color=Sea,fontSize=14.sp)
-        FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.CenterHorizontally),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            letters.forEachIndexed { i,c->
-                val used=i in placed
-                Box(Modifier.size(46.dp).alpha(if(used).25f else 1f).choice(false,Honey,14.dp,i*13+word)
-                    .clickable(enabled=!frozen && !used && state==CellState.IDLE,role=Role.Button) { fx.cue(Cue.TAP);placed+=i }
-                    .semantics { contentDescription="Buchstabe $c" }.testTag("letter-$i"),contentAlignment=Alignment.Center) {
-                    Text(c.toString(),color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=20.sp)
-                }
-            }
-        }
-    }
-}
-
-/**
- * The lightning round of the rush moon: a term and a meaning, right or not? Thirty seconds, one spark for every
- * right answer, at most eight. Half of the meanings belong to another term of the round.
- */
-@Composable private fun Blitz(items:List<Entry>,seed:Int,frozen:Boolean,finish:(Boolean,Int,String)->Unit) {
-    val cards=remember(items) { blitzCards(items,seed) }
-    val seconds=30
-    var started by remember(items) { mutableStateOf(false) }
-    var left by remember(items) { mutableIntStateOf(seconds*10) }
-    var index by remember(items) { mutableIntStateOf(0) }
-    var right by remember(items) { mutableIntStateOf(0) }
-    var flash by remember(items) { mutableStateOf<Boolean?>(null) }
-    val fx=LocalSound.current
-    var over by remember(items) { mutableStateOf(false) }
-    fun stop() {
-        if(over)return
-        over=true
-        val sparks=right.coerceAtMost(8)
-        finish(right>0,right,if(right>0)"$right richtig. +$sparks Funken." else "Keine richtige Antwort. Diesmal keine Funken.")
-    }
-    LaunchedEffect(started) {
-        if(!started)return@LaunchedEffect
-        while(left>0 && !over) { delay(100);left-- }
-        stop()
-    }
-    fun answer(says:Boolean) {
-        if(!started || over || frozen || flash!=null)return
-        val ok=cards[index].third==says
-        if(ok)right++
-        flash=ok
-        fx.cue(if(ok)Cue.TAP else Cue.LEARN)
-    }
-    LaunchedEffect(flash) {
-        if(flash==null)return@LaunchedEffect
-        delay(380)
-        flash=null
-        if(index>=cards.lastIndex)stop() else index++
-    }
-    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Line {
-            Text("Passt die Bedeutung zum Begriff?",color=Milk,fontSize=13.sp,modifier=Modifier.weight(1f))
-            Digit("${(left+9)/10} s",18,if(left<=50)Rose else Honey,Modifier.semantics { contentDescription="${(left+9)/10} Sekunden übrig" })
-        }
-        val sea=Sea
-        val track=Haze.copy(.2f)
-        Canvas(Modifier.fillMaxWidth().height(6.dp)) {
-            drawRoundRect(track,cornerRadius=CornerRadius(size.height/2))
-            drawRoundRect(sea,size=Size(size.width*left/(seconds*10f),size.height),cornerRadius=CornerRadius(size.height/2))
-        }
-        val shape=RoundedCornerShape(20.dp)
-        val edge=when(flash) { true->Sea; false->Rose; null->Milk.copy(.12f) }
-        Column(Modifier.fillMaxWidth().weight(1f).clip(shape).background(Panel.copy(.72f)).border(1.5.dp,edge,shape).padding(18.dp),
-            verticalArrangement=Arrangement.spacedBy(12.dp,Alignment.CenterVertically),horizontalAlignment=Alignment.CenterHorizontally) {
-            if(!started) {
-                Text("30 Sekunden, so viele Antworten wie möglich. Jede richtige bringt einen Funken, höchstens acht.",color=Milk,
-                    fontSize=15.sp,lineHeight=21.sp,textAlign=TextAlign.Center)
-            } else {
-                val (term,meaning,_)=cards[index]
-                Text(term,color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=24.sp,lineHeight=28.sp,textAlign=TextAlign.Center,
-                    modifier=Modifier.testTag("blitz-term"))
-                Text(meaning,color=Haze,fontSize=17.sp,lineHeight=23.sp,textAlign=TextAlign.Center)
-                Text("$right richtig",color=Sea,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
-            }
-        }
-        if(!started)Action("Blitzrunde starten",!frozen,Honey,23) { started=true }
-        else Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(1f)) { Action("Stimmt nicht",!over && !frozen,Rose,-1,Modifier.testTag("blitz-no")) { answer(false) } }
-            Box(Modifier.weight(1f)) { Action("Stimmt",!over && !frozen,Sea,-1,Modifier.testTag("blitz-yes")) { answer(true) } }
-        }
-    }
-}
