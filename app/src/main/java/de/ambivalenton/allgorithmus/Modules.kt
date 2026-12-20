@@ -204,14 +204,14 @@ val earlyRivals=listOf(1,2,3,4,5,6,7,11,12,26,27)
     RADIO("Funkspruch","Im nächsten Shop würfelst du einmal gratis neu.",0)
 }
 
-/** The moons and their games. Every moon trains with terms of its planet's subject, the lab with numbers. */
-@Serializable enum class Moon(val title:String,val text:String,val game:String="",val reward:String="") {
-    STATION("Station","Verbinde vier Begriffe mit ihrer Bedeutung. Repariert eine Hülle.","Andocken","+1 Hülle"),
-    FOUND("Fundbüro","Finde vier Paare aus Begriff und Bedeutung. Bringt 6 Funken.","Paare finden","+6 Funken"),
-    LAB("Labor","Löse ein Zahlenrätsel für eine Sternkarte.","Zahlenrätsel","Sternkarte"),
+/** What a moon pays for its game (see [reward]); which game it plays decides [moonSpec]. */
+@Serializable enum class Moon(val title:String,val text:String) {
+    STATION("Station","Repariert eine Hülle, auf höheren Stufen gibt es Funken dazu."),
+    FOUND("Fundbüro","Bringt Funken, je schwerer, desto mehr."),
+    LAB("Labor","Bringt eine Sternkarte, auf Stufe 3 zwei."),
     ECHO("Echo","Zwei offene Revanchen kommen schon im nächsten Kampf."),
-    WORKSHOP("Werkstatt","Setze drei Fachbegriffe aus Buchstaben zusammen. Veredelt ein Modul.","Begriffsschmiede","Modul veredelt"),
-    RUSH("Eile","30 Sekunden Blitzrunde: jede richtige Antwort 1 Funke, bis zu 8.","Blitzrunde","bis 8 Funken")
+    WORKSHOP("Werkstatt","Veredelt ein Modul, je schwerer, desto seltener die Veredelung."),
+    RUSH("Eile","Funken für jede richtige Antwort.")
 }
 
 @Serializable enum class PackKind(val title:String,val text:String,val price:Int) {
