@@ -40,9 +40,9 @@ import java.io.File
 class MediaTest {
     @get:Rule val ui=createAndroidComposeRule<MainActivity>()
 
-    private val samples=listOf(
-        "Zehnfingersystem" to Family.ENERGY,"Matrixorganisation" to Family.FOCUS,"Kritischer Pfad" to Family.MULTIPLIER,
-        "Crowdfunding" to Family.ECONOMY,"Load Balancer" to Family.RULE,"Wissensdatenbank" to Family.GROWTH)
+    private val samples=listOf("zehnfinger","matrixorganisation","kritischerpfad","crowdfunding","loadbalancer","wissensdatenbank")
+        .map { moduleByKey.getValue(it) }
+    private fun def(key:String)=moduleByKey.getValue(key)
 
     private fun stage(look:Look,clicks:()->Unit={}) {
         ui.runOnUiThread {
@@ -53,19 +53,20 @@ class MediaTest {
                     SpaceTheme(look,false) {
                         Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
                             for(row in samples.chunked(3))Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                for((name,family) in row)MediumTile(name,family,Modifier.testTag(name).clickable { clicks() })
+                                for(d in row)MediumTile(d,Modifier.testTag(d.name).clickable { clicks() })
                             }
                             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                MediumTile("Checkliste",Family.ENERGY,status="noch 2" to Rose,counter=3)
-                                MediumTile("Pareto",Family.MULTIPLIER,status="Rate 4" to Sea)
-                                MediumTile("Leasing",Family.ECONOMY,off=true)
-                                MediumTile("Backup",Family.RULE,ring=Brush.linearGradient(listOf(Color(0xffe8ecf5),Color(0xff8a93a8),Color(0xfff7f9ff))))
-                                MediumTile("Kaizen",Family.GROWTH,status="im Bau 2" to Haze)
+                                MediumTile(def("checkliste"),status="noch 2" to Rose,counter=3)
+                                MediumTile(def("pareto"),status="Rate 4" to Sea)
+                                MediumTile(def("leasing"),off=true)
+                                MediumTile(def("backup"),ring=Brush.linearGradient(listOf(Color(0xffe8ecf5),Color(0xff8a93a8),Color(0xfff7f9ff))))
+                                MediumTile(def("kaizen"),status="im Bau 2" to Haze)
                             }
                             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                MediumTile("Checkliste",Family.ENERGY)
+                                MediumTile(def("taschenrechner"))
                                 repeat(4) { MediumSlot(Modifier.testTag("slot-$it"),seed=it) }
                             }
+                            for(f in Format.entries)FormatKey(f,f.ordinal%3)
                         }
                     }
                 }
@@ -98,6 +99,7 @@ class MediaTest {
         // The medium is decoration only: no module name or family title mentions it.
         val words=listOf("CD","Diskette","SD","USB","Stick","Festplatte","Karte")
         for(d in catalog)check(words.none { w-> d.name.split(' ','-').any { it.equals(w,true) } }) { d.name }
+        check(moduleByKey.getValue("taschenrechner").label=="Taschenrechner-Modul" && moduleByKey.getValue("kritischerpfad").label=="Kritischer-Pfad-Modul")
         stage(Look.DARK)
         capture("Module-dunkel")
         stage(Look.LIGHT)

@@ -691,7 +691,7 @@ class FlowTest {
             score=123456.0,stats=Stats(right=16,miss=3,unknown=2,won=24,bestStreak=7,bestGain=40000.0,bestNote="Kanban + RAID 0",exams=2))
         step { travel(v) }
         render("Laufbilanz")
-        tap("Zum Hangar")
+        tap("Zur Startseite")
         check(vm.state.voyage==null && vm.state.meta.wins==1 && vm.state.meta.comet==1)
         check(vm.state.meta.bestStreak==7 && vm.state.ranking.first().points==thrust(123456.0))
         render("HangarNachSieg")

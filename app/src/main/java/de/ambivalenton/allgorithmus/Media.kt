@@ -1,5 +1,6 @@
 package de.ambivalenton.allgorithmus
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -342,12 +343,6 @@ private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,ring:Brush
     }
 }
 
-/** Turns its content a quarter to the left, for text that runs along a stick. */
-private fun Modifier.sideways():Modifier=layout { measurable,constraints->
-    val p=measurable.measure(Constraints(constraints.minHeight,constraints.maxHeight,constraints.minWidth,constraints.maxWidth))
-    layout(p.height,p.width) { p.placeWithLayer((p.height-p.width)/2,(p.width-p.height)/2) { rotationZ=-90f } }
-}
-
 /** Letters set along a circle: [top] runs over the hole, otherwise along the bottom edge, both read left to right. */
 private fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,text:String,style:TextStyle,radius:Float,top:Boolean) {
     if(text.isEmpty())return
@@ -372,56 +367,46 @@ private fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,tex
 }
 
 /**
- * A module as a storage medium. The name is printed small where the real medium carries its label: around the disc,
- * along the stick, on the sticker of cards, floppies and drives. [status] is an optional second line.
+ * A module as a storage medium. Where a real medium carries its label sits the module's sign: what it does, in the
+ * colour of the format it works on, or silver when it is neutral. The full name ("Taschenrechner-Modul") is in the
+ * description for TalkBack and in the detail sheet. [status] is an optional small line.
  */
-@Composable fun MediumTile(name:String,family:Family,modifier:Modifier=Modifier,off:Boolean=false,ring:Brush?=null,
+@Composable fun MediumTile(def:ModuleDef,modifier:Modifier=Modifier,off:Boolean=false,ring:Brush?=null,
     counter:Int=0,status:Pair<String,Color>?=null) {
-    val m=family.medium
-    val color=tint(family)
+    val m=def.family.medium
+    val color=tint(def)
     val colors=remember(color) { mediumColors(color) }
     val liquid=rememberLiquid()
-    val ink=NebulaInk
-    val printed=LocalTextStyle.current.copy(shadow=NebulaShadow)
+    val sign=lerp(color,Color.White,.12f)
     Box(modifier.size(TileWidth,TileHeight).jelly(liquid,.55f).liquidTouch(liquid)
-        .medium(m,colors,!off,ring,seedOf(name),liquid).graphicsLayer { alpha=if(off).55f else 1f },contentAlignment=Alignment.Center) {
+        .medium(m,colors,!off,ring,seedOf(def.key),liquid).graphicsLayer { alpha=if(off).55f else 1f }
+        .semantics { contentDescription=def.label+(status?.let { ", "+it.first } ?: "") },contentAlignment=Alignment.Center) {
         val (bw,bh)=m.body
         val l=m.label
-        CompositionLocalProvider(LocalTextStyle provides printed) {
-            when(m) {
-                Medium.DISC->{
+        when(m) {
+            Medium.DISC->{
+                Emblem(def.family,sign,Modifier.align(Alignment.Center).offset(y=(-bh*.3f).dp).size(17.dp))
+                if(status!=null) {
                     val measurer=rememberTextMeasurer()
-                    val style=printed.copy(color=ink,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=8.5.sp)
-                    val small=style.copy(color=status?.second ?: ink,fontSize=7.5.sp,fontWeight=FontWeight.Medium)
-                    Spacer(Modifier.matchParentSize().semantics { contentDescription=name+(status?.let { ", "+it.first } ?: "") }.drawBehind {
-                        val r=bw/2*1.dp.toPx()
-                        arcText(measurer,name,style,r*.5f,true)
-                        if(status!=null)arcText(measurer,status.first,small,r*.8f,false)
-                    })
+                    val small=LocalTextStyle.current.copy(color=status.second,fontFamily=Prose,fontSize=7.5.sp,fontWeight=FontWeight.Medium,shadow=NebulaShadow)
+                    Spacer(Modifier.matchParentSize().drawBehind { arcText(measurer,status.first,small,bw/2*.8f*1.dp.toPx(),false) })
                 }
-                else->{
-                    val x=((TileWidth.value-bw)/2+l.left*bw).dp
-                    val y=((TileHeight.value-bh)/2+l.top*bh).dp
-                    val wide=(l.width*bw).dp
-                    val tall=(l.height*bh).dp
-                    Box(Modifier.align(Alignment.TopStart).offset(x,y).size(wide,tall).padding(horizontal=2.5.dp,vertical=2.dp),
-                        contentAlignment=Alignment.Center) {
-                        if(m==Medium.STICK)Box(Modifier.sideways().size(tall-4.dp,wide-5.dp),contentAlignment=Alignment.Center) {
-                            Printed(name,status,ink,Medium.STICK)
-                        } else Printed(name,status,ink,m)
-                    }
+            }
+            else->{
+                val x=((TileWidth.value-bw)/2+l.left*bw).dp
+                val y=((TileHeight.value-bh)/2+l.top*bh).dp
+                val wide=(l.width*bw).dp
+                val tall=(l.height*bh).dp
+                Column(Modifier.align(Alignment.TopStart).offset(x,y).size(wide,tall),
+                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+                    Emblem(def.family,sign,Modifier.size(minOf(wide*.72f,tall*.62f,26.dp)))
+                    if(status!=null)Text(status.first,color=status.second,fontSize=7.5.sp,lineHeight=9.sp,maxLines=1,
+                        style=LocalTextStyle.current.copy(shadow=NebulaShadow))
                 }
             }
         }
         if(counter>0)Text("+$counter",Modifier.align(Alignment.TopEnd).offset(4.dp,(-2).dp).background(Honey,CircleShape).padding(horizontal=4.dp),
             Ink,fontSize=9.sp,fontWeight=FontWeight.Bold,style=digits)
-    }
-}
-
-@Composable private fun Printed(name:String,status:Pair<String,Color>?,ink:Color,m:Medium) {
-    Column(horizontalAlignment=Alignment.CenterHorizontally) {
-        FitWords(name,ink,8.5f,6.5f,if(m==Medium.STICK)2 else 3,Modifier.fillMaxWidth(),FontWeight.SemiBold,TextAlign.Center)
-        if(status!=null)Text(status.first,color=status.second,fontSize=7.5.sp,lineHeight=9.sp,maxLines=1)
     }
 }
 
