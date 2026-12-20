@@ -256,13 +256,13 @@ private fun outline(path:Path,points:FloatArray,size:Size,corner:Float,amp:Float
     path.close()
 }
 
-private fun hash(i:Int,seed:Int):Float {
+internal fun hash(i:Int,seed:Int):Float {
     val v=sin(i*12.9898+seed*78.233)*43758.5453
     return (v-kotlin.math.floor(v)).toFloat()
 }
 
 /** Gas clouds, dust lanes, stars and a dark reading core, all inside the outline. */
-private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,veil:Float,seed:Int,liquid:Liquid?=null) {
+internal fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,veil:Float,seed:Int,liquid:Liquid?=null,core:Boolean=true) {
     val w=size.width
     val h=size.height
     clipPath(path) {
@@ -291,7 +291,7 @@ private fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,v
         }
         if(veil>0f)drawRect(Deep.copy(veil))
         // The reading core: a soft darkness behind the label, wide enough for the whole line. The colour lives at the edges.
-        withTransform({ scale(1f,h/w*2.3f,Offset(w/2,h/2)) }) {
+        if(core)withTransform({ scale(1f,h/w*2.3f,Offset(w/2,h/2)) }) {
             drawCircle(Brush.radialGradient(listOf(Deep.copy(.66f*energy),Deep.copy(.48f*energy),Deep.copy(.14f*energy),Color.Transparent),
                 Offset(w/2,h/2),w*.62f),w*.62f,Offset(w/2,h/2))
         }

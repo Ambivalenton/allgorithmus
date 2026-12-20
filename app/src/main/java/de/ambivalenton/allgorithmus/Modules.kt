@@ -113,7 +113,7 @@ val ModuleDef.format get()=moduleFormat[key]
 val contracts=setOf("kaufvertrag","werkvertrag","dienstvertrag")
 
 enum class Rule(val title:String,val text:String,val intent:String) {
-    AUDIT("Auditorin","Ein Fehler kostet ein Viertel deines Schubs.","Sorgfältig prüfen statt raten"),
+    AUDIT("Auditorin","Jede falsche Antwort kostet ein Viertel der Punkte, die du in diesem Kampf schon gesammelt hast.","Sorgfältig prüfen statt raten"),
     CONTROLLER("Controller","Nur Rechenkarten. Ziel ×1,5.","Kalkulation sicher beherrschen"),
     PROJECT("Projektleitung","Feste Reihenfolge: Du spielst immer die Karte ganz links. Kein Tausch.","Planen statt Ausweichen"),
     FIREWALL("Firewall","Antwortoptionen erscheinen erst nach drei Sekunden.","Erst erinnern, dann wiedererkennen"),

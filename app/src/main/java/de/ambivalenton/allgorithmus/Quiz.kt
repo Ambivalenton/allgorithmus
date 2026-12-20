@@ -180,7 +180,7 @@ private val trainerQuestions=listOf(
                 Spacer(Modifier.fillMaxWidth().height(1.dp).background(Hairline))
                 Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Title("Antwort der KI übernehmen",22)
-                    Copy("Lade die Markdown-Antwort oder füge sie als Text ein, auch mehrere Blöcke auf einmal. Prüfe jede Musterlösung vor dem Übernehmen. Eigene Aufgaben kommen ins Quiz und in die Schnellrunde und lernen dort mit, die Reise nutzt nur den geprüften Katalog.")
+                    Copy("Lade die Markdown-Antwort oder füge sie als Text ein, auch mehrere Blöcke auf einmal. Prüfe jede Musterlösung vor dem Übernehmen. Eigene Aufgaben kommen ins Quiz und in die Blitzrunde und lernen dort mit, die Reise nutzt nur den geprüften Katalog.")
                     Action("Datei prüfen",!vm.busy,Sea,13){picker.launch(arrayOf("*/*"))}
                     Fold("Text einfügen"){
                         OutlinedTextField(raw,{if(it.length<=524288)raw=it},Modifier.fillMaxWidth(),minLines=3,maxLines=7,label={Text("Markdown")})

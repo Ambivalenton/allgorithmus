@@ -680,18 +680,22 @@ fun DrawScope.boss(o:Offset,r:Float,id:Int,color:Color=rivalColor(id),spin:Float
             drawArc(artMilk.copy(.55f),205f,45f,false,Offset(27f,47f),Size(46f,17f),style=roundStroke(1.7f))
             val eye=lerp(color,artMilk,.32f)
             val eyeHeight=if(blink)2f else 9f
+            // Rivals look grim: the top of each eye is cut off towards the nose, with a heavy brow above it.
             for(i in 0..1) {
                 val x=36f+22*i
-                rotate((id%3-1)*15f*(1-2*i),Offset(x+3f,56f)){
-                    block(x,56f-eyeHeight/2,6f,eyeHeight,3f,eye)
+                block(x,56f-eyeHeight/2,6f,eyeHeight,3f,eye)
+                val outer=if(i==0)x-1.5f else x+7.5f
+                val inner=if(i==0)x+7.5f else x-1.5f
+                clipPath(Path().apply { addOval(Rect(27f,47f,73f,64f)) }) {
+                    drawPath(Path().apply { moveTo(outer,46f);lineTo(inner,46f);lineTo(inner,56f);lineTo(outer,51.2f);close() },artLoft)
                 }
+                drawLine(eye,Offset(outer-(if(i==0)1f else -1f),49.4f),Offset(inner,54.2f),2.8f,StrokeCap.Round)
             }
-            translate(0f,12f){cheeks()}
             translate(38f,18f) { drawPath(crests[id.coerceIn(0,crests.lastIndex)],artInk,style=Stroke(2.6f,cap=StrokeCap.Round,join=StrokeJoin.Round)) }
             when(id%3) {
-                0->translate(0f,13f){expressionMouth(Mood.CALM,artMilk,Eye.TRADER)}
-                1->drawCircle(artMilk,2.1f,Offset(50f,65f),style=Stroke(1.4f))
-                else->drawLine(artMilk,Offset(46f,65f),Offset(54f,65f),1.6f,StrokeCap.Round)
+                0->translate(0f,13f){expressionMouth(Mood.FRUSTRATED,artMilk,Eye.TRADER)}
+                1->drawArc(artMilk,200f,140f,false,Offset(44.5f,64f),Size(11f,7f),style=roundStroke(1.7f))
+                else->drawPath(Path().apply { moveTo(44.5f,67.5f);lineTo(47.5f,65f);lineTo(52.5f,65f);lineTo(55.5f,67.5f) },artMilk,style=roundStroke(1.6f))
             }
         }
     }

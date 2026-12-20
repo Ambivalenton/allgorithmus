@@ -198,7 +198,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
 /**
  * The orbit of a planet with moons. The rocket flies to the planet (the landing, the fight) or to one moon (a short
  * game with a reward). The fuel reaches one moon, before or after the landing. After the landing the flight goes on
- * to the shop; before it, the rocket may still turn back to the system.
+ * to the shop. Once the orbit is entered there is no way back to the system: the choice is made.
  */
 @Composable fun OrbitView(vm:Cabin,s:Save,v:Voyage) {
     val b=v.orbiting ?: return
@@ -240,13 +240,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
         // The card of the target: the planet or one moon. Arrow keys step through them without aiming at moving bodies.
         val targets=listOf(-1)+b.moons.indices
         Line {
-            OrbitArrow(false) { chosen=targets[(targets.indexOf(chosen)-1).mod(targets.size)] }
+            OrbitArrow(false,lerp(tone,Sea,.3f)) { chosen=targets[(targets.indexOf(chosen)-1).mod(targets.size)] }
             Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
                 Text(if(chosen<0)b.kind.title else "Mond · ${b.moons[chosen].title}",color=Milk,fontWeight=FontWeight.Bold,fontSize=17.sp,
                     maxLines=1,overflow=TextOverflow.Ellipsis)
                 Text("${targets.indexOf(chosen)+1} von ${targets.size}",color=Haze,fontSize=12.sp)
             }
-            OrbitArrow(true) { chosen=targets[(targets.indexOf(chosen)+1).mod(targets.size)] }
+            OrbitArrow(true,tone) { chosen=targets[(targets.indexOf(chosen)+1).mod(targets.size)] }
         }
         AnimatedContent(chosen,transitionSpec={ fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },label="Orbitziel") { k->
             Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -277,19 +277,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
         }
         when {
             o.landed->Ghost("Weiterfliegen",G.SHOP,Sea,!vm.busy && !flight.isRunning,Modifier.testTag("orbit-leave"),note=if(o.moon>=0)null else if(tight)"Im Shop alles −1 Funken" else "Ohne Mond: im Shop alles 1 Funken billiger") { vm.leaveOrbit() }
-            o.moon<0->TextButton({ if(!flight.isRunning)vm.leaveOrbit() },Modifier.fillMaxWidth().testTag("orbit-back")) {
-                Text("Zurück ins System",color=Haze)
-            }
         }
     }
 }
-@Composable private fun OrbitArrow(forward:Boolean,step:()->Unit) {
-    val fx=LocalSound.current
-    Box(Modifier.size(44.dp).clip(CircleShape).background(Night.copy(.6f)).border(1.dp,Hairline,CircleShape)
-        .clickable(role=Role.Button) { fx.cue(Cue.TAP);step() }
-        .semantics { contentDescription=if(forward)"Nächstes Ziel im Orbit" else "Vorheriges Ziel im Orbit" },contentAlignment=Alignment.Center) {
-        Glyph(if(forward)3 else G.BACK,Milk,Modifier.size(18.dp))
-    }
+@Composable private fun OrbitArrow(forward:Boolean,tint:Color,step:()->Unit) {
+    FluidArrow(forward,tint,if(forward)"Nächstes Ziel im Orbit" else "Vorheriges Ziel im Orbit",extent=52.dp,click=step)
 }
 
 // ---- Moon games ------------------------------------------------------------------------------
@@ -390,21 +382,26 @@ private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
                 }
                 Title("Mond · ${m.title}",if(tight)20 else 24)
             }
-            Pill(m.reward(spec.level),Sea)
+            FluidBadge(Sea,"Belohnung: "+m.reward(spec.level)) {
+                Text(m.reward(spec.level),color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1,style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow))
+            }
         }
         MoonSurface(b,v.pilot,Modifier.fillMaxWidth().height(if(tight)44.dp else 64.dp).bleed(20.dp))
+        val e=end
         Box(Modifier.fillMaxWidth().weight(1f)) {
             val frozen=end!=null
             val seed=v.moonSeed
             if(play==null)Text("Dieser Mond braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
             else PlayGame(play,seed,frozen,finish)
+            // A solved game earns a real moment: a drop of light springs up with the cheering pilot and the rewards.
+            if(e!=null && e.success)SolvedBubble(cheer(v.moonSeed,e.verdict.contains("ohne Fehler")),e.verdict,
+                if(m==Moon.RUSH)emptyList() else m.reward(spec.level).split(" · "),v.pilot,Modifier.align(Alignment.BottomCenter).testTag("moon-verdict"))
         }
-        val e=end
         if(e!=null) {
-            Text(e.verdict,color=if(e.success)Sea else Rose,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp,modifier=Modifier.testTag("moon-verdict"))
+            if(!e.success)Text(e.verdict,color=Rose,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp,modifier=Modifier.testTag("moon-verdict"))
             Action(v.afterMoon,!vm.busy,Iris) { vm.moonResult(e.success,e.score) }
         } else if(play==null) Action(v.afterMoon,!vm.busy,Iris) { vm.moonResult(false) }
-        else TextButton({ vm.moonResult(false) },Modifier.fillMaxWidth()) { Text("Ohne Belohnung weiter",color=Haze) }
+        else Ghost("Ohne Belohnung weiter",3,Haze) { vm.moonResult(false) }
     }
 }
 

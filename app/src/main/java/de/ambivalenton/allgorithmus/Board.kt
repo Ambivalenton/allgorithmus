@@ -109,7 +109,7 @@ internal val SheetGuard=object:NestedScrollConnection {
                             if(v.comet>0)Copy("Kometenstufe ${v.comet}: "+cometRules.take(v.comet).joinToString(" · "),Rose,13)
                             Label("Module · ${v.modules.size}/${v.slots}",Haze)
                             if(v.modules.isEmpty())Copy("Noch keine Module. Im Shop findest du die ersten.",size=13)
-                            ModuleRail(vm,v,v.fight?.active?.let { it<0 } ?: true){detail=it}
+                            ModuleRail(vm,v,v.fight?.active?.let { it<0 } ?: true,bubble=false){detail=it}
                             ToolShelf(vm,v,-1,false)
                             Label("Sternkarten",Haze)
                             StarLevels(v)

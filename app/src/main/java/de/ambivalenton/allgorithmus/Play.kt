@@ -190,7 +190,7 @@ private fun shapeOf(level:Int)=when(level) {
                     maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(10.sp,16.sp,.5.sp))
             }
             if(v!=null && !r.moon && v.streak>0)StreakBadge(v.streak)
-            if(v!=null)Funds(v.funds)
+            if(v!=null)Funds(v.funds,v)
             if(r.budget>0)Text("%d:%02d".format(budget/60000,(budget/1000)%60),color=if(budget<300_000)Rose else Honey,style=numerals,
                 fontWeight=FontWeight.Bold,fontSize=16.sp)
             if(r.clock>0 && !r.feedback)ClockRing(left,r.clock)
