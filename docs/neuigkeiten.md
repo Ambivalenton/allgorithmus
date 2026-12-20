@@ -2,6 +2,19 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.4
+
+- **Auf dem Planeten:** Am Kartentisch steht deine Figur jetzt groß auf dem Planeten, den du angeflogen hast, mit der Rakete daneben. Sie läuft herum, springt, winkt, schaut sich um und zeigt viel mehr Mimik. Richtige Antworten feiert sie mit einem Sprung, bei falschen lässt sie den Kopf hängen. Antippen bringt sie zum Hüpfen.
+- **Über Gasriesen und Sternen** schwebt die Rakete, und deine Figur hängt an einem Kabel draußen im All.
+- **Punkte als flüssige Kugel:** Statt des Rings um den Planeten wächst eine bunte, flüssige Kugel in einem dünnen Zielkreis. Jeder Gewinn lässt sie federnd anwachsen und aufleuchten, mit leichtem Vibrieren. Schwappt sie über den Kreis, ist das Ziel geschafft.
+- **Minispiele im Quiz:** Unter der neuen Taste „Spiele“ wählst du „Aus“, „Gemischt“ (nach etwa jeder vierten Frage ein Zwischenspiel) oder „Nur Spiele“ (eine Runde mit bis zu 10 Minispielen, von leicht bis schwer). Die Spiele passen zu den gewählten Fächern und zählen nur für die Runde, nicht fürs Lernprofil. Die Auswertung zeigt, wie viele geschafft sind.
+- **Einordnen und Blitzrunde:** Die Frage steht groß in einem leuchtenden Nebelrahmen oben, Karte und Antworttasten haben die fluiden Hintergründe.
+- **Rakete nach dem Mondbesuch:** Sie steht jetzt auf dem Rand des besuchten Mondes, die Spitze zeigt zum Planeten. Die verbogene kurze Kurslinie zwischen Mond und Planet ist weg.
+- Die Quiz-Seite passt wieder komplett auf den Bildschirm: Der Startknopf bleibt auch mit voller Schnellrunden-Karte und auf kleinen Handys sichtbar.
+- **Goldene Funken:** Das Funken-Symbol ist jetzt ein goldener Stern, der leuchtet, aufblitzt und kleine Strahlen wirft. Überall, wo Funken stehen: Kasse, Shop-Preise, Belohnungen.
+- **Neu würfeln kostet erst 1 Funken** und wird bei jedem weiteren Würfeln um 1 teurer. Neben dem Preis steht das Funken-Symbol, damit klar ist, dass es ein Preis ist und keine Anzahl. Mengenrabatt und Glückswürfel machen es je 1 Funken billiger.
+- **Shop bei großer Schrift:** Der Shop prüft, wie viel Platz da ist, und kürzt zuerst Hinweise und Beschreibungen. „Weiterfliegen“ und „Neu würfeln“ behalten immer ihre volle Größe und werden nicht mehr gequetscht.
+
 ## 1.1.3
 
 - **20 Mond-Minispiele statt 5,** jedes in drei Stufen: Andocken, Paare finden, Begriffsschmiede, Blitzrunde, Zahlensysteme (binär, hexadezimal, oktal), IPv4-Subnetze, IPv6, OSI-Modell, Ports, Datenmengen, RAID, Strom und Energie, Logikgatter, Formel-Baukasten, Dreisatz, Prozente, Kalkulation, Zinsen und AfA, Einordnen und Reihenfolge.

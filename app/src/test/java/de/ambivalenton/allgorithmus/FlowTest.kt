@@ -277,6 +277,33 @@ class FlowTest {
         check(answerMood(false,true,1)==Mood.FOCUS)
     }
 
+    /** The pilot stands on a rocky planet, floats on a cable over a gas giant and before a star; the drop shows the score. */
+    @Test fun stageShowsPilotOnPlanetOrOnCable() {
+        settle()
+        tag("pilot-0")
+        tag("tour-ENDLESS")
+        tap("Reise starten")
+        land()
+        val start=vm.state.voyage!!
+        val f=start.fight!!
+        ui.onNodeWithTag("table-pilot").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Ziel",substring=true).assertIsDisplayed()
+        val rock=start.here.bodies.firstOrNull { it.kind!=Stop.BIG }
+        if(rock!=null)step { travel(start.copy(fight=f.copy(site=rock.index,stop=rock.kind,score=f.target*.55))) }
+        render("Buehne-Planet")
+        step { travel(start.copy(fight=f.copy(score=f.target*1.2))) }
+        render("Buehne-Ziel")
+        val gas=start.here.bodies.firstOrNull { it.kind==Stop.BIG }
+        if(gas!=null) {
+            step { travel(start.copy(fight=f.copy(site=gas.index,stop=Stop.BIG,score=f.target*.3))) }
+            ui.onNodeWithTag("table-pilot").assertIsDisplayed()
+            render("Buehne-Gasriese")
+        }
+        step { travel(start.copy(stop=2,fight=f.copy(site=-1,stop=Stop.SUN,rival=start.rivalAt(start.system),score=0.0))) }
+        ui.onNodeWithTag("table-pilot").assertIsDisplayed()
+        render("Buehne-Stern")
+    }
+
     /** With a large system font the raised card still shows its points with the unit on one line. */
     @Test @Config(fontScale=1.6f)
     fun pointsFitWithLargeFont() {
@@ -413,6 +440,8 @@ class FlowTest {
         render("Mond-im-Orbit-geschafft")
         tap("Zurück in den Orbit")
         check(vm.state.voyage!!.phase==Phase.ORBIT && vm.state.voyage!!.orbit!!.moon==0)
+        // The rocket stands on the visited moon and points at the planet, wherever the moon is on its orbit.
+        for(t in 0 until 4) { ui.mainClock.advanceTimeBy(2300);render("Orbit-nach-Mond-$t") }
         // After the landing the orbit leads on to the shop.
         step { travel(orbit.copy(orbit=Orbit(index,landed=true,moon=-1))) }
         render("Orbit-nach-Landung")
@@ -492,6 +521,23 @@ class FlowTest {
         }
     }
 
+    /** With a large system font the shop compacts its counter, and the keys at the bottom keep their full size. */
+    @Test @Config(fontScale=1.6f)
+    fun shopKeysKeepTheirSizeWithLargeFont() {
+        settle()
+        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L)
+        step { travel(base.copy(phase=Phase.ROUTE,moon=Moon.LAB,moons=listOf(Moon.LAB),funds=9)) }
+        tag("route-shop")
+        check(vm.state.voyage!!.phase==Phase.SHOP)
+        settle()
+        render("ShopGrosseSchrift")
+        val go=ui.onNodeWithText("Weiterfliegen").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val roll=ui.onNodeWithTag("reroll").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val dp=ui.activity.resources.displayMetrics.density
+        check(go.height>=56*dp && roll.height>=56*dp) { "Knöpfe gequetscht: ${go.height/dp} / ${roll.height/dp} dp" }
+        ui.onNodeWithContentDescription("kostet 1 Funken",substring=true).assertExists()
+    }
+
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
     fun moonRouteOnNarrowScreens() {
         settle()
@@ -557,6 +603,75 @@ class FlowTest {
         // TalkBack reads the transliteration of the alien script.
         val alien=samples.first { it.tongue==Tongue.ALIEN }
         ui.onNodeWithContentDescription(alien.bodies[0].name+", Alienschrift").assertExists()
+    }
+
+    /** Mini games in the quiz: a round of games only, and games between the questions when mixed. */
+    @Test fun quizMiniGamesOnlyAndMixed() {
+        settle()
+        step { tune(Filter(count=5)) }
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        ui.onNodeWithContentDescription("Spiele").performClick()
+        settle()
+        renderSheet("QuizSpiele-Auswahl")
+        tag("games-ONLY")
+        check(vm.filter.games==Games.ONLY)
+        render("QuizSpiele")
+        tap("Minispiele starten · 5")
+        val lex=lexicon(vm.mind.bank)
+        var k=0
+        while(!vm.state.round!!.done) {
+            val r=vm.state.round!!
+            check(r.ids.isEmpty() && r.gameDue)
+            val play=quizPlay(r.nextGame!!,lex,vm.filter.subjects,r.gameSeed)
+            if(k==0)render("QuizSpiel-Start")
+            if(play==null) { tap("Weiter");k++;continue }
+            playMoon(play,r.gameSeed)
+            ui.onNodeWithTag("game-verdict").assertIsDisplayed()
+            if(k++==0)render("QuizSpiel-geschafft")
+            tag("game-next")
+        }
+        val done=vm.state.round!!
+        check(done.played==5 && done.won==5 && done.games.map { it.substringAfter(':') }==listOf("1","1","2","2","3")) { "$done" }
+        ui.onNodeWithText("5 von 5 geschafft").assertIsDisplayed()
+        render("QuizSpiele-Bilanz")
+        tap("Zum Quiz")
+        // Mixed: one game after the second of five questions.
+        step { tune(Filter(count=5,games=Games.MIXED,mode=Mode.RANDOM)) }
+        tap("Quiz starten · 5 + 1 Spiel")
+        check(vm.state.round!!.breaks==listOf(2))
+        while(!vm.state.round!!.done) {
+            val round=vm.state.round!!
+            if(round.gameDue) {
+                render("QuizZwischenspiel")
+                tap("Überspringen")
+                continue
+            }
+            val q=vm.mind.byId.getValue(round.current!!)
+            val typed=round.index in round.typed
+            val text=if(!typed)"" else if(q.kind==Kind.NUMBER)q.solution.replace('.',',') else q.solution
+            step { answer(round,text,if(!typed)q.right else emptySet(),typed,4000,2) }
+            if(vm.state.round!!.rating)step { rate(100) }
+            step { next() }
+        }
+        check(vm.state.round!!.played==1 && vm.state.round!!.won==0)
+        ui.onNodeWithText("0 von 1 geschafft").assertExists()
+        render("QuizGemischt-Bilanz")
+        step { tune(Filter()) }
+    }
+
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun quizGamesKeyOnNarrowScreens() {
+        settle()
+        step { tune(Filter(games=Games.MIXED)) }
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        render("QuizSchmal-Spiele")
+        // The fifth filter key shares the row with the other four, and everything fits without scrolling.
+        ui.onNodeWithContentDescription("Spiele, gefiltert").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Fächer").assertIsDisplayed()
+        ui.onNodeWithText("Quiz starten",substring=true).assertIsDisplayed()
+        step { tune(Filter()) }
     }
 
     @Test fun quizDeckQuickRoundAndSummary() {

@@ -86,6 +86,8 @@ object G {
     const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; const val TARGET=40; const val EYE=41; const val MINUS=42; const val BACK=43
 }
 @Composable fun Glyph(i:Int,color:Color=Milk,modifier:Modifier=Modifier.size(22.dp)) {
+    // Funken are a golden spark everywhere in the app.
+    if(i==G.COIN){ Spark(modifier,color);return }
     Canvas(modifier) { scale(size.minDimension/24,Offset.Zero) {
         drawPath(icons[i],color,style=Stroke(2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
     } }
@@ -211,15 +213,16 @@ private enum class Eye(val width:Float,val height:Float,val radius:Float) {
     GECKO(10f,8f,4f), OTTER(6.3f,7f,3.3f), SENSOR(8.5f,8f,4f), TRADER(8f,9f,4f)
 }
 
-private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye) {
-    val blink=1f-.84f*sin(PI.toFloat()*((t-.94f)/.06f).coerceIn(0f,1f))
-    for((i,x) in listOf(38f,62f).withIndex())translate(x,44.5f) {
+private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye,pose:Pose?=null) {
+    val blink=if(pose!=null && pose.blink>=0f)1f-.9f*pose.blink else 1f-.84f*sin(PI.toFloat()*((t-.94f)/.06f).coerceIn(0f,1f))
+    val wide=if(pose?.gasp==true)1.25f else 1f
+    for((i,x) in listOf(38f,62f).withIndex())translate(x+(pose?.lookX ?: 0f)*2.6f,44.5f+(pose?.lookY ?: 0f)*1.8f) {
         when {
             mood==Mood.HAPPY->drawPath(happyBrow,color,style=roundStroke(2.5f))
             mood==Mood.CHEER && i==1->drawPath(happyBrow,color,style=roundStroke(2.5f))
             mood==Mood.DELIGHT && i==1->drawPath(crescentWink,color,style=roundStroke(2.4f))
             else->{
-                val h=eye.height*blink*when(mood) { Mood.SAD->.66f; Mood.FRUSTRATED->.74f; Mood.FOCUS->.56f;else->1f }
+                val h=wide*eye.height*blink*when(mood) { Mood.SAD->.66f; Mood.FRUSTRATED->.74f; Mood.FOCUS->.56f;else->1f }
                 val w=eye.width
                 block(-w/2,-h/2,w,h,eye.radius.coerceAtMost(h/2),color)
                 if(h>4f)when(eye) {
@@ -239,7 +242,13 @@ private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye) {
     }
 }
 
-private fun DrawScope.expressionMouth(mood:Mood,color:Color,eye:Eye) {
+private fun DrawScope.expressionMouth(mood:Mood,color:Color,eye:Eye,gasp:Boolean=false) {
+    if(gasp && eye!=Eye.OWL) {
+        // Surprise: a small round mouth, the same on every face.
+        ellipse(46.5f,50.5f,7f,7.5f,artInk)
+        drawOval(color,Offset(46.5f,50.5f),Size(7f,7.5f),style=Stroke(1.5f))
+        return
+    }
     if(eye==Eye.OWL) {
         if(mood==Mood.CHEER || mood==Mood.DELIGHT)ellipse(46f,51f,8f,7f,artInk)
         drawPath(beak,artHoney)
@@ -314,7 +323,11 @@ private fun DrawScope.bubbleHelmet(tint:Color,earpieces:Color=artHoney) {
     drawArc(artMilk.copy(.6f),210f,52f,false,Offset(25f,30f),Size(48f,26f),style=roundStroke(2.2f))
 }
 
-private fun DrawScope.crewSuit(tint:Color,wave:Float) {
+private fun DrawScope.crewSuit(tint:Color,wave:Float,pose:Pose?=null) {
+    if(pose!=null) {
+        posedSuit(tint,pose)
+        return
+    }
     for(x in listOf(33f,56f)){
         block(x,78f,13f,16f,6f,tint)
         block(x,85f,13f,7f,3f,artMilk)
@@ -327,13 +340,45 @@ private fun DrawScope.crewSuit(tint:Color,wave:Float) {
     drawCircle(artHoney,1.7f,Offset(56f,74f))
 }
 
+/**
+ * A whole figure in motion: the legs swing from the hips and both arms turn at the shoulders. Angles in degrees;
+ * an arm at 0 points straight up, at 160 it hangs down. The torso is the same as in the portrait.
+ */
+private fun DrawScope.posedSuit(tint:Color,pose:Pose) {
+    for((x,a) in listOf(33f to pose.legL,56f to pose.legR))rotate(a,Offset(x+6.5f,80f)) {
+        block(x,78f,13f,16f,6f,tint)
+        block(x,85f,13f,7f,3f,artMilk)
+    }
+    rotate(-pose.armL,Offset(31f,64f)) { block(25f,42f,12f,26f,6f,artMilk) }
+    rotate(pose.armR,Offset(69f,64f)) { block(63f,42f,12f,26f,6f,artMilk) }
+    block(29f,56f,42f,29f,13f,tint)
+    block(39f,66f,22f,15f,5f,artInk)
+    block(43f,73f,9f,3f,1.5f,artSea)
+    drawCircle(artHoney,1.7f,Offset(56f,74f))
+}
+
+/**
+ * The pose of a figure that stands, walks and jumps on a planet. [blink] from 0 to 1 closes the eyes (negative: the
+ * usual blink of the portrait), [lookX] and [lookY] move the eyes, [gasp] opens the mouth in surprise.
+ */
+class Pose {
+    var legL=0f; var legR=0f
+    var armL=155f; var armR=155f
+    var lookX=0f; var lookY=0f
+    var blink=-1f
+    var gasp=false
+}
+
+/** Draws a pilot as a whole figure in a box of 100 units, feet at y 94. */
+internal fun DrawScope.pilotFigure(pilot:Pilot,mood:Mood,t:Float,pose:Pose)=pilotPortrait(pilot,mood,t,pose)
+
 private fun DrawScope.coin(at:Offset,r:Float) {
     drawCircle(artHoney,r,at)
     drawCircle(Color(0xff9b671c),r*.83f,at,style=Stroke(r*.15f))
     star(at,r*.52f,artMilk)
 }
 
-private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float) {
+private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=null) {
     val tint=pilotTint[pilot.ordinal]
     when(pilot) {
         Pilot.LUNA->drawPath(tailPath,tint,style=roundStroke(8f))
@@ -350,7 +395,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float) {
         }
         else->Unit
     }
-    crewSuit(tint,32f+16f*sin(t*6.283f)-(if(mood==Mood.CHEER || mood==Mood.DELIGHT)40f else 0f))
+    crewSuit(tint,32f+16f*sin(t*6.283f)-(if(mood==Mood.CHEER || mood==Mood.DELIGHT)40f else 0f),pose)
 
     var eyeColor=artSea
     var mouthColor=artMilk
@@ -404,7 +449,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float) {
             bubbleHelmet(tint,artPeach)
             ellipse(23f,28f,54f,32f,Color(0xfffce4c5))
             ellipse(46f,49f,8f,4f,Color(0xff824e3f))
-            coin(Offset(80f,72f),8f)
+            if(pose==null)coin(Offset(80f,72f),8f)
             eyeColor=artInk
             mouthColor=artInk
         }
@@ -419,9 +464,9 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float) {
         Pilot.OTTA->Eye.OTTER
     }
     cheeks(if(pilot==Pilot.KERNEL)artPeach else artRose)
-    eyes(mood,t,eyeColor,eye)
+    eyes(mood,t,eyeColor,eye,pose)
     if(pilot==Pilot.KERNEL)drawCircle(artPeach,1.35f,Offset(50f,48f))
-    translate(0f,if(pilot==Pilot.OTTA)3f else 0f){expressionMouth(mood,mouthColor,eye)}
+    translate(0f,if(pilot==Pilot.OTTA)3f else 0f){expressionMouth(mood,mouthColor,eye,pose?.gasp==true)}
 }
 
 @Composable fun Mascot(p:Pilot,modifier:Modifier,animate:Boolean=true,mood:Mood=Mood.CALM,event:Int=0) {

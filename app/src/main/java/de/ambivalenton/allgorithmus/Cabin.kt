@@ -17,12 +17,16 @@ enum class Pace(val title:String,val hint:String,val factor:Double) {
     OFF("Aus","Ohne Zeitlimit",0.0), CALM("Locker","Anderthalbfache Richtzeit",1.5),
     NORMAL("Normal","Richtzeit je Aufgabe",1.0), SPRINT("Sprint","Nur 70 % der Richtzeit",.7)
 }
+/** Mini games in a quiz round: none, now and then between the questions, or only games. */
+enum class Games(val title:String) { OFF("Aus"), MIXED("Gemischt"), ONLY("Nur Spiele") }
+/** At most this many games in a round of games only. */
+const val GAME_ROUND=10
 /** Questions in a quick round: about four minutes. */
 const val QUICK=7
 data class Filter(val mode:Mode=Mode.ADAPT,val paper:String="",val focus:Gap?=null,val file:String="",val subjects:Set<String> = emptySet(),val topics:Set<String> = emptySet(),
     val kinds:Set<Kind> = emptySet(),val exams:Set<String> = emptySet(),val fields:Set<Int> = emptySet(),
     val levels:Set<Int> = emptySet(),val count:Int=10,val pace:Pace=Pace.OFF,val recall:Boolean=false,val visual:Boolean=false,
-    val modules:Set<String> = emptySet()) {
+    val modules:Set<String> = emptySet(),val games:Games=Games.OFF) {
     val guided get()=mode==Mode.ADAPT && exams.isEmpty() && fields.isEmpty() && paper.isBlank() && subjects.isEmpty() && modules.isEmpty() &&
         topics.isEmpty() && focus==null && !visual
     /** Whole subjects and single learning modules add up, like checking a folder or a few files inside it. */
@@ -31,7 +35,7 @@ data class Filter(val mode:Mode=Mode.ADAPT,val paper:String="",val focus:Gap?=nu
     fun clock(q:Exercise,typed:Boolean)=if(pace==Pace.OFF)0 else
         (expectedSeconds(q,typed)*pace.factor).roundToInt().coerceAtLeast(10)
     /** A fresh selection that keeps the personal settings. */
-    fun reset()=Filter(count=count,pace=pace,recall=recall)
+    fun reset()=Filter(count=count,pace=pace,recall=recall,games=games)
     fun pool(mind:Mind,marks:Set<String>):List<Exercise> {
         val matches=mind.bank.filter { q->
             (!visual || q.exhibit!=null || q.dossier!=null) && (focus?.fits(q)!=false) &&
@@ -86,7 +90,8 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var issue by mutableStateOf<String?>(null)
     private val habits=app.getSharedPreferences("quiz",android.content.Context.MODE_PRIVATE)
     var filter by mutableStateOf(Filter(count=habits.getInt("count",10).coerceIn(1,50),
-        pace=Pace.entries.find { it.name==habits.getString("pace","") } ?: Pace.OFF,recall=habits.getBoolean("recall",false)))
+        pace=Pace.entries.find { it.name==habits.getString("pace","") } ?: Pace.OFF,recall=habits.getBoolean("recall",false),
+        games=Games.entries.find { it.name==habits.getString("games","") } ?: Games.OFF))
     var page by mutableIntStateOf(0)
     var profilePage by mutableIntStateOf(0)
     private var base=listOf<Exercise>()
@@ -264,6 +269,12 @@ class Cabin(app:Application):AndroidViewModel(app) {
         require(state.round?.game!=true)
         val f=filter
         val seed=Random.nextInt()
+        val chosen=Subject.entries.filter { it.title in f.subjects }
+        if(repeat==null && f.games==Games.ONLY) {
+            val games=quizGames(chosen,minOf(f.count,GAME_ROUND),seed,ramp=true)
+            commit(state.copy(round=Round(emptyList(),seed,false,emptySet(),emptyList(),games=games,breaks=games.map { 0 },label="Minispiele")))
+            return@work
+        }
         val rows=withContext(io) {
             if(repeat!=null)repeat.mapNotNull { mind.byId[it] }
             else {
@@ -277,8 +288,12 @@ class Cabin(app:Application):AndroidViewModel(app) {
         }
         require(rows.isNotEmpty()){"Die Filter treffen auf keine Aufgabe zu."}
         val typed=rows.indices.filter { !rows[it].choice || f.recall }.toSet()
+        // Mixed: about one game after every four questions, never before the first one.
+        val many=maxOf(1,rows.size/4)
+        val breaks=if(repeat==null && f.games==Games.MIXED && rows.size>=2)(1..many).map { k->k*rows.size/(many+1) }.filter { it>0 }.distinct()
+            else emptyList()
         commit(state.copy(round=Round(rows.map { it.id },seed,false,typed,rows.mapIndexed { i,q->f.clock(q,i in typed) },
-            label=if(repeat!=null)"Wiederholung" else "")))
+            label=if(repeat!=null)"Wiederholung" else "",games=quizGames(chosen,breaks.size,seed,ramp=false),breaks=breaks)))
     }
     /** The quick round shown on the quiz page, so the start button plays exactly what the card promised. */
     fun quickPlan(now:Long)=mind.quick(mind.bank.filter { it.dossier==null },QUICK,quickSeed(),now,filter.recall,goals)
@@ -296,7 +311,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     /** Settings act at once. Count, pace and answer form are remembered for the next start. */
     fun tune(f:Filter) {
         filter=f
-        habits.edit().putInt("count",f.count).putString("pace",f.pace.name).putBoolean("recall",f.recall).apply()
+        habits.edit().putInt("count",f.count).putString("pace",f.pace.name).putBoolean("recall",f.recall).putString("games",f.games.name).apply()
     }
     /** Exam rehearsal: the real duration for one examination area, without any game layer. */
     fun rehearse(area:Rehearsal)=work {
@@ -309,6 +324,12 @@ class Cabin(app:Application):AndroidViewModel(app) {
         require(rows.isNotEmpty()){"Für diesen Prüfungsbereich fehlen Aufgaben."}
         commit(state.copy(round=Round(rows.map { it.id },seed,false,rows.indices.filter { !rows[it].choice }.toSet(),rows.map { 0 },
             budget=area.minutes*60_000L,exam=area.title)))
+    }
+    /** A mini game of the quiz has ended; it counts for the round only, not for the learning profile. */
+    fun gameDone(success:Boolean)=work {
+        val r=state.round!!
+        require(!r.game && r.gameDue)
+        commit(state.copy(round=r.copy(played=r.played+1,won=r.won+if(success)1 else 0)))
     }
     fun endQuiz()=work { require(state.round?.game==false);commit(state.copy(round=null)) }
     fun pause(r:Round,ms:Long) {
