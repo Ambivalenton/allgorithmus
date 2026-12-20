@@ -344,7 +344,7 @@ private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,ring:Brush
 }
 
 /** Letters set along a circle: [top] runs over the hole, otherwise along the bottom edge, both read left to right. */
-private fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,text:String,style:TextStyle,radius:Float,top:Boolean) {
+internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,text:String,style:TextStyle,radius:Float,top:Boolean) {
     if(text.isEmpty())return
     val o=Offset(size.width/2,size.height/2)
     var s=style

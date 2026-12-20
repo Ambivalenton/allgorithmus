@@ -20,6 +20,7 @@ import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.state.ToggleableState
@@ -114,11 +115,11 @@ private val light @Composable get()=Night.luminance()>.5f
         }
         // The middle gives way first when the text is large: descriptions, then the details of the quick round, then
         // the height of the rows. The filter keys and the start key always keep their full size.
-        Squeeze(4,Modifier.weight(1f).fillMaxWidth()) { level->
+        Squeeze(6,Modifier.weight(1f).fillMaxWidth().clipToBounds()) { level->
           Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            QuickCard(quick,due,f.pace,!vm.busy,compact=level>=2) { vm.quick(quick.map { it.first.id }) }
+            QuickCard(quick,due,f.pace,!vm.busy,compact=level>=2,minimal=level>=4) { vm.quick(quick.map { it.first.id }) }
             if(!tight && level<1)Label("Eigene Runde",Haze)
-            ModeGrid(f.mode,modes) { m-> vm.tune(f.copy(mode=m,focus=null,file="")) }
+            ModeGrid(f.mode,modes,slim=level>=5) { m-> vm.tune(f.copy(mode=m,focus=null,file="")) }
             val focus=f.focus?.label ?: f.topics.takeIf { it.isNotEmpty() }?.joinToString()
             if(!tight && level<1)AnimatedContent(f.mode to focus,transitionSpec={ fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },label="Spielart") { (mode,aim)->
                 Text(when {
@@ -132,7 +133,7 @@ private val light @Composable get()=Night.luminance()>.5f
                     else->"Prüfungsfälle mit gemeinsamen Unterlagen."
                 },color=if(aim!=null)Flare else Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
-            Settings(f,if(tight || level>=3)32.dp else 36.dp,vm::tune)
+            Settings(f,if(level>=5)28.dp else if(tight || level>=3)32.dp else 36.dp,vm::tune)
           }
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -180,7 +181,7 @@ private val sheetNames=listOf("Prüfung und Niveau","Fragetypen","Fallakte","Fä
  * The quick round: one tap, seven questions chosen by the learning model. The dots preview the round in order,
  * coloured like the seals in the game.
  */
-@Composable private fun QuickCard(plan:List<Pair<Exercise,Motive>>,due:Int,pace:Pace,ready:Boolean,compact:Boolean=false,start:()->Unit) {
+@Composable private fun QuickCard(plan:List<Pair<Exercise,Motive>>,due:Int,pace:Pace,ready:Boolean,compact:Boolean=false,minimal:Boolean=false,start:()->Unit) {
     val shape=RoundedCornerShape(28.dp)
     val calm=LocalCalm.current
     val weak=plan.count { it.second==Motive.SLIP || it.second==Motive.GAP }
@@ -200,14 +201,14 @@ private val sheetNames=listOf("Prüfung und Niveau","Fragetypen","Fallakte","Fä
         .padding(if(tight)12.dp else 16.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Label("Schnellrunde",Iris)
-                Title(title,20)
-                Copy(listOfNotNull(counted(plan.size,"Frage","Fragen"),"ca. $minutes Min",
+                Label("Blitzrunde",Iris)
+                Title(title,if(minimal)17 else 20)
+                if(!minimal)Copy(listOfNotNull(counted(plan.size,"Frage","Fragen"),"ca. $minutes Min",
                     if(pace!=Pace.OFF)"Zeit ${pace.title.lowercase()}" else null,if(due>0)"$due fällig" else null).joinToString(" · "),size=13)
             }
             PlayDisk(ready && plan.isNotEmpty(),start)
         }
-        if(plan.isNotEmpty()) {
+        if(plan.isNotEmpty() && !minimal) {
             // The round in order as one quiet bar: each question a segment in the colour of why it was chosen.
             Row(Modifier.fillMaxWidth().height(6.dp).semantics { contentDescription=plan.joinToString { it.second.title } },
                 horizontalArrangement=Arrangement.spacedBy(3.dp)) {
@@ -229,31 +230,31 @@ private val sheetNames=listOf("Prüfung und Niveau","Fragetypen","Fallakte","Fä
                 }
             }
             if(focus.isNotEmpty() && !tight)Text("Zielt auf: "+focus.joinToString(" · "),color=Haze,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-        } else Copy("Sobald der Katalog geladen ist, stellt der Lernkern hier deine Runde zusammen.",size=13)
+        } else if(!minimal)Copy("Sobald der Katalog geladen ist, stellt der Lernkern hier deine Runde zusammen.",size=13)
     }
 }
 
 /** The six ways to put a round together, as a grid of three by two: all visible, nothing to scroll sideways. */
-@Composable private fun ModeGrid(active:Mode,counts:Map<Mode,Int>,pick:(Mode)->Unit) {
+@Composable private fun ModeGrid(active:Mode,counts:Map<Mode,Int>,slim:Boolean=false,pick:(Mode)->Unit) {
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         for(row in Mode.entries.chunked(3))Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            for(m in row)Cartridge(m,m==active,counts[m] ?: 0,Modifier.weight(1f)) { pick(m) }
+            for(m in row)Cartridge(m,m==active,counts[m] ?: 0,Modifier.weight(1f),slim) { pick(m) }
         }
     }
 }
-@Composable private fun Cartridge(m:Mode,on:Boolean,count:Int,modifier:Modifier=Modifier,click:()->Unit) {
+@Composable private fun Cartridge(m:Mode,on:Boolean,count:Int,modifier:Modifier=Modifier,slim:Boolean=false,click:()->Unit) {
     val fx=LocalSound.current
     val tone=modeTone(m)
     val source=remember { MutableInteractionSource() }
-    Row(modifier.heightIn(min=52.dp).springy(source).choice(on,tone,16.dp,m.ordinal*13+7)
+    Row(modifier.heightIn(min=if(slim)40.dp else 52.dp).springy(source).choice(on,tone,16.dp,m.ordinal*13+7)
         .clickable(source,null,role=Role.Tab) { fx.cue(Cue.TAP);click() }
         .semantics(mergeDescendants=true) { selected=on;contentDescription="${m.label}, $count" }
-        .padding(horizontal=10.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        .padding(horizontal=9.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         Glyph(modeGlyphs.getValue(m),if(on)NebulaInk else lerp(tone,Color.White,.25f),Modifier.size(18.dp))
         Column {
             BasicText(m.label,style=TextStyle(color=NebulaInk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,shadow=NebulaShadow),maxLines=1,
-                autoSize=TextAutoSize.StepBased(9.sp,14.sp,.5.sp))
-            Text("$count",color=NebulaInk.copy(.72f),style=numerals,fontSize=11.sp,maxLines=1)
+                softWrap=false,autoSize=TextAutoSize.StepBased(6.sp,14.sp,.25.sp))
+            if(!slim)Text("$count",color=NebulaInk.copy(.72f),style=numerals,fontSize=11.sp,maxLines=1)
         }
     }
 }
@@ -600,7 +601,7 @@ private fun soon(due:Long,now:Long):String {
     val wrong=r.ids.take(total).filterIndexed { i,id->(first.getOrNull(i) ?: 100)<100 &&
         r.ids.drop(total).indexOf(id).let { k->k<0 || (repeats.getOrNull(k) ?: 0)<100 } }.distinct()
     val exam=r.exam.isNotBlank()
-    val quick=r.label.equals("Schnellrunde",ignoreCase=true)
+    val quick=r.label.equals("Blitzrunde",ignoreCase=true) || r.label.equals("Schnellrunde",ignoreCase=true)
     val calm=LocalCalm.current
     val mind=vm.mind
     val now=remember(mind) { System.currentTimeMillis() }
@@ -688,7 +689,7 @@ private fun soon(due:Long,now:Long):String {
         Spacer(Modifier.weight(1f))
         mind.target?.let { Copy("Nächster Lernfokus · ${it.topic}",Honey,13) }
         if(wrong.isNotEmpty())Action("Unsichere wiederholen · ${wrong.size}",!vm.busy,Sea) { vm.quiz(wrong) }
-        if(quick)Action("Noch eine Schnellrunde",!vm.busy,Iris,23) {
+        if(quick)Action("Noch eine Blitzrunde",!vm.busy,Iris,23) {
             val plan=vm.quickPlan(System.currentTimeMillis())
             if(plan.isNotEmpty())vm.quick(plan.map { it.first.id })
         }
@@ -743,8 +744,9 @@ private fun soon(due:Long,now:Long):String {
 }
 
 /**
- * The round start key of the quick round: a drop of nebula with "Quiz" widely spaced above a smaller "starten", a
- * different shape from the wide start keys, so the two never compete.
+ * The round start key of the lightning round: a drop of nebula with a big lightning bolt and "starten" bent along the
+ * lower rim. Bolt and word sit inside the drop, so they wobble and slosh with it. A different shape from the wide
+ * start keys, so the two never compete.
  */
 @Composable private fun PlayDisk(ready:Boolean,start:()->Unit) {
     val source=remember { MutableInteractionSource() }
@@ -754,19 +756,28 @@ private fun soon(due:Long,now:Long):String {
     val liquid=rememberLiquid()
     val sound=LocalSound.current
     val ink=if(ready)NebulaInk else NebulaInk.copy(.6f)
-    Column(Modifier.size(84.dp).testTag("quick").springy(source,ready).jelly(liquid)
+    val measurer=androidx.compose.ui.text.rememberTextMeasurer()
+    val word=TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=12.sp,letterSpacing=1.2.sp,shadow=NebulaShadow)
+    val bolt=remember { Path().apply { moveTo(13.5f,1.5f);lineTo(4f,13.5f);lineTo(11f,13.5f);lineTo(9.5f,22.5f);lineTo(20f,9.5f);lineTo(13f,9.5f);close() } }
+    Box(Modifier.size(88.dp).testTag("quick").springy(source,ready).jelly(liquid)
         .clickable(source,null,enabled=ready) { sound.cue(Cue.START);start() }
-        .clearAndSetSemantics { contentDescription="Schnellrunde starten";role=Role.Button;if(!ready)disabled() }
+        .clearAndSetSemantics { contentDescription="Blitzrunde starten";role=Role.Button;if(!ready)disabled() }
         .liquidTouch(liquid,ready)
-        .nebula(Sky,ready,1f,amp=2.6.dp,corner=42.dp,seed=41,liquid=liquid) { slosh.value },
-        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-        BasicText("Quiz",style=TextStyle(color=ink,fontFamily=Display,fontWeight=FontWeight.ExtraBold,fontSize=19.sp,lineHeight=20.sp,
-            letterSpacing=2.4.sp,shadow=NebulaShadow,textAlign=TextAlign.Center),maxLines=1,softWrap=false,
-            autoSize=TextAutoSize.StepBased(10.sp,19.sp,.5.sp),modifier=Modifier.padding(start=2.4.dp,end=0.dp).padding(horizontal=8.dp))
-        BasicText("starten",style=TextStyle(color=ink.copy(ink.alpha*.88f),fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=12.sp,lineHeight=13.sp,
-            shadow=NebulaShadow,textAlign=TextAlign.Center),maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(7.sp,12.sp,.25.sp),
-            modifier=Modifier.padding(horizontal=12.dp))
-    }
+        .nebula(Sky,ready,1f,amp=2.6.dp,corner=44.dp,seed=41,liquid=liquid) { slosh.value }
+        .drawBehind {
+            // The bolt, a little above the middle, with a soft dark shadow so it reads on every cloud.
+            val k=size.minDimension*.42f/24f
+            val left=size.width/2-12f*k
+            val top=size.height*.42f-12f*k
+            val drop=2.dp.toPx()
+            withTransform({ translate(left,top+drop);scale(k,k,Offset.Zero) }) { drawPath(bolt,Color.Black.copy(.35f)) }
+            withTransform({ translate(left,top);scale(k,k,Offset.Zero) }) {
+                drawPath(bolt,ink)
+                drawPath(bolt,Color.White.copy(.5f),style=Stroke(.8f,join=StrokeJoin.Round))
+            }
+            // "starten" follows the curve of the lower rim.
+            arcText(measurer,"starten",word,size.minDimension/2*.7f,false)
+        })
 }
 
 /** Number with the matching singular or plural noun, e.g. "1 Frage" and "3 Fragen". */

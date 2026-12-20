@@ -616,6 +616,17 @@ class FlowTest {
         ui.onNodeWithText("Los").assertDoesNotExist()
     }
 
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f)
+    fun quizDeckFitsSmallScreensWithLargeFont() {
+        settle()
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        render("QuizDeckKlein")
+        ui.onNodeWithText("Quiz starten",substring=true).assertIsDisplayed()
+        ui.onNodeWithTag("quick").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Spiele",substring=true).assertIsDisplayed()
+    }
+
     @Test fun planetNameRevealsItsOrigin() {
         settle()
         tag("pilot-0")
@@ -822,8 +833,8 @@ class FlowTest {
         step { tune(filter.reset().copy(pace=Pace.SPRINT)) }
         tag("quick")
         val r=vm.state.round!!
-        check(r.label=="Schnellrunde" && r.ids.size==QUICK && r.clocks.all { it>0 })
-        ui.onNodeWithText("Schnellrunde").assertExists()
+        check(r.label=="Blitzrunde" && r.ids.size==QUICK && r.clocks.all { it>0 })
+        ui.onNodeWithText("Blitzrunde").assertExists()
         render("Schnellrunde")
         var k=0
         while(!vm.state.round!!.done) {
@@ -839,7 +850,7 @@ class FlowTest {
         }
         settle()
         render("SchnellrundeBilanz")
-        ui.onNodeWithText("Noch eine Schnellrunde").assertExists()
+        ui.onNodeWithText("Noch eine Blitzrunde").assertExists()
         step { tune(Filter()) }
     }
 
