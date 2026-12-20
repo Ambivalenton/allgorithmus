@@ -205,41 +205,17 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.stageLayer(t:Float,
     val h=size.height
     val c=Offset(w/2,h*.52f)
     val theta=t*6.2832f
-    val orbit=Size(w*.94f,h*.3f)
-    val tilt=-12f
+    // A calm stage: a soft glow, the small planet the pilot stands on and a few twinkling stars. No orbit lines.
     if(back) {
         drawCircle(Brush.radialGradient(listOf(accent.copy(.30f),accent.copy(.08f),Color.Transparent),c,w*.48f),w*.48f,c)
-        rotate(tilt,c) {
-            drawArc(Color.White.copy(.13f),180f,180f,false,c-Offset(orbit.width/2,orbit.height/2),orbit,style=androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
-            drawArc(accent.copy(.35f),180f,180f,false,c-Offset(w*.33f,h*.09f),Size(w*.66f,h*.18f),
-                style=androidx.compose.ui.graphics.drawscope.Stroke(1.4.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(6f,10f),-theta*40f)))
-        }
         val podium=Offset(w/2,h*.86f)
         drawOval(Color.Black.copy(.22f),podium-Offset(w*.2f,h*.02f),Size(w*.4f,h*.07f))
         world(podium-Offset(0f,h*.04f),w*.12f,1,true,lerp(accent,Color.White,.1f))
-    }
-    val moon=Offset(c.x+orbit.width/2*cos(theta),c.y+orbit.height/2*sin(theta))
-    val rotated=rotateAround(moon,c,tilt)
-    val behind=sin(theta)<0
-    if(behind==back) {
-        val r=(if(behind)5f else 7.5f).dp.toPx()
-        drawCircle(Brush.radialGradient(listOf(Color.White,accent,lerp(accent,Color.Black,.5f)),rotated-Offset(r*.4f,r*.4f),r*1.6f),r,rotated)
-    }
-    if(!back) {
-        rotate(tilt,c) {
-            drawArc(Color.White.copy(.22f),0f,180f,false,c-Offset(orbit.width/2,orbit.height/2),orbit,style=androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx()))
-            drawArc(accent.copy(.55f),0f,180f,false,c-Offset(w*.33f,h*.09f),Size(w*.66f,h*.18f),
-                style=androidx.compose.ui.graphics.drawscope.Stroke(1.6.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(6f,10f),-theta*40f)))
-        }
+    } else {
         for(k in 0 until 5) {
             val a=theta*(if(k%2==0)1 else -1)+k*1.257f
             val o=c+Offset(cos(a)*w*.36f,sin(a)*h*.33f)
             star(o,(2f+k%3).dp.toPx(),(if(k%2==0)accent else Color.White).copy(.5f+.4f*sin(theta*3+k)))
         }
     }
-}
-private fun rotateAround(p:Offset,c:Offset,degrees:Float):Offset {
-    val r=Math.toRadians(degrees.toDouble())
-    val d=p-c
-    return Offset((c.x+d.x*cos(r)-d.y*sin(r)).toFloat(),(c.y+d.x*sin(r)+d.y*cos(r)).toFloat())
 }

@@ -215,7 +215,8 @@ private fun Recipe.formula(level:Int,r:Random,others:List<String>):Formula {
         else { val word=operands[p];parts+=Part(word,p in open,if(level<=1)-1 else groupOf[p]);p++ }
     }
     val slots=parts.filter { it.slot }.map { it.text }
-    val decoys=(others-slots.toSet()).shuffled(r).take(level+1)+(if(level>=3)(operators-slots.toSet()).shuffled(r).take(1) else emptyList())
+    // Decoys never repeat a word that already stands in the formula, open or not.
+    val decoys=(others-operands.toSet()-name.removeSuffix(" =")).shuffled(r).take(level+1)+(if(level>=3)(operators-slots.toSet()).shuffled(r).take(1) else emptyList())
     return Formula(name,parts,(slots+decoys).shuffled(r))
 }
 

@@ -105,6 +105,36 @@ class VoyageTest {
         }
     }
 
+    /** In the first systems one wrong answer, wherever it happens, never decides a fight: also on gas giants and at top difficulty. */
+    @Test fun earlyGoalsSurviveOneMissAnywhere() {
+        check(forgiving(listOf(60,60,60,60),4,4,false,false)==210.0)
+        val mind=Mind(bank,emptyList())
+        var fights=0
+        for(seed in 1..20)for(system in 1..FORGIVING_SYSTEMS)for(miss in 0..3) {
+            val base=voyage(seed,Pilot.BIT,Tour.ENDLESS,0,emptySet(),0L,"miss").copy(modules=emptyList(),system=system,ease=1.5)
+            for(body in base.open) {
+                var v=base.copy(site=body.index).enter(mind,0L)
+                val f0=v.fight!!
+                if(f0.rules.isNotEmpty())continue
+                fun value(c:Card)=v.printed(c,byId.getValue(c.id),0).let { (e,x)->e*x }
+                val all=f0.hand+f0.draw
+                val chosen=all.take(f0.hand.size+f0.swaps).sortedByDescending { value(it) }.take(f0.turns).map { it.uid }.toSet()
+                var turn=0
+                while(v.phase==Phase.FIGHT) {
+                    val f=v.fight!!
+                    val missing=chosen.size-f.hand.count { it.uid in chosen }-f.played.size
+                    if(missing>0 && f.swaps>0 && f.hand.any { it.uid !in chosen }) { v=v.swap(f.hand.first { it.uid !in chosen }.uid);continue }
+                    val next=f.hand.filter { it.uid in chosen }.minByOrNull { value(it) } ?: f.hand.first()
+                    v=v.play(next.uid).resolve(byId.getValue(next.id),if(turn==miss)0 else 100)
+                    turn++
+                }
+                check(v.outcome?.won==true) { "Seed $seed, System $system, ${body.kind}, Fehler in Zug ${miss+1}: ${v.outcome?.score} von ${f0.target}" }
+                fights++
+            }
+        }
+        check(fights>=200) { "nur $fights Kämpfe geprüft" }
+    }
+
     /** Every moon game deals solvable tasks at every level, and the computed answers are right. */
     @Test fun moonGamesDealSolvableTasks() {
         val lex=(0 until 80).map { i->
@@ -226,7 +256,8 @@ class VoyageTest {
                 check(all.map { it.uid }.toSet().size==all.size && dealt.nextUid>all.maxOf { it.uid })
                 check(all.all { it.id in byId } && all.count { it.seal==Seal.FOCUS }<=1)
                 check(all.all { it.seal==Seal.NEW || it.seal==Seal.FOCUS })
-                check(f.turns==dealt.turnsFor(f.rules) && f.target==v.target())
+                // Early goals may sit below the target so that one wrong answer still wins.
+                check(f.turns==dealt.turnsFor(f.rules) && f.target<=v.target() && (v.system>FORGIVING_SYSTEMS || f.target>0))
                 // The first two systems stay away from open cases.
                 if(Rule.CLIENT !in f.rules && Rule.COMMISSION !in f.rules)check(all.none { it.format==Format.FREE })
                 if(Rule.CONTROLLER in f.rules)check(all.all { it.format==Format.NUMBER || it.format==Format.TYPED })
