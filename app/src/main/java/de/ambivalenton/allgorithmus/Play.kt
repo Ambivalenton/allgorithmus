@@ -340,7 +340,11 @@ private fun shapeOf(level:Int)=when(level) {
         } else {
             val end=r.results.size==r.ids.size && !vm.relearns(r)
             val tone=if(q.open)Iris else if(answered)Sea else Rose
-            FeedbackDock(message,tone,answered,q.open,r,q,v?.pilot,if(r.newDay)s else null) {
+            val skipped=last?.skipped ?: (!r.expired && r.answer.isBlank())
+            val correct=last?.correct ?: answered
+            val count=if(last!=null && v!=null){if(correct)v.stats.right else v.stats.miss} else r.results.size
+            val reaction=answerMood(correct,skipped,count)
+            FeedbackDock(message,tone,answered,q.open,r,q,v?.pilot?.takeIf { r.game },reaction,if(r.newDay)s else null) {
                 Action(when {
                     r.moon->"Zum Shop"
                     r.game && v?.phase==Phase.RESULT->"Zur Auswertung"
@@ -556,7 +560,7 @@ private val Cool=listOf(Color(0xff5d7bd8),Color(0xff8a6ee0),Color(0xff3fb3c4),Co
  * After the check: verdict, explanation and the way on stay together at the bottom, always in view. Nobody has to
  * scroll to learn why an answer was right or wrong.
  */
-@Composable private fun FeedbackDock(message:String,tone:Color,ok:Boolean,open:Boolean,r:Round,q:Exercise,pilot:Pilot?,day:Save?,action:@Composable ()->Unit) {
+@Composable private fun FeedbackDock(message:String,tone:Color,ok:Boolean,open:Boolean,r:Round,q:Exercise,pilot:Pilot?,mood:Mood,day:Save?,action:@Composable ()->Unit) {
     val calm=LocalCalm.current
     val rise=remember(r.seed,r.index) { Animatable(if(calm)1f else 0f) }
     LaunchedEffect(rise) { if(!calm)rise.animateTo(1f,spring(.8f,330f)) }
@@ -565,10 +569,8 @@ private val Cool=listOf(Color(0xff5d7bd8),Color(0xff8a6ee0),Color(0xff3fb3c4),Co
         .clip(shape).background(Panel.copy(.9f)).border(1.dp,tone.copy(.4f),shape).padding(14.dp)
         .semantics(mergeDescendants=false) { liveRegion=LiveRegionMode.Polite },verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            if(ok && !open && pilot!=null) {
-                val pop=remember{Animatable(if(calm)1f else .5f)}
-                LaunchedEffect(Unit){if(!calm)pop.animateTo(1f,spring(.5f,305f))}
-                Mascot(pilot,Modifier.size(36.dp).graphicsLayer { scaleX=pop.value;scaleY=scaleX },mood=Mood.CHEER)
+            if(pilot!=null) {
+                Mascot(pilot,Modifier.size(38.dp).testTag("feedback-pilot"),mood=mood)
             } else Box(Modifier.size(28.dp).background(tone,CircleShape),contentAlignment=Alignment.Center) {
                 Glyph(if(open)18 else if(ok)5 else 6,Ink,Modifier.size(16.dp))
             }
