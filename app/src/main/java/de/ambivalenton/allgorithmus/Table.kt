@@ -38,6 +38,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -429,7 +430,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 }
 
 /** A landing site: what it trains, what it costs, what it pays. Open on the sky, without a frame. */
-@Composable private fun PlanetCard(vm:Cabin,v:Voyage,b:Body,due:Int) {
+@Composable private fun PlanetCard(vm:Cabin,v:Voyage,b:Body,due:Int,go:(()->Unit)->Unit) {
     val tone=subjectTone(b.subject)
     val sky=v.here
     val reward=if(v.comet>=2 && b.kind==Stop.SMALL)0 else b.kind.reward
@@ -452,15 +453,16 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             Readout(G.COIN,"Beute",if(b.kind==Stop.DWARF)"Paket" else "+$reward",Sea,Modifier.weight(1f))
             Readout(G.MOON,"Monde",if(b.moonCount==0)"keine" else "${b.moonCount}",Milk,Modifier.weight(1f))
         }
-        if(b.moons.isNotEmpty())Text("Nach dem Kampf erreichbar: "+b.moons.joinToString(" · ") { it.title },color=Haze,fontSize=12.sp,lineHeight=16.sp,
+        if(b.moons.isNotEmpty())Text("Im Orbit: "+b.moons.joinToString(" · ") { it.title },color=Haze,fontSize=12.sp,lineHeight=16.sp,
             maxLines=1,overflow=TextOverflow.Ellipsis)
         if(b.gloss.isNotEmpty())Text(b.gloss,color=Haze.copy(.8f),fontSize=11.sp,lineHeight=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
     }
-    Action("Landen",vm.hasGame && !vm.busy,Iris,23){vm.enter(b.index)}
+    // A planet with moons opens its orbit first, one without is landed on straight away. Either way the rocket flies there.
+    Action(if(b.moons.isNotEmpty())"Anfliegen" else "Landen",vm.hasGame && !vm.busy,Iris,23){ go { vm.approach(b.index) } }
 }
 
 /** The centre: the rival of the chosen star, the singularity or the examination board. */
-@Composable private fun StarCard(vm:Cabin,v:Voyage) {
+@Composable private fun StarCard(vm:Cabin,v:Voyage,go:(()->Unit)->Unit) {
     val rivals=v.rivalsAt(v.system)
     val rival=v.rivalAt(v.system)
     val boss=rivalOf(rival) ?: return
@@ -493,7 +495,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             if(cls!=null && !exam)Readout(19,"Klasse",cls.letter,Color(cls.tone),Modifier.weight(1f))
         }
     }
-    Action("Herausfordern",vm.hasGame && !vm.busy,tint,23){vm.enter()}
+    Action("Herausfordern",vm.hasGame && !vm.busy,tint,23){ go { vm.enter() } }
 }
 
 /** The system map: the living orrery on top, the chosen target below. */
@@ -508,6 +510,19 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val due=remember(vm.mind,v.system,v.stop) { vm.mind.dueBySubject(System.currentTimeMillis()) }
     val open=v.open
     val target=if(centre)null else open.firstOrNull { it.index==v.site } ?: v.suggestion { due[it] ?: 0 }
+    // The rocket flies the course before the next screen opens. With reduced motion it arrives at once.
+    val flight=remember(v.system,v.stop,v.nonce) { Animatable(0f) }
+    val calmFlight=LocalCalm.current
+    val scope=rememberCoroutineScope()
+    val go:(()->Unit)->Unit={ arrive->
+        if(!flight.isRunning && !vm.busy) {
+            if(calmFlight)arrive() else scope.launch {
+                flight.snapTo(0f)
+                flight.animateTo(1f,tween(1250,easing=LinearEasing))
+                arrive()
+            }
+        }
+    }
     // The sky takes the room the screen leaves: on a phone the whole map, target and landing key fit without scrolling.
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val viewport=maxHeight-22.dp
@@ -532,7 +547,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
       },sky={
         // The sky runs from edge to edge, the arrow keys keep the margins of the screen.
         Box(Modifier.fillMaxWidth().bleed(20.dp)) {
-            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy)vm.select(it) },Modifier.fillMaxSize(),rivals)
+            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals) { flight.value }
             Box(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
             if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Stern",Modifier.align(Alignment.BottomCenter)) { vm.select(it) }
             else if(target!=null && open.size>1)MapArrows(open.indexOfFirst { it.index==target.index }.coerceAtLeast(0),open.size,"Planet",
@@ -553,7 +568,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         },label="Ziel") { k->
             val body=if(k>=0)sky.bodies.firstOrNull { it.index==k } else null
             Column(verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                if(body!=null)PlanetCard(vm,v,body,due[body.subject] ?: 0) else StarCard(vm,v)
+                if(body!=null)PlanetCard(vm,v,body,due[body.subject] ?: 0,go) else StarCard(vm,v,go)
             }
         }
       })
@@ -827,11 +842,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 }
 @Composable fun MoonView(vm:Cabin,v:Voyage) {
     if(v.moon==Moon.LAB) { Cipher(vm,v);return }
-    Screen {
-        Title("Mond · ${v.moon?.title ?: ""}",28)
-        Copy("Die Mondaufgabe ist nicht mehr verfügbar.",Milk)
-        Action("Weiter zum Shop",!vm.busy){vm.cipher(-1)}
-    }
+    MoonLanding(vm,v)
 }
 @Composable private fun Cipher(vm:Cabin,v:Voyage) {
     val riddle=remember(v.nonce) { v.riddle() }
@@ -910,7 +921,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         if(!sent) {
             Action("Lösung senden",!vm.busy && value>=0,Sea,5) { sent=true;fx.cue(if(right)Cue.SPARK else Cue.LEARN) }
             TextButton({vm.cipher(-1)},Modifier.fillMaxWidth()){Text("Ohne Lösung weiter",color=Haze)}
-        } else Action("Weiter zum Shop",!vm.busy,Iris) { vm.cipher(value) }
+        } else Action(v.afterMoon,!vm.busy,Iris) { vm.cipher(value) }
     }
 }
 

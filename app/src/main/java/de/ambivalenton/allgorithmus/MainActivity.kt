@@ -457,7 +457,11 @@ val LocalLoot=staticCompositionLocalOf<(Int,Color)->Unit> { { _,_->} }
     Box(Modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalLoot provides { g,c-> if(!calmSky)loot=g to c }) {
         AnimatedContent(s,contentKey={routeOf(it.voyage)},transitionSpec={
-            val landing=initialState.voyage?.phase==Phase.MAP && targetState.voyage?.phase==Phase.FIGHT
+            // Every arrival of the rocket dives in: system to planet, orbit to planet or moon, the route to its moon.
+            val before=initialState.voyage?.phase
+            val after=targetState.voyage?.phase
+            val landing=(before==Phase.MAP && (after==Phase.FIGHT || after==Phase.ORBIT)) ||
+                (before==Phase.ORBIT && (after==Phase.FIGHT || after==Phase.MOON)) || (before==Phase.ROUTE && after==Phase.MOON)
             when {
                 s.calm->fadeIn(tween(90)) togetherWith fadeOut(tween(70))
                 // Landing is a camera dive: the system rushes towards you, the table rises out of it.
@@ -475,6 +479,7 @@ val LocalLoot=staticCompositionLocalOf<(Int,Color)->Unit> { { _,_->} }
                 w.phase==Phase.FIGHT->Table(vm,data,w,lab)
                 w.phase==Phase.RESULT->Debrief(vm,w)
                 w.phase==Phase.ROUTE->Crossroads(vm,w)
+                w.phase==Phase.ORBIT->OrbitView(vm,data,w)
                 w.phase==Phase.MOON->MoonView(vm,w)
                 w.phase==Phase.SHOP->ShopView(vm,data,w)
                 else->RunSummary(vm,data,w)

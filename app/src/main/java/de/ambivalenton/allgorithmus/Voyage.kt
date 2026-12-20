@@ -51,7 +51,13 @@ const val EXAM_EVERY=4
     ICE("Eisriese",1.25,4,"Mittlerer Kampf, ein bis drei Monde"),
     DWARF("Zwergplanet",.6,0,"Kurzer, leichter Kampf · Belohnung: ein Paket")
 }
-@Serializable enum class Phase { MAP, FIGHT, RESULT, ROUTE, MOON, SHOP, OVER }
+@Serializable enum class Phase { MAP, FIGHT, RESULT, ROUTE, MOON, SHOP, OVER, ORBIT }
+
+/**
+ * The stay at a planet with moons: the rocket parks in its orbit. The planet is landed on once ([landed]), and the
+ * fuel reaches one of its moons ([moon], its index in the planet's list), before or after the landing.
+ */
+@Serializable data class Orbit(val planet:Int,val landed:Boolean=false,val moon:Int=-1)
 @Serializable enum class StepKind { BASE, CHAIN, SEAL, STREAK, MODULE, EDITION, PENALTY, SHIELD, MONEY, RESULT }
 
 @Serializable data class Card(val uid:Int,val id:String,val format:Format,val seal:Seal=Seal.NONE,val edition:Edition=Edition.NONE,
@@ -164,7 +170,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     val nextUid:Int=1,val fights:Int=0,val mix:List<String> = emptyList(),val lastFormat:Format?=null,val streak:Int=0,
     val lastEnergy:Double=0.0,val cards:Int=0,val score:Double=0.0,val stats:Stats=Stats(),
     val nonce:Int=0,val started:Long=0,val tutorial:Boolean=false,val discovered:Set<String> = emptySet(),
-    val site:Int=-1,val visited:List<Int> = emptyList(),val sun:Int=0,val moons:List<Moon> = emptyList(),
+    val site:Int=-1,val visited:List<Int> = emptyList(),val sun:Int=0,val moons:List<Moon> = emptyList(),val orbit:Orbit?=null,
     /** The running difficulty: above 1 after goals beaten by far, below 1 after close calls and defeats. */
     val ease:Double=1.0
 ) {
@@ -312,7 +318,7 @@ private fun formatOf(q:Exercise,known:Double,system:Int=1)=when(q.kind) {
 
 /** The learning model fills the deck. Rivals and planets only shift which part of the course it draws from. */
 fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
-    require(phase==Phase.MAP && pack==null)
+    require((phase==Phase.MAP || phase==Phase.ORBIT && orbit?.landed==false) && pack==null)
     val rival=rivalAt(system,stop)
     val rules=rulesFor(rival)
     val boss=rivalOf(rival)
@@ -745,6 +751,10 @@ private fun Voyage.finish(won:Boolean):Voyage {
 fun Voyage.proceed():Voyage {
     require(phase==Phase.RESULT)
     if(hulls<=0)return copy(phase=Phase.OVER,finale=Finale(false,system,stop),fight=null,pack=null)
+    // Back in the planet's orbit: a moon is still in reach if none was visited before the landing.
+    val o=orbit
+    if(o!=null && fight?.stop!=Stop.SUN && fight?.site==o.planet)
+        return if(o.moon<0)copy(phase=Phase.ORBIT,fight=null,orbit=o.copy(landed=true),nonce=nonce+1) else copy(fight=null,orbit=null).openShop(0)
     val options=moonOptions()
     // A planet without moons leads straight to the shop, with the discount for the direct route.
     if(options.isEmpty())return copy(fight=null,moons=emptyList()).openShop(1)
@@ -758,6 +768,40 @@ fun Voyage.moonOptions():List<Moon> {
     return options.filter { it!=Moon.ECHO || revenge.isNotEmpty() }
 }
 
+/**
+ * Flies to a planet. One with moons opens its orbit, where the rocket chooses between the planet and a moon.
+ * A planet without moons is landed on straight from the system: the caller enters the fight instead.
+ */
+fun Voyage.approach(index:Int):Voyage {
+    require(phase==Phase.MAP && stop<2 && pack==null)
+    val v=if(site!=index)select(index) else this
+    val b=v.open.first { it.index==index }
+    require(b.moons.isNotEmpty()){"Dieser Planet hat keine Monde."}
+    return v.copy(phase=Phase.ORBIT,orbit=Orbit(index),nonce=nonce+1)
+}
+/** The planet of the current orbit. */
+val Voyage.orbiting get()=orbit?.let { here.bodies.getOrNull(it.planet) }
+/** Lands on moon [index] of the orbited planet. The fuel reaches one moon per planet. */
+fun Voyage.visitMoon(index:Int):Voyage {
+    val o=orbit
+    require(phase==Phase.ORBIT && o!=null && o.moon<0)
+    val m=orbiting!!.moons[index]
+    return copy(phase=Phase.MOON,moon=m,orbit=o.copy(moon=index),nonce=nonce+1)
+}
+/**
+ * Leaves the orbit. Before anything happened the rocket returns to the system; after the landing it flies on to
+ * the shop, with the discount of the direct route when no moon was visited.
+ */
+fun Voyage.leaveOrbit():Voyage {
+    val o=orbit
+    require(phase==Phase.ORBIT && o!=null)
+    if(!o.landed) {
+        require(o.moon<0){"Erst landen: Der Planet wartet."}
+        return copy(phase=Phase.MAP,orbit=null,nonce=nonce+1)
+    }
+    return copy(orbit=null).openShop(if(o.moon<0)1 else 0)
+}
+
 fun Voyage.chooseRoute(viaMoon:Boolean,index:Int=0):Voyage {
     require(phase==Phase.ROUTE)
     if(!viaMoon)return openShop(1)
@@ -767,14 +811,18 @@ fun Voyage.chooseRoute(viaMoon:Boolean,index:Int=0):Voyage {
         else->copy(phase=Phase.MOON,moon=chosen)
     }
 }
-fun Voyage.moonDone(success:Boolean):Voyage {
+/**
+ * Ends the moon's game. [score] counts the correct answers of a lightning round (one spark each, at most eight);
+ * the other games only know [success]. Before the landing the rocket returns to the planet's orbit.
+ */
+fun Voyage.moonDone(success:Boolean,score:Int=-1):Voyage {
     require(phase==Phase.MOON)
     val r=rng(61)
     var v=this
     if(success)v=when(moon!!) {
         Moon.STATION->if(hulls<hullsMax)copy(hulls=hulls+1) else copy(funds=funds+4)
         Moon.FOUND->copy(funds=funds+6)
-        Moon.RUSH->copy(funds=funds+8)
+        Moon.RUSH->copy(funds=funds+(if(score<0)8 else score.coerceAtMost(8)))
         Moon.LAB->Format.entries[r.nextInt(Format.entries.size)].let { copy(stars=stars+(it to (stars[it] ?: 0)+1)) }
         Moon.WORKSHOP->{
             val plain=modules.indices.filter { modules[it].edition==Edition.NONE }
@@ -786,7 +834,9 @@ fun Voyage.moonDone(success:Boolean):Voyage {
         }
         Moon.ECHO->this
     }
-    return v.openShop(0)
+    val o=orbit
+    if(o!=null && !o.landed)return v.copy(phase=Phase.ORBIT,moon=null,nonce=nonce+1)
+    return v.copy(orbit=null).openShop(0)
 }
 /** How a lab riddle is answered: eight bit switches, digit wheels in base 16 or 8, or one of four choices. */
 enum class RiddleInput(val base:Int,val digits:Int) { BITS(2,8), HEX(16,2), OCTAL(8,3), CHOICE(0,0) }
@@ -961,7 +1011,7 @@ fun Voyage.leave():Voyage {
         else->system to stop+1
     }
     val fresh=sys!=system
-    return copy(phase=Phase.MAP,shop=null,outcome=null,system=sys,stop=st,site=-1,moons=emptyList(),
+    return copy(phase=Phase.MAP,shop=null,outcome=null,system=sys,stop=st,site=-1,moons=emptyList(),orbit=null,
         visited=if(fresh)emptyList() else visited,sun=if(fresh)0 else sun)
 }
 /** Chooses the landing site, or at the centre the star whose rival is challenged. */
