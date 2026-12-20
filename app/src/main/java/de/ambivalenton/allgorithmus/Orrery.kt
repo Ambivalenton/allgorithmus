@@ -455,11 +455,11 @@ internal fun flightEase(x:Float):Float {
 }
 
 /** A small rocket: a cream hull with a blue window, red fins and a flickering flame. [heading] in radians. */
-fun DrawScope.rocket(o:Offset,heading:Float,t:Float,scale:Float=1f) {
+fun DrawScope.rocket(o:Offset,heading:Float,t:Float,scale:Float=1f,thrust:Float=1f) {
     val u=1.dp.toPx()*scale
     rotate(Math.toDegrees(heading.toDouble()).toFloat()+90f,o) {
-        val flame=7f+2.5f*sin(t*23f)+1.5f*sin(t*37f)
-        drawPath(Path().apply { moveTo(o.x-3*u,o.y+6*u);quadraticTo(o.x,o.y+(6+flame*2)*u,o.x+3*u,o.y+6*u);close() },
+        val flame=(7f+2.5f*sin(t*23f)+1.5f*sin(t*37f))*thrust
+        if(thrust>0f)drawPath(Path().apply { moveTo(o.x-3*u,o.y+6*u);quadraticTo(o.x,o.y+(6+flame*2)*u,o.x+3*u,o.y+6*u);close() },
             Brush.verticalGradient(listOf(Color(0xffffd27a),Color(0xffff6476).copy(.0f)),o.y+5*u,o.y+(6+flame*1.6f)*u))
         drawPath(Path().apply { moveTo(o.x-4.5f*u,o.y+5*u);lineTo(o.x-7*u,o.y+9*u);lineTo(o.x-2*u,o.y+6.5f*u);close() },Color(0xffff6476))
         drawPath(Path().apply { moveTo(o.x+4.5f*u,o.y+5*u);lineTo(o.x+7*u,o.y+9*u);lineTo(o.x+2*u,o.y+6.5f*u);close() },Color(0xffff6476))

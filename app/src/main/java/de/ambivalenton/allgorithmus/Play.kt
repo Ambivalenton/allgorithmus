@@ -82,6 +82,7 @@ private fun shapeOf(level:Int)=when(level) {
 @Composable internal fun ExercisePage(vm:Cabin,s:Save,dossierView:DossierViewState,exit:()->Unit) {
     val r=s.round ?: return
     if(r.done) { Summary(vm,r);return }
+    if(r.gameDue) { QuizGame(vm,r);return }
     val q=vm.mind.byId[r.current] ?: return
     val v=s.voyage?.takeIf { r.game }
     val fight=v?.fight?.takeIf { !r.moon }

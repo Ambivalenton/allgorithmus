@@ -34,3 +34,7 @@ Jeder Mond spielt eines von 20 Minispielen in einer von drei Stufen. Welches Spi
 | Reihenfolge | Reihenfolge | kurze Abläufe | lange Abläufe, 1 Fehler |
 
 Höhere Stufen erlauben weniger Fehler und zahlen mehr: An der Station gibt es zur Hülle 3 oder 6 Funken dazu, im Fundbüro 4, 6 oder 9 Funken, in der Eile bis zu 5, 8 oder 12 Funken, im Labor auf Stufe 3 zwei Sternkarten und in der Werkstatt Chrom, Nebel oder Polarlicht.
+
+## Im Quiz
+
+Unter „Spiele“ auf der Quiz-Seite: „Gemischt“ setzt nach etwa jeder vierten Frage ein Zwischenspiel ein, das von Stufe 1 an schwerer wird. „Nur Spiele“ startet eine Runde mit bis zu 10 Minispielen, deren Stufe von 1 bis 3 steigt. Gewählte Fächer bestimmen die Spiele mit. Ergebnisse zählen nur für die Runde, das Lernprofil bleibt unberührt.
