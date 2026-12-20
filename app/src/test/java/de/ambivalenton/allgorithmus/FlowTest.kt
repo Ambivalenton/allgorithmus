@@ -564,6 +564,70 @@ class FlowTest {
     }
 
     /** With a large system font the shop compacts its counter, and the keys at the bottom keep their full size. */
+    /** Renders a few frames of an animation with the clock held, then lets it run again. */
+    private fun frames(name:String,vararg at:Long,action:()->Unit) {
+        ui.mainClock.autoAdvance=false
+        try {
+            action()
+            var now=0L
+            for((i,t) in at.withIndex()) { ui.mainClock.advanceTimeBy(t-now);now=t;render("$name-$i") }
+        } finally { ui.mainClock.autoAdvance=true }
+        settle()
+    }
+
+    @Test fun bubblesGrowOutOfModulesGoodsAndBadges() {
+        settle()
+        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L).copy(modules=listOf(Owned(1,"taschenrechner"),Owned(2,"glossar")))
+        step { travel(base.copy(phase=Phase.ROUTE,moon=Moon.LAB,moons=listOf(Moon.LAB),funds=12)) }
+        tag("route-shop")
+        check(vm.state.voyage!!.phase==Phase.SHOP)
+        render("Shop-Blasen")
+        // A module on the counter grows into its bubble and shrinks back into the medium.
+        frames("Blase-Modul",60,160,320,900) { ui.onNodeWithTag("offer-0").performClick() }
+        ui.onNodeWithText("Fachbegriff").assertIsDisplayed()
+        frames("Blase-Modul-zu",60,160,320,900) { ui.onNodeWithContentDescription("Schließen").performClick() }
+        ui.onNodeWithText("Fachbegriff").assertDoesNotExist()
+        // A smaller good explains itself and can be bought inside its bubble.
+        val other=vm.state.voyage!!.shop!!.offers.indexOfFirst { it.kind!=OfferKind.MODULE }
+        frames("Blase-Ware",120,900) { ui.onNodeWithTag("offer-$other").performClick() }
+        ui.onNodeWithText("Du ziehst drei",substring=true).assertIsDisplayed()
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        settle()
+        // A module on board: its bubble offers to sell it.
+        frames("Blase-Inventar",120,900) { ui.onNodeWithTag("module-0").performClick() }
+        ui.onNodeWithText("Verkaufen",substring=true).assertIsDisplayed()
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        settle()
+        // The badges of the heads-up display explain hulls and Funken.
+        frames("Blase-Huelle",900) { ui.onNodeWithContentDescription("Hüllen",substring=true).performClick() }
+        ui.onNodeWithText("Hüllen",substring=true).assertExists()
+    }
+
+    @Test @Config(qualifiers="w411dp-h890dp-port-xxhdpi",fontScale=1.3f)
+    fun quizDeckFitsWithLargeFont() {
+        settle()
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        render("QuizDeckGrosseSchrift")
+        // The start key, every filter key with its name and the answer setting stay whole on one screen.
+        ui.onNodeWithText("Quiz starten",substring=true).assertIsDisplayed()
+        for(key in listOf("Fächer","Prüfung","Typen","Spiele"))ui.onNodeWithContentDescription(key,substring=true).assertIsDisplayed()
+        ui.onNodeWithText("Antwort").assertIsDisplayed()
+        ui.onNodeWithText("Los").assertDoesNotExist()
+    }
+
+    @Test fun planetNameRevealsItsOrigin() {
+        settle()
+        tag("pilot-0")
+        tag("tour-ENDLESS")
+        tap("Reise starten")
+        val b=vm.state.voyage!!.body()
+        ui.onNodeWithText("Im Orbit",substring=true).assertDoesNotExist()
+        if(b.gloss.isBlank())return
+        frames("Namensherkunft",250,900,7000) { ui.onNodeWithTag("planet-name").performClick() }
+        ui.onNodeWithText(b.gloss).assertDoesNotExist()
+    }
+
     @Test @Config(fontScale=1.6f)
     fun shopKeysKeepTheirSizeWithLargeFont() {
         settle()

@@ -2,6 +2,19 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.6
+
+- **Blasen statt Listen:** Wer im Shop oder an Bord auf ein Modul tippt, sieht es sich verwandeln: Die Form der SD-Karte, Diskette oder CD zerfließt zu einer runden, flüssigen Blase und wächst zu einem kleinen Fenster heran. Darin steht, was das Modul kann, und dort kaufst oder verkaufst du es. Ein Tipp daneben oder auf das × lässt die Blase federnd zur ursprünglichen Form zurückschrumpfen.
+- **Sternenpaket, Werkzeugkiste, Schreibtisch und Co.** sind jetzt fluide Knöpfe in eigener Farbe. Antippen öffnet ihre Blase mit einer verständlichen Erklärung und dem Kauf-Knopf.
+- **Kopfleiste:** Herzen (rötlich), Serie und Funken (golden) sind kleine fluide Tropfen. Ein Tipp erklärt in einer Blase, was sie bedeuten.
+- **Große flüssige Pfeile** bei der Charakterwahl, auf der Sternenkarte und im Orbit, ohne Kreis drumherum.
+- **Minispiele belohnen:** Ist ein Spiel gelöst, springt eine leuchtende Blase hoch, deine Figur jubelt und die Belohnungen ploppen nacheinander auf.
+- **Die Rivalen gucken böse:** Sterne und Bosse haben finstere Augenbrauen und einen grimmigen Mund.
+- **Aufgeräumt:** Am Kartentisch steht keine Regelzeile mehr. Auf der Sternenkarte stehen Regeln nur noch als kleiner Tropfen mit ihrem Namen, ein Tipp erklärt sie. Die Planetenwahl zeigt nicht mehr „Im Orbit“ und die Namensherkunft. Die steckt jetzt als Überraschung im Planetennamen: Antippen lässt ihn in zufällige Zeichen zerfallen.
+- **Kein Zurück aus dem Orbit:** Wer einen Planeten anfliegt, hat sich entschieden. „Zurück ins System“ ist entfallen.
+- **Quiz:** Die fünf Filter unten sind fluide Knöpfe, farblos, solange nichts gewählt ist, und bunt, sobald etwas gefiltert wird. Ihre Namen und „Antwort“ werden auch bei großer Schrift nicht mehr abgeschnitten, und der Startknopf bleibt sichtbar. Der runde Knopf der Schnellrunde heißt jetzt „Quiz starten“, ohne Rakete und ohne „Los“ darunter.
+- **Überall fluide:** Auch die runden Knöpfe oben, die Kurswahl vor dem Shop, Werkzeuge und die Kartenwahl in Paketen sind jetzt flüssige Tropfen.
+
 ## 1.1.5
 
 - **Leichterer Start:** In den ersten drei Systemen ist jedes Ziel auch mit einer falschen Antwort noch erreichbar, egal in welchem Zug sie passiert. Auch Gasriesen setzen am Anfang kein Ziel mehr, das nur ohne Fehler zu schaffen ist.
