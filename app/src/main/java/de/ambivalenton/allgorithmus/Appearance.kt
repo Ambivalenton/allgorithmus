@@ -45,13 +45,20 @@ private val bright @Composable get()=Night.luminance()>.5f
 val Volt @Composable get()=if(bright)Color(0xff0b5fa5) else Color(0xff62c6ff)
 val Flare @Composable get()=if(bright)Color(0xffc0243c) else Color(0xffff6476)
 val Lime @Composable get()=if(bright)Color(0xff3c6a12) else Color(0xffb9ec85)
+/** The warmer red of additive multiplier modules, next to the crimson of factors. */
+val Ember @Composable get()=if(bright)Color(0xffa8431a) else Color(0xffff9466)
+/** A clear violet for rule breakers, so they stand apart from the neutral frame. */
+val Orchid @Composable get()=if(bright)Color(0xff5b3cb0) else Color(0xffb89cff)
 val palette @Composable get()=listOf(Iris,Sea,Honey,if(bright)Color(0xff075a94) else Color(0xff94ceff),
     Rose,if(bright)Color(0xff954000) else Color(0xffffaf82))
 
-/** Module families: colour and emblem shape tell them apart, also without colour vision. */
+/**
+ * Module families: colour, emblem and medium tell them apart, also without colour vision. Whatever raises energy is
+ * blue, whatever raises the multiplier is red, the rest has clear colours of its own.
+ */
 @Composable fun tint(f:Family)=when(f) {
-    Family.ENERGY->Volt; Family.FOCUS->Flare; Family.MULTIPLIER->Honey
-    Family.ECONOMY->Sea; Family.RULE->Iris; Family.GROWTH->Lime
+    Family.ENERGY->Volt; Family.FOCUS->Ember; Family.MULTIPLIER->Flare
+    Family.ECONOMY->Honey; Family.RULE->Orchid; Family.GROWTH->Lime
 }
 @Composable fun tint(r:Rarity)=when(r) { Rarity.COMMON->Haze; Rarity.RARE->Volt; Rarity.EPIC->Iris; Rarity.LEGENDARY->Honey }
 @Composable fun tint(s:Seal)=when(s) { Seal.FOCUS->Flare; Seal.DUE->Honey; Seal.REMATCH->Rose; Seal.NEW->Sea; Seal.NONE->Haze }

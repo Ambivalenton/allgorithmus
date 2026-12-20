@@ -2,10 +2,10 @@ package de.ambivalenton.allgorithmus
 
 import kotlinx.serialization.Serializable
 
-/** Six families, recognisable by colour and by the shape of their emblem. */
-enum class Family(val title:String,val shape:String) {
-    ENERGY("Energie","rund"), FOCUS("Multiplikator +","Raute"), MULTIPLIER("Multiplikator ×","Stern"),
-    ECONOMY("Wirtschaft","Münze"), RULE("Regelbrecher","Pfeil"), GROWTH("Wachstum","Spirale")
+/** Six families, recognisable by colour, by the shape of their emblem and on the rail by their storage medium. */
+enum class Family(val title:String) {
+    ENERGY("Energie"), FOCUS("Multiplikator +"), MULTIPLIER("Multiplikator ×"),
+    ECONOMY("Wirtschaft"), RULE("Regelbrecher"), GROWTH("Wachstum")
 }
 enum class Rarity(val title:String,val weight:Int) { COMMON("Gewöhnlich",70), RARE("Selten",25), EPIC("Episch",5), LEGENDARY("Legendär",0) }
 
@@ -204,7 +204,7 @@ val earlyRivals=listOf(1,2,3,4,5,6,7,11,12,26,27)
 }
 
 @Serializable enum class PackKind(val title:String,val text:String,val price:Int) {
-    STARS("Sternenpaket","Wähle eine von drei Sternkarten.",4),
-    TOOLS("Werkzeugkiste","Wähle eines von drei Werkzeugen.",4),
-    MODULES("Modulpaket","Wähle eines von drei Modulen. Seltene Editionen möglich.",6)
+    STARS("Sternenpaket","Eine von drei Sternkarten.",4),
+    TOOLS("Werkzeugkiste","Eines von drei Werkzeugen.",4),
+    MODULES("Modulpaket","Eines von drei Modulen, auch seltene.",6)
 }
