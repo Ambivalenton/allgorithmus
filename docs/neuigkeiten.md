@@ -12,7 +12,7 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Die Rivalen gucken böse:** Sterne und Bosse haben finstere Augenbrauen und einen grimmigen Mund.
 - **Aufgeräumt:** Am Kartentisch steht keine Regelzeile mehr. Auf der Sternenkarte stehen Regeln nur noch als kleiner Tropfen mit ihrem Namen, ein Tipp erklärt sie. Die Planetenwahl zeigt nicht mehr „Im Orbit“ und die Namensherkunft. Die steckt jetzt als Überraschung im Planetennamen: Antippen lässt ihn in zufällige Zeichen zerfallen.
 - **Kein Zurück aus dem Orbit:** Wer einen Planeten anfliegt, hat sich entschieden. „Zurück ins System“ ist entfallen.
-- **Quiz:** Die fünf Filter unten sind fluide Knöpfe, farblos, solange nichts gewählt ist, und bunt, sobald etwas gefiltert wird. Ihre Namen und „Antwort“ werden auch bei großer Schrift nicht mehr abgeschnitten, und der Startknopf bleibt sichtbar. Der runde Knopf der Schnellrunde heißt jetzt „Quiz starten“, ohne Rakete und ohne „Los“ darunter.
+- **Quiz:** Die Schnellrunde heißt jetzt **Blitzrunde**. Ihr runder Knopf zeigt einen großen Blitz, darunter schmiegt sich „starten“ an den Rand des Kreises und schwappt mit. Die fünf Filter unten sind fluide Knöpfe, farblos, solange nichts gewählt ist, und bunt, sobald etwas gefiltert wird. Ihre Namen und „Antwort“ werden auch bei großer Schrift nicht mehr abgeschnitten. Der Knopf „Quiz starten“ bleibt auch auf kleinen Handys und mit großer Schrift sichtbar: Die Seite kürzt zuerst Beschreibungen und Details.
 - **Überall fluide:** Auch die runden Knöpfe oben, die Kurswahl vor dem Shop, Werkzeuge und die Kartenwahl in Paketen sind jetzt flüssige Tropfen.
 
 ## 1.1.5
