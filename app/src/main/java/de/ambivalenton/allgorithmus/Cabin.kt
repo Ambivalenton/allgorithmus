@@ -94,6 +94,9 @@ class Cabin(app:Application):AndroidViewModel(app) {
         games=Games.entries.find { it.name==habits.getString("games","") } ?: Games.OFF))
     var page by mutableIntStateOf(0)
     var profilePage by mutableIntStateOf(0)
+    /** Set to open the settings page from anywhere, for example from the on-board computer during a flight. */
+    var settingsWanted by mutableStateOf(false)
+    fun openSettings() { profilePage=3;settingsWanted=true }
     private var base=listOf<Exercise>()
     val hasGame get()=base.isNotEmpty()
     private val io=Dispatchers.IO.limitedParallelism(1)

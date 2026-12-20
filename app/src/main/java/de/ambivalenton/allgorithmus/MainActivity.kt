@@ -361,6 +361,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     val s=vm.state
     var lab by rememberSaveable { mutableStateOf(false) }
     var leave by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(vm.settingsWanted) { if(vm.settingsWanted) { lab=true;vm.settingsWanted=false } }
     val r=s.round
     val dossierId=r?.current?.let { vm.mind.byId[it]?.dossier?.id }
     val dossierView=rememberSaveable(r?.seed,dossierId,saver=DossierViewState.Saver){DossierViewState()}

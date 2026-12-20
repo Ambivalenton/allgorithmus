@@ -113,7 +113,7 @@ private fun shapeOf(level:Int)=when(level) {
     val firewall=Rule.FIREWALL in rules && !r.feedback
     var revealed by remember(id){ mutableStateOf(!firewall) }
     LaunchedEffect(id,firewall) { if(firewall && !revealed){ delay(3000);revealed=true } }
-    if(board && v!=null)Board(vm,v,{board=false},exit,{vm.park(r,elapsed(),value,picks.toList(),type)})
+    if(board && v!=null)Board(vm,v,{board=false},exit)
     LifecycleResumeEffect(id,r.feedback,board) {
         if(!r.feedback && !board && !r.rating)start=SystemClock.elapsedRealtime()
         onPauseOrDispose {

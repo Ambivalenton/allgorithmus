@@ -559,7 +559,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
       },sky={
         // The sky runs from edge to edge, the arrow keys keep the margins of the screen.
         Box(Modifier.fillMaxWidth().bleed(20.dp)) {
-            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals) { flight.value }
+            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals,v.pilot) { flight.value }
             Box(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
             if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Stern",Modifier.align(Alignment.BottomCenter)) { vm.select(it) }
             else if(target!=null && open.size>1)MapArrows(open.indexOfFirst { it.index==target.index }.coerceAtLeast(0),open.size,"Planet",

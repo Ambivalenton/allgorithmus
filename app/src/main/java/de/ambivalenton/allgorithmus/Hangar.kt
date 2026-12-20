@@ -30,6 +30,9 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
     return goals.next(today)?.let { (name,day)->name to day-today }
 }
 
+/** How far the rocket on the start page reaches below its slot: the height of the description. */
+private val RocketSpill=88.dp
+
 /** Start of every run: choose a crew member and a flight. Every flight is endless. */
 @Composable fun Hangar(vm:Cabin,s:Save,lab:()->Unit) {
     val meta=s.meta
@@ -61,7 +64,14 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
             TextButton({vm.dismissNotice()}){Text("Verstanden")}
         }
         Box(Modifier.fillMaxWidth().weight(1f).heightIn(min=140.dp)) {
-            HangarStage(pilot,open,accent,Modifier.fillMaxSize())
+            // The chosen pilot's rocket from close by; it reaches down behind the description and fades out there.
+            AnimatedContent(pilot,transitionSpec={
+                val dir=if(targetState.ordinal>initialState.ordinal)1 else -1
+                (slideInHorizontally(spring(.8f,220f)) { it*dir }+fadeIn(tween(260))) togetherWith
+                    (slideOutHorizontally(tween(300)) { -it*dir }+fadeOut(tween(260))) using SizeTransform(clip=false)
+            },modifier=Modifier.fillMaxSize().spill(RocketSpill),label="Rakete") { p->
+                Porthole(p,vm.pilotOpen(p),RocketSpill,Modifier.fillMaxSize())
+            }
             Box(Modifier.align(Alignment.CenterStart)) { Knob(G.BACK,"Vorherige Crew",accent){current=(current-1).mod(Pilot.entries.size)} }
             Box(Modifier.align(Alignment.CenterEnd)) { Knob(3,"Nächste Crew",accent){current=(current+1)%Pilot.entries.size} }
             if(!open)Row(Modifier.align(Alignment.BottomCenter).clip(RoundedCornerShape(14.dp)).background(GlassFill)
@@ -184,62 +194,3 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
     }
 }
 
-/** The hangar stage: the crew member floats over a small planet while a moon circles both. */
-@Composable fun HangarStage(p:Pilot,open:Boolean,accent:Color,modifier:Modifier) {
-    val t by drift(14000)
-    val glow=accent
-    Box(modifier,contentAlignment=Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) { stageLayer(t,glow,true) }
-        AnimatedContent(p,transitionSpec={
-            val dir=if(targetState.ordinal>initialState.ordinal)1 else -1
-            (slideInHorizontally(spring(.7f,300f)) { it/2*dir }+scaleIn(spring(.6f,260f),initialScale=.6f)+fadeIn()) togetherWith
-                (slideOutHorizontally(tween(220)) { -it/2*dir }+scaleOut(targetScale=.6f)+fadeOut(tween(180)))
-        },modifier=Modifier.fillMaxSize(.62f).offset(y=(-14).dp),label="Cockpit") { pilot->
-            Mascot(pilot,Modifier.fillMaxSize().graphicsLayer { alpha=if(open)1f else .55f })
-        }
-        Canvas(Modifier.fillMaxSize()) { stageLayer(t,glow,false) }
-    }
-}
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.stageLayer(t:Float,accent:Color,back:Boolean) {
-    val w=size.width
-    val h=size.height
-    val c=Offset(w/2,h*.52f)
-    val theta=t*6.2832f
-    val orbit=Size(w*.94f,h*.3f)
-    val tilt=-12f
-    if(back) {
-        drawCircle(Brush.radialGradient(listOf(accent.copy(.30f),accent.copy(.08f),Color.Transparent),c,w*.48f),w*.48f,c)
-        rotate(tilt,c) {
-            drawArc(Color.White.copy(.13f),180f,180f,false,c-Offset(orbit.width/2,orbit.height/2),orbit,style=androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
-            drawArc(accent.copy(.35f),180f,180f,false,c-Offset(w*.33f,h*.09f),Size(w*.66f,h*.18f),
-                style=androidx.compose.ui.graphics.drawscope.Stroke(1.4.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(6f,10f),-theta*40f)))
-        }
-        val podium=Offset(w/2,h*.86f)
-        drawOval(Color.Black.copy(.22f),podium-Offset(w*.2f,h*.02f),Size(w*.4f,h*.07f))
-        world(podium-Offset(0f,h*.04f),w*.12f,1,true,lerp(accent,Color.White,.1f))
-    }
-    val moon=Offset(c.x+orbit.width/2*cos(theta),c.y+orbit.height/2*sin(theta))
-    val rotated=rotateAround(moon,c,tilt)
-    val behind=sin(theta)<0
-    if(behind==back) {
-        val r=(if(behind)5f else 7.5f).dp.toPx()
-        drawCircle(Brush.radialGradient(listOf(Color.White,accent,lerp(accent,Color.Black,.5f)),rotated-Offset(r*.4f,r*.4f),r*1.6f),r,rotated)
-    }
-    if(!back) {
-        rotate(tilt,c) {
-            drawArc(Color.White.copy(.22f),0f,180f,false,c-Offset(orbit.width/2,orbit.height/2),orbit,style=androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx()))
-            drawArc(accent.copy(.55f),0f,180f,false,c-Offset(w*.33f,h*.09f),Size(w*.66f,h*.18f),
-                style=androidx.compose.ui.graphics.drawscope.Stroke(1.6.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(6f,10f),-theta*40f)))
-        }
-        for(k in 0 until 5) {
-            val a=theta*(if(k%2==0)1 else -1)+k*1.257f
-            val o=c+Offset(cos(a)*w*.36f,sin(a)*h*.33f)
-            star(o,(2f+k%3).dp.toPx(),(if(k%2==0)accent else Color.White).copy(.5f+.4f*sin(theta*3+k)))
-        }
-    }
-}
-private fun rotateAround(p:Offset,c:Offset,degrees:Float):Offset {
-    val r=Math.toRadians(degrees.toDouble())
-    val d=p-c
-    return Offset((c.x+d.x*cos(r)-d.y*sin(r)).toFloat(),(c.y+d.x*sin(r)+d.y*cos(r)).toFloat())
-}

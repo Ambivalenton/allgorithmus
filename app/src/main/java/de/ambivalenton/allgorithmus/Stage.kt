@@ -432,9 +432,9 @@ private fun DrawScope.surface(v:Voyage,arena:Body?,kind:Stop,tone:Color,a:Actor,
     val ground=c+n*r
     shadow(ground,rocketAt,figure*.34f)
     rotate(Math.toDegrees(rocketAt.toDouble()).toFloat(),ground) {
-        val o=ground-Offset(0f,9.2f*u*rs)
-        for(s in listOf(-1f,1f))drawLine(Color(0xffc9c2d8),o+Offset(s*4.2f*u*rs,5f*u*rs),ground+Offset(s*7.5f*u*rs,0f),1.2f*u*rs,StrokeCap.Round)
-        rocket(o,-PI.toFloat()/2,t,rs,0f)
+        // The pilot's own rocket stands on its fins (or feet).
+        val o=ground-Offset(0f,(shipFoot(v.pilot)*.19f-3f)*u*rs)
+        rocket(o,-PI.toFloat()/2,t,rs,0f,v.pilot)
     }
 
     // The pilot on the surface.
@@ -523,7 +523,7 @@ private fun DrawScope.hover(v:Voyage,f:Fight,arena:Body?,kind:Stop,tone:Color,st
     val rs=figure/(19f*u)*1.15f
     val heading=-PI.toFloat()/2+.07f*sin(t*.7f)
     val ro=rocketAt+Offset(0f,bob)
-    rocket(ro,heading,t,rs,.55f)
+    rocket(ro,heading,t,rs,.55f,v.pilot)
     // The hatch on the side of the hull, where the cable leaves.
     val hatch=ro+Offset(3.6f*u*rs,-1f*u*rs)
     drawCircle(Color(0xffc9c2d8),1.4f*u*rs,hatch)
