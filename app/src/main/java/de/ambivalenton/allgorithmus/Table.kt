@@ -805,45 +805,86 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
     detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
     if(v.pack!=null)PackOverlay(vm,v)
     // Everything on one screen: the modules as rows on the counter, the smaller goods beside each other, the hold below
-    // and the way on last. On short screens Mira steps aside and the descriptions shrink, so nothing scrolls.
-    val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
-    Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
+    // and the way on last. The counter takes the first of several versions that fits the space it gets, from roomy to
+    // compact, so the keys at the bottom never shrink and nothing scrolls, also with large text.
+    Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         VoyageBar(v){board=true}
         val deals=listOfNotNull(if(shop.discount>0)"Rabatt −${shop.discount} auf alles" else null,
             if(shop.skonto && shop.purchases==0)"Skonto: erster Kauf −3" else null)
-        if(!tight)Line {
-            Face(Guide.MIRA,Modifier.size(48.dp),tradeMood,event=shop.purchases+shop.rerolls)
-            Column(Modifier.weight(1f)) {
-                Title("Orbit-Shop",20)
-                Text(miraLines[(v.nonce+shop.rerolls).mod(miraLines.size)],color=Milk,fontSize=13.sp,lineHeight=17.sp,
-                    maxLines=2,overflow=TextOverflow.Ellipsis)
+        Squeeze(5,Modifier.weight(1f).fillMaxWidth().testTag("counter")) { level->
+            Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(if(level>=3)8.dp else 10.dp)) {
+                if(level<2)Line {
+                    Face(Guide.MIRA,Modifier.size(48.dp),tradeMood,event=shop.purchases+shop.rerolls)
+                    Column(Modifier.weight(1f)) {
+                        Title("Orbit-Shop",20)
+                        Text(miraLines[(v.nonce+shop.rerolls).mod(miraLines.size)],color=Milk,fontSize=13.sp,lineHeight=17.sp,
+                            maxLines=2,overflow=TextOverflow.Ellipsis)
+                    }
+                }
+                if(deals.isNotEmpty())Text(deals.joinToString(" · "),color=Sea,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
+                if(level<1)AdaHint(s,v,"shop","Module wirken von links nach rechts. Halte ein Modul gedrückt und ziehe es, um die Reihenfolge zu ändern.",vm)
+                val modules=shop.offers.withIndex().filter { it.value.kind==OfferKind.MODULE }
+                for((i,o) in modules)ModuleOffer(vm,v,o,i,level,Modifier.fillMaxWidth())
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    for((i,o) in shop.offers.withIndex().filter { it.value.kind!=OfferKind.MODULE })
+                        OtherOffer(vm,v,o,i,level<2,Modifier.weight(1f).heightIn(min=if(level>=2)64.dp else 108.dp))
+                }
+                Line {
+                    Label("An Bord · ${v.modules.size}/${v.slots}",Haze,Modifier.weight(1f))
+                    if(v.tools.isNotEmpty() || v.toolSlots>0)Text("Werkzeug ${v.tools.size}/${v.toolSlots}",color=Haze,fontSize=12.sp)
+                }
+                ModuleRail(vm,v){detail=it}
             }
         }
-        if(deals.isNotEmpty())Text(deals.joinToString(" · "),color=Sea,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
-        if(!tight)AdaHint(s,v,"shop","Module wirken von links nach rechts. Halte ein Modul gedrückt und ziehe es, um die Reihenfolge zu ändern.",vm)
-        val modules=shop.offers.withIndex().filter { it.value.kind==OfferKind.MODULE }
-        for((i,o) in modules)ModuleOffer(vm,v,o,i,tight,Modifier.fillMaxWidth())
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            for((i,o) in shop.offers.withIndex().filter { it.value.kind!=OfferKind.MODULE })OtherOffer(vm,v,o,i,!tight,Modifier.weight(1f).heightIn(min=if(tight)64.dp else 108.dp))
-        }
-        Line {
-            Label("An Bord · ${v.modules.size}/${v.slots}",Haze,Modifier.weight(1f))
-            if(v.tools.isNotEmpty() || v.toolSlots>0)Text("Werkzeug ${v.tools.size}/${v.toolSlots}",color=Haze,fontSize=12.sp)
-        }
-        ModuleRail(vm,v){detail=it}
-        Spacer(Modifier.weight(1f))
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Action("Weiterfliegen",!vm.busy,Sea,23){vm.leaveShop()} }
-            KeyButton(G.DICE,"Module neu würfeln, "+if(v.rerollPrice==0)"gratis" else "${v.rerollPrice} Funken",Iris,
-                v.funds>=v.rerollPrice && !vm.busy,if(v.rerollPrice==0)"0" else "${v.rerollPrice}",Modifier.testTag("reroll")){vm.reroll()}
+            RerollKey(v.rerollPrice,v.funds>=v.rerollPrice && !vm.busy){vm.reroll()}
         }
+    }
+}
+/**
+ * Reroll: a die and the price in Funken, with the golden spark, so it reads as a cost and not as a number of rolls.
+ * Free rerolls say "gratis".
+ */
+@Composable private fun RerollKey(price:Int,ready:Boolean,click:()->Unit) {
+    val sound=LocalSound.current
+    val tint=Iris
+    val colors=remember(tint) { nebulaOf(tint) }
+    NebulaKey(ready,colors,Modifier.testTag("reroll"),corner=30.dp,amp=2.2.dp,seed=seedOf("reroll"),minWidth=62.dp,
+        pad=PaddingValues(horizontal=12.dp),gap=4.dp,
+        semantics={ contentDescription="Module neu würfeln, "+if(price==0)"gratis" else "kostet $price Funken";role=Role.Button;if(!ready)disabled() },
+        onClick={ sound.cue(Cue.TAP);click() }) { ink->
+        Glyph(G.DICE,ink,Modifier.size(20.dp))
+        if(price==0)Text("gratis",color=ink,fontWeight=FontWeight.Bold,fontSize=13.sp,style=TextStyle(shadow=NebulaShadow))
+        else {
+            Spark(Modifier.size(15.dp),if(ready)Honey else Haze)
+            Text("$price",color=ink,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Bold,fontSize=14.sp)
+        }
+    }
+}
+/**
+ * Lays out the first of [levels] versions of its content that fits the height it gets; the last one if none does.
+ * The versions are first measured as silent probes without semantics, then only the chosen one is composed for real,
+ * so TalkBack and tests see each element once.
+ */
+@Composable fun Squeeze(levels:Int,modifier:Modifier=Modifier,content:@Composable (Int)->Unit) {
+    androidx.compose.ui.layout.SubcomposeLayout(modifier) { c->
+        val loose=c.copy(minHeight=0,maxHeight=Constraints.Infinity)
+        var level=levels-1
+        for(l in 0 until levels-1) {
+            val probe=subcompose("probe-$l") { Box(Modifier.clearAndSetSemantics {}) { content(l) } }.map { it.measure(loose) }
+            if((probe.maxOfOrNull { it.height } ?: 0)<=c.maxHeight){ level=l;break }
+        }
+        val chosen=subcompose("level-$level") { content(level) }.map { it.measure(loose) }
+        layout(c.maxWidth,c.maxHeight) { chosen.forEach { it.place(0,0) } }
     }
 }
 /**
  * A module on the counter, as one row: the medium as it will sit on the rail, name, what it does and the buy key.
  * Tapping the row shows the technical term instead of the effect.
  */
-@Composable private fun ModuleOffer(vm:Cabin,v:Voyage,o:Offer,index:Int,tight:Boolean,modifier:Modifier=Modifier) {
+@Composable private fun ModuleOffer(vm:Cabin,v:Voyage,o:Offer,index:Int,level:Int,modifier:Modifier=Modifier) {
+    val tight=level>=3
     val d=moduleByKey[o.key] ?: return
     val color=tint(d)
     val price=v.price(o)
@@ -859,17 +900,17 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
             MediumTile(d,Modifier.wrapContentSize(unbounded=true).scale(k),ring=editionBrush(o.edition))
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            FitWords(d.label,Milk,16f,11f,2,Modifier.fillMaxWidth(),FontWeight.Bold)
+            FitWords(d.label,Milk,16f,11f,if(tight)1 else 2,Modifier.fillMaxWidth(),FontWeight.Bold)
             Text(if(!o.sold && v.freeSlots==0)"Alle Plätze belegt"
                 else d.rarity.title+" · "+d.family.title+if(o.edition!=Edition.NONE)" · "+o.edition.title else "",
                 color=if(!o.sold && v.freeSlots==0)Rose else tint(d.rarity),fontSize=11.sp,lineHeight=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
             AnimatedContent(term,label="Fachbegriff") { showTerm->
                 if(showTerm)Text(d.term,color=Haze,fontSize=12.sp,lineHeight=15.sp,maxLines=3,overflow=TextOverflow.Ellipsis)
-                else Text(d.effect,color=Milk,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.SemiBold,maxLines=if(tight)2 else 3,overflow=TextOverflow.Ellipsis)
+                else Text(d.effect,color=Milk,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.SemiBold,maxLines=when { level>=4->1;tight->2;else->3 },overflow=TextOverflow.Ellipsis)
             }
         }
         if(!o.sold)Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            BuyKey(if(price==0)"Gratis nehmen" else "Kaufen · $price",if(price==0)null else "$price",v.funds>=price && v.freeSlots>0 && !vm.busy,color){fx.cue(Cue.BUY);vm.buy(index)}
+            BuyKey(if(price==0)"Gratis nehmen" else "Kaufen für $price Funken",if(price==0)null else "$price",v.funds>=price && v.freeSlots>0 && !vm.busy,color){fx.cue(Cue.BUY);vm.buy(index)}
             if(v.has("makeorbuy"))NebulaChip("Selbst bauen",Sea) { if(v.freeSlots>0 && !vm.busy)vm.buy(index,true) }
         } else Label("Verkauft",Haze)
     }
@@ -884,7 +925,17 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
         semantics={ text=androidx.compose.ui.text.AnnotatedString(label);role=Role.Button;if(!ready)disabled() },onClick=click) { ink->
         if(narrow && price!=null)Column(horizontalAlignment=Alignment.CenterHorizontally) {
             Text("Kaufen",color=ink,fontWeight=FontWeight.Bold,fontSize=12.sp,lineHeight=14.sp,style=TextStyle(shadow=NebulaShadow))
-            Text(price,color=ink,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Bold,fontSize=15.sp)
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Spark(Modifier.size(13.dp))
+                Spacer(Modifier.width(3.dp))
+                Text(price,color=ink,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Bold,fontSize=15.sp)
+            }
+        } else if(price!=null)Row(verticalAlignment=Alignment.CenterVertically) {
+            Text("Kaufen",color=ink,fontWeight=FontWeight.ExtraBold,fontSize=14.sp,maxLines=1,style=TextStyle(shadow=NebulaShadow))
+            Spacer(Modifier.width(8.dp))
+            Spark(Modifier.size(14.dp))
+            Spacer(Modifier.width(3.dp))
+            Text(price,color=ink,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.ExtraBold,fontSize=14.sp,maxLines=1)
         } else Text(label,color=ink,fontWeight=FontWeight.ExtraBold,fontSize=14.sp,maxLines=1,style=TextStyle(shadow=NebulaShadow))
     }
 }
