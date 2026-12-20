@@ -67,7 +67,7 @@ Freie Android-App für Bus und Bahn. Sie verbindet deine Lieblingsorte zu einem 
 
 ## Die Website
 
-Handgeschriebenes HTML, CSS und etwas JavaScript, ohne Build-Schritt, ohne Cookies und ohne Tracking. Jede Seite hat ihren eigenen Himmel: Lichtstimmungen wechseln mit den Abschnitten, Sterne ziehen in mehreren Ebenen vorbei, eine kleine Rakete zeigt, wie weit du gescrollt hast. Die Knöpfe sind flüssige Nebel, die auf Maus und Finger reagieren. Bewegt werden nur `transform` und `opacity`; mit **Bewegung reduzieren** im System steht alles still und bleibt vollständig lesbar.
+Handgeschriebenes HTML und CSS, ohne Build-Schritt, ohne Cookies und ohne Tracking. Die Seite folgt denselben Gestaltungsregeln wie die App ([docs/gestaltung.md](docs/gestaltung.md)): eine Schrift für Text und Titel, Monospace nur für Zahlen, Etiketten in normaler Schreibweise, kein Leuchten. Bewegt sind nur die Nebelknöpfe; beim Antippen läuft ein kleiner Lichtring vom Finger nach außen. Mit **Bewegung reduzieren** im System steht alles still.
 
 | Pfad | Inhalt |
 | --- | --- |
@@ -75,10 +75,10 @@ Handgeschriebenes HTML, CSS und etwas JavaScript, ohne Build-Schritt, ohne Cooki
 | `apps/allgorithmus/` | Allgorithmus: Spielablauf, Lernkern, Quiz, Katalog, Download |
 | `apps/oepen-v/` | Öpen‑V: Netzplan, Planung, Reisebegleitung, Anzeigetafel |
 | `404.html` | Seite für Adressen, die ins Leere führen |
-| `site.css`, `site.js` | Gestaltung und Bewegung aller Seiten |
+| `site.css`, `site.js` | Gestaltung aller Seiten und der Lichtring der Nebelknöpfe |
 | `tools/stempel.py` | hängt an `site.css` und `site.js` in allen Seiten einen Inhaltsstempel an |
-| `assets/app/`, `assets/oepen-v/` | Bildschirmfotos aus den Apps |
-| `assets/fonts/` | Atkinson Hyperlegible Next, Fraunces und Martian Mono unter der SIL Open Font License 1.1, Lizenztexte daneben |
+| `assets/app/`, `assets/oepen-v/` | Bildschirmfotos aus den Apps. Die Allgorithmus-Bilder stammen aus den Aufnahmen des `FlowTest` (`app/build/screens/`), verkleinert auf 540 px Breite als WebP |
+| `assets/fonts/` | Atkinson Hyperlegible Next und Martian Mono unter der SIL Open Font License 1.1, Lizenztexte daneben |
 
 Zum lokalen Ansehen im Ordner über diesem Repository `python3 -m http.server` starten und `http://localhost:8000/allgorithmus/` öffnen. So stimmen auch die absoluten Pfade der 404-Seite, die wie bei GitHub Pages unter `/allgorithmus/` liegen.
 
