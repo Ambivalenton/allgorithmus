@@ -80,16 +80,18 @@ internal val Round.gameSeed get()=seed*31+played*7919
             Title(spec.game.title,if(tight)20 else 24)
             if(!tight)Text(spec.game.text,color=Haze,fontSize=13.sp,lineHeight=17.sp)
         }
+        val e=end
         Box(Modifier.fillMaxWidth().weight(1f)) {
             if(play==null)Text("Dieses Spiel braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
             else PlayGame(play,seed,end!=null,finish)
+            if(e!=null && e.first)SolvedBubble(cheer(seed,e.second.contains("ohne Fehler")),e.second,emptyList(),vm.state.voyage?.pilot ?: Pilot.LUNA,
+                Modifier.align(Alignment.BottomCenter).testTag("game-verdict"))
         }
-        val e=end
         if(e!=null) {
-            Text(e.second,color=if(e.first)Sea else Rose,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp,modifier=Modifier.testTag("game-verdict"))
+            if(!e.first)Text(e.second,color=Rose,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp,modifier=Modifier.testTag("game-verdict"))
             Action("Weiter",!vm.busy,Sea,3,Modifier.testTag("game-next")) { vm.gameDone(e.first) }
         } else if(play==null)Action("Weiter",!vm.busy,Sea) { vm.gameDone(false) }
-        else TextButton({ if(!vm.busy)vm.gameDone(false) },Modifier.fillMaxWidth()) { Text("Überspringen",color=Haze) }
+        else Ghost("Überspringen",3,Haze,!vm.busy) { vm.gameDone(false) }
     }
 }
 

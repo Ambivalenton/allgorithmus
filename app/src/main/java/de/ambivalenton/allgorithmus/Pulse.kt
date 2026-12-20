@@ -217,15 +217,17 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
     LaunchedEffect(streak) { if(!calm && streak>0){ pop.snapTo(1.28f);pop.animateTo(1f,spring(.34f,420f)) } }
     val next=streakFactor(streak+1)
     val tone=if(streak>=2)Flare else Honey
-    val shape=RoundedCornerShape(12.dp)
-    Row(modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value }.clip(shape).background(tone.copy(.15f)).border(1.dp,tone.copy(.4f),shape)
-        .semantics(mergeDescendants=true) { contentDescription="Serie $streak. Nächster Treffer: Multiplikator mal ${factorText(next)}" }
-        .padding(horizontal=8.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-        Glyph(19,tone,Modifier.size(14.dp))
-        Digit("$streak",15,tone)
-        Text("×"+factorText(next),color=Milk.copy(.78f),style=digits,fontSize=11.sp,maxLines=1)
+    InfoBadge("hud-streak",tone,"Serie $streak. Nächster Treffer: Multiplikator mal ${factorText(next)}","Serie",
+        modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value },info={
+            BubbleText(if(streak==1)"1 richtige Antwort in Folge." else "$streak richtige Antworten in Folge.",17,weight=FontWeight.SemiBold)
+            BubbleText("Die nächste richtige Antwort zählt mal ${factorText(next)}. Ab der dritten richtigen Antwort in Folge zählt jede doppelt. Eine falsche Antwort beendet die Serie.")
+        }) {
+        Glyph(19,lerp(tone,Color.White,.3f),Modifier.size(14.dp))
+        Digit("$streak",15,NebulaInk)
+        Text("×"+factorText(next),color=NebulaInk.copy(.8f),style=digits,fontSize=11.sp,maxLines=1)
     }
 }
+
 internal fun fmt(x:Double):String=if(abs(x-round(x))<.05)round(x).toLong().toString() else String.format(java.util.Locale.GERMANY,"%.1f",x)
 
 private fun icon(kind:StepKind)=when(kind) {

@@ -72,8 +72,8 @@ private val RocketSpill=88.dp
             },modifier=Modifier.fillMaxSize().spill(RocketSpill),label="Rakete") { p->
                 Porthole(p,vm.pilotOpen(p),RocketSpill,Modifier.fillMaxSize())
             }
-            Box(Modifier.align(Alignment.CenterStart)) { Knob(G.BACK,"Vorherige Crew",accent){current=(current-1).mod(Pilot.entries.size)} }
-            Box(Modifier.align(Alignment.CenterEnd)) { Knob(3,"Nächste Crew",accent){current=(current+1)%Pilot.entries.size} }
+            FluidArrow(false,Sea,"Vorherige Crew",Modifier.align(Alignment.CenterStart).offset(x=(-6).dp),extent=64.dp) { current=(current-1).mod(Pilot.entries.size) }
+            FluidArrow(true,Iris,"Nächste Crew",Modifier.align(Alignment.CenterEnd).offset(x=6.dp),extent=64.dp) { current=(current+1)%Pilot.entries.size }
             if(!open)Row(Modifier.align(Alignment.BottomCenter).clip(RoundedCornerShape(14.dp)).background(GlassFill)
                 .border(1.dp,Honey.copy(.4f),RoundedCornerShape(14.dp)).padding(horizontal=12.dp,vertical=7.dp),
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {

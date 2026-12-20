@@ -290,19 +290,15 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
         Text(label,color=ink,fontWeight=FontWeight.SemiBold,fontSize=13.sp,maxLines=1,style=TextStyle(shadow=NebulaShadow))
     }
 }
-/** Round glass key for secondary actions. */
+/** Round liquid key for secondary actions: a small, quieter drop of nebula that lights up when it is on. */
 @Composable fun Knob(i:Int,desc:String,tint:Color=Milk,on:Boolean=false,click:()->Unit) {
     val sound=LocalSound.current
-    val source=remember {MutableInteractionSource()}
-    val pushed by source.collectIsPressedAsState()
-    val press by animateFloatAsState(if(pushed)1f else 0f,if(LocalCalm.current)snap() else spring(.52f,740f),label="Knopf")
-    Box(Modifier.size(48.dp).graphicsLayer { scaleX=1f-.12f*press;scaleY=scaleX;rotationZ=-14*press }
-        .clip(CircleShape)
-        .background(if(on)Brush.verticalGradient(listOf(lerp(Iris,Color.White,.22f),Iris)) else GlassFill)
-        .border(1.dp,if(on)SolidColor(Color.Transparent) else Hairline,CircleShape)
-        .clickable(source,ripple(),role=Role.Button) { sound.cue(Cue.TAP);click() }
-        .semantics { contentDescription=desc },contentAlignment=Alignment.Center) {
-        Glyph(i,if(on)Ink else tint)
+    val colors=remember(tint) { nebulaOf(tint) }
+    NebulaKey(true,colors,Modifier.size(48.dp),energy=if(on)1f else .5f,veil=if(on).05f else .16f,corner=24.dp,amp=1.6.dp,glow=on,
+        seed=seedOf(desc),minHeight=48.dp,pad=PaddingValues(0.dp),
+        semantics={ contentDescription=desc;role=Role.Button;if(on)selected=true },
+        onClick={ sound.cue(Cue.TAP);click() }) { ink->
+        Glyph(i,ink)
     }
 }
 /** Glass panel. A tint colours the glass; the border picks up the tint. */
@@ -377,7 +373,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     val curtain=remember { Curtain() }
     SpaceTheme(s.look,s.calm,mood) {
         CompositionLocalProvider(LocalWave provides drift(2850),LocalCurtain provides curtain) {
-          Box(Modifier.fillMaxSize()) {
+          BubbleLayer {
             Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
                     !vm.ready->"load";lab->"lab"
