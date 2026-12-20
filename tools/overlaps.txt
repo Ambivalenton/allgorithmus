@@ -1,0 +1,332 @@
+# Begriffspaare, die sich überschneiden: Teil/Ganzes, Oberbegriff/Unterfall oder dieselbe Sache aus zwei Blickwinkeln.
+# Sie stehen nie gleichzeitig als richtige Lösung und als Ablenker in derselben Auswahlaufgabe.
+A01|Kühlkörper|Lüfter
+A01|CPU|Cache
+A02|Auflösung|Skalierung
+A02|USB-C|Dockingstation
+A03|Patch|Upgrade
+A03|Pilotbetrieb|Rollout
+A03|Partition|Dateisystem
+A04|SaaS|Public Cloud
+A04|Private Cloud|On-Premises
+A04|Hybrid Cloud|Public Cloud
+A04|Hybrid Cloud|Private Cloud
+A04|Open Source|Freeware
+A04|Nutzerlizenz|Concurrent User
+A05|Incident|Problem
+A05|Ticket|Incident
+A05|Ticket|Service Request
+A05|Priorität|SLA
+A05|Priorität|Eskalation
+A06|LAN|WLAN
+A06|Access Point|WLAN
+A06|Access Point|Repeater
+A06|Switch|Stern
+A06|WLAN|SSID
+A06|Twisted Pair|PoE
+A07|Subnetzmaske|Präfixlänge
+A07|IPv4|Dual Stack
+A07|IPv6|Dual Stack
+A07|APIPA|Lease
+A08|HTTP|HTTPS
+A08|SMTP|IMAP
+A08|Server|Proxy
+A09|Authentizität|Authentifizierung
+A09|Authentifizierung|MFA
+A09|Authentifizierung|Zugangskontrolle
+A09|Autorisierung|Zugriffskontrolle
+A09|Autorisierung|Least Privilege
+A09|Zugriffskontrolle|Least Privilege
+A09|Zutrittskontrolle|Zugangskontrolle
+A09|Integrität|Authentizität
+A09|Vertraulichkeit|Zugriffskontrolle
+A10|Monitoring|Protokolldatei
+A10|Verschlüsselung|Hashwert
+A10|Phishing|Ransomware
+A10|Redundanz|Offline-Backup
+A10|Vollsicherung|Offline-Backup
+A11|Datenminimierung|Zweckbindung
+A11|Datenminimierung|Speicherbegrenzung
+A11|Zweckbindung|Speicherbegrenzung
+A11|Pseudonymisierung|Anonymisierung
+A11|Transparenz|Auskunftsrecht
+A11|Auftragsverarbeiter|Verantwortlicher
+A12|Variable|Konstante
+A12|Funktion|Parameter
+A12|Pseudocode|Schreibtischtest
+A13|Klasse|Objekt
+A13|Klasse|Klassendiagramm
+A13|Klasse|Vererbung
+A13|Akteur|Anwendungsfall
+A13|Compiler|Interpreter
+A14|Entität|Entitätstyp
+A14|Entität|Datensatz
+A14|Entitätstyp|Datensatz
+A14|Beziehung|Kardinalität
+A14|Kardinalität|1 zu 1
+A14|Kardinalität|1 zu n
+A14|Kardinalität|n zu m
+A14|Beziehung|1 zu 1
+A14|Beziehung|1 zu n
+A14|Beziehung|n zu m
+A14|n zu m|Zwischentabelle
+A14|Spalte|Datentyp
+A14|Entitätstyp|ER-Modell
+A15|Interview|Workshop
+A15|Interview|Offene Frage
+A15|Interview|Beobachtung
+A15|Interview|Aktives Zuhören
+A15|Lastenheft|Pflichtenheft
+A15|Muss-Kriterium|Funktionale Anforderung
+A15|Muss-Kriterium|Nichtfunktionale Anforderung
+A15|Kann-Kriterium|Funktionale Anforderung
+A15|Kann-Kriterium|Nichtfunktionale Anforderung
+B01|Wertschöpfung|Wertschöpfungskette
+B01|Wertschöpfung|Kernprozess
+B01|Kernprozess|Wertschöpfungskette
+B01|Prozesslandkarte|Wertschöpfungskette
+B01|Teilprozess|Kernprozess
+B01|Prozessziel|Output
+B01|Schnittstelle|Input
+B01|Schnittstelle|Output
+B02|Durchlaufzeit|Bearbeitungszeit
+B02|Durchlaufzeit|Liegezeit
+B02|Medienbruch|Doppelerfassung
+B02|Engpass|Liegezeit
+B02|Automatisierung|Standardisierung
+B02|Parallelisierung|Durchlaufzeit
+B03|Startereignis|Zeitereignis
+B03|Pool|Lane
+B03|Exklusives Gateway|Inklusives Gateway
+B03|Paralleles Gateway|Inklusives Gateway
+B03|Sequenzfluss|Nachrichtenfluss
+B04|ERP|Warenwirtschaftssystem
+B04|ERP|PPS
+B04|ERP|SCM
+B04|OCR|DMS
+B04|RPA|Workflow
+B04|DMS|Groupware
+B04|EDI|SCM
+B05|KVP|PDCA
+B05|Qualitätssicherung|Audit
+B05|Audit|Checkliste
+B05|Ishikawa-Diagramm|5 Why
+B05|Change Management|Akzeptanz
+B05|Change Management|Multiplikator
+B05|Akzeptanz|Widerstand
+B06|ORDER BY|DESC
+B06|ORDER BY|ASC
+B06|GROUP BY|HAVING
+B06|WHERE|HAVING
+B06|DISTINCT|GROUP BY
+B07|INNER JOIN|LEFT JOIN
+B07|INNER JOIN|ON
+B07|LEFT JOIN|ON
+B07|LEFT JOIN|IS NULL
+B07|COUNT|SUM
+B07|AVG|SUM
+B08|Dublette|Konsistenz
+B08|Dublette|Normalisierung
+B08|Plausibilitätsprüfung|Formatprüfung
+B08|Konsistenz|Referenzielle Integrität
+B08|Stammdaten|Metadaten
+B09|JSON|XML
+B09|XML|DTD
+B09|DTD|Validierung
+B09|API|GET
+B09|API|POST
+B09|Mapping|ETL
+B09|CSV|UTF-8
+B10|Median|Mittelwert
+B10|Median|Modalwert
+B10|Mittelwert|Modalwert
+B10|Spannweite|Ausreißer
+B10|Stichprobe|Grundgesamtheit
+B10|Balkendiagramm|Liniendiagramm
+B10|Pivot-Tabelle|Dashboard
+B11|Abonnement|Freemium
+B11|Freemium|Pay per Use
+B11|Abonnement|Pay per Use
+B11|Plattform|Netzwerkeffekt
+B11|Provision|Plattform
+B11|Schlüsselressource|Schlüsselpartner
+B11|Kanal|Kundensegment
+B12|Digitalisierung|Digitale Transformation
+B12|Disruption|Digitale Transformation
+B12|Prototyp|MVP
+B12|IoT|Predictive Maintenance
+B12|Klassifikation|Regression
+B12|Trainingsdaten|Bias
+B12|Bias|Halluzination
+B13|Primärforschung|Experiment
+B13|Primärforschung|Panel
+B13|Quantitative Forschung|Panel
+B13|Primärforschung|Qualitative Forschung
+B13|Marktvolumen|Marktpotenzial
+B13|Marktanteil|Marktvolumen
+B13|Marktsättigung|Marktvolumen
+B13|Persona|Marktsegmentierung
+B14|Produktpolitik|USP
+B14|Kommunikationspolitik|Conversion Rate
+B14|Direktvertrieb|Distributionspolitik
+B14|Indirekter Vertrieb|Distributionspolitik
+B14|Direktvertrieb|B2C
+B14|Cross Selling|Upselling
+B15|Stärke|Chance
+B15|Schwäche|Risiko
+B15|Diversifikation|Produktentwicklung
+B15|Marktdurchdringung|Marktentwicklung
+B15|Green IT|Refurbishing
+B15|Refurbishing|Recycling
+B15|Green IT|Recycling
+B15|Green IT|Rebound-Effekt
+C01|Anfrage|Angebot
+C01|Angebot|Auftragsbestätigung
+C01|Bestellung|Auftragsbestätigung
+C01|Bedarfsmeldung|Bestellung
+C01|Lieferschein|Wareneingangsprüfung
+C01|Rechnung|Drei-Wege-Abgleich
+C01|Lieferschein|Drei-Wege-Abgleich
+C01|Wareneingangsprüfung|Reklamation
+C02|Listeneinkaufspreis|Zieleinkaufspreis
+C02|Rabatt|Bonus
+C02|Rabatt|Skonto
+C02|Skonto|Bareinkaufspreis
+C02|Zieleinkaufspreis|Bareinkaufspreis
+C02|Bezugskosten|Bezugspreis
+C02|Bareinkaufspreis|Bezugspreis
+C02|Nutzwertanalyse|Gewichtung
+C02|Make or Buy|Single Sourcing
+C03|Mindestbestand|Meldebestand
+C03|Meldebestand|Höchstbestand
+C03|Meldebestand|Lieferzeit
+C03|Bestellmenge|Höchstbestand
+C03|Lagerumschlag|Lagerdauer
+C03|ABC-Analyse|XYZ-Analyse
+C03|Just in Time|Mindestbestand
+C04|Mietvertrag|Leasing
+C04|Werkvertrag|Dienstvertrag
+C04|Garantie|Gewährleistung
+C04|Gewährleistung|Nacherfüllung
+C04|Garantie|Nacherfüllung
+C04|Lizenz|Mietvertrag
+C05|Inventar|Bilanz
+C05|Aktiva|Anlagevermögen
+C05|Aktiva|Umlaufvermögen
+C05|Aktiva|Forderung
+C05|Passiva|Eigenkapital
+C05|Passiva|Fremdkapital
+C05|Passiva|Verbindlichkeit
+C05|Fremdkapital|Verbindlichkeit
+C05|Umlaufvermögen|Forderung
+C05|Bilanz|GuV
+C06|Fixkosten|Gemeinkosten
+C06|Variable Kosten|Einzelkosten
+C06|Kostenstelle|BAB
+C06|Gemeinkosten|BAB
+C06|Kostenart|Kostenstelle
+C06|Stückkosten|Fixkostendegression
+C06|Deckungsbeitrag|Gewinnschwelle
+C06|Kostenträger|Einzelkosten
+C07|Finanzierung|Innenfinanzierung
+C07|Finanzierung|Außenfinanzierung
+C07|Abschreibung|Innenfinanzierung
+C07|Tilgung|Annuität
+C07|Zinsen|Annuität
+C07|Investition|Amortisationsdauer
+C07|Investition|TCO
+C08|Umsatz|Absatz
+C08|Umsatz|Gewinn
+C08|Gewinn|Gewinnzuschlag
+C08|Nettopreis|Bruttopreis
+C08|Selbstkosten|Gewinnzuschlag
+C08|Barverkaufspreis|Zielverkaufspreis
+C08|Zielverkaufspreis|Listenverkaufspreis
+C08|Handelsspanne|Gewinnzuschlag
+C09|Kennzahl|Umsatzrentabilität
+C09|Kennzahl|Eigenkapitalquote
+C09|Kennzahl|Produktivität
+C09|Kennzahl|Wirtschaftlichkeit
+C09|Kennzahl|Auslastung
+C09|Kennzahl|Retourenquote
+C09|Sollwert|Budget
+C09|Sollwert|Abweichung
+C09|Istwert|Abweichung
+C09|Forecast|Budget
+C09|Produktivität|Wirtschaftlichkeit
+C09|Wirtschaftlichkeit|Umsatzrentabilität
+C10|Virtualisierung|Hypervisor
+C10|Virtualisierung|Container
+C10|Hypervisor|Container
+C10|RAID 5|RAID 6
+C10|RTO|RPO
+C10|Lastverteilung|Failover
+D01|Projektauftrag|Kick-off
+D01|Projektleitung|Stakeholder
+D01|SMART|Projektauftrag
+D01|Projektstrukturplan|Arbeitspaket
+D01|Arbeitspaket|Meilenstein
+D01|Magisches Dreieck|SMART
+D02|Vorgänger|Nachfolger
+D02|Gesamtpuffer|Freier Puffer
+D02|Kritischer Pfad|Gesamtpuffer
+D02|FAZ|FEZ
+D02|SAZ|SEZ
+D02|FAZ|SAZ
+D02|FEZ|SEZ
+D02|Gantt-Diagramm|Netzplan
+D02|Netzplan|Kritischer Pfad
+D03|Agilität|Scrum
+D03|Agilität|Kanban
+D03|Kanban|WIP-Limit
+D03|Scrum|Product Owner
+D03|Scrum|Daily Scrum
+D03|Product Backlog|Sprint Backlog
+D03|Sprint Review|Retrospektive
+D03|Daily Scrum|Sprint Review
+D03|Product Owner|Scrum Master
+D04|Testfall|Fehlerbericht
+D04|Modultest|White Box Test
+D04|Integrationstest|Systemtest
+D04|Systemtest|Abnahmetest
+D04|Grenzwertanalyse|Negativtest
+D04|Grenzwertanalyse|Black Box Test
+D04|Negativtest|Black Box Test
+D04|Regressionstest|Modultest
+D04|Lasttest|Systemtest
+D05|Ausgangssituation|Projektabgrenzung
+D05|Alternativenvergleich|Machbarkeitsanalyse
+D05|Soll-Ist-Vergleich|Lessons Learned
+D05|Projektdokumentation|Benutzerhandbuch
+D05|Benutzerhandbuch|Betriebshandbuch
+D05|Agenda|Fachgespräch
+D05|Zielgruppenanalyse|Agenda
+W01|Ausbildungsordnung|Ausbildungsrahmenplan
+W01|Ausbildungsrahmenplan|Betrieblicher Ausbildungsplan
+W01|Ausbildungsrahmenplan|Rahmenlehrplan
+W01|Duales System|Rahmenlehrplan
+W01|BBiG|Ausbildungsordnung
+W01|Ausbilder|Ausbildender
+W02|Betriebsrat|JAV
+W02|Betriebsrat|Betriebsvereinbarung
+W02|Gewerkschaft|Tarifvertrag
+W02|Arbeitgeberverband|Tarifvertrag
+W02|Tarifvertrag|Tarifautonomie
+W02|Gewerkschaft|Tarifautonomie
+W02|Krankenversicherung|Pflegeversicherung
+W02|Tarifvertrag|Betriebsvereinbarung
+W03|Aufschwung|Boom
+W03|Boom|Inflation
+W04|Einliniensystem|Organigramm
+W04|Matrixorganisation|Organigramm
+W04|GmbH|AG
+W05|Arbeitsschutz|Gefährdungsbeurteilung
+W05|Arbeitsschutz|Unterweisung
+W05|Gefährdungsbeurteilung|Unterweisung
+W05|Arbeitsschutz|Ergonomie
+W05|Barrierefreiheit|Inklusion
+W05|Nachhaltigkeit|Kreislaufwirtschaft
+W05|Nachhaltigkeit|CO2-Fußabdruck
+W05|Kreislaufwirtschaft|CO2-Fußabdruck
+W05|Compliance|Interessenkonflikt
+W05|Mediation|Interessenkonflikt
