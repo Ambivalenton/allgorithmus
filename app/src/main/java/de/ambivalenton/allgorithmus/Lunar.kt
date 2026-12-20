@@ -124,6 +124,19 @@ private const val FLAT=.6f
             Triple(c+Offset(x*r,y*r),d,k)
         }
         val moonSize=r*.27f
+        // The target: a reticle around the planet or the chosen moon.
+        val target=if(chosen<0)c else spots.getOrNull(chosen)?.first ?: c
+        val ring=if(chosen<0)r+9.dp.toPx() else moonSize+8.dp.toPx()
+        val flying=flight()
+        // After a moon visit the rocket stands on that moon's rim, nose towards the target. It moves with the moon and
+        // hides behind the planet together with it.
+        val parked=if(o.moon>=0 && !o.landed)spots.getOrNull(o.moon) else null
+        fun dock(spot:Offset):Offset {
+            val d=target-spot
+            val l=d.getDistance()
+            return if(l<1f)spot+Offset(0f,-(moonSize+3.dp.toPx())) else spot+d/l*(moonSize+3.dp.toPx())
+        }
+        fun heading(from:Offset)=(target-from).let { if(it.getDistance()<1f)-PI.toFloat()/2 else atan2(it.y,it.x) }
         fun drawMoon(spot:Offset,depth:Float,k:Int) {
             val s=moonSize*(1f+.12f*depth)*(1f+.06f*k.coerceAtMost(1))
             val done=k==o.moon
@@ -132,22 +145,28 @@ private const val FLAT=.6f
             drawCircle(lerp(moonTones[k],Color.Black,.25f).copy(if(done).25f else .45f),s*.22f,spot+Offset(-s*.3f,s*.25f))
             drawCircle(lerp(moonTones[k],Color.Black,.25f).copy(if(done).2f else .35f),s*.14f,spot+Offset(s*.35f,s*.05f))
             if(done)badge(spot+Offset(s*.85f,-s*.85f),glass,haze)
+            if(done && parked!=null && flying<=0f && depth<0)dock(spot).let { rocket(it,heading(it),time) }
         }
         for((p,d,k) in spots)if(d<0)drawMoon(p,d,k)
         planet(c,r,b.kind,tone,light,b.rings,time/40f,b.index*7,if(o.landed).6f else 1f)
         if(o.landed)badge(c+Offset(r*.8f,-r*.8f),glass,haze)
         for((p,d,k) in spots)if(d>=0)drawMoon(p,d,k)
-        // The target: a reticle around the planet or the chosen moon, with its name.
-        val target=if(chosen<0)c else spots.getOrNull(chosen)?.first ?: c
-        val ring=if(chosen<0)r+9.dp.toPx() else moonSize+8.dp.toPx()
         reticle(target,ring,gold,time)
         // The rocket waits at the last place it visited and shows its course.
         val home=when {
-            o.moon>=0 && !o.landed->spots.getOrNull(o.moon)?.first?.let { it+Offset(16.dp.toPx(),-16.dp.toPx()) }
+            parked!=null->dock(parked.first)
             o.landed->c+Offset(r*.75f,-r*1.05f)
             else->null
         } ?: Offset(26.dp.toPx(),size.height-24.dp.toPx())
-        course(home,target,gold,time,flight(),(ring/density+2f))
+        // Between a moon and its planet the way is often shorter than the reticle: then the nose alone points the way,
+        // and behind the planet nothing is drawn over it.
+        val gap=(target-home).getDistance()-ring
+        when {
+            flying>0f->course(home,target,gold,time,flying,(ring/density+2f))
+            parked!=null && parked.second<0->{}
+            parked!=null && gap<36.dp.toPx()->rocket(home,heading(home),time)
+            else->course(home,target,gold,time,0f,(ring/density+2f))
+        }
         val name=if(chosen<0)b.name else b.moons.getOrNull(chosen)?.title.orEmpty()
         if(name.isNotEmpty()) {
             val text=measurer.measure(name,TextStyle(color=if(chosen<0)tone else milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=11.sp))
@@ -377,17 +396,8 @@ private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
         Box(Modifier.fillMaxWidth().weight(1f)) {
             val frozen=end!=null
             val seed=v.moonSeed
-            when(play) {
-                null->Text("Dieser Mond braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
-                is MatchPlay->MatchGame(play,frozen,finish)
-                is MemoryPlay->MemoryGame(play,seed,frozen,finish)
-                is ForgePlay->ForgeGame(play,seed,frozen,finish)
-                is RushPlay->RushGame(play,frozen,finish)
-                is LadderPlay->LadderGame(play,seed,frozen,finish)
-                is SeriesPlay->SeriesGame(play,frozen,finish)
-                is FormulaPlay->FormulaGame(play,frozen,finish)
-                is BinsPlay->BinsGame(play,frozen,finish)
-            }
+            if(play==null)Text("Dieser Mond braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
+            else PlayGame(play,seed,frozen,finish)
         }
         val e=end
         if(e!=null) {
