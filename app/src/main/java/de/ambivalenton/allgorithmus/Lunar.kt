@@ -60,7 +60,7 @@ private const val FLAT=.6f
  * on their orbits, the rocket parked at the edge. Tapping the planet or a moon chooses it as the target ([chosen]
  * -1 is the planet). [flight] moves the rocket along its course to the target.
  */
-@Composable private fun PlanetSystem(b:Body,o:Orbit,chosen:Int,select:(Int)->Unit,flight:()->Float,modifier:Modifier=Modifier) {
+@Composable private fun PlanetSystem(b:Body,o:Orbit,chosen:Int,select:(Int)->Unit,flight:()->Float,pilot:Pilot,modifier:Modifier=Modifier) {
     val time by orbitClock()
     val fx=LocalSound.current
     val gold=Honey
@@ -145,7 +145,7 @@ private const val FLAT=.6f
             drawCircle(lerp(moonTones[k],Color.Black,.25f).copy(if(done).25f else .45f),s*.22f,spot+Offset(-s*.3f,s*.25f))
             drawCircle(lerp(moonTones[k],Color.Black,.25f).copy(if(done).2f else .35f),s*.14f,spot+Offset(s*.35f,s*.05f))
             if(done)badge(spot+Offset(s*.85f,-s*.85f),glass,haze)
-            if(done && parked!=null && flying<=0f && depth<0)dock(spot).let { rocket(it,heading(it),time) }
+            if(done && parked!=null && flying<=0f && depth<0)dock(spot).let { rocket(it,heading(it),time,pilot=pilot) }
         }
         for((p,d,k) in spots)if(d<0)drawMoon(p,d,k)
         planet(c,r,b.kind,tone,light,b.rings,time/40f,b.index*7,if(o.landed).6f else 1f)
@@ -162,10 +162,10 @@ private const val FLAT=.6f
         // and behind the planet nothing is drawn over it.
         val gap=(target-home).getDistance()-ring
         when {
-            flying>0f->course(home,target,gold,time,flying,(ring/density+2f))
+            flying>0f->course(home,target,gold,time,flying,(ring/density+2f),pilot)
             parked!=null && parked.second<0->{}
-            parked!=null && gap<36.dp.toPx()->rocket(home,heading(home),time)
-            else->course(home,target,gold,time,0f,(ring/density+2f))
+            parked!=null && gap<36.dp.toPx()->rocket(home,heading(home),time,pilot=pilot)
+            else->course(home,target,gold,time,0f,(ring/density+2f),pilot)
         }
         val name=if(chosen<0)b.name else b.moons.getOrNull(chosen)?.title.orEmpty()
         if(name.isNotEmpty()) {
@@ -235,7 +235,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
             }
         }
         Box(Modifier.fillMaxWidth().weight(1f).heightIn(min=150.dp).bleed(20.dp)) {
-            PlanetSystem(b,o,chosen,{ if(!flight.isRunning)chosen=it },{ flight.value },Modifier.fillMaxSize().testTag("orbit"))
+            PlanetSystem(b,o,chosen,{ if(!flight.isRunning)chosen=it },{ flight.value },v.pilot,Modifier.fillMaxSize().testTag("orbit"))
         }
         // The card of the target: the planet or one moon. Arrow keys step through them without aiming at moving bodies.
         val targets=listOf(-1)+b.moons.indices
@@ -392,7 +392,7 @@ private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
             }
             Pill(m.reward(spec.level),Sea)
         }
-        MoonSurface(b,Modifier.fillMaxWidth().height(if(tight)44.dp else 64.dp).bleed(20.dp))
+        MoonSurface(b,v.pilot,Modifier.fillMaxWidth().height(if(tight)44.dp else 64.dp).bleed(20.dp))
         Box(Modifier.fillMaxWidth().weight(1f)) {
             val frozen=end!=null
             val seed=v.moonSeed
@@ -419,7 +419,7 @@ private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
 }
 
 /** The moon's horizon: grey dust with craters, the rocket landed on it, the planet low in the black sky. */
-@Composable private fun MoonSurface(b:Body?,modifier:Modifier) {
+@Composable private fun MoonSurface(b:Body?,pilot:Pilot,modifier:Modifier) {
     val time by orbitClock()
     val tone=b?.subject?.color ?: Color(0xffc9cfe8)
     Canvas(modifier.clipToBounds().clearAndSetSemantics {}) {
@@ -438,7 +438,7 @@ private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
             drawOval(lerp(dust,Color.Black,.3f).copy(.6f),p-Offset(w*s,h*.05f),Size(2*w*s,h*.1f))
         }
         val foot=Offset(w*.24f,ground(w*.24f))
-        rocket(foot-Offset(0f,13.dp.toPx()),-PI.toFloat()/2,time,1.25f)
+        rocket(foot-Offset(0f,(shipFoot(pilot)*.19f-3f)*1.25f.dp.toPx()),-PI.toFloat()/2,time,1.25f,0f,pilot)
     }
 }
 

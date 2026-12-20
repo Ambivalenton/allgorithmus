@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -235,6 +237,45 @@ class FlowTest {
         }
         Guide.entries.forEach { ui.onNodeWithContentDescription(it.title+" · "+it.role).assertIsDisplayed() }
         render("Crew-Portraets")
+    }
+
+    @Test fun everyPilotFliesTheirOwnRocket() {
+        settle()
+        // The start page: each pilot behind the window of their own rocket.
+        Pilot.entries.forEachIndexed { i,p->
+            tag("pilot-$i")
+            ui.mainClock.advanceTimeBy(1200)
+            ui.onNodeWithTag("porthole").assertIsDisplayed()
+            check(ui.onAllNodesWithContentDescription(p.title).fetchSemanticsNodes().isNotEmpty())
+            render("Rakete-${p.title}")
+        }
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                SpaceTheme(Look.DARK,true) {
+                    Column(Modifier.fillMaxSize().background(Night).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                        // The whole rockets in detail, then the size used on the star map, in orbit and on the stage.
+                        for(row in Pilot.entries.chunked(4))Row(Modifier.fillMaxWidth().weight(1f)) {
+                            for(p in row)androidx.compose.foundation.Canvas(Modifier.weight(1f).fillMaxHeight()) {
+                                val k=size.height/118f
+                                translate(size.width/2,size.height*.47f) { scale(k,k,androidx.compose.ui.geometry.Offset.Zero) { ship(p,3f,true,.6f) } }
+                            }
+                            repeat(4-row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(70.dp)) {
+                            Pilot.entries.forEachIndexed { i,p->
+                                rocket(androidx.compose.ui.geometry.Offset(size.width*(i+.5f)/7,size.height*.45f),-1.5708f,3f,1.6f,0f,p)
+                            }
+                        }
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(40.dp)) {
+                            Pilot.entries.forEachIndexed { i,p->
+                                rocket(androidx.compose.ui.geometry.Offset(size.width*(i+.5f)/7,size.height*.5f),-.6f,3f,1f,1f,p)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        render("Raketen-Uebersicht")
     }
 
     @Test fun pilotReactsToAnswersInFeedbackAndOnTheTable() {

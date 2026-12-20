@@ -107,11 +107,15 @@ Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen unte
 ## Kampfbühne
 
 Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem die Rakete gelandet ist (`Stage.kt`):
-- **Gelandet:** Der Planet liegt stark vergrößert rechts als Horizont, die Rakete steht auf ihren Beinen daneben. Nach unten und zu den Texten links löst sich der Planet in den Himmel auf. Die Figur atmet, blinzelt, schaut sich um, läuft auf der Krümmung hin und her, springt, winkt und streckt sich. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
+- **Gelandet:** Der Planet liegt stark vergrößert rechts als Horizont, die Rakete der Figur steht auf ihren Flossen daneben. Nach unten und zu den Texten links löst sich der Planet in den Himmel auf. Die Figur atmet, blinzelt, schaut sich um, läuft auf der Krümmung hin und her, springt, winkt und streckt sich. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
 - **Gasriese und Stern:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme über dem Gasriesen oder vor dem Stern, die Figur treibt an einem Kabel außerhalb der Rakete und schlägt vor Freude einen Salto.
 - **Reaktionen:** Nach einer richtigen Antwort jubelt sie mit beiden Armen und springt (bei Serien zweimal), nach einer falschen sackt sie zusammen und schaut zu Boden, verärgert zuckt sie mit den Schultern. Antippen lässt sie hüpfen, mit einem leichten Tick.
 - **Punkte als Tropfen:** Links neben dem Ziel wächst ein bunter, flüssiger Tropfen in einem dünnen, leicht atmenden Zielkreis. Jeder Gewinn füllt ihn federnd über die neue Größe hinaus und lässt ihn zurückschwingen; dabei leuchtet er auf und der Rand wackelt. Erst wenn er über den Kreis schwappt, ist das Ziel erreicht: Der Kreis wird honigfarben und bleibt als feine Linie im Tropfen sichtbar. Wachsen gibt einen leichten Tick, das Überschwappen einen kräftigen.
 - Mit **Bewegung reduzieren** steht alles still: Figur in Ruhe, Tropfen sofort in seiner Größe.
+
+## Raketen
+
+Jede Figur hat ihre eigene Rakete (`Rockets.kt`), mit eigener Form, eigenen Flossen, eigenem Fensterrahmen und eigenen Zeichen, nicht nur eigener Farbe. Dieselbe Zeichnung dient klein im Spiel (Sternenkarte, Umlaufbahn, Mond, Kampfbühne) und groß auf der Startseite (`Porthole.kt`). Nur die Nahansicht zeigt Nähte mit Nieten, Kratzer, abgeplatzten Lack, Dellen und einen langsam wandernden Glanz. Licht kommt immer von links oben. Auf der Startseite ist nur ein Stück der Rakete zu sehen: Die Nase verjüngt sich oben, ohne dass die Spitze erscheint, unten blendet der Rumpf hinter der Beschreibung aus und ist bei den Figurenknöpfen verschwunden. Die Figuren im Fenster behalten ihr Aussehen; nur Haltung und Mimik wechseln.
 
 ## Bewegung
 
