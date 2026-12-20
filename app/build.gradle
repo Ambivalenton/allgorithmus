@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+    id 'org.jetbrains.kotlin.plugin.serialization'
+}
+
+dependencies {
+    implementation 'androidx.activity:activity-compose:1.12.2'
+    implementation 'androidx.compose.material3:material3:1.5.0-alpha15'
+    implementation 'androidx.compose.foundation:foundation:1.11.2'
+    implementation 'androidx.compose.animation:animation:1.11.2'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.10.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0'
+    implementation 'androidx.graphics:graphics-shapes:1.0.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0'
+    testImplementation 'androidx.compose.ui:ui-test-junit4:1.11.2'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.15.1'
+}
+android {
+    namespace 'de.ambivalenton.allgorithmus'
+    compileSdk 36
+    buildFeatures { compose = true }
+    testOptions { unitTests.includeAndroidResources = true }
+    kotlinOptions { jvmTarget = "17" }
+    defaultConfig {
+        applicationId 'de.ambivalenton.allgorithmus'
+        minSdk 26
+        targetSdk 36
+        def serial = (System.getenv('ALLGORITHMUS_SERIAL') ?: '0').toInteger()
+        versionCode = serial + 1
+        versionName "1.${serial.intdiv(1000)}.${serial % 1000}"
+        resValue "string", "release_name", versionName
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// An APK built with -PwithoutSample=true contains only the shared, empty schema.
+if (!providers.gradleProperty('withoutSample').map { it.toBoolean() }.getOrElse(false)) {
+    def generated = layout.buildDirectory.dir('generated/catalog')
+    def catalog = tasks.register('sampleCatalog', Exec) {
+        inputs.files(rootProject.fileTree('tools') { include '*.py', '*.txt' }, file('src/main/assets/catalog.sql'))
+        outputs.file(generated.map { it.file('sample.db') })
+        workingDir rootDir
+        commandLine 'python3', 'tools/build_sample.py', generated.get().file('sample.db').asFile
+    }
+    android.sourceSets.main.assets.srcDir(generated)
+    tasks.named('preBuild').configure { dependsOn(catalog) }
+}
+
+// CI provides a verified SDK for the API 34 tests. Other builds use Robolectric's regular resolver.
+def testSdkDir = providers.environmentVariable('ALLGORITHMUS_TEST_SDK')
+tasks.withType(Test).configureEach {
+    if (testSdkDir.isPresent()) {
+        systemProperty 'robolectric.dependency.dir', testSdkDir.get()
+        systemProperty 'robolectric.offline', 'true'
+    } else {
+        systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+    }
+}
+
+// Synthesize a seamless original score and cues once at build time, including offline builds.
+def sounds = layout.buildDirectory.dir('generated/soundtrack')
+def renderScore = tasks.register('renderScore', Exec) {
+    inputs.file(rootProject.file('tools/soundtrack.py'))
+    inputs.file(rootProject.file('tools/encounters.py'))
+    outputs.dir(sounds)
+    workingDir rootDir
+    commandLine 'python3', 'tools/soundtrack.py', sounds.get().dir('raw').asFile
+}
+android.sourceSets.main.res.srcDir(sounds)
+tasks.named('preBuild').configure { dependsOn(renderScore) }
