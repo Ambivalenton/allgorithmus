@@ -380,7 +380,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
             Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
                     !vm.ready->"load";lab->"lab"
-                    r!=null->"${r.seed}-${r.index}"
+                    r!=null->"${r.seed}-${r.index}-${r.played}"
                     else->"main"
                 }
                 AnimatedContent(targetState=s to route,contentKey={it.second},

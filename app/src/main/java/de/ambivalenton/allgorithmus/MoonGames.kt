@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +32,64 @@ import kotlin.random.Random
  * The screens of the moon games. Each one gets what [deal] prepared and reports its end through
  * finish(success, score, verdict). Nothing here scrolls: rows share the height with weights.
  */
+
+/** Shows the screen that fits the dealt game. */
+@Composable fun PlayGame(play:Play,seed:Int,frozen:Boolean,finish:(Boolean,Int,String)->Unit) {
+    when(play) {
+        is MatchPlay->MatchGame(play,frozen,finish)
+        is MemoryPlay->MemoryGame(play,seed,frozen,finish)
+        is ForgePlay->ForgeGame(play,seed,frozen,finish)
+        is RushPlay->RushGame(play,frozen,finish)
+        is LadderPlay->LadderGame(play,seed,frozen,finish)
+        is SeriesPlay->SeriesGame(play,frozen,finish)
+        is FormulaPlay->FormulaGame(play,frozen,finish)
+        is BinsPlay->BinsGame(play,frozen,finish)
+    }
+}
+
+/** The tasks a mini game of the quiz deals; null when a term game finds no catalog. */
+internal fun quizPlay(spec:MoonSpec,lex:List<Entry>,subjects:Set<String>,seed:Int):Play? {
+    if(spec.game.words && lex.size<16)return null
+    val subject=Subject.entries.filter { it.title in subjects }.randomOrNull(Random(seed))
+    return deal(spec,lex,subject,seed)
+}
+internal val Round.gameSeed get()=seed*31+played*7919
+
+/**
+ * A mini game inside a quiz round: between the questions when mixed, one after another in a round of games. It
+ * counts for the round only. The verdict stays until the learner goes on.
+ */
+@Composable fun QuizGame(vm:Cabin,r:Round) {
+    val spec=r.nextGame ?: MoonSpec(MoonGame.SORT,1)
+    val lex=remember(vm.mind.bank.size) { lexicon(vm.mind.bank) }
+    val seed=r.gameSeed
+    val play=remember(r.seed,r.played) { quizPlay(spec,lex,vm.filter.subjects,seed) }
+    var end by remember(r.seed,r.played) { mutableStateOf<Pair<Boolean,String>?>(null) }
+    val fx=LocalSound.current
+    val finish:(Boolean,Int,String)->Unit={ ok,_,text-> if(end==null) { end=ok to text;fx.cue(if(ok)Cue.SPARK else Cue.LEARN) } }
+    val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
+    val only=r.ids.isEmpty()
+    Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
+        Column {
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                Label((if(only)"Minispiel" else "Zwischenspiel")+" ${r.played+1} von ${r.breaks.size}",Iris)
+                Level(spec.level)
+            }
+            Title(spec.game.title,if(tight)20 else 24)
+            if(!tight)Text(spec.game.text,color=Haze,fontSize=13.sp,lineHeight=17.sp)
+        }
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            if(play==null)Text("Dieses Spiel braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
+            else PlayGame(play,seed,end!=null,finish)
+        }
+        val e=end
+        if(e!=null) {
+            Text(e.second,color=if(e.first)Sea else Rose,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp,modifier=Modifier.testTag("game-verdict"))
+            Action("Weiter",!vm.busy,Sea,3,Modifier.testTag("game-next")) { vm.gameDone(e.first) }
+        } else if(play==null)Action("Weiter",!vm.busy,Sea) { vm.gameDone(false) }
+        else TextButton({ if(!vm.busy)vm.gameDone(false) },Modifier.fillMaxWidth()) { Text("Überspringen",color=Haze) }
+    }
+}
 
 private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
 

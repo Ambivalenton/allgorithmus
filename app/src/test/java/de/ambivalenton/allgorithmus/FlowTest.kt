@@ -559,6 +559,75 @@ class FlowTest {
         ui.onNodeWithContentDescription(alien.bodies[0].name+", Alienschrift").assertExists()
     }
 
+    /** Mini games in the quiz: a round of games only, and games between the questions when mixed. */
+    @Test fun quizMiniGamesOnlyAndMixed() {
+        settle()
+        step { tune(Filter(count=5)) }
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        ui.onNodeWithContentDescription("Spiele").performClick()
+        settle()
+        renderSheet("QuizSpiele-Auswahl")
+        tag("games-ONLY")
+        check(vm.filter.games==Games.ONLY)
+        render("QuizSpiele")
+        tap("Minispiele starten · 5")
+        val lex=lexicon(vm.mind.bank)
+        var k=0
+        while(!vm.state.round!!.done) {
+            val r=vm.state.round!!
+            check(r.ids.isEmpty() && r.gameDue)
+            val play=quizPlay(r.nextGame!!,lex,vm.filter.subjects,r.gameSeed)
+            if(k==0)render("QuizSpiel-Start")
+            if(play==null) { tap("Weiter");k++;continue }
+            playMoon(play,r.gameSeed)
+            ui.onNodeWithTag("game-verdict").assertIsDisplayed()
+            if(k++==0)render("QuizSpiel-geschafft")
+            tag("game-next")
+        }
+        val done=vm.state.round!!
+        check(done.played==5 && done.won==5 && done.games.map { it.substringAfter(':') }==listOf("1","1","2","2","3")) { "$done" }
+        ui.onNodeWithText("5 von 5 geschafft").assertIsDisplayed()
+        render("QuizSpiele-Bilanz")
+        tap("Zum Quiz")
+        // Mixed: one game after the second of five questions.
+        step { tune(Filter(count=5,games=Games.MIXED,mode=Mode.RANDOM)) }
+        tap("Quiz starten · 5 + 1 Spiel")
+        check(vm.state.round!!.breaks==listOf(2))
+        while(!vm.state.round!!.done) {
+            val round=vm.state.round!!
+            if(round.gameDue) {
+                render("QuizZwischenspiel")
+                tap("Überspringen")
+                continue
+            }
+            val q=vm.mind.byId.getValue(round.current!!)
+            val typed=round.index in round.typed
+            val text=if(!typed)"" else if(q.kind==Kind.NUMBER)q.solution.replace('.',',') else q.solution
+            step { answer(round,text,if(!typed)q.right else emptySet(),typed,4000,2) }
+            if(vm.state.round!!.rating)step { rate(100) }
+            step { next() }
+        }
+        check(vm.state.round!!.played==1 && vm.state.round!!.won==0)
+        ui.onNodeWithText("0 von 1 geschafft").assertExists()
+        render("QuizGemischt-Bilanz")
+        step { tune(Filter()) }
+    }
+
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun quizGamesKeyOnNarrowScreens() {
+        settle()
+        step { tune(Filter(games=Games.MIXED)) }
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        render("QuizSchmal-Spiele")
+        // The fifth filter key shares the row with the other four, and everything fits without scrolling.
+        ui.onNodeWithContentDescription("Spiele, gefiltert").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Fächer").assertIsDisplayed()
+        ui.onNodeWithText("Quiz starten",substring=true).assertIsDisplayed()
+        step { tune(Filter()) }
+    }
+
     @Test fun quizDeckQuickRoundAndSummary() {
         settle()
         // A little history gives the quick round mistakes and gaps to aim at.
