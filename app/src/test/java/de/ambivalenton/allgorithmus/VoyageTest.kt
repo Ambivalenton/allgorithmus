@@ -105,27 +105,75 @@ class VoyageTest {
         }
     }
 
-    /** Lab riddles cover binary, hexadecimal, octal and subnetting, and every solution is correct. */
-    @Test fun labRiddlesAreVariedAndCorrect() {
-        val riddles=(1..400).map { fresh(seed=it).riddle() }
-        check(riddles.map { it.title }.toSet()==setOf("Byte-Rätsel","Hex-Rätsel","Oktal-Rätsel","Subnetz-Rätsel"))
-        check(RiddleInput.entries.all { k->riddles.any { it.input==k } })
-        for(r in riddles) {
-            when {
-                r.input==RiddleInput.CHOICE->check(r.options.size==4 && r.answer in r.options && r.options.toSet().size==4) { r.toString() }
-                else->check(r.answer in 0..255) { r.toString() }
-            }
-            when {
-                r.title=="Byte-Rätsel"->check(r.shown.toInt()==r.answer)
-                r.shown.startsWith("0x")->check(r.shown.drop(2).toInt(16)==r.answer)
-                r.input==RiddleInput.HEX && ' ' in r.shown->check(r.shown.replace(" ","").toInt(2)==r.answer)
-                r.input==RiddleInput.HEX || r.input==RiddleInput.OCTAL->check(r.shown.toInt()==r.answer)
-                r.input==RiddleInput.BITS->{ val p=r.shown.drop(1).toInt();check(r.answer==256-(1 shl (32-p))) }
-                '.' in r.shown->check(r.shown.split('.').sumOf { Integer.bitCount(it.toInt()) }==r.answer)
-                else->{ val p=r.shown.drop(1).toInt();check(r.answer==(1 shl (32-p))-2) }
+    /** Every moon game deals solvable tasks at every level, and the computed answers are right. */
+    @Test fun moonGamesDealSolvableTasks() {
+        val lex=(0 until 80).map { i->
+            var x=i*7919+12345
+            val term=buildString { repeat(4+i%8) { append('a'+x%26);x=x/26+i+3 } }.replaceFirstChar { it.uppercase() }+('a'+i%26)
+            Entry(term,"Bedeutung Nummer $i des Tests",Subject.entries[i%Subject.entries.size].title)
+        }
+        val seen=HashSet<String>()
+        for(game in MoonGame.entries)for(level in 1..3)for(seed in 1..120) {
+            val subject=if(seed%3==0)null else Subject.entries[seed%Subject.entries.size]
+            val play=deal(MoonSpec(game,level),lex,subject,seed)
+            val where="$game/$level/$seed"
+            seen+="${play::class.simpleName}"
+            when(play) {
+                is MatchPlay->check(play.left.size==play.right.size && play.left.size>=3 && play.left.distinct().size==play.left.size &&
+                    play.right.distinct().size==play.right.size && play.misses>=1) { "$where $play" }
+                is MemoryPlay->check(play.pairs.size==level+2 && play.tries>play.pairs.size) { where }
+                is ForgePlay->check(play.words.size>=3 && play.need in 1..play.words.size && play.words.all(::forgeable)) { "$where $play" }
+                is RushPlay->check(play.cards.size>=10 && play.seconds>=15) { where }
+                is LadderPlay->check(play.items.size in 4..8 && play.items.distinct().size==play.items.size && play.labels.size==play.items.size) { where }
+                is BinsPlay->check(play.bins.size in 2..3 && play.items.size>=6 && play.items.distinct().size==play.items.size &&
+                    play.items.all { it.second in play.bins.indices } && play.bins.indices.all { b->play.items.any { it.second==b } }) { "$where $play" }
+                is FormulaPlay->for(f in play.formulas) {
+                    val right=f.parts.filter { it.slot }.map { it.text }
+                    check(right.isNotEmpty() && f.check(right).all { it }) { "$where $f" }
+                    val pool=f.pool.toMutableList()
+                    check(right.all { pool.remove(it) } && pool.isNotEmpty()) { "$where $f" }
+                    // A decoy in the first gap is never accepted.
+                    check(!f.check(listOf(pool.first())+right.drop(1)).first()) { "$where $f" }
+                }
+                is SeriesPlay->{
+                    check(play.asks.size>=3 && play.need in 1..play.asks.size) { where }
+                    for(ask in play.asks)checkAsk(ask,where)
+                }
             }
         }
+        check(seen.size==8) { "$seen" }
+        // Every game turns up at the station across stops, at every level across systems.
+        val specs=(1..9).flatMap { sys->(0..40).map { k->fresh(seed=5).copy(system=sys,stop=k).moonSpec(-1,k) } }.toSet()
+        check(specs.map { it.game }.toSet()==MoonGame.entries.toSet() && specs.map { it.level }.toSet()==setOf(1,2,3))
+        check(short6(listOf(0x2001,0xdb8,0,0,0,0xff00,0x42,0x8329))=="2001:db8::ff00:42:8329")
+        check(short6(listOf(0x2001,0xdb8,0,0,1,0,0,1))=="2001:db8::1:0:0:1")
+        check(short6(listOf(0x2001,0xdb8,1,0,1,0,2,1))=="2001:db8:1:0:1:0:2:1")
+        check(parseNumber("1.234,5")==1234.5 && num(1234.5)=="1.234,5" && num(7.0)=="7")
         check(byteText(183)=="1011 0111")
+    }
+    private fun checkAsk(ask:Ask,where:String) {
+        val info="$where $ask"
+        when(ask) {
+            is PickAsk->check(ask.options.size in 2..4 && ask.options.distinct().size==ask.options.size && ask.answer in ask.options.indices) { info }
+            is DialAsk->{
+                val limit=Math.pow(ask.input.base.toDouble(),ask.input.digits.toDouble()).toInt()
+                check(ask.answer in 0 until limit) { info }
+                val shown=ask.shown
+                val value=when {
+                    shown.startsWith("0x")->shown.drop(2).toInt(16)
+                    ' ' in shown->shown.replace(" ","").toInt(2)
+                    else->shown.toInt()
+                }
+                check(value==ask.answer) { info }
+            }
+            is FigureAsk->{
+                check(ask.answer>=0 && ask.answer.isFinite() && ask.accepts(num(ask.answer,4)) && !ask.accepts(num(ask.answer*1.2+1,4))) { info }
+                if(ask.prompt.startsWith("Welche Dezimalzahl"))
+                    check(ask.answer.toInt()==(if(ask.shown.startsWith("0x"))ask.shown.drop(2).toInt(16) else ask.shown.replace(" ","").toInt(2))) { info }
+                if(ask.prompt.contains("Hosts sind in diesem Netz"))
+                    check(ask.answer.toInt()==(1 shl (32-ask.shown.drop(1).toInt()))-2) { info }
+            }
+        }
     }
 
     @Test fun startingConditionsAndRivalOrder() {
