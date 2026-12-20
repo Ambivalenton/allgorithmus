@@ -1,0 +1,123 @@
+# Ausgemusterte Aufgaben: CODE|Grund
+# Eine Aufgabe steht hier, wenn eine andere Aufgabe des Katalogs dieselbe Rechnung oder denselben
+# Begriff mit demselben Denkschritt abfragt. Regeln für ganze Vorlagen stehen im Generator.
+
+# Grundrechnungen, die eine Fallrechnung P00 bis P29 mit gleicher Formel bereits abdeckt.
+R017|Jahreskosten eines Abos: wie P05 Lizenzkosten für 12 Monate
+R018|Jahreskosten eines Abos: wie P05 Lizenzkosten für 12 Monate
+R029|Verbleibende Reaktionszeit: wie P10
+R030|Verbleibende Reaktionszeit: wie P10
+R033|Übertragungsdauer: wie P07
+R034|Übertragungsdauer: wie P07
+R053|Speicherbedarf aus Voll- und inkrementellen Sicherungen: wie P08
+R054|Speicherbedarf aus Voll- und inkrementellen Sicherungen: wie P08
+R069|Zeitersparnis je Vorgang mal Anzahl: wie P11
+R070|Zeitersparnis je Vorgang mal Anzahl: wie P11
+R073|Fehlerquote: wie P12
+R074|Fehlerquote: wie P12
+R101|Energiebedarf aus Leistung, Tagen und Stunden: wie P06
+R102|Energiebedarf aus Leistung, Tagen und Stunden: wie P06
+R113|Skontobetrag: wie P22 Überweisung nach Skonto und R117 Bezugskalkulation
+R114|Skontobetrag: wie P22 Überweisung nach Skonto und R117 Bezugskalkulation
+R125|Meldebestand: wie P03
+R126|Meldebestand: wie P03
+R137|Eigenkapital aus Vermögen und Schulden: wie P29
+R138|Eigenkapital aus Vermögen und Schulden: wie P29
+R145|Gewinnschwelle: wie P02
+R146|Gewinnschwelle: wie P02
+R181|Umsatzrentabilität: wie P01
+R182|Umsatzrentabilität: wie P01
+R189|Kürzeste Projektdauer mit parallelen Vorgängen: wie P17
+R190|Kürzeste Projektdauer mit parallelen Vorgängen: wie P17
+
+# Grundlagen aus der ersten App-Version, deren Begriff ein Modul mit Definition, Beispiel,
+# Freitext und Abgrenzung bereits vollständig abfragt.
+D08|Normalisierung: B08-G09
+D10|Entität: A14-G00
+D11|WHERE: B06-G02
+D12|LEFT JOIN: B07-G06
+I01|RAM: A01-G01
+I02|CPU: A01-G00
+I03|SSD: A01-G02
+I04|Hypervisor: C10-G01
+I05|Restore: A10-G02
+I06|RAID 1: C10-G04
+I07|Patch: A03-G05
+I09|RTO: C10-G08
+I10|RPO: C10-G09
+I11|1 KiB = 1024 Byte: H016 fragt denselben Binärfaktor angewandt
+I13|USV: C10-G07
+B01|Fixkosten: C06-G00
+B02|Variable Kosten: C06-G01
+B03|Deckungsbeitrag: C06-G08
+B04|Gewinnschwelle: C06-G09
+B05|Liquidität: C07-G07
+B06|Abschreibung: C07-G10
+B07|Skonto: C02-G03
+B08|Angebotsmonopol: J038 mit allen Marktformen als Auswahl
+B09|Primärforschung: B13-G00
+B10|TCO: C07-G11
+B12|Nutzwertanalyse: C02-G08
+B15|Sekundärforschung: B13-G01
+B16|Preis- und Distributionspolitik: B14-G01 und B14-G02
+B20|Gewinnschwelle als Rechnung: P02
+W01|Inflation: W03-G06
+W02|Deflation: W03-G07
+W03|BIP: W03-G11
+W04|Betriebsrat: W02-G00
+W05|Gewerkschaft: W02-G02
+W06|Tarifvertrag: W02-G04
+W07|Nachfrageüberhang: W03-G05
+W08|Rezession: W03-G10
+W14|Minimalprinzip: W04-G08
+W20|Prozentuale Preissteigerung: R201 und R202
+P01|ERP: B04-G00
+P02|CRM: B04-G01
+P03|Workflow: B04-G08
+P05|Meilenstein: D01-G10
+P06|Lastenheft: A15-G06
+P07|Pflichtenheft: A15-G07
+P08|Kritischer Pfad: D02-G10
+P10|Product Backlog: D03-G05
+P11|BPMN-Aufgabe: B03-G02 und B03-L2
+P12|Exklusives Gateway: B03-G07 und V19A
+P13|Gantt-Diagramm: D02-G00
+P14|Sprint Retrospective: D03-G09
+P20|Projektdauer mit parallelen Vorgängen: P17
+N20|Nutzbare Hostadressen: R041 und R042
+
+# Praxisaufgaben, die nur eine Moduldefinition umformulieren oder eine andere Praxisaufgabe wiederholen.
+H007|Abnahmeprotokoll: A05-G09
+H044|Medienbruch: B02-X2 und E016
+H066|Betrieblicher Ausbildungsplan: W01-G05
+H070|Kritischer Pfad: D02-G10
+H074|Schreibtischtest: A12-G11
+H075|Referenzielle Integrität: J027 mit konkretem Fall
+H076|Datenmigration: B08-G11
+H079|Freemium: B11-G07 und E077
+H081|Handelsspanne: C08-L11
+H082|Regressionstest: D04-G05 und E086
+H114|Pseudonymisierung: A11-G07 und E037
+H124|Abschreibung: C07-G10
+J006|Wissensdatenbank: A05-G07
+J010|NAS: C10-G03
+J019|1:n zwischen Kundin und Bestellung: A14-X5 und Z07A
+J025|Halluzination: B12-X11
+J026|RPA aus ausgeschriebener Abkürzung: H110 mit Praxisfall
+J034|SMART messbar: P15 mit konkretem Zielwert
+J036|Abnahmeprotokoll: A05-G09
+J040|Betriebsrat: W02-G00
+J049|RPO: C10-G09
+J051|Median: B10-G00 und V07A
+J052|Lizenz: C04-G05
+K062|Eskalation: A05-G05 und E028
+K180|Medienbruch: B02-G02
+K241|Abonnement: B11-G06 und E076
+K261|Datenminimierung: A11-G01 und H038
+K280|Betriebsvereinbarung: W02-G05
+K281|Tarifvertrag: W02-G04 und U086
+U032|Werkvertrag: H051 mit gleichem Fall
+U060|Abnahmeprotokoll: A05-G09
+Z08A|RPO oder RTO verletzt: V12A mit gleicher Fragestellung
+Z14A|Größter Zeitanteil im Wertstrom: V06A
+Z14B|Prozentuale Verkürzung der Durchlaufzeit: V06B
