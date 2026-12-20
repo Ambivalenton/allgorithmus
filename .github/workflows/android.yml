@@ -104,6 +104,12 @@ jobs:
       group: allgorithmus-releases
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+          path: quelle
       - uses: actions/download-artifact@v4
         with:
           name: gepruefter-build
@@ -149,16 +155,22 @@ jobs:
           grep -Fq "package: name='de.ambivalenton.allgorithmus'" apk.txt
           grep -Fq "versionName='$VERSION'" apk.txt
           grep -Fxq "application-label:'Allgorithmus'" apk.txt
+          # The APK carries its version in the file name, and the release page says what changed.
+          apk="Allgorithmus-$VERSION.apk"
+          cp Allgorithmus.apk "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          (cd quelle && python3 tools/release_notes.py "$VERSION" "$GITHUB_SHA") > notes.md
+          cat notes.md
           if ! gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx false; then
             if gh release view "$tag" --json isDraft --jq '.isDraft' 2>/dev/null | grep -qx true; then
-              gh release upload "$tag" Allgorithmus.apk Allgorithmus.apk.sha256 --clobber
+              gh release upload "$tag" "$apk" "$apk.sha256" --clobber
+              gh release edit "$tag" --notes-file notes.md
             else
-              gh release create "$tag" Allgorithmus.apk Allgorithmus.apk.sha256 --draft --target "$GITHUB_SHA" \
-                --title "Allgorithmus $VERSION" \
-                --notes "Sternenreise, adaptives Quiz und lokale Fragenpakete. Signiert für Android ab Version 8. Stand $GITHUB_SHA."
+              gh release create "$tag" "$apk" "$apk.sha256" --draft --target "$GITHUB_SHA" \
+                --title "Allgorithmus $VERSION" --notes-file notes.md
             fi
             gh release edit "$tag" --draft=false --latest
           fi
           gh release view "$tag" --json url,assets --jq '[.url, .assets[].url] | .[]'
-          gh release download "$tag" --pattern Allgorithmus.apk --dir verify
-          cmp Allgorithmus.apk verify/Allgorithmus.apk
+          gh release download "$tag" --pattern "$apk" --dir verify
+          cmp "$apk" "verify/$apk"
