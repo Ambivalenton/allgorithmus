@@ -432,7 +432,8 @@ class VoyageTest {
         check(bought.funds==30-price && bought.modules.size==1 && runCatching { bought.buy(i) }.isFailure)
         val m=bought.modules.single()
         check(bought.sell(m.uid).funds==bought.funds+bought.sellValue(m) && bought.sellValue(m)==(if(m.lease>0)0 else maxOf(1,m.paid/2)))
-        check(shop.rerollPrice==5 && shop.reroll().let { it.funds==25 && it.rerollPrice==6 })
+        // Rerolling starts at one spark and costs one more each time.
+        check(shop.rerollPrice==1 && shop.reroll().let { it.funds==29 && it.rerollPrice==2 })
         val full=shop.copy(modules=List(5){Owned(60+it,"ping",paid=3)})
         check(runCatching { full.buy(i) }.isFailure)
         val pack=s.offers.indexOfFirst { it.kind==OfferKind.PACK }

@@ -86,6 +86,8 @@ object G {
     const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; const val TARGET=40; const val EYE=41; const val MINUS=42; const val BACK=43
 }
 @Composable fun Glyph(i:Int,color:Color=Milk,modifier:Modifier=Modifier.size(22.dp)) {
+    // Funken are a golden spark everywhere in the app.
+    if(i==G.COIN){ Spark(modifier,color);return }
     Canvas(modifier) { scale(size.minDimension/24,Offset.Zero) {
         drawPath(icons[i],color,style=Stroke(2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
     } }

@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.4
+
+- **Goldene Funken:** Das Funken-Symbol ist jetzt ein goldener Stern, der leuchtet, aufblitzt und kleine Strahlen wirft. Überall, wo Funken stehen: Kasse, Shop-Preise, Belohnungen.
+- **Neu würfeln kostet erst 1 Funken** und wird bei jedem weiteren Würfeln um 1 teurer. Neben dem Preis steht das Funken-Symbol, damit klar ist, dass es ein Preis ist und keine Anzahl. Mengenrabatt und Glückswürfel machen es je 1 Funken billiger.
+- **Shop bei großer Schrift:** Der Shop prüft, wie viel Platz da ist, und kürzt zuerst Hinweise und Beschreibungen. „Weiterfliegen“ und „Neu würfeln“ behalten immer ihre volle Größe und werden nicht mehr gequetscht.
+
 ## 1.1.3
 
 - **20 Mond-Minispiele statt 5,** jedes in drei Stufen: Andocken, Paare finden, Begriffsschmiede, Blitzrunde, Zahlensysteme (binär, hexadezimal, oktal), IPv4-Subnetze, IPv6, OSI-Modell, Ports, Datenmengen, RAID, Strom und Energie, Logikgatter, Formel-Baukasten, Dreisatz, Prozente, Kalkulation, Zinsen und AfA, Einordnen und Reihenfolge.
