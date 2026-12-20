@@ -4,7 +4,7 @@
 
 Prüfungstraining für **Kaufleute für Digitalisierungsmanagement**, gebaut als endloses Kartenspiel durch Sternsysteme. Jede Karte ist eine Prüfungsaufgabe, jede richtige Antwort gibt Schub. Dazu gibt es ein Quiz für fünf Minuten zwischendurch. 3.456 eigene Aufgaben für AP1 und AP2, jede mit Begründung.
 
-**[Allgorithmus.apk herunterladen](https://github.com/Ambivalenton/allgorithmus/releases/latest/download/Allgorithmus.apk)** · [Aktuelles Release mit SHA-256-Prüfsumme](https://github.com/Ambivalenton/allgorithmus/releases/latest) · [Website ansehen](https://ambivalenton.github.io/allgorithmus/)
+**[Aktuelle APK herunterladen](https://github.com/Ambivalenton/allgorithmus/releases/latest)** (Datei `Allgorithmus-<Version>.apk`, mit Release-Notes und SHA-256-Prüfsumme) · [Website ansehen](https://ambivalenton.github.io/allgorithmus/)
 
 Ab Android 8, offline, ohne Konto und ohne Werbung.
 

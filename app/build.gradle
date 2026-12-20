@@ -30,7 +30,8 @@ android {
         targetSdk 36
         def serial = (System.getenv('ALLGORITHMUS_SERIAL') ?: '0').toInteger()
         versionCode = serial + 1
-        versionName "1.${serial.intdiv(1000)}.${serial % 1000}"
+        // Same names as tools/version.py: 1.1, 1.1.1, 1.1.2 ...
+        versionName serial % 1000 == 0 ? "1.${serial.intdiv(1000)}" : "1.${serial.intdiv(1000)}.${serial % 1000}"
         resValue "string", "release_name", versionName
     }
     compileOptions {
