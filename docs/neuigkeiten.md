@@ -2,6 +2,14 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.3
+
+- **20 Mond-Minispiele statt 5,** jedes in drei Stufen: Andocken, Paare finden, Begriffsschmiede, Blitzrunde, Zahlensysteme (binär, hexadezimal, oktal), IPv4-Subnetze, IPv6, OSI-Modell, Ports, Datenmengen, RAID, Strom und Energie, Logikgatter, Formel-Baukasten, Dreisatz, Prozente, Kalkulation, Zinsen und AfA, Einordnen und Reihenfolge.
+- **Neue Spielformen:** Formeln aus Bausteinen zusammensetzen, Schichten und Abläufe in die richtige Reihenfolge bringen, Beispiele in Gruppen einordnen, Rechenaufgaben über ein eigenes Zahlenfeld lösen und Bits oder Hex-Stellen einstellen. Nach jeder Rechenaufgabe steht der Lösungsweg da.
+- **Passend zum Planeten:** Netzwerk-Planeten bringen Subnetze, IPv6, OSI und Ports, BWL-Planeten Kalkulation, Prozente und Zinsen, und so weiter. Begriffsspiele wechseln sich damit ab.
+- **Schwerer heißt mehr:** Die Stufe wächst mit dem System. Stufe 2 und 3 erlauben weniger Fehler und zahlen mehr: mehr Funken, eine zweite Sternkarte oder eine seltenere Modul-Edition (Chrom, Nebel, Polarlicht).
+- Hintergrund und Quellen zur Auswahl der Spiele: [minispiele.md](minispiele.md).
+
 ## 1.1.2
 
 - **Raketenflug:** Nach „Anfliegen“, „Landen“ oder „Herausfordern“ fliegt die Rakete sichtbar ihren Kurs bis zum Ziel. Erst dann öffnet sich der Planet oder der Stern.
