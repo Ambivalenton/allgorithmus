@@ -413,6 +413,8 @@ class FlowTest {
         render("Mond-im-Orbit-geschafft")
         tap("Zurück in den Orbit")
         check(vm.state.voyage!!.phase==Phase.ORBIT && vm.state.voyage!!.orbit!!.moon==0)
+        // The rocket stands on the visited moon and points at the planet, wherever the moon is on its orbit.
+        for(t in 0 until 4) { ui.mainClock.advanceTimeBy(2300);render("Orbit-nach-Mond-$t") }
         // After the landing the orbit leads on to the shop.
         step { travel(orbit.copy(orbit=Orbit(index,landed=true,moon=-1))) }
         render("Orbit-nach-Landung")

@@ -134,6 +134,14 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
         verticalArrangement=Arrangement.spacedBy(6.dp),content=body)
 }
 
+/** The leading question of a game, large in a glowing nebula frame. */
+@Composable private fun Question(text:String,tag:String) {
+    Box(Modifier.fillMaxWidth().heightIn(min=56.dp).choice(true,Iris,20.dp,seedOf(text)).semantics { heading() }.testTag(tag)
+        .padding(horizontal=16.dp,vertical=10.dp),contentAlignment=Alignment.Center) {
+        FitWords(text,NebulaInk,20f,14f,2,weight=FontWeight.Bold,align=TextAlign.Center)
+    }
+}
+
 @Composable private fun Hint(text:String,modifier:Modifier=Modifier)=
     Text(text,color=Milk,fontSize=13.sp,lineHeight=17.sp,modifier=modifier)
 
@@ -417,27 +425,27 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
     }
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Line {
-            Hint("Passt die Bedeutung zum Begriff?",Modifier.weight(1f))
+            Text("$right richtig",color=Sea,fontSize=12.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
             Digit("${(left+9)/10} s",18,if(left<=50)Rose else Honey,Modifier.semantics { contentDescription="${(left+9)/10} Sekunden übrig" })
         }
+        Question("Passt die Bedeutung zum Begriff?","blitz-question")
         val sea=Sea
         val track=Haze.copy(.2f)
         Canvas(Modifier.fillMaxWidth().height(6.dp)) {
             drawRoundRect(track,cornerRadius=CornerRadius(size.height/2))
             drawRoundRect(sea,size=Size(size.width*left/(seconds*10f),size.height),cornerRadius=CornerRadius(size.height/2))
         }
-        val shape=RoundedCornerShape(20.dp)
-        val edge=when(flash) { true->Sea; false->Rose; null->Milk.copy(.12f) }
-        Column(Modifier.fillMaxWidth().weight(1f).clip(shape).background(Panel.copy(.72f)).border(1.5.dp,edge,shape).padding(16.dp),
+        val tone=when(flash) { true->Sea; false->Rose; null->Iris }
+        val lit=flash!=null
+        Column(Modifier.fillMaxWidth().weight(1f).choice(lit,tone,22.dp,index*31+11).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(10.dp,Alignment.CenterVertically),horizontalAlignment=Alignment.CenterHorizontally) {
             if(!started) {
                 Text("$seconds Sekunden, so viele Antworten wie möglich. Jede richtige zählt.",color=Milk,
                     fontSize=15.sp,lineHeight=21.sp,textAlign=TextAlign.Center)
             } else {
                 val (term,meaning,_)=cards[index]
-                FitWords(term,Milk,24f,16f,2,Modifier.testTag("blitz-term"),weight=FontWeight.Bold,align=TextAlign.Center)
-                FitWords(meaning,Haze,17f,12f,4,align=TextAlign.Center)
-                Text("$right richtig",color=Sea,fontSize=13.sp,fontWeight=FontWeight.SemiBold)
+                FitWords(term,if(lit)NebulaInk else Milk,24f,16f,2,Modifier.testTag("blitz-term"),weight=FontWeight.Bold,align=TextAlign.Center)
+                FitWords(meaning,if(lit)NebulaInk else Haze,17f,12f,4,align=TextAlign.Center)
             }
         }
         if(!started)Action("Blitzrunde starten",!frozen,Honey,23,Modifier.testTag("blitz-start")) { started=true }
@@ -813,23 +821,23 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
     }
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Line {
-            Text(play.title,color=Milk,fontSize=14.sp,lineHeight=18.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
+            Text("Karte ${index+1} von $n",color=Haze,fontSize=12.sp,modifier=Modifier.weight(1f))
             Misses(misses,play.misses)
         }
-        Text("Karte ${index+1} von $n",color=Haze,fontSize=12.sp)
+        // The question leads, in a glowing frame; the example below rests in quiet smoke until it is sorted.
+        Question(play.title,"bins-question")
         val f=flash
-        val shape=RoundedCornerShape(20.dp)
-        val edge=when { f==null->Milk.copy(.12f); f.second->Sea; else->Rose }
-        Column(Modifier.fillMaxWidth().weight(1f).clip(shape).background(Panel.copy(.72f)).border(1.5.dp,edge,shape).padding(16.dp),
+        val tone=when { f==null->Iris; f.second->Sea; else->Rose }
+        Column(Modifier.fillMaxWidth().weight(1f).choice(f!=null,tone,22.dp,index*31+7).padding(16.dp),
             verticalArrangement=Arrangement.spacedBy(8.dp,Alignment.CenterVertically),horizontalAlignment=Alignment.CenterHorizontally) {
-            FitWords(item,Milk,24f,15f,3,Modifier.testTag("bins-item"),weight=FontWeight.Bold,align=TextAlign.Center)
-            if(f!=null && !f.second)Text("Gehört zu: ${play.bins[bin]}",color=Rose,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+            FitWords(item,if(f!=null)NebulaInk else Milk,24f,15f,3,Modifier.testTag("bins-item"),weight=FontWeight.Bold,align=TextAlign.Center)
+            if(f!=null && !f.second)Text("Gehört zu: ${play.bins[bin]}",color=NebulaInk,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
         }
         Row(Modifier.fillMaxWidth().height(78.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             play.bins.forEachIndexed { b,name->
                 val lit=f?.first==b || (f!=null && !f.second && b==bin)
                 val tint=when { !lit->Sea; b==bin->Sea; else->Rose }
-                Column(Modifier.weight(1f).fillMaxHeight().choice(lit,tint,16.dp,b*29+5)
+                Column(Modifier.weight(1f).fillMaxHeight().choice(true,tint,16.dp,b*29+5)
                     .clickable(enabled=!frozen && f==null,role=Role.Button) { drop(b) }
                     .semantics { contentDescription="$name, ${counts[b]} eingeordnet" }.testTag("bin-$b").padding(6.dp),
                     verticalArrangement=Arrangement.Center,horizontalAlignment=Alignment.CenterHorizontally) {

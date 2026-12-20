@@ -5,6 +5,8 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 ## 1.1.4
 
 - **Minispiele im Quiz:** Unter der neuen Taste „Spiele“ wählst du „Aus“, „Gemischt“ (nach etwa jeder vierten Frage ein Zwischenspiel) oder „Nur Spiele“ (eine Runde mit bis zu 10 Minispielen, von leicht bis schwer). Die Spiele passen zu den gewählten Fächern und zählen nur für die Runde, nicht fürs Lernprofil. Die Auswertung zeigt, wie viele geschafft sind.
+- **Einordnen und Blitzrunde:** Die Frage steht groß in einem leuchtenden Nebelrahmen oben, Karte und Antworttasten haben die fluiden Hintergründe.
+- **Rakete nach dem Mondbesuch:** Sie steht jetzt auf dem Rand des besuchten Mondes, die Spitze zeigt zum Planeten. Die verbogene kurze Kurslinie zwischen Mond und Planet ist weg.
 - Die Quiz-Seite passt wieder komplett auf den Bildschirm: Der Startknopf bleibt auch mit voller Schnellrunden-Karte und auf kleinen Handys sichtbar.
 
 ## 1.1.3
