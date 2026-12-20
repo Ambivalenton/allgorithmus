@@ -63,7 +63,7 @@ Der [GitHub-Actions-Workflow](.github/workflows/android.yml) prüft beide Builds
 
 ## Öpen‑V
 
-Freie Android-App für Bus und Bahn. Sie verbindet deine Lieblingsorte zu einem persönlichen Netzplan, vergleicht Fahrten und begleitet dich unterwegs mit Abfahrten, Gleis und Umstieg. Die aktuelle Vorschau gibt es [im Release von Öpen‑V](https://github.com/Ambivalenton/openv-release/releases/tag/vorschau).
+Freie Android-App für Bus und Bahn. Sie verbindet deine Lieblingsorte zu einem persönlichen Netzplan, vergleicht Fahrten und begleitet dich unterwegs mit Abfahrten, Gleis und Umstieg. Die aktuelle Vorschau gibt es [im Release von Öpen‑V](https://github.com/Ambivalenton/open-v/releases/tag/vorschau), mehr auf der [Projektseite](https://ambivalenton.github.io/open-v/).
 
 ## Die Website
 
