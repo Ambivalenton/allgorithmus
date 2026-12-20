@@ -313,8 +313,6 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val base=Panel
     // The face carries the subject's colour, the frame the task format's: subject and format read apart at a glance.
     val face=if(q!=null)subjectColor(q.subject) else color
-    val volt=Volt
-    val flare=Flare
     Box(modifier
         .drawBehind {
             if(selected)drawOval(Brush.radialGradient(listOf(color.copy(.45f),Color.Transparent)),Offset(-size.width*.25f,size.height*.55f),
@@ -348,13 +346,10 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             Text(card.format.title,color=color,fontSize=9.sp,lineHeight=11.sp,fontWeight=FontWeight.Bold,maxLines=1)
             FitWords(q?.topic ?: "",Milk,14.5f,8.5f,if(narrow)6 else 5,Modifier.fillMaxWidth().weight(1f))
             Box(Modifier.fillMaxWidth()) {
-                Row(Modifier.align(Alignment.Center),verticalAlignment=Alignment.CenterVertically) {
-                Text(printed.first.toString(),Modifier.background(volt,RoundedCornerShape(6.dp)).padding(horizontal=4.dp),Ink,
-                    fontSize=11.sp,style=numerals,fontWeight=FontWeight.Bold)
-                Text("×",Modifier.padding(horizontal=1.5.dp),Haze,fontSize=10.sp,fontWeight=FontWeight.Bold)
-                Text(printed.second.toString(),Modifier.background(flare,RoundedCornerShape(6.dp)).padding(horizontal=4.dp),Ink,
-                    fontSize=11.sp,style=numerals,fontWeight=FontWeight.Bold)
-                }
+                // Only the points the card is worth, energy times multiplier already worked out. The raised card names the unit.
+                val points=printed.first*printed.second
+                Text(if(selected)"${number(points.toDouble())} Punkte" else number(points.toDouble()),Modifier.align(Alignment.Center).testTag("points"),
+                    Milk,fontSize=if(selected)13.sp else 12.sp,style=numerals,fontWeight=FontWeight.Bold,maxLines=1)
                 Row(Modifier.align(Alignment.CenterEnd)) {
                     if(card.peek)Glyph(G.EYE,Sea,Modifier.size(13.dp))
                     if(card.aided)Glyph(21,Honey,Modifier.size(13.dp))
@@ -409,7 +404,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                     .testTag("card-$i")
                     .semantics {
                         this.selected=active
-                        contentDescription="${card.format.title}, ${q?.subject}, Lernfeld ${q?.field}, ${q?.topic}, ${printed.first} Energie mal Multiplikator ${printed.second}"+
+                        contentDescription="${card.format.title}, ${q?.subject}, Lernfeld ${q?.field}, ${q?.topic}, ${printed.first*printed.second} Punkte"+
                             (if(card.seal!=Seal.NONE)", Siegel ${card.seal.title}" else "")+(if(locked)", gesperrt" else "")
                     }
                     .clickable(enabled=!locked) { fx.cue(Cue.TAP);select(card.uid) })
