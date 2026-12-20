@@ -277,6 +277,33 @@ class FlowTest {
         check(answerMood(false,true,1)==Mood.FOCUS)
     }
 
+    /** The pilot stands on a rocky planet, floats on a cable over a gas giant and before a star; the drop shows the score. */
+    @Test fun stageShowsPilotOnPlanetOrOnCable() {
+        settle()
+        tag("pilot-0")
+        tag("tour-ENDLESS")
+        tap("Reise starten")
+        land()
+        val start=vm.state.voyage!!
+        val f=start.fight!!
+        ui.onNodeWithTag("table-pilot").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Ziel",substring=true).assertIsDisplayed()
+        val rock=start.here.bodies.firstOrNull { it.kind!=Stop.BIG }
+        if(rock!=null)step { travel(start.copy(fight=f.copy(site=rock.index,stop=rock.kind,score=f.target*.55))) }
+        render("Buehne-Planet")
+        step { travel(start.copy(fight=f.copy(score=f.target*1.2))) }
+        render("Buehne-Ziel")
+        val gas=start.here.bodies.firstOrNull { it.kind==Stop.BIG }
+        if(gas!=null) {
+            step { travel(start.copy(fight=f.copy(site=gas.index,stop=Stop.BIG,score=f.target*.3))) }
+            ui.onNodeWithTag("table-pilot").assertIsDisplayed()
+            render("Buehne-Gasriese")
+        }
+        step { travel(start.copy(stop=2,fight=f.copy(site=-1,stop=Stop.SUN,rival=start.rivalAt(start.system),score=0.0))) }
+        ui.onNodeWithTag("table-pilot").assertIsDisplayed()
+        render("Buehne-Stern")
+    }
+
     /** With a large system font the raised card still shows its points with the unit on one line. */
     @Test @Config(fontScale=1.6f)
     fun pointsFitWithLargeFont() {
