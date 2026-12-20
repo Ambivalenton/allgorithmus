@@ -13,52 +13,109 @@
   <meta property="og:title" content="Ambivalenton · Apps für Android">
   <meta property="og:description" content="Allgorithmus bringt dich durch die Prüfung. Öpen‑V zur Berufsschule.">
   <meta property="og:image" content="https://ambivalenton.github.io/allgorithmus/assets/app/sternenkarte.webp">
-  <link rel="preload" href="assets/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site.css?v=9d37d131da">
-  <script src="site.js?v=7491f0c6f1" defer></script>
+  <link rel="preload" href="assets/fonts/fraunces-soft.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="site.css?v=997a7e58e9">
+  <script src="site.js?v=4526e50840" defer></script>
 </head>
-<body>
+<body data-page="home">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
+
+  <div class="sky" aria-hidden="true">
+    <div class="mood mood-binary on" data-name="binary"></div>
+    <div class="mood mood-trinary" data-name="trinary"></div>
+    <div class="mood mood-night" data-name="night"></div>
+    <div class="stars stars-far" data-sky=".08" data-loop="520"></div>
+    <div class="stars stars-near" data-sky=".22" data-loop="760"></div>
+  </div>
+
+  <div class="flight" aria-hidden="true">
+    <div class="flight-trail"></div>
+    <svg class="flight-rocket" viewBox="0 0 34 20">
+      <path class="flame" d="M8 10 1 6.6Q3.4 10 1 13.4Z" fill="#ffa155"/>
+      <path d="M9 6.4h13q8 0 11 3.6-3 3.6-11 3.6H9q-1.6-3.6 0-7.2Z" fill="#f3eee5"/>
+      <circle cx="22" cy="10" r="2.1" fill="#3fd3dc"/>
+      <path d="M11 6.4 8 2.4h5l3 4ZM11 13.6l-3 4h5l3-4Z" fill="#ff6476"/>
+    </svg>
+  </div>
 
   <header class="wrap top">
     <a class="brand" href="./" aria-current="page">
       <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="13" cy="13" rx="11.5" ry="5" fill="none" stroke="#ffc95a" stroke-width="1.6" transform="rotate(-18 13 13)"/><circle cx="13" cy="13" r="5.2" fill="#f3eee5"/></svg>
       Ambivalenton
     </a>
-    <nav class="nav" aria-label="Seiten">
-      <a href="apps/allgorithmus/">Allgorithmus</a>
-      <a href="apps/oepen-v/">Öpen‑V</a>
-      <a href="https://github.com/Ambivalenton">GitHub</a>
+    <nav class="nav" aria-label="Apps">
+      <a class="app-link allgo" href="apps/allgorithmus/">
+        <span class="haze" aria-hidden="true"></span>
+        <span class="app-name">Allgorithmus<small>Lernspiel</small></span>
+      </a>
+      <a class="app-link ov" href="apps/oepen-v/">
+        <span class="haze" aria-hidden="true"></span>
+        <span class="app-name">Öpen‑V<small>Bus und Bahn</small></span>
+      </a>
+      <a class="gh" href="https://github.com/Ambivalenton">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main id="inhalt">
-    <section class="hero wrap" aria-labelledby="titel">
-      <h1 id="titel">Eine App bringt dich durch die Prüfung. <span class="soft">Die andere zur Berufsschule.</span></h1>
-      <p class="lede">Zwei Android-Apps von Ambivalenton. Beide sind kostenlos, ohne Werbung und ohne Konto.</p>
+    <section class="home-hero wrap" data-mood="binary" aria-labelledby="titel">
+      <div class="home-copy">
+        <h1 id="titel" class="lines">
+          <span class="line"><span>Eine App bringt dich</span></span>
+          <span class="line"><span>durch die Prüfung.</span></span>
+          <span class="line later"><span>Die andere zur Berufsschule.</span></span>
+        </h1>
+        <p class="lede reveal" style="--i:2">Allgorithmus ist Prüfungstraining als Sternenreise. Öpen‑V plant deine Wege mit Bus und Bahn. Beide sind kostenlos, ohne Werbung und ohne Konto.</p>
+      </div>
     </section>
 
-    <div class="wrap apps">
-      <a class="app-tile" href="apps/allgorithmus/" style="--accent:var(--honey)">
-        <div>
-          <img class="icon" src="assets/allgorithmus.png" width="52" height="52" alt="">
-          <h2>Allgorithmus</h2>
-          <p>Prüfungstraining für Kaufleute für Digitalisierungsmanagement als endloses Kartenspiel durch Sternsysteme, mit 3.456 Aufgaben für AP1 und AP2.</p>
-          <span class="go">Allgorithmus ansehen <span aria-hidden="true">→</span></span>
+    <div class="worlds">
+      <section class="world wrap" id="allgorithmus" data-mood="trinary" aria-labelledby="allgo-titel">
+        <div class="world-copy">
+          <img class="icon reveal" src="assets/allgorithmus.png" width="60" height="60" alt="">
+          <p class="kicker reveal">Allgorithmus</p>
+          <h2 id="allgo-titel" class="lines">
+            <span class="line"><span>Lernen, bis die</span></span>
+            <span class="line"><span class="soft">Sonne fällt.</span></span>
+          </h2>
+          <p class="reveal">Prüfungstraining für Kaufleute für Digitalisierungs&shy;management: ein endloses Kartenspiel durch Sternsysteme mit 3.456 Aufgaben für AP1 und AP2. Was du vergisst, kommt rechtzeitig wieder.</p>
+          <div class="actions reveal" style="--i:1">
+            <a class="nebula-btn" href="apps/allgorithmus/">
+              <span class="cloud" aria-hidden="true"><i></i><i></i><i></i></span>
+              Allgorithmus ansehen <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
-        <figure class="phone" aria-hidden="true"><img src="assets/app/kartentisch.webp" width="540" height="1169" alt=""></figure>
-      </a>
-      <a class="app-tile" href="apps/oepen-v/" style="--accent:var(--teal)">
-        <div>
-          <img class="icon" src="assets/oepen-v/logo.png" width="52" height="52" alt="">
-          <h2>Öpen‑V</h2>
-          <p>Deine Lieblingsorte werden zum persönlichen Netzplan, und unterwegs behältst du den nächsten Umstieg im Blick. Frei und ohne Tracking.</p>
-          <span class="go">Öpen‑V ansehen <span aria-hidden="true">→</span></span>
+        <div class="world-stage" aria-hidden="true">
+          <div class="phone-slot front" data-depth="-70">
+            <div class="reveal" style="--i:1"><figure class="phone tilt" data-tilt><img src="assets/app/sternenkarte.webp" width="540" height="1169" alt="" loading="lazy"><span class="glare"></span></figure></div>
+          </div>
         </div>
-        <figure class="phone" aria-hidden="true"><img src="assets/oepen-v/netzplan.webp" width="600" height="1244" alt=""></figure>
-      </a>
+      </section>
+
+      <section class="world flip wrap" id="oepen-v" data-mood="night" aria-labelledby="oepen-titel">
+        <div class="world-copy">
+          <img class="icon reveal" src="assets/oepen-v/logo.png" width="60" height="60" alt="">
+          <p class="kicker reveal">Öpen‑V</p>
+          <h2 id="oepen-titel" class="lines">
+            <span class="line"><span>Deine Wege.</span></span>
+            <span class="line"><span class="soft">Dein Netz.</span></span>
+          </h2>
+          <p class="reveal">Deine Lieblingsorte werden zum persönlichen Netzplan, und unterwegs behältst du den nächsten Umstieg im Blick. Frei, werbefrei und ohne Tracking.</p>
+          <div class="actions reveal" style="--i:1">
+            <a class="nebula-btn transit" href="apps/oepen-v/">
+              <span class="cloud" aria-hidden="true"><i></i><i></i><i></i></span>
+              Öpen‑V ansehen <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+        <div class="world-stage" aria-hidden="true">
+          <div class="phone-slot front" data-depth="-70">
+            <div class="reveal" style="--i:1"><figure class="phone tilt" data-tilt><img src="assets/oepen-v/netzplan.webp" width="600" height="1244" alt="" loading="lazy"><span class="glare"></span></figure></div>
+          </div>
+        </div>
+      </section>
     </div>
-    <div style="height:clamp(56px,9vw,112px)"></div>
   </main>
 
   <footer class="wrap foot">
