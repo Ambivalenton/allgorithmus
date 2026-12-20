@@ -373,8 +373,10 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     }
     // On a flight the sky takes the light of the current system; elsewhere it rests.
     val mood=if(v!=null && !v.over && (r?.game==true || (r==null && vm.page==0 && !lab)))Skylight.of(v.here) else Skylight.Calm
+    val curtain=remember { Curtain() }
     SpaceTheme(s.look,s.calm,mood) {
-        CompositionLocalProvider(LocalWave provides drift(2850)) {
+        CompositionLocalProvider(LocalWave provides drift(2850),LocalCurtain provides curtain) {
+          Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
                     !vm.ready->"load";lab->"lab"
@@ -401,6 +403,9 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
                 }
                 if(vm.busy && takingTime && vm.ready)WaveTrack(1f,Modifier.align(Alignment.TopCenter))
             }
+            // Full-screen moments cover the whole window, behind the status bar and down to the bottom edge.
+            curtain.content?.invoke()
+          }
         }
         if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},
             title={Title(if(r.game)"Reise aufgeben?" else if(r.exam.isNotBlank())"Probe abbrechen?" else "Quiz beenden?",23)},
@@ -487,9 +492,20 @@ val LocalLoot=staticCompositionLocalOf<(Int,Color)->Unit> { { _,_->} }
         }
         }
         loot?.let { (glyph,tone)-> key(glyph,tone) { LootFlight(glyph,tone){ loot=null } } }
-        banner?.let { b-> key(b.id,b.system) { SystemBanner(b){ banner=null } } }
+    }
+    // The jump to a new system covers the whole screen, not only the part above the navigation.
+    val curtain=LocalCurtain.current
+    val jump=banner
+    DisposableEffect(jump) {
+        val show:(@Composable ()->Unit)?=jump?.let { b-> { key(b.id,b.system) { SystemBanner(b){ banner=null } } } }
+        curtain.content=show
+        onDispose { if(curtain.content===show)curtain.content=null }
     }
 }
+
+/** A layer over the whole window, system bars included, for full-screen moments such as the jump to a new system. */
+@Stable class Curtain { var content by mutableStateOf<(@Composable ()->Unit)?>(null) }
+val LocalCurtain=staticCompositionLocalOf { Curtain() }
 /**
  * A reward flies from the system up to the funds in the top bar on a curved path, shrinks into the counter and
  * leaves a short ring. It never covers a button for long: the whole flight takes under a second.

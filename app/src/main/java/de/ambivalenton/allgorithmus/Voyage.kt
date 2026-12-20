@@ -24,13 +24,14 @@ import kotlin.random.Random
 /** Every fourth system ends with the examination board instead of a rival. */
 const val EXAM_EVERY=4
 /** The format is the equivalent of a poker hand: harder retrieval earns more energy and focus. */
-@Serializable enum class Format(val title:String,val energy:Int,val focus:Int,val star:String,val starEnergy:Int,val starFocus:Int,val glyph:Int) {
-    CHOICE("Auswahl",30,1,"Altair",15,1,1),
-    GAP("Lücke",40,2,"Deneb",20,1,27),
-    MULTI("Mehrfachwahl",45,2,"Rigel",20,1,28),
-    NUMBER("Rechnen",50,3,"Sirius",25,1,26),
-    TYPED("Getippt",60,3,"Polaris",30,1,24),
-    FREE("Freitext",80,4,"Beteigeuze",35,2,18);
+/** Task formats. Each has one clear colour, named in [hue], which star cards and related modules share. */
+@Serializable enum class Format(val title:String,val energy:Int,val focus:Int,val hue:String,val starEnergy:Int,val starFocus:Int,val glyph:Int) {
+    CHOICE("Auswahl",30,1,"Blau",15,1,1),
+    GAP("Lücke",40,2,"Gelb",20,1,27),
+    MULTI("Mehrfachwahl",45,2,"Violett",20,1,28),
+    NUMBER("Rechnen",50,3,"Orange",25,1,26),
+    TYPED("Getippt",60,3,"Grün",30,1,24),
+    FREE("Freitext",80,4,"Rot",35,2,18);
     val typed get()=this!=CHOICE && this!=MULTI
 }
 @Serializable enum class Seal(val title:String,val hint:String) {
@@ -536,7 +537,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     fun step(label:String,kind:StepKind,module:Int=-1,times:Double=1.0){steps+=Step(label,e,x,kind,module,times)}
     step(fmt.title,StepKind.BASE)
     val star=stars[fmt] ?: 0
-    if(star>0){e+=star*fmt.starEnergy;x+=star*fmt.starFocus;step("${fmt.star} · Stufe $star",StepKind.BASE)}
+    if(star>0){e+=star*fmt.starEnergy;x+=star*fmt.starFocus;step("Sternkarte ${fmt.hue} · Stufe $star",StepKind.BASE)}
     if(q.level>1){e+=15.0*(q.level-1);step("Niveau ${q.level}",StepKind.BASE)}
     if(lfStar>0){e+=5.0*lfStar;step("LF ${q.field} · "+"★".repeat(lfStar),StepKind.BASE)}
     if(card.edition==Edition.CHROME){e+=50;step("Chrom",StepKind.EDITION)}
