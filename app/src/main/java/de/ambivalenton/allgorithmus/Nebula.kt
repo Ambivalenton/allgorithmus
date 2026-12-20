@@ -186,8 +186,8 @@ internal fun Modifier.liquidTouch(liquid:Liquid,tappable:Boolean=true):Modifier=
 }
 
 /** The jelly swing of a tapped drop, wider then taller, pivoting where the finger was. */
-internal fun Modifier.jelly(liquid:Liquid):Modifier=graphicsLayer {
-    val w=liquid.wobble.value
+internal fun Modifier.jelly(liquid:Liquid,strength:Float=1f):Modifier=graphicsLayer {
+    val w=liquid.wobble.value*strength
     if(w!=0f && size.width>0f && size.height>0f) {
         scaleX=1f+.09f*w
         scaleY=1f-.12f*w

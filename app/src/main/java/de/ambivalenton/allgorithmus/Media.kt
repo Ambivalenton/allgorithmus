@@ -1,0 +1,451 @@
+package de.ambivalenton.allgorithmus
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sin
+
+/*
+ * Modules look like real storage media. The family decides the medium, so a glance at the rail shows what a module
+ * does: a disc always changes the multiplier by factor, a memory card always adds energy. The medium is pure
+ * decoration and never named. All media fill about the same tile and keep the liquid feel of the buttons, only much
+ * calmer: the edge barely breathes, a finger draws it in, a tap makes it wobble and light runs over the surface.
+ */
+
+/** The look of a module family. */
+enum class Medium { CARD, MICRO, DISC, STICK, FLOPPY, DRIVE }
+
+val Family.medium get()=when(this) {
+    Family.ENERGY->Medium.CARD; Family.FOCUS->Medium.MICRO; Family.MULTIPLIER->Medium.DISC
+    Family.ECONOMY->Medium.STICK; Family.RULE->Medium.FLOPPY; Family.GROWTH->Medium.DRIVE
+}
+
+/** Every module and every empty place on the rail has this size. */
+val TileWidth=62.dp
+val TileHeight=84.dp
+
+/** Size of the medium itself, centred in the tile. Round and square media are a little shorter but just as wide. */
+private val Medium.body get()=when(this) {
+    Medium.CARD->58f to 76f; Medium.MICRO->56f to 76f; Medium.DISC->62f to 62f
+    Medium.STICK->40f to 82f; Medium.FLOPPY->62f to 65f; Medium.DRIVE->54f to 80f
+}
+
+/** The label field as shares of the body: where a real medium carries its sticker. */
+private val Medium.label get()=when(this) {
+    Medium.CARD->Rect(.12f,.34f,.88f,.93f)
+    Medium.MICRO->Rect(.09f,.49f,.79f,.93f)
+    Medium.FLOPPY->Rect(.1f,.47f,.9f,.95f)
+    Medium.DRIVE->Rect(.13f,.13f,.87f,.73f)
+    Medium.STICK->Rect(.15f,.28f,.85f,.84f)
+    Medium.DISC->Rect(0f,0f,1f,1f)
+}
+
+/**
+ * The outline of a medium, clockwise from the top left, in a box of [w] × [h] pixels. [u] is one dp in pixels.
+ * Corners are sharp here; the liquid skin rounds them softly.
+ */
+private fun outlineOf(m:Medium,w:Float,h:Float,u:Float):Path=Path().apply {
+    fun arc(l:Float,t:Float,r:Float,b:Float,start:Float)=arcTo(Rect(l,t,r,b),start,90f,false)
+    when(m) {
+        Medium.CARD->{
+            val r=3*u;val c=.24f*w;val n=2.2f*u
+            moveTo(r,0f);lineTo(w-c,0f);lineTo(w,c*.8f);lineTo(w,h-r);arc(w-2*r,h-2*r,w,h,0f)
+            lineTo(r,h);arc(0f,h-2*r,2*r,h,90f)
+            // The lock switch sits in a step on the left edge.
+            lineTo(0f,.31f*h);lineTo(n,.31f*h);lineTo(n,.17f*h);lineTo(0f,.17f*h)
+            lineTo(0f,r);arc(0f,0f,2*r,2*r,180f)
+        }
+        Medium.MICRO->{
+            val r=3*u;val s=.12f*w
+            moveTo(r,0f);lineTo(w-r,0f);arc(w-2*r,0f,w,2*r,-90f);lineTo(w,.33f*h)
+            // The narrower lower part and the small notch on the left make the outline unmistakable.
+            cubicTo(w,.39f*h,w-s,.38f*h,w-s,.45f*h)
+            lineTo(w-s,h-r);arc(w-s-2*r,h-2*r,w-s,h,0f);lineTo(r,h);arc(0f,h-2*r,2*r,h,90f)
+            lineTo(0f,.37f*h);lineTo(1.8f*u,.32f*h);lineTo(0f,.27f*h);lineTo(0f,r);arc(0f,0f,2*r,2*r,180f)
+        }
+        Medium.DISC->{
+            val o=Rect(0f,0f,w,h)
+            moveTo(w/2,0f);arcTo(o,-90f,180f,false);arcTo(o,90f,180f,false)
+        }
+        Medium.STICK->{
+            val pw=.55f*w;val px=(w-pw)/2;val ph=.21f*h;val rp=1.5f*u;val rb=9*u
+            moveTo(px+rp,0f);lineTo(px+pw-rp,0f);arc(px+pw-2*rp,0f,px+pw,2*rp,-90f);lineTo(px+pw,ph)
+            lineTo(w-rb,ph);arc(w-2*rb,ph,w,ph+2*rb,-90f);lineTo(w,h-rb);arc(w-2*rb,h-2*rb,w,h,0f)
+            lineTo(rb,h);arc(0f,h-2*rb,2*rb,h,90f);lineTo(0f,ph+rb);arc(0f,ph,2*rb,ph+2*rb,180f)
+            lineTo(px,ph);lineTo(px,rp);arc(px,0f,px+2*rp,2*rp,180f)
+        }
+        Medium.FLOPPY->{
+            val r=2.5f*u;val c=.11f*w
+            moveTo(r,0f);lineTo(w-c,0f);lineTo(w,c);lineTo(w,h-r);arc(w-2*r,h-2*r,w,h,0f)
+            lineTo(r,h);arc(0f,h-2*r,2*r,h,90f);lineTo(0f,r);arc(0f,0f,2*r,2*r,180f)
+        }
+        Medium.DRIVE->{
+            val r=3*u;val k=2.6f*u
+            moveTo(r,0f);lineTo(w-r,0f);arc(w-2*r,0f,w,2*r,-90f);lineTo(w,h-r);arc(w-2*r,h-2*r,w,h,0f)
+            // The connector sits in a recess along the bottom edge.
+            lineTo(.8f*w,h);lineTo(.8f*w,h-k);lineTo(.2f*w,h-k);lineTo(.2f*w,h)
+            lineTo(r,h);arc(0f,h-2*r,2*r,h,90f);lineTo(0f,r);arc(0f,0f,2*r,2*r,180f)
+        }
+    }
+    close()
+}
+
+private const val POINTS=168
+
+/** A closed outline sampled at even steps, with its outward normals. */
+private class Contour(path:Path,dx:Float,dy:Float) {
+    val x=FloatArray(POINTS);val y=FloatArray(POINTS);val nx=FloatArray(POINTS);val ny=FloatArray(POINTS)
+    init {
+        val measure=PathMeasure()
+        measure.setPath(path,false)
+        val length=measure.length
+        for(i in 0 until POINTS) {
+            val at=length*i/POINTS
+            val p=measure.getPosition(at)
+            val t=measure.getTangent(at)
+            x[i]=p.x+dx;y[i]=p.y+dy
+            // Clockwise on screen: the outward side is to the left of the direction of travel.
+            nx[i]=t.y;ny[i]=-t.x
+        }
+    }
+}
+
+/**
+ * Moves the contour like the skin of a drop: three slow waves, a swell towards a resting finger and quick ripples after
+ * a tap. Whole wave counts per lap keep the outline closed without a seam.
+ */
+private fun Contour.skin(out:Path,pts:FloatArray,amp:Float,t:Float,seed:Int,liquid:Liquid?,swell:Float,reach:Float,ripple:Float) {
+    for(i in 0 until POINTS) {
+        val u=(2*PI*i/POINTS).toFloat()
+        var d=amp*(.55f*sin(3*u+t*.9f+seed*.7f)+.3f*sin(5*u-t*.71f+seed*1.3f)+.15f*sin(8*u+t*1.37f))
+        if(liquid!=null && swell!=0f) {
+            val dx=x[i]-liquid.at.x
+            val dy=y[i]-liquid.at.y
+            d+=swell*exp(-(dx*dx+dy*dy)/(2f*reach*reach))
+        }
+        if(ripple!=0f)d+=ripple*sin(7*u-t*3.1f)
+        pts[2*i]=x[i]+nx[i]*d
+        pts[2*i+1]=y[i]+ny[i]*d
+    }
+    out.rewind()
+    val n=POINTS
+    out.moveTo((pts[2*n-2]+pts[0])/2,(pts[2*n-1]+pts[1])/2)
+    for(i in 0 until n) {
+        val j=(i+1)%n
+        out.quadraticTo(pts[2*i],pts[2*i+1],(pts[2*i]+pts[2*j])/2,(pts[2*i+1]+pts[2*j+1])/2)
+    }
+    out.close()
+}
+
+/** Remembers the sampled contour until the size changes, and the moving skin built from it each frame. */
+private class Skin {
+    var key=Size.Zero
+    var contour:Contour?=null
+    val path=Path()
+    val pts=FloatArray(2*POINTS)
+    fun contour(size:Size,make:()->Contour):Contour {
+        if(size!=key || contour==null){ key=size;contour=make() }
+        return contour!!
+    }
+}
+
+/**
+ * Colours of a medium stay close to the family colour: only a narrow turn around the wheel, so a module is clearly
+ * blue, red or gold and never a rainbow like the buttons.
+ */
+internal fun mediumColors(tint:Color):List<Color> {
+    val hsv=FloatArray(3)
+    android.graphics.Color.colorToHSV(tint.copy(alpha=1f).toArgb(),hsv)
+    if(hsv[1]<.2f)return listOf(tint,lerp(tint,Color.White,.35f),lerp(tint,Color.Black,.25f),lerp(tint,Color.White,.15f))
+    fun turn(degrees:Float,saturation:Float=1f,value:Float=1f)=Color(android.graphics.Color.HSVToColor(floatArrayOf(
+        (hsv[0]+degrees+360f)%360f,(hsv[1]*saturation).coerceIn(.35f,1f),(hsv[2]*value).coerceIn(.55f,1f))))
+    return listOf(turn(0f),turn(14f,.95f,1.08f),turn(-12f,1.08f,.9f),turn(26f,.7f,.85f))
+}
+
+/** Pale metal for plugs and shutters, tinted by the family. */
+private fun metal(c:Color)=Brush.verticalGradient(listOf(lerp(Color(0xffe9edf5),c,.18f).copy(.62f),lerp(Color(0xff9aa3b5),c,.12f).copy(.5f)))
+
+/** The printed parts of a medium: contacts, plugs, shutters, holes and the dark label field the name sits on. */
+private fun DrawScope.details(m:Medium,w:Float,h:Float,c:List<Color>,e:Float) {
+    val u=1.dp.toPx()
+    val field=Color(0xff0a0e1a).copy(.58f)
+    val edge=Color.White.copy(.1f)
+    val gold=lerp(c[1],Color.White,.55f).copy(.32f+.12f*e)
+    fun sticker() {
+        val l=m.label
+        val r=CornerRadius(3.5f*u)
+        drawRoundRect(field,Offset(l.left*w,l.top*h),Size(l.width*w,l.height*h),r)
+        drawRoundRect(edge,Offset(l.left*w,l.top*h),Size(l.width*w,l.height*h),r,style=Stroke(.8f*u))
+    }
+    fun contacts(count:Int,from:Float,to:Float,top:Float,tall:Float) {
+        val step=(to-from)*w/count
+        for(i in 0 until count)drawRoundRect(gold,Offset(from*w+i*step+step*.18f,top*h),Size(step*.64f,tall*h),CornerRadius(.8f*u))
+    }
+    when(m) {
+        Medium.CARD->{ contacts(9,.1f,.74f,.04f,.17f);sticker() }
+        Medium.MICRO->{ contacts(8,.08f,.86f,.05f,.24f);sticker() }
+        Medium.DISC->{
+            val o=Offset(w/2,h/2)
+            // Rainbow sheen of the data side, held to the family colours, turning slowly with the clock.
+            drawCircle(Brush.sweepGradient(listOf(c[0].copy(0f),Color.White.copy(.22f),c[1].copy(.35f),c[0].copy(0f),
+                Color.White.copy(.16f),c[2].copy(.3f),c[0].copy(0f)),o),w/2,o,blendMode=BlendMode.Screen)
+            drawCircle(field,w*.29f,o,style=Stroke(w*.27f))
+            drawCircle(Color.White.copy(.1f),w*.17f,o)
+            drawCircle(Color.White.copy(.16f),w*.17f,o,style=Stroke(.8f*u))
+            drawCircle(Color(0xff05070d),w*.085f,o)
+            drawCircle(Color.White.copy(.22f),w*.085f,o,style=Stroke(.8f*u))
+        }
+        Medium.STICK->{
+            val pw=.55f*w;val px=(w-pw)/2;val ph=.21f*h
+            drawRect(metal(c[0]),Offset(px,0f),Size(pw,ph+.5f*u))
+            for(k in listOf(.24f,.58f))drawRect(Color(0xff05070d).copy(.7f),Offset(px+k*pw,ph*.32f),Size(pw*.18f,ph*.26f))
+            sticker()
+            drawCircle(Color(0xff05070d),2.2f*u,Offset(w/2,h-5.4f*u))
+            drawCircle(Color.White.copy(.2f),2.2f*u,Offset(w/2,h-5.4f*u),style=Stroke(.8f*u))
+        }
+        Medium.FLOPPY->{
+            drawRect(metal(c[0]),Offset(.24f*w,0f),Size(.52f*w,.38f*h))
+            drawRect(Color(0xff05070d).copy(.72f),Offset(.53f*w,.07f*h),Size(.13f*w,.24f*h))
+            sticker()
+        }
+        Medium.DRIVE->{
+            sticker()
+            for(sx in listOf(.1f,.9f))for(sy in listOf(.06f,.82f)) {
+                drawCircle(Color.White.copy(.18f),2f*u,Offset(sx*w,sy*h))
+                drawCircle(Color(0xff05070d).copy(.5f),.8f*u,Offset(sx*w,sy*h))
+            }
+            contacts(8,.22f,.78f,(h-2.6f*u-4.6f*u)/h,3.4f*u/h)
+        }
+    }
+}
+
+/**
+ * Draws a medium behind the content: a faint glow, the liquid outline filled with slow light in the family colours,
+ * its printed details, a light that follows the finger, a ripple from the touch and a luminous rim.
+ */
+private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,ring:Brush?,seed:Int,liquid:Liquid):Modifier=composed {
+    val clock=LocalNebula.current
+    val skin=remember { Skin() }
+    val calm=LocalCalm.current
+    val awake by androidx.compose.animation.core.animateFloatAsState(if(ready)1f else 0f,
+        if(calm)androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(450),label="Modul bereit")
+    drawBehind {
+        val u=1.dp.toPx()
+        val (bw,bh)=m.body
+        val amp=.7f*u
+        val w=bw*u-2*amp
+        val h=bh*u-2*amp
+        val left=(size.width-w)/2
+        val top=(size.height-h)/2
+        val contour=skin.contour(size) { Contour(outlineOf(m,w,h,u),left,top) }
+        val t=clock.value+seed*.37f
+        contour.skin(skin.path,skin.pts,amp,t,seed,liquid,liquid.touch.value*3f*u,max(18*u,size.height*.3f),abs(liquid.wobble.value)*1.6f*u)
+        val path=skin.path
+        val grey=Color(0xff6c7180)
+        val c=colors.map { lerp(lerp(grey,it,.2f),it,awake) }
+        val e=.35f+.65f*awake
+        for((width,alpha) in listOf(8f to .05f,3.5f to .08f))drawPath(path,c[0].copy(alpha*e*awake),style=Stroke(width*u))
+        clipPath(path) {
+            val W=size.width;val H=size.height
+            drawRect(lerp(Color(0xff0a0e1a),c[0],.24f))
+            // Three slow clouds of light drift through the body, calmer than in a button.
+            for(k in 0 until 3) {
+                val cc=c[k]
+                val cx=W*(.5f+.45f*sin(t*(.17f+.05f*k)+k*2.1f+seed))
+                val cy=H*(.5f+.5f*sin(t*(.23f+.04f*k)+k*2.9f+seed*.5f))
+                val r=max(W,H)*(.5f+.08f*sin(t*.31f+k))
+                drawCircle(Brush.radialGradient(listOf(cc.copy(.7f*e),cc.copy(.26f*e),Color.Transparent),Offset(cx,cy),r),r,Offset(cx,cy),
+                    blendMode=BlendMode.Screen)
+            }
+            // A band of light sweeps slowly across, like a reflection on plastic.
+            val sweep=((t*.045f+seed*.13f)%1f)*1.8f-.4f
+            withTransform({ rotate(-28f,Offset(W/2,H/2)) }) {
+                drawRect(Brush.horizontalGradient(listOf(Color.Transparent,Color.White.copy(.13f*e),Color.Transparent),
+                    W*sweep-W*.18f,W*sweep+W*.18f),Offset(-W,-H),Size(3*W,3*H))
+            }
+            translate(left,top) { details(m,w,h,c,e) }
+            drawRect(Brush.verticalGradient(listOf(Color.White.copy(.12f),Color.Transparent),0f,H*.28f))
+            // A soft light gathers where the finger rests.
+            val touch=liquid.touch.value
+            if(touch>0f) {
+                val r=26*u
+                drawCircle(Brush.radialGradient(listOf(lerp(c[1],Color.White,.5f).copy(.32f*touch),Color.Transparent),liquid.at,r),r,liquid.at,
+                    blendMode=BlendMode.Screen)
+            }
+            val age=liquid.ring.value
+            if(age<1f) {
+                val fade=(1f-age)*(1f-age)
+                val band=(5f+3f*age)*u
+                val r=3*u+age*(40*u+H*.3f)
+                val outer=r+band
+                drawCircle(Brush.radialGradient(0f to Color.Transparent,((r-band)/outer).coerceAtLeast(0f) to Color.Transparent,
+                    (r/outer) to lerp(c[0],Color.White,.45f).copy(.5f*fade),1f to Color.Transparent,center=liquid.ringAt,radius=outer),
+                    outer,liquid.ringAt,blendMode=BlendMode.Screen)
+            }
+        }
+        val rim=ring ?: Brush.linearGradient(listOf(lerp(c[0],Color.White,.25f).copy(.9f*e),c[2].copy(.45f*e),c[1].copy(.85f*e),c[3].copy(.4f*e)),
+            Offset(size.width*(.5f+.5f*sin(t*.25f)),0f),Offset(size.width*(.5f-.5f*sin(t*.25f)),size.height))
+        drawPath(path,rim,style=Stroke((if(ring!=null)2f else 1.2f)*u))
+    }
+}
+
+/** Turns its content a quarter to the left, for text that runs along a stick. */
+private fun Modifier.sideways():Modifier=layout { measurable,constraints->
+    val p=measurable.measure(Constraints(constraints.minHeight,constraints.maxHeight,constraints.minWidth,constraints.maxWidth))
+    layout(p.height,p.width) { p.placeWithLayer((p.height-p.width)/2,(p.width-p.height)/2) { rotationZ=-90f } }
+}
+
+/** Letters set along a circle: [top] runs over the hole, otherwise along the bottom edge, both read left to right. */
+private fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,text:String,style:TextStyle,radius:Float,top:Boolean) {
+    if(text.isEmpty())return
+    val o=Offset(size.width/2,size.height/2)
+    var s=style
+    var glyphs=text.map { measurer.measure(it.toString(),s) }
+    // Shrink the letters until the text takes at most a little more than half the circle.
+    while(glyphs.sumOf { it.size.width }>radius*PI*1.3 && (s.fontSize.value>6f)) {
+        s=s.copy(fontSize=(s.fontSize.value-.5f).sp)
+        glyphs=text.map { measurer.measure(it.toString(),s) }
+    }
+    val total=glyphs.sumOf { it.size.width }.toFloat()
+    var run=0f
+    for(g in glyphs) {
+        val mid=run+g.size.width/2f
+        val a=if(top)(-PI/2-total/2/radius+mid/radius) else (PI/2+total/2/radius-mid/radius)
+        val p=Offset(o.x+radius*cos(a).toFloat(),o.y+radius*sin(a).toFloat())
+        val turn=Math.toDegrees(a).toFloat()+if(top)90f else -90f
+        rotate(turn,p) { drawText(g,topLeft=Offset(p.x-g.size.width/2f,p.y-g.firstBaseline)) }
+        run+=g.size.width
+    }
+}
+
+/**
+ * A module as a storage medium. The name is printed small where the real medium carries its label: around the disc,
+ * along the stick, on the sticker of cards, floppies and drives. [status] is an optional second line.
+ */
+@Composable fun MediumTile(name:String,family:Family,modifier:Modifier=Modifier,off:Boolean=false,ring:Brush?=null,
+    counter:Int=0,status:Pair<String,Color>?=null) {
+    val m=family.medium
+    val color=tint(family)
+    val colors=remember(color) { mediumColors(color) }
+    val liquid=rememberLiquid()
+    val ink=NebulaInk
+    val printed=LocalTextStyle.current.copy(shadow=NebulaShadow)
+    Box(modifier.size(TileWidth,TileHeight).jelly(liquid,.55f).liquidTouch(liquid)
+        .medium(m,colors,!off,ring,seedOf(name),liquid).graphicsLayer { alpha=if(off).55f else 1f },contentAlignment=Alignment.Center) {
+        val (bw,bh)=m.body
+        val l=m.label
+        CompositionLocalProvider(LocalTextStyle provides printed) {
+            when(m) {
+                Medium.DISC->{
+                    val measurer=rememberTextMeasurer()
+                    val style=printed.copy(color=ink,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=8.5.sp)
+                    val small=style.copy(color=status?.second ?: ink,fontSize=7.5.sp,fontWeight=FontWeight.Medium)
+                    Spacer(Modifier.matchParentSize().semantics { contentDescription=name+(status?.let { ", "+it.first } ?: "") }.drawBehind {
+                        val r=bw/2*1.dp.toPx()
+                        arcText(measurer,name,style,r*.5f,true)
+                        if(status!=null)arcText(measurer,status.first,small,r*.8f,false)
+                    })
+                }
+                else->{
+                    val x=((TileWidth.value-bw)/2+l.left*bw).dp
+                    val y=((TileHeight.value-bh)/2+l.top*bh).dp
+                    val wide=(l.width*bw).dp
+                    val tall=(l.height*bh).dp
+                    Box(Modifier.align(Alignment.TopStart).offset(x,y).size(wide,tall).padding(horizontal=2.5.dp,vertical=2.dp),
+                        contentAlignment=Alignment.Center) {
+                        if(m==Medium.STICK)Box(Modifier.sideways().size(tall-4.dp,wide-5.dp),contentAlignment=Alignment.Center) {
+                            Printed(name,status,ink,Medium.STICK)
+                        } else Printed(name,status,ink,m)
+                    }
+                }
+            }
+        }
+        if(counter>0)Text("+$counter",Modifier.align(Alignment.TopEnd).offset(4.dp,(-2).dp).background(Honey,CircleShape).padding(horizontal=4.dp),
+            Ink,fontSize=9.sp,fontWeight=FontWeight.Bold,style=digits)
+    }
+}
+
+@Composable private fun Printed(name:String,status:Pair<String,Color>?,ink:Color,m:Medium) {
+    Column(horizontalAlignment=Alignment.CenterHorizontally) {
+        FitWords(name,ink,8.5f,6.5f,if(m==Medium.STICK)2 else 3,Modifier.fillMaxWidth(),FontWeight.SemiBold,TextAlign.Center)
+        if(status!=null)Text(status.first,color=status.second,fontSize=7.5.sp,lineHeight=9.sp,maxLines=1)
+    }
+}
+
+/** A free place on the rail: a quiet dashed circle that breathes very slightly and gives way under the finger. */
+@Composable fun MediumSlot(modifier:Modifier=Modifier,seed:Int=0,line:Color=Haze.copy(.3f),mark:Color=Haze.copy(.4f)) {
+    val liquid=rememberLiquid()
+    val clock=LocalNebula.current
+    val skin=remember { Skin() }
+    Box(modifier.size(TileWidth,TileHeight).jelly(liquid,.5f).liquidTouch(liquid).drawBehind {
+        val u=1.dp.toPx()
+        val amp=.5f*u
+        val d=50*u
+        val contour=skin.contour(size) {
+            val path=Path().apply {
+                val o=Rect(0f,0f,d,d)
+                moveTo(d/2,0f);arcTo(o,-90f,180f,false);arcTo(o,90f,180f,false);close()
+            }
+            Contour(path,(size.width-d)/2,(size.height-d)/2)
+        }
+        contour.skin(skin.path,skin.pts,amp,clock.value+seed*.61f,seed,liquid,liquid.touch.value*3.2f*u,22*u,abs(liquid.wobble.value)*1.4f*u)
+        drawPath(skin.path,line,style=Stroke(1*u,pathEffect=PathEffect.dashPathEffect(floatArrayOf(5*u,5*u))))
+        val age=liquid.ring.value
+        if(age<1f)drawCircle(line.copy(line.alpha*(1f-age)),6*u+age*20*u,liquid.ringAt,style=Stroke(1*u))
+    },contentAlignment=Alignment.Center) {
+        Glyph(12,mark,Modifier.size(18.dp))
+    }
+}

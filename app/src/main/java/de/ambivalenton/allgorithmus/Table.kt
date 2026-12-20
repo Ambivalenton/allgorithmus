@@ -136,44 +136,16 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
 
 @Composable fun ModuleTile(m:Owned,v:Voyage,modifier:Modifier=Modifier) {
     val d=m.def
-    val color=tint(d.family)
-    val rare=tint(d.rarity)
     val f=v.fight
     val off=m.idle>0 || (f!=null && (m.uid in f.disabled || (Rule.PRIVACY in f.rules && d.family==Family.ECONOMY)))
-    val ring=editionBrush(m.edition)
-    val shape=RoundedCornerShape(16.dp)
-    Column(modifier.width(62.dp).height(84.dp).clip(shape)
-        .background(Brush.verticalGradient(listOf(color.copy(if(off).06f else .22f),Panel.copy(.72f))))
-        .drawBehind { drawRect(rare,size=Size(size.width,3.dp.toPx())) }
-        .then(if(ring!=null)Modifier.border(2.dp,ring,shape) else Modifier.border(1.dp,color.copy(.3f),shape))
-        .padding(vertical=7.dp,horizontal=4.dp).graphicsLayer { alpha=if(off).45f else 1f },
-        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(3.dp)) {
-        Box(contentAlignment=Alignment.Center) {
-            Box(Modifier.size(36.dp).background(Brush.radialGradient(listOf(color.copy(.3f),Color.Transparent)),CircleShape))
-            Emblem(d.family,color,Modifier.size(30.dp))
-            val counter=m.counter+m.bonus.values.sum()
-            if(counter>0)Text("+$counter",Modifier.align(Alignment.TopEnd).offset(12.dp,(-4).dp).background(Honey,CircleShape).padding(horizontal=4.dp),
-                Ink,fontSize=9.sp,fontWeight=FontWeight.Bold,style=digits)
-        }
-        FitWords(d.name,Milk,10f,7.5f,2,Modifier.fillMaxWidth(),FontWeight.SemiBold,TextAlign.Center)
-        when {
-            m.lease>0->Text("Rate ${m.lease}",color=Sea,fontSize=9.sp)
-            m.idle>0->Text("im Bau ${m.idle}",color=Haze,fontSize=9.sp)
-            m.life>0->Text("noch ${m.life}",color=Rose,fontSize=9.sp)
-        }
+    val status=when {
+        m.lease>0->"Rate ${m.lease}" to Sea
+        m.idle>0->"im Bau ${m.idle}" to Haze
+        m.life>0->"noch ${m.life}" to Rose
+        else->null
     }
+    MediumTile(d.name,d.family,modifier,off,editionBrush(m.edition),m.counter+m.bonus.values.sum(),status)
 }
-@Composable private fun EmptySlot() {
-    val shape=RoundedCornerShape(16.dp)
-    val line=Haze.copy(.3f)
-    Box(Modifier.width(62.dp).height(84.dp).clip(shape).drawBehind {
-        drawRoundRect(line,style=Stroke(1.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(),5.dp.toPx()))),
-            cornerRadius=CornerRadius(16.dp.toPx()))
-    },contentAlignment=Alignment.Center) {
-        Glyph(12,Haze.copy(.4f),Modifier.size(18.dp))
-    }
-}
-
 /** Modules act from left to right. Long press and drag to reorder; TalkBack offers the same as actions. */
 @Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,empty:Boolean=true,open:(Owned)->Unit) {
     val density=LocalDensity.current
@@ -224,7 +196,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
                     .clickable(onClickLabel="Details") { open(m) })
             }
         }
-        if(empty)repeat(v.freeSlots) { EmptySlot() }
+        if(empty)repeat(v.freeSlots) { MediumSlot(seed=modules.size+it) }
     }
 }
 
@@ -241,7 +213,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
                 Emblem(d.family,color,Modifier.size(56.dp))
                 Column(Modifier.weight(1f)) {
                     Title(d.name,24)
-                    Label(d.rarity.title+" · "+d.family.title+" · Form: "+d.family.shape,tint(d.rarity))
+                    Label(d.rarity.title+" · "+d.family.title,tint(d.rarity))
                 }
             }
             Copy(d.effect,Milk,18)
@@ -969,26 +941,27 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
     if(board)Board(vm,v,{board=false},{vm.retire()})
     detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
     if(v.pack!=null)PackOverlay(vm,v)
-    // Everything on one screen: the offers side by side like goods on a counter, the hold below, the way on last.
-    Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    // Everything on one screen: the modules as rows on the counter, the smaller goods beside each other, the hold below
+    // and the way on last. On short screens Mira steps aside and the descriptions shrink, so nothing scrolls.
+    val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
+    Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
         VoyageBar(v){board=true}
-        Line {
-            Face(Guide.MIRA,Modifier.size(64.dp),tradeMood,event=shop.purchases+shop.rerolls)
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                Title("Orbit-Shop",22)
-                Copy(miraLines[(v.nonce+shop.rerolls).mod(miraLines.size)],Milk,13)
-                val deals=listOfNotNull(if(shop.discount>0)"Rabatt −${shop.discount} auf alles" else null,
-                    if(shop.skonto && shop.purchases==0)"Skonto: erster Kauf −3" else null)
-                if(deals.isNotEmpty())Text(deals.joinToString(" · "),color=Sea,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
+        val deals=listOfNotNull(if(shop.discount>0)"Rabatt −${shop.discount} auf alles" else null,
+            if(shop.skonto && shop.purchases==0)"Skonto: erster Kauf −3" else null)
+        if(!tight)Line {
+            Face(Guide.MIRA,Modifier.size(48.dp),tradeMood,event=shop.purchases+shop.rerolls)
+            Column(Modifier.weight(1f)) {
+                Title("Orbit-Shop",20)
+                Text(miraLines[(v.nonce+shop.rerolls).mod(miraLines.size)],color=Milk,fontSize=13.sp,lineHeight=17.sp,
+                    maxLines=2,overflow=TextOverflow.Ellipsis)
             }
         }
-        AdaHint(s,v,"shop","Module wirken von links nach rechts. Halte ein Modul gedrückt und ziehe es, um die Reihenfolge zu ändern.",vm)
+        if(deals.isNotEmpty())Text(deals.joinToString(" · "),color=Sea,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
+        if(!tight)AdaHint(s,v,"shop","Module wirken von links nach rechts. Halte ein Modul gedrückt und ziehe es, um die Reihenfolge zu ändern.",vm)
         val modules=shop.offers.withIndex().filter { it.value.kind==OfferKind.MODULE }
+        for((i,o) in modules)ModuleOffer(vm,v,o,i,tight,Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            for((i,o) in modules)ModuleOffer(vm,v,o,i,Modifier.weight(1f))
-        }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            for((i,o) in shop.offers.withIndex().filter { it.value.kind!=OfferKind.MODULE })OtherOffer(vm,v,o,i,Modifier.weight(1f))
+            for((i,o) in shop.offers.withIndex().filter { it.value.kind!=OfferKind.MODULE })OtherOffer(vm,v,o,i,!tight,Modifier.weight(1f).heightIn(min=if(tight)64.dp else 108.dp))
         }
         Line {
             Label("An Bord · ${v.modules.size}/${v.slots}",Haze,Modifier.weight(1f))
@@ -1003,39 +976,56 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
         }
     }
 }
-/** A module on the counter: emblem, name, what it does and its price. The technical term opens with a tap. */
-@Composable private fun ModuleOffer(vm:Cabin,v:Voyage,o:Offer,index:Int,modifier:Modifier=Modifier) {
+/**
+ * A module on the counter, as one row: the medium as it will sit on the rail, name, what it does and the buy key.
+ * Tapping the row shows the technical term instead of the effect.
+ */
+@Composable private fun ModuleOffer(vm:Cabin,v:Voyage,o:Offer,index:Int,tight:Boolean,modifier:Modifier=Modifier) {
     val d=moduleByKey[o.key] ?: return
     val color=tint(d.family)
     val price=v.price(o)
     val fx=LocalSound.current
-    val ring=editionBrush(o.edition)
     val shape=RoundedCornerShape(20.dp)
     var term by remember { mutableStateOf(false) }
-    Column(modifier.graphicsLayer { alpha=if(o.sold).45f else 1f }.clip(shape).background(Panel.copy(.82f))
-        .then(if(ring!=null)Modifier.border(2.dp,ring,shape) else Modifier.border(1.dp,Milk.copy(.1f),shape))
+    Row(modifier.graphicsLayer { alpha=if(o.sold).45f else 1f }.clip(shape).background(Panel.copy(.82f)).border(1.dp,Milk.copy(.1f),shape)
         .clickable(onClickLabel="Fachbegriff zeigen") { term=!term }
-        .testTag("offer-$index").padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        Line {
-            Emblem(d.family,color,Modifier.size(32.dp))
-            Column(Modifier.weight(1f)) {
-                FitWords(if(o.key=="leasing")"Leasing" else d.name,Milk,16f,10f,2,Modifier.fillMaxWidth(),FontWeight.Bold)
-                Text(d.rarity.title+" · "+d.family.title+if(o.edition!=Edition.NONE)" · "+o.edition.title else "",
-                    color=tint(d.rarity),fontSize=11.sp,lineHeight=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+        .testTag("offer-$index").padding(horizontal=10.dp,vertical=8.dp),
+        horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
+        val k=if(tight).68f else .8f
+        Box(Modifier.size(TileWidth*k,TileHeight*k),contentAlignment=Alignment.Center) {
+            MediumTile(if(o.key=="leasing")"Leasing" else d.name,d.family,Modifier.wrapContentSize(unbounded=true).scale(k),ring=editionBrush(o.edition))
+        }
+        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+            FitWords(if(o.key=="leasing")"Leasing" else d.name,Milk,16f,11f,1,Modifier.fillMaxWidth(),FontWeight.Bold)
+            Text(if(!o.sold && v.freeSlots==0)"Alle Plätze belegt"
+                else d.rarity.title+" · "+d.family.title+if(o.edition!=Edition.NONE)" · "+o.edition.title else "",
+                color=if(!o.sold && v.freeSlots==0)Rose else tint(d.rarity),fontSize=11.sp,lineHeight=14.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+            AnimatedContent(term,label="Fachbegriff") { showTerm->
+                if(showTerm)Text(d.term,color=Haze,fontSize=12.sp,lineHeight=15.sp,maxLines=3,overflow=TextOverflow.Ellipsis)
+                else Text(d.effect,color=Milk,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.SemiBold,maxLines=if(tight)2 else 3,overflow=TextOverflow.Ellipsis)
             }
         }
-        AnimatedContent(term,label="Fachbegriff") { showTerm->
-            if(showTerm)Text(d.term,color=Haze,fontSize=12.sp,lineHeight=16.sp,minLines=4)
-            else Text(d.effect,color=Milk,fontSize=14.sp,lineHeight=18.sp,fontWeight=FontWeight.SemiBold,minLines=3)
-        }
-        if(!o.sold) {
-            if(v.has("makeorbuy"))NebulaChip("Selbst bauen",Sea,Modifier.fillMaxWidth()) { if(v.freeSlots>0 && !vm.busy)vm.buy(index,true) }
-            Action(if(price==0)"Gratis nehmen" else "Kaufen · $price",v.funds>=price && v.freeSlots>0 && !vm.busy,color,-1){fx.cue(Cue.BUY);vm.buy(index)}
-            if(v.freeSlots==0)Text("Alle Plätze belegt",color=Rose,fontSize=12.sp)
+        if(!o.sold)Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            BuyKey(if(price==0)"Gratis nehmen" else "Kaufen · $price",if(price==0)null else "$price",v.funds>=price && v.freeSlots>0 && !vm.busy,color){fx.cue(Cue.BUY);vm.buy(index)}
+            if(v.has("makeorbuy"))NebulaChip("Selbst bauen",Sea) { if(v.freeSlots>0 && !vm.busy)vm.buy(index,true) }
         } else Label("Verkauft",Haze)
     }
 }
-@Composable private fun OtherOffer(vm:Cabin,v:Voyage,o:Offer,index:Int,modifier:Modifier=Modifier) {
+/** The small buy key in a shop row. */
+@Composable private fun BuyKey(label:String,price:String?,ready:Boolean,tint:Color,click:()->Unit) {
+    val colors=remember(tint) { nebulaOf(tint) }
+    // On narrow phones the price goes under the word, so the description beside it keeps its room.
+    val narrow=androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp<360
+    NebulaKey(ready,colors,Modifier,corner=20.dp,amp=1.8.dp,seed=seedOf(label),minHeight=44.dp,
+        pad=PaddingValues(horizontal=if(narrow)12.dp else 14.dp,vertical=6.dp),
+        semantics={ text=androidx.compose.ui.text.AnnotatedString(label);role=Role.Button;if(!ready)disabled() },onClick=click) { ink->
+        if(narrow && price!=null)Column(horizontalAlignment=Alignment.CenterHorizontally) {
+            Text("Kaufen",color=ink,fontWeight=FontWeight.Bold,fontSize=12.sp,lineHeight=14.sp,style=TextStyle(shadow=NebulaShadow))
+            Text(price,color=ink,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Bold,fontSize=15.sp)
+        } else Text(label,color=ink,fontWeight=FontWeight.ExtraBold,fontSize=14.sp,maxLines=1,style=TextStyle(shadow=NebulaShadow))
+    }
+}
+@Composable private fun OtherOffer(vm:Cabin,v:Voyage,o:Offer,index:Int,described:Boolean,modifier:Modifier=Modifier) {
     val price=v.price(o)
     val fx=LocalSound.current
     val (title,text,glyph)=when(o.kind) {
@@ -1058,7 +1048,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
             }
         }
         FitWords(title,Milk,14f,9f,2,Modifier.fillMaxWidth(),FontWeight.Bold)
-        Text(text,color=Haze,fontSize=11.sp,lineHeight=14.sp,minLines=3,maxLines=3,overflow=TextOverflow.Ellipsis)
+        if(described)Text(text,color=Haze,fontSize=11.sp,lineHeight=14.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
     }
 }
 

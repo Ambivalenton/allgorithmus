@@ -1,0 +1,127 @@
+package de.ambivalenton.allgorithmus
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * Modules look like storage media: one medium per family, all in the same tile, with the name printed where the label
+ * would be. Free places are dashed circles. A finger reshapes both, and a click still arrives exactly once.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],qualifiers="w390dp-h844dp-port-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class MediaTest {
+    @get:Rule val ui=createAndroidComposeRule<MainActivity>()
+
+    private val samples=listOf(
+        "Zehnfingersystem" to Family.ENERGY,"Matrixorganisation" to Family.FOCUS,"Kritischer Pfad" to Family.MULTIPLIER,
+        "Crowdfunding" to Family.ECONOMY,"Load Balancer" to Family.RULE,"Wissensdatenbank" to Family.GROWTH)
+
+    private fun stage(look:Look,clicks:()->Unit={}) {
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                val view=LocalView.current
+                val deck=remember { SoundDeck(view) }
+                CompositionLocalProvider(LocalSound provides deck) {
+                    SpaceTheme(look,false) {
+                        Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
+                            for(row in samples.chunked(3))Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                for((name,family) in row)MediumTile(name,family,Modifier.testTag(name).clickable { clicks() })
+                            }
+                            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                MediumTile("Checkliste",Family.ENERGY,status="noch 2" to Rose,counter=3)
+                                MediumTile("Pareto",Family.MULTIPLIER,status="Rate 4" to Sea)
+                                MediumTile("Leasing",Family.ECONOMY,off=true)
+                                MediumTile("Backup",Family.RULE,ring=Brush.linearGradient(listOf(Color(0xffe8ecf5),Color(0xff8a93a8),Color(0xfff7f9ff))))
+                                MediumTile("Kaizen",Family.GROWTH,status="im Bau 2" to Haze)
+                            }
+                            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                MediumTile("Checkliste",Family.ENERGY)
+                                repeat(4) { MediumSlot(Modifier.testTag("slot-$it"),seed=it) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ui.waitForIdle()
+    }
+
+    private fun capture(name:String):Bitmap {
+        lateinit var bitmap:Bitmap
+        ui.runOnIdle {
+            val view=ui.activity.window.decorView
+            bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            val folder=File("build/screens").also { it.mkdirs() }
+            File(folder,"$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
+        }
+        return bitmap
+    }
+
+    private fun differs(a:Bitmap,b:Bitmap):Int {
+        var n=0
+        for(y in 0 until a.height step 2)for(x in 0 until a.width step 2)if(a.getPixel(x,y)!=b.getPixel(x,y))n++
+        return n
+    }
+
+    @Test fun everyFamilyHasItsMedium() {
+        check(Family.entries.map { it.medium }.toSet().size==Family.entries.size)
+        check(Family.MULTIPLIER.medium==Medium.DISC)
+        // The medium is decoration only: no module name or family title mentions it.
+        val words=listOf("CD","Diskette","SD","USB","Stick","Festplatte","Karte")
+        for(d in catalog)check(words.none { w-> d.name.split(' ','-').any { it.equals(w,true) } }) { d.name }
+        stage(Look.DARK)
+        capture("Module-dunkel")
+        stage(Look.LIGHT)
+        capture("Module-hell")
+    }
+
+    @Test fun aFingerReshapesModulesAndSlotsAndClicksArriveOnce() {
+        var clicks=0
+        stage(Look.DARK) { clicks++ }
+        ui.mainClock.autoAdvance=false
+        try {
+            val still=capture("Module-ruhig")
+            for(tag in listOf("Kritischer Pfad","slot-1")) {
+                ui.onNodeWithTag(tag).performTouchInput { down(Offset(width*.8f,height*.3f)) }
+                ui.mainClock.advanceTimeBy(160)
+                val touched=capture("Module-beruehrt-$tag")
+                check(differs(still,touched)>200) { "Berührung verändert $tag nicht" }
+                ui.onNodeWithTag(tag).performTouchInput { up() }
+                ui.mainClock.advanceTimeBy(1200)
+            }
+        } finally { ui.mainClock.autoAdvance=true }
+        ui.onNodeWithTag("Crowdfunding").performClick()
+        ui.waitForIdle()
+        // One click from the finger that rested on the disc, one from the tap: each arrives exactly once.
+        check(clicks==2) { "Klicks: $clicks" }
+    }
+}
