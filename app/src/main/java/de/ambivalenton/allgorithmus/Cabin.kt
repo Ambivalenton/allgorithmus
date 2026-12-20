@@ -212,17 +212,17 @@ class Cabin(app:Application):AndroidViewModel(app) {
             place=v.destination())))
     }
     fun proceed()=work { change { it.proceed() } }
-    fun route(viaMoon:Boolean,index:Int=0)=work {
-        val v=state.voyage!!.chooseRoute(viaMoon,index)
-        if(v.phase==Phase.MOON && v.moon!=Moon.LAB) {
-            val now=System.currentTimeMillis()
-            val pool=mind.bank.filter { it.dossier==null && !it.open && !it.id.startsWith("local-") }
-            val q=mind.plan(pool,1,v.seed xor v.fights*31,now,course=true,goals=goals).firstOrNull() ?: error("Keine Aufgabe für den Mond.")
-            val clock=if(v.moon==Moon.RUSH)(q.seconds*.7).toInt().coerceAtLeast(12) else v.clockFor(q)
-            commit(state.copy(voyage=v,round=Round(listOf(q.id),v.seed xor v.fights,true,if(q.choice)emptySet() else setOf(0),listOf(clock),
-                moon=true,place=v.moon!!.title)))
-        } else commit(state.copy(voyage=v))
+    /** Every moon plays its own game on its own screen: the route only sets the course. */
+    fun route(viaMoon:Boolean,index:Int=0)=work { change { it.chooseRoute(viaMoon,index) } }
+    /** Flies to planet [index]: into its orbit if it has moons, otherwise straight down to the landing. */
+    fun approach(index:Int) {
+        val b=state.voyage?.here?.bodies?.getOrNull(index)
+        if(b!=null && b.moons.isNotEmpty())work { change { it.approach(index) } } else enter(index)
     }
+    fun visitMoon(index:Int)=work { change { it.visitMoon(index) } }
+    fun leaveOrbit()=work { change { it.leaveOrbit() } }
+    /** The end of a moon game: [score] counts the right answers of a lightning round. */
+    fun moonResult(success:Boolean,score:Int=-1)=work { change { it.moonDone(success,score) } }
     fun cipher(value:Int)=work { change { it.moonDone(value==it.riddle().answer) } }
     fun buy(index:Int,build:Boolean=false)=work { change { it.buy(index,build) } }
     fun reroll()=work { change { it.reroll() } }

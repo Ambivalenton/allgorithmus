@@ -516,6 +516,7 @@ class VoyageTest {
                 Phase.RESULT->v.proceed()
                 Phase.ROUTE->v.chooseRoute(false)
                 Phase.MOON->v.moonDone(true)
+                Phase.ORBIT->v.leaveOrbit()
                 Phase.SHOP->{
                     var s=v
                     val focus=main()
