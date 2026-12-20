@@ -581,7 +581,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
         if(fresh)steps+=Step("Neu · Serie bleibt",0.0,0.0,StepKind.SHIELD)
         if(shield)steps+=Step(f.shields.first()+" fängt den Fehler ab · Serie bleibt",0.0,0.0,StepKind.SHIELD)
         val penalty=if(audit && !fresh && !shield)floor(before*AUDIT_SHARE) else 0.0
-        if(penalty>0)steps+=Step("Auditorin · −25 % Schub",-penalty,0.0,StepKind.PENALTY)
+        if(penalty>0)steps+=Step("Auditorin · −25 % der Punkte",-penalty,0.0,StepKind.PENALTY)
         steps+=Step("Keine Energie",0.0,0.0,StepKind.RESULT)
         val kept=if(fresh || shield)streak else 0
         return Ignition(steps,0.0,before,before-penalty,false,0,card,false,points,penalty,base,shield,kept)

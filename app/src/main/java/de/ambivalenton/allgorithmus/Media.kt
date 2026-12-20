@@ -344,7 +344,7 @@ private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,ring:Brush
 }
 
 /** Letters set along a circle: [top] runs over the hole, otherwise along the bottom edge, both read left to right. */
-private fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,text:String,style:TextStyle,radius:Float,top:Boolean) {
+internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,text:String,style:TextStyle,radius:Float,top:Boolean) {
     if(text.isEmpty())return
     val o=Offset(size.width/2,size.height/2)
     var s=style
@@ -433,4 +433,14 @@ private fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,tex
     },contentAlignment=Alignment.Center) {
         Glyph(12,mark,Modifier.size(18.dp))
     }
+}
+
+/** The outline of a module's medium inside a tile of [box] pixels, for the bubble that grows out of it. */
+internal fun mediumOutline(m:Medium,box:Size,density:androidx.compose.ui.unit.Density):Path {
+    val k=box.width/with(density) { TileWidth.toPx() }
+    val u=with(density) { 1.dp.toPx() }*k
+    val (bw,bh)=m.body
+    val w=bw*u
+    val h=bh*u
+    return outlineOf(m,w,h,u).apply { translate(Offset((box.width-w)/2,(box.height-h)/2)) }
 }

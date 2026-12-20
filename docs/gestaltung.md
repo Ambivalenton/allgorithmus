@@ -117,6 +117,14 @@ Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem d
 
 Jede Figur hat ihre eigene Rakete (`Rockets.kt`), mit eigener Form, eigenen Flossen, eigenem Fensterrahmen und eigenen Zeichen, nicht nur eigener Farbe. Dieselbe Zeichnung dient klein im Spiel (Sternenkarte, Umlaufbahn, Mond, Kampfbühne) und groß auf der Startseite (`Porthole.kt`). Nur die Nahansicht zeigt Nähte mit Nieten, Kratzer, abgeplatzten Lack, Dellen und einen langsam wandernden Glanz. Licht kommt immer von links oben. Auf der Startseite ist nur ein Stück der Rakete zu sehen: Die Nase verjüngt sich oben, ohne dass die Spitze erscheint, unten blendet der Rumpf hinter der Beschreibung aus und ist bei den Figurenknöpfen verschwunden. Die Figuren im Fenster behalten ihr Aussehen; nur Haltung und Mimik wechseln.
 
+## Blasen
+
+Details öffnen sich nicht als Blatt von unten, sondern als Blase, die aus dem angetippten Element wächst (`Fluid.kt`). Die Umrisslinie des Elements, etwa die SD-Karte eines Moduls oder ein runder Knopf, wird an gleich vielen Punkten abgetastet wie das Ziel, ein abgerundetes Fenster. Beim Öffnen gleiten die Punkte von der einen Form zur anderen, die Haut schlägt dabei große, langsame Wellen und das Element selbst blendet aus. Eine leicht unterdämpfte Feder lässt die Blase etwas über ihre Größe hinausschwingen. Text und Knöpfe erscheinen erst, wenn sie fast ausgewachsen ist. Ein Tipp daneben, das × oder die Zurück-Geste lassen sie zur Ausgangsform zurückschrumpfen, mit einem kleinen Nachfedern. Solange die Blase offen ist, ist das Element verborgen: Es sieht aus, als verwandle es sich selbst. Mit **Bewegung reduzieren** öffnet und schließt sie ohne Übergang.
+
+Blasen gibt es für Module im Shop und an Bord, für die kleineren Waren im Shop, für Hüllen, Serie und Funken in der Kopfleiste und für die Regeln eines Sterns. Im Bordcomputer, der selbst ein Blatt ist, bleibt das Detailblatt.
+
+Pfeile zum Blättern sind selbst flüssig: ein dicker Pfeil aus Nebel ohne Kreis, mit atmender Kante, Fingerwölbung und Nachschwingen.
+
 ## Bewegung
 
 - **Federn statt fester Kurven:** Antippen staucht ein Element leicht, dann federt es mit kleinem Überschwingen zurück (`springy`).
