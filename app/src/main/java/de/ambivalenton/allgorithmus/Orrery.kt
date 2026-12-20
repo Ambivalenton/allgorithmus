@@ -207,7 +207,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
  * the centre, a star) calls [select]. [chosen] is the highlighted target, [star] whether the centre is the goal.
  */
 @Composable fun Orrery(sky:StarSystem,visited:List<Int>,chosen:Int,star:Boolean,select:(Int)->Unit,modifier:Modifier=Modifier,
-                       rivals:List<Int> = emptyList()) {
+                       rivals:List<Int> = emptyList(),flight:()->Float={0f}) {
     val clock=orbitClock()
     val time by clock
     val fx=LocalSound.current
@@ -404,26 +404,54 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         if(goal!=null) {
             val from=visited.lastOrNull()?.let { i->sky.bodies.getOrNull(i)?.let { screen(it.at(time))+Offset(14.dp.toPx(),-14.dp.toPx()) } }
                 ?: Offset(24.dp.toPx(),22.dp.toPx())
-            course(from,goal,gold,time)
+            course(from,goal,gold,time,flight())
         }
         caption?.invoke()
     }
 }
 
-/** The flight path to the target, a curved dashed line that flows forward, and the rocket at its start. */
-private fun DrawScope.course(from:Offset,to:Offset,color:Color,t:Float) {
+/**
+ * The flight path to the target, a curved dashed line that flows forward, and the rocket at its start. While
+ * [flight] runs from 0 to 1 the rocket flies the course: it speeds up, leaves a fading trail, swings into the
+ * target's direction and shrinks as it reaches the planet.
+ */
+internal fun DrawScope.course(from:Offset,to:Offset,color:Color,t:Float,flight:Float=0f,stop:Float=20f) {
     val d=to-from
     val l=d.getDistance()
-    if(l<30.dp.toPx())return
-    val normal=Offset(-d.y/l,d.x/l)
+    // Right beside the target there is no course to show, only the waiting rocket.
+    if(l<30.dp.toPx()) { rocket(from,-PI.toFloat()/4,t);return }
+    val normal=Offset(-d.y/l.coerceAtLeast(1f),d.x/l.coerceAtLeast(1f))
     val bend=from+d*.5f+normal*(l*.22f)
     // Stop short of the target so the line ends at the reticle, not inside the planet.
-    val end=to-(to-bend)*(20.dp.toPx()/(to-bend).getDistance().coerceAtLeast(1f))
-    val path=Path().apply { moveTo(from.x,from.y);quadraticTo(bend.x,bend.y,end.x,end.y) }
-    drawPath(path,color.copy(.55f),style=Stroke(1.4.dp.toPx(),cap=StrokeCap.Round,
+    val end=to-(to-bend)*(stop.dp.toPx()/(to-bend).getDistance().coerceAtLeast(1f))
+    fun at(k:Float)=from*((1-k)*(1-k))+bend*(2*(1-k)*k)+end*(k*k)
+    fun tangent(k:Float)=(bend-from)*(2*(1-k))+(end-bend)*(2*k)
+    val k=flightEase(flight)
+    if(flight<=0f) {
+        val path=Path().apply { moveTo(from.x,from.y);quadraticTo(bend.x,bend.y,end.x,end.y) }
+        drawPath(path,color.copy(.55f),style=Stroke(1.4.dp.toPx(),cap=StrokeCap.Round,
+            pathEffect=PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(),7.dp.toPx()),-t*14.dp.toPx())))
+        rocket(from,atan2(bend.y-from.y,bend.x-from.x),t)
+        return
+    }
+    // The part still ahead stays dashed; behind the rocket a trail of sparks fades out.
+    val ahead=Path().apply { for(i in 0..24) { val p=at(k+(1-k)*i/24f); if(i==0)moveTo(p.x,p.y) else lineTo(p.x,p.y) } }
+    drawPath(ahead,color.copy(.55f*(1-k)),style=Stroke(1.4.dp.toPx(),cap=StrokeCap.Round,
         pathEffect=PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(),7.dp.toPx()),-t*14.dp.toPx())))
-    val heading=atan2(bend.y-from.y,bend.x-from.x)
-    rocket(from,heading,t)
+    for(i in 1..14) {
+        val back=k-i*.018f
+        if(back<0f)break
+        drawCircle(lerp(Color(0xffffd27a),Color(0xffff6476),i/14f).copy(.7f*(1f-i/14f)),(2.6f-.14f*i).dp.toPx(),at(back))
+    }
+    val dir=tangent(k)
+    // The rocket grows a little in the middle of its flight and sinks into the planet at the end.
+    val scale=1f+.5f*sin(PI.toFloat()*k)-.55f*((k-.82f)/.18f).coerceIn(0f,1f)
+    rocket(at(k),atan2(dir.y,dir.x),t,scale)
+}
+/** Starts gently, cruises, and brakes before the arrival. */
+internal fun flightEase(x:Float):Float {
+    val c=x.coerceIn(0f,1f)
+    return c*c*(3-2*c)
 }
 
 /** A small rocket: a cream hull with a blue window, red fins and a flickering flame. [heading] in radians. */

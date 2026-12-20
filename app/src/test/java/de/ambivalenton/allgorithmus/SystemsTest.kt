@@ -118,29 +118,61 @@ class SystemsTest {
         for(seed in 1..40) {
             val v=run(seed)
             for(b in v.here.bodies) {
-                val won=v.select(b.index).enter(mind,0L).win()
-                check(won.phase==Phase.RESULT && won.outcome!!.won && won.outcome!!.stop==b.kind)
-                val next=won.proceed()
-                val moons=b.moons.filter { it!=Moon.ECHO }
-                if(moons.isEmpty())check(next.phase==Phase.SHOP && next.shop!!.discount==1)
-                else {
-                    check(next.phase==Phase.ROUTE && next.moons==moons)
-                    val last=moons.lastIndex
-                    val routed=next.chooseRoute(true,last)
-                    check(routed.moon==moons[last])
-                    checked++
+                // Echo only waits near the star: a planet's moons are always games.
+                check(Moon.ECHO !in b.moons && b.moons.size==minOf(3,b.moonCount))
+                if(b.moons.isEmpty()) {
+                    // Without moons the rocket lands straight from the system and flies on to the shop with the discount.
+                    check(runCatching { v.approach(b.index) }.isFailure)
+                    val won=v.select(b.index).enter(mind,0L).win()
+                    check(won.phase==Phase.RESULT && won.outcome!!.won && won.outcome!!.stop==b.kind)
+                    val next=won.proceed()
+                    check(next.phase==Phase.SHOP && next.shop!!.discount==1)
+                    check(won.outcome!!.items.first().value==b.kind.reward)
+                    continue
                 }
+                // A planet with moons opens its orbit first. The rocket may turn back before anything happened.
+                val orbit=v.approach(b.index)
+                check(orbit.phase==Phase.ORBIT && orbit.orbit==Orbit(b.index) && orbit.orbiting==b && orbit.site==b.index)
+                check(orbit.leaveOrbit().let { it.phase==Phase.MAP && it.orbit==null && b.index !in it.visited })
+                // Landing first: back in the orbit afterwards, then one moon, then the shop without discount.
+                val won=orbit.enter(mind,0L).win()
+                check(won.phase==Phase.RESULT && won.outcome!!.won && won.fight!!.site==b.index && b.index in won.visited)
+                val back=won.proceed()
+                check(back.phase==Phase.ORBIT && back.orbit==Orbit(b.index,landed=true) && back.fight==null)
+                check(runCatching { back.enter(mind,0L) }.isFailure)
+                check(back.leaveOrbit().let { it.phase==Phase.SHOP && it.shop!!.discount==1 && it.orbit==null })
+                val last=b.moons.lastIndex
+                val landed=back.visitMoon(last)
+                check(landed.phase==Phase.MOON && landed.moon==b.moons[last] && landed.orbit!!.moon==last)
+                val shop=landed.moonDone(true,5)
+                check(shop.phase==Phase.SHOP && shop.shop!!.discount==0 && shop.orbit==null && shop.moon==null)
+                // A moon first: back into the orbit, the fuel is spent, the landing still waits and leads to the shop.
+                val first=orbit.visitMoon(0)
+                val after=first.moonDone(false)
+                check(after.phase==Phase.ORBIT && after.orbit==Orbit(b.index,moon=0) && after.funds==v.funds && after.hulls==v.hulls)
+                check(runCatching { after.visitMoon(last) }.isFailure && runCatching { after.leaveOrbit() }.isFailure)
+                val fought=after.enter(mind,0L).win().proceed()
+                check(fought.phase==Phase.SHOP && fought.shop!!.discount==0)
                 // Gas giants pay the most, dwarf planets pay with a pack that waits for the shop.
-                val sparks=won.outcome!!.items.first().value
-                check(sparks==b.kind.reward)
+                check(won.outcome!!.items.first().value==b.kind.reward)
                 if(b.kind==Stop.DWARF) {
                     check(won.outcome!!.prize!=null && won.pack!=null && won.fight!!.turnsMax==won.turnsFor(emptyList())-1)
-                    val shop=next.let { if(it.phase==Phase.ROUTE)it.chooseRoute(false) else it }
-                    check(shop.pack!=null && runCatching { shop.leave() }.isFailure)
+                    check(back.leaveOrbit().pack!=null)
                 }
+                checked++
             }
         }
         check(checked>20)
+    }
+
+    @Test fun moonRewardsMatchTheirGames() {
+        val v=run(3).copy(hulls=1,hullsMax=2,funds=4,phase=Phase.MOON)
+        check(v.copy(moon=Moon.STATION).moonDone(true).hulls==2)
+        check(v.copy(moon=Moon.STATION).moonDone(false).hulls==1)
+        check(v.copy(moon=Moon.FOUND).moonDone(true).funds==10)
+        check(v.copy(moon=Moon.RUSH).moonDone(true,5).funds==9)
+        check(v.copy(moon=Moon.RUSH).moonDone(true,12).funds==12)
+        check(v.copy(moon=Moon.LAB).moonDone(true).stars.values.sum()==1)
     }
 
     @Test fun binaryStarsLetTheLearnerChooseTheRival() {
