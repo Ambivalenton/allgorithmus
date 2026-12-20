@@ -207,7 +207,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
  * the centre, a star) calls [select]. [chosen] is the highlighted target, [star] whether the centre is the goal.
  */
 @Composable fun Orrery(sky:StarSystem,visited:List<Int>,chosen:Int,star:Boolean,select:(Int)->Unit,modifier:Modifier=Modifier,
-                       rivals:List<Int> = emptyList(),flight:()->Float={0f}) {
+                       rivals:List<Int> = emptyList(),pilot:Pilot=Pilot.LUNA,flight:()->Float={0f}) {
     val clock=orbitClock()
     val time by clock
     val fx=LocalSound.current
@@ -404,7 +404,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         if(goal!=null) {
             val from=visited.lastOrNull()?.let { i->sky.bodies.getOrNull(i)?.let { screen(it.at(time))+Offset(14.dp.toPx(),-14.dp.toPx()) } }
                 ?: Offset(24.dp.toPx(),22.dp.toPx())
-            course(from,goal,gold,time,flight())
+            course(from,goal,gold,time,flight(),pilot=pilot)
         }
         caption?.invoke()
     }
@@ -415,11 +415,11 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
  * [flight] runs from 0 to 1 the rocket flies the course: it speeds up, leaves a fading trail, swings into the
  * target's direction and shrinks as it reaches the planet.
  */
-internal fun DrawScope.course(from:Offset,to:Offset,color:Color,t:Float,flight:Float=0f,stop:Float=20f) {
+internal fun DrawScope.course(from:Offset,to:Offset,color:Color,t:Float,flight:Float=0f,stop:Float=20f,pilot:Pilot=Pilot.LUNA) {
     val d=to-from
     val l=d.getDistance()
     // Right beside the target there is no course to show, only the waiting rocket.
-    if(l<30.dp.toPx()) { rocket(from,-PI.toFloat()/4,t);return }
+    if(l<30.dp.toPx()) { rocket(from,-PI.toFloat()/4,t,pilot=pilot);return }
     val normal=Offset(-d.y/l.coerceAtLeast(1f),d.x/l.coerceAtLeast(1f))
     val bend=from+d*.5f+normal*(l*.22f)
     // Stop short of the target so the line ends at the reticle, not inside the planet.
@@ -431,7 +431,7 @@ internal fun DrawScope.course(from:Offset,to:Offset,color:Color,t:Float,flight:F
         val path=Path().apply { moveTo(from.x,from.y);quadraticTo(bend.x,bend.y,end.x,end.y) }
         drawPath(path,color.copy(.55f),style=Stroke(1.4.dp.toPx(),cap=StrokeCap.Round,
             pathEffect=PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(),7.dp.toPx()),-t*14.dp.toPx())))
-        rocket(from,atan2(bend.y-from.y,bend.x-from.x),t)
+        rocket(from,atan2(bend.y-from.y,bend.x-from.x),t,pilot=pilot)
         return
     }
     // The part still ahead stays dashed; behind the rocket a trail of sparks fades out.
@@ -446,7 +446,7 @@ internal fun DrawScope.course(from:Offset,to:Offset,color:Color,t:Float,flight:F
     val dir=tangent(k)
     // The rocket grows a little in the middle of its flight and sinks into the planet at the end.
     val scale=1f+.5f*sin(PI.toFloat()*k)-.55f*((k-.82f)/.18f).coerceIn(0f,1f)
-    rocket(at(k),atan2(dir.y,dir.x),t,scale)
+    rocket(at(k),atan2(dir.y,dir.x),t,scale,pilot=pilot)
 }
 /** Starts gently, cruises, and brakes before the arrival. */
 internal fun flightEase(x:Float):Float {
@@ -455,25 +455,6 @@ internal fun flightEase(x:Float):Float {
 }
 
 /** A small rocket: a cream hull with a blue window, red fins and a flickering flame. [heading] in radians. */
-fun DrawScope.rocket(o:Offset,heading:Float,t:Float,scale:Float=1f,thrust:Float=1f) {
-    val u=1.dp.toPx()*scale
-    rotate(Math.toDegrees(heading.toDouble()).toFloat()+90f,o) {
-        val flame=(7f+2.5f*sin(t*23f)+1.5f*sin(t*37f))*thrust
-        if(thrust>0f)drawPath(Path().apply { moveTo(o.x-3*u,o.y+6*u);quadraticTo(o.x,o.y+(6+flame*2)*u,o.x+3*u,o.y+6*u);close() },
-            Brush.verticalGradient(listOf(Color(0xffffd27a),Color(0xffff6476).copy(.0f)),o.y+5*u,o.y+(6+flame*1.6f)*u))
-        drawPath(Path().apply { moveTo(o.x-4.5f*u,o.y+5*u);lineTo(o.x-7*u,o.y+9*u);lineTo(o.x-2*u,o.y+6.5f*u);close() },Color(0xffff6476))
-        drawPath(Path().apply { moveTo(o.x+4.5f*u,o.y+5*u);lineTo(o.x+7*u,o.y+9*u);lineTo(o.x+2*u,o.y+6.5f*u);close() },Color(0xffff6476))
-        drawPath(Path().apply {
-            moveTo(o.x,o.y-10*u)
-            cubicTo(o.x+5*u,o.y-6*u,o.x+5*u,o.y+2*u,o.x+3.5f*u,o.y+7*u)
-            lineTo(o.x-3.5f*u,o.y+7*u)
-            cubicTo(o.x-5*u,o.y+2*u,o.x-5*u,o.y-6*u,o.x,o.y-10*u)
-            close()
-        },Color(0xfff3eee5))
-        drawCircle(Color(0xff62c6ff),1.8f*u,Offset(o.x,o.y-3*u))
-    }
-}
-
 /**
  * A moon on its own small Kepler ellipse with the planet in a focus, seen from the same height as the system.
  * Eccentricity, orientation and phase follow from the planet, so every moon keeps its orbit.
