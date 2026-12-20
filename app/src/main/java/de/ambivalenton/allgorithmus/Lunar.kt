@@ -377,17 +377,8 @@ private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
         Box(Modifier.fillMaxWidth().weight(1f)) {
             val frozen=end!=null
             val seed=v.moonSeed
-            when(play) {
-                null->Text("Dieser Mond braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
-                is MatchPlay->MatchGame(play,frozen,finish)
-                is MemoryPlay->MemoryGame(play,seed,frozen,finish)
-                is ForgePlay->ForgeGame(play,seed,frozen,finish)
-                is RushPlay->RushGame(play,frozen,finish)
-                is LadderPlay->LadderGame(play,seed,frozen,finish)
-                is SeriesPlay->SeriesGame(play,frozen,finish)
-                is FormulaPlay->FormulaGame(play,frozen,finish)
-                is BinsPlay->BinsGame(play,frozen,finish)
-            }
+            if(play==null)Text("Dieser Mond braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
+            else PlayGame(play,seed,frozen,finish)
         }
         val e=end
         if(e!=null) {

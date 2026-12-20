@@ -16,10 +16,16 @@ data class Round(
     val aid:Boolean=false,val answer:String="",val expired:Boolean=false,val newDay:Boolean=false,val place:String="",val options:Int=4,
     val draft:String="",val selected:List<Int> = emptyList(),val writing:Boolean=false,val record:Boolean=false,
     val certainty:Int=0,val pending:Int=-1,val budget:Long=0,val elapsed:Long=0,val exam:String="",val moon:Boolean=false,
-    val extra:Int=0,val label:String=""
+    val extra:Int=0,val label:String="",
+    /** Mini games of the quiz ("GAME:level"), each before the question at the same place in [breaks]. */
+    val games:List<String> = emptyList(),val breaks:List<Int> = emptyList(),val played:Int=0,val won:Int=0
 ) {
     val index get()=results.size-(if(feedback)1 else 0)
-    val done get()=index==ids.size || budget>0 && elapsed>=budget && !feedback
+    val done get()=index==ids.size && played>=breaks.size || budget>0 && elapsed>=budget && !feedback
+    /** A mini game comes before the current question. */
+    val gameDue get()=!feedback && played<breaks.size && breaks[played]<=index && !(budget>0 && elapsed>=budget)
+    /** The mini game due now, as game and level. */
+    val nextGame get()=games.getOrNull(played)?.split(':')?.let { (g,l)->MoonGame.entries.firstOrNull { it.name==g }?.let { MoonSpec(it,l.toIntOrNull() ?: 1) } }
     val current get()=ids.getOrNull(index)
     val correct get()=results.count { it==100 }
     /** Exercises asked a second time at the end of the round (successive relearning) follow the planned ones. */
@@ -60,12 +66,13 @@ internal val store=Json { ignoreUnknownKeys=true;encodeDefaults=true }
 // Index 10 held the receipt of the former scoring. It stays empty so older versions can still read the array.
 private fun Round.encode()=JSONArray(listOf(JSONArray(ids),seed,game,JSONArray(typed.toList()),JSONArray(clocks),
     JSONArray(results),spent,feedback,aid,answer,JSONArray(),expired,newDay,place,options,draft,JSONArray(selected),writing,record,
-    certainty,pending,budget,elapsed,exam,moon,extra,label))
+    certainty,pending,budget,elapsed,exam,moon,extra,label,JSONArray(games),JSONArray(breaks),played,won))
 private fun JSONArray.round()=Round(getJSONArray(0).strings(),getInt(1),getBoolean(2),getJSONArray(3).ints().toSet(),
     getJSONArray(4).ints(),getJSONArray(5).ints(),getLong(6),getBoolean(7),getBoolean(8),getString(9),
     getBoolean(11),optBoolean(12),optString(13,""),optInt(14,4),
     optString(15,""),optJSONArray(16)?.ints().orEmpty(),optBoolean(17),optBoolean(18),
-    optInt(19,0),optInt(20,-1),optLong(21,0),optLong(22,0),optString(23,""),optBoolean(24),optInt(25,0),optString(26,""))
+    optInt(19,0),optInt(20,-1),optLong(21,0),optLong(22,0),optString(23,""),optBoolean(24),optInt(25,0),optString(26,""),
+    optJSONArray(27)?.strings().orEmpty(),optJSONArray(28)?.ints().orEmpty(),optInt(29,0),optInt(30,0))
 fun Save.json()=JSONObject().put("voyage",voyage?.let { store.encodeToString(Voyage.serializer(),it) })
     .put("round",round?.encode()).put("parked",parked?.encode()).put("high",high.toString())
     .put("marks",JSONArray(marks.toList())).put("calm",calm).put("look",look.name).put("days",JSONArray(days.toList()))

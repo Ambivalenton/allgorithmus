@@ -2,6 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.4
+
+- **Minispiele im Quiz:** Unter der neuen Taste „Spiele“ wählst du „Aus“, „Gemischt“ (nach etwa jeder vierten Frage ein Zwischenspiel) oder „Nur Spiele“ (eine Runde mit bis zu 10 Minispielen, von leicht bis schwer). Die Spiele passen zu den gewählten Fächern und zählen nur für die Runde, nicht fürs Lernprofil. Die Auswertung zeigt, wie viele geschafft sind.
+- Die Quiz-Seite passt wieder komplett auf den Bildschirm: Der Startknopf bleibt auch mit voller Schnellrunden-Karte und auf kleinen Handys sichtbar.
+
 ## 1.1.3
 
 - **20 Mond-Minispiele statt 5,** jedes in drei Stufen: Andocken, Paare finden, Begriffsschmiede, Blitzrunde, Zahlensysteme (binär, hexadezimal, oktal), IPv4-Subnetze, IPv6, OSI-Modell, Ports, Datenmengen, RAID, Strom und Energie, Logikgatter, Formel-Baukasten, Dreisatz, Prozente, Kalkulation, Zinsen und AfA, Einordnen und Reihenfolge.

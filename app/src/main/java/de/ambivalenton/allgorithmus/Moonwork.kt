@@ -684,3 +684,17 @@ internal fun interest(r:Random,level:Int):Ask = when(level) {
         }
     }
 }
+
+/**
+ * The mini games of a quiz round, encoded as "GAME:level". Chosen subjects bring their own games and the term games;
+ * without a choice every game can come. [ramp] lets the level climb over the round, otherwise it grows from game to game.
+ */
+fun quizGames(subjects:List<Subject>,n:Int,seed:Int,ramp:Boolean):List<String> {
+    if(n<=0)return emptyList()
+    val r=Random(seed)
+    val pool=(if(subjects.isEmpty())MoonGame.entries else subjects.flatMap { gamesFor(it) }+termGames).distinct().shuffled(r)
+    return List(n) { k->
+        val level=if(ramp)1+k*3/n else minOf(3,1+k)
+        "${pool[k%pool.size].name}:$level"
+    }
+}
