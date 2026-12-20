@@ -72,7 +72,7 @@ val catalog=listOf(
     m("cloudabo","Cloud-Abo",Rarity.COMMON,Family.ECONOMY,4,"+1 Modulplatz, kostet 1 Funken je Kampf","Software as a Service: Nutzung gegen laufende Gebühr statt einmaligem Kauf."),
     m("makeorbuy","Make-or-Buy",Rarity.RARE,Family.ECONOMY,7,"Module 3 teurer kaufen oder gratis selbst bauen, dann erst nach 2 Kämpfen aktiv","Make-or-Buy entscheidet zwischen Eigenfertigung und Fremdbezug nach Kosten und Know-how."),
     m("tagesgeld","Tagesgeld",Rarity.COMMON,Family.ECONOMY,5,"+2 Funken nach jedem Kampf","Tagesgeld ist eine täglich verfügbare, verzinste Geldanlage."),
-    m("mengenrabatt","Mengenrabatt",Rarity.COMMON,Family.ECONOMY,5,"Neu würfeln kostet 2 weniger","Ein Mengenrabatt ist ein Preisnachlass ab einer bestimmten Abnahmemenge."),
+    m("mengenrabatt","Mengenrabatt",Rarity.COMMON,Family.ECONOMY,5,"Neu würfeln kostet 1 weniger","Ein Mengenrabatt ist ein Preisnachlass ab einer bestimmten Abnahmemenge."),
     m("crowdfunding","Crowdfunding",Rarity.RARE,Family.ECONOMY,7,"+1 Funke je richtiger Antwort","Beim Crowdfunding finanzieren viele Unterstützer gemeinsam ein Vorhaben."),
     m("mahnwesen","Mahnwesen",Rarity.COMMON,Family.ECONOMY,4,"Revanche richtig: +3 Funken","Das Mahnwesen fordert offene Posten nach Fälligkeit stufenweise ein."),
 
@@ -189,7 +189,7 @@ val earlyRivals=listOf(1,2,3,4,5,6,7,11,12,26,27)
     INTEREST("Festgeld","Zinsdeckel 10"),
     INTEREST2("Anleihe","Zinsdeckel 20","INTEREST"),
     SHELF("Zweites Regal","+1 Modul im Shop"),
-    DICE("Glückswürfel","Neu würfeln kostet 2 weniger","SHELF"),
+    DICE("Glückswürfel","Neu würfeln kostet 1 weniger","SHELF"),
     REMATCH("Schnelle Revanche","Revanche schon nach einem Kampf"),
     AURORA("Polarlicht-Revanche","Revanche-Karten tragen die Polarlicht-Edition","REMATCH")
 }

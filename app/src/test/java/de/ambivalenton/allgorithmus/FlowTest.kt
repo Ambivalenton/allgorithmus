@@ -521,6 +521,23 @@ class FlowTest {
         }
     }
 
+    /** With a large system font the shop compacts its counter, and the keys at the bottom keep their full size. */
+    @Test @Config(fontScale=1.6f)
+    fun shopKeysKeepTheirSizeWithLargeFont() {
+        settle()
+        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L)
+        step { travel(base.copy(phase=Phase.ROUTE,moon=Moon.LAB,moons=listOf(Moon.LAB),funds=9)) }
+        tag("route-shop")
+        check(vm.state.voyage!!.phase==Phase.SHOP)
+        settle()
+        render("ShopGrosseSchrift")
+        val go=ui.onNodeWithText("Weiterfliegen").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val roll=ui.onNodeWithTag("reroll").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val dp=ui.activity.resources.displayMetrics.density
+        check(go.height>=56*dp && roll.height>=56*dp) { "Knöpfe gequetscht: ${go.height/dp} / ${roll.height/dp} dp" }
+        ui.onNodeWithContentDescription("kostet 1 Funken",substring=true).assertExists()
+    }
+
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
     fun moonRouteOnNarrowScreens() {
         settle()

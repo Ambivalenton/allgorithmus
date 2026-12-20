@@ -11,6 +11,9 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Einordnen und Blitzrunde:** Die Frage steht groß in einem leuchtenden Nebelrahmen oben, Karte und Antworttasten haben die fluiden Hintergründe.
 - **Rakete nach dem Mondbesuch:** Sie steht jetzt auf dem Rand des besuchten Mondes, die Spitze zeigt zum Planeten. Die verbogene kurze Kurslinie zwischen Mond und Planet ist weg.
 - Die Quiz-Seite passt wieder komplett auf den Bildschirm: Der Startknopf bleibt auch mit voller Schnellrunden-Karte und auf kleinen Handys sichtbar.
+- **Goldene Funken:** Das Funken-Symbol ist jetzt ein goldener Stern, der leuchtet, aufblitzt und kleine Strahlen wirft. Überall, wo Funken stehen: Kasse, Shop-Preise, Belohnungen.
+- **Neu würfeln kostet erst 1 Funken** und wird bei jedem weiteren Würfeln um 1 teurer. Neben dem Preis steht das Funken-Symbol, damit klar ist, dass es ein Preis ist und keine Anzahl. Mengenrabatt und Glückswürfel machen es je 1 Funken billiger.
+- **Shop bei großer Schrift:** Der Shop prüft, wie viel Platz da ist, und kürzt zuerst Hinweise und Beschreibungen. „Weiterfliegen“ und „Neu würfeln“ behalten immer ihre volle Größe und werden nicht mehr gequetscht.
 
 ## 1.1.3
 
