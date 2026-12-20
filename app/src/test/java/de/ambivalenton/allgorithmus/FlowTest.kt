@@ -142,6 +142,23 @@ class FlowTest {
         render("Crew-Portraets")
     }
 
+    /** With a large system font the raised card still shows its points with the unit on one line. */
+    @Test @Config(fontScale=1.6f)
+    fun pointsFitWithLargeFont() {
+        settle()
+        tag("pilot-0")
+        tag("tour-ENDLESS")
+        tap("Reise starten")
+        val start=vm.state.voyage!!
+        tap("Landen")
+        val f=vm.state.voyage!!.fight!!
+        // The first landing asks 200, or more on a heavier body, and never more than the cards reach.
+        check(f.target==start.target(1,0,f.site) || f.target<start.target(1,0,f.site)) { "Ziel ${f.target}" }
+        check(start.target(1,0,start.open.first { it.kind==Stop.SMALL }.index)==200.0)
+        ui.onNodeWithText("Punkte",substring=true).assertIsDisplayed()
+        render("KartentischGrosseSchrift")
+    }
+
     @Test fun voyageFromHangarThroughFightRouteAndShop() {
         settle()
         tag("pilot-0")

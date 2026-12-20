@@ -348,8 +348,10 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             Box(Modifier.fillMaxWidth()) {
                 // Only the points the card is worth, energy times multiplier already worked out. The raised card names the unit.
                 val points=printed.first*printed.second
-                Text(if(selected)"${number(points.toDouble())} Punkte" else number(points.toDouble()),Modifier.align(Alignment.Center).testTag("points"),
-                    Milk,fontSize=if(selected)13.sp else 12.sp,style=numerals,fontWeight=FontWeight.Bold,maxLines=1)
+                // One line that shrinks to fit: with a large system font "60 Punkte" must not wrap and lose its unit.
+                BasicText(if(selected)"${number(points.toDouble())} Punkte" else number(points.toDouble()),Modifier.align(Alignment.Center).testTag("points"),
+                    numerals.merge(TextStyle(color=Milk,fontSize=if(selected)13.sp else 12.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)),
+                    maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(7.sp,if(selected)13.sp else 12.sp,.5.sp))
                 Row(Modifier.align(Alignment.CenterEnd)) {
                     if(card.peek)Glyph(G.EYE,Sea,Modifier.size(13.dp))
                     if(card.aided)Glyph(21,Honey,Modifier.size(13.dp))
