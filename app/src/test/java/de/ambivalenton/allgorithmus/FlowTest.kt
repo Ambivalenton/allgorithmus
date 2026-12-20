@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -142,6 +143,46 @@ class FlowTest {
         render("Crew-Portraets")
     }
 
+    @Test fun pilotReactsToAnswersInFeedbackAndOnTheTable() {
+        settle()
+        tag("pilot-0")
+        tag("tour-ENDLESS")
+        tap("Reise starten")
+        tap("Landen")
+        val start=vm.state.voyage!!
+        step { travel(start.copy(fight=start.fight!!.copy(target=100_000.0))) }
+        ui.onNodeWithTag("table-pilot").assertIsDisplayed()
+
+        fun playShortCard():Pair<Round,Exercise> {
+            val card=vm.state.voyage!!.fight!!.hand.first { !vm.mind.byId.getValue(it.id).open }
+            step { play(card.uid) }
+            val round=vm.state.round!!
+            return round to vm.mind.byId.getValue(round.current!!)
+        }
+        fun checkMood(tag:String,mood:Mood) {
+            ui.onNodeWithTag(tag).assertIsDisplayed()
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,mood.description))
+        }
+
+        val (wrong,_)=playShortCard()
+        step { answer(wrong,"Keine passende Lösung",emptySet(),true,500L) }
+        checkMood("feedback-pilot",Mood.SAD)
+        tap("Zurück zum Tisch")
+        checkMood("table-pilot",Mood.SAD)
+        render("Kartentisch-Enttaeuscht")
+
+        val (right,question)=playShortCard()
+        val written=right.index in right.typed
+        step { answer(right,if(written)question.solution else "",if(written)emptySet() else question.right.toSet(),written,500L) }
+        checkMood("feedback-pilot",Mood.HAPPY)
+        tap("Zurück zum Tisch")
+        checkMood("table-pilot",Mood.HAPPY)
+        render("Kartentisch-Freude")
+        check((1..3).map { answerMood(true,false,it) }.distinct().size==3)
+        check(answerMood(false,false,2)==Mood.FRUSTRATED)
+        check(answerMood(false,true,1)==Mood.FOCUS)
+    }
+
     /** With a large system font the raised card still shows its points with the unit on one line. */
     @Test @Config(fontScale=1.6f)
     fun pointsFitWithLargeFont() {
@@ -155,6 +196,7 @@ class FlowTest {
         // The first landing asks 200, or more on a heavier body, and never more than the cards reach.
         check(f.target==start.target(1,0,f.site) || f.target<start.target(1,0,f.site)) { "Ziel ${f.target}" }
         check(start.target(1,0,start.open.first { it.kind==Stop.SMALL }.index)==200.0)
+        ui.onNodeWithTag("table-pilot").assertIsDisplayed()
         ui.onNodeWithText("Punkte",substring=true).assertIsDisplayed()
         render("KartentischGrosseSchrift")
     }

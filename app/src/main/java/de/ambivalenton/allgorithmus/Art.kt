@@ -164,52 +164,139 @@ fun DrawScope.world(o:Offset,r:Float,index:Int,rings:Boolean=false,color:Color?=
     }
 }
 
-/** Five expressions for the crew, from the neutral portrait to in-flight reactions. */
-enum class Mood { CALM, HAPPY, FOCUS, WORRY, CHEER }
+/** The expression is shared across the hangar, table and answer feedback. */
+enum class Mood(val description:String) {
+    CALM("Gelassen"), HAPPY("Freut sich"), CHEER("Jubelt"), DELIGHT("Strahlt"),
+    FOCUS("Konzentriert"), WORRY("Besorgt"), SAD("Enttäuscht"), FRUSTRATED("Verärgert")
+}
+
+internal fun answerMood(correct:Boolean,skipped:Boolean,count:Int):Mood=when {
+    skipped->Mood.FOCUS
+    correct->when((count-1).mod(3)) { 0->Mood.HAPPY;1->Mood.CHEER;else->Mood.DELIGHT }
+    count%2!=0->Mood.SAD
+    else->Mood.FRUSTRATED
+}
 
 private val ear="M19 48Q13 17 20 15Q26 13 43 29L55 29Q73 12 80 15Q87 18 81 49Z".shape()
 private val pink="M23 39L22 22L36 33M64 33L78 22L77 39".shape()
 private val wing="M50 25C23 36 18 13 4 21Q3 46 24 61L48 88Q58 75 78 63Q99 46 96 20C79 12 72 35 50 25".shape()
-private val smile="M44 51Q47 55 50 51Q53 55 56 51".shape()
-private val grin="M41 51Q50 60 59 51".shape()
+private val lunaMouth="M44 51Q47 55 50 51Q53 55 56 51".shape()
+private val bitMouth="M43 52H46V54H54V52H57".shape()
+private val kernelMouth="M46 51Q50 56 54 52".shape()
+private val pixelMouth="M44 53Q51 56 57 50".shape()
+private val softSmile="M44 51Q50 57 56 51".shape()
+private val wideSmile="M41 51Q50 61 59 51".shape()
+private val laugh="M42 51Q50 54 58 51Q57 59 50 60Q43 59 42 51Z".shape()
+private val frown="M45 55Q50 50 55 55".shape()
+private val grimace="M45 54Q50 52 55 54".shape()
+private val happyBrow="M-4 1Q0 -6 4 1".shape()
+private val crescentWink="M-4 0Q0 3 4 0".shape()
 private val tailPath="M66 79Q91 86 87 69".shape()
 private val tufts="M18 30Q17 15 23 12Q28 11 38 25L62 25Q72 11 77 12Q83 15 82 30Z".shape()
 private val crest="M28 29Q30 15 45 13Q58 11 73 22L72 30Z".shape()
 private val curl="M68 80Q92 84 90 68Q88 58 80 62Q75 66 80 70".shape()
-private val foxEar="M24 40Q20 12 30 8Q38 10 46 28L54 28Q62 10 70 8Q80 12 76 40Z".shape()
-private val foxInner="M27 33L30 15L41 29Z M59 29L70 15L73 33Z".shape()
-private val foxTail="M64 84Q94 90 92 66Q90 54 80 60".shape()
+private val beak="M44 50Q50 47 56 50Q54 54 51 56Q50 57 49 56Q46 54 44 50Z".shape()
+private val traderCap="M12 32Q18 19 29 18L68 16Q81 16 89 30Q90 36 83 36L19 38Q10 38 12 32Z".shape()
+private val traderApron="M21 71Q25 64 34 64H67Q75 64 78 72L82 83Q81 92 70 92H31Q19 92 18 84Z".shape()
+private val tealEnamel=Color(0xff267b77)
+private val traderPorcelain=Color(0xffffdfaa)
 
 private fun DrawScope.ellipse(x:Float,y:Float,w:Float,h:Float,color:Color)=drawOval(color,Offset(x,y),Size(w,h))
 private fun DrawScope.block(x:Float,y:Float,w:Float,h:Float,r:Float,color:Color)=
     drawRoundRect(color,Offset(x,y),Size(w,h),CornerRadius(r))
 private fun roundStroke(width:Float)=Stroke(width,cap=StrokeCap.Round,join=StrokeJoin.Round)
 
-private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,square:Boolean=false) {
-    for(x in listOf(35f,59f)) {
-        when(mood) {
-            Mood.HAPPY->drawArc(color,200f,140f,false,Offset(x-1f,41f),Size(8f,8f),style=roundStroke(2.6f))
-            Mood.CHEER->star(Offset(x+3f,45f),5.2f,artHoney)
-            Mood.FOCUS->block(x,43.5f,6f,3f,1.5f,color)
-            Mood.WORRY->{
-                block(x+1f,42f,4f,7f,2f,color)
-                val tilt=if(x<50f)1.5f else -1.5f
-                drawLine(color,Offset(x-1f,38f-tilt),Offset(x+7f,38f+tilt),1.6f,StrokeCap.Round)
+private enum class Eye(val width:Float,val height:Float,val radius:Float) {
+    CAT(6f,10f,3f), LED(6.5f,7f,1.3f), RAY(5.5f,9f,3f), OWL(10f,11f,5f), DOT(5.5f,5.5f,3f),
+    GECKO(10f,8f,4f), OTTER(6.3f,7f,3.3f), SENSOR(8.5f,8f,4f), TRADER(8f,9f,4f)
+}
+
+private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye) {
+    val blink=1f-.84f*sin(PI.toFloat()*((t-.94f)/.06f).coerceIn(0f,1f))
+    for((i,x) in listOf(38f,62f).withIndex())translate(x,44.5f) {
+        when {
+            mood==Mood.HAPPY && eye!=Eye.OWL->drawPath(happyBrow,color,style=roundStroke(2.5f))
+            mood==Mood.CHEER && i==1->drawPath(happyBrow,color,style=roundStroke(2.5f))
+            mood==Mood.DELIGHT && i==1->drawPath(crescentWink,color,style=roundStroke(2.4f))
+            else->{
+                val h=eye.height*blink*when(mood) { Mood.SAD->.66f; Mood.FRUSTRATED->.74f; Mood.FOCUS->.56f;else->1f }
+                val w=eye.width
+                block(-w/2,-h/2,w,h,eye.radius.coerceAtMost(h/2),color)
+                if(h>4f)when(eye) {
+                    Eye.OWL,Eye.SENSOR->drawCircle(artLoft,h*.27f,Offset(.7f,-.2f))
+                    Eye.GECKO->block(-.8f,-h*.38f,1.6f,h*.76f,.8f,artLoft)
+                    Eye.OTTER,Eye.TRADER->drawCircle(artMilk,1.15f,Offset(-1.3f,-1.7f))
+                    Eye.RAY->drawCircle(artMilk.copy(.8f),1f,Offset(-1f,-2f))
+                    else->Unit
+                }
             }
-            Mood.CALM->{
-                val h=if(t>.956f)2f else 10f
-                block(x,45f-h/2,6f,h,if(square)1.7f else 3f,color)
-            }
+        }
+        val brow=when(mood) { Mood.SAD,Mood.WORRY->-1.6f;Mood.FRUSTRATED->2.1f;else->0f }
+        if(brow!=0f) {
+            val slope=if(i==0)brow else -brow
+            drawLine(color,Offset(-4.3f,-7f-slope),Offset(4.3f,-7f+slope),1.65f,StrokeCap.Round)
         }
     }
 }
 
-private fun DrawScope.mouth(mood:Mood,color:Color) {
-    when(mood) {
-        Mood.HAPPY,Mood.CHEER->drawPath(grin,color,style=roundStroke(1.8f))
-        Mood.WORRY->drawCircle(color,2.2f,Offset(50f,55f),style=Stroke(1.5f))
-        Mood.FOCUS->drawLine(color,Offset(46f,54f),Offset(54f,54f),1.6f,StrokeCap.Round)
-        Mood.CALM->drawPath(smile,color,style=roundStroke(1.6f))
+private fun DrawScope.expressionMouth(mood:Mood,color:Color,eye:Eye) {
+    if(eye==Eye.OWL) {
+        if(mood==Mood.CHEER || mood==Mood.DELIGHT)ellipse(46f,51f,8f,7f,artInk)
+        drawPath(beak,artHoney)
+        return
+    }
+    if(mood==Mood.CALM && eye==Eye.RAY) {
+        drawOval(color,Offset(47f,51f),Size(6f,3.8f),style=Stroke(1.55f))
+        return
+    }
+    if(mood==Mood.CALM && eye==Eye.SENSOR) {
+        block(45f,52f,10f,2f,1f,color)
+        return
+    }
+    val shape=when(mood) {
+        Mood.HAPPY->wideSmile
+        Mood.CHEER->laugh
+        Mood.DELIGHT->softSmile
+        Mood.SAD,Mood.WORRY->frown
+        Mood.FOCUS,Mood.FRUSTRATED->grimace
+        Mood.CALM->when(eye) {
+            Eye.CAT->lunaMouth
+            Eye.LED->bitMouth
+            Eye.DOT->kernelMouth
+            Eye.GECKO->pixelMouth
+            else->softSmile
+        }
+    }
+    drawPath(shape,color,style=if(mood==Mood.CHEER)Fill else roundStroke(1.75f))
+    if(mood==Mood.CHEER && eye==Eye.OTTER)block(48.5f,52f,3f,2.4f,.7f,artMilk)
+}
+
+@Composable private fun portraitPulse(mood:Mood,event:Int,enabled:Boolean):State<Float> {
+    val pulse=remember { Animatable(0f) }
+    LaunchedEffect(mood,event,enabled) {
+        pulse.snapTo(0f)
+        if(enabled && mood!=Mood.CALM) {
+            pulse.animateTo(1f,tween(135,easing=FastOutSlowInEasing))
+            pulse.animateTo(0f,tween(650,easing=FastOutSlowInEasing))
+        }
+    }
+    return pulse.asState()
+}
+
+private fun DrawScope.portraitMotion(t:Float,pulse:Float,mood:Mood,draw:DrawScope.()->Unit) {
+    val phase=t*6.283f
+    val lift=when(mood) { Mood.HAPPY,Mood.CHEER,Mood.DELIGHT->-4.5f;Mood.SAD,Mood.WORRY->3.8f;else->0f }
+    val nod=when(mood) { Mood.SAD,Mood.WORRY->9f;Mood.CHEER,Mood.DELIGHT->-5f;else->0f }
+    val shake=if(mood==Mood.FRUSTRATED)sin(pulse*13f)*pulse*3.2f else 0f
+    val unit=size.minDimension/100
+    translate((size.width-100*unit)/2,(size.height-100*unit)/2) {
+        scale(unit,Offset.Zero) {
+            translate(shake,3.6f*sin(phase)+lift*pulse) {
+                rotate(-6f+sin(phase)*4+nod*pulse,Offset(50f,50f)) {
+                    scale(1f+.045f*pulse,Offset(50f,50f),draw)
+                }
+            }
+        }
     }
 }
 
@@ -250,6 +337,10 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float) {
     val tint=pilotTint[pilot.ordinal]
     when(pilot) {
         Pilot.LUNA->drawPath(tailPath,tint,style=roundStroke(8f))
+        Pilot.VEGA->{
+            drawPath(wing,tint)
+            scale(.84f,.72f,Offset(50f,29f)){drawPath(wing,artPeach)}
+        }
         Pilot.PIXEL->drawPath(curl,tint,style=roundStroke(7f))
         Pilot.OTTA->drawPath(tailPath,tint,style=roundStroke(10f))
         Pilot.KERNEL->{
@@ -259,7 +350,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float) {
         }
         else->Unit
     }
-    crewSuit(tint,32f+16f*sin(t*6.283f)-(if(mood==Mood.CHEER)40f else 0f))
+    crewSuit(tint,32f+16f*sin(t*6.283f)-(if(mood==Mood.CHEER || mood==Mood.DELIGHT)40f else 0f))
 
     var eyeColor=artSea
     var mouthColor=artMilk
@@ -280,8 +371,6 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float) {
             mouthColor=artSea
         }
         Pilot.VEGA->{
-            drawPath(wing,tint)
-            scale(.84f,.72f,Offset(50f,29f)){drawPath(wing,artPeach)}
             bubbleHelmet(tint,artPeach)
             star(Offset(50f,22f),9.5f,artHoney)
             star(Offset(50f,22f),4.3f,artMilk)
@@ -320,39 +409,73 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float) {
             mouthColor=artInk
         }
     }
+    val eye=when(pilot) {
+        Pilot.LUNA->Eye.CAT
+        Pilot.BIT->Eye.LED
+        Pilot.VEGA->Eye.RAY
+        Pilot.NOVA->Eye.OWL
+        Pilot.KERNEL->Eye.DOT
+        Pilot.PIXEL->Eye.GECKO
+        Pilot.OTTA->Eye.OTTER
+    }
     cheeks(if(pilot==Pilot.KERNEL)artPeach else artRose)
-    eyes(mood,t,eyeColor,square=pilot==Pilot.BIT)
-    translate(0f,if(pilot==Pilot.OTTA)3f else 0f){mouth(mood,mouthColor)}
+    eyes(mood,t,eyeColor,eye)
+    if(pilot==Pilot.KERNEL)drawCircle(artPeach,1.35f,Offset(50f,48f))
+    translate(0f,if(pilot==Pilot.OTTA)3f else 0f){expressionMouth(mood,mouthColor,eye)}
 }
 
-@Composable fun Mascot(p:Pilot,modifier:Modifier,animate:Boolean=true,mood:Mood=Mood.CALM) {
-    val t by if(animate)drift(4900) else remember { mutableFloatStateOf(.1f) }
-    Canvas(modifier.semantics { contentDescription=p.title }) {
+@Composable fun Mascot(p:Pilot,modifier:Modifier,animate:Boolean=true,mood:Mood=Mood.CALM,event:Int=0) {
+    val moving=animate && !LocalCalm.current
+    val t by if(moving)drift(4900) else remember { mutableFloatStateOf(.1f) }
+    val pulse by portraitPulse(mood,event,moving)
+    Canvas(modifier.semantics {
+        contentDescription=p.title
+        if(mood!=Mood.CALM)stateDescription=mood.description
+    }) {
         val a=t*6.283f
-        val bounce=if(mood==Mood.CHEER)7f else 3.8f
-        val unit=size.minDimension/100
-        translate((size.width-100*unit)/2,(size.height-100*unit)/2) {
-            scale(unit,Offset.Zero) {
-                translate(0f,bounce*sin(a)) {
-                    rotate(-6f+sin(a)*4,Offset(50f,50f)) {
-                        pilotPortrait(p,mood,t)
-                        star(Offset(84f,9f),5f+2f*cos(a),artMilk)
-                    }
-                }
-            }
+        portraitMotion(if(moving)t else 0f,pulse,mood) {
+            pilotPortrait(p,mood,t)
+            star(Offset(84f,9f),5f+2f*cos(a),artMilk)
+            if(mood==Mood.CHEER || mood==Mood.DELIGHT)star(Offset(14f,23f),3f+2f*pulse,artHoney)
         }
     }
+}
+
+private fun DrawScope.trader(mood:Mood,t:Float,pulse:Float) {
+    val brass=Color(0xffdda044)
+    block(57f,8f,16f,20f,2.4f,artMilk)
+    for(y in listOf(12f,16f,20f))block(60f,y,10f,1.25f,.6f,tealEnamel)
+    block(30f,83f,15f,8f,3.8f,brass)
+    block(55f,83f,15f,8f,3.8f,brass)
+    drawPath(traderApron,tealEnamel)
+    block(38f,72f,24f,10f,3f,artInk)
+    block(44f,75f,12f,3f,1.5f,artHoney)
+    ellipse(10f,66f,16f,13f,brass)
+    ellipse(74f,62f,16f,13f,brass)
+    block(15f,24f,70f,42f,16f,brass)
+    block(19f,27f,62f,35f,13f,traderPorcelain)
+    drawPath(traderCap,tealEnamel)
+    drawLine(artSea,Offset(23f,32f),Offset(78f,29f),1.6f,StrokeCap.Round)
+    block(26f,50f,6f,2.4f,1.2f,artRose)
+    block(68f,50f,6f,2.4f,1.2f,artRose)
+    ellipse(48f,48f,4f,2.4f,brass)
+    eyes(mood,t,artInk,Eye.TRADER)
+    expressionMouth(mood,artInk,Eye.TRADER)
+    val coinLift=if(mood==Mood.CHEER || mood==Mood.DELIGHT)9f*pulse else 0f
+    coin(Offset(86f,66f-coinLift),8f)
 }
 
 /** Ada guides the trial flight, Mira runs the shop. */
 enum class Guide(val title:String,val role:String) { ADA("Ada","Bordintelligenz"), MIRA("Mira","Händlerin im Orbit") }
 
-@Composable fun Face(g:Guide,modifier:Modifier,mood:Mood=Mood.CALM) {
+@Composable fun Face(g:Guide,modifier:Modifier,mood:Mood=Mood.CALM,event:Int=0) {
     val t by drift(5300)
-    Canvas(modifier.semantics { contentDescription=g.title+" · "+g.role }) {
-        val a=t*6.283f
-        scale(size.minDimension/100,Offset.Zero) {
-            translate(0f,3f*sin(a)) {
+    val pulse by portraitPulse(mood,event,!LocalCalm.current)
+    Canvas(modifier.semantics {
+        contentDescription=g.title+" · "+g.role
+        if(mood!=Mood.CALM)stateDescription=mood.description
+    }) {
+        portraitMotion(t,pulse,mood) {
                 when(g) {
                     Guide.ADA->{
                         rotate(-19f,Offset(50f,54f)) {
@@ -363,24 +486,12 @@ enum class Guide(val title:String,val role:String) { ADA("Ada","Bordintelligenz"
                         for(x in listOf(35f,54f))block(x,76f,11f,8f,4f,artMilk)
                         drawCircle(artHoney,3f,Offset(50f,74f))
                         bubbleHelmet(artSea,artSea)
-                        cheeks()
-                        eyes(mood,t,artSea)
-                        mouth(mood,artMilk)
+                        star(Offset(50f,34f),2.1f,artHoney)
+                        eyes(mood,t,artSea,Eye.SENSOR)
+                        expressionMouth(mood,artSea,Eye.SENSOR)
                     }
-                    Guide.MIRA->rotate(-4f+sin(a)*3,Offset(50f,50f)) {
-                        drawPath(foxTail,artPeach,style=roundStroke(10f))
-                        drawCircle(artMilk,5f,Offset(80f,60f))
-                        crewSuit(artPeach,-23f+9f*sin(a))
-                        drawPath(foxEar,artPeach)
-                        drawPath(foxInner,artRose)
-                        bubbleHelmet(artPeach)
-                        cheeks()
-                        eyes(mood,t,artHoney)
-                        mouth(mood,artMilk)
-                        coin(Offset(83f,67f),7f)
-                    }
+                    Guide.MIRA->trader(mood,t,pulse)
                 }
-            }
         }
     }
 }
@@ -527,7 +638,7 @@ fun DrawScope.boss(o:Offset,r:Float,id:Int,color:Color=rivalColor(id),spin:Float
             translate(0f,12f){cheeks()}
             translate(38f,18f) { drawPath(crests[id.coerceIn(0,crests.lastIndex)],artInk,style=Stroke(2.6f,cap=StrokeCap.Round,join=StrokeJoin.Round)) }
             when(id%3) {
-                0->translate(0f,13f){mouth(Mood.CALM,artMilk)}
+                0->translate(0f,13f){expressionMouth(Mood.CALM,artMilk,Eye.TRADER)}
                 1->drawCircle(artMilk,2.1f,Offset(50f,65f),style=Stroke(1.4f))
                 else->drawLine(artMilk,Offset(46f,65f),Offset(54f,65f),1.6f,StrokeCap.Round)
             }

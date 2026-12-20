@@ -622,7 +622,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 }
 
 /** The opponent in the centre of the table: its planet or sun inside an orbit that fills with the score. */
-@Composable private fun Opponent(v:Voyage,f:Fight) {
+@Composable private fun Opponent(v:Voyage,f:Fight,modifier:Modifier=Modifier) {
     val calm=LocalCalm.current
     val rival=rivalOf(f.rival)
     val fraction=(f.score/f.target.coerceAtLeast(1.0)).toFloat().coerceIn(0f,1f)
@@ -632,11 +632,13 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val track=Haze.copy(.18f)
     val gap=Night.copy(.7f)
     val spin=if(calm)null else drift(9000)
+    BoxWithConstraints(modifier) {
+    val compact=maxWidth<275.dp
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {
         contentDescription="Ziel ${number(f.score)} von ${number(f.target)}"
         progressBarRangeInfo=ProgressBarRangeInfo(fraction,0f..1f)
-    },verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.size(116.dp).drawBehind {
+    },verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(if(compact)8.dp else 12.dp)) {
+        Box(Modifier.size(if(compact)80.dp else 104.dp).drawBehind {
             val stroke=7.dp.toPx()
             val inset=stroke/2+3.dp.toPx()
             val box=Size(size.width-2*inset,size.height-2*inset)
@@ -671,17 +673,43 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Digit(number(f.score),26,if(done)Honey else Milk)
                 Text(" / "+short(f.target),color=Haze,style=numerals,fontSize=12.sp,modifier=Modifier.padding(bottom=3.dp))
             }
-            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(5.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Text("Züge",color=Volt,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
-                repeat(f.turnsMax) { k->
-                    val left=k<f.turns
-                    Box(Modifier.size(width=14.dp,height=6.dp).clip(CircleShape).background(if(left)Volt else Haze.copy(.22f)))
+                Row(Modifier.heightIn(min=16.dp),verticalAlignment=Alignment.CenterVertically,
+                    horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+                    repeat(f.turnsMax) { k->
+                        Box(Modifier.size(width=if(compact)9.dp else 12.dp,height=6.dp).clip(CircleShape)
+                            .background(if(k<f.turns)Volt else Haze.copy(.22f)))
+                    }
                 }
-                Spacer(Modifier.width(6.dp))
-                Glyph(G.SWAP,Haze,Modifier.size(14.dp))
-                Text("${f.swaps}",color=Haze,style=numerals,fontWeight=FontWeight.Bold,fontSize=11.sp)
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+                    Glyph(G.SWAP,Haze,Modifier.size(14.dp))
+                    Text("${f.swaps}",color=Haze,style=numerals,fontWeight=FontWeight.Bold,fontSize=11.sp)
+                }
             }
         }
+    }
+    }
+}
+
+@Composable private fun TablePilot(v:Voyage,f:Fight) {
+    val last=f.last
+    val turn=f.played.size
+    var react by remember(f.active,turn) { mutableStateOf(last!=null && f.active<0) }
+    LaunchedEffect(f.active,turn) { if(react) { delay(3600);react=false } }
+    val mood=when {
+        f.active>=0->Mood.FOCUS
+        react && last!=null->answerMood(last.correct,last.skipped,if(last.correct)v.stats.right else v.stats.miss)
+        else->Mood.CALM
+    }
+    val tone=when {
+        !react || last==null || last.skipped->Iris
+        last.correct->Sea
+        else->Rose
+    }
+    val edge by animateColorAsState(tone.copy(.38f),if(LocalCalm.current)snap() else tween(240),label="Pilotenrahmen")
+    Box(Modifier.size(56.dp).background(edge.copy(alpha=.12f),CircleShape).border(1.dp,edge,CircleShape),contentAlignment=Alignment.Center) {
+        Mascot(v.pilot,Modifier.size(52.dp).testTag("table-pilot"),mood=mood,event=turn)
     }
 }
 
@@ -702,7 +730,10 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         VoyageBar(v){board=true}
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            Opponent(v,f)
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.Top) {
+                Opponent(v,f,Modifier.weight(1f))
+                TablePilot(v,f)
+            }
             if(f.rules.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 for(rule in f.rules)Pill(rule.title+" · "+rule.text,Rose)
             }
@@ -920,6 +951,21 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
     val shop=v.shop ?: return
     var board by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<Owned?>(null) }
+    var seenPurchases by remember { mutableIntStateOf(shop.purchases) }
+    var seenRerolls by remember { mutableIntStateOf(shop.rerolls) }
+    var tradeMood by remember { mutableStateOf(Mood.CALM) }
+    LaunchedEffect(shop.purchases,shop.rerolls) {
+        val bought=shop.purchases>seenPurchases
+        val rerolled=shop.rerolls>seenRerolls
+        seenPurchases=shop.purchases
+        seenRerolls=shop.rerolls
+        tradeMood=when {
+            bought->if(shop.purchases%2==1)Mood.CHEER else Mood.DELIGHT
+            rerolled->Mood.FOCUS
+            else->Mood.CALM
+        }
+        if(tradeMood!=Mood.CALM) { delay(2400);tradeMood=Mood.CALM }
+    }
     if(board)Board(vm,v,{board=false},{vm.retire()})
     detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
     if(v.pack!=null)PackOverlay(vm,v)
@@ -927,7 +973,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
     Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         VoyageBar(v){board=true}
         Line {
-            Face(Guide.MIRA,Modifier.size(64.dp),if(shop.purchases>0)Mood.HAPPY else Mood.CALM)
+            Face(Guide.MIRA,Modifier.size(64.dp),tradeMood,event=shop.purchases+shop.rerolls)
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Title("Orbit-Shop",22)
                 Copy(miraLines[(v.nonce+shop.rerolls).mod(miraLines.size)],Milk,13)
