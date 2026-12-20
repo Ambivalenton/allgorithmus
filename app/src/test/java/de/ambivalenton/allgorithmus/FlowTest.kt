@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -237,6 +239,45 @@ class FlowTest {
         render("Crew-Portraets")
     }
 
+    @Test fun everyPilotFliesTheirOwnRocket() {
+        settle()
+        // The start page: each pilot behind the window of their own rocket.
+        Pilot.entries.forEachIndexed { i,p->
+            tag("pilot-$i")
+            ui.mainClock.advanceTimeBy(1200)
+            ui.onNodeWithTag("porthole").assertIsDisplayed()
+            check(ui.onAllNodesWithContentDescription(p.title).fetchSemanticsNodes().isNotEmpty())
+            render("Rakete-${p.title}")
+        }
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                SpaceTheme(Look.DARK,true) {
+                    Column(Modifier.fillMaxSize().background(Night).padding(12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                        // The whole rockets in detail, then the size used on the star map, in orbit and on the stage.
+                        for(row in Pilot.entries.chunked(4))Row(Modifier.fillMaxWidth().weight(1f)) {
+                            for(p in row)androidx.compose.foundation.Canvas(Modifier.weight(1f).fillMaxHeight()) {
+                                val k=size.height/118f
+                                translate(size.width/2,size.height*.47f) { scale(k,k,androidx.compose.ui.geometry.Offset.Zero) { ship(p,3f,true,.6f) } }
+                            }
+                            repeat(4-row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(70.dp)) {
+                            Pilot.entries.forEachIndexed { i,p->
+                                rocket(androidx.compose.ui.geometry.Offset(size.width*(i+.5f)/7,size.height*.45f),-1.5708f,3f,1.6f,0f,p)
+                            }
+                        }
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(40.dp)) {
+                            Pilot.entries.forEachIndexed { i,p->
+                                rocket(androidx.compose.ui.geometry.Offset(size.width*(i+.5f)/7,size.height*.5f),-.6f,3f,1f,1f,p)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        render("Raketen-Uebersicht")
+    }
+
     @Test fun pilotReactsToAnswersInFeedbackAndOnTheTable() {
         settle()
         tag("pilot-0")
@@ -287,7 +328,8 @@ class FlowTest {
         val start=vm.state.voyage!!
         val f=start.fight!!
         ui.onNodeWithTag("table-pilot").assertIsDisplayed()
-        ui.onNodeWithContentDescription("Ziel",substring=true).assertIsDisplayed()
+        // Exactly the score drop: a card topic such as "Zielgruppe" must not match as well.
+        ui.onNodeWithContentDescription("Ziel ${number(f.score)} von ${number(f.target)}").assertIsDisplayed()
         val rock=start.here.bodies.firstOrNull { it.kind!=Stop.BIG }
         if(rock!=null)step { travel(start.copy(fight=f.copy(site=rock.index,stop=rock.kind,score=f.target*.55))) }
         render("Buehne-Planet")
@@ -797,11 +839,19 @@ class FlowTest {
         val runId=vm.state.voyage!!.id
         ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
+        tap("So geht's")
+        renderSheet("Bordcomputer-SoGehts")
         tap("Optionen")
+        ui.onNodeWithTag("give-up").assertIsDisplayed()
+        ui.onNodeWithText("Zum Quiz").assertDoesNotExist()
+        renderSheet("Bordcomputer-Optionen")
+        // "Alle Einstellungen" leads to the full settings, where help and imprint live.
+        tag("all-settings")
         tap("Impressum & Hilfe")
         ui.onNodeWithText("Ein Projekt von Erik ambivalenton").assertIsDisplayed()
         tap("Verstanden")
-        ui.onNodeWithText("Reise aufgeben").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Profil schließen").performClick()
+        settle()
         check(vm.state.voyage!!.id==runId)
     }
 
@@ -948,9 +998,8 @@ class FlowTest {
         if(typed)ui.onNodeWithTag("answer").performTextInput(q.solution.replace('.',','))
         else q.right.forEach { tag("option-$it") }
         settle()
-        ui.onNodeWithContentDescription("Bordcomputer").performClick()
-        settle()
-        tap("Zum Quiz")
+        // The on-board computer no longer offers a way to the quiz; parking itself still has to survive a restart.
+        step { park(r,1000L,if(typed)q.solution.replace('.',',') else "",if(typed)emptyList() else q.right.toList(),typed) }
         check(vm.state.parked?.ids==r.ids && vm.state.round==null)
         if(!typed)check(vm.state.parked?.selected?.toSet()==q.right)
         step {filter=Filter(count=1);quiz()}

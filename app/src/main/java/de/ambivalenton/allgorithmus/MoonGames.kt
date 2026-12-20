@@ -26,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.delay
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.random.Random
 
 /*
@@ -750,12 +752,49 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
             Misses(misses,play.misses)
         }
         Frame {
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                f.parts.forEachIndexed { p,part->
+            // The formula stands on one line: as a whole if it fits, otherwise with its name above and the right-hand
+            // side on one line, the type shrinking as far as needed. Only very long formulas still wrap.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val measurer=androidx.compose.ui.text.rememberTextMeasurer()
+                val density=androidx.compose.ui.platform.LocalDensity.current
+                val avail=constraints.maxWidth.toFloat()
+                val filled=placed.map { it?.let { t->f.pool[t] } }
+                val layout=remember(f,avail,filled) {
+                    fun w(text:String,bold:Boolean)=measurer.measure(text,androidx.compose.ui.text.TextStyle(fontSize=16.sp,
+                        fontWeight=if(bold)FontWeight.Bold else FontWeight.SemiBold)).size.width.toFloat()
+                    val words=f.pool.filter { it.length>1 }
+                    val token=if(words.isEmpty())0f else words.sumOf { w(it,true).toDouble() }.toFloat()/words.size
+                    val gap=with(density) { 6.dp.toPx() }
+                    val pad=with(density) { 19.dp.toPx() }
+                    // Width of the parts from index [from] at [sp]: text and slot contents scale, gaps and padding do not.
+                    fun total(from:Int,sp:Float):Float {
+                        val k=sp/16f
+                        val parts=f.parts.drop(from)
+                        return parts.sumOf { part->
+                            val width=if(!part.slot)w(part.text,false)*k
+                                else if(part.text.length==1)max(with(density) { 36.dp.toPx() }*k,w(part.text,true)*k+pad)
+                                else {
+                                    // A filled gap is as wide as its block; an empty one is measured at a typical block.
+                                    val inside=filled.getOrNull(slots.indexOf(f.parts.indexOf(part)))?.let { w(it,true) } ?: min(token,with(density) { 96.dp.toPx() })
+                                    max(with(density) { 64.dp.toPx() }*k,inside*k+pad)
+                                }
+                            width.toDouble()
+                        }.toFloat()+gap*(parts.size-1)
+                    }
+                    val sizes=generateSequence(16f) { it-.5f }.takeWhile { it>=10f }.toList()
+                    val whole=sizes.firstOrNull { it>=13f && total(0,it)<=avail }
+                    if(whole!=null)Triple(true,whole,false)
+                    else {
+                        val right=sizes.firstOrNull { total(1,it)<=avail }
+                        if(right!=null)Triple(false,right,false) else Triple(false,11f,true)
+                    }
+                }
+                val (inline,sp,wrap)=layout
+                @Composable fun Piece(p:Int,part:Part) {
                     val s=slots.indexOf(p)
                     if(s<0) {
-                        Text(part.text,color=if(p==0)Honey else Milk,fontSize=16.sp,fontWeight=if(p==0)FontWeight.Bold else FontWeight.SemiBold,
-                            modifier=Modifier.align(Alignment.CenterVertically))
+                        Text(part.text,color=if(p==0)Honey else Milk,fontSize=sp.sp,lineHeight=(sp*1.2f).sp,maxLines=1,
+                            fontWeight=if(p==0)FontWeight.Bold else FontWeight.SemiBold)
                     } else {
                         val t=placed.getOrNull(s)
                         val text=if(revealed)part.text else t?.let { f.pool[it] } ?: ""
@@ -763,13 +802,24 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
                         val edge=when { revealed->Rose; state==true || done->Sea; state==false->Rose; t!=null->Milk; else->Haze.copy(.55f) }
                         val shape=RoundedCornerShape(10.dp)
                         val op=part.text.length==1
-                        Box(Modifier.align(Alignment.CenterVertically).heightIn(min=36.dp).widthIn(min=if(op)36.dp else 64.dp).clip(shape)
+                        val k=sp/16f
+                        Box(Modifier.heightIn(min=(36*k).dp).widthIn(min=((if(op)36 else 64)*k).dp).clip(shape)
                             .background(Night.copy(.4f)).then(if(text.isEmpty())Modifier.dashed(edge,10.dp) else Modifier.border(1.5.dp,edge,shape))
                             .clickable(enabled=!frozen && t!=null && marks==null,role=Role.Button) { fx.cue(Cue.TAP);placed[s]=null }
                             .semantics { contentDescription=if(text.isEmpty())"Lücke ${s+1}" else "Lücke ${s+1}: $text" }
                             .testTag("gap-$s").padding(horizontal=8.dp,vertical=4.dp),contentAlignment=Alignment.Center) {
-                            Text(text,color=if(revealed)Rose else Milk,fontSize=15.sp,fontWeight=FontWeight.SemiBold,lineHeight=18.sp,textAlign=TextAlign.Center)
+                            Text(text,color=if(revealed)Rose else Milk,fontSize=(sp-1f).sp,fontWeight=FontWeight.SemiBold,lineHeight=(sp*1.15f).sp,
+                                textAlign=TextAlign.Center,maxLines=1)
                         }
+                    }
+                }
+                Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    if(!inline)Piece(0,f.parts[0])
+                    val rest=f.parts.withIndex().drop(if(inline)0 else 1)
+                    if(wrap)FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                        for((p,part) in rest)Box(Modifier.align(Alignment.CenterVertically)) { Piece(p,part) }
+                    } else Row(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically) {
+                        for((p,part) in rest)Piece(p,part)
                     }
                 }
             }
