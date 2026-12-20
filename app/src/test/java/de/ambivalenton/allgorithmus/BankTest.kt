@@ -39,6 +39,24 @@ class BankTest {
         check(wins[0]>=n*95/100){"linke Karte: ${wins[0]} von $n"}
     }
 
+    @Test fun moonGamesFindTermsInTheCatalog() {
+        val bank=bundled(RuntimeEnvironment.getApplication())
+        if(bank.isEmpty())return
+        val lex=lexicon(bank)
+        check(lex.size>300){"${lex.size} Begriffspaare"}
+        check(lex.all { it.meaning.length in 8..64 && !it.meaning.contains(it.term,ignoreCase=true) })
+        check(lex.map { it.term.lowercase() }.distinct().size==lex.size)
+        for(subject in Subject.entries) {
+            val r=kotlin.random.Random(subject.ordinal)
+            val four=pickEntries(lex,subject.title,4,r)
+            check(four.size==4 && four.map { it.meaning }.distinct().size==4)
+            check(four.all { it.subject==subject.title }){"$subject: ${four.map { it.subject }}"}
+            val words=pickEntries(lex,subject.title,3,r,::forgeable)
+            check(words.size==3 && words.all { it.term.length in 4..11 && it.term.all(Char::isLetter) })
+            check(pickEntries(lex,subject.title,16,r).size==16)
+        }
+    }
+
     @Test fun allAnswersAndBossDecks() {
         val bank=bundled(RuntimeEnvironment.getApplication())
         if(bank.isEmpty())return

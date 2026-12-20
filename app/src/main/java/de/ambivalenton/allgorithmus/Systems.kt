@@ -199,7 +199,7 @@ private fun generate(seed:Int,system:Int):StarSystem {
             periapsis=r.nextFloat()*TAU,
             inclination=(if(dwarf).14f+r.nextFloat()*.14f else r.nextFloat()*.05f)*(if(r.nextBoolean())1 else -1),
             phase=r.nextFloat()*TAU,
-            moons=Moon.entries.shuffled(r).take(min(3,moonCount)),moonCount=moonCount,
+            moons=Moon.entries.shuffled(r).filter { it!=Moon.ECHO }.take(min(3,moonCount)),moonCount=moonCount,
             rings=when(kind) { Stop.BIG->r.nextDouble()<.55; Stop.ICE->r.nextDouble()<.3; else->false },
             size=when(kind) { Stop.DWARF->.36f+r.nextFloat()*.06f; Stop.SMALL->.52f+r.nextFloat()*.16f; Stop.ICE->.8f+r.nextFloat()*.1f; else->1f+r.nextFloat()*.2f },
             signal=Signal.entries[r.nextInt(Signal.entries.size)],gloss=naming.bodies[k].gloss)

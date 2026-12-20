@@ -92,6 +92,17 @@ class FlowTest {
         else q.right.forEach { tag("option-$it") }
         settle()
     }
+    /** Waits until the rocket has flown its course and the next screen is open. */
+    private fun arrive(phase:Phase) {
+        ui.waitUntil(10000) { ui.mainClock.advanceTimeBy(100);vm.state.voyage?.phase==phase }
+        settle()
+    }
+    /** Lands on the suggested planet, through its orbit if it has moons. */
+    private fun land() {
+        if(vm.state.voyage!!.body().moons.isNotEmpty()) { tap("Anfliegen");arrive(Phase.ORBIT) }
+        tap("Landen")
+        arrive(Phase.FIGHT)
+    }
     @org.junit.After fun cleanup() {
         settle()
         step { retire() }
@@ -148,7 +159,7 @@ class FlowTest {
         tag("pilot-0")
         tag("tour-ENDLESS")
         tap("Reise starten")
-        tap("Landen")
+        land()
         val start=vm.state.voyage!!
         step { travel(start.copy(fight=start.fight!!.copy(target=100_000.0))) }
         ui.onNodeWithTag("table-pilot").assertIsDisplayed()
@@ -191,7 +202,7 @@ class FlowTest {
         tag("tour-ENDLESS")
         tap("Reise starten")
         val start=vm.state.voyage!!
-        tap("Landen")
+        land()
         val f=vm.state.voyage!!.fight!!
         // The first landing asks 200, or more on a heavier body, and never more than the cards reach.
         check(f.target==start.target(1,0,f.site) || f.target<start.target(1,0,f.site)) { "Ziel ${f.target}" }
@@ -210,8 +221,15 @@ class FlowTest {
         val start=vm.state.voyage!!
         check(start.mode==Tour.ENDLESS && start.pilot==Pilot.LUNA && start.phase==Phase.MAP && vm.state.meta.runs==1)
         render("Sternenkarte")
+        // A planet with moons opens its orbit first, a moonless one is landed on straight away.
+        val planet=start.body()
+        if(planet.moons.isNotEmpty()) {
+            tap("Anfliegen")
+            arrive(Phase.ORBIT)
+            render("Orbit")
+        }
         tap("Landen")
-        check(vm.state.voyage!!.phase==Phase.FIGHT)
+        arrive(Phase.FIGHT)
         render("Kartentisch")
         var turn=0
         while(vm.state.voyage!!.phase==Phase.FIGHT && turn<6) {
@@ -247,12 +265,12 @@ class FlowTest {
         check(vm.mind.history.size==turn && vm.mind.history.all { it.origin=="Reise" && it.certainty==0 })
         render("Auswertung")
         tap("Weiter")
-        // A planet with moons offers them, a moonless one leads straight to the shop.
+        // Back in the orbit of a planet with moons, a moonless one leads straight to the shop.
         val landed=result.here.bodies[result.fight!!.site]
-        if(landed.moons.any { it!=Moon.ECHO }) {
-            check(vm.state.voyage!!.phase==Phase.ROUTE)
-            render("Kurs")
-            tag("route-shop")
+        if(landed.moons.isNotEmpty()) {
+            check(vm.state.voyage!!.phase==Phase.ORBIT && vm.state.voyage!!.orbit!!.landed)
+            render("Orbit-gelandet")
+            tag("orbit-leave")
         }
         val shop=vm.state.voyage!!
         check(shop.phase==Phase.SHOP && shop.shop!!.discount==1)
@@ -278,6 +296,122 @@ class FlowTest {
         check(vm.state==expected)
     }
 
+    @Test fun moonsOfAPlanetAndTheirGames() {
+        settle()
+        step { hint("map") }
+        step { hint("orbit") }
+        // A planet with three moons: the rocket flies there, the orbit opens, the rocket flies on to a moon.
+        val (seed,index)=(1..400).firstNotNullOf { s->voyage(s,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).open.firstOrNull { it.moons.size==3 }?.let { s to it.index } }
+        val base=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)
+        step { travel(base) }
+        step { select(index) }
+        // The rocket flies the course before the orbit opens.
+        ui.mainClock.autoAdvance=false
+        try {
+            ui.onNodeWithText("Anfliegen").performClick()
+            ui.mainClock.advanceTimeBy(650)
+            render("Anflug")
+        } finally { ui.mainClock.autoAdvance=true }
+        arrive(Phase.ORBIT)
+        val orbit=vm.state.voyage!!
+        check(orbit.phase==Phase.ORBIT && orbit.orbit==Orbit(index))
+        render("Orbit-Planet")
+        ui.onNodeWithContentDescription("Nächstes Ziel im Orbit").performClick()
+        settle()
+        render("Orbit-Mond")
+        tap("Mond anfliegen")
+        arrive(Phase.MOON)
+        check(vm.state.voyage!!.phase==Phase.MOON && vm.state.voyage!!.orbit!!.moon==0)
+        val lex=lexicon(vm.mind.bank)
+        if(lex.isEmpty())return
+        fun land(moon:Moon):Voyage {
+            val v=orbit.copy(phase=Phase.MOON,moon=moon,orbit=Orbit(index,moon=0),hulls=1,funds=3,
+                modules=listOf(Owned(1,"taschenrechner")))
+            step { travel(v) }
+            return v
+        }
+        fun done(name:String) {
+            ui.onNodeWithTag("moon-verdict").assertIsDisplayed()
+            render(name)
+            tap("Zurück in den Orbit")
+            check(vm.state.voyage!!.phase==Phase.ORBIT && vm.state.voyage!!.orbit!!.moon==0)
+        }
+        // Docking at the station: every term to its meaning.
+        val dock=land(Moon.STATION)
+        val pairs=dock.moonDeck(lex)
+        val order=dockOrder(pairs)
+        render("Mond-Andocken")
+        tag("dock-term-0");tag("dock-meaning-${(order.indexOf(0)+1)%4}")
+        for(i in 0 until 4) { tag("dock-term-$i");tag("dock-meaning-${order.indexOf(i)}") }
+        check(vm.state.voyage!!.hulls==1)
+        done("Mond-Angedockt")
+        check(vm.state.voyage!!.hulls==2)
+        // The lost-property office: pairs of cards.
+        val found=land(Moon.FOUND)
+        val cards=pairDeck(found.moonDeck(lex),found.moonSeed)
+        tag("pair-${cards[0]}")
+        render("Mond-Paare")
+        tag("pair-${cards.first { it!=cards[0] && it/2!=cards[0]/2 }}")
+        ui.mainClock.advanceTimeBy(1200)
+        settle()
+        for(p in 0 until 4) { tag("pair-${2*p}");tag("pair-${2*p+1}") }
+        done("Mond-Paare-gefunden")
+        check(vm.state.voyage!!.funds==9)
+        // The letter forge: three words letter by letter.
+        val forge=land(Moon.WORKSHOP)
+        val words=forge.moonDeck(lex)
+        words.forEachIndexed { w,e->
+            val letters=forgeLetters(e.term,forge.moonSeed+w).toMutableList<Char?>()
+            for((k,c) in e.term.withIndex()) {
+                val at=letters.indexOf(c.uppercaseChar())
+                letters[at]=null
+                tag("letter-$at")
+                if(w==0 && k==e.term.length/2)render("Mond-Werkstatt")
+            }
+            ui.mainClock.advanceTimeBy(1500)
+            settle()
+        }
+        done("Mond-Werkstatt-fertig")
+        check(vm.state.voyage!!.modules.single().edition!=Edition.NONE)
+        // The lightning round: right or not.
+        val rush=land(Moon.RUSH)
+        val statements=blitzCards(rush.moonDeck(lex),rush.moonSeed)
+        render("Mond-Blitz-Start")
+        tap("Blitzrunde starten")
+        for((k,card) in statements.take(6).withIndex()) {
+            if(k==1)render("Mond-Blitz")
+            tag(if(card.third)"blitz-yes" else "blitz-no")
+            ui.mainClock.advanceTimeBy(450)
+        }
+        ui.mainClock.advanceTimeBy(31000)
+        settle()
+        done("Mond-Blitz-Ende")
+        check(vm.state.voyage!!.funds in 4..9){"${vm.state.voyage!!.funds}"}
+        // After the landing the orbit leads on to the shop.
+        step { travel(orbit.copy(orbit=Orbit(index,landed=true,moon=-1))) }
+        render("Orbit-nach-Landung")
+        tag("orbit-leave")
+        check(vm.state.voyage!!.phase==Phase.SHOP && vm.state.voyage!!.shop!!.discount==1)
+    }
+
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun orbitAndMoonGamesFitNarrowScreens() {
+        settle()
+        step { hint("orbit") }
+        val (seed,index)=(1..400).firstNotNullOf { s->voyage(s,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).open.firstOrNull { it.moons.size==3 }?.let { s to it.index } }
+        val orbit=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).select(index).approach(index)
+        step { travel(orbit.copy(orbit=Orbit(index,landed=true))) }
+        ui.onNodeWithTag("orbit-leave").assertIsDisplayed()
+        render("OrbitSchmal")
+        for(moon in listOf(Moon.STATION,Moon.FOUND,Moon.WORKSHOP,Moon.RUSH)) {
+            step { travel(orbit.copy(phase=Phase.MOON,moon=moon,orbit=Orbit(index,moon=0))) }
+            ui.onNodeWithText("Ohne Belohnung weiter").assertIsDisplayed()
+            render("MondSchmal-${moon.name}")
+        }
+        tap("Ohne Belohnung weiter")
+        check(vm.state.voyage!!.phase==Phase.ORBIT)
+    }
+
     @Test fun everyKindOfSystemHasItsMapAndCentre() {
         settle()
         step { hint("map") }
@@ -289,7 +423,7 @@ class FlowTest {
             val (seed,system)=(1..600).firstNotNullOf { seed->(3..18).firstOrNull { it%EXAM_EVERY!=0 && starSystem(seed,it).center==center }?.let { seed to it } }
             val sky=starSystem(seed,system)
             step { travel(voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(system=system,stop=0)) }
-            ui.onNodeWithText("Landen").assertExists()
+            ui.onNode(hasText("Landen") or hasText("Anfliegen")).assertExists()
             if(sky.bodies.size>1)ui.onNodeWithContentDescription("Nächstes Ziel",substring=true).assertExists()
             render("System-$center")
             step { travel(vm.state.voyage!!.copy(stop=2)) }
@@ -310,7 +444,7 @@ class FlowTest {
     fun moonCipherOnNarrowScreensAndTimeout() {
         settle()
         val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L)
-        step { travel(base.copy(phase=Phase.ROUTE,moon=Moon.LAB,funds=9)) }
+        step { travel(base.copy(phase=Phase.ROUTE,moon=Moon.LAB,moons=listOf(Moon.LAB),funds=9)) }
         render("KursSchmal")
         tag("route-moon")
         val puzzle=vm.state.voyage!!
