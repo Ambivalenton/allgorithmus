@@ -631,98 +631,6 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     }
 }
 
-/** The opponent in the centre of the table: its planet or sun inside an orbit that fills with the score. */
-@Composable private fun Opponent(v:Voyage,f:Fight,modifier:Modifier=Modifier) {
-    val calm=LocalCalm.current
-    val rival=rivalOf(f.rival)
-    val fraction=(f.score/f.target.coerceAtLeast(1.0)).toFloat().coerceIn(0f,1f)
-    val shown by animateFloatAsState(fraction,if(calm)snap() else spring(.8f,140f),label="Umlauf")
-    val done=f.score>=f.target
-    val ring=if(done)Honey else Volt
-    val track=Haze.copy(.18f)
-    val gap=Night.copy(.7f)
-    val spin=if(calm)null else drift(9000)
-    BoxWithConstraints(modifier) {
-    val compact=maxWidth<275.dp
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {
-        contentDescription="Ziel ${number(f.score)} von ${number(f.target)}"
-        progressBarRangeInfo=ProgressBarRangeInfo(fraction,0f..1f)
-    },verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(if(compact)8.dp else 12.dp)) {
-        Box(Modifier.size(if(compact)80.dp else 104.dp).drawBehind {
-            val stroke=7.dp.toPx()
-            val inset=stroke/2+3.dp.toPx()
-            val box=Size(size.width-2*inset,size.height-2*inset)
-            val corner=Offset(inset,inset)
-            drawCircle(Brush.radialGradient(listOf(ring.copy(if(done).35f else .16f),Color.Transparent)),size.minDimension*.62f)
-            drawArc(track,0f,360f,false,corner,box,style=Stroke(stroke))
-            for(q in 0 until 4)rotate(q*90f) { drawLine(gap,Offset(size.width/2,inset-stroke/2),Offset(size.width/2,inset+stroke/2),2.dp.toPx()) }
-            if(shown>0f) {
-                drawArc(ring.copy(.25f),-90f,360f*shown,false,corner,box,style=Stroke(stroke*2.2f,cap=StrokeCap.Round))
-                drawArc(ring,-90f,360f*shown,false,corner,box,style=Stroke(stroke,cap=StrokeCap.Round))
-                val a=Math.toRadians((-90.0+360.0*shown))
-                val r=box.width/2
-                val head=center+Offset((r*kotlin.math.cos(a)).toFloat(),(r*kotlin.math.sin(a)).toFloat())
-                star(head,6.dp.toPx(),Color.White)
-            }
-            val t=(spin?.value ?: 0f)*360f
-            rotate(t) { star(Offset(size.width/2,inset-9.dp.toPx()+2.dp.toPx()),2.5.dp.toPx(),ring.copy(.8f)) }
-        },contentAlignment=Alignment.Center) {
-            val arena=v.arena
-            when {
-                f.rival==SINGULARITY_ID->HolePortrait(Modifier.fillMaxSize(.94f))
-                rival!=null->Sun(f.rival,Modifier.fillMaxSize(.7f),rival.name,v.star.takeIf { f.rival!=COMMISSION_ID })
-                arena!=null->BodyPortrait(arena,Modifier.fillMaxSize(.94f))
-                else->Planet(f.subject,Modifier.fillMaxSize(.86f),f.stop==Stop.BIG)
-            }
-        }
-        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            Label(if(rival!=null)rival.topic else f.subject,if(rival!=null)Haze else subjectTone(f.subject))
-            val arena=v.arena
-            if(rival==null && arena!=null)Lettered(arena.name,v.here.tongue,v.here.script,20) else Title(rival?.name ?: v.destination(),20)
-            Row(verticalAlignment=Alignment.Bottom) {
-                Digit(number(f.score),26,if(done)Honey else Milk)
-                Text(" / "+short(f.target),color=Haze,style=numerals,fontSize=12.sp,modifier=Modifier.padding(bottom=3.dp))
-            }
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(5.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Text("Züge",color=Volt,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
-                Row(Modifier.heightIn(min=16.dp),verticalAlignment=Alignment.CenterVertically,
-                    horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-                    repeat(f.turnsMax) { k->
-                        Box(Modifier.size(width=if(compact)9.dp else 12.dp,height=6.dp).clip(CircleShape)
-                            .background(if(k<f.turns)Volt else Haze.copy(.22f)))
-                    }
-                }
-                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-                    Glyph(G.SWAP,Haze,Modifier.size(14.dp))
-                    Text("${f.swaps}",color=Haze,style=numerals,fontWeight=FontWeight.Bold,fontSize=11.sp)
-                }
-            }
-        }
-    }
-    }
-}
-
-@Composable private fun TablePilot(v:Voyage,f:Fight) {
-    val last=f.last
-    val turn=f.played.size
-    var react by remember(f.active,turn) { mutableStateOf(last!=null && f.active<0) }
-    LaunchedEffect(f.active,turn) { if(react) { delay(3600);react=false } }
-    val mood=when {
-        f.active>=0->Mood.FOCUS
-        react && last!=null->answerMood(last.correct,last.skipped,if(last.correct)v.stats.right else v.stats.miss)
-        else->Mood.CALM
-    }
-    val tone=when {
-        !react || last==null || last.skipped->Iris
-        last.correct->Sea
-        else->Rose
-    }
-    val edge by animateColorAsState(tone.copy(.38f),if(LocalCalm.current)snap() else tween(240),label="Pilotenrahmen")
-    Box(Modifier.size(56.dp).background(edge.copy(alpha=.12f),CircleShape).border(1.dp,edge,CircleShape),contentAlignment=Alignment.Center) {
-        Mascot(v.pilot,Modifier.size(52.dp).testTag("table-pilot"),mood=mood,event=turn)
-    }
-}
-
 @Composable fun Table(vm:Cabin,s:Save,v:Voyage,lab:()->Unit) {
     val f=v.fight ?: return
     var board by remember { mutableStateOf(false) }
@@ -739,11 +647,11 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val rival=rivalOf(f.rival)
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         VoyageBar(v){board=true}
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.Top) {
-                Opponent(v,f,Modifier.weight(1f))
-                TablePilot(v,f)
-            }
+        // The stage with the pilot on the planet takes the room the rest of the table leaves.
+        BoxWithConstraints(Modifier.weight(1f)) {
+        val viewport=maxHeight
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+          SkyColumn(viewport,10.dp,196.dp,320.dp,above={},sky={ FightStage(v,f,Modifier.fillMaxSize()) },below={
             if(f.rules.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 for(rule in f.rules)Pill(rule.title+" · "+rule.text,Rose)
             }
@@ -756,6 +664,8 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Glyph(G.SHIELD,Sea,Modifier.size(18.dp))
                 Copy("Schutz bereit: "+f.shields.joinToString(),Sea,13)
             }
+          })
+        }
         }
         if(f.active>=0) {
             Tile(tint=Honey.copy(.12f)) {

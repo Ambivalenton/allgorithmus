@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.5
+
+- **Auf dem Planeten:** Am Kartentisch steht deine Figur jetzt groß auf dem Planeten, den du angeflogen hast, mit der Rakete daneben. Sie läuft herum, springt, winkt, schaut sich um und zeigt viel mehr Mimik. Richtige Antworten feiert sie mit einem Sprung, bei falschen lässt sie den Kopf hängen. Antippen bringt sie zum Hüpfen.
+- **Über Gasriesen und Sternen** schwebt die Rakete, und deine Figur hängt an einem Kabel draußen im All.
+- **Punkte als flüssige Kugel:** Statt des Rings um den Planeten wächst eine bunte, flüssige Kugel in einem dünnen Zielkreis. Jeder Gewinn lässt sie federnd anwachsen und aufleuchten, mit leichtem Vibrieren. Schwappt sie über den Kreis, ist das Ziel geschafft.
+
 ## 1.1.3
 
 - **20 Mond-Minispiele statt 5,** jedes in drei Stufen: Andocken, Paare finden, Begriffsschmiede, Blitzrunde, Zahlensysteme (binär, hexadezimal, oktal), IPv4-Subnetze, IPv6, OSI-Modell, Ports, Datenmengen, RAID, Strom und Energie, Logikgatter, Formel-Baukasten, Dreisatz, Prozente, Kalkulation, Zinsen und AfA, Einordnen und Reihenfolge.
