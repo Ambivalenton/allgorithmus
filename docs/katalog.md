@@ -16,7 +16,7 @@ Die 2.183 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Ums
 
 Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet und danach gezielt um 84 Fallaufgaben auf 3.456 erweitert. Weggefallen sind Aufgaben, die denselben Begriff mit demselben Hinweis nur anders formuliert noch einmal abfragen, und Zahlenklone derselben Formel. Abwechslung bleibt dort, wo sie beim Verstehen hilft:
 
-- Jeder der 600 Fachbegriffe hat drei Zugänge. Man erkennt den Begriff an seiner Definition (G), ordnet zwei Praxisfälle zwei Begriffen zu (X) und trägt den Begriff ohne Vorgaben ein oder korrigiert einen falschen Vorschlag (H, L oder U). Für 166 Begriffe kommt ein eigens geschriebener Transferfall (Y) dazu.
+- Jeder der 600 Fachbegriffe hat drei Zugänge. Eine kurze Frage oder ein Beispiel führt zum Begriff (G). Bei der Mehrfachwahl (X) hat jeder der beiden gesuchten Begriffe einen eigenen Hinweis. In den Lücken (H, L) ergänzt man den Begriff im Kontext, im offenen Fall (U) erklärt man die Rolle zweier Begriffe in der Praxis. Für 166 Begriffe kommt ein eigens geschriebener Transferfall (Y) dazu.
 - Jedes der 30 betrieblichen Rechenmodelle hat vier Aufgaben: zwei Rechnungen mit verschiedenen Zahlen, einen Soll-Ist-Vergleich und eine Planfortschreibung.
 - Die 41 Grundrechnungen erscheinen mit je zwei Zahlensätzen, einem zum Lernen und einem zur Kontrolle. Grundrechnungen, die ein Rechenmodell schon abdeckt, entfallen.
 - Doppelungen zwischen Grundlagen, Berufspraxis, Rivalenfällen und Fachbegriffen stehen in [retired.txt](../tools/retired.txt), jeweils mit der Aufgabe, die den Inhalt weiter abdeckt. Die Prüfung in [verify.py](../tools/verify.py) stellt sicher, dass diese Aufgabe existiert.
@@ -24,6 +24,12 @@ Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet und danach gezielt um 
 Bei einer Wiederholung wählt der Lernkern die Variante, die am längsten nicht dran war. Bei einer neuen Familie nimmt er die Variante, deren vorhergesagte Erfolgschance am nächsten bei 78 % liegt. So begegnet einem derselbe Begriff in wechselnder Form. Man lernt die Bedeutung und nicht, welche Antwort zu welcher Frage gehört.
 
 Der [Abgleich mit dem Rahmenplan](rahmenplan.md) dokumentiert Lernfeldabdeckung, Quellen und offene Praxisnachweise.
+
+## Pflege der Aufgabentexte
+
+[scenarios.txt](../tools/scenarios.txt) und [pair_notes.txt](../tools/pair_notes.txt) folgen der Reihenfolge der 50 Themen und ihrer jeweils zwölf Begriffe in [kdm.txt](../tools/kdm.txt). Die erste Datei enthält je Thema einen Arbeitsauftrag und einen Erklärfall sowie je Begriff die Einstiegsfrage und gegebenenfalls den Vergleichsbegriff und die offene Aufgabe oder Lücke. In der zweiten Datei stehen ein weiterer Arbeitsauftrag und die beiden Hinweise je Begriffspaar. Die übrigen Lücken stehen in [gaps.txt](../tools/gaps.txt).
+
+Der Generator prüft die Begriffe und ihre Zuordnung zu den bestehenden Antwortgruppen. Die Katalogprüfung sucht außerdem nach verräterischen Antwortvarianten im Text und nach wiederkehrenden alten Formulierungen. Bei Änderungen an Aufgabentexten bleiben die Kennungen für den Lernverlauf erhalten.
 
 ## Fünf Stufen
 

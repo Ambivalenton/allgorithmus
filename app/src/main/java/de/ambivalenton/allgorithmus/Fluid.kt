@@ -226,7 +226,10 @@ private fun arrowPath(w:Float,h:Float,forward:Boolean):Path {
                 if(ripple!=0f)d+=ripple*sin(7*u-t*3.1f)
                 d
             }
-            fluidBody(path,colors.value,t,1f,.16f,seed,liquid,core=false)
+            val shades=colors.value
+            fluidBody(path,shades,t,1f,.1f,seed,liquid,core=false)
+            // Preserve a coloured centre even in front of pale metal or a bright nebula.
+            drawPath(path,shades[0].copy(alpha=.18f))
         })
 }
 
@@ -419,8 +422,15 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
         }.graphicsLayer {
             val k=p.value
             alpha=if(target==null)0f else smoothstep(.8f,1f,k)
-            val sc=.94f+.06f*smoothstep(.4f,1f,k)+.35f*(k-1f).coerceIn(0f,.05f)
-            scaleX=sc;scaleY=sc
+            // Fade on the moving surface, including when a tap reverses the opening.
+            if(target!=null) {
+                val r=bubbleBounds(origin,target,k)
+                val fit=min(r.width/target.width,r.height/target.height).coerceIn(0f,1f)
+                val sc=fit+.35f*(k-1f).coerceIn(0f,.05f)
+                scaleX=sc;scaleY=sc
+                translationX=r.center.x-target.center.x
+                translationY=r.center.y-target.center.y
+            }
         }.pointerInput(Unit) { detectTapGestures { } }.semantics { paneTitle=spec.title }) {
             Column(Modifier.fillMaxWidth().padding(start=20.dp,end=14.dp,top=14.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment=Alignment.Top) {

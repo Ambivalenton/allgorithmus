@@ -4,7 +4,7 @@ A01-Y2|Die Werkstatt tauscht bei einem alten Laptop das mechanische Startlaufwer
 A02-Y0|Ein Notebook soll Bild und Ton über ein einziges Kabel an einen Fernseher senden. Am Fernseher steht dafür der übliche Anschluss für Spielekonsolen bereit. Welcher Anschluss ist gemeint?
 A02-Y1|Zwei Monitore sollen an einem geeigneten PC-Ausgang in Reihe betrieben werden. Der Hersteller nennt dafür Multi-Stream Transport. Welcher Monitoranschluss passt?
 A02-Y2|Auf einem Netzteil ist der kleine, ovale USB-Stecker zu sehen, der in beiden Richtungen passt. Welche Steckerform gibt die Beschaffung an?
-A03-Y0|Beim barebones gelieferten PC ist die Firmware bereits installiert. Welche grundlegende Software fehlt noch, damit sich anschließend Anwendungen starten und Dateien verwalten lassen?
+A03-Y0|Der neue PC startet nur bis ins Menü der Firmware. Welche grundlegende Software fehlt noch, damit sich anschließend Anwendungen starten und Dateien verwalten lassen?
 A03-Y1|Ein Grafiktablett wird am USB-Port erkannt. Damit das System auch den Stiftdruck auswertet, liefert der Hersteller ein Softwarepaket für genau dieses Gerät. Was wird installiert?
 A03-Y2|Ein Datenträger soll das System und ein separates Datenvolume aufnehmen. Wie nennt man einen logisch abgegrenzten Bereich, der dafür eingerichtet wird?
 A04-Y0|Der Einkauf mietet ein fertiges Zeiterfassungsprogramm. Die Beschäftigten melden sich per Browser an, der Anbieter übernimmt auch die Programmupdates. Welches Dienstmodell wählen sie?
@@ -15,7 +15,7 @@ A05-Y1|Seit heute um 9 Uhr lassen sich keine Lieferscheine mehr erzeugen. Das Sy
 A05-Y2|Eine neue Kollegin bestellt über das Portal ein bereits katalogisiertes Standard-Headset. Alles funktioniert. Unter welcher Vorgangsart erfasst der Service die Bestellung?
 A06-Y0|Für die Inventur verbindet ein Switch im Lager mehrere kabelgebundene Rechner in einem Gebäude. Wie heißt das Netz nach seiner räumlichen Ausdehnung?
 A06-Y1|Die IT koppelt die Netze der Niederlassungen in Essen, Wien und Prag über einen Provider. Wie heißt das übergreifende Netz nach seiner Ausdehnung?
-A06-Y2|Die mobilen Scanner sollen im Lager ohne Netzwerkkabel auf die Warenwirtschaft zugreifen. Welche lokale Netzart nutzt dafür Funk?
+A06-Y2|Im Restaurant senden die Bestellterminals per Funk über einen Access Point an die Küche. Wie heißt dieses lokale Netz?
 A07-Y0|In der Adressliste steht 10.42.0.17. Welche IP-Version kennzeichnet diese Darstellung mit vier dezimalen Blöcken?
 A07-Y1|Ein Client antwortet unter fd42:1::9. Welche IP-Version verwendet der Client bei dieser Adresse?
 A07-Y2|Ein PC hat 172.16.5.20 als Adresse und 255.255.255.0 im Feld darunter. Welcher Eintrag legt fest, welche Bits zum Netzanteil gehören?
@@ -102,7 +102,7 @@ C04-Y1|Ein Betrieb will einen Ersatzdrucker drei Monate nutzen, monatlich zahlen
 C04-Y2|Ein Dienstleister schuldet eine betriebsfertige und abnahmefähige Schnittstelle. Entscheidend ist das vereinbarte Ergebnis. Welcher Vertrag passt dazu?
 C05-Y0|Die Buchhaltung listet nach der Bestandsaufnahme alle Vermögensgegenstände und Schulden mit Einzelwerten. Wie heißt dieses Verzeichnis?
 C05-Y1|Zum Jahresende sollen die Vermögenswerte des Betriebs dem Eigen- und Fremdkapital gegenüberstehen. Wie heißt die stichtagsbezogene Darstellung?
-C05-Y2|Ein Transporter ist auf der Seite eingetragen, die zeigt, wofür das Unternehmen die Mittel verwendet. Wie heißt diese Seite der Bilanz?
+C05-Y2|Ein Paketdienst kauft einen Transporter. Auf welcher Seite der Bilanz weist er das Fahrzeug als Teil seines Vermögens aus?
 C06-Y0|Die monatliche Hallenmiete bleibt zwischen 20 und 200 produzierten Stück gleich. Wie werden diese Kosten nach ihrem Verhältnis zur Ausbringungsmenge eingeordnet?
 C06-Y1|Jedes weitere Gerät verbraucht eine zusätzliche Verpackung. Die Gesamtkosten für Verpackungen steigen mit der Gerätemenge. Welche Kostenart entsteht nach Mengenabhängigkeit?
 C06-Y2|Eine Rechnung weist nur die Speicherkarte für den Kundenauftrag 4711 aus. Welche Kostenart ergibt sich nach der direkten Zurechenbarkeit zum Auftrag?
