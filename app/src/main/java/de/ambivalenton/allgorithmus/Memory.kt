@@ -307,7 +307,9 @@ class Brain private constructor(
         val n=min(count,pool.size)
         val urgent=interleaved(final,min(final.size,n))
         val rest=n-urgent.size
-        val reviews=min(due.size,max((rest*reviewShare+rng.nextDouble()).toInt(),rest-fresh.size)).coerceAtMost(rest)
+        // Who keeps things longer needs fewer reviews, which leaves more room for new material.
+        val share=reviewShare-FREED*((ln(keep.factor/HOLD_SHORT)/ln(HOLD_LONG/HOLD_SHORT)).coerceIn(0.0,1.0))
+        val reviews=min(due.size,max((rest*share+rng.nextDouble()).toInt(),rest-fresh.size)).coerceAtMost(rest)
         val news=min(fresh.size,rest-reviews)
         val reviewLane=due.take(reviews).map { it.first }
         val newLane=interleaved(fresh,news)
@@ -338,6 +340,10 @@ class Brain private constructor(
         private val mixPrior=doubleArrayOf(0.0,1.0,0.0,0.0)
         /** Share of the estimated ability that counts as knowledge before a concept was ever practised. */
         private const val UNSEEN=.7
+        /** Share of the reviews that turns into new material as the personal memory factor goes from short to long. */
+        private const val FREED=.5
+        private const val HOLD_SHORT=.12
+        private const val HOLD_LONG=.35
         /** Days before an exam in which every question is chosen for exam day alone. */
         const val EXAM_WINDOW=10
         /**

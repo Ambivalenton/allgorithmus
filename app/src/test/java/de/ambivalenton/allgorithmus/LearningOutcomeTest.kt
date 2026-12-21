@@ -65,12 +65,14 @@ class LearningOutcomeTest {
         }
     }
 
+    /** Learners who were not used while the planner was tuned. */
+    private val group=40_000
     private fun run(pool:List<Exercise>,policy:Policy,memory:Memory,learner:Int,days:Int=30,perDay:Int=20,gap:Int=14,goals:Goals=Goals()):Outcome {
         val families=pool.groupBy { it.family }
         val modules=pool.map { it.module }.toSet()
-        val person=Learner(500+learner,modules,memory)
-        val dice=Random(900+learner)
-        val order=Random(77+learner)
+        val person=Learner(group+500+learner,modules,memory)
+        val dice=Random(group+900+learner)
+        val order=Random(group+77+learner)
         var mind=Mind(pool,emptyList())
         val pairs=mapOf("mix" to ArrayList<Pair<Double,Double>>(),"fsrs" to ArrayList(),"elo" to ArrayList(),"flat" to ArrayList())
         val box=HashMap<String,Int>()
