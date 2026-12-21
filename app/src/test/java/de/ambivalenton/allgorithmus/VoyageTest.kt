@@ -135,6 +135,23 @@ class VoyageTest {
         check(fights>=200) { "nur $fights Kämpfe geprüft" }
     }
 
+    @Test fun arithmeticUsesTheTaskPrecisionAndAcceptsEquivalentCalculations() {
+        val task=FigureAsk("Wie viel?","12 mal 12","12 × 12","",decimals=0)
+        for(entry in listOf("144","12x12","12*12","12 × 12","(3+9)×12","12×(15−3)","1,5 × 96","288/2"))
+            check(task.accepts(entry)) { entry }
+        for(entry in listOf("144,1","3+9×12","12×11","2−146","144÷0"))check(!task.accepts(entry)) { entry }
+        for(entry in listOf("","12×","(3+9","3+9)","()","4÷(2−2)","12,","1,2,3","1 2","12xx12","9".repeat(97)))
+            check(calculate(entry)==null) { entry }
+        check(FigureAsk("","","1","",decimals=0).accepts("1÷3×3"))
+        check(FigureAsk("","","3 × 4","",decimals=0).accepts("4 × 3"))
+        check(FigureAsk("","","12 ÷ 3 ÷ 2","",decimals=0).accepts("2"))
+        val cents=FigureAsk("","","1.234,5 ÷ 100","€")
+        check(cents.accepts("12,35") && cents.accepts("1234,5÷100") && !cents.accepts("12,34"))
+        check(cents.solution.endsWith("≈ 12,35 €"))
+        check(enterFigure("3,4",",")=="3,4" && enterFigure("12×","÷")=="12×")
+        check(enterFigure("1,1+2",",")=="1,1+2," && enterFigure("12×","⌫")=="12")
+    }
+
     /** Every moon game deals solvable tasks at every level, and the computed answers are right. */
     @Test fun moonGamesDealSolvableTasks() {
         val lex=(0 until 80).map { i->
@@ -197,6 +214,10 @@ class VoyageTest {
                 check(value==ask.answer) { info }
             }
             is FigureAsk->{
+                check(ask.accepts(ask.formula)) { info }
+                val keys=ask.formula.filterNot { it.isWhitespace() || it=='.' }
+                val typed=keys.fold("") { text,key->enterFigure(text,key.toString()) }
+                check(typed==keys && ask.accepts(typed)) { "Tastatur: $typed, $info" }
                 check(ask.answer>=0 && ask.answer.isFinite() && ask.accepts(num(ask.answer,4)) && !ask.accepts(num(ask.answer*1.2+1,4))) { info }
                 if(ask.prompt.startsWith("Welche Dezimalzahl"))
                     check(ask.answer.toInt()==(if(ask.shown.startsWith("0x"))ask.shown.drop(2).toInt(16) else ask.shown.replace(" ","").toInt(2))) { info }
