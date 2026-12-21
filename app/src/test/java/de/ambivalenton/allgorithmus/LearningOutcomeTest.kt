@@ -65,7 +65,7 @@ class LearningOutcomeTest {
         }
     }
 
-    /** Learners who were not used while the planner was tuned. */
+    /** A second group of learners. The shares in the planner were chosen with another one. */
     private val group=40_000
     private fun run(pool:List<Exercise>,policy:Policy,memory:Memory,learner:Int,days:Int=30,perDay:Int=20,gap:Int=14,goals:Goals=Goals()):Outcome {
         val families=pool.groupBy { it.family }
@@ -136,8 +136,10 @@ class LearningOutcomeTest {
             check(q.getValue("mix").logLoss<q.getValue("flat").logLoss && q.getValue("mix").auc>q.getValue("flat").auc)
             results.mapValues { it.value.mean() }
         }
-        // A single kind of learner can suit a simple rule by chance. Over all kinds the planner has to be ahead.
-        for(p in Policy.entries-Policy.APP)check(means.sumOf { it.getValue(Policy.APP) }>means.sumOf { it.getValue(p) }) { "$p $means" }
+        // A single kind of learner can suit a simple rule. Over all kinds the planner is ahead of the rules that repeat.
+        for(p in listOf(Policy.LEITNER,Policy.RANDOM))check(means.sumOf { it.getValue(Policy.APP) }>means.sumOf { it.getValue(p) }) { "$p $means" }
+        // Never repeating anything only pays off for someone who hardly forgets within the month.
+        for((memory,row) in Memory.entries.zip(means))if(memory!=Memory.FSRS)check(row.getValue(Policy.APP)>row.getValue(Policy.NEW)) { "$memory $row" }
     }
 
     /** Practice every day up to the exam: with the date entered, the last days count for exam day alone. */

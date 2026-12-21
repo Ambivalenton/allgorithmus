@@ -150,7 +150,8 @@ fun bundled(context:Context):List<Exercise> {
                         d.getJSONArray("aliases").strings(),List(groups.length()){ groups.getJSONArray(it).strings() },
                         d.getString("unit"),d.getDouble("tolerance"),d.getJSONArray("features").strings(),c.getString(15),
                         exhibit=d.optJSONObject("figure")?.exhibit(),promptPattern=d.optString("pattern"),
-                        optionFeedback=d.optJSONArray("optionFeedback")?.strings().orEmpty(),dossier=dossier))
+                        optionFeedback=d.optJSONArray("optionFeedback")?.strings().orEmpty(),dossier=dossier,
+                        takes=d.optJSONArray("takes")?.let { t->List(t.length()) { i->t.getJSONArray(i).strings().let { (prompt,result,steps)->Take(prompt,result,steps) } } }.orEmpty()))
                 }
             }
         }

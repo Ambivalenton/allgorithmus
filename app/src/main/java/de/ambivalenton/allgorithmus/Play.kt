@@ -87,9 +87,9 @@ private fun shapeOf(level:Int)=when(level) {
     if(q.kind==Kind.RUSH) { ShowerPage(vm,s,r,q,exit);return }
     val v=s.voyage?.takeIf { r.game }
     val fight=v?.fight?.takeIf { !r.moon }
-    val playing=fight?.activeCard ?: fight?.last?.card?.takeIf { r.feedback && it.id==q.id }
+    val playing=fight?.activeCard ?: fight?.last?.card?.takeIf { r.feedback && it.id==q.id.task }
     var board by remember { mutableStateOf(false) }
-    val mark=q.id in s.marks
+    val mark=q.id.task in s.marks
     val focus=r.index in r.typed
     val id="${r.seed}/${r.index}"
     var type by rememberSaveable(id){ mutableStateOf(focus || r.writing) }
@@ -195,9 +195,9 @@ private fun shapeOf(level:Int)=when(level) {
             if(r.budget>0)Text("%d:%02d".format(budget/60000,(budget/1000)%60),color=if(budget<300_000)Rose else Honey,style=numerals,
                 fontWeight=FontWeight.Bold,fontSize=16.sp)
             if(r.clock>0 && !r.feedback)ClockRing(left,r.clock)
-            Knob(9,if(mark)"Markierung entfernen" else "Frage merken",on=mark){vm.mark(q.id)}
+            Knob(9,if(mark)"Markierung entfernen" else "Frage merken",on=mark){vm.mark(q.id.task)}
         }
-        val last=fight?.last?.takeIf { r.feedback && it.card.id==q.id }
+        val last=fight?.last?.takeIf { r.feedback && it.card.id==q.id.task }
         when {
             last!=null->IgnitionCascade(last,fight.target,s.meta.speed)
             fight!=null->TargetGauge(fight.score,fight.target)
