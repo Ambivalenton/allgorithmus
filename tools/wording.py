@@ -8,15 +8,22 @@ class Scenario:
     question: str
     contrast: str
     written: str
-    partner: str
-    first: str
-    second: str
 
-    def pair(self, instructions, index):
+
+@dataclass(frozen=True)
+class Couple:
+    """Two concepts that belong together. Every concept is part of exactly one couple."""
+    terms: tuple
+    question: str
+    clues: dict
+
+    def prompt(self, second):
+        # Two workplaces, one couple: the second task describes both concepts in other words.
         # Each clue belongs to a different answer. Keep them distinct on a narrow phone.
-        instruction = instructions[index % len(instructions)]
-        clues = f'• {self.first}\n• {self.second}'
-        return f'{instruction}\n{clues}' if index % 3 == 0 else f'{clues}\n{instruction}'
+        first, last = (self.clues[term][second] for term in self.terms)
+        if second:
+            first, last = last, first
+        return f'• {first}\n• {last}\n{self.question}'
 
 
 def load_scenarios():
@@ -26,17 +33,22 @@ def load_scenarios():
     topics = {}
     for main, pairs in zip(blocks('scenarios.txt'), blocks('pair_notes.txt'), strict=True):
         header, *items = main.strip().splitlines()
-        tag, instruction, teach = header.split('|')
-        pair_header, *notes = pairs.strip().splitlines()
-        check, alternate = pair_header.split('|')
-        assert tag == check and tag not in topics and len(items) == len(notes) == 12, tag
-        entries = {}
-        for item, note in zip(items, notes, strict=True):
+        tag, _, teach = header.split('|')
+        check, *notes = pairs.strip().splitlines()
+        assert tag == check and tag not in topics and len(items) == 12 and len(notes) == 6, tag
+        entries, couples = {}, {}
+        for item in items:
             term, question, contrast, written = item.split('|')
-            expected, partner, first, second = note.split('|')
-            assert term == expected and term not in entries and all((question, partner, first, second)), item
-            entries[term] = Scenario(question, contrast, written, partner, first, second)
-        topics[tag] = (instruction, alternate), teach, entries
+            assert term not in entries and question, item
+            entries[term] = Scenario(question, contrast, written)
+        for note in notes:
+            left, right, question, *clues = note.split('|')
+            assert len(clues) == 4 and len(set(clues)) == 4 and all(clues) and question.endswith('?'), note
+            couple = Couple((left, right), question, {left: clues[:2], right: clues[2:]})
+            for term in couple.terms:
+                assert term in entries and term not in couples, (tag, term)
+                couples[term] = couple
+        topics[tag] = teach, entries, couples
     return topics
 
 

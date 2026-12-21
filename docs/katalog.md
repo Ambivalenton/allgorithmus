@@ -1,20 +1,23 @@
 # Übungskatalog für Digitalisierungsmanagement
 
-Allgorithmus enthält 3.456 einzeln gespeicherte Übungsaufgaben in 1.725 Aufgabenfamilien mit 1.531 feineren Kompetenzkennungen. Eine Familie fasst die Varianten zusammen, die dieselbe Fähigkeit abfragen. Der Lernkern behandelt sie als eine Lerneinheit und zeigt höchstens eine Variante pro Runde. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
+Allgorithmus enthält 3.890 einzeln gespeicherte Übungsaufgaben in 2.159 Aufgabenfamilien mit 1.584 feineren Kompetenzkennungen. Eine Familie fasst die Varianten zusammen, die dieselbe Fähigkeit abfragen. Der Lernkern behandelt sie als eine Lerneinheit und zeigt höchstens eine Variante pro Runde. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
 
 | Aufgabenformat | Anzahl | Anteil |
 | --- | ---: | ---: |
-| Einzelwahl | 1.547 | 44,76 % |
-| Mehrfachwahl | 636 | 18,40 % |
-| Lückentext | 422 | 12,21 % |
-| Zahlenwert | 278 | 8,04 % |
-| Offener Fall | 573 | 16,58 % |
+| Einzelwahl | 1.615 | 41,52 % |
+| Mehrfachwahl | 636 | 16,35 % |
+| Lückentext | 422 | 10,85 % |
+| Zahlenwert | 344 | 8,84 % |
+| Offener Fall | 573 | 14,73 % |
+| Wahr oder falsch | 300 | 7,71 % |
 
-Die 2.183 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Zu jeder Antwortoption gibt es eine eigene Erklärung: Wer daneben liegt, liest, warum genau die gewählte Option nicht passt. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+Dazu kommen 2.748 kurze Fragen für den **Fragenhagel**, mindestens 205 je Fach, in [blitz.txt](../tools/blitz.txt). Sie haben zwei Antworten und stehen in einer eigenen Tabelle. Ihr Ergebnis fließt nicht in den Lernstand ein, weil man bei zwei Antworten zu oft richtig rät. Die Aussagen für **Wahr oder falsch** stehen in [truth.txt](../tools/truth.txt), je Thema drei wahre und drei falsche.
+
+Die 2.251 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Zu jeder Antwortoption gibt es eine eigene Erklärung: Wer daneben liegt, liest, warum genau die gewählte Option nicht passt. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
 
 ## Schlank, aber mit Abwechslung
 
-Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet und danach gezielt um 84 Fallaufgaben auf 3.456 erweitert. Weggefallen sind Aufgaben, die denselben Begriff mit demselben Hinweis nur anders formuliert noch einmal abfragen, und Zahlenklone derselben Formel. Abwechslung bleibt dort, wo sie beim Verstehen hilft:
+Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet und danach gezielt um 84 Fallaufgaben auf 3.456 erweitert. Danach kamen 434 Aufgaben dazu: 76 Umkehrungen in [variants.py](../tools/variants.py), 58 aus dem zweiten Rahmenplanabgleich und 300 Aussagen. Weggefallen sind Aufgaben, die denselben Begriff mit demselben Hinweis nur anders formuliert noch einmal abfragen, und Zahlenklone derselben Formel. Abwechslung bleibt dort, wo sie beim Verstehen hilft:
 
 - Jeder der 600 Fachbegriffe hat drei Zugänge. Eine kurze Frage oder ein Beispiel führt zum Begriff (G). Bei der Mehrfachwahl (X) hat jeder der beiden gesuchten Begriffe einen eigenen Hinweis. In den Lücken (H, L) ergänzt man den Begriff im Kontext, im offenen Fall (U) erklärt man die Rolle zweier Begriffe in der Praxis. Für 166 Begriffe kommt ein eigens geschriebener Transferfall (Y) dazu.
 - Jedes der 30 betrieblichen Rechenmodelle hat vier Aufgaben: zwei Rechnungen mit verschiedenen Zahlen, einen Soll-Ist-Vergleich und eine Planfortschreibung.
@@ -27,7 +30,7 @@ Der [Abgleich mit dem Rahmenplan](rahmenplan.md) dokumentiert Lernfeldabdeckung,
 
 ## Pflege der Aufgabentexte
 
-[scenarios.txt](../tools/scenarios.txt) und [pair_notes.txt](../tools/pair_notes.txt) folgen der Reihenfolge der 50 Themen und ihrer jeweils zwölf Begriffe in [kdm.txt](../tools/kdm.txt). Die erste Datei enthält je Thema einen Arbeitsauftrag und einen Erklärfall sowie je Begriff die Einstiegsfrage und gegebenenfalls den Vergleichsbegriff und die offene Aufgabe oder Lücke. In der zweiten Datei stehen ein weiterer Arbeitsauftrag und die beiden Hinweise je Begriffspaar. Die übrigen Lücken stehen in [gaps.txt](../tools/gaps.txt).
+[scenarios.txt](../tools/scenarios.txt) und [pair_notes.txt](../tools/pair_notes.txt) folgen der Reihenfolge der 50 Themen und ihrer jeweils zwölf Begriffe in [kdm.txt](../tools/kdm.txt). Die erste Datei enthält je Thema einen Arbeitsauftrag und einen Erklärfall sowie je Begriff die Einstiegsfrage und gegebenenfalls den Vergleichsbegriff und die offene Aufgabe oder Lücke. In der zweiten Datei stehen die Begriffspaare der Mehrfachwahl, sechs je Thema. Ein Paar besteht immer aus zwei Begriffen, die man zusammen lernt, etwa Aktiva und Passiva. Jedes Paar hat eine Frage und zwei Hinweise je Begriff. Die übrigen Lücken stehen in [gaps.txt](../tools/gaps.txt).
 
 Der Generator prüft die Begriffe und ihre Zuordnung zu den bestehenden Antwortgruppen. Die Katalogprüfung sucht außerdem nach verräterischen Antwortvarianten im Text und nach wiederkehrenden alten Formulierungen. Bei Änderungen an Aufgabentexten bleiben die Kennungen für den Lernverlauf erhalten.
 
@@ -39,9 +42,9 @@ Jede Aufgabe trägt eine Stufe. Im Quiz lässt sie sich unter **Prüfung & Nivea
 
 | Stufe | Name | Was verlangt wird | Aufgaben |
 | ---: | --- | --- | ---: |
-| 1 | Einstieg | Begriff oder Regel erkennen | 814 |
-| 2 | Grundlagen | an einem einfachen Beispiel verstehen | 1.207 |
-| 3 | Anwendung | in einer Prüfungssituation anwenden | 1.384 |
+| 1 | Einstieg | Begriff oder Regel erkennen | 1.123 |
+| 2 | Grundlagen | an einem einfachen Beispiel verstehen | 1.263 |
+| 3 | Anwendung | in einer Prüfungssituation anwenden | 1.453 |
 | 4 | Analyse | mehrere Angaben eines Falls verknüpfen, Fehler finden, mehrstufig rechnen | 40 |
 | 5 | Bewertung | Alternativen abwägen und eine begründete Empfehlung geben | 11 |
 
@@ -55,13 +58,13 @@ Zwei Aufgaben hängen an Regeln, die sich ändern können. Die GWG-Grenze liegt 
 
 | Prüfungsbereich | Anteil an der Abschlussprüfung | Übungen | Aus dem Rahmenplanabgleich |
 | --- | ---: | ---: | ---: |
-| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 992 | 71 |
-| AP2 · Digitale Entwicklung von Prozessen | 50 % | 326 | 20 |
-| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 1.041 | 101 |
-| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 718 | 63 |
-| AP2 · Wirtschafts- und Sozialkunde | 10 % | 379 | 112 |
+| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 1.128 | 90 |
+| AP2 · Digitale Entwicklung von Prozessen | 50 % | 362 | 23 |
+| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 1.167 | 116 |
+| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 810 | 74 |
+| AP2 · Wirtschafts- und Sozialkunde | 10 % | 423 | 122 |
 
-Die letzte Spalte zählt die Aufgaben L001 bis L367, die beim Abgleich mit Ausbildungsrahmenplan, Rahmenlehrplan und Prüfungsanforderungen für bis dahin fehlende Inhalte entstanden sind. Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Allgorithmus übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
+Die letzte Spalte zählt die Aufgaben L001 bis L425, die beim Abgleich mit Ausbildungsrahmenplan, Rahmenlehrplan und Prüfungsanforderungen für bis dahin fehlende Inhalte entstanden sind. Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Allgorithmus übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
 
 Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilung auf alle zwölf Lernfelder. Für eine schriftliche Übungsrunde kannst du im Quiz Prüfungsschwerpunkt und Lernfeld wählen und anschließend beim Format Rechnen oder Offener Fall einstellen. Mit der Freitext-Option entfallen die Antwortvorgaben bei Auswahlaufgaben. [AkA-Prüfungsübersicht](https://www.ihk-aka.de/pruefungen/ap/berufe/detail/b6480)
 
@@ -82,7 +85,9 @@ Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilu
 | 86 | [Prüfungsübungen](../tools/exam_cases.txt) zu Arbeitsplatz, Service, vernetztem Betrieb, Datenanalyse, Geschäftsmodellen, Rechnungswesen, Projektarbeit und WiSo |
 | 41 | [21 Anlagen](../tools/exam_practice.py) mit Tabellen, Liniengrafiken, Abläufen und parallelen Arbeitspaketen |
 | 36 | [Sechs Prüfungsfälle](../tools/dossiers.py) mit 20 gemeinsamen Anlagen und 16 nachgerechneten Zahlenaufgaben |
-| 367 | [Rahmenplanabgleich](../tools/syllabus.txt) für Inhalte, die vorher fehlten, mit einer Erklärung zu jeder Option, darunter LF 9, englische Kundensituationen und Fallaufgaben der Stufen 4 und 5 |
+| 300 | [Aussagen](../tools/truth.txt) für Wahr oder falsch |
+| 76 | [Umkehraufgaben](../tools/variants.py): dieselbe Regel aus anderer Richtung |
+| 425 | [Rahmenplanabgleich](../tools/syllabus.txt) für Inhalte, die vorher fehlten, mit einer Erklärung zu jeder Option, darunter LF 9, englische Kundensituationen und Fallaufgaben der Stufen 4 und 5 |
 
 Die Fallakte „Sperrmüllportal“ beginnt mit vier Angeboten. Einzelne Angebote kommen wegen fehlender Pflichtfunktionen nicht infrage. Die Monatsrate und der Gesamtpreis können zu unterschiedlichen Entscheidungen führen. Im nächsten Schritt ändert die Gewichtung von Anmeldung und Disposition den Vergleich. Die letzte Frage behandelt die Wirksamkeit des digitalisierten Ablaufs.
 

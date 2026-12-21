@@ -406,8 +406,8 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
         }
         if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},
             title={Title(if(r.game)"Reise aufgeben?" else if(r.exam.isNotBlank())"Probe abbrechen?" else "Quiz beenden?",23)},
-            text={Copy(if(r.game)"Die Reise bleibt gespeichert, auch wenn du die App schließt. Aufgeben beendet den ganzen Lauf. Rangliste und Rekord bleiben."
-                else "Alle bisherigen Antworten bleiben im Lernprofil.")},
+            text={Copy(if(r.game)"Diese Reise ist dann vorbei. Dein Rekord bleibt."
+                else "Deine Antworten bleiben gespeichert.")},
             dismissButton={TextButton({leave=false}){Text("Weiterlernen")}},
             confirmButton={TextButton({leave=false;if(r.game)vm.retire() else vm.endQuiz()}){Text(if(r.game)"Aufgeben" else "Beenden",color=Rose)}})
         vm.issue?.let { message->
@@ -576,8 +576,8 @@ val LocalCurtain=staticCompositionLocalOf { Curtain() }
         },horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
             Label(if(v.system==1)v.mode.title else if(exam)"Prüfungssystem" else "Hyperraumsprung",if(exam)Rose else Sea)
             Text("System ${v.system}",color=Milk,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=46.sp,letterSpacing=(-.6).sp)
-            Text(if(exam)"An der Sonne wartet die Prüfungskommission." else if(v.system==1)"Flieg so weit, wie dein Wissen trägt."
-                else "Die Ziele steigen, die Uhr wird knapper.",color=Haze,fontSize=15.sp)
+            Text(if(exam)"Hier wartet die Prüfungskommission." else if(v.system==1)"Wie weit kommst du?"
+                else "Die Ziele steigen.",color=Haze,fontSize=15.sp)
         }
     }
 }

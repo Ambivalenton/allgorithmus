@@ -51,6 +51,8 @@ def verify_audio(archive):
 def snapshot(path):
     with sqlite3.connect(path) as db:
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        hail = Counter(row[0] for row in db.execute('SELECT subject FROM rush'))
+        assert len(hail) == 13 and min(hail.values()) >= 200, hail
         return db.execute('SELECT * FROM exercise ORDER BY id').fetchall()
 
 
@@ -63,14 +65,14 @@ def tripled_until(limit):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 3456
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 3890
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
     # Levels 4 and 5 exist so that deep endless runs and the level filter find analysis and evaluation tasks.
     levels = Counter(r[9] for r in rows)
     assert set(levels) == {1, 2, 3, 4, 5} and levels[4] >= 40 and levels[5] >= 10, levels
-    assert Counter(row[10] for row in rows) == dict(single=1547, multi=636, term=422, number=278, text=573)
+    assert Counter(row[10] for row in rows) == dict(single=1615, multi=636, term=422, number=344, text=573, truth=300)
     # A lean catalog: retired duplicates stay out, and no code shares a family with a calculation case.
     retired = dict(line.split('|', 1) for line in (root/'tools/retired.txt').read_text(encoding='utf8').splitlines()
                    if line.strip() and not line.startswith('#'))
@@ -84,7 +86,7 @@ def check(rows):
     families = {}
     for r in rows:
         families.setdefault(r[7], []).append(r[0])
-    # Per workplace concept: definition G, practice pair X, one answer without options, optional authored Y.
+    # Per workplace concept: definition G, pair X, one answer without options, optional authored Y.
     concept_families = {f: sorted(re.sub(r'\d', '', c.split('-')[1]) for c in codes)
                         for f, codes in families.items() if re.fullmatch(r'[A-Z]\d\d\.\d+', f)}
     assert len(concept_families) == 600
@@ -111,7 +113,10 @@ def check(rows):
             clues = [s for s in lines if s.startswith('• ')]
             assert len(lines) == 3 and len(set(clues)) == 2, code
             pair_orders.update(s for s in lines if s not in clues)
-    assert sum(pair_orders.values()) == 600 and max(pair_orders.values()) <= 6
+    assert sum(pair_orders.values()) == 600
+    # The two answers of a pair belong together, and every pair is asked twice in different words.
+    pairs = Counter(r[12] for r in rows if re.fullmatch(r'[A-Z]\d{2}-X\d+', r[0]))
+    assert len(pairs) == 300 and set(pairs.values()) == {2}, pairs.most_common(3)
     transfer_gaps = [r for r in rows if re.fullmatch(r'[A-Z]\d{2}-H\d+', r[0])]
     assert len(transfer_gaps) == 200
     intros = Counter(' '.join(r[11].split()[:3]) for r in rows)
@@ -153,6 +158,10 @@ def check(rows):
             assert ' · '.join(data['options'][i] for i in data['right']) == solution, code
             assert len(data['criteria']) == len(data['right']), code
             assert all(data['criteria']), code
+        elif kind == 'truth':
+            # Two buttons, one explanation, no clock. Statements stay short enough for one glance.
+            assert data['options'] == ['Wahr', 'Falsch'] and [solution] == [data['options'][i] for i in data['right']], code
+            assert len(prompt) <= 170 and len(why) <= 110, code
         elif kind == 'number':
             assert isfinite(float(solution)), code
         elif kind == 'term':
@@ -211,7 +220,7 @@ def check(rows):
     # Tasks that close gaps against the training regulations: every option explains itself,
     # and each number is recomputed here from the premises in the prompt.
     syllabus=[r for r in rows if re.fullmatch(r'L\d{3}', r[0])]
-    assert len(syllabus)==367 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
+    assert len(syllabus)==425 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
     for row in syllabus:
         meta=json.loads(row[14])
         if row[10] in ('single','multi'):
@@ -227,12 +236,28 @@ def check(rows):
         'L345':max(1200*a+800*s for a in range(6) for s in range(11) if 40*a+20*s<=280),
         'L348':2700/(49-13),'L354':30*.6*20-240,'L356':round(18/(18+3*480)*100,2),
         'L359':(6*450-2*600)/1000*8760*.30,'L360':max(3+5,3+2+4)+4-(3+5+4),'L361':(6+4*9+18)/6,
-        'L362':max(.3*20000,.05*150000,.6*4000),
+        'L362':max(.3*20000,.05*150000,.6*4000),'L373':8*300*4*300,'L374':round(1920*1080*24/8/1e6,2),
+        'L375':(460+230)/230,'L379':[4,7,9,12][2],'L395':200*1.25,'L397':480000-415000,'L399':18000/(50-20),
+        'L403':6,'L406':60,'L409':5,
     }
     found={r[0]:float(r[12]) for r in syllabus if r[10]=='number'}
     assert found.keys()==syllabus_numbers.keys()
     for code,expected in syllabus_numbers.items():
         assert isclose(found[code],expected),code
+    # The same rules asked backwards. The address plan is recomputed with the standard library.
+    from ipaddress import ip_interface, ip_network
+    reverse=[r for r in rows if re.fullmatch(r'[QS]\d{3}', r[0])]
+    assert len(reverse)==76 and Counter(r[10] for r in reverse)==dict(number=56, single=20)
+    def solution_of(part):
+        row,=[r for r in reverse if part in r[11]]
+        return row[12]
+    assert solution_of('255.255.255.192')==str(ip_network('0.0.0.0/255.255.255.192').prefixlen)
+    assert solution_of('255.255.255.240')==str(ip_network('0.0.0.0/255.255.255.240').num_addresses-2)
+    assert solution_of('192.168.5.77/28').split('.')==[str(ip_interface('192.168.5.77/28').network.network_address).split('.')[-1]]
+    assert solution_of('10.0.0.140/26')==str(ip_interface('10.0.0.140/26').network.broadcast_address).split('.')[-1]
+    office=ip_interface('192.168.4.50/26').network
+    assert ip_interface(solution_of('192.168.4.50/26')).ip in list(office.hosts())
+    assert ip_interface(solution_of('nur in privaten Netzen')).ip.is_private
     # The complete case must remain readable regardless of task, format or filter.
     dossiers = {}
     dossier_numbers = {}

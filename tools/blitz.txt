@@ -1,0 +1,609 @@
+# Fragenhagel: kurze Fragen mit zwei Antworten. Antwort A|Antwort B|Hinweise auf A;…|Hinweise auf B;…
+@IT-Sicherheit
+Vertraulichkeit|Verfügbarkeit|Nur Befugte lesen die Daten;Gehaltslisten bleiben geheim;Ein Fremder darf nicht mitlesen;Verletzt, wenn Daten in falsche Hände geraten|Der Dienst ist erreichbar;Der Shop läuft auch nachts;Verletzt bei einem Serverausfall;Eine USV hilft dabei
+Integrität|Vertraulichkeit|Daten bleiben unverändert;Verletzt, wenn jemand Beträge ändert;Prüfsummen helfen dabei|Daten bleiben geheim;Verschlüsselung hilft dabei;Verletzt, wenn jemand mitliest
+Authentifizierung|Autorisierung|Wer bist du?;Benutzername und Passwort prüfen;Fingerabdruck erkennen;Kommt zuerst|Was darfst du?;Leserecht prüfen;Zugriff auf einen Ordner erlauben;Kommt danach
+Phishing|Ransomware|Gefälschte Bankmail;Lockt auf eine nachgebaute Seite;Will dein Passwort stehlen|Verschlüsselt deine Dateien;Fordert Lösegeld;Ein Offline-Backup rettet dich
+Sicheres Passwort|Unsicheres Passwort|vR7!kQ2#mZ9x;Vier zufällige Wörter hintereinander;Lang und einmalig|123456;Der eigene Vorname;passwort;Überall dasselbe
+Vollsicherung|Inkrementelle Sicherung|Kopiert immer alles;Braucht am meisten Platz;Reicht allein zur Wiederherstellung|Kopiert nur Änderungen seit der letzten Sicherung;Braucht wenig Platz;Alle Teile werden zum Wiederherstellen gebraucht
+Differenzielle Sicherung|Inkrementelle Sicherung|Änderungen seit der letzten Vollsicherung;Wird jeden Tag größer;Zwei Sicherungen reichen zum Wiederherstellen|Änderungen seit der letzten Sicherung jeder Art;Bleibt meist klein;Viele Teile zum Wiederherstellen nötig
+Backup|RAID|Schützt vor versehentlichem Löschen;Liegt am besten an einem anderen Ort;Hilft gegen Ransomware|Schützt vor dem Ausfall einer Festplatte;Läuft ständig mit;Ersetzt keine Sicherungskopie
+Zutrittskontrolle|Zugangskontrolle|Schloss am Serverraum;Pförtner am Eingang;Chipkarte an der Tür|Passwort am PC;PIN am Handy;Bildschirmsperre
+Zugriffskontrolle|Zutrittskontrolle|Nur Leserechte im Ordner;Rechte je Benutzergruppe;Datei für Azubis gesperrt|Drehkreuz im Foyer;Besucher werden begleitet;Alarmanlage am Gebäude
+Virus|Trojaner|Hängt sich an andere Dateien;Verbreitet sich über Dateien weiter|Tarnt sich als nützliches Programm;Gratis-Spiel mit heimlicher Hintertür
+Firewall|Virenscanner|Filtert Verbindungen im Netz;Sperrt einen Port;Steht zwischen Firmennetz und Internet|Durchsucht Dateien;Erkennt Schadsoftware;Verschiebt eine Datei in Quarantäne
+Symmetrisch|Asymmetrisch|Ein gemeinsamer Schlüssel;AES;Schnell bei großen Datenmengen|Öffentlicher und privater Schlüssel;RSA;Zwei verschiedene Schlüssel
+Öffentlicher Schlüssel|Privater Schlüssel|Darf jeder kennen;Verschlüsselt die Nachricht an dich;Prüft eine digitale Signatur|Bleibt geheim;Entschlüsselt die Nachricht an dich;Erstellt eine digitale Signatur
+Verschlüsselung|Hash|Lässt sich mit dem Schlüssel umkehren;Macht Text unlesbar und wieder lesbar|Lässt sich nicht umkehren;Hat immer dieselbe Länge;SHA-256;So speichert man Passwörter
+Personenbezogen|Nicht personenbezogen|Name und Adresse;Private Telefonnummer;Kundennummer von Frau Meier;IP-Adresse eines Anschlusses|Umsatz der Filiale;Zahl aller Besucher;Öffnungszeiten;Preis eines Monitors
+Besondere Daten|Normale Daten|Gesundheit;Religion;Gewerkschaft;Politische Meinung|Lieferadresse;Geburtsdatum;E-Mail-Adresse;Bankverbindung
+Anonymisiert|Pseudonymisiert|Niemand kann die Person bestimmen;Die DSGVO gilt nicht mehr;Umfrage ohne jede Zuordnung|Eine Liste löst den Code auf;Die DSGVO gilt weiter;Patient 4711 statt Name
+Erlaubt|Verboten|Bildschirm in der Pause sperren;Verdächtige Mail melden;Updates zeitnah installieren;Besucher zum Empfang begleiten|Passwort an den Kollegen geben;Fremden USB-Stick einstecken;Kundendaten privat fotografieren;Zugangsdaten auf einen Zettel am Monitor schreiben
+Wissen|Besitz|PIN;Passwort;Antwort auf eine Sicherheitsfrage|Chipkarte;Handy mit Code-App;Sicherheitsschlüssel am Bund
+Besitz|Biometrie|Schlüsselkarte;USB-Sicherheitsschlüssel;TAN-Generator|Fingerabdruck;Gesichtserkennung;Iris-Scan
+Zwei Faktoren|Ein Faktor|Passwort und Code aus der App;Karte und PIN;Fingerabdruck und Chipkarte|Zwei Passwörter;Nur die PIN;Passwort und Sicherheitsfrage
+Verantwortlicher|Auftragsverarbeiter|Bestimmt den Zweck der Verarbeitung;Der Onlineshop, der Adressen erhebt;Gibt Weisungen|Handelt nur nach Weisung;Rechenzentrum für fremde Daten;Druckt Briefe im Auftrag
+Löschen|Aufbewahren|Bewerbung lange nach der Absage;Daten ohne Zweck;Abgemeldeter Newsletter-Empfänger|Rechnung vom letzten Jahr;Buchungsbeleg vom Vorjahr;Jahresabschluss vom Vorjahr
+Redundanz|Verschlüsselung|Zweites Netzteil;Zweite Internetleitung;Schützt vor Ausfall|HTTPS;Unlesbare Festplatte ohne Schlüssel;Schützt vor Mitlesen
+HTTPS|HTTP|Schloss in der Adresszeile;Verschlüsselt;Port 443|Unverschlüsselt;Port 80;Passwörter wären mitlesbar
+Vorbeugen|Reagieren|Updates einspielen;Mitarbeiter schulen;Backup testen|PC vom Netz trennen;Vorfall melden;Backup zurückspielen
+DDoS-Angriff|Phishing|Viele Rechner überlasten einen Server;Die Webseite ist nicht mehr erreichbar|Eine Mail fragt nach Zugangsdaten;Ein falscher Link führt auf eine Kopie der Seite
+Auskunft|Berichtigung|Welche Daten habt ihr über mich?;Kopie meiner Daten verlangen|Mein Name ist falsch geschrieben;Meine alte Adresse muss geändert werden
+Einwilligung nötig|Keine Einwilligung nötig|Werbe-Newsletter an neue Interessenten;Tracking-Cookies für Werbung;Foto eines Azubis auf der Webseite|Lieferadresse für die bestellte Ware;Warenkorb-Cookie;Lohnabrechnung
+Spam|Phishing|Unerwünschte Werbung per Mail;Lästig, aber meist nur Reklame|Gibt sich als deine Bank aus;Fragt dringend nach deiner PIN
+Datenschutz|Datensicherheit|Schützt Menschen vor Missbrauch ihrer Daten;Steht in der DSGVO;Einwilligung einholen|Schützt Daten aller Art vor Verlust;Backup und Firewall;Schutz vor Feuer im Serverraum
+Offline-Backup|Online-Backup|Wird nach der Kopie abgezogen;Ransomware kommt nicht heran|Ist ständig verbunden;Kann mitverschlüsselt werden
+@BWL
+Aktiva|Passiva|Linke Seite der Bilanz;Maschinen;Bankguthaben;Wofür wurde Geld verwendet?;Forderungen;Vorräte|Rechte Seite der Bilanz;Eigenkapital;Darlehen;Woher kommt das Geld?;Verbindlichkeiten;Rückstellungen
+Anlagevermögen|Umlaufvermögen|Gebäude;Firmenwagen;Server im Betrieb;Bleibt lange im Betrieb;Patent|Kassenbestand;Ware im Regal;Forderungen an Kunden;Wechselt ständig;Bankguthaben
+Eigenkapital|Fremdkapital|Einlage der Gründerin;Gehört den Eigentümern;Einbehaltener Gewinn;Muss nicht zurückgezahlt werden|Bankdarlehen;Offene Lieferantenrechnung;Muss zurückgezahlt werden;Kostet oft Zinsen
+Fixkosten|Variable Kosten|Miete;Versicherung der Halle;Gehalt der Geschäftsleitung;Fallen auch ohne Produktion an|Rohstoffe;Verpackung je Stück;Porto je Paket;Steigen mit der Menge
+Einzelkosten|Gemeinkosten|Holz für einen Tisch;Direkt dem Produkt zuzuordnen;Gehäuse je Gerät|Hausmeister;Strom der Verwaltung;Werden über Zuschläge verteilt
+Aufwand|Ertrag|Löhne;Miete;Abschreibung;Zinsen für das Darlehen|Verkaufserlöse;Erhaltene Zinsen;Mieteinnahmen;Provision, die wir bekommen
+Bilanz|GuV|Vermögen und Kapital;Stichtag 31. Dezember;Zeigt Aktiva und Passiva|Aufwendungen und Erträge;Ganzer Zeitraum;Zeigt Gewinn oder Verlust
+Forderung|Verbindlichkeit|Der Kunde schuldet uns Geld;Wir bekommen noch Geld;Steht auf der Aktivseite|Wir schulden dem Lieferanten Geld;Wir müssen noch zahlen;Steht auf der Passivseite
+Gewinn|Umsatz|Erlöse minus Kosten;Bleibt am Ende übrig;Kann negativ werden|Menge mal Preis;Gesamte Verkaufserlöse;Kosten sind noch nicht abgezogen
+Absatz|Umsatz|500 Stück;Verkaufte Menge;Wird in Stück gemessen|10.000 €;Wert der Verkäufe;Wird in Euro gemessen
+Netto|Brutto|Ohne Umsatzsteuer;100 € bei einem Endpreis von 119 €;Damit rechnen Betriebe untereinander|Mit Umsatzsteuer;Preisschild im Laden;119 € bei 100 € vor Steuer
+Rabatt|Skonto|Nachlass wegen großer Menge;Für Stammkunden;Wird zuerst abgezogen|Nachlass für schnelle Zahlung;2 % innerhalb von 10 Tagen;Wird nach dem Rabatt abgezogen
+Zinsen|Tilgung|Preis für geliehenes Geld;Kosten des Kredits;Zählt als Aufwand|Rückzahlung der Schuld;Verringert das Darlehen;Ist kein Aufwand
+Investition|Finanzierung|Geld verwenden;Eine Maschine kaufen;Wofür?|Geld beschaffen;Einen Kredit aufnehmen;Woher?
+Innenfinanzierung|Außenfinanzierung|Gewinn im Betrieb lassen;Geld aus eigener Kraft;Verkauf alter Maschinen|Bankkredit;Neue Gesellschafterin zahlt ein;Ausgabe neuer Aktien
+Kauf|Leasing|Man wird Eigentümer;Einmal viel zahlen;Steht im eigenen Anlagevermögen|Monatliche Raten für die Nutzung;Rückgabe am Ende;Schont zunächst die Liquidität
+Liquidität|Rentabilität|Rechnungen pünktlich zahlen;Genug Geld auf dem Konto;Fehlt sie, droht die Insolvenz|Gewinn im Verhältnis zum Kapital;Lohnt sich der Einsatz?;Wird in Prozent angegeben
+Kostenstelle|Kostenträger|Wo fallen Kosten an?;Abteilung Versand;Werkstatt|Wofür fallen Kosten an?;Produkt A;Kundenauftrag 17
+Kostenart|Kostenstelle|Welche Kosten sind es?;Personalkosten;Materialkosten|In welcher Abteilung?;Lager;Verwaltung
+Soll|Ist|Geplanter Wert;Ziel für das Jahr;Budget laut Plan|Tatsächlicher Wert;Gemessenes Ergebnis;Wirkliche Ausgaben
+Produktivität|Wirtschaftlichkeit|Stück je Arbeitsstunde;Menge im Verhältnis zum Einsatz|Ertrag geteilt durch Aufwand;Über 1 ist gut;Rechnet mit Euro
+Deckungsbeitrag|Gewinn|Preis minus variable Kosten;Hilft, die Fixkosten zu bezahlen|Alle Kosten sind abgezogen;Deckungsbeiträge minus Fixkosten
+Über der Gewinnschwelle|Unter der Gewinnschwelle|Der Betrieb macht Gewinn;Deckungsbeiträge größer als Fixkosten|Der Betrieb macht Verlust;Fixkosten sind noch nicht gedeckt
+Inventur|Inventar|Zählen, messen, wiegen;Eine Tätigkeit;Mitarbeiter im Lager mit Scanner|Verzeichnis aller Werte;Eine Liste;Ergebnis des Zählens
+Abschreibung|Zinsen|Wertverlust einer Maschine;Verteilt den Kaufpreis auf Jahre|Entgelt an die Bank;Prozentsatz auf das Darlehen
+Beleg|Buchung|Rechnung auf Papier;Quittung;Nachweis für einen Vorgang|Eintrag im System;Soll an Haben;Folgt auf den Nachweis
+Gewinn|Verlust|Erträge größer als Aufwendungen;Eigenkapital steigt|Aufwendungen größer als Erträge;Eigenkapital sinkt
+Kurzfristig|Langfristig|Offene Rechnung in 30 Tagen;Überzogenes Konto|Darlehen über 10 Jahre;Hypothek auf das Gebäude
+Ja, abschreiben|Nein, nicht abschreiben|Firmenwagen;Produktionsmaschine;Büroeinrichtung|Grundstück;Bankguthaben;Verkaufsware
+Stückkosten sinken|Stückkosten steigen|Bei gleicher Miete mehr Stück herstellen;Material wird günstiger|Die Maschine ist nur halb ausgelastet;Rohstoffe werden teurer
+@Beschaffung
+Anfrage|Bestellung|Was würde das kosten?;Unverbindlich;An mehrere Lieferanten zugleich|Bitte liefern Sie 20 Stück;Verbindlich;Der Einkauf entscheidet sich
+Angebot|Anfrage|Kommt vom Lieferanten;Nennt Preis und Lieferzeit;Ist bindend, wenn nichts anderes dabeisteht|Kommt vom Einkauf;Bittet um Preise;Verpflichtet zu nichts
+Lieferschein|Rechnung|Liegt im Paket;Zeigt, was geliefert wurde;Hilft beim Zählen der Ware|Fordert Geld;Nennt das Zahlungsziel;Zeigt die Umsatzsteuer
+Rabatt|Skonto|Mengennachlass;Für treue Kunden;Wird vom Listenpreis abgezogen|Zahlung in 10 Tagen;Belohnt schnelles Zahlen;Wird vom Zieleinkaufspreis abgezogen
+Listeneinkaufspreis|Bezugspreis|Preis im Katalog;Start der Kalkulation;Vor allen Abzügen|Mit Versandkosten;Ende der Einkaufskalkulation;Preis, bis die Ware im Lager liegt
+Zieleinkaufspreis|Bareinkaufspreis|Nach Abzug des Rabatts;Vor Abzug des Skontos|Nach Abzug des Skontos;Vor den Bezugskosten
+Abziehen|Hinzurechnen|Rabatt;Skonto;Bonus des Lieferanten|Fracht;Transportversicherung;Zoll
+Meldebestand|Mindestbestand|Jetzt nachbestellen!;Verbrauch in der Lieferzeit plus Reserve;Der höhere der beiden Werte|Eiserne Reserve;Nur für Notfälle;Fängt Lieferverzug ab
+Höchstbestand|Mindestbestand|Mehr passt nicht ins Lager;Obergrenze|Untergrenze;Darf im Normalfall nicht unterschritten werden
+A-Artikel|C-Artikel|Wenige Teile, hoher Wert;Server;Genau disponieren|Viele Teile, geringer Wert;Schrauben;Einfach auf Vorrat kaufen
+X-Artikel|Z-Artikel|Gleichmäßiger Verbrauch;Gut vorhersehbar|Schwankt stark;Kaum vorhersehbar
+Just in Time|Vorratshaltung|Lieferung genau zum Bedarf;Kaum Lagerkosten;Stau bringt die Produktion zum Stehen|Volle Regale;Hohe Lagerkosten;Sicher bei Lieferproblemen
+FIFO|LIFO|Zuerst rein, zuerst raus;Gut für Joghurt;Alte Ware geht zuerst|Zuletzt rein, zuerst raus;Kies auf einer Halde;Neue Ware geht zuerst
+Kaufvertrag|Mietvertrag|Man wird Eigentümer;Ware gegen Geld;Bleibt für immer beim Kunden|Nutzung auf Zeit;Rückgabe am Ende;Monatliche Zahlung für das Büro
+Werkvertrag|Dienstvertrag|Erfolg geschuldet;Fertige Webseite;Reparatur, die gelingen muss|Tätigkeit geschuldet;Beratung nach Stunden;IT-Schulung
+Garantie|Gewährleistung|Freiwillig;Versprechen des Herstellers;Bedingungen legt der Hersteller fest|Gesetzlich;Zwei Jahre bei Neuware;Gilt gegenüber dem Verkäufer
+Eigentum|Besitz|Gehört mir rechtlich;Käuferin nach der Übergabe;Darf es verkaufen|Habe es gerade in der Hand;Mieter einer Wohnung;Geliehenes Buch
+Lieferverzug|Zahlungsverzug|Ware kommt zu spät;Der Verkäufer ist schuld|Geld kommt zu spät;Der Käufer ist schuld;Mahnung an den Kunden
+Mangelhafte Lieferung|Lieferverzug|Monitor hat einen Riss;Falsche Farbe geliefert;Zu wenig Stück im Karton|Termin ist verstrichen;Paket ist noch nicht da;Mahnung an den Lieferanten
+Nacherfüllung|Rücktritt|Reparatur;Neues Gerät statt des defekten;Kommt zuerst|Ware zurück, Geld zurück;Erst nach erfolgloser Frist
+Eigenfertigung|Fremdbezug|Make;Eigenes Team programmiert;Wissen bleibt im Haus|Buy;Standardsoftware kaufen;Lieferant übernimmt die Arbeit
+Ein Lieferant|Mehrere Lieferanten|Single Sourcing;Hohe Abhängigkeit;Oft bessere Mengenrabatte|Multiple Sourcing;Ausfall lässt sich ausgleichen;Mehr Aufwand beim Einkauf
+Hoher Lagerumschlag|Niedriger Lagerumschlag|Ware liegt kurz;Wenig Kapital gebunden|Ware liegt lange;Ladenhüter
+Bedarf ermitteln|Ware prüfen|Beginn des Einkaufs;Wie viele Laptops brauchen wir?|Nach der Anlieferung;Kartons zählen;Schäden notieren
+Muss-Kriterium|Kann-Kriterium|Fehlt es, fällt das Angebot raus;Unverzichtbar;K.-o.-Kriterium|Schön, wenn es da ist;Bringt nur Zusatzpunkte;Verzichtbar
+Quantitativ|Qualitativ|Preis in Euro;Lieferzeit in Tagen;Lässt sich messen|Freundlicher Service;Guter Ruf;Lässt sich nur einschätzen
+Privatkauf|Handelskauf|Azubi kauft ein Handy für sich;14 Tage Widerruf im Onlineshop|Betrieb kauft bei einem Großhändler;Ware sofort prüfen und rügen
+Frei Haus|Ab Werk|Verkäufer zahlt den Transport;Lieferung bis zur Tür|Käufer zahlt den gesamten Transport;Abholung beim Hersteller
+Bestellmenge groß|Bestellmenge klein|Weniger Bestellungen im Jahr;Höhere Lagerkosten;Mehr Mengenrabatt|Häufige Bestellungen;Geringe Lagerkosten;Mehr Bestellkosten
+Gültiger Vertrag|Kein Vertrag|Angebot und passende Annahme;Bestellung und Bestätigung stimmen überein|Nur eine Anfrage;Bestellung zu anderem Preis ohne Antwort;Werbeprospekt im Briefkasten
+Lizenz|Kauf|Nutzungsrecht an Software;Zehn Plätze für ein Jahr|Eigentum am Laptop;Schreibtisch gegen Rechnung
+@Prozesse
+Kernprozess|Unterstützungsprozess|Brot backen in der Bäckerei;Bringt direkt Geld ein;Kundenauftrag abwickeln;Produkt herstellen|IT-Support im Haus;Lohnabrechnung;Kantine;Gebäudereinigung
+Führungsprozess|Kernprozess|Strategie festlegen;Ziele planen;Jahresbudget beschließen|Ware versenden;Kunden beliefern;Dienstleistung erbringen
+Input|Output|Eingehende Bestellung;Rohstoff;Kommt in den Prozess hinein|Fertige Ware;Versandtes Paket;Ergebnis des Prozesses
+Ist-Prozess|Soll-Prozess|So läuft es heute;Wird beobachtet und aufgenommen;Enthält die Schwachstellen|So soll es künftig laufen;Wird geplant;Enthält die Verbesserungen
+Bearbeitungszeit|Liegezeit|Jemand arbeitet am Antrag;Formular wird ausgefüllt;Bringt den Vorgang voran|Antrag wartet im Postkorb;Niemand arbeitet daran;Reine Wartezeit
+Medienbruch|Doppelerfassung|Vom Papier in den PC;Ausdrucken, unterschreiben, einscannen|Dieselbe Adresse in zwei Systemen eingeben;Zweimal dieselben Daten tippen
+Startereignis|Endereignis|Dünner Kreis;Bestellung ist eingegangen;Beginn des Ablaufs|Dicker Kreis;Paket ist versendet;Schluss des Ablaufs
+Aufgabe|Gateway|Rechteck mit runden Ecken;Rechnung prüfen;Tätigkeit|Raute;Entscheidung;Verzweigung des Weges
+Exklusives Gateway|Paralleles Gateway|Raute mit X;Genau ein Weg;Entweder oder|Raute mit Plus;Alle Wege gleichzeitig;Lager und Buchhaltung starten zusammen
+Pool|Lane|Ganzes Unternehmen;Eigener Kasten für den Kunden|Abteilung im Unternehmen;Bahn im großen Kasten
+Sequenzfluss|Nachrichtenfluss|Durchgezogener Pfeil;Reihenfolge im selben Pool|Gestrichelter Pfeil;Verbindet zwei Pools;E-Mail an den Kunden
+ERP|CRM|Für das ganze Unternehmen;Einkauf, Lager und Buchhaltung;Plant Ressourcen|Für Kundenkontakte;Gesprächsnotizen mit Interessenten;Hilft dem Vertrieb
+DMS|ERP|Verwaltet Dokumente;Findet eingescannte Verträge;Versionen einer Datei|Bucht Wareneingänge;Plant Material;Verbindet alle Abteilungen
+OCR|RPA|Macht aus einem Scan lesbaren Text;Erkennt Buchstaben|Software-Roboter;Klickt wie ein Mensch;Überträgt Daten zwischen Masken
+EDI|E-Mail|Systeme tauschen Bestellungen automatisch aus;Festes Datenformat ohne Abtippen|Mensch schreibt an Mensch;Freier Text
+Automatisieren|Von Hand lassen|Tausend gleiche Buchungen im Monat;Klare Regeln, immer gleich;Tägliche Sicherung|Kommt einmal im Jahr vor;Heikles Kundengespräch;Jeder Fall ist anders
+KVP|Großer Umbau|Viele kleine Schritte;Dauerhaft;Vorschläge vom Team|Einmal alles neu;Kompletter Neubeginn in kurzer Zeit
+Plan|Check|Ziel festlegen;Erster Schritt im PDCA|Ergebnis prüfen;Dritter Schritt im PDCA
+Do|Act|Maßnahme ausprobieren;Zweiter Schritt im PDCA|Standard anpassen;Vierter Schritt im PDCA
+Ishikawa|Pareto|Fischgräte;Sammelt Ursachen;Mensch, Maschine, Material, Methode|80 zu 20;Sortiert nach Häufigkeit;Wenige Ursachen, viele Fehler
+Internes Audit|Externes Audit|Eigene Mitarbeiter prüfen;Vorbereitung auf die Zertifizierung|Fremde Prüfer kommen;Führt zum Zertifikat
+Nacheinander|Parallel|Erst prüfen, dann bezahlen;Erst bestellen, dann liefern|Rechnung schreiben, während verpackt wird;Verkürzt die Durchlaufzeit
+Wertschöpfend|Verschwendung|Produkt montieren;Kunde beraten|Unterlagen suchen;Auf Freigabe warten;Doppelt eintippen
+Schnittstelle|Engpass|Übergabe zwischen Abteilungen;Hier gehen leicht Informationen verloren|Langsamste Stelle;Hier stauen sich Aufträge
+Widerstand|Akzeptanz|„Das haben wir immer so gemacht“;Neue Software wird gemieden|„Das spart mir Zeit“;Neue Software wird gern genutzt
+Hilft beim Wandel|Schadet beim Wandel|Früh informieren;Schulung anbieten;Fragen ernst nehmen|Über Nacht umstellen;Sorgen ignorieren;Gerüchte laufen lassen
+Workflow|Datenbank|Antrag wandert von Person zu Person;Freigabe in drei Schritten|Speichert Tabellen;Wird mit SQL abgefragt
+Standardisieren|Individuell lösen|Gleiches Formular für alle;Einheitlicher Ablauf|Sonderanfertigung für einen Kunden;Einmaliger Fall
+Durchlaufzeit|Bearbeitungszeit|Vom Eingang bis zum Abschluss;Enthält auch das Warten|Nur die reine Arbeit;Ohne Warten
+Prozess|Projekt|Wiederholt sich ständig;Tägliche Bestellung|Einmalig;Umzug des Rechenzentrums
+Teilprozess|Gesamtprozess|Rechnung prüfen;Ein Abschnitt|Vom Auftrag bis zum Geldeingang;Enthält alle Schritte
+Messbares Ziel|Vages Ziel|Fehlerquote unter 2 Prozent;Antwort in 4 Stunden|Schneller werden;Kunden irgendwie zufriedener machen
+Papier|Digital|Ordner im Regal;Durchschlag mit Kugelschreiber|Suche nach Stichwort;Mehrere lesen gleichzeitig
+Prozesslandkarte|BPMN-Diagramm|Überblick über alle Prozesse;Haus mit drei Prozessarten|Einzelne Schritte mit Rauten;Zeigt Pools und Lanes
+@Digitalisierung
+Digitalisierung|Digitale Transformation|Papierakte einscannen;Formular als PDF;Ein einzelner Ablauf wird digital|Das ganze Geschäftsmodell ändert sich;Aus Autoverkauf wird Mobilitätsdienst;Kultur und Organisation wandeln sich
+Abo|Einmalkauf|Jeden Monat 10 €;Musik-Streaming;Planbare laufende Einnahmen|Einmal zahlen, behalten;Buch im Laden;Einnahme nur beim Verkauf
+Freemium|Abo|Grundversion gratis, Extras kosten;Gratis starten, später zahlen|Von Anfang an monatlich zahlen;Fester Betrag je Monat
+Pay per Use|Flatrate|Nur genutzte Minuten zahlen;Drucken nach Seitenzahl;E-Scooter je Fahrt|Fester Preis, beliebig viel;Unbegrenzt surfen
+Provision|Werbung|Anteil am vermittelten Verkauf;Plattform behält 10 Prozent|Geld für Anzeigen;Gratis-App mit Bannern
+Klassifikation|Regression|Spam oder kein Spam;Hund oder Katze;Ordnet in Gruppen ein|Umsatz in Euro schätzen;Temperatur vorhersagen;Liefert eine Zahl
+Trainingsdaten|Testdaten|Daraus lernt das Modell;Der größere Teil der Daten|Damit wird das Modell geprüft;Bisher unbekannte Beispiele
+Bias|Halluzination|Einseitige Daten;Bewerberinnen werden benachteiligt|Erfundene Quelle;Falsche Antwort klingt überzeugend
+IoT|KI|Sensor funkt die Temperatur;Vernetzter Kühlschrank;Dinge im Internet|Erkennt Muster in Bildern;Schreibt Texte;Lernt aus Daten
+Predictive Maintenance|Reparatur nach Ausfall|Sensor warnt vor dem Defekt;Wartung nach Datenlage|Maschine steht schon still;Techniker kommt zu spät
+Stärke|Chance|Eigenes gutes Team;Intern und positiv;Moderne Maschinen im Haus|Wachsender Markt;Extern und positiv;Neues Förderprogramm vom Staat
+Schwäche|Risiko|Veraltete eigene Software;Intern und negativ;Zu wenig Personal|Neuer Konkurrent;Extern und negativ;Strengere Gesetze
+Stärke|Schwäche|Bekannte Marke;Schnelle Lieferung durch eigenes Lager|Hohe Schulden;Lange eigene Lieferzeiten
+Chance|Risiko|Neue Kundengruppe entsteht;Trend passt zum Angebot|Rohstoffe werden knapp;Kunden wandern ab
+Marktdurchdringung|Diversifikation|Alter Markt, altes Produkt;Mehr Werbung für das bekannte Produkt|Neuer Markt, neues Produkt;Größtes Wagnis nach Ansoff
+Marktentwicklung|Produktentwicklung|Altes Produkt, neuer Markt;Bekanntes Produkt erstmals in Polen|Neues Produkt, alter Markt;Zubehör für Stammkunden
+Prototyp|Fertiges Produkt|Zum Ausprobieren;Klickmodell ohne echte Funktion;Früh Fehler finden|Wird an alle verkauft;Voller Funktionsumfang
+MVP|Prototyp|Kleinste nutzbare Version am Markt;Echte Kunden arbeiten damit|Nur zum Testen einer Idee;Aus Papier gebastelt
+Refurbishing|Recycling|Gebrauchten Laptop aufbereiten;Gerät wird weiter benutzt|Kupfer zurückgewinnen;Gerät wird zerlegt
+Reparieren|Neu kaufen|Schont Rohstoffe;Akku tauschen|Mehr Elektroschrott;Altes Gerät wegwerfen
+Green IT|Rebound-Effekt|Server sparsamer betreiben;PCs länger nutzen|Sparsames Gerät läuft dafür doppelt so lange;Einsparung geht wieder verloren
+Plattform|Händler|Bringt Käufer und Verkäufer zusammen;Vermittelt Ferienwohnungen|Kauft Ware und verkauft sie weiter;Hat ein eigenes Lager
+Kundensegment|Wertangebot|Für wen?;Kleine Handwerksbetriebe;Studierende|Welcher Nutzen?;Spart Zeit;Löst ein Problem
+Schlüsselressource|Schlüsselpartner|Eigene Software;Fachpersonal im Haus|Zahlungsdienstleister;Wichtiger Zulieferer
+Kosten|Erlöse|Miete für Server;Gehälter der Entwickler|Einnahmen aus Abos;Verkauf von Lizenzen
+Disruption|Verbesserung|Streaming verdrängt die Videothek;Digitalkamera verdrängt den Film|Etwas schnellerer Drucker;Neues Design der alten App
+KI darf helfen|Mensch muss entscheiden|Texte vorsortieren;Entwurf schreiben;Bilder nach Motiv ordnen|Kündigung aussprechen;Bewerbung endgültig ablehnen;Medizinische Diagnose verantworten
+Guter Prompt|Schwacher Prompt|„Fasse den Text in drei Sätzen für Azubis zusammen“;Nennt Ziel und Zielgruppe|„Mach mal was dazu“;Lässt Ziel und Format offen
+Netzwerkeffekt|Skaleneffekt|Je mehr Nutzer, desto nützlicher;Messenger ohne Freunde ist wertlos|Je mehr Stück, desto billiger je Stück;Fixkosten verteilen sich
+Kunde|Anbieter|Zahlt für die Lösung;Hat ein Problem|Bietet die Lösung an;Verdient Geld damit
+Cloud|Eigener Server|Miete nach Bedarf;Anbieter wartet die Technik|Hoher Kaufpreis am Anfang;Eigenes Team wartet die Technik
+Echter Nutzen|Nur Spielerei|Bestellzeit sinkt um die Hälfte;Weniger Fehler in Rechnungen|Technik, die niemand braucht;App ohne Zweck
+Nachhaltig|Nicht nachhaltig|Geräte sechs Jahre nutzen;Ökostrom im Rechenzentrum;Papierlose Rechnung|Jährlich neue Handys;Bildschirme über Nacht anlassen;Altgeräte im Restmüll
+Big Data|Einzelner Datensatz|Millionen Messwerte pro Stunde;Volume, Velocity, Variety|Eine Kundenadresse;Eine Zeile in der Tabelle
+AR|VR|Blendet Infos in die echte Welt ein;Handy zeigt das Sofa im Wohnzimmer|Komplett künstliche Welt;Brille verdeckt die Umgebung
+Chatbot|Hotline mit Menschen|Antwortet nachts automatisch;Standardfragen in Sekunden|Hört bei Ärger persönlich zu;Löst ungewöhnliche Einzelfälle
+@Datenanalyse
+Median|Mittelwert|Mittlerer Wert der sortierten Reihe;Ausreißer stören kaum;Bei 1, 2, 9 ist es 2|Summe durch Anzahl;Ausreißer verzerren stark;Bei 1, 2, 9 ist es 4;Durchschnitt
+Modalwert|Median|Häufigster Wert;Bei 3, 3, 7 der Wert, der zweimal vorkommt|Teilt die Reihe in zwei Hälften;Dafür musst du zuerst sortieren
+Balkendiagramm|Liniendiagramm|Vier Filialen vergleichen;Rangliste der Produkte|Temperatur über den Tag;Umsatz im Zeitverlauf;Zeigt einen Trend
+Kreisdiagramm|Liniendiagramm|Anteile am Ganzen;Ergibt zusammen 100 Prozent;Marktanteile|Entwicklung über 12 Monate;Aktienkurs
+Säulendiagramm|Kreisdiagramm|Mengen nebeneinander vergleichen;Verkaufte Stück je Monat|Stimmenanteile bei einer Wahl;Kuchenstücke
+CSV|JSON|Eine Zeile je Datensatz;Werte durch Semikolon getrennt;Öffnet sich in Excel|Geschweifte Klammern;Name und Wert als Paar;Kann verschachtelt sein
+XML|JSON|Tags in spitzen Klammern;<name>Meier</name>|Schreibweise mit Doppelpunkt;{"name":"Meier"}
+XML|CSV|Öffnendes und schließendes Tag;DTD beschreibt den Aufbau|Erste Zeile enthält oft Spaltennamen;Kann keine Verschachtelung
+GET|POST|Daten abrufen;Webseite laden;Ändert nichts auf dem Server|Daten senden;Neue Bestellung anlegen;Formular abschicken
+200|404|Alles in Ordnung;Anfrage erfolgreich|Seite nicht gefunden;Falsche Adresse eingegeben
+404|500|Fehler in der Anfrage;Tippfehler im Link|Fehler auf dem Server;Programm des Anbieters stürzt ab
+Stichprobe|Grundgesamtheit|200 von 5.000 Kunden;Ausgewählter Teil;Günstiger zu befragen|Alle Kunden;Vollständige Menge;Darüber soll etwas ausgesagt werden
+Repräsentativ|Nicht repräsentativ|Zufällige Auswahl aus allen Kunden;Alle Altersgruppen passend vertreten|Nur Freunde befragt;Nur Besucher der Webseite am Montag
+Text|Zahl|Postleitzahl;Telefonnummer;Artikelnummer mit führender Null|Menge im Lager;Preis;Gewicht in kg
+Extract|Load|Daten aus der Quelle holen;Erster Schritt bei ETL|Daten ins Ziel schreiben;Letzter Schritt bei ETL
+Transform|Extract|Datum umwandeln;Doppelte entfernen;Mittlerer Schritt bei ETL|Export aus dem Shop lesen;Quelle anzapfen
+Korrelation|Ursache|Zwei Werte steigen gemeinsam;Eis und Sonnenbrand im Sommer|Eines bewirkt das andere;Regen macht die Straße nass
+Dashboard|Pivot-Tabelle|Wichtige Kennzahlen auf einen Blick;Ampel für die Leitung|Umsatz nach Region und Monat gruppieren;Felder in Zeilen und Spalten ziehen
+Qualitative Daten|Quantitative Daten|Farbe;Lieblingsmarke;Offene Antwort|Alter;Umsatz;Anzahl der Klicks
+Ausreißer|Normaler Wert|Lieferzeit 90 Tage statt sonst 3;Alter 250|Lieferzeit 4 Tage bei sonst 3;Alter 34
+Spannweite|Mittelwert|Größter minus kleinster Wert;Bei 2, 5, 9 ist es 7|Alle addieren und teilen;Bei 2, 4, 9 ist es 5
+Absolut|Relativ|50 Kunden;1.200 €;Anzahl|5 Prozent;Jeder Vierte;Anteil
+Ein Viertel|Ein Drittel|25 Prozent;0,25;3 von 12|Rund 33 Prozent;4 von 12
+Die Hälfte|Drei Viertel|50 Prozent;0,5;6 von 12|75 Prozent;0,75;9 von 12
+Steigt|Fällt|Von 80 auf 100;Plus 5 Prozent;Linie geht nach oben|Von 100 auf 80;Minus 5 Prozent;Linie geht nach unten
+Mapping|Validierung|„Nachname“ gehört zu „Name“;Felder einander zuordnen|Ist das Datum möglich?;Pflichtfeld ausgefüllt?
+UTF-8|Falsche Kodierung|Umlaute stimmen;Kennt Zeichen aus fast allen Sprachen|„MÃ¼ller“;Fragezeichen statt ä
+Gutes Diagramm|Irreführendes Diagramm|Achsen beschriftet;Einheit angegeben;Skala beginnt bei null|Achse ohne Zahlen;Abgeschnittene Achse übertreibt Unterschiede;Zwanzig Farben im Kreis
+API|CSV-Export|Systeme fragen einander automatisch;Aktuelle Daten auf Abruf|Datei herunterladen;Stand von gestern im Ordner
+Filtern|Sortieren|Nur Kunden aus Köln zeigen;Weniger Zeilen als vorher|Teuerste Artikel nach oben;Gleich viele Zeilen wie vorher
+Summe|Anzahl|2 + 3 + 5 = 10;Gesamter Umsatz|Drei Zahlen in der Liste;Wie viele Bestellungen?
+Primärschlüssel|Beschriftung|Kundennummer;Kommt nur einmal vor|Name des Kunden;Kann doppelt vorkommen
+Strukturiert|Unstrukturiert|Tabelle mit Spalten;Adressliste|Foto;Freier E-Mail-Text;Tonaufnahme
+Kennzahl|Rohdaten|Conversion Rate 3 Prozent;Durchschnittliche Lieferzeit|Protokoll jedes Klicks;Liste aller Messwerte
+Prognose|Ist-Wert|Erwarteter Umsatz im nächsten Jahr;Schätzung|Umsatz vom letzten Monat;Schon gemessen
+Vormonat vergleichen|Vorjahr vergleichen|Februar mit Januar;Kurzfristige Veränderung|Dezember mit Dezember;Weihnachtsgeschäft fair beurteilen
+@Projekte
+Lastenheft|Pflichtenheft|Schreibt der Auftraggeber;Was wird gebraucht?;Kommt zuerst|Schreibt der Auftragnehmer;Wie wird es umgesetzt?;Antwort auf die Wünsche des Kunden
+Offene Frage|Geschlossene Frage|Wie läuft das ab?;Warum ist das wichtig?;Lässt viel erzählen|Haben Sie WLAN?;Reicht Freitag?;Antwort ist Ja oder Nein
+Muss|Kann|Ohne das geht es nicht;Gesetzliche Vorgabe|Wäre schön;Zusätzliche Farbe für das Menü
+Funktional|Nichtfunktional|Rechnung als PDF ausgeben;Passwort zurücksetzen;Was kann das System?|Antwort in zwei Sekunden;Leicht zu bedienen;Wie gut arbeitet das System?
+Projekt|Routine|Einmalig;Neue Software einführen;Hat ein festes Ende|Täglich;Monatliche Lohnabrechnung;Wiederholt sich
+Meilenstein|Arbeitspaket|Wichtiger Zeitpunkt;Dauer null;Konzept ist abgenommen|Aufgabe mit Aufwand;Kleinste Einheit im PSP;Server installieren
+Projektstrukturplan|Gantt-Diagramm|Baum aus Aufgaben;Was ist zu tun?|Balken auf einer Zeitachse;Wann ist es zu tun?
+Netzplan|Gantt-Diagramm|Kästen mit FAZ und FEZ;Zeigt den kritischen Weg durch Rechnen|Länge des Balkens zeigt die Dauer;Kalender mit Balken
+Vorgänger|Nachfolger|Muss vorher fertig sein;Beton gießen vor dem Mauern: das Gießen|Beginnt danach;Streichen nach dem Verputzen: das Streichen
+FAZ|FEZ|Frühester Anfang;Bei parallelen Vorgängern der größte Wert|Frühester Anfang plus Dauer;Frühestes Ende
+SAZ|SEZ|Spätestes Ende minus Dauer;Spätester Anfang|Spätestes Ende;Bei mehreren Nachfolgern der kleinste Anfang
+Kritisch|Nicht kritisch|Puffer ist null;Verspätung verschiebt das Projektende|3 Tage Puffer;Kleine Verspätung stört nicht
+Wasserfall|Scrum|Eine Phase nach der anderen;Anforderungen stehen früh fest;Ergebnis kommt am Ende|Kurze Sprints;Änderungen sind willkommen;Regelmäßig ein nutzbares Ergebnis
+Product Owner|Scrum Master|Ordnet die Wünsche nach Wert;Entscheidet über das Product Backlog|Räumt Hindernisse weg;Achtet auf den Scrum-Ablauf
+Product Backlog|Sprint Backlog|Alle Wünsche an das Produkt;Wird ständig ergänzt|Aufgaben für die nächsten zwei Wochen;Auswahl des Teams
+Sprint Review|Retrospektive|Ergebnis den Kunden zeigen;Es geht um das Produkt|Was machen wir im Team besser?;Es geht um die Zusammenarbeit
+Daily|Sprint Planning|Jeden Tag 15 Minuten;Was behindert mich heute?|Zu Beginn des Sprints;Was schaffen wir in zwei Wochen?
+Kanban|Scrum|Karten wandern über ein Board;WIP-Limit je Spalte;Keine festen Sprints nötig|Feste Rollen;Arbeitet in Sprints
+Black Box|White Box|Code ist unbekannt;Nur Ein- und Ausgabe prüfen|Code ist bekannt;Jeden Zweig im Programm testen
+Modultest|Systemtest|Eine einzelne Funktion;Ganz früh, vom Entwickler|Das ganze Programm;Kurz vor der Abnahme
+Integrationstest|Abnahmetest|Arbeiten zwei Bausteine zusammen?;Test der Schnittstelle|Der Kunde prüft;Danach wird unterschrieben
+Positivtest|Negativtest|Gültige Eingabe;Alter 25 in einem Altersfeld|Ungültige Eingabe;Buchstaben im Preisfeld;Alter −3
+Stakeholder|Projektteam|Nachbarn der Baustelle;Betriebsrat mit Interesse am Ergebnis|Erledigt die Arbeitspakete;Trifft sich täglich zum Umsetzen
+Projektleitung|Auftraggeber|Plant Termine und Aufgaben;Berichtet über den Stand|Bezahlt das Projekt;Nimmt das Ergebnis ab
+Zeit|Kosten|Termin 1. Juni;Drei Wochen Verspätung|Budget 20.000 €;Stundensatz 60 €
+SMART|Nicht SMART|Bis 30. Juni 20 Prozent weniger Tickets;Messbar und mit Termin|Wir wollen besser werden;Irgendwann mehr Kunden
+Eintritt wahrscheinlich|Schaden hoch|Passiert fast jede Woche;Kommt ständig vor|Rechenzentrum brennt ab;Kostet Millionen
+Benutzerhandbuch|Betriebshandbuch|Für Anwender;Wie drucke ich eine Rechnung?|Für Administratoren;Wie starte ich den Server neu?
+Kick-off|Abschluss|Alle lernen sich kennen;Start des Projekts|Lessons Learned;Abnahme und Dank
+Soll|Ist|Geplant: 40 Stunden;Zielwert|Gebraucht: 46 Stunden;Wirklicher Wert
+Gute Folie|Schlechte Folie|Wenige Stichworte;Große Schrift;Ein klares Bild|Ganze Absätze;Hellgrau auf Weiß;Zehn Animationen
+Gesamtpuffer|Freier Puffer|Verschiebt das Projektende nicht;SAZ minus FAZ|Stört den nächsten Vorgang nicht;FAZ des Nachfolgers minus eigenes FEZ
+Interview|Fragebogen|Nachfragen ist sofort möglich;Gespräch mit einer Person|Viele Personen auf einmal;Kreuze auf Papier
+Beobachten|Befragen|Zusehen, wie jemand arbeitet;Zeigt, was wirklich passiert|Meinung erfahren;Gründe erklären lassen
+Aufwand|Dauer|10 Personentage;Fünf Leute, je zwei Tage: zehn|Vom 1. bis 5. März;Balkenlänge im Kalender
+Change Request|Fehler melden|Der Kunde möchte etwas Neues;Neue Funktion nach dem Start|Etwas funktioniert nicht wie vereinbart;Knopf stürzt ab
+@IT-Arbeitsplatz
+RAM|SSD|Leer nach dem Ausschalten;Flüchtig;Hält offene Programme bereit;Meist 16 GB|Bleibt nach dem Ausschalten;Speichert Dateien dauerhaft;Hier liegt Windows;Meist 512 GB
+SSD|HDD|Keine beweglichen Teile;Sehr schnell;Lautlos;Stoßfest|Drehende Scheiben;Günstig je Terabyte;Hörbares Klackern;Empfindlich bei Stößen
+CPU|GPU|Führt Programmbefehle aus;Hauptprozessor;Sitzt im Sockel auf dem Mainboard|Berechnet 3D-Bilder;Grafikprozessor;Hilft beim Videoschnitt
+Mainboard|Netzteil|Verbindet alle Bauteile;Hier steckt der RAM|Liefert den Strom;Wandelt 230 Volt um
+Kühlkörper|Lüfter|Metallrippen;Bewegt sich nicht|Dreht sich;Macht Geräusche;Bewegt Luft
+Eingabe|Ausgabe|Maus;Tastatur;Scanner;Mikrofon|Monitor;Drucker;Lautsprecher;Beamer
+Hardware|Software|Bildschirm;Tastatur;Kann man anfassen|Textprogramm;Betriebssystem;Browser
+Betriebssystem|Anwendung|Windows;Linux;Verwaltet die Hardware|Tabellenkalkulation;Bildbearbeitung;Videoplayer
+HDMI|USB|Bild und Ton zum Fernseher;Anschluss am Beamer|Maus und Tastatur;Speicherstick
+USB-A|USB-C|Eckiger alter Stecker;Passt nur in einer Richtung|Kleiner ovaler Stecker;Passt in beiden Richtungen
+DisplayPort|HDMI|Mehrere Monitore hintereinander;Stecker mit einer abgeschrägten Ecke, oft am PC-Monitor|Standard am Fernseher;Anschluss der Spielkonsole
+Laserdrucker|Tintenstrahldrucker|Toner;Schnell bei viel Text|Patronen mit flüssiger Farbe;Gut für Fotos
+SaaS|IaaS|Fertige Software im Browser;Webmail;Nutzer installiert nichts|Virtueller Server zum Mieten;Betriebssystem selbst pflegen
+SaaS|PaaS|Fertiges CRM online;Für Endanwender|Eigener Code, fremde Umgebung;Für Entwickler
+Public Cloud|Private Cloud|Für viele Firmen;Jeder kann buchen|Nur für ein Unternehmen;Volle Kontrolle
+Cloud|On-Premises|Server beim Anbieter;Laufende Miete|Server im eigenen Haus;Eigene Wartung
+Open Source|Freeware|Quellcode ist offen;Darf verändert werden|Kostenlos, Code bleibt geheim;Darf nicht verändert werden
+Nutzerlizenz|Gerätelizenz|Eine Person, mehrere Geräte;Gehört zu Frau Kaya|Ein PC, mehrere Personen;Gehört zur Kasse 3
+Incident|Service Request|Drucker geht nicht;Etwas ist kaputt|Bitte um eine neue Maus;Wunsch nach einem Konto
+Incident|Problem|Einzelne Störung beheben;Schnell wieder arbeiten|Ursache vieler Störungen suchen;Dauerhaft lösen
+First Level|Second Level|Erster Kontakt an der Hotline;Passwort zurücksetzen|Spezialisten;Übernimmt schwierige Fälle
+Hohe Priorität|Niedrige Priorität|Alle Kassen stehen still;Der Server ist ausgefallen|Hintergrundbild ändern;Ersatzmaus für nächste Woche
+Update|Upgrade|Kleine Fehlerkorrektur;Von 11.2 auf 11.3|Neue Hauptversion;Von 10 auf 11
+Pilotbetrieb|Rollout|Zuerst nur eine Abteilung;Erproben|Alle Filialen bekommen es;Verteilen
+Ergonomisch|Nicht ergonomisch|Oberkante des Monitors auf Augenhöhe;Fenster seitlich;Regelmäßig aufstehen|Fenster direkt hinter dem Monitor;Laptop ohne Zubehör den ganzen Tag;Füße baumeln in der Luft
+1 KB|1 MB|1.000 Byte;Kurze Textdatei|1.000.000 Byte;Foto vom Handy
+1 GB|1 TB|1.000 MB;Ein Film in guter Qualität|1.000 GB;Große Festplatte
+Bit|Byte|0 oder 1;Kleinste Einheit|8 Stück davon;Reicht für einen Buchstaben
+UEFI|Betriebssystem|Startet vor Windows;Legt das Startlaufwerk fest|Zeigt den Desktop;Verwaltet Dateien
+Treiber|Anwendung|Steuert die Grafikkarte an;Verbindet Gerät und System|Schreibt Briefe;Bearbeitet Tabellen
+Full HD|4K|1920 × 1080;Etwa 2 Millionen Pixel|3840 × 2160;Etwa 8 Millionen Pixel
+Büroarbeit|CAD-Arbeitsplatz|Texte und E-Mails;Einfache Grafik reicht|3D-Modelle;Starke Grafikkarte nötig
+Kopieren|Verschieben|Danach gibt es zwei Dateien;Strg + C|Danach gibt es eine Datei;Strg + X
+Thin Client|Workstation|Wenig eigene Leistung;Programme laufen auf dem Server|Sehr viel eigene Leistung;Für Videoschnitt
+Garantiefall melden|Selbst beheben|Neuer Laptop mit Pixelfehlern;Netzteil brennt nach einer Woche durch|Kabel steckt nicht;Papier im Drucker fehlt
+@Netzwerke
+LAN|WAN|Netz im Bürogebäude;Netz zu Hause;Kleine Fläche|Verbindet Städte;Das Internet ist das größte;Standorte in drei Ländern
+Kabel|Funk|Ethernet;Kaum störanfällig;Glasfaser|WLAN;Bluetooth;Wände schwächen das Signal
+Switch|Router|Verbindet Geräte im selben Netz;Arbeitet mit MAC-Adressen;Viele Anschlüsse im Büroschrank|Verbindet verschiedene Netze;Arbeitet mit IP-Adressen;Weg ins Internet
+Access Point|Repeater|Bringt Funkgeräte ins Kabelnetz;Hängt per Kabel am Switch|Verstärkt ein vorhandenes Funknetz;Braucht oft nur eine Steckdose
+Glasfaser|Kupferkabel|Überträgt Licht;Viele Kilometer am Stück;Unempfindlich gegen elektrische Störungen|Überträgt elektrische Signale;Patchkabel am PC;Bei Ethernet meist höchstens 100 Meter
+IPv4|IPv6|192.168.1.10;32 Bit;Vier Zahlen mit Punkten;10.0.0.5|2001:db8::1;128 Bit;Blöcke mit Doppelpunkten;fe80::1
+Private IP|Öffentliche IP|192.168.0.7;10.4.4.4;172.16.8.1;192.168.178.20|8.8.8.8;93.184.216.34;1.1.1.1;172.40.1.1
+IP-Adresse|MAC-Adresse|10.0.0.12;Kann sich je nach Netz ändern|00:1A:2B:3C:4D:5E;Gehört zur Netzwerkkarte;Vom Hersteller vergeben
+Netzadresse|Broadcastadresse|192.168.1.0 im /24-Netz;Erste Adresse im Netz|192.168.1.255 im /24-Netz;Letzte Adresse im Netz;Erreicht alle im Netz
+/24|/25|254 Geräte möglich;255.255.255.0|126 Geräte möglich;255.255.255.128
+/26|/27|62 Geräte möglich;255.255.255.192|30 Geräte möglich;255.255.255.224
+/28|/30|14 Geräte möglich;255.255.255.240|2 Geräte möglich;255.255.255.252
+Gleiches Netz|Anderes Netz|192.168.1.5/24 und 192.168.1.90/24;10.0.0.3/8 und 10.9.9.9/8;192.168.1.10/25 und 192.168.1.100/25|192.168.1.5/24 und 192.168.2.5/24;192.168.1.10/25 und 192.168.1.200/25;10.0.0.3/24 und 10.0.1.3/24
+DHCP|DNS|Vergibt IP-Adressen automatisch;Adresse auf Zeit;Fehlt er, erscheint 169.254.x.x|Übersetzt Namen in IP-Adressen;Telefonbuch des Internets;www.beispiel.de wird zur Zahl
+HTTP|HTTPS|Port 80;Ohne Verschlüsselung|Port 443;Mit TLS;Fürs Onlinebanking Pflicht
+SMTP|IMAP|E-Mails senden;Zwischen zwei Mailservern|E-Mails auf mehreren Geräten lesen;Ordner bleiben auf dem Server
+IMAP|POP3|Mails bleiben auf dem Server;Handy und PC zeigen dasselbe|Mails werden abgeholt und oft gelöscht;Eignet sich für ein einzelnes Gerät
+SSH|Telnet|Verschlüsselte Fernwartung;Port 22|Unverschlüsselte Fernwartung;Veraltet und unsicher
+Client|Server|Stellt Anfragen;Browser auf dem Laptop|Beantwortet Anfragen;Stellt Webseiten bereit;Läuft meist rund um die Uhr
+Bandbreite|Latenz|100 Mbit/s;Wie viel passt durch?|20 Millisekunden;Wie lange dauert die Reaktion?;Wichtig bei Videoanrufen und Spielen
+Mbit/s|MB|Tempo der Leitung;Steht im Internetvertrag|Größe einer Datei;Speicherbedarf eines Fotos
+8 Mbit/s|80 Mbit/s|1 MB pro Sekunde;10 MB in 10 Sekunden|10 MB pro Sekunde;100 MB in 10 Sekunden
+TCP|UDP|Prüft, ob alles ankommt;Gut für Downloads;Baut eine Verbindung auf|Schnell, ohne Bestätigung;Gut für Sprachanrufe;Keine Garantie für die Ankunft
+Unicast|Broadcast|An genau ein Gerät;Webseite an deinen PC|An alle im Netz;DHCP-Anfrage „Ist hier ein Server?“
+Stern|Ring|Alle Kabel gehen zu einem Switch;Fällt ein Kabel aus, laufen die anderen weiter|Jedes Gerät hat zwei Nachbarn;Daten laufen im Kreis
+Physische Maschine|Virtuelle Maschine|Eigenes Gehäuse;Steht im Serverschrank|Datei auf dem Host;Lässt sich in Sekunden kopieren;Teilt sich Hardware
+Container|Virtuelle Maschine|Teilt den Kernel des Hosts;Startet in Sekundenbruchteilen;Docker|Hat ein eigenes Betriebssystem;Braucht mehr Speicher;Läuft auf einem Hypervisor
+NAS|Externe Festplatte|Speicher im Netzwerk;Viele Nutzer zugleich|Hängt per USB an einem PC;Nur ein Rechner greift direkt zu
+RAID 0|RAID 1|Schnell, aber ohne Schutz;Voller Speicherplatz nutzbar|Spiegelt die Daten;Halber Speicherplatz nutzbar;Eine Platte darf ausfallen
+RAID 5|RAID 6|Eine Platte darf ausfallen;Mindestens drei Platten|Zwei Platten dürfen ausfallen;Mindestens vier Platten
+RTO|RPO|Wie lange darf der Ausfall dauern?;In vier Stunden läuft alles wieder|Wie viele Daten dürfen verloren gehen?;Bestimmt den Abstand der Backups
+USV|Failover|Batterie im Serverraum;Überbrückt einen Stromausfall|Zweiter Server übernimmt;Ersatzleitung springt ein
+Skalieren nach oben|Skalieren in die Breite|Mehr RAM in denselben Server;Stärkere CPU einbauen|Zweiter Server daneben;Last auf mehrere Rechner verteilen
+PoE|WLAN|Strom über das Netzwerkkabel;Kamera ohne eigenes Netzteil|Daten per Funk;SSID und Passwort
+VPN|Gast-WLAN|Homeoffice mit Zugriff auf das Firmennetz;Verschlüsselter Tunnel|Besucher ohne Zugriff auf das Firmennetz;Nur Internet für Kunden
+Standardgateway|DNS-Server|Führt aus dem eigenen Netz hinaus;Meist die Adresse des Routers|Kennt die Adresse zum Namen;Ohne ihn klappt nur die IP-Eingabe
+ping|ipconfig|Ist das Gerät erreichbar?;Misst die Antwortzeit|Zeigt die eigene IP-Adresse;Zeigt das eingestellte Gateway
+Kabel prüfen|DNS prüfen|Lämpchen am Anschluss ist aus;Kein Netz, auch nicht im Haus|IP-Adresse geht, Name geht nicht;Webseite nur über Zahlen erreichbar
+WPA3|Offenes WLAN|Verschlüsselt mit Passwort;Aktueller Standard für Funknetze|Jeder kann ohne Passwort hinein;Im Café ohne Schutz
+@Software
+Variable|Konstante|Wert darf sich ändern;Punktestand im Spiel;Zähler in einer Schleife|Wert bleibt gleich;Pi;Anzahl der Tage je Woche
+Integer|String|42;Anzahl der Kinder;Damit wird gerechnet|"Hallo";Postleitzahl 01067;Name einer Person
+Boolean|Integer|wahr oder falsch;Ist bezahlt?;Nur zwei Werte|−7;1.000;Alter in Jahren
+Float|Integer|3,75;Preis in Euro und Cent;Kommazahl|12 Stück;Ganze Zahl;Anzahl der Zimmer
+Verzweigung|Schleife|if;Wenn es regnet, nimm einen Schirm;Entscheidung|for;Wiederhole zehnmal;while;Für jeden Artikel im Korb
+Zählschleife|Bedingte Schleife|Genau zehn Durchläufe;for i von 1 bis 10|Solange das Passwort falsch ist;Anzahl vorher unbekannt
+Sequenz|Verzweigung|Erst A, dann B, dann C;Jeder Schritt wird ausgeführt|A oder B;Nur ein Zweig wird ausgeführt
+Klasse|Objekt|Bauplan;Beschreibt alle Autos allgemein|Das rote Auto von Mia;Konkretes Exemplar;Wird aus dem Bauplan erzeugt
+Attribut|Methode|Farbe des Autos;Kontostand;Eigenschaft|bremsen();einzahlen();Fähigkeit
+Vererbung|Kapselung|Hund erbt von Tier;Unterklasse übernimmt Eigenschaften|Daten sind nach außen geschützt;Zugriff nur über Methoden
+Compiler|Interpreter|Übersetzt alles vor dem Start;Erzeugt eine Programmdatei|Übersetzt während der Ausführung;Führt Zeile für Zeile aus
+Quellcode|Maschinencode|Vom Menschen lesbar;Python-Datei|Nullen und Einsen;Direkt für den Prozessor
+Frontend|Backend|Was der Nutzer sieht;Knöpfe und Formulare;Läuft im Browser|Logik auf dem Server;Speichert Daten;Prüft die Anmeldung
+HTML|CSS|Aufbau der Webseite;Überschriften und Absätze|Aussehen der Webseite;Farben und Abstände
+Syntaxfehler|Logikfehler|Klammer vergessen;Programm startet gar nicht|Programm läuft, Ergebnis ist falsch;Plus statt Mal gerechnet
+Klassendiagramm|Aktivitätsdiagramm|Zeigt Attribute und Methoden;Zeigt den Aufbau|Zeigt einen Ablauf;Zeigt Entscheidungen und Schritte
+Akteur|Anwendungsfall|Strichmännchen;Kundin am Automaten|Oval;Geld abheben;Bestellung aufgeben
+Funktion|Parameter|berechneSumme();Wiederverwendbarer Block|Wert in der Klammer;Wird beim Aufruf übergeben
+Parameter|Rückgabewert|Geht in die Funktion hinein;Eingabe|Kommt aus der Funktion heraus;Ergebnis nach return
+UND|ODER|Beide Bedingungen müssen stimmen;Karte und PIN|Eine Bedingung reicht;Bargeld genügt, Karte genügt auch
+Wahr|Falsch|5 > 3;10 = 10;NICHT falsch;7 ≤ 7|3 > 5;4 < 4;1 = 2;9 ≠ 9
+Gerade|Ungerade|Rest 0 bei Division durch 2;128|Rest 1 bei Division durch 2;77
+=|==|Wert zuweisen in Java;x bekommt 5|Zwei Werte vergleichen in Java;Ist x gleich 5?
+Pseudocode|Quellcode|WENN Alter ≥ 18 DANN;Keine feste Sprache|if (alter >= 18) {;Muss die Regeln der Sprache einhalten
+Commit|Merge|Änderungen als Stand speichern;Mit kurzer Nachricht festhalten|Zwei Zweige zusammenführen;Arbeit von zwei Personen vereinen
+Branch|Main|Eigener Zweig für eine neue Funktion;Ausprobieren ohne Risiko|Hauptzweig;Stabiler Stand für alle
+Testen|Debuggen|Fehler finden durch Ausprobieren;Erwartet mit tatsächlich vergleichen|Ursache im Code suchen;Haltepunkt setzen
+Open Source|Proprietär|Code ist einsehbar;Community arbeitet mit|Code ist geheim;Nur der Hersteller ändert
+Standardsoftware|Individualsoftware|Für viele Kunden gemacht;Sofort verfügbar;Günstiger|Für einen Betrieb gemacht;Passt genau;Dauert länger
+Web-App|Native App|Läuft im Browser;Keine Installation|Kommt aus dem App-Store;Speziell für Android gemacht
+Gute Benennung|Schlechte Benennung|anzahlKunden;berechneRabatt|x7;machMal;abc
+Kommentar|Anweisung|Erklärung für Menschen;Wird nicht ausgeführt|Wird ausgeführt;Verändert einen Wert
+Array|Einzelne Variable|Liste mit 12 Monatswerten;Zugriff über eine Nummer|Ein Name;Ein Alter
+Erstes Element|Letztes Element|Index 0 in Java;Anfang der Liste|Index Länge minus 1;Ende der Liste
+Endlosschleife|Endet sicher|while (true) ohne Abbruch;Zähler wird nie erhöht|for von 1 bis 5;Zähler steigt bis zur Grenze
+Agil entwickeln|Nach festem Plan|Alle zwei Wochen etwas zeigen;Wünsche ändern sich oft|Alles steht vorher fest;Abnahme erst ganz am Ende
+Barrierefrei|Nicht barrierefrei|Bild mit Alternativtext;Bedienung mit der Tastatur|Rot und Grün ohne Text;Winzige graue Schrift
+Usability|Performance|Leicht zu verstehen;Knopf ist sofort zu finden|Lädt in einer Sekunde;Schafft 1.000 Anfragen
+Ergebnis 7|Ergebnis 9|1 + 2 × 3;15 − 8;14 ÷ 2|(1 + 2) × 3;3 × 3;18 ÷ 2
+ASCII|Unicode|Nur 128 Zeichen;Kennt kein ä|Kennt fast alle Schriften;Enthält Emojis
+API|GUI|Schnittstelle für Programme;Antwortet oft mit JSON|Oberfläche für Menschen;Fenster und Knöpfe
+Update einspielen|Backup einspielen|Sicherheitslücke wird geschlossen;Neue Version verfügbar|Daten sind verloren;Alter Stand muss zurück
+@Datenbanken
+SELECT|INSERT|Daten lesen;Ändert nichts an der Tabelle|Neue Zeile anlegen;Neuer Kunde kommt dazu
+UPDATE|DELETE|Adresse ändern;Zeile bleibt, Wert ändert sich|Zeile entfernen;Alten Kunden löschen
+WHERE|ORDER BY|Zeilen filtern;Nur Kunden aus Köln|Zeilen sortieren;Nach Name von A bis Z
+WHERE|HAVING|Filtert vor dem Gruppieren;Prüft einzelne Zeilen|Filtert nach dem Gruppieren;Nur Gruppen mit mehr als 5 Bestellungen
+GROUP BY|ORDER BY|Zeilen je Stadt zusammenfassen;Umsatz je Kunde|Teuerste Artikel zuerst;Reihenfolge festlegen
+ASC|DESC|A bis Z;1, 2, 3;Aufsteigend|Z bis A;3, 2, 1;Absteigend
+COUNT|SUM|Wie viele Kunden?;Zählt Zeilen|Gesamter Umsatz;Addiert Werte
+MIN|MAX|Billigster Artikel;Frühestes Datum|Teuerster Artikel;Spätestes Datum
+AVG|SUM|Durchschnittspreis;Summe geteilt durch Anzahl|Alle Beträge zusammen;Gesamtmenge im Lager
+INNER JOIN|LEFT JOIN|Nur Zeilen mit Partner;Kunden mit Bestellung|Alle linken Zeilen;Auch Kunden ohne Bestellung
+Primärschlüssel|Fremdschlüssel|Eindeutig in der eigenen Tabelle;Kundennummer in der Tabelle Kunde;Darf nie leer sein|Verweist auf eine andere Tabelle;Kundennummer in der Tabelle Bestellung;Darf mehrfach vorkommen
+Zeile|Spalte|Ein Datensatz;Alle Angaben zu Frau Kaya|Ein Merkmal;Alle Telefonnummern
+1 zu n|n zu m|Ein Kunde, viele Bestellungen;Eine Klasse, viele Schüler;Eine Mutter, viele Kinder|Schüler und Kurse;Artikel und Bestellungen;Autoren und Bücher
+1 zu 1|1 zu n|Person und Personalausweis;Land und Hauptstadt|Abteilung und Mitarbeiter;Verlag und Zeitschriften
+Fremdschlüssel reicht|Zwischentabelle nötig|1 zu n;Kunde und Bestellung|n zu m;Schüler und Kurs;Artikel und Bestellung
+Entität|Attribut|Kunde;Artikel;Rechteck im ER-Modell|Geburtsdatum;Preis;Oval im ER-Modell
+Entität|Beziehung|Lieferant;Rechnung|liefert;bestellt;Raute im ER-Modell
+Stammdaten|Bewegungsdaten|Name des Kunden;Artikelbezeichnung;Ändern sich selten|Bestellung von heute;Lagerzugang;Entstehen ständig neu
+Redundanz|Inkonsistenz|Dieselbe Adresse steht dreimal da;Unnötige Kopien|Zwei verschiedene Adressen für einen Kunden;Daten widersprechen sich
+Normalisiert|Nicht normalisiert|Ort steht nur einmal in der Ort-Tabelle;Ein Wert je Feld|Drei Telefonnummern in einem Feld;Kundenname in jeder Bestellung
+NULL|0|Wert unbekannt;Feld ist leer|Eine echte Zahl;Kontostand ausgeglichen
+IS NULL|= 0|Kunden ohne Telefonnummer finden;Fehlende Werte suchen|Artikel ohne Bestand finden;Wert ist genau null Stück
+LIKE|BETWEEN|Name beginnt mit M;Muster mit %|Preis von 10 bis 20;Datum im März
+LIKE 'M%'|LIKE '%M'|Beginnt mit M;Müller, Maier|Endet auf M;IBM
+DISTINCT|COUNT|Jede Stadt nur einmal;Doppelte ausblenden|Anzahl ermitteln;Liefert eine Zahl
+FROM|SELECT|Aus welcher Tabelle?;Kunde, Artikel, Bestellung|Welche Spalten?;name, ort
+Text|Zahl|Telefonnummer;Postleitzahl;Name|Preis;Menge;Gewicht
+Datum|Text|2026-03-15;Damit lassen sich Tage berechnen|„Mitte März“;Freie Bemerkung
+DELETE|DROP|Löscht Zeilen;Tabelle bleibt stehen|Löscht die ganze Tabelle;Auch der Aufbau ist weg
+Ganz oder gar nicht|Dauerhaft gespeichert|Atomarität;Überweisung: beide Buchungen oder keine|Dauerhaftigkeit;Bleibt auch nach einem Stromausfall
+COMMIT|ROLLBACK|Änderungen endgültig übernehmen;Transaktion war erfolgreich|Änderungen zurücknehmen;Fehler mitten in der Transaktion
+Dublette|Fehlender Wert|Herr Yilmaz steht zweimal im System;Meyer und Meyer, gleiche Adresse|Telefonnummer ist leer;Geburtsdatum nicht erfasst
+Vollständig|Aktuell|Alle Pflichtfelder sind gefüllt;Keine Angabe fehlt|Adresse nach dem Umzug geändert;Preis von heute statt vom Vorjahr
+Plausibel|Unplausibel|Alter 34;Lieferung nach der Bestellung|Alter 340;Lieferung vor der Bestellung;Menge −5
+Relationale Datenbank|Tabellenkalkulation|Viele Nutzer gleichzeitig;SQL;Tabellen mit Beziehungen|Schnelle Rechnung für mich allein;Formel in Zelle B2
+Import|Export|CSV einlesen;Daten kommen hinein|CSV ausgeben;Daten gehen hinaus
+AND|OR|Aus Köln und über 18;Beide Bedingungen gelten|Aus Köln oder Bonn;Eine Bedingung genügt
+> 100|>= 100|101 passt, 100 passt nicht;Mehr als 100|100 passt auch;Mindestens 100
+Tabelle|Abfrage|Speichert Daten;Hat einen festen Aufbau|Liest Daten aus;Beginnt oft mit SELECT
+Index|Backup|Beschleunigt die Suche;Wie ein Stichwortverzeichnis|Schützt vor Datenverlust;Kopie der Datenbank
+Lesen|Schreiben|SELECT;Bericht erstellen|INSERT;UPDATE;Neue Adresse speichern
+@Marketing
+Primärforschung|Sekundärforschung|Eigene Umfrage;Neue Daten erheben;Teurer|Statistik vom Amt nutzen;Vorhandene Daten auswerten;Schneller und billiger
+Quantitativ|Qualitativ|1.000 Personen kreuzen an;Ergebnis in Zahlen;Wie viele?|Langes Gespräch mit 8 Personen;Gründe verstehen;Warum?
+Produkt|Preis|Verpackung;Garantie;Neue Farbe;Qualität|Rabatt;Zahlungsziel;Skonto;Einführungsangebot
+Vertriebsweg|Werbung|Onlineshop;Filiale;Lieferung nach Hause;Großhandel|Anzeige;Social Media;Gewinnspiel;Messeauftritt
+Produktpolitik|Kommunikationspolitik|Neues Modell entwickeln;Service erweitern|Slogan veröffentlichen;Newsletter verschicken
+Preispolitik|Distributionspolitik|Schülerrabatt;Preis um 5 € senken|Eigene Filiale eröffnen;Versandpartner wählen
+B2B|B2C|Hersteller an Händler;Großbestellung einer Firma;Mehrere Personen entscheiden mit|Supermarkt an Familie;Streaming für zu Hause;Kauf aus dem Bauch heraus
+Direkter Vertrieb|Indirekter Vertrieb|Eigener Onlineshop;Hofladen;Kein Händler dazwischen|Über den Großhandel;Buch über die Buchhandlung;Händler verdient mit
+Cross Selling|Upselling|Hülle zum Handy;Passendes Papier zum Drucker;Ergänzt den Kauf|Größeres Modell statt des kleinen;Premium statt Basis;Ersetzt durch etwas Teureres
+Marktpotenzial|Marktvolumen|Höchstens möglicher Absatz;Wenn alle kaufen würden|Tatsächlicher Absatz aller Anbieter;Heutige Größe des Marktes
+Marktanteil|Marktvolumen|Unser Stück vom Kuchen;Wird in Prozent angegeben|Der ganze Kuchen;Umsatz aller Anbieter zusammen
+Zielgruppe|Persona|Frauen von 20 bis 30 in Städten;Viele Menschen mit gemeinsamen Merkmalen|„Lena, 24, joggt gern“;Erfundene Beispielperson mit Namen
+Demografisch|Verhalten|Alter;Einkommen;Wohnort|Kauft jede Woche;Nutzt nur das Handy;Klickt auf Rabatte
+Bestandskunde|Neukunde|Hat schon gekauft;Bekommt ein Treueangebot|Kauft zum ersten Mal;Bekommt einen Willkommensrabatt
+Conversion Rate|Klickrate|Käufer geteilt durch Besucher;3 von 100 bestellen|Klicks geteilt durch Einblendungen;Misst die Wirkung einer Anzeige
+SEO|SEA|Unbezahlte Treffer in der Suche;Wirkt langfristig;Gute Texte und schnelle Seite|Bezahlte Anzeige in der Suche;Wirkt sofort;Kostet je Klick
+Werbung|PR|Bezahlte Anzeige für ein Produkt;Will verkaufen|Pressemitteilung;Ruf des Unternehmens pflegen
+Attention|Action|Auffällige Schlagzeile;Erster Schritt bei AIDA|Kunde klickt auf Kaufen;Letzter Schritt bei AIDA
+Interest|Desire|Kunde will mehr erfahren;Zweiter Schritt bei AIDA|Kunde möchte es haben;Dritter Schritt bei AIDA
+Einführung|Reife|Produkt ist neu und unbekannt;Hohe Werbekosten, wenig Umsatz|Höchster Umsatz;Viele Konkurrenten;Kaum noch Wachstum
+Wachstum|Rückgang|Umsatz steigt stark;Neue Käufer kommen schnell dazu|Umsatz sinkt dauerhaft;Nachfolger steht bereit
+Penetrationspreis|Abschöpfungspreis|Mit niedrigem Preis starten;Schnell viele Kunden|Mit hohem Preis starten;Neues Spitzenhandy zuerst teuer
+Preis steigt|Preis sinkt|Nachfrage höher als Angebot;Knappe Karten für ein Konzert|Angebot höher als Nachfrage;Erdbeeren in der Haupternte
+USP|Slogan|Was nur wir bieten;Einziger Akku mit 10 Tagen Laufzeit|Kurzer Werbespruch;Merksatz am Ende eines Spots
+Offene Frage|Geschlossene Frage|Was gefällt Ihnen?;Warum haben Sie gekauft?|Gefällt es Ihnen?;Note von 1 bis 6?
+Online-Werbung|Offline-Werbung|Banner auf einer Webseite;Influencer;Newsletter|Plakat;Radiospot;Flyer im Briefkasten
+Newsletter erlaubt|Newsletter verboten|Kundin hat ausdrücklich zugestimmt;Double-Opt-in wurde bestätigt|Adresse heimlich gekauft;Kunde hat sich abgemeldet
+Erlaubte Werbung|Irreführende Werbung|Sachlicher Preisvergleich mit Quelle;Rabatt vom echten letzten Preis|Erfundener alter Preis;„Nur heute“, aber jeden Tag
+Panel|Einmalige Umfrage|Dieselben Personen immer wieder;Zeigt Veränderungen über Monate|Befragung an einem Tag;Kein Vergleich über die Zeit
+Experiment|Beobachtung|Zwei Preise gezielt testen;A/B-Test|Zusehen, wo Kunden stehen bleiben;Laufwege zählen
+Marktnische|Massenmarkt|Kleine besondere Zielgruppe;Schuhe für Linkshänder|Fast alle kaufen es;Zahnpasta;Mineralwasser
+Reichweite|Umsatz|10.000 Menschen sahen die Anzeige;Wie viele wurden erreicht?|10.000 € eingenommen;Wie viel wurde verkauft?
+Kundenbindung|Neukundengewinnung|Treuepunkte;Geburtstagsgutschein|Freunde werben;Werbung in einer neuen Stadt
+Reklamation gut gelöst|Reklamation schlecht gelöst|Zuhören und Lösung anbieten;Zügig Ersatz schicken|Kunden warten lassen;Schuld beim Kunden suchen
+Marke|Produkt|Name und Logo;Steht für ein Versprechen|Laufschuh Größe 42;Das, was man kauft
+Hoher Preis passt|Niedriger Preis passt|Luxusuhr;Einzigartige Handarbeit|Günstige Eigenmarke;Massenware mit vielen Anbietern
+Landingpage|Impressum|Seite zu genau einer Kampagne;Großer Knopf „Jetzt testen“|Name und Anschrift des Anbieters;Gesetzliche Pflichtangabe
+Sortiment breit|Sortiment tief|Viele verschiedene Warengruppen;Kaufhaus|Viele Varianten einer Warengruppe;Fachgeschäft nur für Schrauben
+@WiSo
+Ausbilder|Auszubildender|Erklärt und zeigt;Trägt Verantwortung für das Lernen|Führt den Ausbildungsnachweis;Muss sorgfältig lernen
+Pflicht des Betriebs|Pflicht des Azubis|Ausbildungsmittel bezahlen;Vergütung zahlen;Für die Schule freistellen|Betriebsgeheimnisse wahren;Zur Berufsschule gehen;Weisungen befolgen
+Betrieb|Berufsschule|Ausbildungsrahmenplan;Praktische Arbeit|Rahmenlehrplan;Lernfelder;Zeugnis über Fächer
+Probezeit|Nach der Probezeit|Kündigung ohne Frist und ohne Grund;Höchstens vier Monate|Azubi kann mit vier Wochen Frist den Beruf aufgeben;Betrieb braucht einen wichtigen Grund
+BBiG|Jugendarbeitsschutzgesetz|Regelt die Berufsausbildung;Gilt für Azubis jeden Alters|Schützt Menschen unter 18;Regelt Pausen für Minderjährige
+Betriebsrat|JAV|Vertritt alle Beschäftigten;Schließt Betriebsvereinbarungen|Vertritt Jugendliche und Azubis;Arbeitet mit dem Betriebsrat zusammen
+Tarifvertrag|Betriebsvereinbarung|Gewerkschaft und Arbeitgeberverband;Gilt oft für eine Branche;Regelt Löhne|Betriebsrat und Arbeitgeber;Gilt nur im eigenen Betrieb;Regelt zum Beispiel Gleitzeit
+Gewerkschaft|Arbeitgeberverband|Vertritt Beschäftigte;Fordert höhere Löhne;Ruft zum Streik auf|Vertritt Unternehmen;Verhandelt für die Betriebe
+Streik|Aussperrung|Beschäftigte legen die Arbeit nieder;Mittel der Gewerkschaft|Arbeitgeber lässt niemanden arbeiten;Mittel der Arbeitgeber
+Krankenversicherung|Unfallversicherung|Grippe;Zahnarzt;Operation am Blinddarm|Sturz im Betrieb;Unfall auf dem Weg zur Arbeit;Berufskrankheit
+Rentenversicherung|Arbeitslosenversicherung|Geld im Alter;Erwerbsminderung|Job verloren;Kurzarbeitergeld;Hilfe bei der Stellensuche
+Pflegeversicherung|Krankenversicherung|Dauerhaft Hilfe beim Anziehen;Pflegegrad|Medikamente;Arztbesuch
+Betrieb zahlt allein|Betrieb und Beschäftigte zahlen|Unfallversicherung;Beitrag zur Berufsgenossenschaft|Rentenversicherung;Arbeitslosenversicherung;Krankenversicherung
+Brutto|Netto|Lohn vor Abzügen;Steht im Vertrag|Lohn auf dem Konto;Nach Steuern und Sozialabgaben
+Lohnsteuer|Sozialversicherung|Geht an den Staat;Hängt von der Steuerklasse ab|Rente, Kranken, Pflege, Arbeitslosigkeit;Sichert gegen Lebensrisiken ab
+Monopol|Polypol|Ein Anbieter;Kaum Auswahl für Kunden|Viele Anbieter, viele Nachfrager;Wochenmarkt;Starker Wettbewerb
+Oligopol|Monopol|Wenige große Anbieter;Mobilfunknetze;Tankstellen|Nur ein einziger Anbieter;Kein Wettbewerb
+Angebot|Nachfrage|Was Verkäufer anbieten;Händler bringt Ware auf den Markt|Was Käufer haben wollen;Kundin sucht ein Fahrrad
+Angebotsüberhang|Nachfrageüberhang|Regale bleiben voll;Preis ist zu hoch;Käufermarkt|Ware ist sofort ausverkauft;Preis ist zu niedrig;Verkäufermarkt
+Inflation|Deflation|Preise steigen;Geld verliert an Wert|Preise sinken auf breiter Front;Käufer warten ab
+Aufschwung|Abschwung|Mehr Aufträge;Firmen stellen ein|Weniger Aufträge;Kurzarbeit nimmt zu
+Boom|Rezession|Volle Auslastung;Arbeitskräfte sind knapp|Wirtschaft schrumpft;Viele Entlassungen
+Einzelunternehmen|GmbH|Eine Person haftet privat;Kein Mindestkapital;Inhaberin entscheidet allein|Haftung mit dem Gesellschaftsvermögen;25.000 € Stammkapital;Geschäftsführer handelt für sie
+AG|GmbH|Aktien;Vorstand;50.000 € Grundkapital|Geschäftsführung;Gesellschafterversammlung;25.000 € Stammkapital
+Komplementär|Kommanditist|Haftet voll;Führt die KG|Haftet nur mit seiner Einlage;Führt die Geschäfte nicht
+Haftung beschränkt|Haftung unbeschränkt|GmbH;AG;UG|Einzelunternehmen;OHG
+Minimalprinzip|Maximalprinzip|Festes Ziel, wenig Mittel;Von A nach B mit möglichst wenig Benzin|Feste Mittel, viel Ergebnis;Mit 50 € möglichst viel einkaufen
+Ökonomisch|Ökologisch|Gewinn steigern;Kosten senken|CO₂ sparen;Müll vermeiden
+Sozial|Ökologisch|Faire Löhne;Sichere Arbeitsplätze|Weniger Plastik;Strom aus Wind
+Zielkonflikt|Zielharmonie|Billig einkaufen und faire Löhne zahlen;Ein Ziel stört das andere|Strom sparen und Kosten senken;Ein Ziel hilft dem anderen
+Einliniensystem|Matrixorganisation|Jeder hat genau einen Chef;Klare Anweisungen|Zwei Vorgesetzte zugleich;Abteilung und Projekt überschneiden sich
+Stelle|Abteilung|Aufgaben für eine Person;Kleinste Einheit im Organigramm|Mehrere Personen unter einer Leitung;Vertrieb
+Unterweisung|Gefährdungsbeurteilung|Mitarbeitern Gefahren erklären;Wird regelmäßig wiederholt|Gefahren am Arbeitsplatz ermitteln;Kommt vor den Schutzmaßnahmen
+Verbot|Gebot|Rundes Schild mit rotem Rand und Strich;Rauchen nicht erlaubt|Rundes blaues Schild;Schutzbrille tragen
+Warnung|Rettung|Gelbes Dreieck;Vorsicht, Strom|Grünes Schild;Notausgang;Erste Hilfe
+Ordentliche Kündigung|Fristlose Kündigung|Mit Frist;Vertrag endet nach vier Wochen|Nach Diebstahl;Wichtiger Grund nötig;Sofort
+Abmahnung|Kündigung|Warnung bei Fehlverhalten;Das Arbeitsverhältnis läuft weiter|Beendet das Arbeitsverhältnis;Nur schriftlich wirksam
+Unter 18|Ab 18|Jugendarbeitsschutz gilt;Höchstens 40 Stunden pro Woche;Eltern unterschreiben den Vertrag mit|Voll geschäftsfähig;Arbeitszeitgesetz gilt
+Rechtsfähig|Geschäftsfähig|Beginnt mit der Geburt;Auch ein Baby hat Rechte|Ab 18 voll;Verträge allein schließen
+Reduzieren|Recyceln|Weniger verbrauchen;Verpackung weglassen|Glas einschmelzen;Altpapier verwerten
+Bruttoinlandsprodukt|Inflationsrate|Wert aller Güter und Dienste im Land;Misst die Wirtschaftsleistung|Misst den Anstieg der Preise;Warenkorb
+@IT-Sicherheit
+Notiz im Safe|Notiz am Monitor|Sicherer Ort für einen Notfall-Code|Jeder im Büro kann sie lesen
+Interner Angriff|Externer Angriff|Ein Mitarbeiter kopiert Daten;Täter hat schon einen Zugang|Hacker aus dem Internet;Täter muss erst eindringen
+@BWL
+Kreditor|Debitor|Lieferant, dem wir Geld schulden;Offene Rechnung für unseren Einkauf|Kunde, der uns Geld schuldet;Offene Rechnung für unseren Verkauf
+Abwarten|Zahlungserinnerung|Rechnung ist in fünf Tagen fällig;Zahlungsziel läuft noch|Rechnung ist seit zwei Wochen fällig;Kunde hat das Zahlungsziel überschritten
+Vermögen steigt|Vermögen sinkt|Neue Maschine geschenkt bekommen;Gewinn bleibt im Betrieb|Maschine verliert an Wert;Ware wird gestohlen
+Direkt zuordenbar|Nicht direkt zuordenbar|Akku im Handy;Stoff für ein Hemd|Miete der Verwaltung;Gehalt der Buchhaltung
+119 €|107 €|100 € netto mit 19 Prozent;Regelsatz auf 100 €|100 € netto mit 7 Prozent;Ermäßigter Satz auf 100 €
+10 €|20 €|10 Prozent von 100 €;5 Prozent von 200 €;2 Prozent von 500 €|10 Prozent von 200 €;5 Prozent von 400 €;2 Prozent von 1.000 €
+Fix|Variabel|Grundgebühr beim Telefon;Leasingrate;Kfz-Versicherung|Benzin;Akkordlohn;Provision je Verkauf
+@Beschaffung
+Kaufmännischer Rabatt|Barzahlungsnachlass|Aktion im Frühling;Ab 100 Stück 8 Prozent|3 Prozent bei Zahlung in 7 Tagen;Skonto
+80 €|90 €|100 € minus 20 Prozent;160 € zum halben Preis|100 € minus 10 Prozent;Drei Viertel von 120 €
+98 €|95 €|100 € minus 2 Prozent Skonto;102 € minus 4 €|100 € minus 5 Prozent Rabatt;90 € plus 5 € Fracht
+Bestellen|Noch warten|Bestand 40, Meldebestand 50;Bestand ist auf den Meldebestand gefallen|Bestand 90, Meldebestand 50;Lager ist voll
+Meldebestand 60|Meldebestand 100|10 am Tag, 5 Tage, 10 Reserve;20 am Tag, 2 Tage, 20 Reserve|20 am Tag, 4 Tage, 20 Reserve;10 am Tag, 8 Tage, 20 Reserve
+Nettopreis|Bruttopreis|Damit vergleicht der Betrieb Angebote;Vorsteuer ist nicht enthalten|Enthält 19 Prozent Umsatzsteuer;Preis für Endkunden
+Regional einkaufen|Weltweit einkaufen|Kurze Lieferwege;Weniger CO₂ beim Transport|Oft günstigere Preise;Zoll und lange Lieferzeit
+Rüge sofort|Rüge später möglich|Kratzer, den man beim Auspacken sieht;Karton ist aufgerissen|Versteckter Mangel, der erst nach Wochen auffällt;Fehler zeigt sich erst im Betrieb
+Leasing|Miete|Lange feste Laufzeit für ein Auto;Oft mit Kaufoption am Ende|Beamer nur für einen Tag;Kurzfristig kündbar
+Preis je Stück|Gesamtpreis|5 €;Damit vergleicht man Packungen|5 € mal 40 Stück;Steht unten auf der Rechnung
+Hohe Punktzahl|Hohe Gewichtung|Angebot erfüllt das Kriterium sehr gut;9 von 10|Kriterium ist besonders wichtig;50 Prozent
+@Prozesse
+Tätigkeit|Ereignis|Paket packen;Angebot schreiben;Kunden anrufen|Paket ist angekommen;Frist ist abgelaufen;Zahlung ist eingegangen
+Entscheidung|Aufgabe|Ist die Ware auf Lager?;Betrag über 500 €?|Lieferschein drucken;Bestand buchen
+SCM|CRM|Steuert die Kette der Lieferanten;Vom Rohstoff bis zum Händler|Pflegt Beziehungen zu Kunden;Erinnert an den nächsten Anruf
+Warenwirtschaft|Lohnabrechnung|Bestand sinkt nach dem Verkauf;Artikel nachbestellen|Gehälter berechnen;Steuer für Beschäftigte abführen
+BI|Groupware|Berichte aus vielen Datenquellen;Umsatz als Diagramm für die Leitung|Gemeinsamer Kalender;Chat und Dateien im Team
+10 Minuten|30 Minuten|5 Minuten arbeiten, 5 Minuten warten;Eine halbe Stunde minus 20 Minuten|10 Minuten arbeiten, 20 Minuten warten;Dreimal 10 Minuten nacheinander
+Kürzer|Länger|Schritte gleichzeitig ausführen;Liegezeiten streichen|Zusätzliche Unterschrift verlangen;Unterlagen per Post schicken
+Digitale Unterschrift|Papierunterschrift|Freigabe von unterwegs;Kein Ausdruck nötig|Füller;Original muss per Post kommen
+Ursache|Wirkung|Drucker hat kein Papier;Kollegin wurde nicht eingewiesen|Rechnung wird nicht gedruckt;Antrag wird falsch ausgefüllt
+@Digitalisierung
+E-Rechnung|PDF-Rechnung|Strukturierte Daten nach festem Standard;Software liest sie direkt ein;XRechnung|Bild einer Rechnung;Mensch oder OCR muss sie lesen
+Automatisch|Manuell|Rechnung wird beim Versand erzeugt;Sensor löst Bestellung aus|Zahlen aus dem Fax abtippen;Liste mit Stift führen
+Generative KI|Taschenrechner|Schreibt jedes Mal etwas anders;Kann sich irren|Rechnet immer gleich;Folgt festen Regeln
+Überwachtes Lernen|Unüberwachtes Lernen|Beispiele mit richtiger Lösung;Fotos mit dem Etikett „Hund“|Findet Gruppen ohne Vorgabe;Daten ohne Etikett
+Sensor|Aktor|Misst die Temperatur;Erkennt Bewegung|Schaltet die Heizung ein;Öffnet das Ventil
+Smart Home|Industrie 4.0|Licht per App zu Hause;Heizung lernt den Tagesablauf|Maschinen in der Fabrik sprechen miteinander;Bauteil meldet seinen Fertigungsstand
+Homeoffice|Büro|Videokonferenz vom Küchentisch;Arbeitsweg entfällt|Treffen an der Kaffeemaschine;Gemeinsamer Drucker auf dem Flur
+Ja, digitalisieren|Lieber nicht|Häufig und immer gleich;Viele Tippfehler durch Abschreiben|Kommt alle zehn Jahre vor;Teurer als der gesamte Nutzen
+Daten freigeben|Daten schützen|Öffnungszeiten;Wetterdaten der Stadt|Kundenliste;Gehälter;Baupläne des neuen Produkts
+Blockchain|Zentrale Datenbank|Viele Teilnehmer speichern dieselbe Kette;Nachträgliche Änderung fällt auf|Ein Betreiber verwaltet alles;Eine Stelle kann Einträge ändern
+Wearable|Desktop-PC|Smartwatch zählt Schritte;Wird am Körper getragen|Steht unter dem Schreibtisch;Braucht einen eigenen Monitor
+@Datenanalyse
+Mittelwert 5|Mittelwert 6|4, 5, 6;3, 7;5, 5, 5|4, 6, 8;2, 10;5, 7
+Median 4|Median 5|1, 4, 9;4, 4, 7;2, 4, 5|1, 5, 9;3, 5, 100;5, 5, 6
+10 Prozent|20 Prozent|5 von 50;12 von 120;0,1|10 von 50;0,2;Jeder Fünfte
+Spannweite 4|Spannweite 8|Von 3 bis 7;1, 2, 5|Von 2 bis 10;1, 4, 9
+Tortenstück größer|Tortenstück kleiner|30 Prozent statt 20;Halber Kuchen statt Viertel|5 Prozent statt 15;Ein Achtel statt ein Viertel
+Trend|Einzelner Ausschlag|Zwölf Monate leicht steigend;Jedes Jahr etwas weniger|Ein einziger Rekordtag;Nur am Montag Stromausfall
+@Projekte
+Risiko senken|Risiko abwälzen|Zweiten Server bereitstellen;Mitarbeiter früher schulen|Versicherung abschließen;Vertragsstrafe mit dem Lieferanten vereinbaren
+Vermeiden|Akzeptieren|Unsichere Technik gar nicht erst einsetzen;Gefährliche Aufgabe streichen|Kleines Risiko bewusst hinnehmen;Schaden wäre nur 5 €
+FEZ 7|FEZ 9|FAZ 3, Dauer 4;FAZ 0, Dauer 7;FAZ 5, Dauer 2|FAZ 4, Dauer 5;FAZ 6, Dauer 3;FAZ 0, Dauer 9
+Puffer 0|Puffer 3|FAZ 4, SAZ 4;FEZ 8, SEZ 8|FAZ 4, SAZ 7;FEZ 5, SEZ 8
+6 Personentage|10 Personentage|Zwei Personen, drei Tage;Sechs Personen, ein Tag|Fünf Personen, zwei Tage;Eine Person, zehn Tage
+Einwand|Zustimmung|„Das ist mir zu teuer“;„Ich sehe da ein Problem“|„Genau so machen wir es“;„Der Termin passt mir“
+Ich-Botschaft|Du-Vorwurf|„Ich habe den Plan nicht verstanden“;„Mir fehlt noch eine Angabe“|„Du erklärst immer schlecht“;„Nie hältst du dich an Termine“
+Moderation|Präsentation|Alle kommen zu Wort;Ergebnisse gemeinsam sammeln|Eine Person stellt vor;Folien zeigen das Ergebnis
+Forming|Storming|Team lernt sich kennen;Alle sind noch höflich|Erste Konflikte;Streit um Rollen
+Performing|Norming|Team arbeitet eingespielt;Höchste Leistung|Team vereinbart Regeln;Streit legt sich
+Protokoll|Agenda|Hält fest, was beschlossen wurde;Entsteht im Treffen|Zeigt, worüber gesprochen wird;Kommt vor dem Treffen
+@IT-Arbeitsplatz
+16:9|4:3|Heutiger Fernseher;1920 × 1080|Alter Röhrenmonitor;1024 × 768
+60 Hz|144 Hz|Üblicher Büromonitor;60 Bilder pro Sekunde|Flüssige Bilder beim Spielen;144 Bilder pro Sekunde
+Tabelle nutzen|Textprogramm nutzen|Reisekosten addieren;Umsätze sortieren|Brief schreiben;Bewerbung verfassen
+PDF|DOCX|Sieht überall gleich aus;Fertig zum Verschicken|Leicht weiter zu bearbeiten;Datei eines Textprogramms
+JPG|PNG|Kleines Foto mit etwas Qualitätsverlust;Kein durchsichtiger Hintergrund|Ohne Qualitätsverlust;Kann durchsichtig sein
+.exe|.jpg|Startet ein Programm;Vorsicht im E-Mail-Anhang|Bilddatei;Urlaubsfoto
+Strg + Z|Strg + S|Rückgängig machen;Letzten Schritt aufheben|Speichern;Arbeit sichern
+Neustart|Neuinstallation|Erster Versuch bei hängendem Programm;Dauert zwei Minuten|Letzter Ausweg;Programme müssen neu eingerichtet werden
+Zwei Geräte|Ein Gerät|PC und eigenständiger Monitor|Notebook;All-in-One-PC;Tablet
+Partition|Ordner|Laufwerk D: auf derselben Platte;Eigener Bereich mit eigenem Dateisystem|„Urlaub 2026“;Sortiert Dateien
+Selbst lösen|Eskalieren|Passwort zurücksetzen;Papierstau|Unbekannter Fehler auf dem Server;Vereinbarte Frist läuft gleich ab
+Freundlich|Unfreundlich|„Ich kümmere mich darum“;„Darf ich kurz nachfragen?“|„Das ist nicht mein Problem“;„Können Sie nicht lesen?“
+@Netzwerke
+2 Geräte|14 Geräte|/30-Netz;255.255.255.252|/28-Netz;255.255.255.240
+Ports 80 und 443|Ports 25 und 143|Webseiten;HTTP und HTTPS|E-Mail;SMTP und IMAP
+@Datenbanken
+Fremdschlüssel gültig|Fremdschlüssel ungültig|Bestellung gehört zu einem vorhandenen Kunden;Kundennummer 5 gibt es|Bestellung verweist auf gelöschten Kunden;Kundennummer 99 fehlt in der Tabelle Kunde
+2 Zeilen|3 Zeilen|LIMIT 2;Zwei von drei Kunden kommen aus Köln, Filter Köln|Drei Städte bei GROUP BY ort;DISTINCT bei Köln, Bonn, Ulm, Bonn
+Zählt NULL mit|Zählt NULL nicht mit|COUNT(*)|COUNT(telefon);AVG(preis)
+Spaltenname|Tabellenname|vorname;preis_netto;Steht hinter SELECT|Steht hinter FROM;Steht hinter INSERT INTO
+Struktur ändern|Inhalt ändern|CREATE TABLE;ALTER TABLE;Neue Spalte anlegen|INSERT;UPDATE;Neuen Preis eintragen
+Zugriff für alle|Zugriff nur für wenige|Preisliste im Shop;Öffentlicher Katalog|Gehaltstabelle;Passwort-Hashes
+@Software
+Merge-Konflikt|Kein Konflikt|Zwei Personen ändern dieselbe Zeile;Von Hand entscheiden|Zwei Personen ändern verschiedene Dateien;Git führt automatisch zusammen
+Nebenbedingung|Funktion|Muss auf alten PCs laufen;Darf höchstens 50 MB groß sein|Soll Rechnungen drucken;Soll Kontakte suchen
+x = 6|x = 8|x = 5, dann x = x + 1;x = 3, dann x = x × 2;x = 10, dann x = x − 4|x = 4, dann x = x × 2;x = 9, dann x = x − 1;x = 16, dann x = x ÷ 2
+3 Durchläufe|4 Durchläufe|for i von 1 bis 3;i = 0, solange i < 3|for i von 1 bis 4;i = 0, solange i < 4
+Alpha-Version|Release|Früh und voller Fehler;Nur für interne Tester|Fertig für alle;Offiziell veröffentlicht
+@Marketing
+2 Prozent|5 Prozent|2 von 100 Besuchern kaufen;10 von 500 Besuchern kaufen|5 von 100 Besuchern kaufen;25 von 500 Besuchern kaufen
+Marktanteil 10 Prozent|Marktanteil 25 Prozent|1 Mio. von 10 Mio.;50 von 500 Geräten|1 Mio. von 4 Mio.;50 von 200 Geräten
+Impulskauf|Geplanter Kauf|Kaugummi an der Kasse;Spontan und günstig|Neues Auto;Lange verglichen
+Social Media|Fachzeitschrift|Junge Privatkunden erreichen;Nutzer kommentieren sofort|Ingenieure in Betrieben erreichen;Erscheint gedruckt jeden Monat
+Vorteil nennen|Merkmal nennen|„Du sparst jeden Tag eine Stunde“;„Du musst nie wieder tippen“|„Hat 8 Kerne“;„Wiegt 1,2 kg“
+Messe|Onlineshop|Produkt anfassen;Persönliches Gespräch am Stand|Tag und Nacht einkaufen;Bewertungen lesen
+Käuferin|Nutzer|Mutter bezahlt das Spielzeug;Entscheidet über das Geld|Kind spielt damit;Arbeitet jeden Tag mit dem Produkt
+Marktsegmentierung|Marktsättigung|Markt in Gruppen teilen;Familien, Singles, Senioren getrennt ansprechen|Fast jeder hat das Produkt schon;Kaum noch neue Käufer
+@WiSo
+Wahlrecht zur JAV|Kein Wahlrecht zur JAV|17-jährige Azubi;16-jährige Aushilfe im Betrieb|45-jähriger Meister;Kundin des Betriebs
+@Netzwerke
+FTP|HTTP|Dateien auf einen Server laden;Übertragung ganzer Ordner|Webseiten anzeigen;Der Browser nutzt es
+2,4 GHz|5 GHz|Kommt besser durch Wände;Größere Reichweite, langsamer|Schneller, kürzere Reichweite;Mehr freie Kanäle
+Bluetooth|WLAN|Kopfhörer am Handy;Sehr kurze Entfernung|Ganze Wohnung mit Internet;Viele Geräte an einem Access Point
+Hub|Switch|Schickt alles an alle Anschlüsse;Heute veraltet|Schickt nur an das richtige Gerät;Merkt sich MAC-Adressen
+Internet|Intranet|Für alle Menschen offen;Öffentliche Webseiten|Nur für Beschäftigte;Kantinenplan der Firma
+Upload|Download|Foto in die Cloud laden;Vom eigenen Gerät ins Netz|Film auf das Handy laden;Vom Netz auf das eigene Gerät
+@WiSo
+Vollzeit|Teilzeit|40 Stunden pro Woche;Übliche volle Arbeitszeit|20 Stunden pro Woche;Halbe Stelle
+Befristet|Unbefristet|Vertrag endet am 31. Dezember;Vertretung für ein Jahr|Kein Enddatum im Vertrag;Endet durch Kündigung oder Rente
+Mutterschutz|Elternzeit|Sechs Wochen vor der Geburt;Schützt die Schwangere|Bis zu drei Jahre je Kind;Auch für Väter
+Qualifiziertes Zeugnis|Einfaches Zeugnis|Bewertet Leistung und Verhalten;Hilft mehr bei der Bewerbung|Nur Art und Dauer der Tätigkeit;Ohne Bewertung
+Primärer Sektor|Tertiärer Sektor|Landwirtschaft;Bergbau;Fischerei|Bank;Friseur;IT-Beratung
+Primärer Sektor|Sekundärer Sektor|Wald und Acker;Rohstoffe gewinnen|Autofabrik;Rohstoffe verarbeiten
+Gleichgewichtspreis|Mindestpreis|Angebot und Nachfrage sind gleich groß;Ergibt sich am freien Markt|Legt der Staat fest;Darf nicht unterschritten werden
+Arbeitsunfall|Privater Unfall|Finger in der Maschine;Sturz auf dem direkten Weg zur Arbeit|Beim Fußball am Sonntag;Sturz im eigenen Garten
+@Datenanalyse
+Stichtag|Zeitraum|Lagerbestand am 31. Dezember;Kontostand heute|Umsatz im ganzen März;Besucher von Januar bis Juni
+Pflichtfeld|Freiwilliges Feld|Ohne Eingabe geht es nicht weiter;Stern hinter der Beschriftung|Bemerkung;Darf leer bleiben

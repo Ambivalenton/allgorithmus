@@ -94,6 +94,21 @@ class FlowTest {
         else q.right.forEach { tag("option-$it") }
         settle()
     }
+    /** Plays the quick round on screen: [right] right answers, then [wrong] wrong ones, then the clock runs out. */
+    private fun shower(right:Int,wrong:Int=0,shot:String="") {
+        if(shot.isNotEmpty())render("$shot-Start")
+        tag("shower-start")
+        repeat(right+wrong) { i->
+            if(i==1 && shot.isNotEmpty())render("$shot-Frage")
+            ui.onNodeWithTag(if(i<right)"shower-right" else "shower-wrong").performClick()
+            ui.mainClock.advanceTimeBy(900)
+            settle()
+        }
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(11))
+        ui.waitUntil(10000) { ui.mainClock.advanceTimeBy(100);vm.state.round!!.feedback }
+        settle()
+        if(shot.isNotEmpty())render("$shot-Ergebnis")
+    }
     /** Waits until the rocket has flown its course and the next screen is open. */
     private fun arrive(phase:Phase) {
         ui.waitUntil(10000) { ui.mainClock.advanceTimeBy(100);vm.state.voyage?.phase==phase }
@@ -237,7 +252,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)3456 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)3890 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.voyage==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -457,16 +472,18 @@ class FlowTest {
         arrive(Phase.FIGHT)
         render("Kartentisch")
         var turn=0
+        var showers=0
         while(vm.state.voyage!!.phase==Phase.FIGHT && turn<6) {
             // A sensible player picks the strongest card of the hand.
             val v=vm.state.voyage!!
             val hand=v.fight!!.hand
-            val best=hand.indices.maxBy { i-> val q=vm.mind.byId.getValue(hand[i].id); v.printed(hand[i],q,vm.stars[q.field] ?: 0).let { it.first*it.second } }
+            val best=hand.indices.filter { turn>0 || hand[it].format!=Format.RUSH }.maxBy { i-> val q=vm.mind.byId.getValue(hand[i].id); v.printed(hand[i],q,vm.stars[q.field] ?: 0).let { it.first*it.second } }
             if(best>0)tag("card-$best")
             tap("Karte spielen")
             check(vm.state.round!!.game)
             if(turn==0) { render("Aufgabe");ui.onNodeWithTag("skip").assertDoesNotExist() }
-            solve()
+            val rush=hand[best].format==Format.RUSH
+            if(rush) { showers++;shower(6) } else solve()
             if(turn==0) {
                 render("Zuendbereit")
                 ui.mainClock.autoAdvance=false
@@ -481,13 +498,13 @@ class FlowTest {
                 val ig=vm.state.voyage!!.fight!!.last!!
                 check(ig.correct && !ig.skipped && ig.gain>0 && ig.streak==1)
                 render("Zuendung-Ende")
-            } else tap("Zünden")
+            } else if(!rush)tap("Zünden")
             tap(if(vm.state.voyage!!.phase==Phase.RESULT)"Zur Auswertung" else "Zurück zum Tisch")
             turn++
         }
         val result=vm.state.voyage!!
         check(result.phase==Phase.RESULT && result.outcome!!.won && result.stats.right==turn && result.streak==turn){"phase=${result.phase} won=${result.outcome?.won} right=${result.stats.right} streak=${result.streak} turn=$turn score=${result.fight?.score} target=${result.fight?.target}"}
-        check(vm.mind.history.size==turn && vm.mind.history.all { it.origin=="Reise" && it.certainty==0 })
+        check(vm.mind.history.size==turn-showers && vm.mind.history.all { it.origin=="Reise" && it.certainty==0 })
         render("Auswertung")
         tap("Weiter")
         // Back in the orbit of a planet with moons, a moonless one leads straight to the shop.
@@ -649,6 +666,75 @@ class FlowTest {
         settle()
     }
 
+    @Test fun givingUpAsksInABubbleFirst() {
+        settle()
+        step { launch(Pilot.LUNA,Tour.ENDLESS) }
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
+        settle()
+        tap("Optionen")
+        tag("give-up")
+        ui.onNodeWithTag("give-up-yes").assertIsDisplayed()
+        renderSheet("Aufgeben-Blase")
+        check(vm.state.voyage!!.phase==Phase.MAP)
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        settle()
+        ui.onNodeWithTag("give-up-yes").assertDoesNotExist()
+        check(vm.state.voyage!!.phase==Phase.MAP)
+        tag("give-up")
+        tag("give-up-yes")
+        check(vm.state.voyage?.phase!=Phase.MAP)
+    }
+
+    @Test fun statementsAndQuickRoundsInTheGame() {
+        settle()
+        val subject=vm.mind.showers.first { it.subject=="BWL" }
+        val truth=vm.mind.bank.filter { it.kind==Kind.TRUTH }.maxBy { it.prompt.length }
+        val number=vm.mind.bank.first { it.kind==Kind.NUMBER }
+        val cards=listOf(Card(900,truth.id,Format.TRUTH),Card(901,subject.id,Format.RUSH),Card(902,number.id,Format.NUMBER),Card(903,subject.id,Format.RUSH))
+        val fight=Fight(Stop.SMALL,5000.0,4,4,2,cards,emptyList())
+        step { travel(voyage(7,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.FIGHT,fight=fight,nextUid=950)) }
+        render("Neue-Karten")
+        tap("Karte spielen")
+        ui.onNodeWithText("Selbst schreiben").assertDoesNotExist()
+        check(vm.state.round!!.clock==0 && vm.state.round!!.typed.isEmpty())
+        render("Wahr-Falsch")
+        solve()
+        tap("Zünden")
+        render("Wahr-Falsch-Antwort")
+        check(vm.state.voyage!!.fight!!.last!!.correct)
+        tap("Zurück zum Tisch")
+        render("Neue-Karten-2")
+        tap("Karte spielen")
+        shower(5,2,"Fragenhagel")
+        val ig=vm.state.voyage!!.fight!!.last!!
+        check(ig.correct && ig.card.hits==5 && ig.steps.first().energy==50.0){"${ig.card} ${ig.steps.first()}"}
+        check(vm.mind.history.none { it.id.startsWith("hagel") } && vm.ledger.read().round==vm.state.round)
+        tap("Zurück zum Tisch")
+        // More wrong than right answers count as a mistake, without a revenge card.
+        tag("card-1")
+        tap("Karte spielen")
+        shower(1,3)
+        check(!vm.state.voyage!!.fight!!.last!!.correct && vm.state.voyage!!.revenge.isEmpty())
+    }
+
+    @Test fun quickRoundsInTheQuiz() {
+        settle()
+        step { tune(filter.copy(kinds=setOf(Kind.RUSH),subjects=setOf("BWL"))) }
+        step { quiz() }
+        check(vm.state.round!!.ids.size==1 && vm.state.round!!.typed.isEmpty())
+        step { page=1 }
+        shower(4)
+        check(vm.state.round!!.results==listOf(100))
+        tap("Auswertung")
+        check(vm.state.round!!.done)
+        render("Fragenhagel-Auswertung")
+        step { endQuiz() }
+        step { tune(filter.copy(kinds=setOf(Kind.RUSH,Kind.TRUTH),subjects=emptySet(),count=10)) }
+        step { quiz() }
+        val kinds=vm.state.round!!.ids.map { vm.mind.byId.getValue(it).kind }
+        check(kinds.count { it==Kind.RUSH }==2 && kinds.count { it==Kind.TRUTH }==8){"$kinds"}
+    }
+
     @Test fun workshopChoiceNeedsConfirmationAndKeepsTheSlot() {
         settle()
         val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.SHOP,funds=28,
@@ -681,15 +767,16 @@ class FlowTest {
         tag("route-shop")
         check(vm.state.voyage!!.phase==Phase.SHOP)
         render("Shop-Blasen")
+        val term=moduleByKey.getValue(vm.state.voyage!!.shop!!.offers.first().key).term
         // A module on the counter grows into its bubble and shrinks back into the medium.
         frames("Blase-Modul",60,160,320,900) { ui.onNodeWithTag("offer-0").performClick() }
-        ui.onNodeWithText("Fachbegriff").assertIsDisplayed()
+        ui.onNodeWithText(term).assertIsDisplayed()
         frames("Blase-Modul-zu",60,160,320,900) { ui.onNodeWithContentDescription("Schließen").performClick() }
-        ui.onNodeWithText("Fachbegriff").assertDoesNotExist()
+        ui.onNodeWithText(term).assertDoesNotExist()
         // A smaller good explains itself and can be bought inside its bubble.
         val other=vm.state.voyage!!.shop!!.offers.indexOfFirst { it.kind!=OfferKind.MODULE }
         frames("Blase-Ware",120,900) { ui.onNodeWithTag("offer-$other").performClick() }
-        ui.onNodeWithText("Du ziehst drei",substring=true).assertIsDisplayed()
+        ui.onNodeWithText("Wähle 1 von 3",substring=true).assertIsDisplayed()
         ui.onNodeWithContentDescription("Schließen").performClick()
         settle()
         // A module on board: its bubble offers to sell it.
@@ -697,9 +784,9 @@ class FlowTest {
         ui.onNodeWithText("Verkaufen",substring=true).assertIsDisplayed()
         ui.onNodeWithContentDescription("Schließen").performClick()
         settle()
-        // The badges of the heads-up display explain hulls and Funken.
-        frames("Blase-Huelle",900) { ui.onNodeWithContentDescription("Hüllen",substring=true).performClick() }
-        ui.onNodeWithText("Hüllen",substring=true).assertExists()
+        // The badges of the heads-up display explain lives and Funken.
+        frames("Blase-Huelle",900) { ui.onNodeWithContentDescription("Leben",substring=true).performClick() }
+        ui.onNodeWithText("Leben").assertExists()
     }
 
     @Test @Config(qualifiers="w411dp-h890dp-port-xxhdpi",fontScale=1.3f)
@@ -710,7 +797,7 @@ class FlowTest {
         render("QuizDeckGrosseSchrift")
         // The start key, every filter key with its name and the answer setting stay whole on one screen.
         ui.onNodeWithText("Quiz starten",substring=true).assertIsDisplayed()
-        for(key in listOf("Fächer","Prüfung","Typen","Spiele"))ui.onNodeWithContentDescription(key,substring=true).assertIsDisplayed()
+        for(key in listOf("Fächer","Prüfung","Arten","Spiele"))ui.onNodeWithContentDescription(key,substring=true).assertIsDisplayed()
         ui.onNodeWithText("Antwort").assertIsDisplayed()
         ui.onNodeWithText("Los").assertDoesNotExist()
     }
@@ -1190,9 +1277,9 @@ class FlowTest {
         step {retire()}
         render("Laufbilanz-Abbruch")
         // The placement banner and the highlighted row of the table both show the first place.
-        ui.onNodeWithText("Dein erster Eintrag in der Rangliste.").assertExists()
+        ui.onNodeWithText("Dein erster Eintrag!").assertExists()
         tap("Lokale Rangliste")
-        ui.onNodeWithText("dieser Flug",substring=true).assertExists()
+        ui.onNodeWithText("diese Reise",substring=true).assertExists()
         check(ui.onAllNodesWithText("#1").fetchSemanticsNodes().size==2)
         render("Rangliste")
     }

@@ -1,8 +1,8 @@
 package de.ambivalenton.allgorithmus
 
 enum class Upgrade(val title:String,val price:Int,val text:String) {
-    RANDOM("Impuls",5,"Ein zufälliges Modul an Bord steigt um eine Stufe."),
-    CHOICE("Feinschliff",9,"Sehr selten · Wähle selbst, welches Modul eine Stufe aufsteigt.")
+    RANDOM("Aufwertung",5,"Ein zufälliges Modul steigt eine Stufe auf."),
+    CHOICE("Wahl-Aufwertung",9,"Du wählst, welches Modul eine Stufe aufsteigt.")
 }
 
 /** Prices and steps are independent. Tenths keep e.g. 10 upgrades of ×0.1 exact. */
@@ -14,7 +14,7 @@ internal data class Tuning(val stat:Boost,val tenths:Int) {
 // Score modules improve on their own trigger. Discrete rules keep their original limits
 // (e.g. no endless hands, shields or free rerolls) and convert their benefit into points.
 internal val Owned.tuning:Tuning get()=when(key) {
-    "paragrafenreiter","checkliste","taschenrechner","handbuch","ping"->Tuning(Boost.ENERGY,50)
+    "paragrafenreiter","checkliste","taschenrechner","handbuch","ping","wetterballon","faktencheck"->Tuning(Boost.ENERGY,50)
     "glossar","zehnfinger","lastenheft","kaufvertrag","dienstvertrag","werkvertrag"->Tuning(Boost.ENERGY,30)
     "deckungsbeitrag","cache"->Tuning(Boost.ENERGY,40)
     "reserve"->Tuning(Boost.PER_SWAP,10)
@@ -45,32 +45,27 @@ internal fun Owned.upgradeValue(level:Long=upgrades):String {
     val bonus=rule.extra(level)
     val n=factorText(bonus)
     return when(rule.stat) {
-        Boost.ENERGY->"+$n Energie beim Auslösen"
-        Boost.FOCUS->"+$n Multiplikator beim Auslösen"
+        Boost.ENERGY->"+$n Energie"
+        Boost.FOCUS->"Multiplikator +$n"
         Boost.PER_MODULE->"+$n Energie je Modul"
-        Boost.PER_TURN->"+$n Energie je Restzug"
-        Boost.PER_STACK->"+"+factorText(12+bonus)+" Energie je Treffer im Stapel"
-        Boost.GROWTH->"×"+factorText(1+bonus)+" auf den gesammelten Bonus"
-        Boost.PER_PLAY->"+$n Multiplikator je gespieltem Zug"
+        Boost.PER_TURN->"+$n Energie je übrigem Zug"
+        Boost.PER_STACK->"+"+factorText(12+bonus)+" Energie je Antwort"
+        Boost.GROWTH->"Bonus ×"+factorText(1+bonus)
+        Boost.PER_PLAY->"Multiplikator +$n je Zug"
         Boost.PER_SWAP->"+$n Energie je übrigem Tausch"
-        Boost.PER_CARD->"+$n Multiplikator pro richtiger Karte"
+        Boost.PER_CARD->"Multiplikator +$n"
         Boost.INCOME->"+$n Funken je Kampf"
-        Boost.COPY->"×"+factorText(1+bonus)+" bei erfolgreicher Kopie"
+        Boost.COPY->"Kopie ×"+factorText(1+bonus)
         Boost.FACTOR->when(key) {
-            "zweifaktor","breakeven"->"×"+factorText(2+bonus)
-            "kritischerpfad","kiassistent","pruefungsamt"->"×"+factorText(3+bonus)
-            "schnittstelle","wiederanlauf"->"×"+factorText(1.6+bonus)
-            else->"Faktor +$n beim Auslösen"
+            "zweifaktor","breakeven"->"Multiplikator ×"+factorText(2+bonus)
+            "kritischerpfad","kiassistent","pruefungsamt"->"Multiplikator ×"+factorText(3+bonus)
+            "schnittstelle","wiederanlauf"->"Multiplikator ×"+factorText(1.6+bonus)
+            else->"Multiplikator zusätzlich +$n"
         }
     }
 }
 
-internal fun Owned.upgradePreview():String {
-    val now=if(upgrades>0 || tuning.stat in listOf(Boost.FACTOR,Boost.COPY,Boost.PER_STACK,Boost.GROWTH))upgradeValue()+" → " else ""
-    return "↑${upgrades+1}  "+now+upgradeValue(upgrades+1)
-}
+/** The next level in one short line: "Stufe 3: +10 Energie". */
+internal fun Owned.upgradePreview():String="Stufe ${upgrades+1}: "+upgradeValue(upgrades+1)
 
-internal fun Owned.upgradeDetail():String {
-    val carry=if(tuning.stat==Boost.INCOME)"\nBruchteile werden gesammelt. Guthaben "+factorText(credit/10.0)+" Funken." else ""
-    return (if(upgrades>0)"Ausbau ↑$upgrades · "+upgradeValue()+"\n" else "")+"Nächste Stufe "+upgradePreview()+carry
-}
+internal fun Owned.upgradeDetail():String=(if(upgrades>0)"Stufe $upgrades: "+upgradeValue() else "")

@@ -1,650 +1,351 @@
-@A01|Ordne den beiden Werkstattnotizen je einen passenden Begriff zu.
-CPU|Gehäuse|Eine Komponente führt die Maschinenbefehle der Programme aus.|Vor dem Einbau prüft die Werkstatt die Abmessungen des Towers.
-RAM|Netzteil|Die flüchtige Speicherkapazität reicht für die offenen Programme nicht mehr aus.|Die Stromversorgung muss genügend Leistung für alle Komponenten liefern.
-SSD|Cache|Das Notebook soll lautlos von einem schnellen internen Flash-Speicher starten.|Ein kleiner, schneller Zwischenspeicher nahe dem Prozessorkern verkürzt Zugriffe.
-HDD|Lüfter|Das Archiv nutzt ein Laufwerk mit rotierenden Magnetscheiben.|Ein Rotor saugt kühle Luft ins Gerät.
-GPU|RAM|Der CAD-Platz braucht mehr Leistung für die 3D-Darstellung.|Große Modelle belegen fast den gesamten flüchtigen Speicher für laufende Programme.
-Mainboard|UEFI|Auf der großen Leiterplatte des PCs sitzen Prozessorsockel, Speichersteckplätze und Anschlüsse.|In der Firmware stellt die IT das Startlaufwerk ein.
-Netzteil|Gehäuse|Aus Netzspannung werden die Gleichspannungen für den PC.|Der neue Tower braucht Öffnungen für alle Anschlüsse.
-Kühlkörper|Cache|Metallrippen führen Wärme vom Prozessor ab.|Direkt im Prozessor puffert ein schneller Speicher oft benötigte Werte.
-Cache|Netzteil|Häufig verwendete Daten liegen direkt beim Prozessorkern bereit.|Ein Wandler liefert die erforderlichen Gleichspannungen.
-UEFI|Netzteil|Noch vor dem Betriebssystem wird die Bootreihenfolge eingestellt.|Die Versorgung aus der Steckdose übernimmt ein 500-Watt-Bauteil.
-Gehäuse|RAM|Die neue Grafikkarte ist für den vorhandenen Tower zu lang.|Zusätzliche Speicherriegel sollen das Auslagern verringern.
-Lüfter|RAM|Ein kleiner Rotor transportiert warme Luft nach draußen.|Beim Ausschalten verliert der flüchtige Speicher seinen Inhalt.
-@A02|Wie beschreibst du die beiden Angaben zur Ausstattung fachlich?
-HDMI|Dockingstation|Der Konferenzfernseher hat eine Buchse mit der Aufschrift High Definition Multimedia Interface.|Eine Station bündelt die Anschlüsse für das Notebook.
-DisplayPort|Screenreader|Die Monitoranschlüsse unterstützen eine Reihenschaltung per Multi-Stream Transport.|Eine Sprachausgabe liest fokussierte Bedienelemente vor.
-USB-C|Auflösung|Das Ladekabel hat einen kleinen ovalen USB-Stecker.|Die Anzeige bietet 1920 × 1080 Bildpunkte.
-Dockingstation|Auflösung|Am flexiblen Büroplatz verbindet ein Handgriff den Laptop mit allen Geräten.|Im Datenblatt stehen 2560 Bildpunkte quer und 1440 hochkant.
-Scanner|Skalierung|Handschriftliche Belege sollen als Bilder erfasst werden.|Die Oberfläche wird bei gleicher Pixelzahl auf 150 Prozent vergrößert.
-Beamer|USB-C|Die Präsentation soll groß auf der Leinwand erscheinen.|Der ovale USB-Stecker passt in beiden Richtungen.
-Auflösung|Beamer|Der Bildschirm zeigt 2560 × 1440 Pixel.|Ein Projektionsgerät wirft die Folien an die Wand.
-Bildwiederholrate|Entspiegelung|Das Display arbeitet mit 100 Hz.|Eine matte Oberfläche mindert störende Spiegelbilder.
-Skalierung|Beamer|Schrift und Symbole sollen bei gleicher Pixelzahl um 25 Prozent wachsen.|Die Präsentation wird vom Deckengerät auf die Leinwand projiziert.
-Entspiegelung|Screenreader|Eine matte Beschichtung schwächt Spiegelbilder ab.|Die Menüeinträge sollen akustisch vorgelesen werden.
-Headset|USB-C|Der Support braucht eine Kombination aus Kopfhörer und Mikrofon.|Das Kabel besitzt einen symmetrischen, ovalen USB-Anschluss.
-Screenreader|Scanner|Eine blinde Kollegin navigiert mit Sprachausgabe durch ein Formular.|Papierakten werden eingelesen und als Bilddateien gespeichert.
-@A03|Wähle zu jedem Hinweis aus dem IT-Betrieb den passenden Ausdruck.
-Betriebssystem|Pilotbetrieb|Windows oder Linux soll Anwendungen eine gemeinsame Basis bieten.|Eine einzige Abteilung erprobt die Umstellung im Arbeitsalltag.
-Treiber|Rollout|Der Hersteller liefert die passende Software zur Ansteuerung des Druckers.|Danach verteilt die IT die freigegebene Version an alle Standorte.
-Partition|Betriebssystem|Eine SSD wird in zwei getrennte Bereiche aufgeteilt.|Die grundlegende Systemsoftware verwaltet Prozesse und Speicher.
-Dateisystem|Benutzerprofil|Bei der Formatierung stehen NTFS und exFAT zur Wahl.|Nach der Anmeldung lädt der Rechner individuelle Einstellungen.
-Image|Dateisystem|Ein vorkonfigurierter PC dient als Kopiervorlage für 30 Geräte.|Die Ziellaufwerke sind mit NTFS formatiert.
-Patch|Betriebssystem|Der Hersteller liefert eine gezielte Korrektur für einen Programmfehler.|Linux verwaltet die Hardware und startet die Anwendungen.
-Upgrade|Rollout|Alle Rechner wechseln auf die nächste Hauptversion.|Alle Standorte erhalten danach schrittweise die Freigabeversion.
-Rollback|Rollout|Nach einem fehlerhaften Update wird der alte Stand wieder aktiviert.|Die Verteilung an die gesamte Belegschaft steht noch aus.
-Pilotbetrieb|Rollback|Nur der Einkauf arbeitet probeweise mit der neuen Anwendung.|Bei Fehlern wechselt die IT zum vorherigen Versionsstand zurück.
-Rollout|Image|Nach erfolgreichem Test werden alle Filialen schrittweise umgestellt.|Als Vorlage dient eine vollständige Kopie des Musterrechners.
-Inventarisierung|Rollback|Seriennummer, Standort und Besitzer jedes PCs werden im Bestand erfasst.|Nach einem misslungenen Update wird die Änderung rückgängig gemacht.
-Benutzerprofil|Treiber|Nach der Anmeldung erscheinen das eigene Hintergrundbild und persönliche Einstellungen.|Für den Kartenleser fehlt die gerätespezifische Software.
-@A04|Wie heißen die beiden Modelle für die Nutzung von IT-Diensten oder Software?
-SaaS|Private Cloud|Der Vertrieb nutzt ein fertiges CRM im Browser.|Die zugrunde liegende Cloud ist einer einzigen Firma vorbehalten.
-PaaS|IaaS|Das Team lädt eigenen Code hoch. Der Anbieter pflegt die Laufzeitumgebung.|Eine andere Abteilung mietet nur Rechner, Netz und Speicher.
-IaaS|Freeware|Die Firma mietet virtuelle Rechner und installiert ihr Betriebssystem selbst.|Ein Zusatzprogramm ist gratis, sein Quelltext bleibt geschlossen.
-On-Premises|SaaS|Die Buchhaltungssoftware läuft lokal im eigenen Serverraum.|Die Zeiterfassung bezieht sie als fertigen Online-Dienst.
-Public Cloud|Nutzerlizenz|Ein großer Anbieter stellt standardisierte Cloud-Ressourcen vielen Firmen bereit.|Ein Konto ist fest einer bestimmten Person zugeordnet.
-Private Cloud|Gerätelizenz|Nur ein Unternehmen nutzt die vollständige Cloud-Umgebung.|Die Nutzungserlaubnis gilt ausschließlich für diesen Kassen-PC.
-Hybrid Cloud|Concurrent User|Die interne Cloud greift bei Lastspitzen auf eine öffentliche Cloud zurück.|Für den Preis zählt die Zahl der gleichzeitig aktiven Anwender.
-Open Source|Hybrid Cloud|Die Lizenz erlaubt das Prüfen, Verändern und Weitergeben des Quellcodes.|Die Installation verbindet eigene und öffentliche Cloud-Ressourcen.
-Freeware|Concurrent User|Das Programm ist gratis, der Quellcode bleibt geschlossen.|Für die Bezahlversion zählt die gleichzeitige Nutzung.
-Nutzerlizenz|SaaS|Eine Mitarbeiterin darf die Anwendung auf mehreren Geräten nutzen.|Der Anbieter betreibt und aktualisiert die fertige Büroanwendung.
-Gerätelizenz|Freeware|Ein lizenzierter Terminal-PC wird von drei Schichten benutzt.|Der PDF-Betrachter ist dauerhaft gratis und proprietär.
-Concurrent User|Public Cloud|Von 80 Beschäftigten dürfen höchstens 10 gleichzeitig angemeldet sein.|Die Cloud-Ressourcen stehen grundsätzlich jedem Kunden am Markt offen.
-@A05|Benenne beide Sachverhalte aus Sicht des Servicedesks.
-Ticket|Wissensdatenbank|Ein Hilferuf erhält eine Vorgangsnummer.|Frühere Lösungen sind nach Fehlercode durchsuchbar.
-Incident|Einweisung|Der bisher funktionierende Druckdienst fällt plötzlich aus.|Nach der Reparatur zeigt der Support dem Team die Bedienung.
-Service Request|Wissensdatenbank|Eine Kollegin bestellt über das Portal eine zusätzliche Maus.|Für die Einrichtung gibt es eine Sammlung erprobter Anleitungen.
-Problem|Workaround|Ein Team erforscht die gemeinsame Ursache wiederholter Ausfälle.|Bis zur Lösung leitet die IT Druckaufträge provisorisch um.
-Workaround|Eskalation|Bis zur Reparatur druckt der Einkauf im Nachbarbüro.|Die dauerhafte Lösung übernimmt die nächste Supportstufe.
-Eskalation|Wissensdatenbank|Der Erstkontakt übergibt den Fall an einen Spezialisten.|Die Fachabteilung findet dort eine interne Sammlung von Lösungswegen.
-SLA|Service Request|Der Anbieter sagt vertraglich eine Antwort binnen vier Stunden zu.|Eine Abteilung beantragt regulär zusätzliche Geräte.
-Wissensdatenbank|Problem|Das Team schlägt die erprobten Schritte zu einem Fehlercode nach.|Parallel sucht das Team die gemeinsame Ursache mehrerer Störungen.
-Priorität|Problem|Ein Ausfall aller Kassen wird vor einem defekten Einzelgerät bearbeitet.|Für wiederholte Ausfälle wird die zugrunde liegende Ursache untersucht.
-Abnahmeprotokoll|Priorität|Kunde und Lieferant halten bestandene Tests und Restmängel bei Übergabe fest.|Die Bearbeitungsreihenfolge richtet sich nach Auswirkung und Dringlichkeit.
-Einweisung|Eskalation|Das Team zeigt einer neuen Kollegin den ersten Anmeldevorgang.|Komplexere Fälle werden an den zweiten Supportlevel übergeben.
-Feedback|Wissensdatenbank|Nach Abschluss bewertet der Kunde die Hilfe.|Die häufigsten Lösungen stellt der Support als durchsuchbare Artikel bereit.
-@A06|Wie würdest du diese beiden Punkte bei der Netzplanung bezeichnen?
-LAN|Glasfaser|Die Bürorechner sind innerhalb eines Gebäudes vernetzt.|Der Gebäudeverbund nutzt Lichtimpulse im Kabel.
-WAN|Twisted Pair|Ein Netz verbindet Standorte auf mehreren Kontinenten.|An den Arbeitsplätzen liegen verdrillte Kupferadern.
-WLAN|Twisted Pair|Tablets nutzen im Büro Funk statt Netzwerkkabel.|Die festen PCs nutzen Kupferleitungen mit paarweise verdrehten Drähten.
-Switch|Twisted Pair|Der zentrale Verteiler leitet Ethernet-Frames nach MAC-Adresse weiter.|In jedem Anschlusskabel sind die Adern paarweise verdrillt.
-Access Point|Glasfaser|Ein Deckengerät verbindet Funkclients mit dem kabelgebundenen LAN.|Zwischen den Hallen reisen Daten als Licht durch dünne Glasleiter.
-Repeater|PoE|Ein Funkgerät erweitert die Reichweite durch Wiederholen des Signals.|Das Netzwerkgerät erhält seinen Strom über die Ethernet-Leitung.
-Glasfaser|WLAN|Die Verbindung überträgt Daten optisch zwischen zwei Gebäuden.|Im Gebäude nutzen Tablets das lokale Funknetz.
-Twisted Pair|LAN|Im Kabelmantel liegen vier Paare ineinander verdrehter Drähte.|Die Leitungen verbinden die Rechner des örtlichen Büronetzes.
-PoE|WAN|Das IP-Telefon erhält Energie direkt über das Netzwerkkabel.|Die Zentrale verbindet Niederlassungen in mehreren Ländern.
-Stern|PoE|Alle PCs haben eine eigene Leitung zum selben Verteiler.|Die Telefone brauchen dank Strom über Ethernet kein Steckernetzteil.
-SSID|Repeater|In der WLAN-Liste erscheint der Name „Besucher“.|Ein Gerät wiederholt das Funksignal bis in den Hinterhof.
-VPN|Stern|Das Homeoffice greift durch einen geschützten Tunnel aufs Firmennetz zu.|Im Büro führt jede Leitung zu einem zentralen Knoten.
-@A07|Bestimme für jeden Hinweis den passenden Begriff aus der Adressierung.
-IPv4|Standardgateway|Die Adresse lautet 192.168.3.8.|Externe Ziele erreicht der PC über den voreingestellten Router.
-IPv6|Netzadresse|Eine Adresse beginnt mit 2001:db8 und enthält Doppelpunkte.|192.168.7.0 bezeichnet im /24 das gesamte Subnetz.
-Subnetzmaske|APIPA|Die Angabe 255.255.255.0 trennt Netz- und Hostanteil.|Ohne DHCP-Antwort weist Windows sich 169.254.9.4 selbst zu.
-Standardgateway|Lease|Für externe Ziele wird die Routeradresse 192.168.1.1 eingetragen.|Die zeitlich befristete DHCP-Zuteilung endet morgen.
-Netzadresse|Loopback|Im Netz 192.168.8.0/24 bezeichnet die Endung .0 das gesamte Netz.|Ein Test an 127.0.0.1 bleibt auf dem eigenen Rechner.
-Broadcastadresse|Unicast|Im Netz 192.168.8.0/24 erreicht .255 alle lokalen Teilnehmer.|Ein weiterer Versand richtet sich gezielt an einen einzelnen Host.
-Loopback|Präfixlänge|127.0.0.1 verweist auf das eigene System.|Bei /28 interessiert die Anzahl der führenden Netzbits.
-APIPA|Netzadresse|Ohne DHCP erhält ein Windows-PC selbstständig 169.254.4.20.|10.1.0.0/16 steht im Plan für das ganze Subnetz.
-Lease|Dual Stack|Der Client erneuert die Adressmiete vor deren Ablauf.|Auf dem Client sind beide IP-Versionen parallel aktiv.
-Präfixlänge|IPv4|Die Zahl nach dem Schrägstrich gibt die Anzahl der Netzbits an.|Die Adresse 10.1.2.3 umfasst insgesamt 32 Bit.
-Dual Stack|APIPA|Der Client nutzt IPv4 und IPv6 nebeneinander.|Ein Windows-PC wählt ohne DHCP selbst eine Adresse mit 169.254 am Anfang.
-Unicast|Loopback|Ein Paket richtet sich an ein einzelnes bestimmtes Gerät.|Die Adresse ::1 führt auf das eigene Gerät zurück.
-@A08|Die Netzwerktechnik prüft zwei Sachverhalte. Welche Begriffe passen dazu?
-HTTP|SMB|Die Webseite wird ohne Transportverschlüsselung auf Port 80 aufgerufen.|Das Netzlaufwerk verwendet das übliche Windows-Freigabeprotokoll.
-HTTPS|SMB|Das Kundenportal nutzt den verschlüsselten Standard für Webseiten.|Die Domänenrechner nutzen Windows-Dateifreigaben im Netz.
-SMTP|HTTPS|Ein Mailserver leitet eine Nachricht zum nächsten Mailserver weiter.|Der Browser schützt den Webmail-Aufruf mit TLS.
-IMAP|SSH|Laptop und Handy zeigen dieselben Mailordner samt Lesestatus.|Die Administration öffnet eine verschlüsselte Fernkonsole.
-SSH|Latenz|Die Administration benötigt eine sichere Textkonsole auf einem Linux-Server.|Bis zur Reaktion vergeht spürbar Zeit.
-SMB|Latenz|Das Team bindet eine Windows-Freigabe als Netzlaufwerk ein.|Die Laufzeit bis zur Gegenstelle ist stark erhöht.
-Client|URL|Der Browser fordert ein Dokument an.|Die vollständige Dokumentadresse enthält Schema, Host und Pfad.
-Server|Port|Ein Rechner liefert anderen Geräten zentral Dateien aus.|Die Nummer 443 kennzeichnet den Dienstanschluss.
-Port|Proxy|Die Zahl 443 folgt auf die IP-Adresse des Dienstes.|Ein Vermittler stellt die Anfrage stellvertretend für den Browser.
-URL|Port|Die Webadresse umfasst Schema, Host und Dokumentpfad.|Hinter dem Hostnamen bezeichnet 8443 den Dienstanschluss.
-Proxy|URL|Ein Zwischenserver ruft Webseiten stellvertretend für Bürorechner ab.|Die angeforderte Webadresse enthält auch den Pfad zur Datei.
-Latenz|SMTP|Im Videoanruf kommt der Ton merklich später an.|Ausgehende Mails übergibt das Programm an den Versandserver.
-@A09|Ordne jeder Beobachtung den passenden Begriff aus der Informationssicherheit zu.
-Vertraulichkeit|Authentizität|Nur die Lohnbuchhaltung soll Gehaltslisten lesen können.|Die Empfängerin muss sich auf die Identität des Absenders verlassen können.
-Integrität|Vier-Augen-Prinzip|Eine Rechnung muss vollständig und frei von unzulässigen Änderungen bleiben.|Zwei Beschäftigte bestätigen jede Änderung gemeinsam.
-Verfügbarkeit|Zugangskontrolle|Das Bestellsystem soll auch bei einem Defekt erreichbar bleiben.|Nur registrierte Beschäftigte dürfen sich am Rechner anmelden.
-Authentizität|Autorisierung|Ein Empfänger will wissen, ob die Nachricht wirklich vom Lieferanten stammt.|Danach prüft die Software die Berechtigung zur Freigabe.
-Authentifizierung|Zutrittskontrolle|Die Anmeldung verlangt einen Nachweis, wer ich bin.|Den Serverraum öffnet nur eine gültige Zutrittskarte.
-Autorisierung|Authentifizierung|Nach der Anmeldung prüft das System die Erlaubnis zum Bearbeiten.|Vorher weist die Person ihre Identität nach.
-MFA|Vier-Augen-Prinzip|Zum Passwort kommt ein physischer Sicherheitsschlüssel.|Die Auszahlung erfordert zusätzlich zwei Freigaben durch verschiedene Personen.
-Zutrittskontrolle|Integrität|Eine Chipkarte öffnet die Tür zum Serverraum.|Messwerte müssen gegen unbefugte Änderungen geschützt bleiben.
-Zugangskontrolle|Vertraulichkeit|Nur registrierte Beschäftigte können sich am Rechner anmelden.|Außenstehende dürfen die Daten nicht lesen.
-Zugriffskontrolle|MFA|Für eine bestimmte Datei wird das Schreibrecht entzogen.|Zur Anmeldung sind Kennwort und Hardware-Schlüssel erforderlich.
-Least Privilege|Verfügbarkeit|Azubis bekommen genau die Befugnisse ihrer aktuellen Aufgabe.|Die Anwendung muss auch bei einem Serverdefekt erreichbar bleiben.
-Vier-Augen-Prinzip|Zugriffskontrolle|Zwei Personen müssen eine Überweisung gemeinsam freigeben.|Nur die Buchhaltung darf die konkrete Datei bearbeiten.
-@A10|Wie würde das Sicherheitsteam die beiden Sachverhalte bezeichnen?
-Vollsicherung|Hashwert|Sonntags werden sämtliche Projektdateien gesichert.|Die IT vergleicht den errechneten SHA-256-Wert mit dem Original.
-Differenzielle Sicherung|Verschlüsselung|Jeden Abend werden erneut alle Änderungen seit der Sonntagsvollkopie gespeichert.|Ohne Schlüssel bleibt das Sicherungsmedium unlesbar.
-Restore|Phishing|Eine gelöschte Rechnung wird aus dem Backup zurückgeholt.|Eine gefälschte Mail lockt auf eine nachgebaute Loginseite.
-Offline-Backup|Firewall|Nach der Kopie wird der Datenträger vom Netz getrennt.|An der Netzgrenze filtert ein Regelwerk die Verbindungen.
-Redundanz|Differenzielle Sicherung|Ein zweites Netzteil übernimmt beim Defekt des ersten.|Jeden Abend werden sämtliche Änderungen seit der letzten Vollkopie gespeichert.
-Monitoring|Phishing|Ein System meldet automatisch, wenn der Speicher knapp wird.|Eine angebliche Supportmail fragt Zugangsdaten ab.
-Protokolldatei|Differenzielle Sicherung|Der Support liest die Meldungen vom letzten Neustart nach.|Die Sicherung enthält alle Änderungen seit der letzten vollständigen Kopie.
-Verschlüsselung|Protokolldatei|Eine verlorene Festplatte soll ohne Schlüssel unlesbar sein.|Die Ereignisse des Systemstarts stehen mit Zeitstempel in einer Datei.
-Hashwert|Restore|Ein Download wird mit der veröffentlichten SHA-256-Zeichenfolge verglichen.|Eine gelöschte Datei wird aus dem Backup zurückgespielt.
-Phishing|Protokolldatei|Eine gefälschte Bankmail fordert zur Anmeldung auf einer fremden Seite auf.|Der Mailserver schreibt seine Ereignisse fortlaufend in eine Datei.
-Ransomware|Verschlüsselung|Dateien sind plötzlich gesperrt und Geld wird gefordert.|Ein Schutzverfahren macht den Datenträger ohne Schlüssel unlesbar.
-Firewall|Redundanz|Regeln erlauben nur die benötigten Verbindungen zwischen zwei Netzen.|Bei Defekt übernimmt ein zweites Netzteil.
-@A11|Benenne die zwei Fachbegriffe, die der Datenschutzbeauftragte hier verwendet.
-Personenbezogene Daten|Datenminimierung|Eine Personalnummer ist einer bestimmten Kollegin zugeordnet.|Für den Versand entfallen alle unnötigen Formularfelder.
-Datenminimierung|Pseudonymisierung|Für den Newsletter entfällt das Geburtsdatum.|Eine separate Zuordnungsliste erlaubt es, Codes wieder Personen zuzuordnen.
-Zweckbindung|Personenbezogene Daten|Der Versand nutzt Lieferadressen ausschließlich für die Zustellung.|Über eine Kundennummer lässt sich eine konkrete Person bestimmen.
-Speicherbegrenzung|Transparenz|Nach Ende aller erforderlichen Fristen werden Altdaten entfernt.|Die Datenschutzhinweise erklären den Vorgang in verständlicher Sprache.
-Richtigkeit|Auftragsverarbeiter|Eine veraltete Anschrift wird berichtigt.|Der externe Dienstleister handelt ausschließlich nach Weisung.
-Transparenz|Pseudonymisierung|Ein verständlicher Hinweis erklärt, wozu Daten erhoben werden.|Namen werden durch rückführbare Kennungen ersetzt.
-Einwilligung|Transparenz|Eine Kundin stimmt aktiv dem optionalen Newsletter zu.|Der Anbieter informiert verständlich über Zweck und Empfänger.
-Pseudonymisierung|Speicherbegrenzung|Eine getrennt geschützte Liste verbindet Fallcodes wieder mit Namen.|Nach Ablauf aller benötigten Fristen werden die Angaben gelöscht.
-Anonymisierung|Auskunftsrecht|Nach der Aufbereitung ist keine Wiedererkennung mit vertretbarem Aufwand möglich.|Ein Kunde verlangt Informationen über seine gespeicherten Angaben.
-Auftragsverarbeiter|Einwilligung|Ein Rechenzentrum verarbeitet Personaldaten nach Vorgaben des Kunden.|Die Kundin stimmt dem freiwilligen Newsletter aktiv zu.
-Verantwortlicher|Transparenz|Die Firma legt fest, warum und wie Kundendaten verarbeitet werden.|Der Betrieb erläutert die Verarbeitung offen und verständlich.
-Auskunftsrecht|Verantwortlicher|Ein Kunde möchte wissen, welche Daten über ihn gespeichert sind.|Das Unternehmen bestimmt Zweck und Mittel der Verarbeitung.
-@A12|Ordne jeder Notiz einen Begriff aus der Programmierung zu.
-Variable|Schreibtischtest|Der aktuelle Punktestand wird bei jedem Treffer erhöht.|Die Entwicklerin spielt jeden Schritt mit Papier und Stift durch.
-Konstante|Schreibtischtest|Die maximale Feldlänge bleibt im Programm unveränderlich.|Vor dem Programmieren verfolgt sie Beispielwerte von Hand.
-Integer|Parameter|Die Anzahl verkaufter Geräte hat keine Nachkommastellen.|Die Funktion erwartet die Stückzahl als Eingabe im Funktionskopf.
-Boolean|Parameter|Die Angabe „bezahlt“ kann nur zwei logische Werte annehmen.|Beim Aufruf wird der zu prüfende Wert übergeben.
-String|Verzweigung|Bei der Postleitzahl muss die führende Null erhalten bleiben.|Je nach Land gelten zwei unterschiedliche Ausführungspfade.
-Sequenz|String|Erst einlesen, dann berechnen, dann ausgeben.|Der Name wird als Folge von Zeichen gespeichert.
-Verzweigung|Boolean|Ab 50 Euro entfällt der Versand, sonst kostet er 4 Euro.|Die Prüfung liefert entweder wahr oder falsch.
-Schleife|Funktion|Für jede Bestellposition wird derselbe Schritt ausgeführt.|Ein aufrufbarer Baustein berechnet und liefert die Summe zurück.
-Funktion|Pseudocode|Ein wiederverwendbarer Block liefert den Bruttopreis zurück.|Der Entwurf verwendet sprachunabhängige Anweisungen wie WENN und SONST.
-Parameter|Schleife|Die Rabattfunktion erwartet den Prozentsatz beim Aufruf.|Der Rechenschritt wird für jede Position wiederholt.
-Pseudocode|Boolean|Ein Ablauf steht in lesbaren Anweisungen ohne feste Programmiersyntax.|Das Ergebnis der Prüfung hat nur die Werte wahr und falsch.
-Schreibtischtest|Sequenz|Eine Auszubildende trägt Variablenwerte Schritt für Schritt auf Papier ein.|Drei Anweisungen laufen genau einmal nacheinander ab.
-@A13|Finde für beide Hinweise den passenden Ausdruck aus der Softwareentwicklung.
-Klasse|Interpreter|Kunde beschreibt gemeinsame Eigenschaften aller Kundenobjekte.|Ein Programm wertet das Skript während der Ausführung schrittweise aus.
-Objekt|Akteur|Die Kundin mit Nummer 73 ist ein konkretes Exemplar der Klasse Kunde.|Eine externe Rolle löst in UML eine Systemfunktion aus.
-Attribut|Objekt|Der Kunde besitzt das Datenfeld Nachname.|Der konkrete Kunde 815 besitzt eigene Feldwerte.
-Methode|Vererbung|Eine Rechnung bietet die Aktion berechneSumme() an.|Die Unterklasse übernimmt Eigenschaften der Oberklasse.
-Vererbung|Klassendiagramm|Ein Firmenkunde übernimmt die Eigenschaften des allgemeinen Kunden.|Ein UML-Bild zeigt die Beziehungen zwischen Klassen.
-Akteur|Methode|Eine Strichfigur steht für die Kassiererin.|Die Klasse Rechnung bietet die Aktion drucken() an.
-Anwendungsfall|Objekt|Eine Ellipse trägt die Beschriftung „Auftrag stornieren“.|Ein einzelner Auftrag mit der Nummer 18 entsteht zur Laufzeit.
-Aktivitätsdiagramm|Klassendiagramm|Ein UML-Bild zeigt Aktionen, Entscheidungen und parallele Schritte.|Eine zweite UML-Grafik zeigt Rechtecke mit Klassen und Beziehungen.
-Klassendiagramm|Anwendungsfall|Rechtecke mit Namen, Attributen und Methoden sind durch Beziehungen verbunden.|Die Ellipse „Bestellung abschließen“ beschreibt eine Systemfunktion.
-Compiler|Aktivitätsdiagramm|Vor dem Start wird der gesamte Quelltext in Maschinencode übersetzt.|Eine UML-Grafik zeigt Aktionen, Entscheidungen und parallele Arbeit.
-Interpreter|Methode|Eine Laufzeitumgebung wertet die Skriptanweisungen schrittweise aus.|Die Klasse Paket stellt die Operation wiegen() bereit.
-Versionsverwaltung|Anwendungsfall|Das Team kann frühere Änderungen im Code samt Autor nachverfolgen.|Eine UML-Ellipse beschreibt das Ziel „Ticket buchen“.
-@A14|Wie bezeichnet die Datenbankentwicklerin die beschriebenen Sachverhalte?
-Entität|1 zu n|Das Modell erfasst einen bestimmten Lieferanten.|Ein Lieferant betreut viele Artikel, jeder Artikel hat genau einen Lieferanten.
-Entitätstyp|1 zu n|Alle Artikel werden im ER-Modell unter einem gemeinsamen Typ geführt.|Eine Kategorie enthält viele Artikel, jeder gehört nur einer Kategorie an.
-Beziehung|Datensatz|Das Verb „bestellt“ verbindet Kunde und Artikel.|Alle Feldwerte eines einzelnen Einkaufs bilden eine Einheit.
-Kardinalität|Datentyp|Der Entwurf begrenzt die Anzahl von Aufträgen je Kunde.|Das Feld Termin lässt nur Datumswerte zu.
-1 zu 1|Entität|Jedem Schloss ist genau ein Schlüssel zugeordnet und umgekehrt.|Der einzelne Spind 17 ist ein konkretes Exemplar im Modell.
-1 zu n|Zwischentabelle|Eine Abteilung hat viele Stellen, jede Stelle gehört zu einer Abteilung.|Die Zuordnung zwischen Stellen und Projekten steht in einer eigenen Verbindungstabelle.
-n zu m|Datentyp|Kurse haben mehrere Teilnehmende, die mehrere Kurse besuchen können.|Für die Kursgebühr ist eine Dezimalzahl vorgesehen.
-Zwischentabelle|ER-Modell|Eine eigene Tabelle ordnet Kurse und Teilnehmende paarweise zu.|Der konzeptionelle Entwurf zeigt Entitäten und ihre Beziehungen.
-Datensatz|Zwischentabelle|Artikelnummer, Name, Preis und Bestand eines einzelnen Artikels stehen in der Tabelle zusammen.|Für Artikel und Lieferanten gibt es eine Tabelle aus Schlüsselpaaren.
-Spalte|Zwischentabelle|Unter der Überschrift Ort stehen alle Wohnorte.|Personen und Vereine werden in einer eigenen Tabelle aus Schlüsselpaaren verknüpft.
-Datentyp|Zwischentabelle|Für jedes Feld wird zwischen Zahl, Datum und Text entschieden.|Je Paar aus Teilnehmer und Veranstaltung entsteht ein Eintrag in einer Verbindungstabelle.
-ER-Modell|Entität|Vor dem Tabellenentwurf zeichnet das Team Entitäten und ihre Beziehungen.|Die Kundin mit Nummer 73 ist ein einzelnes Exemplar im Modell.
-@A15|Ordne den beiden Notizen aus der Anforderungsanalyse je einen Begriff zu.
-Offene Frage|Geschlossene Frage|„Wie bearbeiten Sie derzeit eine Retoure?“|„Soll der Versand eine Bestätigung auslösen, ja oder nein?“
-Geschlossene Frage|Nichtfunktionale Anforderung|„Benötigen Sie einen zweiten Monitor, ja oder nein?“|Das System soll binnen zwei Sekunden reagieren.
-Aktives Zuhören|Beobachtung|Die Beraterin fasst das Gesagte zusammen und fragt, ob es so stimmt.|Die Beraterin schaut einer Mitarbeiterin beim Buchen zu.
-Interview|Nichtfunktionale Anforderung|Ein Analyst befragt einzeln die Teamleitung nach Anforderungen.|Die Suche soll 95 Prozent aller Anfragen in einer Sekunde beantworten.
-Beobachtung|Nichtfunktionale Anforderung|Der Projektleiter begleitet einen echten Wareneingang ohne einzugreifen.|Für das Portal wird eine bestimmte Verfügbarkeit verlangt.
-Workshop|Beobachtung|Einkauf und IT erarbeiten in einer Sitzung gemeinsam Lösungen.|Zuvor hat der Analyst die Kommissionierung vor Ort mitverfolgt.
-Lastenheft|Funktionale Anforderung|Die Kundin beschreibt, was die künftige Lösung leisten soll.|Das System soll Bestätigungen per E-Mail verschicken.
-Pflichtenheft|Kann-Kriterium|Der Lieferant dokumentiert, wie er die Anforderungen umsetzt.|Ein Logo auf dem Export wäre wünschenswert, aber verzichtbar.
-Muss-Kriterium|Kann-Kriterium|Angebote ohne Datenexport scheiden sofort aus.|Ein zweites Farbschema ist optional.
-Kann-Kriterium|Beobachtung|Eine dunkle Oberfläche wäre schön, ist aber entbehrlich.|Die Analystin verfolgt den Auftragsablauf vor Ort ohne einzugreifen.
-Funktionale Anforderung|Geschlossene Frage|Die Software soll Rechnungen als PDF exportieren.|„Reicht Ihnen der PDF-Export, ja oder nein?“
-Nichtfunktionale Anforderung|Workshop|Der Export darf höchstens drei Sekunden dauern.|IT und Fachbereich entwickeln in einer moderierten Sitzung gemeinsam Lösungen.
-@B01|Benenne die zwei Aspekte, die das Prozessteam hier betrachtet.
-Kernprozess|Prozesslandkarte|Ein Versandhändler bearbeitet einen Kundenauftrag bis zur Lieferung.|Eine Übersicht ordnet die Hauptabläufe nach Prozessarten.
-Unterstützungsprozess|Input|Die Personalabteilung stellt Beschäftigte für das Lager ein.|Der unterschriebene Antrag ist die Eingangsgröße für die Prüfung.
-Führungsprozess|Input|Die Geschäftsleitung beschließt die Strategie für fünf Jahre.|Eine Marktstudie dient als Ausgangsmaterial der Planung.
-Input|Wertschöpfung|Die eingegangene Bestellung startet die Bearbeitung als Eingabedokument.|Die Bearbeitung erhöht den Wert der eingekauften Teile.
-Output|Wertschöpfung|Am Ende des Rechnungslaufs liegt die fertige Rechnung vor.|Die Montage schafft einen Mehrwert gegenüber den Vorleistungen.
-Schnittstelle|Führungsprozess|Der Vertrieb übergibt den Auftrag an das Lager.|Die Geschäftsführung legt die langfristige Strategie fest.
-Prozessverantwortlicher|Wertschöpfung|Eine Person verantwortet das Ergebnis über alle Abteilungen hinweg.|Durch Veredelung entsteht ein Mehrwert gegenüber dem Materialeinsatz.
-Wertschöpfung|Prozesslandkarte|Aus eingekauften Teilen entsteht ein höherwertiges Gerät.|Eine Übersicht gruppiert die Geschäftsabläufe des Unternehmens.
-Wertschöpfungskette|Führungsprozess|Beschaffung, Fertigung und Absatz werden zusammen betrachtet.|Der Vorstand entscheidet über die künftige Ausrichtung.
-Prozesslandkarte|Prozessverantwortlicher|Ein Schaubild ordnet alle Hauptabläufe nach Prozessarten.|Eine Person trägt die Gesamtverantwortung für den Bestellablauf.
-Teilprozess|Führungsprozess|Die Bonitätsprüfung ist ein Abschnitt der gesamten Auftragsbearbeitung.|Die Leitung steuert das Unternehmen über strategische Vorgaben.
-Prozessziel|Wertschöpfungskette|Mindestens 98 Prozent aller Bestellungen sollen pünktlich eintreffen.|Vom Einkauf über die Fertigung bis zum Absatz greifen wertbildende Tätigkeiten ineinander.
-@B02|Welche Fachbegriffe passen zu diesen Ergebnissen der Prozessanalyse?
-Ist-Analyse|Liegezeit|Das Team dokumentiert den heutigen Bestellweg.|Ein Vorgang wartet unberührt im Postfach.
-Soll-Konzept|Doppelerfassung|Ein Zielbild beschreibt die künftige papierlose Freigabe.|Das Team muss dieselbe Anschrift zweimal eingeben.
-Medienbruch|Automatisierung|Eine Mitarbeiterin tippt eine Papierrechnung ins ERP ab.|Bestätigungen versendet die Software selbstständig.
-Doppelerfassung|Benchmarking|Eine Adresse wird in zwei Masken erneut eingetippt.|Die Laufzeit wird mit der des Branchenführers verglichen.
-Engpass|Doppelerfassung|Alle Anträge stauen sich an der einzigen Prüfstelle.|An der Prüfstelle wird dieselbe Nummer ein zweites Mal eingegeben.
-Durchlaufzeit|Standardisierung|Zwischen Auftrag und Lieferung vergehen inklusive Wartezeit drei Tage.|Alle Niederlassungen arbeiten künftig mit einheitlichen Vorgaben.
-Bearbeitungszeit|Standardisierung|Die eigentliche Prüfung braucht acht Minuten konzentrierte Arbeit.|Seit April nutzen alle Prüfer dasselbe Formular.
-Liegezeit|Medienbruch|Ein Antrag liegt zwei Tage unberührt im Postkorb.|Anschließend tippt eine Kollegin den Papierbeleg ins System.
-Automatisierung|Bearbeitungszeit|Das System versendet eine Bestätigung ohne manuellen Eingriff.|Für die aktive Prüfung braucht eine Fachkraft sechs Minuten.
-Standardisierung|Ist-Analyse|Alle Standorte verwenden künftig dieselbe Bestellvorlage.|Zunächst erfasst das Team den tatsächlichen heutigen Ablauf.
-Parallelisierung|Medienbruch|Lagerprüfung und Bonitätsprüfung laufen zeitgleich.|Die Übergabe erfolgt per Ausdruck und anschließendem Abtippen.
-Benchmarking|Parallelisierung|Die Retourendauer wird mit der des Branchenbesten verglichen.|Zwei unabhängige Prüfschritte laufen künftig gleichzeitig.
-@B03|Wähle für jeden Hinweis das passende Element im Prozessdiagramm.
-Startereignis|Inklusives Gateway|Ein dünn umrandeter Kreis markiert den Beginn.|Je nach Wunsch folgen Verpackung, Etikettierung oder beide Schritte.
-Endereignis|Aufgabe|Ein dick umrandeter Kreis beendet die Bearbeitung.|Ein abgerundetes Rechteck stellt einen einzelnen Arbeitsschritt dar.
-Aufgabe|Lane|Im abgerundeten Rechteck steht „Rechnung prüfen“.|Ein abgegrenzter Streifen im Firmenpool kennzeichnet die Zuständigkeit des Einkaufs.
-Sequenzfluss|Inklusives Gateway|Ein durchgezogener Pfeil führt zur nächsten Tätigkeit.|Eine Verzweigung erlaubt einen oder mehrere zutreffende Pfade.
-Nachrichtenfluss|Startereignis|Ein gestrichelter Pfeil verbindet zwei Pools.|Ein dünner Kreis markiert den Prozessbeginn.
-Pool|Endereignis|Lieferant und Kunde erhalten jeweils einen eigenen Teilnehmerbereich.|Ein Kreis mit dickem Rand beendet den Pfad.
-Lane|Zeitereignis|Der Firmenpool ist in Einkauf und Buchhaltung unterteilt.|Ein Uhrsymbol signalisiert das Ende der Frist.
-Exklusives Gateway|Zeitereignis|Die Rechnung wird entweder angenommen oder abgelehnt.|Die Bearbeitung wartet bis zum Ablauf von drei Tagen.
-Paralleles Gateway|Nachrichtenfluss|Eine Raute mit Plus startet zwei unabhängige Tätigkeiten.|Ein gestrichelter Pfeil übermittelt eine Nachricht zwischen zwei Teilnehmern.
-Inklusives Gateway|Lane|Je nach Bestellung sind Montage, Lieferung oder beide nötig.|Ein waagerechter Streifen innerhalb des Unternehmensbereichs steht für den Versand.
-Zeitereignis|Paralleles Gateway|Ein Uhrsymbol steht für den Ablauf einer Wartefrist.|Eine Raute mit Plus setzt beide Zweige gleichzeitig in Gang.
-Datenobjekt|Startereignis|Ein Blattsymbol neben der Prüfung stellt die Rechnung dar.|Mit einem dünn umrandeten Kreis beginnt das Modell.
-@B04|Was setzt die IT in den beiden Fällen ein?
-ERP|EDI|Eine Software verbindet Einkauf, Lager und Buchhaltung auf gemeinsamer Datenbasis.|Lieferanten senden standardisierte Geschäftsdokumente direkt an das System.
-CRM|EDI|Der Vertrieb dokumentiert Kontakte und Verkaufschancen.|Bestellungen gehen im Format EDIFACT automatisch an den Lieferanten.
-DMS|PPS|Versionen und Schlagwörter helfen beim Wiederfinden von Verträgen.|Eine Anwendung ordnet Fertigungsaufträgen Maschinenzeiten zu.
-Warenwirtschaftssystem|EDI|Zu- und Abgänge von Handelswaren werden im Bestand verbucht.|Lieferscheine werden strukturiert von System zu System übermittelt.
-PPS|BI|Maschinen werden Fertigungsaufträgen zeitlich zugeteilt.|Die Leitung verdichtet Daten aus mehreren Systemen für ihre Entscheidungen.
-SCM|OCR|Mehrere Firmen planen die Materialflüsse der gesamten Lieferkette gemeinsam.|Ein Verfahren wandelt gescannte Schrift in durchsuchbaren Text um.
-OCR|CRM|Ein Scan wird in durchsuchbaren Text verwandelt.|Der Vertrieb speichert Gesprächsnotizen zu den Kundenkontakten.
-RPA|EDI|Ein Bot überträgt Felder zwischen zwei alten Bildschirmmasken.|Zwei Firmen tauschen ihre Rechnungen maschinell per EDIFACT aus.
-Workflow|CRM|Nach dem Antrag folgen automatisch Prüfung und Freigabe.|Die Kundenhistorie zeigt alle bisherigen Beratungsgespräche.
-Groupware|BI|Ein Team teilt Kalender und Aufgabenlisten.|Für die Planung werden Daten aus mehreren Quellen analysiert.
-BI|DMS|Die Leitung wertet Umsätze aus mehreren Systemen für ihre Planung aus.|Verträge werden versioniert und über Schlagwörter wiedergefunden.
-EDI|BI|Lieferant und Kunde tauschen maschinenlesbare Bestellungen per EDIFACT aus.|Die Leitung verknüpft Geschäftskennzahlen für ihre Analyse.
-@B05|Ordne die beiden Hinweise aus dem Verbesserungsprojekt fachlich ein.
-KVP|Widerstand|Jede Woche setzt das Team einen kleinen Verbesserungsvorschlag um.|Ein Teil des Teams lehnt die Neuerung aktiv ab.
-PDCA|Widerstand|Nach dem Versuch wird geprüft und ein guter Ablauf zum Standard gemacht.|Eine Gruppe verweigert die Umstellung aus Sorge vor Mehrarbeit.
-Ishikawa-Diagramm|Qualitätssicherung|Äste für Mensch, Maschine und Methode laufen auf ein Problem zu.|Feste Standards und regelmäßige Prüfungen sichern die Produktqualität.
-Pareto-Analyse|KVP|Wenige Fehlerarten erklären den überwiegenden Teil der Reklamationen.|Das Team verbessert wöchentlich einen kleinen Arbeitsschritt.
-5 Why|Akzeptanz|Das Team fragt bei jeder Ursache erneut nach ihrem Grund.|Die Mitarbeitenden nehmen das neue Vorgehen bereitwillig an.
-Qualitätssicherung|Akzeptanz|Standards und Prüfungen sollen gleichbleibende Leistung sichern.|Die Belegschaft trägt die neue Regelung freiwillig mit.
-Audit|KVP|Unabhängige Prüfer vergleichen Abläufe mit einer Norm.|Im Anschluss wird der Ablauf stetig in kleinen Schritten verbessert.
-Checkliste|Change Management|Bei jeder Übergabe werden dieselben Punkte abgehakt.|Schulungen und Beteiligung begleiten die organisatorische Umstellung.
-Change Management|KVP|Kommunikation und Beteiligung helfen bei einer Umstellung.|Beschäftigte setzen laufend kleine Verbesserungsvorschläge um.
-Multiplikator|Widerstand|Eine Kollegin lernt zuerst das neue System und unterstützt ihr Team.|Ein Team wehrt sich gegen den neuen Prozess.
-Akzeptanz|KVP|Die Belegschaft trägt das neue Verfahren freiwillig mit.|In kurzen Abständen werden fortlaufend kleine Verbesserungen umgesetzt.
-Widerstand|Checkliste|Beschäftigte verweigern aus Sorge vor Mehrarbeit die Umstellung.|Bei der Übergabe hakt das Team alle Prüfpunkte einzeln ab.
-@B06|Mit welchen zwei Ausdrücken setzt du die Vorgaben in SQL um?
-SELECT|ASC|Die Abfrage beginnt mit der Auswahl der auszugebenden Spalten Name und Ort.|Für die Sortierung von A bis Z soll die Richtung ausdrücklich angegeben werden.
-FROM|ORDER BY|Nach der Spaltenliste wird die Tabelle Kunden angegeben.|Die fertige Ergebnisliste ist nach Ort zu sortieren.
-WHERE|UPDATE|Nur Zeilen mit Land = 'DE' sollen vor dem Zählen bleiben.|Bei bestehenden Kunden wird die Lieferadresse geändert.
-ORDER BY|HAVING|Die Ergebnisliste soll nach Datum sortiert sein.|Nach der Gruppenbildung bleiben nur Orte mit mindestens zehn Kunden übrig.
-DESC|FROM|Die höchsten Preise sollen zuerst erscheinen.|Die Abfrage muss die Quelltabelle nennen.
-ASC|DESC|Kundennamen sollen ausdrücklich von A bis Z erscheinen.|Die höchsten Werte sollen oben stehen.
-DISTINCT|DELETE|Jeder vorkommende Ort soll nur einmal erscheinen.|Ein alter Testeintrag soll aus der Tabelle entfernt werden.
-GROUP BY|UPDATE|Für jede Filiale soll eine eigene Umsatzsumme entstehen.|Die Filialnummer bestehender Bestellungen wird korrigiert.
-HAVING|INSERT|Nur Gruppen mit mindestens zehn Bestellungen bleiben übrig.|Eine zusätzliche Bestellung soll als neue Zeile gespeichert werden.
-INSERT|FROM|Ein neuer Kunde wird als zusätzlicher Datensatz angelegt.|Die Leseabfrage nennt nach der Spaltenliste die Tabelle.
-UPDATE|DELETE|Eine vorhandene Lieferadresse muss korrigiert werden.|Eine einzelne veraltete Adresse wird samt Zeile entfernt.
-DELETE|FROM|Genau ein Testdatensatz soll verschwinden, die Tabelle bleibt erhalten.|Für die anschließende Abfrage ist die Datenquelle anzugeben.
-@B07|Wähle für jede Teilaufgabe den passenden SQL-Ausdruck.
-COUNT|AVG|Die Auswertung zählt alle Bestellzeilen.|Zusätzlich soll das arithmetische Mittel der Rechnungsbeträge erscheinen.
-SUM|MIN|Alle Rechnungsbeträge werden addiert.|Daneben interessiert der kleinste Einzelbetrag.
-AVG|LEFT JOIN|Der Vertrieb benötigt den durchschnittlichen Verkaufspreis.|Auch Produkte links ohne Verkauf rechts sollen erscheinen.
-MIN|AVG|Die Abfrage soll den niedrigsten Artikelpreis liefern.|Für jede Kategorie ist der mittlere Preis zu berechnen.
-MAX|AVG|Die Leitung möchte die höchste Bestellmenge sehen.|Die Auswertung benötigt auch die durchschnittliche Bestellmenge.
-INNER JOIN|AS|Nur Kunden mit zugehörigen Bestellungen und deren Bestelldaten sind gefragt.|Eine Ergebnisspalte erhält ausdrücklich den Alias Umsatz.
-LEFT JOIN|SUM|Auch Kunden links ohne passenden Auftrag rechts sollen mit ausgegeben werden.|Alle Positionsbeträge sind zu addieren.
-ON|IS NULL|Die Join-Bedingung soll durch ein eigenes Schlüsselwort eingeleitet werden.|Ein Filter sucht nach fehlenden Werten im Feld Telefon.
-AS|COUNT|Die Spalte SUM(preis) soll im Ergebnis Umsatz heißen.|Die Auswertung zählt die Bestellzeilen.
-IS NULL|AS|Es werden Zeilen ohne hinterlegte Telefonnummer gesucht, das Feld ist NULL.|Eine Spalte erhält ausdrücklich einen anderen Anzeigenamen.
-LIKE|IS NULL|Alle Nachnamen, die mit Me beginnen, sollen gefunden werden. Das Suchmuster lautet Me%.|Das Feld Eintritt wird auf einen fehlenden Wert geprüft.
-BETWEEN|IS NULL|Der Filter prüft mit zwei Grenzen und AND den Bereich von 10 bis einschließlich 20.|Im Feld Rabatt sollen ausschließlich fehlende Werte gefunden werden.
-@B08|Wie bezeichnet das Datenteam diese Sachverhalte?
-Stammdaten|Referenzielle Integrität|Die Anschrift eines Lieferanten dient vielen Bestellungen.|Aufträge dürfen nur vorhandene Lieferanten referenzieren.
-Bewegungsdaten|Dublette|Ein konkreter Wareneingang wird mit Zeit und Menge erfasst.|Ein Wareneingang wurde versehentlich doppelt gespeichert.
-Metadaten|Plausibilitätsprüfung|Dateigröße, Format und Erstellungsdatum beschreiben ein Dokument.|Ein Alter von 230 Jahren wird als unrealistisch markiert.
-Dublette|Referenzielle Integrität|Derselbe Kunde steht zweimal in der Kundenliste.|Ein Auftrag darf auf keine gelöschte Kundennummer verweisen.
-Vollständigkeit|Plausibilitätsprüfung|Bei jeder Lieferung ist das Pflichtfeld Straße ausgefüllt.|Eine Lieferzeit von minus drei Tagen löst eine Warnung aus.
-Aktualität|Vollständigkeit|Die Preisliste enthält bereits die heutigen Preise.|Keine vorgeschriebene Angabe fehlt im Artikelstamm.
-Konsistenz|Aktualität|Zwei Systeme zeigen denselben Lagerbestand zum selben Zeitpunkt.|Der Preis entspricht bereits der heute gültigen Fassung.
-Plausibilitätsprüfung|Migration|Ein negatives Körpergewicht wird als unplausibel gemeldet.|Die Buchungen werden vom Altsystem ins neue ERP übertragen.
-Formatprüfung|Normalisierung|Ein Formular erwartet genau fünf Ziffern für die deutsche PLZ.|Zur Redundanzvermeidung werden die Tabellen systematisch aufgeteilt.
-Normalisierung|Migration|Kundendaten werden einmal in einer eigenen Tabelle statt in jeder Bestellung geführt.|Der gesamte Bestand wechselt ins neue Datenbanksystem.
-Referenzielle Integrität|Metadaten|Ein Auftrag darf nur auf eine existierende Kundennummer verweisen.|Format und Erstellungsdatum beschreiben die Datei.
-Migration|Bewegungsdaten|Alle Kundendaten ziehen vom alten ins neue ERP um.|Jede konkrete Lieferung erzeugt neue Mengen- und Zeitangaben.
-@B09|Benenne die zwei Fachbegriffe zur Arbeit mit Schnittstellen und Datenformaten.
-CSV|Mapping|Eine Exportzeile enthält Artikel, Menge und Preis mit Semikolon als Trenner.|Die Quellspalte qty wird dem Zielfeld Menge zugeordnet.
-JSON|Statuscode|Geschweifte Klammern umschließen Feldnamen in doppelten Anführungszeichen.|Die HTTP-Antwort meldet 201.
-XML|Validierung|Eine Lieferung steht zwischen <lieferung> und </lieferung>.|Das System prüft die Nachricht gegen ein Schema.
-DTD|Mapping|Eine DOCTYPE-Angabe verweist auf erlaubte XML-Elemente.|Die Importregeln ordnen zip dem Feld PLZ zu.
-UTF-8|GET|Beim Import wird die Unicode-Kodierung mit einem bis vier Byte pro Zeichen gewählt.|Die Anwendung soll die Produktdaten per HTTP nur abrufen.
-API|Statuscode|Der Shop ruft über dokumentierte Funktionen den Lagerbestand ab.|Die Zahl 404 meldet eine fehlende Ressource.
-GET|Validierung|Der Client liest eine Produktliste per HTTP ohne beabsichtigte Änderung.|Die gelesenen Daten werden auf Einhaltung der Schemaregeln geprüft.
-POST|ETL|Der Shop sendet eine neue Bestellung zur Verarbeitung an die Sammlung /orders.|Das Lager liest Quelldaten, formt sie um und lädt sie ins Ziel.
-Statuscode|DTD|Der Dienst meldet 404 für eine fehlende Seite.|Eine Dokumenttypdefinition legt die erlaubten XML-Elemente fest.
-Mapping|POST|Das Feld surname wird der Spalte Nachname zugeordnet.|Eine neue Bestellung geht zur Verarbeitung an /orders.
-Validierung|Statuscode|Vor dem Import wird die Datei gegen ein Schema geprüft.|Der Webdienst meldet den erfolgreichen Abruf mit 200.
-ETL|UTF-8|Daten werden aus Quellen gelesen, vereinheitlicht und ins Zielsystem geschrieben.|Für den Export gilt die Unicode-Kodierung mit einem bis vier Byte je Zeichen.
-@B10|Wie benennst du die beiden Punkte in einer Datenauswertung?
-Median|Grundgesamtheit|Bei fünf sortierten Bearbeitungszeiten zählt nur die dritte.|Die Aussage soll für alle Aufträge des Jahres gelten.
-Mittelwert|Spannweite|Die Gesamtwartezeit wird durch die Zahl der Anrufe geteilt.|Die Auswertung zieht die kürzeste Wartezeit von der längsten ab.
-Modalwert|Kreisdiagramm|Die Statistik zeigt die am häufigsten verkaufte Farbe.|Farbenanteile erscheinen als Sektoren eines Kreises.
-Spannweite|Pivot-Tabelle|Der niedrigste Preis wird vom höchsten abgezogen.|Das Team gruppiert Preise in der Tabellenkalkulation flexibel nach Region und Artikel.
-Ausreißer|Liniendiagramm|Ein einziger Auftrag dauerte 200 Tage, alle übrigen zwei.|Eine Kurve verbindet die monatlichen Werte.
-Stichprobe|Median|Von 8000 Bestellungen werden 200 zufällig geprüft.|Aus sieben sortierten Messungen wird der vierte Wert ausgewählt.
-Grundgesamtheit|Liniendiagramm|Die Aussage soll für sämtliche Kunden des Jahres gelten.|Die täglichen Messwerte werden der Reihe nach durch Strecken verbunden.
-Balkendiagramm|Dashboard|Lange Produktnamen stehen links neben horizontalen Mengenbalken.|Die Leitung sieht alle wichtigen Kennzahlen auf einer Bildschirmseite.
-Liniendiagramm|Mittelwert|Die wöchentliche Umsatzentwicklung soll als Kurve sichtbar werden.|Die Summe der Wochenumsätze wird durch die Zahl der Wochen geteilt.
-Kreisdiagramm|Pivot-Tabelle|Drei Marktanteile bilden zusammen eine runde Fläche.|Ein Tabellenblatt verdichtet Umsätze durch verschiebbare Zeilen- und Spaltenfelder.
-Pivot-Tabelle|Liniendiagramm|In der Tabellenkalkulation werden Umsätze nach Region und Monat gruppiert.|Die Entwicklung im Jahresverlauf soll als durchgehende Kurve erscheinen.
-Dashboard|Ausreißer|Die Leitung sieht Umsatz, Retouren und Bestand auf einer Ansicht.|Eine Lieferzeit liegt extrem weit von allen übrigen entfernt.
-@B11|Ordne den Beobachtungen aus dem Geschäftsmodell die passenden Begriffe zu.
-Wertangebot|Kanal|Der Dienst verspricht weniger Wartezeit durch Onlinebuchung.|Der Vertrieb erreicht seine Kunden über den eigenen Onlineshop.
-Kundensegment|Kostenstruktur|Die Lösung richtet sich an kleine Handwerksbetriebe.|Personal und Serverbetrieb bilden die wichtigsten Ausgabenblöcke.
-Kanal|Schlüsselpartner|Die Firma vertreibt ihre App über einen App-Store.|Ein externer Dienstleister ist für die Auslieferung unverzichtbar.
-Schlüsselressource|Freemium|Eine exklusive Datenbank ist Grundlage des Dienstes.|Die Basisversion bleibt gratis, Zusatzfunktionen sind kostenpflichtig.
-Schlüsselpartner|Freemium|Ein Logistiker übernimmt als strategischer Partner alle Lieferungen.|Ein kostenloser Einstieg wird durch bezahlte Premiumfunktionen finanziert.
-Kostenstruktur|Wertangebot|Hosting, Personal und Werbung werden als Kostenblöcke erfasst.|Der Dienst verspricht seinen Kunden halbierte Suchzeiten.
-Abonnement|Schlüsselressource|Die Kundin zahlt monatlich einen festen Betrag für die Nutzung.|Ohne exklusive Nutzungsrechte an den Karten wäre der Dienst unmöglich.
-Freemium|Provision|Die Basisversion bleibt kostenlos, für Auswertungen ist ein Aufpreis fällig.|Die Vermittlung wird mit drei Prozent je Abschluss vergütet.
-Pay per Use|Plattform|Jeder verarbeitete Beleg kostet zwei Cent.|Ein Portal bringt Anbieter und Nachfrager zusammen.
-Provision|Wertangebot|Ein Marktplatz erhält fünf Prozent jedes vermittelten Verkaufs.|Die Kunden sollen durch den Dienst weniger Ausschuss haben.
-Plattform|Kundensegment|Ein Portal bringt freie Handwerker und Auftraggeber zusammen.|Der Dienst richtet sich ausschließlich an kleine Apotheken.
-Netzwerkeffekt|Kundensegment|Je mehr Unternehmen einen Messenger nutzen, desto nützlicher wird er.|Auch Sportvereine bilden eine eigene Kundengruppe.
-@B12|Wie bezeichnet das Innovationsteam die beschriebenen Ansätze oder Phänomene?
-Digitalisierung|Disruption|Papierakten werden als Dateien erfasst.|Ein neuer Dienst verdrängt das bisherige Geschäftsmodell.
-Digitale Transformation|Klassifikation|Ein Hersteller stellt Struktur und Erlösmodell auf vernetzte Dienste um.|Die Software ordnet jede Rechnung einer von fünf Kostenarten zu.
-Disruption|MVP|Ein völlig neues Angebot verdrängt nach und nach das bisherige Geschäftsmodell.|Mit nur einer Kernfunktion geht die erste nutzbare Version an den Markt.
-Prototyp|Trainingsdaten|Ein klickbarer Entwurf zeigt die künftige Bedienung.|Markierte Beispielbilder dienen dem Modell zum Lernen.
-MVP|Halluzination|Eine erste echte App testet nur die zentrale Buchungsfunktion am Markt.|Der Assistent erfindet eine angeblich veröffentlichte Studie.
-IoT|Klassifikation|Maschinen melden Sensordaten automatisch über das Internet.|Ein Modell ordnet Messungen den Kategorien normal und auffällig zu.
-Predictive Maintenance|MVP|Schwingungsdaten sollen einen Maschinenausfall rechtzeitig ankündigen.|Die erste marktfähige Anwendung testet ausschließlich die Warnfunktion.
-Klassifikation|Predictive Maintenance|Ein Modell sortiert Nachrichten in Spam und reguläre Post.|Ein anderes Modell sagt den Wartungsbedarf vor dem Defekt voraus.
-Regression|Disruption|Ein Modell schätzt den künftigen Stromverbrauch in kWh.|Das neue Angebot verdrängt die bisher üblichen Geschäftsmodelle.
-Trainingsdaten|Disruption|An markierten Rechnungen lernt das System die Felderkennung.|Ein neuartiger Dienst löst herkömmliche Vermittler weitgehend ab.
-Bias|Digitale Transformation|Ein einseitiger Datenbestand benachteiligt bestimmte Gruppen regelmäßig.|Der Betrieb baut Organisation und Geschäftsmodell digital grundlegend um.
-Halluzination|Klassifikation|Ein Chatbot nennt eine tatsächlich nie erschienene Studie.|Anfragen werden automatisch auf vorgegebene Themenklassen verteilt.
-@B13|Finde für jeden Hinweis einen passenden Begriff aus der Marktforschung.
-Primärforschung|Marktsättigung|Ein Betrieb befragt eigens 200 Käufer zum neuen Produkt.|Die Studie vergleicht den erreichten Absatz mit dem maximal möglichen.
-Sekundärforschung|Marktpotenzial|Das Team verwendet veröffentlichte Branchenberichte.|Eine Studie schätzt die Obergrenze des Gesamtabsatzes.
-Quantitative Forschung|Qualitative Forschung|500 Kunden bewerten die Lieferung auf einer Zahlenskala.|Offene Einzelgespräche sollen die Motive hinter den Zahlen erklären.
-Qualitative Forschung|Marktpotenzial|Tiefeninterviews sollen persönliche Kaufmotive erklären.|Zusätzlich interessiert die maximal verkäufliche Stückzahl aller Anbieter.
-Panel|Experiment|Dieselben Haushalte dokumentieren jeden Monat ihre Einkäufe.|Zwei vergleichbare Gruppen sehen gezielt unterschiedliche Preise.
-Experiment|Marktpotenzial|Eine Studie ändert gezielt nur den Preis in zwei vergleichbaren Gruppen.|Die Leitung fragt nach dem Absatz bei vollständiger Ausschöpfung des Marktes.
-Marktvolumen|Marktsegmentierung|Alle Anbieter verkauften letztes Jahr zusammen 80000 Stück.|Käufer werden nach Region und Betriebsgröße in Gruppen aufgeteilt.
-Marktpotenzial|Panel|Bei vollständiger Ausschöpfung könnten alle Anbieter zusammen eine Million Stück verkaufen.|Dieselben Haushalte geben jeden Monat erneut Auskunft.
-Marktanteil|Marktpotenzial|Der eigene Absatz wird ins Verhältnis zum Absatz aller Anbieter gesetzt.|Bei idealer Ausschöpfung wären im gesamten Markt eine Million Geräte absetzbar.
-Marktsättigung|Marktpotenzial|Der tatsächliche Gesamtabsatz wird mit dem maximal möglichen verglichen.|Die Branche ermittelt, wie viele Verträge höchstens möglich wären.
-Persona|Marktpotenzial|Die Zielgruppe erhält stellvertretend einen Namen, Ziele und typische Probleme.|Ein zweiter Bericht schätzt den größtmöglichen Branchenabsatz.
-Marktsegmentierung|Sekundärforschung|Die Firma gruppiert Käufer nach Branche und Betriebsgröße.|Der Betrieb greift auf bereits veröffentlichte Erhebungen zurück.
-@B14|Wie beschreibt das Marketing diese beiden Sachverhalte?
-Produktpolitik|B2C|Eine Software erhält eine neue Exportfunktion.|Die Software wird von einem Unternehmen an private Nutzer verkauft.
-Preispolitik|B2C|Schulen bekommen einen vergünstigten Jahrestarif.|Ein Händler verkauft zusätzlich an private Haushalte.
-Distributionspolitik|Produktpolitik|Ein Hersteller verkauft künftig auch über Fachhändler.|Das Produkt erhält eine neue Funktion.
-Kommunikationspolitik|Direktvertrieb|Eine Anzeigenkampagne stellt die neue App vor.|Die App wird ohne Zwischenhändler im eigenen Shop verkauft.
-Direktvertrieb|Upselling|Der Hersteller verkauft über den eigenen Shop ohne Absatzmittler.|Die Beratung empfiehlt das leistungsstärkere Modell statt der Basisversion.
-Indirekter Vertrieb|Upselling|Großhändler beziehen das Produkt und verkaufen es weiter.|Der Händler empfiehlt die teurere Variante desselben Geräts.
-B2B|Conversion Rate|Ein Systemhaus verkauft Server an eine Spedition.|Der Shop misst abgeschlossene Käufe im Verhältnis zu den Besuchen.
-B2C|Distributionspolitik|Ein Elektromarkt verkauft privat genutzte Kopfhörer an eine Schülerin.|Der Hersteller entscheidet, über welche Händler er verkauft.
-Cross Selling|B2B|Zum Laptop wird eine passende Tasche empfohlen.|Der Anbieter beliefert ausschließlich Geschäftskunden.
-Upselling|USP|Der Verkäufer rät zur leistungsstärkeren Variante desselben Modells.|Als einzige Firma garantiert der Anbieter Ersatz innerhalb einer Stunde.
-USP|B2C|Nur dieser Anbieter garantiert Vor-Ort-Service am selben Tag.|Ein Unternehmen verkauft an private Endkunden.
-Conversion Rate|Indirekter Vertrieb|Der Shop misst den Anteil der Besucher mit Kaufabschluss.|Ein Großhändler übernimmt den Weiterverkauf.
-@B15|Ordne jedem Hinweis einen Begriff aus der Unternehmensplanung zu.
-Stärke|Green IT|Das eigene Team besitzt einzigartiges Fachwissen.|Die IT senkt gezielt Stromverbrauch und Ressourceneinsatz.
-Schwäche|Chance|Die eigene Software ist stark veraltet.|Eine wachsende Branche eröffnet neue Absatzmöglichkeiten.
-Chance|Refurbishing|Die Nachfrage der Zielbranche wächst.|Ausgemusterte PCs werden professionell aufbereitet und erneut eingesetzt.
-Risiko|Produktentwicklung|Ein preisaggressiver Wettbewerber tritt in den Markt ein.|Für Stammkunden entwickelt die Firma erstmals ein neues Zusatzgerät.
-Diversifikation|Chance|Ein Büroausstatter entwickelt erstmals Gesundheitsapps für Kliniken.|Eine günstige externe Marktentwicklung eröffnet Absatzmöglichkeiten.
-Marktdurchdringung|Schwäche|Mehr Stammkunden sollen das bisherige Angebot kaufen.|Veraltete interne Systeme bremsen die Bearbeitung.
-Marktentwicklung|Green IT|Dieselbe Software wird erstmals im Ausland angeboten.|Das Rechenzentrum spart Energie und Rohstoffe ein.
-Produktentwicklung|Chance|Die Stammkundschaft erhält ein neu entwickeltes Zusatzprodukt.|Ein externer Nachfragetrend begünstigt das eigene Geschäft.
-Green IT|Marktdurchdringung|Ein Betrieb reduziert Energie und Ressourcenbedarf seiner IT.|Die bisherigen Geräte sollen auf dem bestehenden Markt öfter verkauft werden.
-Refurbishing|Rebound-Effekt|Alte Laptops erhalten neue Akkus und werden erneut verkauft.|Die effizienteren Geräte laufen länger und verbrauchen einen Teil der Einsparung.
-Recycling|Diversifikation|Aus defekten Platinen werden Metalle zurückgewonnen.|Das Unternehmen erschließt mit einem neuen Produkt einen neuen Markt.
-Rebound-Effekt|Risiko|Nach dem Umstieg auf sparsame Server laufen deutlich mehr Instanzen als zuvor.|Ein neuer Wettbewerber bedroht die Absatzchancen.
-@C01|Wie bezeichnet der Einkauf diese beiden Vorgänge oder Dokumente?
-Bedarfsmeldung|Drei-Wege-Abgleich|Die Abteilung bittet den Einkauf um zehn Monitore.|Die Buchhaltung vergleicht Bestellung, Wareneingang und Rechnung.
-Anfrage|Zahlungsziel|Der Einkauf erkundigt sich bei drei Händlern nach Preis und Lieferzeit.|Der Lieferant räumt 30 Tage bis zur Zahlung ein.
-Angebot|Bedarfsmeldung|Vor Vertragsschluss nennt der Händler konkrete Preise, Mengen und Liefertermine.|Zuvor hat die Fachabteilung intern fünf Laptops angefordert.
-Bestellung|Angebot|Der Einkauf ordert verbindlich zwölf Geräte.|Vorab hatte der Händler konkrete Preise und Lieferkonditionen genannt.
-Auftragsbestätigung|Drei-Wege-Abgleich|Der Lieferant bestätigt Menge und Termin schriftlich.|Vor der Zahlung müssen Order, Empfang und Abrechnung übereinstimmen.
-Lieferschein|Zahlungsziel|Im Paket liegt die Aufstellung der versandten Artikel.|Für die Begleichung des Betrags bleiben 14 Tage.
-Wareneingangsprüfung|Lieferantenbewertung|Das Lager prüft Menge, Identität und sichtbare Schäden.|Der Einkauf beurteilt regelmäßig Service und Termintreue des Händlers.
-Rechnung|Anfrage|Der Händler verlangt den ausgewiesenen Gesamtbetrag.|Für einen Folgeauftrag erkundigt sich der Einkauf unverbindlich nach Preisen.
-Drei-Wege-Abgleich|Zahlungsziel|Vor Zahlung werden bestellte, gelieferte und berechnete Menge verglichen.|Die Frist für die Zahlung beträgt vier Wochen.
-Zahlungsziel|Rechnung|Der Rechnungsbetrag ist innerhalb von 30 Tagen fällig.|Der Lieferant fordert den Gesamtbetrag mit einem eigenen Dokument an.
-Reklamation|Lieferantenbewertung|Der Einkauf meldet beschädigte Ware an den Lieferanten.|Die Quote mangelhafter Lieferungen fließt in die Beurteilung des Anbieters ein.
-Lieferantenbewertung|Bestellung|Der Einkauf bewertet Termintreue, Qualität und Service jedes Partners.|Für den nächsten Bedarf ordert das Team verbindlich 20 Stück.
-@C02|Benenne beide Aspekte der Beschaffung.
-Listeneinkaufspreis|Bezugspreis|Vor allen Abzügen steht der Katalogpreis des Lieferanten.|Die Kalkulation endet mit dem Einstand einschließlich Fracht.
-Rabatt|Single Sourcing|Bei Abnahme von 20 Geräten sinkt der Preis um fünf Prozent.|Alle Geräte kommen von einem einzigen Anbieter.
-Zieleinkaufspreis|Bezugskosten|Der Mengenrabatt ist abgezogen, der Abzug für frühe Zahlung steht noch aus.|Verpackung und Versand werden zusätzlich berechnet.
-Skonto|Bonus|Zahlung innerhalb von zehn Tagen spart zwei Prozent.|Eine Rückvergütung hängt vom gesamten Jahresumsatz ab.
-Bareinkaufspreis|Rabatt|Beide Lieferantennachlässe sind abgezogen, Fracht fehlt noch.|Für Großabnehmer sinkt der Katalogpreis sofort um zehn Prozent.
-Bezugskosten|Bonus|Fracht und Transportversicherung erhöhen den Einkaufspreis.|Am Jahresende erfolgt eine umsatzabhängige Rückvergütung.
-Bezugspreis|Nutzwertanalyse|Der Einkauf berechnet den endgültigen Einstand einschließlich Fracht.|Für den Angebotsvergleich werden Kriterien gewichtet und Punkte vergeben.
-Bonus|Single Sourcing|Nach Erreichen des Jahresumsatzes vergütet der Anbieter einen Anteil zurück.|Der Einkauf beschränkt sich für dieses Bauteil auf einen Lieferanten.
-Nutzwertanalyse|Zieleinkaufspreis|Preis, Qualität und Service erhalten Gewichte und Punkte.|Nach dem Rabatt steht der Preis vor Abzug des Skontos fest.
-Gewichtung|Bareinkaufspreis|Die Lieferzeit zählt zu 30 Prozent im Vergleich.|Nach beiden Nachlässen fehlt nur noch die Fracht.
-Make or Buy|Rabatt|Das Team entscheidet zwischen eigener Entwicklung und externem Einkauf.|Der Anbieter gewährt ab 50 Lizenzen sofort einen Mengenabschlag.
-Single Sourcing|Skonto|Alle Ersatzteile werden ausschließlich von einem Partner bezogen.|Zahlung innerhalb von sieben Tagen erlaubt zwei Prozent Abzug.
-@C03|Wie würdest du die beiden Punkte im Lagerbericht bezeichnen?
-Mindestbestand|Lagerumschlag|Zehn Geräte bleiben als Puffer für Verzögerungen zurück.|Das Lager ermittelt die Zahl der Bestandserneuerungen pro Jahr.
-Meldebestand|Lagerdauer|Beim Unterschreiten von 35 Stück löst das System eine Bestellung aus.|Die Ware bleibt durchschnittlich zwölf Tage im Regal.
-Höchstbestand|Lieferzeit|Aus Platzgründen sollen nie mehr als 500 Stück gelagert werden.|Von der Bestellung bis zum Eintreffen vergehen drei Werktage.
-Lieferzeit|XYZ-Analyse|Nach dem Bestellen vergehen fünf Tage bis zur Ankunft.|Die Planung gruppiert Artikel nach der Regelmäßigkeit ihres Verbrauchs.
-Bestellmenge|Inventur|Pro Bestellung werden 80 Teile geordert.|Das Team zählt die tatsächlich vorhandenen Teile.
-Lagerumschlag|Inventur|Der Jahresverbrauch wird durch den durchschnittlichen Bestand geteilt.|Am Stichtag nimmt die Firma die Warenbestände körperlich auf.
-Lagerdauer|Bestellmenge|Ware bleibt im Schnitt 30 Tage im Lager.|Je Bestellung kommen 120 Einheiten hinzu.
-ABC-Analyse|Lagerdauer|Wenige besonders wertintensive Artikel erhalten die Klasse A.|Die Leitung erfasst die mittlere Verweildauer der Ware in Tagen.
-XYZ-Analyse|Lagerdauer|Artikel werden nach Vorhersagbarkeit ihres Bedarfs sortiert.|Eine zweite Auswertung misst, wie lange Teile im Lager bleiben.
-Just in Time|FIFO|Teile kommen genau zum geplanten Montagezeitpunkt.|Die älteste Lieferung wird zuerst verbraucht.
-FIFO|Mindestbestand|Das zuerst eingetroffene Paket verlässt zuerst das Lager.|Für Lieferausfälle bleibt eine eiserne Reserve.
-Inventur|ABC-Analyse|Das Team zählt alle Monitore und vergleicht mit dem Buchbestand.|Die Artikel werden nach ihrem Anteil am Verbrauchswert klassifiziert.
-@C04|Wähle zu jedem Geschäftsvorfall den passenden Vertragsbegriff.
-Kaufvertrag|Mietvertrag|Die Firma erwirbt zehn Notebooks dauerhaft gegen Zahlung.|Für die Räume zahlt das Team ein monatliches Nutzungsentgelt ohne Eigentumswechsel.
-Mietvertrag|AGB|Die Firma nutzt ein Büro befristet gegen monatliches Entgelt. Es bleibt Eigentum des Vermieters.|Der Anbieter verwendet vorformulierte Bedingungen für viele Verträge.
-Werkvertrag|Zahlungsverzug|Der Auftragnehmer schuldet eine fertig funktionsfähige individuelle Schnittstelle.|Der Kunde zahlt trotz Fälligkeit und wirksamer Mahnung schuldhaft zu spät.
-Dienstvertrag|Leasing|Eine Beraterin schuldet Beratungsstunden ohne bestimmten Erfolg.|Ein Finanzierer beschafft die Geräte zur Nutzung gegen Raten für eine Grundlaufzeit.
-Leasing|Gewährleistung|Ein Finanzierer beschafft Drucker zur Nutzung gegen Raten für eine feste Grundlaufzeit.|Bei Mängeln beruft sich der Kunde auf gesetzliche Rechte gegen den Verkäufer.
-Lizenz|Werkvertrag|Ein Softwarehersteller räumt das Recht zur Installation ein.|Der Entwickler schuldet als Erfolg eine funktionierende Schnittstelle.
-AGB|Nacherfüllung|Der Shop nutzt denselben vorab formulierten Bedingungskatalog für zahlreiche Geschäfte.|Der Kunde fordert eine Reparatur oder mangelfreien Ersatz.
-Garantie|Leasing|Der Hersteller verspricht neben den gesetzlichen Mängelrechten drei Jahre kostenlosen Austausch unter benannten Bedingungen.|Der Fuhrpark wird über Nutzungsraten mit fester Grundlaufzeit finanziert.
-Gewährleistung|Mietvertrag|Die Käuferin beruft sich auf gesetzliche Mängelrechte gegenüber dem Verkäufer.|Ein Büroraum wird gegen Entgelt für zwei Jahre überlassen.
-Nacherfüllung|Dienstvertrag|Der Käufer verlangt Reparatur oder mangelfreien Ersatz.|Eine Trainerin schuldet Unterrichtsstunden ohne bestimmten Lernerfolg.
-Lieferverzug|Leasing|Trotz Fälligkeit und wirksamer Mahnung liefert der verantwortliche Händler schuldhaft zu spät.|Ein Finanzierer beschafft Kopierer und überlässt sie gegen laufende Raten.
-Zahlungsverzug|Garantie|Der Kunde zahlt trotz Fälligkeit und wirksamer Mahnung schuldhaft zu spät.|Ein Hersteller verspricht freiwillig zusätzliche Austauschleistungen.
-@C05|Ordne jedem Hinweis den passenden Begriff aus dem Rechnungswesen zu.
-Inventar|Passiva|Nach der Inventur werden Mengen und Werte einzeln aufgelistet.|Die rechte Bilanzseite erklärt die Herkunft der Mittel.
-Bilanz|Passiva|Die Übersicht stellt zum Stichtag Vermögen und Kapital gegenüber.|Die Seite der Kapitalherkunft umfasst auch die Rückstellungen.
-Aktiva|Passiva|Links stehen Maschinen, Vorräte und Bankguthaben.|Auf der Gegenseite wird die Finanzierung ausgewiesen.
-Passiva|Forderung|Rechts stehen Eigenkapital und Schulden.|Ein Kunde schuldet dem Betrieb den Preis einer Lieferung.
-Anlagevermögen|Eigenkapital|Ein Firmenwagen wird langfristig für Außentermine genutzt.|Der nach Abzug der Schulden verbleibende Vermögensanteil gehört den Eigentümern.
-Umlaufvermögen|Fremdkapital|Laptops zum Weiterverkauf liegen im Warenlager.|Der Bankkredit ist Kapital eines externen Gläubigers.
-Eigenkapital|Umlaufvermögen|Vom Gesamtvermögen werden alle Schulden abgezogen.|Handelswaren sind für den baldigen Verkauf vorgesehen.
-Fremdkapital|Anlagevermögen|Ein Bankdarlehen finanziert die Anschaffung.|Eine Maschine dient dem Betrieb dauerhaft.
-Forderung|Anlagevermögen|Ein Kunde hat eine Lieferung noch zu bezahlen.|Der Betrieb nutzt sein Lagergebäude langfristig selbst.
-Verbindlichkeit|GuV|Eine Lieferantenrechnung ist von uns noch zu bezahlen.|Die Buchhaltung stellt Erträge und Aufwendungen gegenüber.
-GuV|Aktiva|Das Team ermittelt den Jahreserfolg aus Aufwendungen und Erträgen.|Auf der linken Bilanzseite steht die Mittelverwendung.
-Beleg|Verbindlichkeit|Eine Quittung dokumentiert den Einkauf für die Buchhaltung.|Eine offene Eingangsrechnung muss der Betrieb noch begleichen.
-@C06|Wie würde die Kostenrechnung die zwei Sachverhalte bezeichnen?
-Fixkosten|Kostenstelle|Die monatliche Hallenmiete bleibt bei mehr Produktion gleich.|Der Kostenrechnung ist wichtig, in welcher Abteilung die Miete anfällt.
-Variable Kosten|Kostenart|Für jedes Gerät wird zusätzlich Material verbraucht.|Die Buchhaltung gliedert die Ausgaben nach Material, Personal und Energie.
-Einzelkosten|Fixkostendegression|Das Display lässt sich einem bestimmten Auftrag direkt zuordnen.|Die unveränderte Miete je Halle verteilt sich auf mehr Geräte.
-Gemeinkosten|Fixkostendegression|Die allgemeine Verwaltung wird über Schlüssel auf Aufträge verteilt.|Mit zunehmender Menge sinkt der feste Kostenanteil je Einheit.
-Kostenart|Gewinnschwelle|Die Auswertung unterscheidet Personal, Material und Energie.|Bei einer bestimmten Menge decken die Erlöse genau die Kosten.
-Kostenstelle|Gemeinkosten|Die Buchhaltung fragt, in welcher Abteilung Kosten entstanden sind.|Die allgemeine Verwaltung wird den Produkten nur indirekt zugerechnet.
-Kostenträger|BAB|Das Controlling fragt, für welchen Auftrag die Kosten anfielen.|Eine Abrechnungsmatrix verteilt die indirekten Kosten auf die Abteilungen.
-Stückkosten|Fixkosten|Die Gesamtkosten werden durch die produzierte Menge geteilt.|Die Miete verändert sich bei höherer Stückzahl zunächst nicht.
-Deckungsbeitrag|Kostenstelle|Nach Abzug der variablen Kosten bleibt ein Betrag zur Deckung der Fixkosten.|Die Montageabteilung steht für den Ort der Kostenentstehung.
-Gewinnschwelle|Kostenstelle|Bei dieser Menge entsteht weder Gewinn noch Verlust.|Die Auswertung ordnet Beträge der Abteilung zu, in der sie entstanden sind.
-BAB|Fixkosten|In einer Matrix werden Gemeinkosten auf Kostenstellen aufgeteilt.|Die monatliche Hallenmiete bleibt unabhängig von der produzierten Menge gleich.
-Fixkostendegression|Kostenträger|Dieselbe Miete verteilt sich auf doppelt so viele Stück.|Der Auftrag, für den die Kosten anfallen, ist gesondert erfasst.
-@C07|Ordne die beiden Hinweise aus der Finanzplanung fachlich ein.
-Investition|Abschreibung|Die Firma beschafft eine neue Serveranlage.|Der Wertverzehr wird über die Nutzungsjahre verteilt.
-Finanzierung|TCO|Die Leitung klärt, woher das Geld für neue Maschinen kommt.|Der Einkauf vergleicht sämtliche Kosten bis zur Entsorgung.
-Innenfinanzierung|Investition|Einbehaltene Gewinne finanzieren die Erweiterung.|Das Geld wird langfristig in eine neue Fertigungsanlage gesteckt.
-Außenfinanzierung|Annuität|Neue Gesellschafter bringen zusätzliches Geld ins Unternehmen.|Die Jahresrate aus Rückzahlung und Zinsanteil bleibt konstant.
-Tilgung|TCO|Der Schuldenstand sinkt durch die Rückzahlung des Darlehensbetrags.|Die Entscheidung berücksichtigt Anschaffung, Betrieb, Wartung und Entsorgung.
-Zinsen|Liquidität|Die Bank berechnet für die Geldüberlassung jährlich vier Prozent.|Das Unternehmen kann sämtliche fälligen Beträge rechtzeitig begleichen.
-Annuität|Finanzierung|Beim Darlehen bleibt die gesamte Jahresrate trotz sinkendem Zinsanteil konstant.|Die Leitung klärt die Herkunft der benötigten Mittel.
-Liquidität|Innenfinanzierung|Alle fälligen Rechnungen können pünktlich beglichen werden.|Einbehaltene Gewinne decken den Kapitalbedarf.
-Rentabilität|Investition|Der Gewinn wird als Prozentwert des eingesetzten Kapitals ausgedrückt.|Der Betrieb erwirbt eine neue Anlage für die Fertigung.
-Amortisationsdauer|Zinsen|Nach drei Jahren gleichen Einsparungen den Kaufpreis aus.|Die Bank verlangt ein Entgelt für das geliehene Kapital.
-Abschreibung|Außenfinanzierung|Ein Rechner wird planmäßig über mehrere Jahre als Aufwand erfasst.|Neue Gesellschafter führen Kapital von außerhalb zu.
-TCO|Amortisationsdauer|Zum Kaufpreis werden Wartung, Betrieb und Entsorgung addiert.|Nach vier Jahren entsprechen die Einsparungen dem Kaufpreis.
-@C08|Welche Begriffe treffen für die Preisermittlung jeweils zu?
-Absatz|Zielverkaufspreis|Im Monat wurden 120 Stück verkauft.|Der Listenpreis wird nur um den Kundenrabatt vermindert.
-Umsatz|Nettopreis|Der Nettostückpreis wird mit der verkauften Menge multipliziert.|Der angebotene Einzelpreis enthält noch keine Umsatzsteuer.
-Gewinn|Listenverkaufspreis|Die Erträge übersteigen den Aufwand um 5000 Euro.|Im Katalog steht der ungekürzte Preis des Verkäufers.
-Verlust|Zielverkaufspreis|Die Aufwendungen sind größer als die Erträge.|Nach dem Kundenrabatt ist vor dem Skonto eine Zwischenstufe erreicht.
-Nettopreis|Listenverkaufspreis|Der Anbieter weist den Betrag vor Hinzurechnung der Umsatzsteuer aus.|Der Verkaufskatalog nennt den Ausgangsbetrag vor allen Kundennachlässen.
-Bruttopreis|Selbstkosten|Die Kundin liest den Endpreis inklusive Steuer.|Der Betrieb addiert Herstellkosten sowie Verwaltungs- und Vertriebskosten.
-Selbstkosten|Gewinn|Zu Herstellkosten kommen Verwaltung und Vertrieb.|Die Erträge übersteigen die Aufwendungen.
-Gewinnzuschlag|Barverkaufspreis|Auf die Selbstkosten werden zwölf Prozent für den gewünschten Erfolg aufgeschlagen.|Vor der Einrechnung beider Kundennachlässe sind Selbstkosten und Gewinn addiert.
-Barverkaufspreis|Gewinn|Die Selbstkosten sind um den Erfolgsaufschlag erhöht. Kundennachlässe fehlen noch.|Der Jahresüberschuss ergibt sich aus dem positiven Unterschied zwischen Erträgen und Aufwendungen.
-Zielverkaufspreis|Gewinn|Vom Listenverkaufspreis ist nur der Kundenrabatt abgezogen.|Für die Periode sind die Erträge höher als der Aufwand.
-Listenverkaufspreis|Absatz|Der Verkäufer nennt seinen Katalogpreis vor Rabatt und Skonto.|Die Vertriebsstatistik weist die verkaufte Stückzahl aus.
-Handelsspanne|Zielverkaufspreis|Der Händler teilt den Rohgewinn durch den Nettoverkaufspreis und multipliziert mit 100.|Nach Kürzung um den Kundenrabatt ist das Skonto noch offen.
-@C09|Benenne die beiden Punkte aus Sicht des Controllings.
-Kennzahl|Forecast|Die Leitung verfolgt die Termintreue als zentralen Leistungsindikator.|Auf Basis aktueller Daten schätzt die Leitung das Jahresende neu ein.
-Sollwert|Produktivität|Die Vorgabe für den Monatsumsatz liegt bei 80000 Euro.|Die Produktion meldet Einheiten je Arbeitsstunde.
-Istwert|Forecast|Die Kasse meldet real erzielte Einnahmen.|Auf dieser Grundlage aktualisiert das Team seine Jahresvorausschau.
-Abweichung|Eigenkapitalquote|Vom Istwert wird der Planwert abgezogen.|Der Anteil eigener Mittel an der Bilanzsumme wird berechnet.
-Budget|Produktivität|Das Projekt darf höchstens 30000 Euro ausgeben.|Das Team misst erledigte Vorgänge pro Arbeitsstunde.
-Forecast|Retourenquote|Im Herbst schätzt die Firma das Jahresergebnis neu.|Die Rücksendungen werden durch die Menge der verschickten Artikel geteilt.
-Produktivität|Abweichung|Das Team zählt produzierte Stück pro Arbeitsstunde.|Vom erreichten Ergebnis zieht die Leitung den Planwert ab.
-Wirtschaftlichkeit|Eigenkapitalquote|Der Betrieb dividiert seine Erträge durch die Aufwendungen.|Die Finanzabteilung meldet Eigenkapital in Prozent des Gesamtkapitals.
-Umsatzrentabilität|Abweichung|Das Controlling ermittelt den Gewinnanteil je Euro Umsatz.|Die Planüberschreitung beträgt drei Prozentpunkte.
-Eigenkapitalquote|Umsatzrentabilität|Der Betrieb teilt das Eigenkapital durch die Bilanzsumme.|Der Vertrieb misst den Gewinnanteil am Umsatz.
-Auslastung|Wirtschaftlichkeit|Von 100 Maschinenstunden sind 80 belegt.|Die Leitung setzt Erträge und Aufwendungen ins Verhältnis.
-Retourenquote|Eigenkapitalquote|Die Rücksendungen werden zur Zahl versandter Artikel ins Verhältnis gesetzt.|Die Bilanz zeigt den prozentualen Anteil des Eigenkapitals an der Bilanzsumme.
-@C10|Wie bezeichnet das IT-Team die beiden technischen Lösungen?
-Virtualisierung|RAID 1|Mehrere virtuelle Rechner laufen auf einem physischen Host.|Zwei Laufwerke enthalten denselben gespiegelten Datenbestand.
-Hypervisor|Lastverteilung|Eine Software teilt Gastsystemen Prozessorzeit und Speicher zu.|Eingehende Anfragen werden auf mehrere Server verteilt.
-Container|RAID 5|Eine App läuft gekapselt ohne eigenen Betriebssystemkern.|Drei Laufwerke nutzen verteilte einfache Parität.
-NAS|USV|Ein eigenes Speichergerät stellt gemeinsame Ordner im LAN bereit.|Eine Batterie sichert die Stromversorgung für kurze Zeit.
-RAID 1|RAID 6|Zwei Festplatten enthalten jeweils dieselben Nutzdaten.|Ein anderer Verbund schützt durch doppelte Parität vor zwei Plattenausfällen.
-RAID 5|Virtualisierung|Ein Verbund ab drei Platten nutzt verteilte Parität für einen Plattenausfall.|Auf dem Host laufen mehrere getrennte Gastbetriebssysteme.
-RAID 6|RPO|Zwei Platten dürfen dank doppelter Parität gleichzeitig ausfallen.|Verloren gehen dürfen höchstens die Änderungen der letzten zehn Minuten.
-USV|Virtualisierung|Ein Akku überbrückt kurze Stromausfälle im Serverraum.|Ein physischer Server beherbergt mehrere virtuelle Rechner.
-RTO|USV|Nach dem Ausfall soll der Dienst binnen zwei Stunden wieder laufen.|Kurze Stromausfälle werden über einen Akku überbrückt.
-RPO|Failover|Höchstens die letzten 15 Minuten an Änderungen dürfen verloren gehen.|Ein Ersatzserver übernimmt bei Ausfall automatisch.
-Lastverteilung|NAS|Anfragen werden auf drei Webserver verteilt.|Ein eigenes Gerät stellt Dateifreigaben im lokalen Netz bereit.
-Failover|NAS|Bei Ausfall des Hauptservers übernimmt der Ersatzserver automatisch.|Gemeinsame Ordner liegen auf einem zentralen Netzwerkspeicher.
-@D01|Ordne jedem Hinweis einen Begriff aus dem Projektmanagement zu.
-Projekt|Risikomatrix|Ein neues ERP wird bis Oktober einmalig eingeführt.|Ein Raster stellt Eintrittswahrscheinlichkeit und Schadenshöhe gegenüber.
-Routine|Arbeitspaket|Das Team erstellt täglich denselben Versandbericht.|Eine abgegrenzte Aufgabe erhält einen Verantwortlichen und ein Ergebnis.
-Projektauftrag|Projektstrukturplan|Ein Dokument gibt Ziele, Rahmen und Verantwortung zum Start frei.|Ein Baum gliedert alle Teilaufgaben des Vorhabens.
-Stakeholder|Risikomatrix|Auch der Betriebsrat und die künftigen Nutzer haben Interessen am Vorhaben.|Das Team stuft Risiken in einem Raster nach Wahrscheinlichkeit und Folgen ein.
-Projektleitung|Magisches Dreieck|Eine Person steuert Termine, Team und Budget des Projekts.|Kosten, Zeit und Umfang beeinflussen sich gegenseitig.
-Kick-off|SMART|Beim ersten Treffen werden Rollen und Ziele vorgestellt.|Die Ziele sind spezifisch, messbar, attraktiv, realistisch und terminiert.
-SMART|Routine|Eine Zielformulierung soll spezifisch, messbar, attraktiv, realistisch und terminiert sein.|Der wöchentlich gleiche Versandbericht gehört zum Tagesgeschäft.
-Magisches Dreieck|Projektstrukturplan|Mehr Leistungsumfang setzt bei festem Termin das Budget unter Druck.|Die Aufgaben werden hierarchisch bis auf Paketebene zerlegt.
-Projektstrukturplan|Kick-off|Ein Baum gliedert das Vorhaben in Teilaufgaben und Arbeitspakete.|Beim ersten gemeinsamen Treffen lernen alle ihre Rollen kennen.
-Arbeitspaket|Projektauftrag|Eine Person übernimmt im Strukturplan die klar abgegrenzte Aufgabe „Testdaten erstellen“.|Die Geschäftsleitung gibt Ziele und Rahmenbedingungen zum Start schriftlich frei.
-Meilenstein|Projekt|Die erteilte Freigabe markiert das Ende der Planung.|Das gesamte Vorhaben ist einmalig und zeitlich begrenzt.
-Risikomatrix|Meilenstein|Ein Raster ordnet Risiken nach Wahrscheinlichkeit und Auswirkung.|Die Abnahme markiert einen wichtigen Termin ohne eigene Dauer.
-@D02|Benenne beide Angaben aus dem Ablaufplan.
-Gantt-Diagramm|Vorgänger|Auf einer Zeitachse sieht man pro Aufgabe einen Balken.|Die Lieferung muss abgeschlossen sein, bevor die Montage beginnen kann.
-Netzplan|SAZ|Verknüpfte Knoten zeigen früheste und späteste Termine.|Vom spätesten Ende wird die Dauer abgezogen.
-Vorgänger|FEZ|Die Lieferung muss vor dem Einbau enden. Betrachtet wird die Rolle der Lieferung.|Die Dauer wird zum frühestmöglichen Start addiert.
-Nachfolger|Gesamtpuffer|Die Abnahme schließt an die Installation an. Gefragt ist die Rolle der Abnahme.|Es gibt Spielraum, ohne den Projektabschluss zu verschieben.
-FAZ|Gesamtpuffer|Das Maximum der frühesten Enden aller direkten Vorgänger bestimmt diesen Starttermin.|Die Differenz zwischen spätem und frühem Beginn zeigt die gesamte Zeitreserve.
-FEZ|Gantt-Diagramm|Zum frühesten Anfang wird die Dauer addiert.|Waagerechte Balken zeigen die Vorgänge auf der Zeitachse.
-SAZ|Personentag|Vom spätesten Ende wird die Dauer abgezogen.|Eine Fachkraft arbeitet einen vollen Arbeitstag am Auftrag.
-SEZ|Personentag|Das Minimum der späten Starttermine aller direkt folgenden Vorgänge setzt die Endgrenze.|Eine Person leistet einen ganzen Arbeitstag Projektarbeit.
-Gesamtpuffer|SEZ|Vom spätesten Anfang wird der früheste Anfang abgezogen.|Der Vorgang muss spätestens beim frühesten der späten Folgestarts enden.
-Freier Puffer|FEZ|Die Zeitreserve lässt alle direkt folgenden Vorgänge unverändert früh beginnen.|Die Summe aus frühestem Start und Dauer ist zu bestimmen.
-Kritischer Pfad|Personentag|Die Vorgangskette hat im einfachen Netzplan keinen Gesamtpuffer.|Der Aufwand entspricht einem Arbeitstag einer Person.
-Personentag|Gantt-Diagramm|Der Aufwand entspricht dem vollen Arbeitstag einer Fachkraft.|Der Terminplan zeigt die Vorgänge als Balken über der Zeit.
-@D03|Welche Fachausdrücke verwendet das Projektteam für die beiden Sachverhalte?
-Wasserfallmodell|Sprint Backlog|Erst nach abgeschlossener Planung beginnt die Umsetzung der nächsten Phase.|Sprintziel, ausgewählte Aufgaben und Umsetzungsplan stehen zusammen.
-Agilität|Product Owner|Regelmäßige Rückmeldung verändert den nächsten Entwicklungsschritt.|Eine Person verantwortet den Produktwert und ordnet die Anforderungen.
-Scrum|Retrospektive|Ein Team arbeitet in Sprints mit einem Product Backlog und stellt in der Review das fertige Inkrement vor.|Das Team sucht am Sprintende nach besseren Formen der Zusammenarbeit.
-Product Owner|Sprint Backlog|Eine Person ordnet Produktanforderungen nach ihrem Wert.|Für den aktuellen Sprint stehen Ziel, ausgewählte Einträge und Plan zusammen.
-Scrum Master|Agilität|Eine Person unterstützt das Team beim Verständnis von Scrum und Abbau von Hindernissen.|Kurze Zyklen erlauben Anpassungen nach jeder Rückmeldung.
-Product Backlog|WIP-Limit|Alle bekannten künftigen Produktaufgaben stehen in einer gemeinsamen Liste.|Maximal zwei Karten dürfen zugleich in der Prüfung liegen.
-Sprint Backlog|WIP-Limit|Sprintziel, ausgewählte Einträge und Umsetzungsplan stehen zusammen.|Das Team begrenzt die gleichzeitig bearbeiteten Aufgaben auf vier.
-Daily Scrum|Kanban|Die Entwickler prüfen täglich den Fortschritt zum Sprintziel.|Ein anderes Team steuert den Arbeitsfluss mit Karten und Spaltenbegrenzungen.
-Sprint Review|WIP-Limit|Nutzer und Team diskutieren am Sprintende das Produkt und nächste Schritte.|Für die laufende Arbeit gilt eine feste Obergrenze.
-Retrospektive|WIP-Limit|Das Team reflektiert seinen eigenen Arbeitsprozess am Sprintende.|Eine Regel erlaubt nur drei parallel begonnene Aufgaben.
-Kanban|Retrospektive|Karten wandern zwischen Spalten mit begrenzter paralleler Arbeit.|Am Sprintende bespricht das Team Verbesserungen seiner Zusammenarbeit.
-WIP-Limit|Scrum Master|In der Spalte „in Arbeit“ sind maximal drei Karten erlaubt.|Eine Person unterstützt das Team bei der wirksamen Anwendung von Scrum.
-@D04|Finde für jede Notiz aus dem Testteam den passenden Begriff.
-Testfall|Integrationstest|Die Prüfung dokumentiert Startzustand, Eingabe und Sollausgabe.|Die Übergabe zwischen Warenkorb und Zahlungsdienst wird geprüft.
-Modultest|Integrationstest|Nur die Funktion zur Rabattberechnung wird einzeln getestet.|Danach prüft das Team das Zusammenspiel von Kasse und Warenwirtschaft.
-Integrationstest|Regressionstest|Das Team prüft die Übergabe vom Shop ans ERP.|Nach dem Update muss der bisher funktionierende Export weiterhin laufen.
-Systemtest|Fehlerbericht|Die vollständige Anwendung wird als Ganzes gegen die Spezifikation geprüft.|Ein Dokument beschreibt Schritte, erwartete und tatsächliche Ausgabe beim Fehler.
-Abnahmetest|Black Box Test|Der Kunde entscheidet anhand vereinbarter Kriterien über die Abnahme.|Die Bewertung orientiert sich nur an sichtbaren Eingaben und Ergebnissen.
-Regressionstest|White Box Test|Eine neue Suche darf die bisherige Rechnungsfunktion nicht beschädigen.|Die Testauswahl folgt den Verzweigungen des Quellcodes.
-Lasttest|White Box Test|Das Portal soll 500 gleichzeitige Anfragen bewältigen.|Ein Entwickler prüft gezielt alle Pfade im Programmcode.
-Grenzwertanalyse|Testfall|Für eine Altersgrenze von 18 werden 17, 18 und 19 geprüft.|Startzustand, Eingabe und erwartete Ausgabe bilden eine einzelne Prüfsituation.
-Negativtest|White Box Test|Das Formular soll eine negative Stückzahl ablehnen.|Die Entwicklerin prüft mit Kenntnis der internen Kontrollpfade.
-Black Box Test|Lasttest|Dem Tester sind nur Ein- und Ausgaben bekannt.|Das Team simuliert 700 gleichzeitige Anfragen.
-White Box Test|Fehlerbericht|Eine Entwicklerin prüft gezielt jeden Zweig im Quellcode.|Schritte, Sollverhalten und aufgetretener Fehler werden für die Entwicklung festgehalten.
-Fehlerbericht|Modultest|Schritte, Sollverhalten und tatsächliches Verhalten werden für die Entwicklung festgehalten.|Nur die einzelne Rechenfunktion wird isoliert geprüft.
-@D05|Ordne den Hinweisen die passenden Begriffe aus Dokumentation und Präsentation zu.
-Ausgangssituation|Fachgespräch|Der Bericht erläutert zunächst das bisherige Problem des Auftraggebers.|Nach dem Vortrag begründet die Kandidatin ihre Entscheidungen im Dialog.
-Projektabgrenzung|Fachgespräch|Die Einführung umfasst nur eine Filiale, alle anderen bleiben außen vor.|Im anschließenden Prüfungsgespräch erläutert der Prüfling seine Entscheidungen.
-Alternativenvergleich|Projektabgrenzung|Zwei unterschiedliche Lösungskonzepte werden anhand gleicher Kriterien verglichen.|Der Auftrag schließt die Außenstellen ausdrücklich aus.
-Machbarkeitsanalyse|Projektdokumentation|Vor dem Start wird geprüft, ob Technik, Zeit und Budget reichen.|Ein Bericht hält Vorgehen und Ergebnisse des Gesamtvorhabens fest.
-Soll-Ist-Vergleich|Ausgangssituation|Geplante 30 Stunden werden mit tatsächlich benötigten 32 Stunden verglichen.|Der Bericht schildert zunächst das ursprüngliche Kundenproblem.
-Projektdokumentation|Zielgruppenanalyse|Der Bericht erläutert Vorgehen, Alternativen und Ergebnis des Vorhabens.|Vor dem Vortrag klärt das Team den Kenntnisstand der Zuhörer.
-Benutzerhandbuch|Ausgangssituation|Beschäftigte lesen nach, wie sie eine Rechnung erfassen.|Ein Abschnitt beschreibt die Probleme vor der Einführung.
-Betriebshandbuch|Alternativenvergleich|Die Administration benötigt Wartungsabläufe und Wiederanlaufanweisungen.|Die Leitung bewertet zwei Lösungsvorschläge nach denselben Kriterien.
-Lessons Learned|Projektdokumentation|Das Team hält fest, was es beim nächsten Mal anders machen wird.|Der vollständige Bericht macht die Projektentscheidungen nachvollziehbar.
-Agenda|Lessons Learned|Zu Beginn sehen die Zuhörer die Reihenfolge der Themen.|Das Team sichert praktische Erkenntnisse für künftige Projekte.
-Zielgruppenanalyse|Ausgangssituation|Vor dem Vortrag klärt die Referentin das Vorwissen des Publikums.|Die Präsentation beginnt mit dem Problem vor der Umstellung.
-Fachgespräch|Benutzerhandbuch|Im Anschluss an die Präsentation werden Entscheidungen im Dialog begründet.|Anwender finden die Bedienung der neuen Suche Schritt für Schritt erklärt.
-@W01|Wie heißen die zwei beschriebenen Aspekte der Berufsausbildung?
-Duales System|Ausbilder|Betrieb und Berufsschule übernehmen gemeinsam die Ausbildung.|Eine beauftragte Fachkraft leitet den Azubi im Betrieb an.
-BBiG|Ausbildungsvergütung|Das Bundesgesetz regelt die allgemeinen Pflichten in der Berufsausbildung.|Der Betrieb zahlt dem Azubi den vereinbarten monatlichen Betrag.
-Ausbildungsordnung|Duales System|Die Verordnung legt Berufsbild und Prüfungsanforderungen fest.|Unternehmen und Berufsschule bilden gemeinsam aus.
-Ausbildungsrahmenplan|Ausbildungsvergütung|Die Anlage der Verordnung ordnet betriebliche Kompetenzen zeitlich ein.|Im Vertrag steht die monatliche Zahlung an die Auszubildende.
-Rahmenlehrplan|Ausbildungsnachweis|Die KMK beschreibt die schulischen Lernfelder.|Die Azubis halten jede Woche ihre Tätigkeiten für die Ausbildung schriftlich fest.
-Betrieblicher Ausbildungsplan|Ausbildungsordnung|Der Betrieb ordnet die Lerninhalte seinen konkreten Abteilungen und Terminen zu.|Eine bundesweite Verordnung legt Berufsbild und Prüfungsanforderungen fest.
-Ausbildungsnachweis|Probezeit|Ein Azubi trägt wöchentlich Tätigkeiten und Unterricht ein.|Beide Seiten prüfen zu Beginn, ob die Zusammenarbeit passt.
-Ausbilder|Ausbildungsrahmenplan|Eine benannte Fachkraft leitet den Azubi praktisch an.|Die Anlage zur Ausbildungsordnung gliedert Lerninhalte sachlich und zeitlich.
-Ausbildender|Ausbildungsrahmenplan|Das Unternehmen schließt den Ausbildungsvertrag mit dem Azubi.|Der Verordnungsanhang gibt die zeitliche Einteilung der betrieblichen Kompetenzen vor.
-Probezeit|Ausbildungsvergütung|Zu Beginn prüfen beide Seiten, ob die Ausbildung passt.|Der Azubi bekommt die vertraglich vereinbarte monatliche Ausbildungszahlung.
-IHK|Betrieblicher Ausbildungsplan|Die zuständige Kammer organisiert die KDM-Abschlussprüfung.|Die Firma legt konkrete Termine und Einsätze in ihren Abteilungen fest.
-Ausbildungsvergütung|Ausbildungsordnung|Der Azubi erhält die vereinbarte monatliche Zahlung für seine Ausbildung.|Eine bundesweite Verordnung beschreibt die Anforderungen der Abschlussprüfung.
-@W02|Welche Begriffe aus der Arbeitswelt treffen jeweils zu?
-Betriebsrat|Unfallversicherung|Die Belegschaft wählt ihre betriebliche Vertretung.|Nach einem Arbeitsunfall übernimmt die Berufsgenossenschaft Leistungen.
-JAV|Tarifvertrag|Azubis bringen ihre Ausbildungsanliegen über dieses Gremium zum Betriebsrat.|Die Tarifparteien vereinbaren eine neue Entgelttabelle für die Branche.
-Gewerkschaft|Arbeitgeberverband|Beschäftigte organisieren sich gemeinsam für Tarifverhandlungen.|Auf der Gegenseite verhandelt ein Zusammenschluss von Unternehmen.
-Arbeitgeberverband|Arbeitslosenversicherung|Mehrere Unternehmen verhandeln gemeinsam als Arbeitgeberseite.|Nach Jobverlust gibt es bei erfüllten Voraussetzungen Arbeitslosengeld.
-Tarifvertrag|Rentenversicherung|Eine Gewerkschaft vereinbart mit einem Arbeitgeberverband Löhne.|Ein anderer Versicherungszweig leistet die gesetzliche Altersrente.
-Betriebsvereinbarung|Arbeitgeberverband|Betriebsrat und Geschäftsführung regeln die betriebliche Gleitzeit schriftlich.|Die Unternehmen der Branche bündeln ihre Interessen für Tarifverhandlungen.
-Tarifautonomie|Betriebsrat|Die Tarifparteien handeln Arbeitsbedingungen in eigener Verantwortung aus.|Die Belegschaft wählt ihre Interessenvertretung im Betrieb.
-Krankenversicherung|Arbeitgeberverband|Die Krankenkasse übernimmt eine notwendige Behandlung bei Grippe.|Die Arbeitgeber schließen sich zur gemeinsamen Tarifverhandlung zusammen.
-Pflegeversicherung|Arbeitgeberverband|Eine pflegebedürftige Person erhält Leistungen für häusliche Pflege.|Ein Verband vertritt bei Tarifgesprächen die Unternehmensseite.
-Rentenversicherung|Betriebsvereinbarung|Nach dem Erwerbsleben wird eine gesetzliche Altersrente gezahlt.|Betriebsrat und Geschäftsführung regeln die Gleitzeit schriftlich.
-Arbeitslosenversicherung|Betriebsvereinbarung|Nach Jobverlust wird bei erfüllten Voraussetzungen Arbeitslosengeld gezahlt.|Eine schriftliche Regelung zur Arbeitszeit gilt zwischen Betriebsrat und Geschäftsleitung.
-Unfallversicherung|Tarifautonomie|Die Berufsgenossenschaft übernimmt Leistungen nach einem Arbeitsunfall.|Die Tarifparteien handeln Arbeitsbedingungen in eigener Verantwortung aus.
-@W03|Wie ordnest du die beiden Meldungen aus der Wirtschaft fachlich ein?
-Monopol|Inflation|Viele Käufer stehen genau einem Anbieter gegenüber.|Das allgemeine Preisniveau steigt anhaltend.
-Oligopol|Rezession|Drei große Anbieter bedienen sehr viele Nachfrager.|Die gesamtwirtschaftliche Produktion geht über längere Zeit zurück.
-Polypol|Inflation|Viele kleine Verkäufer treffen auf zahlreiche Käufer.|Der repräsentative Warenkorb verteuert sich über längere Zeit.
-Gleichgewichtspreis|Nachfrageüberhang|Zu diesem Preis wird genau so viel angeboten wie gekauft.|Beim niedrigeren Aktionspreis werden mehr Stück nachgefragt als angeboten.
-Angebotsüberhang|Monopol|Zum aktuellen Preis bleiben Waren unverkauft.|Auf dem lokalen Markt gibt es nur einen Anbieter.
-Nachfrageüberhang|Polypol|Bei gleichem Preis wollen Kunden mehr Tickets als verfügbar sind.|Auf dem Wochenmarkt stehen viele Verkäufer vielen Käufern gegenüber.
-Inflation|Gleichgewichtspreis|Für denselben Warenkorb braucht man über längere Zeit immer mehr Geld.|Angebotene und nachgefragte Menge stimmen bei einem bestimmten Preis überein.
-Deflation|Nachfrageüberhang|Das allgemeine Preisniveau sinkt über längere Zeit.|Für 20 verfügbare Plätze gibt es zum geltenden Preis 35 Kaufwillige.
-Aufschwung|Deflation|Nach der Talsohle steigen Aufträge und Produktion wieder.|Das allgemeine Preisniveau sinkt anhaltend.
-Boom|Nachfrageüberhang|In der Hochphase arbeiten viele Betriebe an der Kapazitätsgrenze.|Zum geltenden Preis übersteigen die Bestellungen die verfügbare Menge.
-Rezession|Angebotsüberhang|Wirtschaftsleistung und Auftragseingänge gehen breit zurück.|Bei unverändertem Preis bleiben angebotene Waren liegen.
-BIP|Nachfrageüberhang|Die im Inland erzeugte gesamtwirtschaftliche Leistung eines Jahres wird gemessen.|Die Kunden möchten zum angebotenen Preis mehr Geräte kaufen, als vorhanden sind.
-@W04|Wähle die beiden passenden Begriffe aus der Betriebswirtschaft.
-Einzelunternehmen|Minimalprinzip|Eine Händlerin führt den Betrieb allein in eigenem Namen und haftet persönlich.|Eine feste Auftragsmenge soll möglichst wenig kosten.
-GmbH|Matrixorganisation|Zwei Gründende wählen eine Kapitalgesellschaft mit 25.000 € Stammkapital. Ein eigener Geschäftsführer vertritt sie nach außen.|Fach- und Produktleitungen tragen gemeinsam Verantwortung.
-AG|Matrixorganisation|Aktionäre halten Anteile in Form von Aktien.|Funktionsbereiche und Produktbereiche bilden zwei sich kreuzende Leitungsachsen.
-KG|Maximalprinzip|Eine Gesellschaft vereint Komplementäre und Kommanditisten.|Ein festes Budget soll möglichst viele geeignete Geräte finanzieren.
-Genossenschaft|Zielkonflikt|Mitglieder schließen sich zur gemeinsamen wirtschaftlichen Förderung zusammen.|Mehr Beratung erschwert gleichzeitig die geforderte Kostensenkung.
-Organigramm|Maximalprinzip|Kästchen und Verbindungslinien zeigen Bereiche und Vorgesetzte.|Aus einer festen Materialmenge sollen möglichst viele Stücke entstehen.
-Einliniensystem|Minimalprinzip|Jede unterstellte Person erhält Weisungen von genau einer Führungskraft.|Mit möglichst wenig Aufwand sollen genau 80 PCs eingerichtet werden.
-Matrixorganisation|KG|Produktleitung und Funktionsleitung teilen sich Verantwortung über Kreuz.|Die Gesellschaft hat Komplementäre und Kommanditisten.
-Minimalprinzip|Zielkonflikt|100 Geräte sollen mit möglichst geringen Kosten beschafft werden.|Zusätzliche Prüfungen erschweren den angestrebten frühen Liefertermin.
-Maximalprinzip|Minimalprinzip|Mit 10000 Euro sollen möglichst viele geeignete Geräte beschafft werden.|Die feste Zielmenge ist mit geringstem Mitteleinsatz zu erreichen.
-Zielkonflikt|Zielharmonie|Zusätzliche Qualitätstests erschweren die Einhaltung einer extrem kurzen Frist.|Weniger Ausschuss senkt gleichzeitig Rohstoffverbrauch und Kosten.
-Zielharmonie|Maximalprinzip|Weniger Ausschuss spart gleichzeitig Material und Geld.|Mit der vorhandenen Zeit sollen möglichst viele Aufträge erledigt werden.
-@W05|Wie heißen die beiden Ansätze aus dem betrieblichen Alltag?
-Arbeitsschutz|CO2-Fußabdruck|Der Betrieb verhindert gesundheitliche Gefahren am Arbeitsplatz.|Die Firma bilanziert ihre Treibhausgase in CO₂-Äquivalenten.
-Gefährdungsbeurteilung|CO2-Fußabdruck|Das Team analysiert Stolperstellen und Belastungen am Arbeitsplatz.|Die Umweltbilanz beziffert die verursachten Treibhausgasemissionen.
-Unterweisung|Inklusion|Beschäftigte lernen vor Arbeitsbeginn den sicheren Umgang mit Arbeitsmitteln.|Alle Teammitglieder können unabhängig von Einschränkungen gleichberechtigt mitwirken.
-Ergonomie|Compliance|Tisch und Stuhl werden auf die Körpergröße eingestellt.|Die Leitung überwacht die Einhaltung interner und gesetzlicher Regeln.
-Barrierefreiheit|Ergonomie|Ein Formular lässt sich ohne Maus vollständig bedienen.|Der Arbeitsplatz wird an Körpermaße und Bewegungsabläufe angepasst.
-Inklusion|Ergonomie|Ein Team gestaltet Besprechungen so, dass alle unabhängig von Einschränkungen teilnehmen können.|Tisch und Stuhl werden auf die Person abgestimmt.
-Nachhaltigkeit|Arbeitsschutz|Die Beschaffung berücksichtigt Umwelt, Arbeitsbedingungen und Lebenszykluskosten zusammen.|Die Firma beugt gesundheitlichen Gefahren am Arbeitsplatz vor.
-Kreislaufwirtschaft|Mediation|Reparatur, Wiederverwendung und Rohstoffrückgewinnung bilden einen Kreislauf.|Eine neutrale Person unterstützt zwei Parteien bei einer eigenen Einigung.
-CO2-Fußabdruck|Inklusion|Ein Unternehmen ermittelt seine Emissionen in CO₂-Äquivalenten.|Besprechungen erlauben allen Beschäftigten gleichberechtigte Beteiligung.
-Compliance|Unterweisung|Die Firma überwacht die Einhaltung von Gesetzen und internen Vorgaben.|Vor Arbeitsbeginn erklärt eine Fachkraft die sichere Bedienung.
-Interessenkonflikt|Gefährdungsbeurteilung|Ein Einkäufer soll den Betrieb seiner Schwester bewerten.|Das Team ermittelt und bewertet systematisch die Risiken am Arbeitsplatz.
-Mediation|Nachhaltigkeit|Eine unparteiische Person hilft zwei Teams, selbst eine Einigung zu finden.|Die Beschaffung berücksichtigt gemeinsam Umwelt, Soziales und langfristige Kosten.
+# Zwei Begriffe, die unmittelbar zusammengehören: A|B|Frage nach genau diesem Paar|Hinweis A|anderer Hinweis A|Hinweis B|anderer Hinweis B
+@A01
+CPU|GPU|Welche beiden Recheneinheiten sind gemeint?|Eine Komponente führt die Maschinenbefehle der Programme aus.|Ein Programm rechnet langsam, weil alle Kerne voll ausgelastet sind.|Der CAD-Platz braucht mehr Leistung für die 3D-Darstellung.|Für Videoschnitt und 3D-Spiele wird eine schnellere Grafikkarte eingebaut.
+RAM|Cache|Welche beiden flüchtigen Speicher sind gemeint?|Die flüchtige Speicherkapazität reicht für die offenen Programme nicht mehr aus.|Große Modelle belegen fast den gesamten flüchtigen Speicher für laufende Programme.|Häufig verwendete Daten liegen direkt beim Prozessorkern bereit.|Ein kleiner, schneller Zwischenspeicher nahe dem Prozessorkern verkürzt Zugriffe.
+SSD|HDD|Welche beiden Laufwerke sind gemeint?|Das Notebook soll lautlos von einem schnellen internen Flash-Speicher starten.|Das Laufwerk hat keine beweglichen Teile und liest sehr schnell.|Das Archiv nutzt ein Laufwerk mit rotierenden Magnetscheiben.|Für wenig Geld je Terabyte werden Daten auf drehenden Scheiben abgelegt.
+Mainboard|UEFI|Welches Bauteil und welche Software darauf sind gemeint?|Auf der großen Leiterplatte des PCs sitzen Prozessorsockel, Speichersteckplätze und Anschlüsse.|Alle Bauteile werden auf dieselbe Leiterplatte gesteckt.|Noch vor dem Betriebssystem wird die Bootreihenfolge eingestellt.|In der Firmware stellt die IT das Startlaufwerk ein.
+Kühlkörper|Lüfter|Welche beiden Teile der Kühlung sind gemeint?|Metallrippen führen Wärme vom Prozessor ab.|Ein Metallblock ohne bewegliche Teile verteilt die Wärme des Prozessors.|Ein kleiner Rotor transportiert warme Luft nach draußen.|Ein Rotor saugt kühle Luft ins Gerät.
+Netzteil|Gehäuse|Welche beiden Bauteile sind gemeint?|Aus Netzspannung werden die Gleichspannungen für den PC.|Die Stromversorgung muss genügend Leistung für alle Komponenten liefern.|Die neue Grafikkarte ist für den vorhandenen Tower zu lang.|Vor dem Einbau prüft die Werkstatt die Abmessungen des Towers.
+@A02
+HDMI|DisplayPort|Welche beiden Bildanschlüsse sind gemeint?|Der Konferenzfernseher hat eine Buchse mit der Aufschrift High Definition Multimedia Interface.|Der Fernseher bekommt Bild und Ton über ein einziges Kabel.|Die Monitoranschlüsse unterstützen eine Reihenschaltung per Multi-Stream Transport.|Zwei Monitore hängen per Multi-Stream Transport hintereinander.
+USB-C|Dockingstation|Welcher Anschluss und welches Gerät verbinden das Notebook?|Das Ladekabel hat einen kleinen ovalen USB-Stecker.|Der ovale USB-Stecker passt in beiden Richtungen.|Am flexiblen Büroplatz verbindet ein Handgriff den Laptop mit allen Geräten.|Eine Station bündelt die Anschlüsse für das Notebook.
+Scanner|Beamer|Welches Eingabegerät und welches Ausgabegerät sind gemeint?|Handschriftliche Belege sollen als Bilder erfasst werden.|Papierakten werden eingelesen und als Bilddateien gespeichert.|Die Präsentation soll groß auf der Leinwand erscheinen.|Ein Projektionsgerät wirft die Folien an die Wand.
+Auflösung|Bildwiederholrate|Welche beiden Bildschirmwerte sind gemeint?|Der Bildschirm zeigt 2560 × 1440 Pixel.|Die Anzeige bietet 1920 × 1080 Bildpunkte.|Das Display arbeitet mit 100 Hz.|Der Monitor zeigt 144 Bilder pro Sekunde.
+Skalierung|Entspiegelung|Was macht den Bildschirm in den beiden Fällen besser lesbar?|Schrift und Symbole sollen bei gleicher Pixelzahl um 25 Prozent wachsen.|Die Oberfläche wird bei gleicher Pixelzahl auf 150 Prozent vergrößert.|Eine matte Beschichtung schwächt Spiegelbilder ab.|Eine matte Oberfläche mindert störende Spiegelbilder.
+Headset|Screenreader|Welche beiden Hilfsmittel arbeiten mit Ton?|Der Support braucht eine Kombination aus Kopfhörer und Mikrofon.|Für Telefonate mit freien Händen werden Kopfhörer und Mikrofon in einem Gerät bestellt.|Eine blinde Kollegin navigiert mit Sprachausgabe durch ein Formular.|Eine Sprachausgabe liest fokussierte Bedienelemente vor.
+@A03
+Betriebssystem|Treiber|Welche beiden Arten von Systemsoftware sind gemeint?|Windows oder Linux soll Anwendungen eine gemeinsame Basis bieten.|Die grundlegende Systemsoftware verwaltet Prozesse und Speicher.|Der Hersteller liefert die passende Software zur Ansteuerung des Druckers.|Für den Kartenleser fehlt die gerätespezifische Software.
+Partition|Dateisystem|Wie wird ein Laufwerk aufgeteilt und geordnet?|Eine SSD wird in zwei getrennte Bereiche aufgeteilt.|Auf einer Festplatte erscheinen die Bereiche C: und D:.|Bei der Formatierung stehen NTFS und exFAT zur Wahl.|Die Ziellaufwerke sind mit NTFS formatiert.
+Patch|Upgrade|Welche beiden Arten der Aktualisierung sind gemeint?|Der Hersteller liefert eine gezielte Korrektur für einen Programmfehler.|Ein kleines Update schließt eine Sicherheitslücke.|Alle Rechner wechseln auf die nächste Hauptversion.|Der Betrieb wechselt von Version 10 auf Version 11 mit neuen Funktionen.
+Pilotbetrieb|Rollout|Welche beiden Schritte einer Einführung sind gemeint?|Nur der Einkauf arbeitet probeweise mit der neuen Anwendung.|Eine einzige Abteilung erprobt die Umstellung im Arbeitsalltag.|Nach erfolgreichem Test werden alle Filialen schrittweise umgestellt.|Danach verteilt die IT die freigegebene Version an alle Standorte.
+Image|Rollback|Womit richtet die IT Geräte gleich ein, und wie macht sie eine Änderung rückgängig?|Ein vorkonfigurierter PC dient als Kopiervorlage für 30 Geräte.|Als Vorlage dient eine vollständige Kopie des Musterrechners.|Nach einem fehlerhaften Update wird der alte Stand wieder aktiviert.|Bei Fehlern wechselt die IT zum vorherigen Versionsstand zurück.
+Inventarisierung|Benutzerprofil|Was hält die IT über Geräte fest, und was über einzelne Nutzer?|Seriennummer, Standort und Besitzer jedes PCs werden im Bestand erfasst.|Jeder Laptop bekommt eine Nummer und einen Eintrag in der Geräteliste.|Nach der Anmeldung erscheinen das eigene Hintergrundbild und persönliche Einstellungen.|Nach der Anmeldung lädt der Rechner individuelle Einstellungen.
+@A04
+SaaS|PaaS|Welche beiden Cloud-Dienste sind gemeint?|Der Vertrieb nutzt ein fertiges CRM im Browser.|Die Zeiterfassung bezieht sie als fertigen Online-Dienst.|Das Team lädt eigenen Code hoch. Der Anbieter pflegt die Laufzeitumgebung.|Entwickler laden nur ihren Code hoch, um den Server kümmert sich der Anbieter.
+IaaS|On-Premises|Woher kommt die Infrastruktur in den beiden Fällen?|Die Firma mietet virtuelle Rechner und installiert ihr Betriebssystem selbst.|Eine andere Abteilung mietet nur Rechner, Netz und Speicher.|Die Buchhaltungssoftware läuft lokal im eigenen Serverraum.|Die Server stehen im eigenen Keller und werden selbst gewartet.
+Public Cloud|Private Cloud|Welche beiden Begriffe sind gemeint?|Ein großer Anbieter stellt standardisierte Cloud-Ressourcen vielen Firmen bereit.|Die Cloud-Ressourcen stehen grundsätzlich jedem Kunden am Markt offen.|Nur ein Unternehmen nutzt die vollständige Cloud-Umgebung.|Die zugrunde liegende Cloud ist einer einzigen Firma vorbehalten.
+Hybrid Cloud|Concurrent User|Welche Cloud-Form und welches Lizenzmodell sind gemeint?|Die interne Cloud greift bei Lastspitzen auf eine öffentliche Cloud zurück.|Die Installation verbindet eigene und öffentliche Cloud-Ressourcen.|Von 80 Beschäftigten dürfen höchstens 10 gleichzeitig angemeldet sein.|Für den Preis zählt die Zahl der gleichzeitig aktiven Anwender.
+Open Source|Freeware|Welche beiden Arten von Software sind gemeint?|Die Lizenz erlaubt das Prüfen, Verändern und Weitergeben des Quellcodes.|Der Quellcode ist öffentlich und darf verändert werden.|Das Programm ist gratis, der Quellcode bleibt geschlossen.|Ein Zusatzprogramm ist gratis, sein Quelltext bleibt geschlossen.
+Nutzerlizenz|Gerätelizenz|Welche beiden Lizenzmodelle sind gemeint?|Eine Mitarbeiterin darf die Anwendung auf mehreren Geräten nutzen.|Ein Konto ist fest einer bestimmten Person zugeordnet.|Ein lizenzierter Terminal-PC wird von drei Schichten benutzt.|Die Nutzungserlaubnis gilt ausschließlich für diesen Kassen-PC.
+@A05
+Incident|Service Request|Welche beiden Arten von Meldungen sind gemeint?|Der bisher funktionierende Druckdienst fällt plötzlich aus.|Der Drucker ging gestern noch und meldet heute einen Fehler.|Eine Kollegin bestellt über das Portal eine zusätzliche Maus.|Eine Abteilung beantragt regulär zusätzliche Geräte.
+Problem|Workaround|Wie heißen die Ursache und die vorläufige Lösung?|Ein Team erforscht die gemeinsame Ursache wiederholter Ausfälle.|Parallel sucht das Team die gemeinsame Ursache mehrerer Störungen.|Bis zur Reparatur druckt der Einkauf im Nachbarbüro.|Bis zur Lösung leitet die IT Druckaufträge provisorisch um.
+Ticket|Wissensdatenbank|Wo hält der Support Meldungen und Lösungen fest?|Ein Hilferuf erhält eine Vorgangsnummer.|Jede Anfrage bekommt eine Nummer und einen Status.|Das Team schlägt die erprobten Schritte zu einem Fehlercode nach.|Frühere Lösungen sind nach Fehlercode durchsuchbar.
+Eskalation|Priorität|Was regelt Reihenfolge und Weitergabe im Support?|Der Erstkontakt übergibt den Fall an einen Spezialisten.|Die dauerhafte Lösung übernimmt die nächste Supportstufe.|Ein Ausfall aller Kassen wird vor einem defekten Einzelgerät bearbeitet.|Die Bearbeitungsreihenfolge richtet sich nach Auswirkung und Dringlichkeit.
+SLA|Feedback|Woran misst der Support seine Leistung?|Der Anbieter sagt vertraglich eine Antwort binnen vier Stunden zu.|Im Vertrag steht: Antwort innerhalb von vier Stunden.|Nach Abschluss bewertet der Kunde die Hilfe.|Nach der Hilfe bewertet der Kunde den Service mit vier Sternen.
+Abnahmeprotokoll|Einweisung|Welche beiden Schritte gehören zur Übergabe?|Kunde und Lieferant halten bestandene Tests und Restmängel bei Übergabe fest.|Der Kunde unterschreibt, dass alles wie vereinbart funktioniert.|Das Team zeigt einer neuen Kollegin den ersten Anmeldevorgang.|Nach der Reparatur zeigt der Support dem Team die Bedienung.
+@A06
+LAN|WAN|Welche beiden Netze sind gemeint?|Die Bürorechner sind innerhalb eines Gebäudes vernetzt.|Die Leitungen verbinden die Rechner des örtlichen Büronetzes.|Ein Netz verbindet Standorte auf mehreren Kontinenten.|Die Zentrale verbindet Niederlassungen in mehreren Ländern.
+Switch|Stern|Welches Gerät und welche Anordnung gehören zusammen?|Der zentrale Verteiler leitet Ethernet-Frames nach MAC-Adresse weiter.|Ein Gerät im Schrank verbindet alle PCs im Büro per Kabel.|Alle PCs haben eine eigene Leitung zum selben Verteiler.|Im Büro führt jede Leitung zu einem zentralen Knoten.
+Access Point|Repeater|Welche beiden Funkgeräte sind gemeint?|Ein Deckengerät verbindet Funkclients mit dem kabelgebundenen LAN.|Ein Gerät an der Decke verbindet Laptops per Funk mit dem Kabelnetz.|Ein Funkgerät erweitert die Reichweite durch Wiederholen des Signals.|Ein Gerät wiederholt das Funksignal bis in den Hinterhof.
+Glasfaser|Twisted Pair|Welche beiden Kabelarten sind gemeint?|Die Verbindung überträgt Daten optisch zwischen zwei Gebäuden.|Der Gebäudeverbund nutzt Lichtimpulse im Kabel.|Im Kabelmantel liegen vier Paare ineinander verdrehter Drähte.|An den Arbeitsplätzen liegen verdrillte Kupferadern.
+WLAN|SSID|Welches Netz ist gemeint, und wie heißt sein Name?|Tablets nutzen im Büro Funk statt Netzwerkkabel.|Im Gebäude nutzen Tablets das lokale Funknetz.|Unter den Funknetzen erscheint der Name „Besucher“.|In der Liste am Handy erscheint „Firma-Gast“.
+PoE|VPN|Was überträgt Strom, und was schützt die Verbindung?|Das IP-Telefon erhält Energie direkt über das Netzwerkkabel.|Das Netzwerkgerät erhält seinen Strom über die Ethernet-Leitung.|Das Homeoffice greift durch einen geschützten Tunnel aufs Firmennetz zu.|Im Homeoffice führt ein verschlüsselter Tunnel ins Firmennetz.
+@A07
+IPv4|IPv6|Welche beiden Versionen des Internetprotokolls sind gemeint?|Die Adresse lautet 192.168.3.8.|Die Adresse 10.1.2.3 umfasst insgesamt 32 Bit.|Eine Adresse beginnt mit 2001:db8 und enthält Doppelpunkte.|Die Adresse ist 128 Bit lang und enthält Doppelpunkte.
+Subnetzmaske|Präfixlänge|Welche beiden Angaben beschreiben die Größe des Netzes?|Die Angabe 255.255.255.0 trennt Netz- und Hostanteil.|In den Einstellungen steht 255.255.255.0.|Die Zahl nach dem Schrägstrich gibt die Anzahl der Netzbits an.|Bei /28 interessiert die Anzahl der führenden Netzbits.
+Netzadresse|Broadcastadresse|Welche beiden Begriffe sind gemeint?|Im Netz 192.168.8.0/24 bezeichnet die Endung .0 das gesamte Netz.|192.168.7.0 bezeichnet im /24 das gesamte Subnetz.|Im Netz 192.168.8.0/24 erreicht .255 alle lokalen Teilnehmer.|Ein Paket an 192.168.1.255 erreicht alle Geräte im Netz 192.168.1.0/24.
+APIPA|Lease|Welche beiden Begriffe rund um DHCP sind gemeint?|Ohne DHCP erhält ein Windows-PC selbstständig 169.254.4.20.|Ohne DHCP-Antwort weist Windows sich 169.254.9.4 selbst zu.|Der Client erneuert die Adressmiete vor deren Ablauf.|Die zeitlich befristete DHCP-Zuteilung endet morgen.
+Loopback|Standardgateway|Welche Adressen nutzt ein Rechner für sich selbst und für den Weg nach draußen?|127.0.0.1 verweist auf das eigene System.|Ein Test an 127.0.0.1 bleibt auf dem eigenen Rechner.|Für externe Ziele wird die Routeradresse 192.168.1.1 eingetragen.|Externe Ziele erreicht der PC über den voreingestellten Router.
+Dual Stack|Unicast|Welche beiden Begriffe zum IP-Verkehr sind gemeint?|Der Client nutzt IPv4 und IPv6 nebeneinander.|Auf dem Client sind beide IP-Versionen parallel aktiv.|Ein Paket richtet sich an ein einzelnes bestimmtes Gerät.|Ein weiterer Versand richtet sich gezielt an einen einzelnen Host.
+@A08
+HTTP|HTTPS|Welche beiden Protokolle für Webseiten sind gemeint?|Die Webseite wird ohne Transportverschlüsselung auf Port 80 aufgerufen.|Eine Webseite wird unverschlüsselt über Port 80 geladen.|Das Kundenportal nutzt den verschlüsselten Standard für Webseiten.|Der Browser schützt den Webmail-Aufruf mit TLS.
+SMTP|IMAP|Welche beiden E-Mail-Protokolle sind gemeint?|Ein Mailserver leitet eine Nachricht zum nächsten Mailserver weiter.|Ausgehende Mails übergibt das Programm an den Versandserver.|Laptop und Handy zeigen dieselben Mailordner samt Lesestatus.|Eine gelesene E-Mail erscheint auf Handy und PC als gelesen.
+SSH|SMB|Welche beiden Protokolle nutzt man im Firmennetz?|Die Administration benötigt eine sichere Textkonsole auf einem Linux-Server.|Die Administration öffnet eine verschlüsselte Fernkonsole.|Das Team bindet eine Windows-Freigabe als Netzlaufwerk ein.|Das Netzlaufwerk verwendet das übliche Windows-Freigabeprotokoll.
+Client|Server|Welche beiden Rollen im Netzwerk sind gemeint?|Der Browser fordert ein Dokument an.|Der Browser auf dem Laptop fragt einen Dienst an.|Ein Rechner liefert anderen Geräten zentral Dateien aus.|Ein Rechner beantwortet die Anfragen vieler anderer Rechner.
+Port|URL|Welche beiden Angaben führen zum richtigen Dienst?|Die Zahl 443 folgt auf die IP-Adresse des Dienstes.|Die Nummer 443 kennzeichnet den Dienstanschluss.|Die Webadresse umfasst Schema, Host und Dokumentpfad.|Die vollständige Dokumentadresse enthält Schema, Host und Pfad.
+Proxy|Latenz|Was steht zwischen Nutzer und Internet, und was macht eine Verbindung träge?|Ein Zwischenserver ruft Webseiten stellvertretend für Bürorechner ab.|Ein Vermittler stellt die Anfrage stellvertretend für den Browser.|Im Videoanruf kommt der Ton merklich später an.|Bis zur Reaktion vergeht spürbar Zeit.
+@A09
+Vertraulichkeit|Integrität|Welche beiden Schutzziele sind gemeint?|Nur die Lohnbuchhaltung soll Gehaltslisten lesen können.|Außenstehende dürfen die Daten nicht lesen.|Eine Rechnung muss vollständig und frei von unzulässigen Änderungen bleiben.|Messwerte müssen gegen unbefugte Änderungen geschützt bleiben.
+Verfügbarkeit|Authentizität|Welche beiden Schutzziele sind gemeint?|Das Bestellsystem soll auch bei einem Defekt erreichbar bleiben.|Die Anwendung muss auch bei einem Serverdefekt erreichbar bleiben.|Ein Empfänger will wissen, ob die Nachricht wirklich vom Lieferanten stammt.|Die Empfängerin muss sich auf die Identität des Absenders verlassen können.
+Authentifizierung|Autorisierung|Welche beiden Schritte einer Anmeldung sind gemeint?|Die Anmeldung verlangt einen Nachweis, wer ich bin.|Vorher weist die Person ihre Identität nach.|Nach der Anmeldung prüft das System die Erlaubnis zum Bearbeiten.|Danach prüft die Software die Berechtigung zur Freigabe.
+Zutrittskontrolle|Zugangskontrolle|Welche beiden Begriffe sind gemeint?|Eine Chipkarte öffnet die Tür zum Serverraum.|Den Serverraum öffnet nur eine gültige Zutrittskarte.|Nur registrierte Beschäftigte können sich am Rechner anmelden.|Nur registrierte Beschäftigte dürfen sich am Rechner anmelden.
+Zugriffskontrolle|Least Privilege|Was regelt, welche Daten jemand nutzen darf?|Für eine bestimmte Datei wird das Schreibrecht entzogen.|Nur die Buchhaltung darf die konkrete Datei bearbeiten.|Azubis bekommen genau die Befugnisse ihrer aktuellen Aufgabe.|Die Aushilfe bekommt nur die Rechte, die sie für ihre Aufgabe braucht.
+MFA|Vier-Augen-Prinzip|Welche beiden Verfahren verlangen eine doppelte Prüfung?|Zum Passwort kommt ein physischer Sicherheitsschlüssel.|Zur Anmeldung sind Kennwort und Hardware-Schlüssel erforderlich.|Zwei Personen müssen eine Überweisung gemeinsam freigeben.|Zwei Beschäftigte bestätigen jede Änderung gemeinsam.
+@A10
+Vollsicherung|Differenzielle Sicherung|Welche beiden Begriffe sind gemeint?|Sonntags werden sämtliche Projektdateien gesichert.|Jeden Sonntag werden alle Daten komplett gesichert.|Jeden Abend werden erneut alle Änderungen seit der Sonntagsvollkopie gespeichert.|Jeden Abend werden sämtliche Änderungen seit der letzten Vollkopie gespeichert.
+Restore|Offline-Backup|Welche beiden Begriffe rund um Datensicherung sind gemeint?|Eine gelöschte Rechnung wird aus dem Backup zurückgeholt.|Eine gelöschte Datei wird aus dem Backup zurückgespielt.|Nach der Kopie wird der Datenträger vom Netz getrennt.|Die Sicherungsplatte wird nach dem Kopieren abgezogen und weggeschlossen.
+Monitoring|Protokolldatei|Womit behält die IT Systeme im Blick?|Ein System meldet automatisch, wenn der Speicher knapp wird.|Eine Anzeige warnt, sobald der Speicherplatz knapp wird.|Der Support liest die Meldungen vom letzten Neustart nach.|Die Ereignisse des Systemstarts stehen mit Zeitstempel in einer Datei.
+Verschlüsselung|Hashwert|Welche beiden kryptografischen Verfahren sind gemeint?|Eine verlorene Festplatte soll ohne Schlüssel unlesbar sein.|Ohne Schlüssel bleibt das Sicherungsmedium unlesbar.|Ein Download wird mit der veröffentlichten SHA-256-Zeichenfolge verglichen.|Die IT vergleicht den errechneten SHA-256-Wert mit dem Original.
+Phishing|Ransomware|Welche beiden Angriffe sind gemeint?|Eine gefälschte Bankmail fordert zur Anmeldung auf einer fremden Seite auf.|Eine gefälschte Mail lockt auf eine nachgebaute Loginseite.|Dateien sind plötzlich gesperrt und Geld wird gefordert.|Alle Dateien sind verschlüsselt, und auf dem Bildschirm steht eine Geldforderung.
+Redundanz|Firewall|Was schützt vor Ausfall, und was vor unerlaubten Verbindungen?|Ein zweites Netzteil übernimmt beim Defekt des ersten.|Bei Defekt übernimmt ein zweites Netzteil.|Regeln erlauben nur die benötigten Verbindungen zwischen zwei Netzen.|An der Netzgrenze filtert ein Regelwerk die Verbindungen.
+@A11
+Datenminimierung|Zweckbindung|Welche beiden Grundsätze des Datenschutzes sind gemeint?|Für den Newsletter entfällt das Geburtsdatum.|Für den Versand entfallen alle unnötigen Formularfelder.|Der Versand nutzt Lieferadressen ausschließlich für die Zustellung.|Daten aus der Bestellung dürfen nicht einfach für etwas anderes genutzt werden.
+Speicherbegrenzung|Richtigkeit|Welche beiden Grundsätze des Datenschutzes sind gemeint?|Nach Ende aller erforderlichen Fristen werden Altdaten entfernt.|Nach Ablauf aller benötigten Fristen werden die Angaben gelöscht.|Eine veraltete Anschrift wird berichtigt.|Eine falsche Adresse muss berichtigt werden.
+Transparenz|Auskunftsrecht|Wodurch erfahren Betroffene, was mit ihren Daten geschieht?|Ein verständlicher Hinweis erklärt, wozu Daten erhoben werden.|Die Datenschutzhinweise erklären den Vorgang in verständlicher Sprache.|Ein Kunde möchte wissen, welche Daten über ihn gespeichert sind.|Ein Kunde verlangt Informationen über seine gespeicherten Angaben.
+Personenbezogene Daten|Einwilligung|Was wird geschützt, und was erlaubt die Verarbeitung?|Eine Personalnummer ist einer bestimmten Kollegin zugeordnet.|Über eine Kundennummer lässt sich eine konkrete Person bestimmen.|Eine Kundin stimmt aktiv dem optionalen Newsletter zu.|Die Kundin stimmt dem freiwilligen Newsletter aktiv zu.
+Pseudonymisierung|Anonymisierung|Welche beiden Verfahren verbergen den Personenbezug?|Eine getrennt geschützte Liste verbindet Fallcodes wieder mit Namen.|Eine separate Zuordnungsliste erlaubt es, Codes wieder Personen zuzuordnen.|Nach der Aufbereitung ist keine Wiedererkennung mit vertretbarem Aufwand möglich.|Niemand kann mehr herausfinden, zu wem die Antworten gehören.
+Verantwortlicher|Auftragsverarbeiter|Welche beiden Rollen im Datenschutz sind gemeint?|Die Firma legt fest, warum und wie Kundendaten verarbeitet werden.|Das Unternehmen bestimmt Zweck und Mittel der Verarbeitung.|Ein Rechenzentrum verarbeitet Personaldaten nach Vorgaben des Kunden.|Der externe Dienstleister handelt ausschließlich nach Weisung.
+@A12
+Variable|Konstante|Welche beiden Arten von Speicherplätzen sind gemeint?|Der aktuelle Punktestand wird bei jedem Treffer erhöht.|Der Punktestand ändert sich während des Spiels.|Die maximale Feldlänge bleibt im Programm unveränderlich.|Der Wert für Pi bleibt im ganzen Programm gleich.
+Integer|Boolean|Welche beiden Datentypen sind gemeint?|Die Anzahl verkaufter Geräte hat keine Nachkommastellen.|Gespeichert wird die Anzahl der Kinder, also 0, 1, 2 oder mehr.|Die Angabe „bezahlt“ kann nur zwei logische Werte annehmen.|Die Prüfung liefert entweder wahr oder falsch.
+Verzweigung|Schleife|Welche beiden Kontrollstrukturen sind gemeint?|Ab 50 Euro entfällt der Versand, sonst kostet er 4 Euro.|Je nach Land gelten zwei unterschiedliche Ausführungspfade.|Für jede Bestellposition wird derselbe Schritt ausgeführt.|Der Rechenschritt wird für jede Position wiederholt.
+Funktion|Parameter|Welcher Programmteil ist gemeint, und was wird ihm übergeben?|Ein wiederverwendbarer Block liefert den Bruttopreis zurück.|Ein aufrufbarer Baustein berechnet und liefert die Summe zurück.|Die Rabattfunktion erwartet den Prozentsatz beim Aufruf.|Zwischen den Klammern steht beim Aufruf die Stückzahl.
+Pseudocode|Schreibtischtest|Womit planst und prüfst du einen Ablauf ohne Computer?|Ein Ablauf steht in lesbaren Anweisungen ohne feste Programmiersyntax.|Der Entwurf verwendet sprachunabhängige Anweisungen wie WENN und SONST.|Eine Auszubildende trägt Variablenwerte Schritt für Schritt auf Papier ein.|Die Entwicklerin spielt jeden Schritt mit Papier und Stift durch.
+String|Sequenz|Wie heißen eine Folge von Zeichen und eine Folge von Anweisungen?|Bei der Postleitzahl muss die führende Null erhalten bleiben.|Der Name wird als Folge von Zeichen gespeichert.|Erst einlesen, dann berechnen, dann ausgeben.|Drei Anweisungen laufen genau einmal nacheinander ab.
+@A13
+Klasse|Objekt|Wie heißen Bauplan und Exemplar?|Kunde beschreibt gemeinsame Eigenschaften aller Kundenobjekte.|Eine Vorlage legt fest, was jedes Auto im Programm hat und kann.|Die Kundin mit Nummer 73 ist ein konkretes Exemplar.|Der konkrete Kunde 815 besitzt eigene Feldwerte.
+Attribut|Methode|Welche beiden Bestandteile einer Klasse sind gemeint?|Der Kunde besitzt das Datenfeld Nachname.|Jedes Auto hat eine Farbe.|Eine Rechnung bietet die Aktion berechneSumme() an.|Die Klasse Rechnung bietet die Aktion drucken() an.
+Akteur|Anwendungsfall|Welche beiden Elemente eines Use-Case-Diagramms sind gemeint?|Eine Strichfigur steht für die Kassiererin.|Eine externe Rolle löst in UML eine Systemfunktion aus.|Eine Ellipse trägt die Beschriftung „Auftrag stornieren“.|Die Ellipse „Bestellung abschließen“ beschreibt eine Systemfunktion.
+Aktivitätsdiagramm|Klassendiagramm|Welche beiden Begriffe sind gemeint?|Ein UML-Bild zeigt Aktionen, Entscheidungen und parallele Schritte.|Eine UML-Grafik zeigt Aktionen, Entscheidungen und parallele Arbeit.|Rechtecke mit Namen, Attributen und Methoden sind durch Beziehungen verbunden.|Ein UML-Bild zeigt die Beziehungen zwischen Klassen.
+Compiler|Interpreter|Welche beiden Programme übersetzen Quellcode?|Vor dem Start wird der gesamte Quelltext in Maschinencode übersetzt.|Das ganze Programm wird vor dem Start in Maschinencode übersetzt.|Eine Laufzeitumgebung wertet die Skriptanweisungen schrittweise aus.|Ein Programm wertet das Skript während der Ausführung schrittweise aus.
+Vererbung|Versionsverwaltung|Wie werden Eigenschaften weitergegeben und Änderungen am Code festgehalten?|Ein Firmenkunde übernimmt die Eigenschaften des allgemeinen Kunden.|Die Unterklasse übernimmt Eigenschaften der Oberklasse.|Das Team kann frühere Änderungen im Code samt Autor nachverfolgen.|Das Team kann jederzeit zum Stand von letzter Woche zurück.
+@A14
+Entität|Entitätstyp|Wie heißen das einzelne Exemplar und seine Gruppe?|Das Modell erfasst einen bestimmten Lieferanten.|Der einzelne Spind 17 ist ein konkretes Exemplar im Modell.|Alle Artikel werden im ER-Modell unter einem gemeinsamen Typ geführt.|Alle Kunden zusammen werden im Modell als „Kunde“ dargestellt.
+Beziehung|Kardinalität|Wie sind zwei Entitätstypen verbunden, und mit welcher Anzahl?|Das Verb „bestellt“ verbindet Kunde und Artikel.|Im Modell steht zwischen Kunde und Bestellung das Wort „gibt auf“.|Der Entwurf begrenzt die Anzahl von Aufträgen je Kunde.|Im Modell steht an der Verbindung, wie viele Bestellungen ein Kunde haben kann.
+1 zu 1|1 zu n|Welche beiden Kardinalitäten sind gemeint?|Jedem Schloss ist genau ein Schlüssel zugeordnet und umgekehrt.|Jede Person hat genau einen Personalausweis, und jeder Ausweis gehört genau einer Person.|Eine Abteilung hat viele Stellen, jede Stelle gehört zu einer Abteilung.|Ein Lieferant betreut viele Artikel, jeder Artikel hat genau einen Lieferanten.
+n zu m|Zwischentabelle|Welche Kardinalität ist gemeint, und wie wird sie umgesetzt?|Kurse haben mehrere Teilnehmende, die mehrere Kurse besuchen können.|Ein Schüler besucht viele Kurse, und ein Kurs hat viele Schüler.|Eine eigene Tabelle ordnet Kurse und Teilnehmende paarweise zu.|Die Zuordnung zwischen Stellen und Projekten steht in einer eigenen Verbindungstabelle.
+Datensatz|Spalte|Welche beiden Bestandteile einer Tabelle sind gemeint?|Artikelnummer, Name, Preis und Bestand eines einzelnen Artikels stehen in der Tabelle zusammen.|Alle Feldwerte eines einzelnen Einkaufs bilden eine Einheit.|Unter der Überschrift Ort stehen alle Wohnorte.|Alle Postleitzahlen stehen in der Tabelle untereinander.
+Datentyp|ER-Modell|Was legt die Art der Werte fest, und was zeigt den Aufbau der Datenbank?|Für jedes Feld wird zwischen Zahl, Datum und Text entschieden.|Das Feld Termin lässt nur Datumswerte zu.|Vor dem Tabellenentwurf zeichnet das Team Entitäten und ihre Beziehungen.|Der konzeptionelle Entwurf zeigt Entitäten und ihre Beziehungen.
+@A15
+Offene Frage|Geschlossene Frage|Welche beiden Fragearten sind gemeint?|„Wie bearbeiten Sie derzeit eine Retoure?“|„Wie läuft die Bestellung bei Ihnen ab?“|„Benötigen Sie einen zweiten Monitor, ja oder nein?“|„Soll der Versand eine Bestätigung auslösen, ja oder nein?“
+Aktives Zuhören|Interview|Womit klärst du den Bedarf im Gespräch?|Die Beraterin fasst das Gesagte zusammen und fragt, ob es so stimmt.|Die Beraterin fasst zusammen: „Sie wünschen sich also weniger Papier?“|Ein Analyst befragt einzeln die Teamleitung nach Anforderungen.|Die Beraterin stellt einer Person vorbereitete Fragen.
+Beobachtung|Workshop|Welche beiden Methoden der Bedarfsermittlung sind gemeint?|Der Projektleiter begleitet einen echten Wareneingang ohne einzugreifen.|Die Beraterin schaut einer Mitarbeiterin beim Buchen zu.|Einkauf und IT erarbeiten in einer Sitzung gemeinsam Lösungen.|IT und Fachbereich entwickeln in einer moderierten Sitzung gemeinsam Lösungen.
+Lastenheft|Pflichtenheft|Welche beiden Dokumente sind gemeint?|Die Kundin beschreibt, was die künftige Lösung leisten soll.|Der Kunde schreibt auf, was er braucht.|Der Lieferant dokumentiert, wie er die Anforderungen umsetzt.|Der Anbieter schreibt auf, wie er die Wünsche umsetzt.
+Muss-Kriterium|Kann-Kriterium|Welche beiden Begriffe sind gemeint?|Angebote ohne Datenexport scheiden sofort aus.|Ohne diese Funktion wird das Angebot sofort aussortiert.|Eine dunkle Oberfläche wäre schön, ist aber entbehrlich.|Ein Logo auf dem Export wäre wünschenswert, aber verzichtbar.
+Funktionale Anforderung|Nichtfunktionale Anforderung|Welche beiden Begriffe sind gemeint?|Die Software soll Rechnungen als PDF exportieren.|Das System soll Bestätigungen per E-Mail verschicken.|Der Export darf höchstens drei Sekunden dauern.|Das System soll binnen zwei Sekunden reagieren.
+@B01
+Kernprozess|Unterstützungsprozess|Welche beiden Begriffe sind gemeint?|Ein Versandhändler bearbeitet einen Kundenauftrag bis zur Lieferung.|Eine Bäckerei backt Brot für ihre Kunden.|Die Personalabteilung stellt Beschäftigte für das Lager ein.|Die IT hält die Kassen der Bäckerei am Laufen.
+Input|Output|Was geht in den Prozess hinein, und was kommt heraus?|Die eingegangene Bestellung startet die Bearbeitung als Eingabedokument.|Der unterschriebene Antrag ist die Eingangsgröße für die Prüfung.|Am Ende des Rechnungslaufs liegt die fertige Rechnung vor.|Am Ende steht das fertige Brot im Regal.
+Wertschöpfung|Wertschöpfungskette|Wie heißen der Zuwachs an Wert und die Folge der Schritte dorthin?|Aus eingekauften Teilen entsteht ein höherwertiges Gerät.|Die Bearbeitung erhöht den Wert der eingekauften Teile.|Beschaffung, Fertigung und Absatz werden zusammen betrachtet.|Vom Einkauf über die Fertigung bis zum Absatz greifen wertbildende Tätigkeiten ineinander.
+Prozesslandkarte|Teilprozess|Wie heißen das Schaubild und der einzelne Abschnitt?|Ein Schaubild ordnet alle Hauptabläufe nach Prozessarten.|Eine Übersicht ordnet die Hauptabläufe nach Prozessarten.|Die Bonitätsprüfung ist ein Abschnitt der gesamten Auftragsbearbeitung.|„Rechnung prüfen“ ist ein Abschnitt des gesamten Einkaufs.
+Prozessverantwortlicher|Prozessziel|Wer trägt die Verantwortung, und woran wird gemessen?|Eine Person verantwortet das Ergebnis über alle Abteilungen hinweg.|Eine Person trägt die Gesamtverantwortung für den Bestellablauf.|Mindestens 98 Prozent aller Bestellungen sollen pünktlich eintreffen.|90 Prozent der Bestellungen sollen am selben Tag versendet werden.
+Führungsprozess|Schnittstelle|Wo wird gesteuert, und wo wird übergeben?|Die Geschäftsleitung beschließt die Strategie für fünf Jahre.|Die Geschäftsführung legt die langfristige Strategie fest.|Der Vertrieb übergibt den Auftrag an das Lager.|Am Übergang zwischen zwei Abteilungen gehen Informationen verloren.
+@B02
+Ist-Analyse|Soll-Konzept|Welche beiden Schritte einer Prozessverbesserung sind gemeint?|Das Team dokumentiert den heutigen Bestellweg.|Zunächst erfasst das Team den tatsächlichen heutigen Ablauf.|Ein Zielbild beschreibt die künftige papierlose Freigabe.|Das Team beschreibt, wie der Ablauf künftig aussehen soll.
+Medienbruch|Doppelerfassung|Welche beiden Schwachstellen im Prozess sind gemeint?|Eine Mitarbeiterin tippt eine Papierrechnung ins ERP ab.|Anschließend tippt eine Kollegin den Papierbeleg ins System.|Eine Adresse wird in zwei Masken erneut eingetippt.|Das Team muss dieselbe Anschrift zweimal eingeben.
+Bearbeitungszeit|Liegezeit|Aus welchen beiden Zeiten setzt sich die Durchlaufzeit zusammen?|Die eigentliche Prüfung braucht acht Minuten konzentrierte Arbeit.|Für die aktive Prüfung braucht eine Fachkraft sechs Minuten.|Ein Antrag liegt zwei Tage unberührt im Postkorb.|Ein Vorgang wartet unberührt im Postfach.
+Engpass|Durchlaufzeit|Was bremst den Prozess, und welche Zeit verlängert sich dadurch?|Alle Anträge stauen sich an der einzigen Prüfstelle.|Vor einer einzigen Packstation stauen sich alle Pakete.|Zwischen Auftrag und Lieferung vergehen inklusive Wartezeit drei Tage.|Vom Eingang bis zum Versand der Bestellung vergehen drei Tage.
+Automatisierung|Standardisierung|Welche beiden Verbesserungen sind gemeint?|Das System versendet eine Bestätigung ohne manuellen Eingriff.|Bestätigungen versendet die Software selbstständig.|Alle Standorte verwenden künftig dieselbe Bestellvorlage.|Alle Niederlassungen arbeiten künftig mit einheitlichen Vorgaben.
+Parallelisierung|Benchmarking|Womit verkürzt ein Betrieb Abläufe, und womit vergleicht er sich?|Lagerprüfung und Bonitätsprüfung laufen zeitgleich.|Zwei unabhängige Prüfschritte laufen künftig gleichzeitig.|Die Retourendauer wird mit der des Branchenbesten verglichen.|Die Laufzeit wird mit der des Branchenführers verglichen.
+@B03
+Startereignis|Endereignis|Welche beiden Begriffe sind gemeint?|Ein dünn umrandeter Kreis markiert den Beginn.|Ein dünner Kreis markiert den Prozessbeginn.|Ein dick umrandeter Kreis beendet die Bearbeitung.|Ein Kreis mit dickem Rand beendet den Pfad.
+Sequenzfluss|Nachrichtenfluss|Welche beiden Verbindungen sind gemeint?|Ein durchgezogener Pfeil führt zur nächsten Tätigkeit.|Ein durchgezogener Pfeil zeigt, welche Aufgabe als Nächstes kommt.|Ein gestrichelter Pfeil verbindet zwei Pools.|Ein gestrichelter Pfeil übermittelt eine Nachricht zwischen zwei Teilnehmern.
+Pool|Lane|Welche beiden Elemente zeigen, wer zuständig ist?|Lieferant und Kunde erhalten jeweils einen eigenen Teilnehmerbereich.|Ein großer Kasten steht für den Kunden, ein zweiter für den Händler.|Der Firmenpool ist in Einkauf und Buchhaltung unterteilt.|Ein abgegrenzter Streifen im Firmenpool kennzeichnet die Zuständigkeit des Einkaufs.
+Exklusives Gateway|Paralleles Gateway|Welche beiden Begriffe sind gemeint?|Die Rechnung wird entweder angenommen oder abgelehnt.|Ist die Ware da? Der Ablauf nimmt genau einen von zwei Wegen.|Eine Raute mit Plus startet zwei unabhängige Tätigkeiten.|Eine Raute mit Plus setzt beide Zweige gleichzeitig in Gang.
+Aufgabe|Datenobjekt|Welche Elemente zeigen eine Tätigkeit und ein Dokument?|Im abgerundeten Rechteck steht „Rechnung prüfen“.|Ein abgerundetes Rechteck stellt einen einzelnen Arbeitsschritt dar.|Ein Blattsymbol neben der Prüfung stellt die Rechnung dar.|Im Diagramm zeigt ein Blatt-Symbol die Rechnung.
+Inklusives Gateway|Zeitereignis|Welches Gateway und welches Ereignis sind gemeint?|Je nach Bestellung sind Montage, Lieferung oder beide nötig.|Je nach Wunsch folgen Verpackung, Etikettierung oder beide Schritte.|Ein Uhrsymbol steht für den Ablauf einer Wartefrist.|Ein Uhrsymbol signalisiert das Ende der Frist.
+@B04
+ERP|CRM|Welche beiden Unternehmenssysteme sind gemeint?|Eine Software verbindet Einkauf, Lager und Buchhaltung auf gemeinsamer Datenbasis.|Einkauf, Lager, Personal und Buchhaltung nutzen dieselbe Software.|Der Vertrieb dokumentiert Kontakte und Verkaufschancen.|Der Vertrieb speichert Gesprächsnotizen zu den Kundenkontakten.
+DMS|OCR|Welches System verwaltet Dokumente, und welche Technik liest sie aus?|Versionen und Schlagwörter helfen beim Wiederfinden von Verträgen.|Verträge werden versioniert und über Schlagwörter wiedergefunden.|Ein Scan wird in durchsuchbaren Text verwandelt.|Ein Verfahren wandelt gescannte Schrift in durchsuchbaren Text um.
+Warenwirtschaftssystem|PPS|Welche Systeme steuern Waren und Fertigung?|Zu- und Abgänge von Handelswaren werden im Bestand verbucht.|Mit jedem Verkauf an der Kasse sinkt der angezeigte Bestand.|Maschinen werden Fertigungsaufträgen zeitlich zugeteilt.|Eine Anwendung ordnet Fertigungsaufträgen Maschinenzeiten zu.
+SCM|EDI|Was steuert die Lieferkette, und wie tauschen Partner Daten aus?|Mehrere Firmen planen die Materialflüsse der gesamten Lieferkette gemeinsam.|Der Händler stimmt sich mit Hersteller und Spedition über alle Stufen ab.|Lieferant und Kunde tauschen maschinenlesbare Bestellungen per EDIFACT aus.|Lieferanten senden standardisierte Geschäftsdokumente direkt an das System.
+RPA|Workflow|Welche beiden Begriffe rund um automatische Abläufe sind gemeint?|Ein Bot überträgt Felder zwischen zwei alten Bildschirmmasken.|Ein Software-Roboter klickt sich durch die Masken und überträgt Daten.|Nach dem Antrag folgen automatisch Prüfung und Freigabe.|Der Urlaubsantrag geht automatisch von der Teamleitung an die Personalabteilung.
+Groupware|BI|Welche Systeme unterstützen Zusammenarbeit und Auswertung?|Ein Team teilt Kalender und Aufgabenlisten.|Das Team teilt Kalender, Chat und Dateien.|Die Leitung wertet Umsätze aus mehreren Systemen für ihre Planung aus.|Die Leitung verdichtet Daten aus mehreren Systemen für ihre Entscheidungen.
+@B05
+KVP|PDCA|Welcher Ansatz ist gemeint, und welcher Kreislauf gehört dazu?|Jede Woche setzt das Team einen kleinen Verbesserungsvorschlag um.|Das Team verbessert wöchentlich einen kleinen Arbeitsschritt.|Nach dem Versuch wird geprüft und ein guter Ablauf zum Standard gemacht.|Planen, umsetzen, prüfen, anpassen und wieder von vorn.
+Ishikawa-Diagramm|5 Why|Welche beiden Methoden suchen nach Ursachen?|Äste für Mensch, Maschine und Methode laufen auf ein Problem zu.|Eine Zeichnung sieht aus wie eine Fischgräte.|Das Team fragt bei jeder Ursache erneut nach ihrem Grund.|Das Team fragt mehrmals hintereinander „Warum?“.
+Pareto-Analyse|Checkliste|Welche beiden Werkzeuge der Qualitätsarbeit sind gemeint?|Wenige Fehlerarten erklären den überwiegenden Teil der Reklamationen.|Zwei von zehn Fehlerarten verursachen die meisten Reklamationen.|Bei jeder Übergabe werden dieselben Punkte abgehakt.|Bei der Übergabe hakt das Team alle Prüfpunkte einzeln ab.
+Qualitätssicherung|Audit|Welche beiden Begriffe rund um Qualität sind gemeint?|Standards und Prüfungen sollen gleichbleibende Leistung sichern.|Feste Standards und regelmäßige Prüfungen sichern die Produktqualität.|Unabhängige Prüfer vergleichen Abläufe mit einer Norm.|Eine Prüferin kontrolliert, ob der Betrieb die Norm einhält.
+Change Management|Multiplikator|Was begleitet den Wandel, und wer trägt ihn ins Team?|Kommunikation und Beteiligung helfen bei einer Umstellung.|Schulungen und Beteiligung begleiten die organisatorische Umstellung.|Eine Kollegin lernt zuerst das neue System und unterstützt ihr Team.|Eine geschulte Kollegin zeigt ihrem Team die neue Software.
+Akzeptanz|Widerstand|Welche beiden Reaktionen auf Veränderungen sind gemeint?|Die Belegschaft trägt das neue Verfahren freiwillig mit.|Die Mitarbeitenden nehmen das neue Vorgehen bereitwillig an.|Beschäftigte verweigern aus Sorge vor Mehrarbeit die Umstellung.|Ein Teil des Teams lehnt die Neuerung aktiv ab.
+@B06
+SELECT|FROM|Welche beiden Teile braucht fast jede Abfrage?|Die Abfrage beginnt mit der Auswahl der auszugebenden Spalten Name und Ort.|Hier stehen die Spalten, die angezeigt werden sollen.|Nach der Spaltenliste wird die Tabelle Kunden angegeben.|Die Abfrage muss die Quelltabelle nennen.
+ASC|DESC|Welche beiden Sortierrichtungen sind gemeint?|Kundennamen sollen ausdrücklich von A bis Z erscheinen.|Für die Sortierung von A bis Z soll die Richtung ausdrücklich angegeben werden.|Die höchsten Preise sollen zuerst erscheinen.|Die höchsten Werte sollen oben stehen.
+WHERE|HAVING|Welche beiden Filter sind gemeint?|Nur Zeilen mit Land = 'DE' sollen vor dem Zählen bleiben.|Vor dem Gruppieren bleiben nur Kunden aus Berlin übrig.|Nur Gruppen mit mindestens zehn Bestellungen bleiben übrig.|Nach der Gruppenbildung bleiben nur Orte mit mindestens zehn Kunden übrig.
+GROUP BY|ORDER BY|Womit wird gruppiert, und womit sortiert?|Für jede Filiale soll eine eigene Umsatzsumme entstehen.|Alle Zeilen derselben Stadt werden zusammengefasst.|Die Ergebnisliste soll nach Datum sortiert sein.|Die fertige Ergebnisliste ist nach Ort zu sortieren.
+INSERT|UPDATE|Welche beiden Befehle schreiben Daten?|Ein neuer Kunde wird als zusätzlicher Datensatz angelegt.|Eine zusätzliche Bestellung soll als neue Zeile gespeichert werden.|Eine vorhandene Lieferadresse muss korrigiert werden.|Bei bestehenden Kunden wird die Lieferadresse geändert.
+DISTINCT|DELETE|Was blendet Doppelte aus, und was löscht Zeilen?|Jeder vorkommende Ort soll nur einmal erscheinen.|Jede Stadt soll im Ergebnis nur einmal erscheinen.|Genau ein Testdatensatz soll verschwinden, die Tabelle bleibt erhalten.|Ein alter Testeintrag soll aus der Tabelle entfernt werden.
+@B07
+COUNT|SUM|Welche beiden Funktionen zählen und addieren?|Die Auswertung zählt alle Bestellzeilen.|Die Auswertung zählt die Bestellzeilen.|Alle Rechnungsbeträge werden addiert.|Alle Positionsbeträge sind zu addieren.
+MIN|MAX|Welche beiden Funktionen finden den Randwert?|Die Abfrage soll den niedrigsten Artikelpreis liefern.|Daneben interessiert der kleinste Einzelbetrag.|Die Leitung möchte die höchste Bestellmenge sehen.|Gesucht ist der höchste Preis.
+INNER JOIN|LEFT JOIN|Welche beiden Verknüpfungen sind gemeint?|Nur Kunden mit zugehörigen Bestellungen und deren Bestelldaten sind gefragt.|Es erscheinen nur Kunden, die auch bestellt haben.|Auch Kunden links ohne passenden Auftrag rechts sollen mit ausgegeben werden.|Auch Produkte links ohne Verkauf rechts sollen erscheinen.
+ON|AS|Womit gibst du die Verknüpfung und einen neuen Namen an?|Die Join-Bedingung soll durch ein eigenes Schlüsselwort eingeleitet werden.|Hier steht, welche Spalten der beiden Tabellen zusammenpassen müssen.|Die Spalte SUM(preis) soll im Ergebnis Umsatz heißen.|Eine Ergebnisspalte erhält ausdrücklich den Alias Umsatz.
+LIKE|BETWEEN|Welche beiden Bedingungen suchen nach Muster und Bereich?|Alle Nachnamen, die mit Me beginnen, sollen gefunden werden. Das Suchmuster lautet Me%.|Gesucht sind alle Namen, die mit „Me“ anfangen.|Der Filter prüft mit zwei Grenzen und AND den Bereich von 10 bis einschließlich 20.|Gesucht sind alle Preise von 10 bis 20 Euro.
+AVG|IS NULL|Was berechnet den Durchschnitt, und was findet fehlende Werte?|Der Vertrieb benötigt den durchschnittlichen Verkaufspreis.|Zusätzlich soll das arithmetische Mittel der Rechnungsbeträge erscheinen.|Es werden Zeilen ohne hinterlegte Telefonnummer gesucht, das Feld ist NULL.|Ein Filter sucht nach fehlenden Werten im Feld Telefon.
+@B08
+Stammdaten|Bewegungsdaten|Welche beiden Begriffe sind gemeint?|Die Anschrift eines Lieferanten dient vielen Bestellungen.|Name und Anschrift eines Kunden ändern sich nur selten.|Ein konkreter Wareneingang wird mit Zeit und Menge erfasst.|Jede konkrete Lieferung erzeugt neue Mengen- und Zeitangaben.
+Vollständigkeit|Aktualität|Welche beiden Merkmale guter Daten sind gemeint?|Bei jeder Lieferung ist das Pflichtfeld Straße ausgefüllt.|Keine vorgeschriebene Angabe fehlt im Artikelstamm.|Die Preisliste enthält bereits die heutigen Preise.|Der Preis entspricht bereits der heute gültigen Fassung.
+Dublette|Konsistenz|Welcher Datenfehler und welches Qualitätsmerkmal sind gemeint?|Derselbe Kunde steht zweimal in der Kundenliste.|Ein Wareneingang wurde versehentlich doppelt gespeichert.|Zwei Systeme zeigen denselben Lagerbestand zum selben Zeitpunkt.|In zwei Systemen steht für denselben Kunden dieselbe Adresse.
+Plausibilitätsprüfung|Formatprüfung|Welche beiden Begriffe sind gemeint?|Ein negatives Körpergewicht wird als unplausibel gemeldet.|Ein Alter von 230 Jahren wird als unrealistisch markiert.|Ein Formular erwartet genau fünf Ziffern für die deutsche PLZ.|Das Feld nimmt nur fünf Ziffern als Postleitzahl an.
+Normalisierung|Referenzielle Integrität|Was hält Tabellen frei von Doppelungen und toten Verweisen?|Kundendaten werden einmal in einer eigenen Tabelle statt in jeder Bestellung geführt.|Zur Redundanzvermeidung werden die Tabellen systematisch aufgeteilt.|Ein Auftrag darf nur auf eine existierende Kundennummer verweisen.|Aufträge dürfen nur vorhandene Lieferanten referenzieren.
+Metadaten|Migration|Wie heißen Daten über Daten und ihr Umzug in ein neues System?|Dateigröße, Format und Erstellungsdatum beschreiben ein Dokument.|Format und Erstellungsdatum beschreiben die Datei.|Alle Kundendaten ziehen vom alten ins neue ERP um.|Die Buchungen werden vom Altsystem ins neue ERP übertragen.
+@B09
+CSV|JSON|Welche beiden Datenformate sind gemeint?|Eine Exportzeile enthält Artikel, Menge und Preis mit Semikolon als Trenner.|In einer Textdatei trennt ein Semikolon die Werte.|Geschweifte Klammern umschließen Feldnamen in doppelten Anführungszeichen.|Die Daten stehen in geschweiften Klammern als Name und Wert.
+XML|DTD|Welches Format ist gemeint, und was beschreibt seinen Aufbau?|Eine Lieferung steht zwischen <lieferung> und </lieferung>.|Die Daten stehen zwischen Tags wie <preis> und </preis>.|Eine DOCTYPE-Angabe verweist auf erlaubte Elemente.|Eine Dokumenttypdefinition legt die erlaubten Elemente fest.
+GET|POST|Welche beiden HTTP-Methoden sind gemeint?|Der Client liest eine Produktliste per HTTP ohne beabsichtigte Änderung.|Die Anwendung soll die Produktdaten per HTTP nur abrufen.|Der Shop sendet eine neue Bestellung zur Verarbeitung an die Sammlung /orders.|Eine neue Bestellung geht zur Verarbeitung an /orders.
+API|Statuscode|Welche Schnittstelle ist gemeint, und womit meldet sie das Ergebnis?|Der Shop ruft über dokumentierte Funktionen den Lagerbestand ab.|Der Shop fragt den Wetterdienst automatisch nach der Temperatur.|Der Dienst meldet 404 für eine fehlende Seite.|Die HTTP-Antwort meldet 201.
+Mapping|Validierung|Welche beiden Schritte beim Datenimport sind gemeint?|Das Feld surname wird der Spalte Nachname zugeordnet.|Die Quellspalte qty wird dem Zielfeld Menge zugeordnet.|Vor dem Import wird die Datei gegen ein Schema geprüft.|Das System prüft die Nachricht gegen ein Schema.
+ETL|UTF-8|Welcher Ablauf und welche Zeichenkodierung sind gemeint?|Daten werden aus Quellen gelesen, vereinheitlicht und ins Zielsystem geschrieben.|Das Lager liest Quelldaten, formt sie um und lädt sie ins Ziel.|Beim Import wird die Unicode-Kodierung mit einem bis vier Byte pro Zeichen gewählt.|Für den Export gilt die Unicode-Kodierung mit einem bis vier Byte je Zeichen.
+@B10
+Median|Mittelwert|Welche beiden Lagemaße sind gemeint?|Bei fünf sortierten Bearbeitungszeiten zählt nur die dritte.|Aus sieben sortierten Messungen wird der vierte Wert ausgewählt.|Die Gesamtwartezeit wird durch die Zahl der Anrufe geteilt.|Die Summe der Wochenumsätze wird durch die Zahl der Wochen geteilt.
+Modalwert|Spannweite|Welche beiden Kennwerte einer Datenreihe sind gemeint?|Die Statistik zeigt die am häufigsten verkaufte Farbe.|Die Schuhgröße 42 wurde am häufigsten verkauft.|Der niedrigste Preis wird vom höchsten abgezogen.|Die Auswertung zieht die kürzeste Wartezeit von der längsten ab.
+Stichprobe|Grundgesamtheit|Wie heißen der untersuchte Teil und das Ganze?|Von 8000 Bestellungen werden 200 zufällig geprüft.|Von 5.000 Kunden werden 200 befragt.|Die Aussage soll für sämtliche Kunden des Jahres gelten.|Die Aussage soll für alle Aufträge des Jahres gelten.
+Balkendiagramm|Liniendiagramm|Welche beiden Begriffe sind gemeint?|Lange Produktnamen stehen links neben horizontalen Mengenbalken.|Vier Filialen werden nach ihrem Umsatz verglichen.|Die wöchentliche Umsatzentwicklung soll als Kurve sichtbar werden.|Eine Kurve verbindet die monatlichen Werte.
+Pivot-Tabelle|Dashboard|Welche beiden Auswertungen sind gemeint?|In der Tabellenkalkulation werden Umsätze nach Region und Monat gruppiert.|Das Team gruppiert Preise in der Tabellenkalkulation flexibel nach Region und Artikel.|Die Leitung sieht Umsatz, Retouren und Bestand auf einer Ansicht.|Die Leitung sieht alle wichtigen Kennzahlen auf einer Bildschirmseite.
+Kreisdiagramm|Ausreißer|Was zeigt Anteile, und was verzerrt den Durchschnitt?|Drei Marktanteile bilden zusammen eine runde Fläche.|Farbenanteile erscheinen als Sektoren eines Kreises.|Ein einziger Auftrag dauerte 200 Tage, alle übrigen zwei.|Eine Lieferzeit liegt extrem weit von allen übrigen entfernt.
+@B11
+Wertangebot|Kundensegment|Welcher Nutzen wird versprochen, und wem?|Der Dienst verspricht weniger Wartezeit durch Onlinebuchung.|Der Dienst verspricht seinen Kunden halbierte Suchzeiten.|Die Lösung richtet sich an kleine Handwerksbetriebe.|Der Dienst richtet sich ausschließlich an kleine Apotheken.
+Schlüsselressource|Schlüsselpartner|Was und wen braucht das Geschäftsmodell?|Eine exklusive Datenbank ist Grundlage des Dienstes.|Ohne exklusive Nutzungsrechte an den Karten wäre der Dienst unmöglich.|Ein Logistiker übernimmt als strategischer Partner alle Lieferungen.|Ein externer Dienstleister ist für die Auslieferung unverzichtbar.
+Abonnement|Pay per Use|Welche beiden Erlösmodelle sind gemeint?|Die Kundin zahlt monatlich einen festen Betrag für die Nutzung.|Der Kunde zahlt jeden Monat 9,99 Euro.|Jeder verarbeitete Beleg kostet zwei Cent.|Der Kunde zahlt nur die Minuten, die er mit dem Roller fährt.
+Freemium|Provision|Welche beiden Erlösmodelle sind gemeint?|Die Basisversion bleibt kostenlos, für Auswertungen ist ein Aufpreis fällig.|Die Basisversion bleibt gratis, Zusatzfunktionen sind kostenpflichtig.|Ein Marktplatz erhält fünf Prozent jedes vermittelten Verkaufs.|Die Vermittlung wird mit drei Prozent je Abschluss vergütet.
+Plattform|Netzwerkeffekt|Welches Geschäftsmodell ist gemeint, und was lässt es wachsen?|Ein Portal bringt freie Handwerker und Auftraggeber zusammen.|Ein Portal bringt Anbieter und Nachfrager zusammen.|Je mehr Unternehmen einen Messenger nutzen, desto nützlicher wird er.|Je mehr Freunde die App nutzen, desto nützlicher wird sie.
+Kanal|Kostenstruktur|Welche beiden Felder des Business Model Canvas sind gemeint?|Die Firma vertreibt ihre App über einen App-Store.|Der Vertrieb erreicht seine Kunden über den eigenen Onlineshop.|Hosting, Personal und Werbung werden als Kostenblöcke erfasst.|Personal und Serverbetrieb bilden die wichtigsten Ausgabenblöcke.
+@B12
+Digitalisierung|Digitale Transformation|Welche beiden Stufen des Wandels sind gemeint?|Papierakten werden als Dateien erfasst.|Aus Papierakten werden Dateien.|Ein Hersteller stellt Struktur und Erlösmodell auf vernetzte Dienste um.|Der Betrieb baut Organisation und Geschäftsmodell digital grundlegend um.
+Prototyp|MVP|Welche beiden frühen Produktfassungen sind gemeint?|Ein klickbarer Entwurf zeigt die künftige Bedienung.|Ein Klickmodell zeigt die App, bevor sie programmiert wird.|Eine erste echte App testet nur die zentrale Buchungsfunktion am Markt.|Mit nur einer Kernfunktion geht die erste nutzbare Version an den Markt.
+IoT|Predictive Maintenance|Welche Technik ist gemeint, und welche Wartung ermöglicht sie?|Maschinen melden Sensordaten automatisch über das Internet.|Ein Kühlschrank meldet seine Temperatur über das Internet.|Schwingungsdaten sollen einen Maschinenausfall rechtzeitig ankündigen.|Ein anderes Modell sagt den Wartungsbedarf vor dem Defekt voraus.
+Klassifikation|Regression|Welche beiden KI-Aufgaben sind gemeint?|Ein Modell sortiert Nachrichten in Spam und reguläre Post.|Die Software ordnet jede Rechnung einer von fünf Kostenarten zu.|Ein Modell schätzt den künftigen Stromverbrauch in kWh.|Die KI schätzt den Umsatz von morgen in Euro.
+Trainingsdaten|Bias|Woraus lernt eine KI, und welcher Fehler kann darin stecken?|An markierten Rechnungen lernt das System die Felderkennung.|Markierte Beispielbilder dienen dem Modell zum Lernen.|Ein einseitiger Datenbestand benachteiligt bestimmte Gruppen regelmäßig.|Die KI bevorzugt eine Gruppe, weil diese in den Daten häufiger vorkam.
+Halluzination|Disruption|Welcher KI-Fehler und welche Marktveränderung sind gemeint?|Ein Chatbot nennt eine tatsächlich nie erschienene Studie.|Der Assistent erfindet eine angeblich veröffentlichte Studie.|Ein völlig neues Angebot verdrängt nach und nach das bisherige Geschäftsmodell.|Ein neuer Dienst verdrängt das bisherige Geschäftsmodell.
+@B13
+Primärforschung|Sekundärforschung|Welche beiden Wege der Marktforschung sind gemeint?|Ein Betrieb befragt eigens 200 Käufer zum neuen Produkt.|Der Betrieb befragt seine Kunden selbst.|Das Team verwendet veröffentlichte Branchenberichte.|Der Betrieb greift auf bereits veröffentlichte Erhebungen zurück.
+Quantitative Forschung|Qualitative Forschung|Welche beiden Begriffe sind gemeint?|500 Kunden bewerten die Lieferung auf einer Zahlenskala.|1.000 Personen kreuzen eine Note von 1 bis 6 an.|Tiefeninterviews sollen persönliche Kaufmotive erklären.|Offene Einzelgespräche sollen die Motive hinter den Zahlen erklären.
+Panel|Experiment|Welche beiden Erhebungsmethoden sind gemeint?|Dieselben Haushalte dokumentieren jeden Monat ihre Einkäufe.|Dieselben Haushalte geben jeden Monat erneut Auskunft.|Eine Studie ändert gezielt nur den Preis in zwei vergleichbaren Gruppen.|Zwei vergleichbare Gruppen sehen gezielt unterschiedliche Preise.
+Marktvolumen|Marktpotenzial|Welche beiden Marktgrößen sind gemeint?|Alle Anbieter verkauften letztes Jahr zusammen 80000 Stück.|Alle Anbieter zusammen haben in diesem Jahr 50 Mio. Euro umgesetzt.|Bei vollständiger Ausschöpfung könnten alle Anbieter zusammen eine Million Stück verkaufen.|Eine Studie schätzt die Obergrenze des Gesamtabsatzes.
+Marktanteil|Marktsättigung|Welche beiden Begriffe sind gemeint?|Der eigene Absatz wird ins Verhältnis zum Absatz aller Anbieter gesetzt.|Ein Anbieter macht 20 Prozent des Umsatzes am Markt.|Der tatsächliche Gesamtabsatz wird mit dem maximal möglichen verglichen.|Die Studie vergleicht den erreichten Absatz mit dem maximal möglichen.
+Persona|Marktsegmentierung|Womit beschreibst und teilst du Zielgruppen?|Die Zielgruppe erhält stellvertretend einen Namen, Ziele und typische Probleme.|„Lena, 34, kauft abends am Handy ein“ steht für eine typische Kundin.|Die Firma gruppiert Käufer nach Branche und Betriebsgröße.|Käufer werden nach Region und Betriebsgröße in Gruppen aufgeteilt.
+@B14
+Produktpolitik|Preispolitik|Welche beiden Bereiche des Marketing-Mix sind gemeint?|Eine Software erhält eine neue Exportfunktion.|Das Produkt erhält eine neue Funktion.|Schulen bekommen einen vergünstigten Jahrestarif.|Der Händler gibt Stammkunden zehn Prozent Rabatt.
+Distributionspolitik|Kommunikationspolitik|Welche beiden Bereiche des Marketing-Mix sind gemeint?|Ein Hersteller verkauft künftig auch über Fachhändler.|Der Hersteller entscheidet, über welche Händler er verkauft.|Eine Anzeigenkampagne stellt die neue App vor.|Der Händler schaltet Werbung in sozialen Medien.
+Direktvertrieb|Indirekter Vertrieb|Welche beiden Begriffe sind gemeint?|Der Hersteller verkauft über den eigenen Shop ohne Absatzmittler.|Die App wird ohne Zwischenhändler im eigenen Shop verkauft.|Großhändler beziehen das Produkt und verkaufen es weiter.|Ein Großhändler übernimmt den Weiterverkauf.
+B2B|B2C|Welche beiden Kundenbeziehungen sind gemeint?|Ein Systemhaus verkauft Server an eine Spedition.|Der Anbieter beliefert ausschließlich Geschäftskunden.|Ein Elektromarkt verkauft privat genutzte Kopfhörer an eine Schülerin.|Die Software wird von einem Unternehmen an private Nutzer verkauft.
+Cross Selling|Upselling|Welche beiden Verkaufsstrategien sind gemeint?|Zum Laptop wird eine passende Tasche empfohlen.|Zum Drucker wird passendes Papier angeboten.|Der Verkäufer rät zur leistungsstärkeren Variante desselben Modells.|Die Beratung empfiehlt das leistungsstärkere Modell statt der Basisversion.
+USP|Conversion Rate|Was hebt das Angebot ab, und was misst den Erfolg im Shop?|Nur dieser Anbieter garantiert Vor-Ort-Service am selben Tag.|Als einzige Firma garantiert der Anbieter Ersatz innerhalb einer Stunde.|Der Shop misst den Anteil der Besucher mit Kaufabschluss.|Der Shop misst abgeschlossene Käufe im Verhältnis zu den Besuchen.
+@B15
+Stärke|Schwäche|Welche beiden internen Felder der SWOT-Analyse sind gemeint?|Das eigene Team besitzt einzigartiges Fachwissen.|Das eigene Team hat mehr Erfahrung als die Konkurrenz.|Die eigene Software ist stark veraltet.|Veraltete interne Systeme bremsen die Bearbeitung.
+Chance|Risiko|Welche beiden externen Felder der SWOT-Analyse sind gemeint?|Die Nachfrage der Zielbranche wächst.|Eine wachsende Branche eröffnet neue Absatzmöglichkeiten.|Ein preisaggressiver Wettbewerber tritt in den Markt ein.|Ein neuer Wettbewerber bedroht die Absatzchancen.
+Marktdurchdringung|Marktentwicklung|Welche beiden Wachstumsstrategien nach Ansoff sind gemeint?|Mehr Stammkunden sollen das bisherige Angebot kaufen.|Die bisherigen Geräte sollen auf dem bestehenden Markt öfter verkauft werden.|Dieselbe Software wird erstmals im Ausland angeboten.|Ein bekanntes Produkt wird erstmals in Österreich verkauft.
+Produktentwicklung|Diversifikation|Welche beiden Wachstumsstrategien nach Ansoff sind gemeint?|Die Stammkundschaft erhält ein neu entwickeltes Zusatzprodukt.|Für Stammkunden entwickelt die Firma erstmals ein neues Zusatzgerät.|Ein Büroausstatter entwickelt erstmals Gesundheitsapps für Kliniken.|Das Unternehmen erschließt mit einem neuen Produkt einen neuen Markt.
+Refurbishing|Recycling|Welche beiden Wege nach dem Gebrauch sind gemeint?|Alte Laptops erhalten neue Akkus und werden erneut verkauft.|Ausgemusterte PCs werden professionell aufbereitet und erneut eingesetzt.|Aus defekten Platinen werden Metalle zurückgewonnen.|Aus alten Geräten werden Kupfer und Gold gewonnen.
+Green IT|Rebound-Effekt|Welches Ziel ist gemeint, und welcher Effekt arbeitet dagegen?|Ein Betrieb reduziert Energie und Ressourcenbedarf seiner IT.|Die IT senkt gezielt Stromverbrauch und Ressourceneinsatz.|Nach dem Umstieg auf sparsame Server laufen deutlich mehr Instanzen als zuvor.|Die effizienteren Geräte laufen länger und verbrauchen einen Teil der Einsparung.
+@C01
+Anfrage|Angebot|Welche beiden Schritte vor der Bestellung sind gemeint?|Der Einkauf erkundigt sich bei drei Händlern nach Preis und Lieferzeit.|Für einen Folgeauftrag erkundigt sich der Einkauf unverbindlich nach Preisen.|Vor Vertragsschluss nennt der Händler konkrete Preise, Mengen und Liefertermine.|Vorab hatte der Händler konkrete Preise und Lieferkonditionen genannt.
+Bestellung|Auftragsbestätigung|Welche beiden Dokumente zum Auftrag sind gemeint?|Der Einkauf ordert verbindlich zwölf Geräte.|Für den nächsten Bedarf ordert das Team verbindlich 20 Stück.|Der Lieferant bestätigt Menge und Termin schriftlich.|Der Lieferant schreibt: „Wir nehmen Ihren Auftrag an.“
+Lieferschein|Wareneingangsprüfung|Welches Dokument und welche Prüfung gehören zur Anlieferung?|Im Paket liegt die Aufstellung der versandten Artikel.|Ein Papier im Paket listet auf, was geliefert wurde.|Das Lager prüft Menge, Identität und sichtbare Schäden.|Das Lager zählt die Kartons und sucht nach Schäden.
+Rechnung|Zahlungsziel|Was fordert Geld, und bis wann muss es fließen?|Der Händler verlangt den ausgewiesenen Gesamtbetrag.|Der Lieferant fordert den Gesamtbetrag mit einem eigenen Dokument an.|Der Rechnungsbetrag ist innerhalb von 30 Tagen fällig.|Der Lieferant räumt 30 Tage bis zur Zahlung ein.
+Reklamation|Lieferantenbewertung|Was folgt auf schlechte Ware, und was hilft bei der nächsten Auswahl?|Der Einkauf meldet beschädigte Ware an den Lieferanten.|Der Kunde meldet, dass drei Monitore zerkratzt sind.|Der Einkauf bewertet Termintreue, Qualität und Service jedes Partners.|Der Einkauf beurteilt regelmäßig Service und Termintreue des Händlers.
+Bedarfsmeldung|Drei-Wege-Abgleich|Womit beginnt der Einkauf, und womit wird die Rechnung geprüft?|Die Abteilung bittet den Einkauf um zehn Monitore.|Zuvor hat die Fachabteilung intern fünf Laptops angefordert.|Vor Zahlung werden bestellte, gelieferte und berechnete Menge verglichen.|Die Buchhaltung vergleicht Bestellung, Wareneingang und Rechnung.
+@C02
+Rabatt|Skonto|Welche beiden Preisnachlässe sind gemeint?|Bei Abnahme von 20 Geräten sinkt der Preis um fünf Prozent.|Für Großabnehmer sinkt der Katalogpreis sofort um zehn Prozent.|Zahlung innerhalb von zehn Tagen spart zwei Prozent.|Zahlung innerhalb von sieben Tagen erlaubt zwei Prozent Abzug.
+Listeneinkaufspreis|Zieleinkaufspreis|Welche beiden Preise stehen vor und nach dem Rabatt?|Vor allen Abzügen steht der Katalogpreis des Lieferanten.|Im Katalog steht ein Preis, von dem noch nichts abgezogen wurde.|Der Mengenrabatt ist abgezogen, der Abzug für frühe Zahlung steht noch aus.|Nach dem Rabatt steht der Preis vor Abzug des Skontos fest.
+Bezugskosten|Bezugspreis|Was kommt zum Bareinkaufspreis hinzu, und was ergibt sich?|Fracht und Transportversicherung erhöhen den Einkaufspreis.|Verpackung und Versand werden zusätzlich berechnet.|Der Einkauf berechnet den endgültigen Einstand einschließlich Fracht.|Die Kalkulation endet mit dem Einstand einschließlich Fracht.
+Nutzwertanalyse|Gewichtung|Welches Verfahren ist gemeint, und was drückt die Wichtigkeit aus?|Preis, Qualität und Service erhalten Gewichte und Punkte.|Für den Angebotsvergleich werden Kriterien gewichtet und Punkte vergeben.|Die Lieferzeit zählt zu 30 Prozent im Vergleich.|Der Preis zählt 50 Prozent, der Service 20 Prozent.
+Make or Buy|Single Sourcing|Welche beiden Entscheidungen zur Beschaffung sind gemeint?|Das Team entscheidet zwischen eigener Entwicklung und externem Einkauf.|Soll der Betrieb die Software selbst entwickeln oder kaufen?|Alle Ersatzteile werden ausschließlich von einem Partner bezogen.|Alle Geräte kommen von einem einzigen Anbieter.
+Bareinkaufspreis|Bonus|Welcher Preis bleibt nach Skonto, und welcher Nachlass kommt nachträglich?|Beide Lieferantennachlässe sind abgezogen, Fracht fehlt noch.|Nach beiden Nachlässen fehlt nur noch die Fracht.|Nach Erreichen des Jahresumsatzes vergütet der Anbieter einen Anteil zurück.|Eine Rückvergütung hängt vom gesamten Jahresumsatz ab.
+@C03
+Mindestbestand|Höchstbestand|Welche beiden Grenzen des Lagers sind gemeint?|Zehn Geräte bleiben als Puffer für Verzögerungen zurück.|Für Lieferausfälle bleibt eine eiserne Reserve.|Aus Platzgründen sollen nie mehr als 500 Stück gelagert werden.|Mehr als 500 Stück passen nicht ins Regal.
+Meldebestand|Lieferzeit|Wann wird bestellt, und wovon hängt das ab?|Beim Unterschreiten von 35 Stück löst das System eine Bestellung aus.|Bei 80 Stück im Regal wird automatisch nachbestellt.|Nach dem Bestellen vergehen fünf Tage bis zur Ankunft.|Von der Bestellung bis zum Eintreffen vergehen drei Werktage.
+Lagerumschlag|Lagerdauer|Welche beiden Lagerkennzahlen sind gemeint?|Der Jahresverbrauch wird durch den durchschnittlichen Bestand geteilt.|Das Lager ermittelt die Zahl der Bestandserneuerungen pro Jahr.|Ware bleibt im Schnitt 30 Tage im Lager.|Die Ware bleibt durchschnittlich zwölf Tage im Regal.
+ABC-Analyse|XYZ-Analyse|Welche beiden Begriffe sind gemeint?|Wenige besonders wertintensive Artikel erhalten die Klasse A.|Die Artikel werden nach ihrem Anteil am Verbrauchswert klassifiziert.|Artikel werden nach Vorhersagbarkeit ihres Bedarfs sortiert.|Die Planung gruppiert Artikel nach der Regelmäßigkeit ihres Verbrauchs.
+Just in Time|FIFO|Welche beiden Lagerstrategien sind gemeint?|Teile kommen genau zum geplanten Montagezeitpunkt.|Die Teile kommen erst an, wenn sie gebraucht werden.|Das zuerst eingetroffene Paket verlässt zuerst das Lager.|Die älteste Lieferung wird zuerst verbraucht.
+Bestellmenge|Inventur|Wie viel wird bestellt, und wie wird der Bestand geprüft?|Pro Bestellung werden 80 Teile geordert.|Je Bestellung kommen 120 Einheiten hinzu.|Das Team zählt alle Monitore und vergleicht mit dem Buchbestand.|Das Team zählt die tatsächlich vorhandenen Teile.
+@C04
+Kaufvertrag|Mietvertrag|Welche beiden Begriffe sind gemeint?|Die Firma erwirbt zehn Notebooks dauerhaft gegen Zahlung.|Der Kunde zahlt und wird Eigentümer des Laptops.|Die Firma nutzt ein Büro befristet gegen monatliches Entgelt. Es bleibt Eigentum des Vermieters.|Für die Räume zahlt das Team ein monatliches Nutzungsentgelt ohne Eigentumswechsel.
+Werkvertrag|Dienstvertrag|Welche beiden Begriffe sind gemeint?|Der Auftragnehmer schuldet eine fertig funktionsfähige individuelle Schnittstelle.|Der Entwickler schuldet als Erfolg eine funktionierende Schnittstelle.|Eine Beraterin schuldet Beratungsstunden ohne bestimmten Erfolg.|Eine Trainerin schuldet Unterrichtsstunden ohne bestimmten Lernerfolg.
+Garantie|Gewährleistung|Welche freiwillige Zusage und welche gesetzliche Pflicht sind gemeint?|Der Hersteller verspricht neben den gesetzlichen Mängelrechten drei Jahre kostenlosen Austausch unter benannten Bedingungen.|Ein Hersteller verspricht freiwillig zusätzliche Austauschleistungen.|Die Käuferin beruft sich auf gesetzliche Mängelrechte gegenüber dem Verkäufer.|Bei Mängeln beruft sich der Kunde auf gesetzliche Rechte gegen den Verkäufer.
+Lieferverzug|Zahlungsverzug|Welche beiden Störungen des Kaufvertrags sind gemeint?|Trotz Fälligkeit und wirksamer Mahnung liefert der verantwortliche Händler schuldhaft zu spät.|Der vereinbarte Liefertermin ist vorbei, und die Ware fehlt.|Der Kunde zahlt trotz Fälligkeit und wirksamer Mahnung schuldhaft zu spät.|Die Rechnung war gestern fällig und wurde trotz Mahnung nicht überwiesen.
+Leasing|Lizenz|Wie nutzt ein Betrieb etwas, ohne es zu besitzen?|Ein Finanzierer beschafft Drucker zur Nutzung gegen Raten für eine feste Grundlaufzeit.|Ein Finanzierer beschafft die Geräte zur Nutzung gegen Raten für eine Grundlaufzeit.|Ein Softwarehersteller räumt das Recht zur Installation ein.|Der Betrieb darf die Software auf zehn Geräten nutzen.
+AGB|Nacherfüllung|Welche Klauseln und welches Recht bei Mängeln sind gemeint?|Der Shop nutzt denselben vorab formulierten Bedingungskatalog für zahlreiche Geschäfte.|Der Anbieter verwendet vorformulierte Bedingungen für viele Verträge.|Der Käufer verlangt Reparatur oder mangelfreien Ersatz.|Der Kunde fordert eine Reparatur oder mangelfreien Ersatz.
+@C05
+Aktiva|Passiva|Welche beiden Seiten der Bilanz sind gemeint?|Links stehen Maschinen, Vorräte und Bankguthaben.|Auf der linken Bilanzseite steht die Mittelverwendung.|Rechts stehen Eigenkapital und Schulden.|Die rechte Bilanzseite erklärt die Herkunft der Mittel.
+Anlagevermögen|Umlaufvermögen|Welche beiden Begriffe sind gemeint?|Ein Firmenwagen wird langfristig für Außentermine genutzt.|Eine Maschine dient dem Betrieb dauerhaft.|Laptops zum Weiterverkauf liegen im Warenlager.|Handelswaren sind für den baldigen Verkauf vorgesehen.
+Eigenkapital|Fremdkapital|Welche beiden Begriffe sind gemeint?|Vom Gesamtvermögen werden alle Schulden abgezogen.|Der nach Abzug der Schulden verbleibende Vermögensanteil gehört den Eigentümern.|Ein Bankdarlehen finanziert die Anschaffung.|Der Bankkredit ist Kapital eines externen Gläubigers.
+Forderung|Verbindlichkeit|Welche beiden offenen Beträge sind gemeint?|Ein Kunde hat eine Lieferung noch zu bezahlen.|Ein Kunde schuldet dem Betrieb den Preis einer Lieferung.|Eine Lieferantenrechnung ist von uns noch zu bezahlen.|Eine offene Eingangsrechnung muss der Betrieb noch begleichen.
+Bilanz|GuV|Welche beiden Teile des Jahresabschlusses sind gemeint?|Die Übersicht stellt zum Stichtag Vermögen und Kapital gegenüber.|Am 31. Dezember werden Vermögen und Kapital gegenübergestellt.|Das Team ermittelt den Jahreserfolg aus Aufwendungen und Erträgen.|Die Buchhaltung stellt Erträge und Aufwendungen gegenüber.
+Inventar|Beleg|Welches Verzeichnis und welcher Nachweis sind gemeint?|Nach der Inventur werden Mengen und Werte einzeln aufgelistet.|Eine Liste zeigt jedes Vermögensteil und jede Schuld mit Wert.|Eine Quittung dokumentiert den Einkauf für die Buchhaltung.|Ohne eine Quittung darf nichts gebucht werden.
+@C06
+Fixkosten|Variable Kosten|Welche beiden Kostenarten sind gemeint?|Die monatliche Hallenmiete bleibt bei mehr Produktion gleich.|Die Miete verändert sich bei höherer Stückzahl zunächst nicht.|Für jedes Gerät wird zusätzlich Material verbraucht.|Je mehr Pakete verschickt werden, desto mehr Porto fällt an.
+Einzelkosten|Gemeinkosten|Welche beiden Kostenarten sind gemeint?|Das Display lässt sich einem bestimmten Auftrag direkt zuordnen.|Das Holz lässt sich direkt dem Tisch zuordnen.|Die allgemeine Verwaltung wird über Schlüssel auf Aufträge verteilt.|Die allgemeine Verwaltung wird den Produkten nur indirekt zugerechnet.
+Kostenstelle|Kostenträger|Wo fällt etwas an, und wofür?|Die Buchhaltung fragt, in welcher Abteilung Kosten entstanden sind.|Der Kostenrechnung ist wichtig, in welcher Abteilung die Miete anfällt.|Das Controlling fragt, für welchen Auftrag die Kosten anfielen.|Der Auftrag, für den die Kosten anfallen, ist gesondert erfasst.
+Deckungsbeitrag|Gewinnschwelle|Was bleibt je Stück übrig, und ab wann ist alles gedeckt?|Nach Abzug der variablen Kosten bleibt ein Betrag zur Deckung der Fixkosten.|Vom Verkaufspreis werden nur die variablen Kosten abgezogen.|Bei dieser Menge entsteht weder Gewinn noch Verlust.|Bei einer bestimmten Menge decken die Erlöse genau die Kosten.
+Stückkosten|Fixkostendegression|Was sinkt bei größerer Menge, und wie heißt dieser Effekt?|Die Gesamtkosten werden durch die produzierte Menge geteilt.|Alle Kosten werden durch die Zahl der Produkte geteilt.|Dieselbe Miete verteilt sich auf doppelt so viele Stück.|Die unveränderte Miete je Halle verteilt sich auf mehr Geräte.
+Kostenart|BAB|Welche Einteilung ist gemeint, und was verteilt die Kosten?|Die Auswertung unterscheidet Personal, Material und Energie.|Die Buchhaltung gliedert die Ausgaben nach Material, Personal und Energie.|In einer Matrix werden Gemeinkosten auf Kostenstellen aufgeteilt.|Eine Abrechnungsmatrix verteilt die indirekten Kosten auf die Abteilungen.
+@C07
+Investition|Finanzierung|Wohin fließt Geld, und woher kommt es?|Die Firma beschafft eine neue Serveranlage.|Das Geld wird langfristig in eine neue Fertigungsanlage gesteckt.|Die Leitung klärt, woher das Geld für neue Maschinen kommt.|Die Leitung klärt die Herkunft der benötigten Mittel.
+Innenfinanzierung|Außenfinanzierung|Welche beiden Begriffe sind gemeint?|Einbehaltene Gewinne finanzieren die Erweiterung.|Einbehaltene Gewinne decken den Kapitalbedarf.|Neue Gesellschafter bringen zusätzliches Geld ins Unternehmen.|Neue Gesellschafter führen Kapital von außerhalb zu.
+Tilgung|Zinsen|Aus welchen beiden Teilen besteht eine Kreditrate?|Der Schuldenstand sinkt durch die Rückzahlung des Darlehensbetrags.|Dieser Teil der Rate verringert die Schulden.|Die Bank berechnet für die Geldüberlassung jährlich vier Prozent.|Die Bank verlangt ein Entgelt für das geliehene Kapital.
+Liquidität|Rentabilität|Welche beiden finanziellen Ziele sind gemeint?|Alle fälligen Rechnungen können pünktlich beglichen werden.|Das Unternehmen kann sämtliche fälligen Beträge rechtzeitig begleichen.|Der Gewinn wird als Prozentwert des eingesetzten Kapitals ausgedrückt.|Aus 100 Euro Einsatz werden 8 Euro Gewinn.
+Amortisationsdauer|TCO|Welche beiden Größen helfen bei der Investitionsentscheidung?|Nach drei Jahren gleichen Einsparungen den Kaufpreis aus.|Nach vier Jahren entsprechen die Einsparungen dem Kaufpreis.|Zum Kaufpreis werden Wartung, Betrieb und Entsorgung addiert.|Der Einkauf vergleicht sämtliche Kosten bis zur Entsorgung.
+Annuität|Abschreibung|Welche gleichbleibende Zahlung und welcher Wertverlust sind gemeint?|Beim Darlehen bleibt die gesamte Jahresrate trotz sinkendem Zinsanteil konstant.|Die Jahresrate aus Rückzahlung und Zinsanteil bleibt konstant.|Ein Rechner wird planmäßig über mehrere Jahre als Aufwand erfasst.|Der Wertverzehr wird über die Nutzungsjahre verteilt.
+@C08
+Absatz|Umsatz|Welche beiden Verkaufsgrößen sind gemeint?|Im Monat wurden 120 Stück verkauft.|Die Vertriebsstatistik weist die verkaufte Stückzahl aus.|Der Nettostückpreis wird mit der verkauften Menge multipliziert.|50 verkaufte Mäuse zu je 20 Euro ergeben 1.000 Euro.
+Gewinn|Verlust|Welche beiden Ergebnisse sind gemeint?|Die Erträge übersteigen den Aufwand um 5000 Euro.|Die Erträge übersteigen die Aufwendungen.|Die Aufwendungen sind größer als die Erträge.|Die Kosten sind höher als die Einnahmen.
+Nettopreis|Bruttopreis|Welche beiden Preise sind gemeint?|Der Anbieter weist den Betrag vor Hinzurechnung der Umsatzsteuer aus.|Der angebotene Einzelpreis enthält noch keine Umsatzsteuer.|Die Kundin liest den Endpreis inklusive Steuer.|An der Kasse zahlt der Kunde den Preis mit Umsatzsteuer.
+Selbstkosten|Gewinnzuschlag|Aus welchen beiden Teilen entsteht der Barverkaufspreis?|Zu Herstellkosten kommen Verwaltung und Vertrieb.|Der Betrieb addiert Herstellkosten sowie Verwaltungs- und Vertriebskosten.|Auf alle Kosten werden zwölf Prozent für den gewünschten Erfolg aufgeschlagen.|Der Händler schlägt 10 Prozent auf seine Kosten auf, um etwas zu verdienen.
+Zielverkaufspreis|Listenverkaufspreis|Welche beiden Begriffe sind gemeint?|Vom Katalogpreis ist nur der Kundenrabatt abgezogen.|Der Listenpreis wird nur um den Kundenrabatt vermindert.|Der Verkäufer nennt seinen Katalogpreis vor Rabatt und Skonto.|Im Katalog steht der ungekürzte Preis des Verkäufers.
+Barverkaufspreis|Handelsspanne|Welcher Preis und welcher Prozentsatz sind gemeint?|Die Selbstkosten sind um den Erfolgsaufschlag erhöht. Kundennachlässe fehlen noch.|Vor der Einrechnung beider Kundennachlässe sind Selbstkosten und Gewinn addiert.|Der Händler teilt den Rohgewinn durch den Nettoverkaufspreis und multipliziert mit 100.|Der Unterschied zwischen Einkauf und Verkauf wird in Prozent des Verkaufspreises angegeben.
+@C09
+Sollwert|Istwert|Welche beiden Werte werden verglichen?|Die Vorgabe für den Monatsumsatz liegt bei 80000 Euro.|Geplant waren 1.000 Verkäufe.|Die Kasse meldet real erzielte Einnahmen.|Tatsächlich wurden 900 Stück verkauft.
+Kennzahl|Abweichung|Was macht Ziele messbar, und was zeigt den Unterschied zum Plan?|Die Leitung verfolgt die Termintreue als zentralen Leistungsindikator.|Die Zahl „Tickets pro Tag“ macht die Leistung vergleichbar.|Vom Istwert wird der Planwert abgezogen.|Vom erreichten Ergebnis zieht die Leitung den Planwert ab.
+Budget|Forecast|Welche beiden Planungsgrößen sind gemeint?|Das Projekt darf höchstens 30000 Euro ausgeben.|Für Werbung darf die Abteilung höchstens 5.000 Euro ausgeben.|Im Herbst schätzt die Firma das Jahresergebnis neu.|Auf Basis aktueller Daten schätzt die Leitung das Jahresende neu ein.
+Produktivität|Wirtschaftlichkeit|Welche beiden Kennzahlen sind gemeint?|Das Team zählt produzierte Stück pro Arbeitsstunde.|Die Produktion meldet Einheiten je Arbeitsstunde.|Der Betrieb dividiert seine Erträge durch die Aufwendungen.|Die Leitung setzt Erträge und Aufwendungen ins Verhältnis.
+Umsatzrentabilität|Eigenkapitalquote|Welche beiden Prozentwerte aus dem Abschluss sind gemeint?|Das Controlling ermittelt den Gewinnanteil je Euro Umsatz.|Der Vertrieb misst den Gewinnanteil am Umsatz.|Der Betrieb teilt das Eigenkapital durch die Bilanzsumme.|Der Anteil eigener Mittel an der Bilanzsumme wird berechnet.
+Auslastung|Retourenquote|Welche beiden Quoten aus dem Betrieb sind gemeint?|Von 100 Maschinenstunden sind 80 belegt.|Die Maschine läuft 6 von 8 möglichen Stunden.|Die Rücksendungen werden zur Zahl versandter Artikel ins Verhältnis gesetzt.|Die Rücksendungen werden durch die Menge der verschickten Artikel geteilt.
+@C10
+Hypervisor|Container|Womit laufen mehrere Systeme auf einem Rechner?|Eine Software teilt Gastsystemen Prozessorzeit und Speicher zu.|Eine Software verteilt Prozessor und Speicher an mehrere virtuelle Maschinen.|Eine App läuft gekapselt ohne eigenen Betriebssystemkern.|Eine Anwendung läuft mit allem, was sie braucht, abgeschottet und ohne eigenes Betriebssystem.
+RAID 1|RAID 5|Welche beiden RAID-Verfahren sind gemeint?|Zwei Festplatten enthalten jeweils dieselben Nutzdaten.|Zwei Laufwerke enthalten denselben gespiegelten Datenbestand.|Ein Verbund ab drei Platten nutzt verteilte Parität für einen Plattenausfall.|Drei Laufwerke nutzen verteilte einfache Parität.
+RTO|RPO|Welche beiden Ziele für den Notfall sind gemeint?|Nach dem Ausfall soll der Dienst binnen zwei Stunden wieder laufen.|Der Shop muss spätestens nach zwei Stunden wieder laufen.|Höchstens die letzten 15 Minuten an Änderungen dürfen verloren gehen.|Verloren gehen dürfen höchstens die Änderungen der letzten zehn Minuten.
+Lastverteilung|Failover|Was verteilt Anfragen, und was springt beim Ausfall ein?|Anfragen werden auf drei Webserver verteilt.|Eingehende Anfragen werden auf mehrere Server verteilt.|Bei Ausfall des Hauptservers übernimmt der Ersatzserver automatisch.|Ein Ersatzserver übernimmt bei Ausfall automatisch.
+NAS|RAID 6|Welcher Netzwerkspeicher und welcher Plattenverbund sind gemeint?|Ein eigenes Speichergerät stellt gemeinsame Ordner im LAN bereit.|Ein eigenes Gerät stellt Dateifreigaben im lokalen Netz bereit.|Zwei Platten dürfen dank doppelter Parität gleichzeitig ausfallen.|Ein anderer Verbund schützt durch doppelte Parität vor zwei Plattenausfällen.
+Virtualisierung|USV|Was teilt Hardware auf, und was überbrückt einen Stromausfall?|Mehrere virtuelle Rechner laufen auf einem physischen Host.|Auf dem Host laufen mehrere getrennte Gastbetriebssysteme.|Ein Akku überbrückt kurze Stromausfälle im Serverraum.|Eine Batterie sichert die Stromversorgung für kurze Zeit.
+@D01
+Projekt|Routine|Welche beiden Arten von Arbeit sind gemeint?|Ein neues ERP wird bis Oktober einmalig eingeführt.|Das gesamte Vorhaben ist einmalig und zeitlich begrenzt.|Das Team erstellt täglich denselben Versandbericht.|Der wöchentlich gleiche Versandbericht gehört zum Tagesgeschäft.
+Projektauftrag|Kick-off|Womit startet ein Projekt offiziell, und womit im Team?|Ein Dokument gibt Ziele, Rahmen und Verantwortung zum Start frei.|Die Geschäftsleitung gibt Ziele und Rahmenbedingungen zum Start schriftlich frei.|Beim ersten Treffen werden Rollen und Ziele vorgestellt.|Beim ersten gemeinsamen Treffen lernen alle ihre Rollen kennen.
+Stakeholder|Projektleitung|Welche Beteiligten sind gemeint?|Auch der Betriebsrat und die künftigen Nutzer haben Interessen am Vorhaben.|Kunden, Betriebsrat und Lieferanten sind vom Projekt betroffen.|Eine Person steuert Termine, Team und Budget des Projekts.|Eine Person plant, steuert und berichtet an die Auftraggeber.
+SMART|Magisches Dreieck|Was hilft beim Formulieren von Zielen, und was zeigt ihre Abhängigkeit?|Eine Zielformulierung soll spezifisch, messbar, attraktiv, realistisch und terminiert sein.|Die Ziele sind spezifisch, messbar, attraktiv, realistisch und terminiert.|Mehr Leistungsumfang setzt bei festem Termin das Budget unter Druck.|Kosten, Zeit und Umfang beeinflussen sich gegenseitig.
+Projektstrukturplan|Arbeitspaket|Welche Übersicht ist gemeint, und was ist ihre kleinste Einheit?|Ein Baum gliedert das Vorhaben in Teilaufgaben und Arbeitspakete.|Ein Baum gliedert alle Teilaufgaben des Vorhabens.|Eine Person übernimmt im Strukturplan die klar abgegrenzte Aufgabe „Testdaten erstellen“.|Eine abgegrenzte Aufgabe erhält einen Verantwortlichen und ein Ergebnis.
+Meilenstein|Risikomatrix|Was markiert ein Zwischenziel, und was bewertet Gefahren?|Die erteilte Freigabe markiert das Ende der Planung.|Die Abnahme markiert einen wichtigen Termin ohne eigene Dauer.|Ein Raster ordnet Risiken nach Wahrscheinlichkeit und Auswirkung.|Ein Raster stellt Eintrittswahrscheinlichkeit und Schadenshöhe gegenüber.
+@D02
+Gantt-Diagramm|Netzplan|Welche beiden Darstellungen eines Zeitplans sind gemeint?|Auf einer Zeitachse sieht man pro Aufgabe einen Balken.|Waagerechte Balken zeigen die Vorgänge auf der Zeitachse.|Verknüpfte Knoten zeigen früheste und späteste Termine.|Kästchen und Pfeile zeigen, wie die Vorgänge voneinander abhängen.
+Vorgänger|Nachfolger|Welche beiden Vorgänge sind gemeint?|Die Lieferung muss vor dem Einbau enden. Betrachtet wird die Rolle der Lieferung.|Die Lieferung muss abgeschlossen sein, bevor die Montage beginnen kann.|Die Abnahme schließt an die Installation an. Gefragt ist die Rolle der Abnahme.|Streichen beginnt erst, wenn das Verputzen fertig ist: Gemeint ist das Streichen.
+FAZ|FEZ|Welche beiden frühesten Zeitpunkte sind gemeint?|Das Maximum der frühesten Enden aller direkten Vorgänger bestimmt diesen Starttermin.|Früher als an Tag 5 kann der Vorgang nicht beginnen.|Zum frühesten Anfang wird die Dauer addiert.|Die Dauer wird zum frühestmöglichen Start addiert.
+SAZ|SEZ|Welche beiden spätesten Zeitpunkte sind gemeint?|Vom spätesten Ende wird die Dauer abgezogen.|Später als an Tag 12 darf der Vorgang nicht beginnen.|Das Minimum der späten Starttermine aller direkt folgenden Vorgänge setzt die Endgrenze.|Der Vorgang muss spätestens beim frühesten der späten Folgestarts enden.
+Gesamtpuffer|Freier Puffer|Welche beiden Begriffe sind gemeint?|Vom spätesten Anfang wird der früheste Anfang abgezogen.|Es gibt Spielraum, ohne den Projektabschluss zu verschieben.|Die Zeitreserve lässt alle direkt folgenden Vorgänge unverändert früh beginnen.|Diese Zeit darf sich ein Vorgang verspäten, ohne den nächsten zu stören.
+Kritischer Pfad|Personentag|Welcher Weg bestimmt die Dauer, und was misst den Aufwand?|Die Vorgangskette hat im einfachen Netzplan keinen Gesamtpuffer.|Jede Verspätung auf diesem Weg verschiebt das Projektende.|Der Aufwand entspricht dem vollen Arbeitstag einer Fachkraft.|Eine Fachkraft arbeitet einen vollen Arbeitstag am Auftrag.
+@D03
+Wasserfallmodell|Agilität|Welche beiden Vorgehensweisen sind gemeint?|Erst nach abgeschlossener Planung beginnt die Umsetzung der nächsten Phase.|Eine Phase beginnt erst, wenn die vorige abgeschlossen ist.|Regelmäßige Rückmeldung verändert den nächsten Entwicklungsschritt.|Kurze Zyklen erlauben Anpassungen nach jeder Rückmeldung.
+Product Owner|Scrum Master|Welche beiden Rollen in Scrum sind gemeint?|Eine Person ordnet Produktanforderungen nach ihrem Wert.|Eine Person verantwortet den Produktwert und ordnet die Anforderungen.|Eine Person unterstützt das Team beim Verständnis von Scrum und Abbau von Hindernissen.|Eine Person unterstützt das Team bei der wirksamen Anwendung von Scrum.
+Product Backlog|Sprint Backlog|Welche beiden Listen in Scrum sind gemeint?|Alle bekannten künftigen Produktaufgaben stehen in einer gemeinsamen Liste.|Alle Wünsche an das Produkt stehen sortiert in einer Liste.|Sprintziel, ausgewählte Einträge und Umsetzungsplan stehen zusammen.|Sprintziel, ausgewählte Aufgaben und Umsetzungsplan stehen zusammen.
+Sprint Review|Retrospektive|Welche beiden Treffen am Ende des Sprints sind gemeint?|Nutzer und Team diskutieren am Sprintende das Produkt und nächste Schritte.|Das Team zeigt den Kunden das fertige Ergebnis.|Das Team reflektiert seinen eigenen Arbeitsprozess am Sprintende.|Das Team sucht am Sprintende nach besseren Formen der Zusammenarbeit.
+Kanban|WIP-Limit|Welche Methode ist gemeint, und was begrenzt ihre Spalten?|Karten wandern zwischen Spalten mit begrenzter paralleler Arbeit.|Ein anderes Team steuert den Arbeitsfluss mit Karten und Spaltenbegrenzungen.|In der Spalte „in Arbeit“ sind maximal drei Karten erlaubt.|Maximal zwei Karten dürfen zugleich in der Prüfung liegen.
+Scrum|Daily Scrum|Welches Vorgehen ist gemeint, und welches tägliche Treffen gehört dazu?|Ein Team arbeitet in Sprints mit einem Product Backlog und stellt in der Review das fertige Inkrement vor.|Das Team arbeitet in Sprints mit festen Rollen und Treffen.|Die Entwickler prüfen täglich den Fortschritt zum Sprintziel.|Jeden Morgen stimmt sich das Team 15 Minuten lang ab.
+@D04
+Modultest|Integrationstest|Welche beiden Teststufen sind gemeint?|Nur die Funktion zur Rabattberechnung wird einzeln getestet.|Nur die einzelne Rechenfunktion wird isoliert geprüft.|Das Team prüft die Übergabe vom Shop ans ERP.|Die Übergabe zwischen Warenkorb und Zahlungsdienst wird geprüft.
+Systemtest|Abnahmetest|Welche beiden Teststufen sind gemeint?|Die vollständige Anwendung wird als Ganzes gegen die Spezifikation geprüft.|Das fertige System wird als Ganzes vom Testteam geprüft.|Der Kunde entscheidet anhand vereinbarter Kriterien über die Abnahme.|Der Kunde prüft, ob er das Ergebnis annimmt.
+Black Box Test|White Box Test|Welche beiden Testverfahren sind gemeint?|Dem Tester sind nur Ein- und Ausgaben bekannt.|Die Bewertung orientiert sich nur an sichtbaren Eingaben und Ergebnissen.|Eine Entwicklerin prüft gezielt jeden Zweig im Quellcode.|Die Testauswahl folgt den Verzweigungen des Quellcodes.
+Grenzwertanalyse|Negativtest|Welche beiden Arten, Testdaten zu wählen, sind gemeint?|Für eine Altersgrenze von 18 werden 17, 18 und 19 geprüft.|Erlaubt sind 1 bis 100. Getestet werden 0, 1, 100 und 101.|Das Formular soll eine negative Stückzahl ablehnen.|In das Zahlenfeld wird absichtlich „abc“ eingegeben.
+Testfall|Fehlerbericht|Was beschreibt den Test, und was seinen Fund?|Die Prüfung dokumentiert Startzustand, Eingabe und Sollausgabe.|Startzustand, Eingabe und erwartete Ausgabe bilden eine einzelne Prüfsituation.|Schritte, Sollverhalten und tatsächliches Verhalten werden für die Entwicklung festgehalten.|Ein Dokument beschreibt Schritte, erwartete und tatsächliche Ausgabe beim Fehler.
+Regressionstest|Lasttest|Was prüft alte Funktionen erneut, und was das Verhalten unter Druck?|Eine neue Suche darf die bisherige Rechnungsfunktion nicht beschädigen.|Nach dem Update muss der bisher funktionierende Export weiterhin laufen.|Das Portal soll 500 gleichzeitige Anfragen bewältigen.|Das Team simuliert 700 gleichzeitige Anfragen.
+@D05
+Ausgangssituation|Projektabgrenzung|Was beschreibt den Anfang, und was die Grenzen des Projekts?|Der Bericht erläutert zunächst das bisherige Problem des Auftraggebers.|Der Bericht schildert zunächst das ursprüngliche Kundenproblem.|Die Einführung umfasst nur eine Filiale, alle anderen bleiben außen vor.|Der Auftrag schließt die Außenstellen ausdrücklich aus.
+Alternativenvergleich|Machbarkeitsanalyse|Welche beiden Prüfungen gehören vor die Entscheidung?|Zwei unterschiedliche Lösungskonzepte werden anhand gleicher Kriterien verglichen.|Die Leitung bewertet zwei Lösungsvorschläge nach denselben Kriterien.|Vor dem Start wird geprüft, ob Technik, Zeit und Budget reichen.|Reichen Technik, Zeit und Geld für das Vorhaben?
+Soll-Ist-Vergleich|Lessons Learned|Welche beiden Teile gehören an das Projektende?|Geplante 30 Stunden werden mit tatsächlich benötigten 32 Stunden verglichen.|Geplant waren 40 Stunden, gebraucht wurden 46.|Das Team hält fest, was es beim nächsten Mal anders machen wird.|Das Team sichert praktische Erkenntnisse für künftige Projekte.
+Benutzerhandbuch|Betriebshandbuch|Welche beiden Handbücher sind gemeint?|Beschäftigte lesen nach, wie sie eine Rechnung erfassen.|Anwender finden die Bedienung der neuen Suche Schritt für Schritt erklärt.|Die Administration benötigt Wartungsabläufe und Wiederanlaufanweisungen.|Die Anleitung für Administratoren erklärt Start, Sicherung und Störungen.
+Agenda|Zielgruppenanalyse|Womit bereitest du eine Präsentation vor?|Zu Beginn sehen die Zuhörer die Reihenfolge der Themen.|Die erste Folie zeigt den Ablauf des Vortrags.|Vor dem Vortrag klärt die Referentin das Vorwissen des Publikums.|Vor dem Vortrag klärt das Team den Kenntnisstand der Zuhörer.
+Projektdokumentation|Fachgespräch|Welche beiden Teile der Projektprüfung sind gemeint?|Der Bericht erläutert Vorgehen, Alternativen und Ergebnis des Vorhabens.|Ein Bericht hält Vorgehen und Ergebnisse des Gesamtvorhabens fest.|Im Anschluss an die Präsentation werden Entscheidungen im Dialog begründet.|Nach dem Vortrag begründet die Kandidatin ihre Entscheidungen im Dialog.
+@W01
+Duales System|BBiG|Welche Ausbildungsform ist gemeint, und welches Gesetz regelt sie?|Betrieb und Berufsschule übernehmen gemeinsam die Ausbildung.|Unternehmen und Berufsschule bilden gemeinsam aus.|Das Bundesgesetz regelt die allgemeinen Pflichten in der Berufsausbildung.|Ein Bundesgesetz regelt Rechte und Pflichten in der Ausbildung.
+Ausbildungsrahmenplan|Rahmenlehrplan|Welche beiden Pläne für Betrieb und Schule sind gemeint?|Die Anlage der Verordnung ordnet betriebliche Kompetenzen zeitlich ein.|Die Anlage zur Ausbildungsordnung gliedert Lerninhalte sachlich und zeitlich.|Die KMK beschreibt die schulischen Lernfelder.|Die Berufsschule richtet ihre Lernfelder danach aus.
+Ausbilder|Ausbildender|Wer bildet praktisch aus, und wer schließt den Vertrag?|Eine benannte Fachkraft leitet den Azubi praktisch an.|Eine beauftragte Fachkraft leitet den Azubi im Betrieb an.|Das Unternehmen schließt den Ausbildungsvertrag mit dem Azubi.|Der Betrieb stellt die Auszubildenden ein.
+Ausbildungsordnung|IHK|Was regelt den Beruf, und wer nimmt die Prüfung ab?|Die Verordnung legt Berufsbild und Prüfungsanforderungen fest.|Eine bundesweite Verordnung legt Berufsbild und Prüfungsanforderungen fest.|Die zuständige Kammer organisiert die KDM-Abschlussprüfung.|Diese Stelle organisiert die Abschlussprüfung.
+Betrieblicher Ausbildungsplan|Ausbildungsnachweis|Womit wird das Lernen im Betrieb geplant und belegt?|Der Betrieb ordnet die Lerninhalte seinen konkreten Abteilungen und Terminen zu.|Die Firma legt konkrete Termine und Einsätze in ihren Abteilungen fest.|Ein Azubi trägt wöchentlich Tätigkeiten und Unterricht ein.|Die Azubis halten jede Woche ihre Tätigkeiten für die Ausbildung schriftlich fest.
+Probezeit|Ausbildungsvergütung|Welche beiden Angaben stehen im Ausbildungsvertrag?|Zu Beginn prüfen beide Seiten, ob die Ausbildung passt.|Beide Seiten prüfen zu Beginn, ob die Zusammenarbeit passt.|Der Azubi erhält die vereinbarte monatliche Zahlung für seine Ausbildung.|Der Betrieb zahlt dem Azubi den vereinbarten monatlichen Betrag.
+@W02
+Betriebsrat|JAV|Welche beiden Vertretungen im Betrieb sind gemeint?|Die Belegschaft wählt ihre betriebliche Vertretung.|Die Belegschaft wählt ihre Interessenvertretung im Betrieb.|Azubis bringen ihre Ausbildungsanliegen über dieses Gremium ein.|Die Azubis wählen eine eigene Vertretung.
+Gewerkschaft|Arbeitgeberverband|Welche beiden Tarifpartner sind gemeint?|Beschäftigte organisieren sich gemeinsam für Tarifverhandlungen.|Beschäftigte schließen sich zusammen, um höhere Löhne auszuhandeln.|Mehrere Unternehmen verhandeln gemeinsam als Arbeitgeberseite.|Auf der Gegenseite verhandelt ein Zusammenschluss von Unternehmen.
+Tarifvertrag|Betriebsvereinbarung|Welche beiden Vereinbarungen sind gemeint?|Eine Gewerkschaft vereinbart mit einem Arbeitgeberverband Löhne.|Die Tarifparteien vereinbaren eine neue Entgelttabelle für die Branche.|Betriebsrat und Geschäftsführung regeln die betriebliche Gleitzeit schriftlich.|Betriebsrat und Geschäftsführung regeln die Gleitzeit schriftlich.
+Krankenversicherung|Pflegeversicherung|Welche beiden Sozialversicherungen sind gemeint?|Die Krankenkasse übernimmt eine notwendige Behandlung bei Grippe.|Sie bezahlt den Arztbesuch bei Grippe.|Eine pflegebedürftige Person erhält Leistungen für häusliche Pflege.|Sie zahlt, wenn jemand dauerhaft Hilfe beim Waschen und Anziehen braucht.
+Rentenversicherung|Arbeitslosenversicherung|Welche beiden Sozialversicherungen sind gemeint?|Nach dem Erwerbsleben wird eine gesetzliche Altersrente gezahlt.|Ein anderer Versicherungszweig leistet die gesetzliche Altersrente.|Nach Jobverlust wird bei erfüllten Voraussetzungen Arbeitslosengeld gezahlt.|Nach Jobverlust gibt es bei erfüllten Voraussetzungen Arbeitslosengeld.
+Tarifautonomie|Unfallversicherung|Welches Recht und welche Versicherung sind gemeint?|Die Tarifparteien handeln Arbeitsbedingungen in eigener Verantwortung aus.|Der Staat mischt sich nicht ein, wenn Löhne ausgehandelt werden.|Die Berufsgenossenschaft übernimmt Leistungen nach einem Arbeitsunfall.|Nach einem Arbeitsunfall übernimmt die Berufsgenossenschaft Leistungen.
+@W03
+Monopol|Oligopol|Welche beiden Marktformen sind gemeint?|Viele Käufer stehen genau einem Anbieter gegenüber.|Auf dem lokalen Markt gibt es nur einen Anbieter.|Drei große Anbieter bedienen sehr viele Nachfrager.|Vier große Tankstellenketten teilen sich den Markt.
+Angebotsüberhang|Nachfrageüberhang|Welche beiden Ungleichgewichte am Markt sind gemeint?|Zum aktuellen Preis bleiben Waren unverkauft.|Bei unverändertem Preis bleiben angebotene Waren liegen.|Bei gleichem Preis wollen Kunden mehr Tickets als verfügbar sind.|Beim niedrigeren Aktionspreis werden mehr Stück nachgefragt als angeboten.
+Inflation|Deflation|Welche beiden Entwicklungen der Preise sind gemeint?|Für denselben Warenkorb braucht man über längere Zeit immer mehr Geld.|Das allgemeine Preisniveau steigt anhaltend.|Das allgemeine Preisniveau sinkt über längere Zeit.|Das allgemeine Preisniveau sinkt anhaltend.
+Aufschwung|Rezession|Welche beiden Phasen der Konjunktur sind gemeint?|Nach der Talsohle steigen Aufträge und Produktion wieder.|Aufträge und Beschäftigung nehmen wieder zu.|Wirtschaftsleistung und Auftragseingänge gehen breit zurück.|Die gesamtwirtschaftliche Produktion geht über längere Zeit zurück.
+Polypol|Gleichgewichtspreis|Welche Marktform und welcher Preis sind gemeint?|Viele kleine Verkäufer treffen auf zahlreiche Käufer.|Auf dem Wochenmarkt stehen viele Verkäufer vielen Käufern gegenüber.|Zu diesem Preis wird genau so viel angeboten wie gekauft.|Angebotene und nachgefragte Menge stimmen bei einem bestimmten Preis überein.
+Boom|BIP|Welche Phase der Konjunktur ist gemeint, und was misst die Wirtschaftsleistung?|In der Hochphase arbeiten viele Betriebe an der Kapazitätsgrenze.|Die Betriebe sind voll ausgelastet, und die Preise steigen.|Die im Inland erzeugte gesamtwirtschaftliche Leistung eines Jahres wird gemessen.|Gezählt wird der Wert aller Waren und Dienste, die im Land in einem Jahr entstehen.
+@W04
+GmbH|AG|Welche beiden Kapitalgesellschaften sind gemeint?|Zwei Gründende wählen eine Kapitalgesellschaft mit 25.000 € Stammkapital. Ein eigener Geschäftsführer vertritt sie nach außen.|Die Gesellschaft braucht mindestens 25.000 Euro Stammkapital.|Aktionäre halten Anteile in Form von Aktien.|Das Grundkapital ist in Aktien aufgeteilt.
+Einzelunternehmen|KG|Bei welchen beiden Rechtsformen haftet eine Person mit ihrem Privatvermögen?|Eine Händlerin führt den Betrieb allein in eigenem Namen und haftet persönlich.|Eine Person entscheidet allein und haftet mit ihrem Privatvermögen.|Eine Gesellschaft vereint Komplementäre und Kommanditisten.|Die Gesellschaft hat Komplementäre und Kommanditisten.
+Einliniensystem|Matrixorganisation|Welche beiden Organisationsformen sind gemeint?|Jede unterstellte Person erhält Weisungen von genau einer Führungskraft.|Jede Person hat genau eine Vorgesetzte oder einen Vorgesetzten.|Produktleitung und Funktionsleitung teilen sich Verantwortung über Kreuz.|Fach- und Produktleitungen tragen gemeinsam Verantwortung.
+Minimalprinzip|Maximalprinzip|Welche beiden Begriffe sind gemeint?|100 Geräte sollen mit möglichst geringen Kosten beschafft werden.|Eine feste Auftragsmenge soll möglichst wenig kosten.|Mit 10000 Euro sollen möglichst viele geeignete Geräte beschafft werden.|Ein festes Budget soll möglichst viele geeignete Geräte finanzieren.
+Zielkonflikt|Zielharmonie|Wie verhalten sich die Ziele in den beiden Fällen?|Zusätzliche Qualitätstests erschweren die Einhaltung einer extrem kurzen Frist.|Mehr Beratung erschwert gleichzeitig die geforderte Kostensenkung.|Weniger Ausschuss spart gleichzeitig Material und Geld.|Weniger Ausschuss senkt gleichzeitig Rohstoffverbrauch und Kosten.
+Genossenschaft|Organigramm|Welche Rechtsform und welche Darstellung sind gemeint?|Mitglieder schließen sich zur gemeinsamen wirtschaftlichen Förderung zusammen.|Die Mitglieder besitzen den Betrieb gemeinsam, und jedes hat eine Stimme.|Kästchen und Verbindungslinien zeigen Bereiche und Vorgesetzte.|Ein Schaubild zeigt Abteilungen und Vorgesetzte.
+@W05
+Gefährdungsbeurteilung|Unterweisung|Welche beiden Pflichten im Arbeitsschutz sind gemeint?|Das Team analysiert Stolperstellen und Belastungen am Arbeitsplatz.|Das Team ermittelt und bewertet systematisch die Risiken am Arbeitsplatz.|Beschäftigte lernen vor Arbeitsbeginn den sicheren Umgang mit Arbeitsmitteln.|Vor Arbeitsbeginn erklärt eine Fachkraft die sichere Bedienung.
+Arbeitsschutz|Ergonomie|Was hält Beschäftigte gesund?|Der Betrieb verhindert gesundheitliche Gefahren am Arbeitsplatz.|Die Firma beugt gesundheitlichen Gefahren am Arbeitsplatz vor.|Tisch und Stuhl werden auf die Körpergröße eingestellt.|Der Arbeitsplatz wird an Körpermaße und Bewegungsabläufe angepasst.
+Barrierefreiheit|Inklusion|Was ermöglicht allen die Teilhabe?|Ein Formular lässt sich ohne Maus vollständig bedienen.|Eine Rampe und Untertitel machen das Angebot für alle nutzbar.|Ein Team gestaltet Besprechungen so, dass alle unabhängig von Einschränkungen teilnehmen können.|Alle Teammitglieder können unabhängig von Einschränkungen gleichberechtigt mitwirken.
+Nachhaltigkeit|Kreislaufwirtschaft|Welche beiden Ansätze schonen die Umwelt?|Die Beschaffung berücksichtigt Umwelt, Arbeitsbedingungen und Lebenszykluskosten zusammen.|Die Beschaffung berücksichtigt gemeinsam Umwelt, Soziales und langfristige Kosten.|Reparatur, Wiederverwendung und Rohstoffrückgewinnung bilden einen Kreislauf.|Produkte werden repariert, wiederverwendet und am Ende verwertet.
+Compliance|CO2-Fußabdruck|Wie heißen das Einhalten von Regeln und das Maß für den Ausstoß?|Die Firma überwacht die Einhaltung von Gesetzen und internen Vorgaben.|Die Leitung überwacht die Einhaltung interner und gesetzlicher Regeln.|Ein Unternehmen ermittelt seine Emissionen in CO₂-Äquivalenten.|Die Firma bilanziert ihre Treibhausgase in CO₂-Äquivalenten.
+Interessenkonflikt|Mediation|Welches Problem ist gemeint, und welche Lösung?|Ein Einkäufer soll den Betrieb seiner Schwester bewerten.|Der Einkäufer soll über das Angebot seiner Schwester entscheiden.|Eine unparteiische Person hilft zwei Teams, selbst eine Einigung zu finden.|Eine neutrale Person unterstützt zwei Parteien bei einer eigenen Einigung.

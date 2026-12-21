@@ -99,8 +99,8 @@ class LearningReminder:BroadcastReceiver() {
                 val launch=PendingIntent.getActivity(context,NOTICE,Intent(context,MainActivity::class.java)
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE)
                 val note=Notification.Builder(context,DAILY).setSmallIcon(R.drawable.allgorithmus_note)
-                    .setContentTitle("Zeit für einen kleinen Lernflug?")
-                    .setContentText("Eine Aufgabe reicht für deinen heutigen Stern.")
+                    .setContentTitle("Zeit für eine kurze Lernrunde?")
+                    .setContentText("Eine Frage reicht für deinen Tagesstern.")
                     .setAutoCancel(true).setOnlyAlertOnce(true).setTimeoutAfter(90*60_000L).setContentIntent(launch).build()
                 if(Build.VERSION.SDK_INT>=33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return@Thread
                 manager.notify(NOTICE,note)
@@ -183,7 +183,7 @@ class LearningReminder:BroadcastReceiver() {
             }
         }
     }
-    Copy("Deine erste eigene Antwort zählt, auch bei einem Fehler. Überspringen und Zeitablauf zählen nicht.",size=13)
+    Copy("Eine Antwort am Tag reicht, auch eine falsche.",size=13)
     Toggle("Lernerinnerung",enabled,"Nur wenn der Tagesstern noch fehlt.") { on->
         if(on && Build.VERSION.SDK_INT>=33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)

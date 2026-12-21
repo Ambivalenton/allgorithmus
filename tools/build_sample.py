@@ -14,6 +14,8 @@ from exam_practice import add_exam_practice
 from dossiers import add_dossiers
 from syllabus import add_syllabus
 from wording import load_scenarios, term_feedback
+from variants import add_variants
+from quickfire import add_truths, add_rush
 from overlaps import load as load_overlaps, clean
 
 root = pathlib.Path(__file__).resolve().parents[1]
@@ -88,7 +90,7 @@ def build(target):
                     subject, _, area = catalog[module_id]
             field=re.search(r'LF (\d+)',area)
             exam=area.split(' · ')[0] if field else 'Ergänzung'
-            activity={'text':'begründen','number':'berechnen','term':'ergänzen','multi':'unterscheiden'}.get(fmt,'zuordnen')
+            activity={'text':'begründen','number':'berechnen','term':'ergänzen','multi':'unterscheiden','truth':'beurteilen'}.get(fmt,'zuordnen')
             family=code
             skill=(module_id or subject)+'.'+topic
             if re.fullmatch(r'P\d{3}[A-Z]',code):
@@ -110,7 +112,7 @@ def build(target):
                 skill='bwl.bezugskalkulation.basis'
                 family=code[:3] if code.startswith('K0') else code
             if fmt=='term': assert prompt.count('___')==1 and aliases
-            if choices:
+            if choices and fmt!='truth':
                 assert len(choices)==4 and len(set(choices))==4
                 assert len(groups)==(1 if fmt=='single' else 2)
                 assert [v for v in choices if v in [g[0] for g in groups]]==[g[0] for g in groups]
@@ -213,9 +215,9 @@ def build(target):
                                                           for i in order])
 
                 indices = [0,3,7,10] if tag in ('A01','A02') else [2,6,11]
-                instruction, teach, scenes = scenarios.pop(tag)
+                teach, scenes, couples = scenarios.pop(tag)
                 assert list(scenes) == names, tag
-                transfer(add,tag,module,concepts,transfer_cases,overlaps,scenes,instruction,gapped=indices)
+                transfer(add,tag,module,concepts,transfer_cases,overlaps,scenes,couples,gapped=indices)
                 # One short, independently authored recognition task per term.
                 for i, name in enumerate(names):
                     choose(f'-G{i:02}',[i],1,scenes[name].question)
@@ -296,10 +298,13 @@ def build(target):
                     add(*item,'single',level,prompt,variants[0],other[-1],choices=[variants[0]]+other[:3],groups=[variants])
         add_figures(add, units)
         add_diagrams(add, units)
+        add_variants(add, units)
+        add_truths(add, units)
+        add_rush(db, units)
         added = add_exam_practice(add, units) + add_dossiers(add, units) + add_syllabus(add, units)
         assert dropped == retired.keys(), retired.keys() - dropped
         assert not feedback, sorted(feedback)
-        assert len(units)==50 and formats == Counter(single=1191, multi=611, text=512, term=412, number=195) + added, formats
+        assert len(units)==50 and formats == Counter(single=1211, multi=611, text=512, term=412, number=251, truth=300) + added, formats
         shipped = {r[0] for r in db.execute('SELECT id FROM exercise')}
         for label, ids in tags.items():
             assert ids <= shipped, (label, ids - shipped)

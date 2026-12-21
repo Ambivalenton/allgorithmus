@@ -26,11 +26,7 @@ private val dust=Color(0xffb9a998)
 private val ember=Color(0xffff9a4a)
 
 /** Seconds of sky time, running endlessly. With reduced motion the system stands still in a fixed pose. */
-@Composable fun orbitClock(pose:Float=21f):State<Float> {
-    if(LocalCalm.current)return remember { mutableFloatStateOf(pose) }
-    return rememberInfiniteTransition(label="Himmelsuhr").animateFloat(pose,pose+3600f,
-        infiniteRepeatable(tween(3_600_000,easing=LinearEasing)),label="Sekunden")
-}
+@Composable fun orbitClock(pose:Float=21f):State<Float> = endlessClock(LocalCalm.current,pose)
 
 private val ink=Color(0xff1e1937)
 

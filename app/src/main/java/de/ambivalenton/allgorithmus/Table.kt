@@ -53,7 +53,7 @@ fun fieldTitle(f:Int)=when(f) {
     11->"Datenanalyse"; 12->"Digitalisierung und Prozesse"; else->"Gemischt"
 }
 /**
- * Six clear, nameable colours for the task formats: blue, yellow, violet, orange, green and red. They are fuller than
+ * Eight clear, nameable colours for the task formats: blue, yellow, violet, orange, green, red, turquoise and pink. They are fuller than
  * the pastel subject colours, so a card's frame (format) and face (subject) read apart.
  */
 @Composable fun formatTint(f:Format):Color {
@@ -65,19 +65,19 @@ fun fieldTitle(f:Int)=when(f) {
         Format.NUMBER->if(light)0xffb85400 else 0xffff8c2e
         Format.TYPED->if(light)0xff1d8a4a else 0xff3fdc86
         Format.FREE->if(light)0xffc4203a else 0xffff4f62
+        Format.TRUTH->if(light)0xff0b7f7a else 0xff2fd6d0
+        Format.RUSH->if(light)0xffb52a78 else 0xffff6ec7
     })
 }
-val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Revanche erst nach drei Kämpfen","Ein Tausch weniger",
-    "Rivalen mit zwei Regeln","Zeitlimit im ganzen Lauf","Module verfallen nach acht Kämpfen","Nur eine Hülle")
 
 // ---- Shared pieces --------------------------------------------------------------------------
 
 /** The hulls as hearts in a reddish drop. A tap explains them in a bubble. */
 @Composable fun Hulls(v:Voyage) {
     val heart=lerp(Rose,Color.White,.35f)
-    InfoBadge("hud-hulls",Rose,"Hüllen ${v.hulls} von ${v.hullsMax}","Hülle",info={
-        BubbleText("Du hast noch ${v.hulls} von ${v.hullsMax} Hüllen.",17,weight=FontWeight.SemiBold)
-        BubbleText("Verfehlst du das Ziel eines Kampfes, wird eine Hülle beschädigt. Ist keine mehr übrig, endet die Reise. Ein Mond mit Station repariert eine Hülle.")
+    InfoBadge("hud-hulls",Rose,"Leben ${v.hulls} von ${v.hullsMax}","Leben",info={
+        BubbleText("${v.hulls} von ${v.hullsMax}",17,weight=FontWeight.SemiBold)
+        BubbleText("Ziel verfehlt: ein Leben weniger. Beim letzten endet die Reise.")
     }) {
         repeat(v.hullsMax) { i->
             val whole=i<v.hulls
@@ -90,9 +90,9 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
 @Composable fun Funds(n:Int,v:Voyage?=null) {
     val calm=LocalCalm.current
     InfoBadge("hud-funds",Honey,"$n Funken","Funken",info={
-        BubbleText("Du hast $n Funken.",17,weight=FontWeight.SemiBold)
-        BubbleText("Funken sind das Geld der Reise. Du bekommst sie für gewonnene Kämpfe und für Monde und gibst sie im Shop für Module, Pakete und Verbesserungen aus.")
-        if(v!=null)BubbleText("Sparen lohnt sich: Nach jedem Kampf gibt es für je 5 Funken 1 Funken Zinsen, höchstens ${v.interestCap}.")
+        BubbleText("$n Funken",17,weight=FontWeight.SemiBold)
+        BubbleText("Damit kaufst du im Shop ein.")
+        if(v!=null)BubbleText("Zinsen: Je 5 gesparte Funken bringen nach jedem Sieg 1 dazu. Höchstens ${v.interestCap}.")
     }) {
         Spark(Modifier.size(16.dp),Honey)
         AnimatedContent(n,transitionSpec={
@@ -107,7 +107,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
     Line {
         Knob(17,"Bordcomputer",click=board)
         Column(Modifier.weight(1f)) {
-            Text("Halt ${v.stop.coerceIn(0,2)+1} von 3 · "+v.mode.title+(if(v.comet>0)" · Komet ${v.comet}" else ""),
+            Text("Halt ${v.stop.coerceIn(0,2)+1} von 3",
                 color=if(v.examAt(v.system))Rose else Haze,fontWeight=FontWeight.SemiBold,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
             Text("System ${v.system}",color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=18.sp,lineHeight=22.sp,maxLines=1)
         }
@@ -136,7 +136,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
     }
 }
 
-/** Ring colours mark editions on cards and modules. */
+/** The coloured edge of a card with a special edition. */
 @Composable private fun editionBrush(e:Edition):Brush? {
     val t by drift(3600)
     return when(e) {
@@ -163,12 +163,12 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
         m.life>0->"noch ${m.life}" to Rose
         else->null
     }
-    MediumTile(d,modifier,off,editionBrush(m.edition),m.counter+m.bonus.values.sum(),status,m.upgrades)
+    MediumTile(d,modifier,off,m.edition,m.counter+m.bonus.values.sum(),status,m.upgrades)
 }
 /** Modules act from left to right. Long press and drag to reorder; TalkBack offers the same as actions. */
-@Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,empty:Boolean=true,bubble:Boolean=true,open:(Owned)->Unit) {
+@Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,empty:Boolean=true) {
     val density=LocalDensity.current
-    val bubbles=if(bubble)LocalBubbles.current else null
+    val bubbles=LocalBubbles.current
     val slot=with(density){ 70.dp.toPx() }
     var dragging by remember { mutableIntStateOf(-1) }
     var offset by remember { mutableFloatStateOf(0f) }
@@ -215,58 +215,11 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
                             onDragCancel={ dragging=-1;offset=0f })
                     }
                     .clickable(onClickLabel="Details") {
-                        if(bubbles==null)open(m)
-                        else bubbles.fromMedium("module-${m.uid}",anchor,m.def,m.def.label,{ ModuleTile(m,v) }) { close-> ModuleInfo(vm,v,m,close) }
+                        bubbles?.fromMedium("module-${m.uid}",anchor,m.def,m.def.label,{ ModuleTile(m,v) }) { close-> ModuleInfo(vm,v,m,close) }
                     })
             }
         }
         if(empty)repeat(v.freeSlots) { MediumSlot(seed=modules.size+it) }
-    }
-}
-
-@Composable fun ModuleSheet(vm:Cabin,v:Voyage,m:Owned,close:()->Unit) {
-    val d=m.def
-    val fx=LocalSound.current
-    val color=tint(d)
-    val index=v.modules.indexOfFirst { it.uid==m.uid }
-    val canEdit=v.fight?.active?.let { it<0 } ?: true
-    ModalBottomSheet(onDismissRequest=close,containerColor=Panel) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).padding(bottom=24.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Line {
-                Emblem(d.family,color,Modifier.size(56.dp))
-                Column(Modifier.weight(1f)) {
-                    Title(d.label,24)
-                    Label(d.rarity.title+" · "+d.family.title,tint(d.rarity))
-                }
-            }
-            Copy(d.effect,Milk,18)
-            Copy(m.upgradeDetail(),Sea,14)
-            Tile(tint=Loft,pad=14) {
-                Label("Fachbegriff",Sea)
-                Copy(d.term,Milk,15)
-            }
-            if(m.edition!=Edition.NONE)Pill(m.edition.title+" · "+m.edition.effect,Iris)
-            if(m.counter>0)Pill("Gewachsen · +${m.counter}",Lime)
-            if(m.bonus.isNotEmpty())Copy("Kaizen · "+m.bonus.entries.joinToString { "${it.key.title} +${it.value}" },Lime,14)
-            if(m.lease>0)Copy("Leasing: noch ${m.lease} Raten zu je 2 Funken. Danach gehört das Modul dir.",Sea,14)
-            if(m.life>0)Copy("Verfällt nach ${m.life} weiteren Kämpfen.",Rose,14)
-            if(d.key=="nutzwertanalyse") {
-                Label("Gewichtetes Format")
-                FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    for(f in Format.entries)FilterChip(m.param==f.ordinal,{fx.notch();vm.weigh(m.uid,f)},{Text(f.title)},enabled=canEdit)
-                }
-            }
-            if(index>=0 && v.modules.size>1)Line {
-                OutlinedButton({vm.moveModule(index,index-1)},Modifier.weight(1f),enabled=canEdit && index>0){Text("Nach links")}
-                OutlinedButton({vm.moveModule(index,index+1)},Modifier.weight(1f),enabled=canEdit && index<v.modules.lastIndex){Text("Nach rechts")}
-            }
-            val value=v.sellValue(m)
-            if(!v.canRemove(m))Text("Gib zuerst die zusätzlich genutzten Modulplätze frei.")
-            OutlinedButton({vm.sell(m.uid);close()},Modifier.fillMaxWidth().heightIn(min=50.dp),enabled=canEdit && !vm.busy && v.canRemove(m)) {
-                Text(if(m.lease>0)"Zurückgeben" else "Verkaufen · +$value Funken",color=Rose)
-            }
-        }
     }
 }
 
@@ -288,20 +241,19 @@ fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Compo
     val canEdit=v.fight?.active?.let { it<0 } ?: true
     BubbleLabel(d.rarity.title+" · "+d.family.title,tint(d.rarity))
     BubbleText(d.effect,17,weight=FontWeight.SemiBold)
-    BubbleText(m.upgradeDetail(),14,tint(d))
+    if(m.upgrades>0)BubbleText(m.upgradeDetail(),14,tint(d))
     Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
-        BubbleLabel("Fachbegriff",Sea)
-        BubbleText(d.term,14,NebulaInk.copy(.86f))
+        BubbleText(d.term,14,NebulaInk.copy(.8f))
     }
     val notes=listOfNotNull(
         if(m.edition!=Edition.NONE)m.edition.title+": "+m.edition.effect else null,
-        if(m.counter>0)"Gewachsen: +${m.counter}" else null,
-        if(m.bonus.isNotEmpty())"Kaizen: "+m.bonus.entries.joinToString { "${it.key.title} +${it.value}" } else null,
-        if(m.lease>0)"Leasing: noch ${m.lease} Raten zu je 2 Funken, danach gehört das Modul dir." else null,
+        if(m.counter>0)"Bisher gesammelt: +${m.counter}" else null,
+        if(m.bonus.isNotEmpty())"Bisher gesammelt: "+m.bonus.entries.joinToString { "${it.key.title} +${it.value}" } else null,
+        if(m.lease>0)"Noch ${m.lease} Raten zu je 2 Funken" else null,
         if(m.life>0)"Verfällt nach ${m.life} weiteren Kämpfen." else null)
     for(n in notes)BubbleText(n,14,NebulaInk.copy(.9f))
     if(d.key=="nutzwertanalyse") {
-        BubbleLabel("Gewichteter Aufgabentyp",Iris)
+        BubbleLabel("Deine Fragenart",Iris)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             for(f in Format.entries) {
                 val on=m.param==f.ordinal
@@ -318,7 +270,7 @@ fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Compo
         if(index<v.modules.lastIndex)NebulaChip("Nach rechts",Iris,Modifier.weight(1f)) { vm.moveModule(index,index+1);close() }
     }
     val value=v.sellValue(m)
-    if(!v.canRemove(m))BubbleText("Gib zuerst die zusätzlich genutzten Modulplätze frei.",14)
+    if(!v.canRemove(m))BubbleText("Verkaufe zuerst ein anderes Modul.",14)
     Action(if(m.lease>0)"Zurückgeben" else "Verkaufen für $value Funken",canEdit && !vm.busy && v.canRemove(m),Rose,-1) { fx.cue(Cue.BUY);close();vm.sell(m.uid) }
 }
 
@@ -336,7 +288,7 @@ fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Compo
     val tool=v.tools.getOrNull(open)
     if(tool!=null)AlertDialog(onDismissRequest={open=-1},icon={Glyph(tool.glyph,Sea,Modifier.size(28.dp))},
         title={Title(tool.title,22)},
-        text={Copy(tool.text+if(tool.target)"\n\nWirkt auf die ausgewählte Handkarte." else "",Milk)},
+        text={Copy(tool.text+if(tool.target)"\n\nGilt für die gewählte Handkarte." else "",Milk)},
         dismissButton={TextButton({vm.discard(open);open=-1}){Text("Abwerfen",color=Rose)}},
         confirmButton={TextButton({vm.use(open,selected);open=-1},enabled=fight && !vm.busy && (!tool.target || selected>=0)){
             Text(if(fight)"Einsetzen" else "Nur im Kampf")
@@ -345,7 +297,7 @@ fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Compo
 
 // ---- Cards ----------------------------------------------------------------------------------
 
-private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI to "M",Format.NUMBER to "R",Format.TYPED to "G",Format.FREE to "F")
+private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI to "M",Format.NUMBER to "R",Format.TYPED to "G",Format.FREE to "F",Format.TRUTH to "W",Format.RUSH to "H")
 /**
  * A hand card in the manner of a playing card: format and learning field in the corner, the field's planet in the
  * window, energy × focus at the foot. Seals sit as a ribbon across the corner, editions add a moving foil.
@@ -393,13 +345,16 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                     TextStyle(color=subjectTone(q.subject),fontSize=8.5.sp,fontFamily=Prose,fontWeight=FontWeight.Bold),
                     maxLines=1,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(6.5.sp,8.5.sp,.5.sp))
             }
-            Text(card.format.title,color=color,fontSize=9.sp,lineHeight=11.sp,fontWeight=FontWeight.Bold,maxLines=1)
-            FitWords(q?.topic ?: "",Milk,14.5f,8.5f,if(narrow)6 else 5,Modifier.fillMaxWidth().weight(1f))
+            // Shrinks instead of cutting the word when the system font is large or only a strip shows.
+            BasicText(card.format.title,style=TextStyle(color=color,fontSize=9.sp,lineHeight=11.sp,fontFamily=Prose,fontWeight=FontWeight.Bold),
+                maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(5.sp,9.sp,.25.sp))
+            FitWords(q?.let { if(it.kind==Kind.RUSH)it.subject else it.topic } ?: "",Milk,14.5f,8.5f,if(narrow)6 else 5,Modifier.fillMaxWidth().weight(1f))
             Box(Modifier.fillMaxWidth()) {
                 // Only the points the card is worth, energy times multiplier already worked out. The raised card names the unit.
-                val points=printed.first*printed.second
+                val rush=card.format==Format.RUSH
+                val points=(if(rush)printed.first-card.energy+Format.RUSH.energy else printed.first)*printed.second
                 // One line that shrinks to fit: with a large system font "60 Punkte" must not wrap and lose its unit.
-                BasicText(if(selected)"${number(points.toDouble())} Punkte" else number(points.toDouble()),Modifier.align(Alignment.Center).testTag("points"),
+                BasicText((if(rush && selected)"ab " else "")+number(points.toDouble())+(if(selected)" Punkte" else if(rush)"+" else ""),Modifier.align(Alignment.Center).testTag("points"),
                     numerals.merge(TextStyle(color=Milk,fontSize=if(selected)13.sp else 12.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)),
                     maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(7.sp,if(selected)13.sp else 12.sp,.5.sp))
                 Row(Modifier.align(Alignment.CenterEnd)) {
@@ -507,7 +462,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 @Composable private fun PlanetCard(vm:Cabin,v:Voyage,b:Body,due:Int,go:(()->Unit)->Unit) {
     val tone=subjectTone(b.subject)
     val sky=v.here
-    val reward=if(v.comet>=2 && b.kind==Stop.SMALL)0 else b.kind.reward
+    val reward=b.kind.reward
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line {
             BodyPortrait(b,Modifier.size(54.dp))
@@ -528,8 +483,8 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         if(due>0)Text(if(due==1)"1 Wiederholung fällig" else "$due Wiederholungen fällig",color=Rose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
         Readouts {
             Readout(G.TARGET,"Ziel",landingText(vm,v,b.index),Honey,Modifier.weight(1f).testTag("landing-goal"))
-            Readout(G.COIN,"Beute",if(b.kind==Stop.DWARF)"Paket" else "+$reward",Sea,Modifier.weight(1f))
-            Readout(G.MOON,"Monde",if(b.moonCount==0)"keine" else "${b.moonCount}",Milk,Modifier.weight(1f))
+            Readout(G.COIN,"Belohnung",if(b.kind==Stop.DWARF)"Paket" else "+$reward",Sea,Modifier.weight(1f))
+            Readout(G.MOON,"Monde","${b.moonCount}",Milk,Modifier.weight(1f))
         }
     }
     // A planet with moons opens its orbit first, one without is landed on straight away. Either way the rocket flies there.
@@ -553,14 +508,13 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Title(boss.name,24)
             }
         }
-        Copy(if(hole)"Ereignishorizont · keine Antwortoptionen" else "Thema: ${boss.topic}",Milk,14)
+        Copy(if(hole)"Du tippst alle Antworten selbst." else "Thema: ${boss.topic}",Milk,14)
         Copy("„${boss.quote}“",Haze,13)
         // Rules stay short: only their names as small drops. A tap explains what they do.
         val rules=v.rulesFor(rival)
         if(rules.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             for(rule in rules)InfoBadge("rule-${rule.name}",tint,"Regel ${rule.title}: ${rule.text}",rule.title,info={
                 BubbleText(rule.text,17,weight=FontWeight.SemiBold)
-                BubbleText("Damit übst du: ${rule.intent}.",14,NebulaInk.copy(.86f))
             }) {
                 Glyph(19,NebulaInk,Modifier.size(13.dp))
                 Text(rule.title,color=NebulaInk,fontWeight=FontWeight.SemiBold,fontSize=13.sp,maxLines=1,style=TextStyle(shadow=NebulaShadow))
@@ -568,7 +522,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
         Readouts {
             Readout(G.TARGET,"Ziel",landingText(vm,v),Honey,Modifier.weight(1f))
-            Readout(G.COIN,"Beute",when { hole->"+5 · Legende"; exam->"+10"; else->"+${Stop.SUN.reward+(cls?.bonus ?: 0)}" },Sea,Modifier.weight(1f))
+            Readout(G.COIN,"Belohnung",when { hole->"+5 und Modul"; exam->"+10"; else->"+${Stop.SUN.reward+(cls?.bonus ?: 0)}" },Sea,Modifier.weight(1f))
             if(cls!=null && !exam)Readout(19,"Klasse",cls.letter,Color(cls.tone),Modifier.weight(1f))
         }
     }
@@ -578,9 +532,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 /** The system map: the living orrery on top, the chosen target below. */
 @Composable fun StarMap(vm:Cabin,s:Save,v:Voyage,lab:()->Unit) {
     var board by remember { mutableStateOf(false) }
-    var detail by remember { mutableStateOf<Owned?>(null) }
-    if(board)Board(vm,v,{board=false},{vm.retire()})
-    detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
+    if(board)Board(vm,v,{board=false})
     if(v.pack!=null)PackOverlay(vm,v)
     val sky=v.here
     val centre=v.stop>=2
@@ -607,8 +559,8 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Screen(12) {
       SkyColumn(viewport,14.dp,200.dp,440.dp,above={
         VoyageBar(v){board=true}
-        AdaHint(s,v,"map","Wähle mit den Pfeilen ein Ziel. Gasriesen sind schwer, zahlen aber mehr. Nach zwei Landungen wartet der Stern.",vm)
-        if(centre && rivals.size>1)AdaHint(s,v,"suns","Jeder Stern hat eine eigene Rivalin oder einen eigenen Rivalen. Tippe einen Stern an oder blättere mit den Pfeilen.",vm)
+        AdaHint(s,v,"map","Wähle ein Ziel. Schwere Planeten bringen mehr Funken.",vm)
+        if(centre && rivals.size>1)AdaHint(s,v,"suns","Wähle deinen Rivalen.",vm)
         // The caption sits above the sky, never on it: no orbit can run behind the text.
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {},verticalAlignment=Alignment.Bottom,
             horizontalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -700,7 +652,6 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 @Composable fun Table(vm:Cabin,s:Save,v:Voyage,lab:()->Unit) {
     val f=v.fight ?: return
     var board by remember { mutableStateOf(false) }
-    var detail by remember { mutableStateOf<Owned?>(null) }
     var chosen by rememberSaveable(v.id) { mutableIntStateOf(-1) }
     val project=Rule.PROJECT in f.rules
     val selected=when {
@@ -708,8 +659,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         f.hand.any { it.uid==chosen }->chosen
         else->f.hand.firstOrNull()?.uid ?: -1
     }
-    if(board)Board(vm,v,{board=false},{vm.retire()})
-    detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
+    if(board)Board(vm,v,{board=false})
     val rival=rivalOf(f.rival)
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         VoyageBar(v){board=true}
@@ -719,20 +669,20 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
           SkyColumn(viewport,10.dp,196.dp,320.dp,above={},sky={ FightStage(v,f,Modifier.fillMaxSize()) },below={
             if(rival!=null && f.played.isEmpty())Copy("„${rival.quote}“",Haze,14)
-            AdaHint(s,v,"table","Wähle eine Karte und spiele sie. Richtige Antworten in Folge erhöhen den Multiplikator.",vm)
+            AdaHint(s,v,"table","Spiele Karten, bis du das Ziel erreichst.",vm)
             // In a fight only the modules that act are shown; free slots matter in the shop.
-            if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false){detail=it}
+            if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false)
             ToolShelf(vm,v,selected,true)
             if(f.shields.isNotEmpty())Line {
                 Glyph(G.SHIELD,Sea,Modifier.size(18.dp))
-                Copy("Schutz bereit: "+f.shields.joinToString(),Sea,13)
+                Copy("Fängt einen Fehler ab: "+f.shields.joinToString(),Sea,13)
             }
           })
         }
         }
         if(f.active>=0) {
             Tile(tint=Honey.copy(.12f)) {
-                Copy("Eine Karte liegt schon im Spiel.",Milk)
+                Copy("Diese Karte ist noch offen.",Milk)
                 Action("Antwort fortsetzen",!vm.busy,Honey){vm.resumeTrip()}
             }
         } else {
@@ -742,11 +692,11 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             if(card!=null && q!=null) {
                 Line {
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                        Label(card.format.title+" · "+q.levelName,formatTint(card.format))
-                        Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,lineHeight=19.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
-                        Text(if(card.seal!=Seal.NONE)card.seal.hint else q.subject,color=Haze,fontSize=12.5.sp,lineHeight=16.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        Label(card.format.title+(if(q.kind==Kind.RUSH)"" else " · "+q.levelName),formatTint(card.format))
+                        Text(if(q.kind==Kind.RUSH)q.subject else q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,lineHeight=19.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        Text(if(card.seal!=Seal.NONE)card.seal.hint else if(q.kind==Kind.RUSH)q.prompt else q.subject,color=Haze,fontSize=12.5.sp,lineHeight=16.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                     }
-                    if(v.ping) {
+                    if(v.ping && q.kind!=Kind.RUSH) {
                         val p=remember(card.uid,vm.mind) { vm.mind.forecast(q,System.currentTimeMillis(),card.format.typed).mix }
                         Pill("Ping · ${(p*100).roundToInt()} %",Sea)
                     }
@@ -777,19 +727,19 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             if(o.nova)Supernova(Modifier.fillMaxSize()) else Sky(Modifier.fillMaxSize(),false)
             Mascot(v.pilot,Modifier.size(112.dp),mood=if(o.won)Mood.CHEER else Mood.WORRY)
         }
-        if(o.nova)Copy("Der Überriese ist explodiert. Zurück bleibt ein Pulsar.",Honey)
+        if(o.nova)Copy("Der Stern ist explodiert!",Honey)
         Title(if(o.won)"Ziel erreicht!" else "Ziel verfehlt",32,if(o.won)Honey else Rose)
         TargetGauge(o.score,o.target,label=o.stop.title)
-        if(!o.won)Copy("Es fehlten ${number(o.missing)} Punkte. Falsche Antworten kommen als Revanche zurück.",Milk)
-        if(o.backup)Line { Glyph(G.SHIELD,Sea); Copy("Das Backup hat die Hülle gerettet und ist verbraucht.",Milk,modifier=Modifier.weight(1f)) }
-        if(o.hull)Line { Glyph(7,Rose); Copy("Hülle beschädigt · noch ${v.hulls} von ${v.hullsMax}",Milk,modifier=Modifier.weight(1f)) }
-        if(o.retry)Copy("Die Prüfungskommission gibt dir eine zweite Chance.",Honey)
+        if(!o.won)Copy("Es fehlten ${number(o.missing)} Punkte.",Milk)
+        if(o.backup)Line { Glyph(G.SHIELD,Sea); Copy("Dein Backup hat ein Leben gerettet.",Milk,modifier=Modifier.weight(1f)) }
+        if(o.hull)Line { Glyph(7,Rose); Copy("Ein Leben verloren · noch ${v.hulls}",Milk,modifier=Modifier.weight(1f)) }
+        if(o.retry)Copy("Du darfst die Prüfung wiederholen.",Honey)
         o.prize?.let { prize->
             Line {
                 Glyph(if(prize==PackKind.MODULES)G.FLAG else 19,Iris)
                 Column(Modifier.weight(1f)) {
-                    Label(if(o.rival==SINGULARITY_ID)"Legendäre Beute" else "Fund auf dem Zwergplaneten",Iris)
-                    Copy(prize.title+(if(o.rival==SINGULARITY_ID)" mit legendären Modulen" else "")+". Es öffnet sich im Shop.",Milk,14)
+                    Label(if(o.rival==SINGULARITY_ID)"Legendäre Belohnung" else "Fund",Iris)
+                    Copy(prize.title+(if(o.rival==SINGULARITY_ID)" mit legendären Modulen" else "")+" · im Shop",Milk,14)
                 }
             }
         }
@@ -802,7 +752,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             HorizontalDivider(color=Haze.copy(.2f))
             Line { Copy("Funken",Milk,15,Modifier.weight(1f)); Funds(v.funds) }
         }
-        Action(if(ending)"Zur Laufbilanz" else "Weiter",!vm.busy,if(o.won)Honey else Iris,3){vm.proceed()}
+        Action(if(ending)"Zum Ergebnis" else "Weiter",!vm.busy,if(o.won)Honey else Iris,3){vm.proceed()}
     }
 }
 
@@ -822,15 +772,14 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 }
 @Composable fun Crossroads(vm:Cabin,v:Voyage) {
     var board by remember { mutableStateOf(false) }
-    if(board)Board(vm,v,{board=false},{vm.retire()})
+    if(board)Board(vm,v,{board=false})
     val options=v.moons.ifEmpty { listOf(v.moon ?: Moon.FOUND) }
     val planet=if(v.stop<2)v.here.bodies.getOrNull(v.site) else null
-    val count=listOf("Kein Mond ist","Ein Mond ist","Zwei Monde sind","Drei Monde sind")[options.size.coerceIn(0,3)]
     Screen {
         VoyageBar(v){board=true}
-        Title("Kurs wählen",30)
-        Copy(if(planet!=null)"$count um ${planet.name} in Reichweite. Jeder hilft dir mit einer Aufgabe, kostet aber den Rabatt."
-            else "Vor dem Shop liegt eine Station. Sie hilft dir mit einer Aufgabe, kostet aber den Rabatt.",Milk)
+        Title("Wohin?",30)
+        Copy(if(planet!=null)"Ein Mond mit Belohnung oder Rabatt im Shop?"
+            else "Ein Spiel mit Belohnung oder Rabatt im Shop?",Milk)
         RouteOption(G.SHOP,"Direkt zum Shop","Alles kostet 1 Funken weniger.",Sea,"route-shop"){ if(!vm.busy)vm.route(false) }
         options.forEachIndexed { i,moon->
             val spec=v.moonSpec(-1,v.stop)
@@ -841,15 +790,9 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 }
 @Composable fun MoonView(vm:Cabin,v:Voyage)=MoonLanding(vm,v)
 
-private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast alles mit Rückgaberecht.",
-    "Ein Modul allein ist nur ein Modul. Zwei sind eine Synergie.","Zinsen sind die einzige Magie, die ich wirklich verstehe.",
-    "Neu würfeln? Gern. Mein Würfel kennt alle Wahrscheinlichkeiten.","Skonto gibt es nur für Schnellentschlossene.",
-    "Lastenheft und Pflichtenheft im Doppelpack? Klassiker.","Verkaufen geht immer. Zum halben Preis, versteht sich.")
-
 @Composable fun ShopView(vm:Cabin,s:Save,v:Voyage) {
     val shop=v.shop ?: return
     var board by remember { mutableStateOf(false) }
-    var detail by remember { mutableStateOf<Owned?>(null) }
     var seenPurchases by remember { mutableIntStateOf(shop.purchases) }
     var seenRerolls by remember { mutableIntStateOf(shop.rerolls) }
     var tradeMood by remember { mutableStateOf(Mood.CALM) }
@@ -865,28 +808,25 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
         }
         if(tradeMood!=Mood.CALM) { delay(2400);tradeMood=Mood.CALM }
     }
-    if(board)Board(vm,v,{board=false},{vm.retire()})
-    detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
+    if(board)Board(vm,v,{board=false})
     if(v.pack!=null)PackOverlay(vm,v)
     // Everything on one screen: the modules as rows on the counter, the smaller goods beside each other, the hold below
     // and the way on last. The counter takes the first of several versions that fits the space it gets, from roomy to
     // compact, so the keys at the bottom never shrink and nothing scrolls, also with large text.
     Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         VoyageBar(v){board=true}
-        val deals=listOfNotNull(shop.upgradeNote.takeIf { it.isNotBlank() },if(shop.discount>0)"Rabatt −${shop.discount} auf alles" else null,
-            if(shop.skonto && shop.purchases==0)"Skonto: erster Kauf −3" else null)
+        val deals=listOfNotNull(shop.upgradeNote.takeIf { it.isNotBlank() },if(shop.discount>0)"Alles ${shop.discount} Funken billiger" else null,
+            if(shop.skonto && shop.purchases==0)"Erster Kauf 3 Funken billiger" else null)
         Squeeze(5,Modifier.weight(1f).fillMaxWidth().testTag("counter")) { level->
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(if(level>=3)8.dp else 10.dp)) {
                 if(level<2)Line {
                     Face(Guide.MIRA,Modifier.size(48.dp),tradeMood,event=shop.purchases+shop.rerolls)
                     Column(Modifier.weight(1f)) {
-                        Title("Orbit-Shop",20)
-                        Text(miraLines[(v.nonce+shop.rerolls).mod(miraLines.size)],color=Milk,fontSize=13.sp,lineHeight=17.sp,
-                            maxLines=2,overflow=TextOverflow.Ellipsis)
+                        Title("Shop",20)
                     }
                 }
                 if(deals.isNotEmpty())Text(deals.joinToString(" · "),color=Sea,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
-                if(level<1)AdaHint(s,v,"shop","Module wirken von links nach rechts. Halte ein Modul gedrückt und ziehe es, um die Reihenfolge zu ändern.",vm)
+                if(level<1)AdaHint(s,v,"shop","Module wirken von links nach rechts. Gedrückt halten und ziehen ändert die Reihenfolge.",vm)
                 val modules=shop.offers.withIndex().filter { it.value.kind==OfferKind.MODULE }
                 for((i,o) in modules)key(o.key,o.edition) { ModuleOffer(vm,v,o,i,level,Modifier.fillMaxWidth()) }
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -894,10 +834,10 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
                         OtherOffer(vm,v,o,i,level<2,Modifier.weight(1f).heightIn(min=if(level>=2)64.dp else 108.dp))
                 }
                 Line {
-                    Label("An Bord · ${v.modules.size}/${v.slots}",Haze,Modifier.weight(1f))
+                    Label("Module · ${v.modules.size}/${v.slots}",Haze,Modifier.weight(1f))
                     if(v.tools.isNotEmpty() || v.toolSlots>0)Text("Werkzeug ${v.tools.size}/${v.toolSlots}",color=Haze,fontSize=12.sp)
                 }
-                ModuleRail(vm,v){detail=it}
+                ModuleRail(vm,v)
             }
         }
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -957,28 +897,26 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
     val bubbles=LocalBubbles.current
     val anchor=rememberAnchor()
     val key="offer-$index-${o.key}"
-    val fits=v.canInstall(o.key)
+    val fits=v.canInstall(o.key,o.edition)
     val ready=v.funds>=price && fits && !vm.busy
     val buy={ fx.cue(Cue.BUY);vm.buy(index) }
     val k=if(tight).68f else .8f
     val medium:@Composable ()->Unit={
         Box(Modifier.size(TileWidth*k,TileHeight*k),contentAlignment=Alignment.Center) {
-            MediumTile(d,Modifier.wrapContentSize(unbounded=true).scale(k),ring=editionBrush(o.edition))
+            MediumTile(d,Modifier.wrapContentSize(unbounded=true).scale(k),edition=o.edition)
         }
     }
     val open={
         bubbles?.fromMedium(key,anchor,d,d.label,medium) { close->
             BubbleLabel(d.rarity.title+" · "+d.family.title+if(o.edition!=Edition.NONE)" · "+o.edition.title else "",tint(d.rarity))
             BubbleText(d.effect,17,weight=FontWeight.SemiBold)
-            if(d.key!="leasing")BubbleText("Erster Ausbau · "+Owned(0,d.key).upgradePreview(),14,tint(d))
             if(o.edition!=Edition.NONE)BubbleText(o.edition.title+": "+o.edition.effect,14)
             Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                BubbleLabel("Fachbegriff",Sea)
-                BubbleText(d.term,14,NebulaInk.copy(.86f))
+                BubbleText(d.term,14,NebulaInk.copy(.8f))
             }
             when {
                 o.sold->BubbleText("Schon gekauft.",14,NebulaInk.copy(.8f))
-                !fits->BubbleText("Alle Plätze an Bord sind belegt. Verkaufe zuerst ein Modul.",14,lerp(Rose,Color.White,.3f))
+                !fits->BubbleText("Kein Platz frei. Verkaufe zuerst ein Modul.",14,lerp(Rose,Color.White,.3f))
                 else->BuyKey(if(price==0)"Gratis nehmen" else "Kaufen für $price Funken",if(price==0)null else "$price",ready,color,Modifier.fillMaxWidth()) { buy();close() }
             }
         }
@@ -1024,28 +962,13 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
         } else Text(label,color=ink,fontWeight=FontWeight.ExtraBold,fontSize=14.sp,maxLines=1,style=TextStyle(shadow=NebulaShadow))
     }
 }
-/** What a smaller good in the shop does, in full sentences. */
-private fun story(o:Offer,v:Voyage):String=when(o.kind) {
-    OfferKind.UPGRADE->if(v.modules.isEmpty())"Kaufe zuerst ein Modul." else
-        "Benötigt keinen freien Platz. Du kannst dasselbe Modul beliebig oft aufwerten. Beim Verkauf geht der Ausbau verloren."
-    OfferKind.PACK->when(PackKind.valueOf(o.key)) {
-        PackKind.STARS->"Du ziehst drei Sternkarten und behältst eine davon. Eine Sternkarte stärkt einen Aufgabentyp, zum Beispiel Rechnen: Jede Karte dieses Typs bringt danach mehr Energie und einen höheren Multiplikator."
-        PackKind.TOOLS->"Du ziehst drei Werkzeuge und behältst eins davon. Ein Werkzeug setzt du einmal im Kampf ein, etwa einen Spickzettel für einen Tipp oder eine Zeitkapsel für einen Zug mehr."+
-            if(v.tools.size>=v.toolSlots)" Gerade ist kein Werkzeugplatz frei." else ""
-        PackKind.MODULES->"Du ziehst drei Module, auch seltene, und behältst eins davon."+if(v.freeSlots==0)" Bei voller Belegung passt noch das Cloud-Abo." else ""
-    }
-    else->"Gilt für die ganze Reise. "+when(Voucher.valueOf(o.key)) {
-        Voucher.SWAP->"In jedem Kampf darfst du eine Karte mehr tauschen."
-        Voucher.TURN->"In jedem Kampf hast du einen Zug mehr."
-        Voucher.HAND->"Du hast in jedem Kampf eine Karte mehr auf der Hand und damit mehr Auswahl."
-        Voucher.TOOLBELT->"Du kannst ein Werkzeug mehr mitnehmen."
-        Voucher.INTEREST->"Nach jedem Kampf gibt es für je 5 gesparte Funken 1 Funken Zinsen. Statt höchstens 5 bekommst du dann bis zu 10."
-        Voucher.INTEREST2->"Nach jedem Kampf gibt es für je 5 gesparte Funken 1 Funken Zinsen, jetzt bis zu 20."
-        Voucher.SHELF->"In jedem Shop liegt ein Modul mehr zur Auswahl."
-        Voucher.DICE->"Neu würfeln im Shop kostet 1 Funken weniger."
-        Voucher.REMATCH->"Falsch beantwortete Karten kommen schon nach einem Kampf als Revanche zurück statt nach zwei. Eine Revanche zählt dreifach."
-        Voucher.AURORA->"Jede Revanche-Karte trägt das Polarlicht: Ihre Punkte zählen zusätzlich mal 1,5."
-    }
+/** Only what stands in the way or lasts longer than one fight, in one short line. */
+private fun note(o:Offer,v:Voyage):String?=when {
+    o.kind==OfferKind.UPGRADE->if(v.modules.isEmpty())"Kaufe zuerst ein Modul." else null
+    o.kind==OfferKind.VOUCHER->"Gilt für die ganze Reise."
+    o.key==PackKind.TOOLS.name && v.tools.size>=v.toolSlots->"Gerade ist kein Werkzeugplatz frei."
+    o.key==PackKind.MODULES.name && v.freeSlots==0->"Gerade ist kein Modulplatz frei."
+    else->null
 }
 private fun offerTint(o:Offer):Color=when(o.kind) {
     OfferKind.UPGRADE->if(o.key==Upgrade.CHOICE.name)rarityColor(Rarity.LEGENDARY) else Color(0xff56dcba)
@@ -1094,7 +1017,7 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
             fx.cue(Cue.TAP)
             bubbles?.fromRounded(key,anchor,colors,corner,title,face) { close->
                 BubbleText(text,17,weight=FontWeight.SemiBold)
-                BubbleText(story(o,v),15)
+                note(o,v)?.let { BubbleText(it,14,NebulaInk.copy(.86f)) }
                 if(o.sold)BubbleText("Schon gekauft.",14,NebulaInk.copy(.8f))
                 else if(o.kind==OfferKind.UPGRADE) {
                     val choose=o.key==Upgrade.CHOICE.name
@@ -1106,7 +1029,7 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
                             .choice(on,tint(m.def),16.dp,m.uid)
                             .clickable(press,null,role=Role.RadioButton) { chosen=m.uid;fx.notch() }
                             .semantics { selected=on }.padding(12.dp)) {
-                            BubbleText((if(on)"✓ " else "")+m.def.name+" · ↑"+m.upgrades,15,tint(m.def),FontWeight.Bold)
+                            BubbleText((if(on)"✓ " else "")+m.def.name+(if(m.upgrades>0)" · Stufe "+m.upgrades else ""),15,tint(m.def),FontWeight.Bold)
                             if(on)BubbleText(m.def.effect,14)
                             BubbleText(m.upgradePreview(),14)
                             if(m.lease>0 || m.life>0)BubbleText(if(m.lease>0)"Geleast" else "Noch ${m.life} Kämpfe",13,Honey)
@@ -1142,12 +1065,12 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
                 val (title,text,color,enabled)=when(p.kind) {
                     PackKind.STARS->Format.valueOf(key).let { f->
                         val level=(v.stars[f] ?: 0)+1
-                        Quad(f.title,"Stufe $level · +${f.starEnergy} Energie und Multiplikator +${f.starFocus} für jede ${f.title}-Karte",formatTint(f),true)
+                        Quad(f.title+" · Stufe $level","+${f.starEnergy} Energie, Multiplikator +${f.starFocus}",formatTint(f),true)
                     }
                     PackKind.TOOLS->Tool.valueOf(key).let { Quad(it.title,it.text,Sea,v.tools.size<v.toolSlots) }
                     PackKind.MODULES->moduleByKey.getValue(key).let { d->
                         val ed=p.editions.getOrElse(i){Edition.NONE}
-                        Quad(d.label+if(ed!=Edition.NONE)" · ${ed.title}" else "",d.rarity.title+" · "+d.effect,tint(d),v.canInstall(key))
+                        Quad(d.name+if(ed!=Edition.NONE)" · ${ed.title}" else "",d.effect,tint(d),v.canInstall(key,ed))
                     }
                 }
                 Row(Modifier.fillMaxWidth().graphicsLayer {
@@ -1205,26 +1128,22 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
     val share={
         val text=buildString {
             appendLine("Allgorithmus · Sternenreise")
-            appendLine("${v.pilot.title} · ${v.mode.title}${if(v.comet>0)" · Kometenstufe ${v.comet}" else ""}")
+            appendLine("${v.pilot.title} · ${v.mode.title}")
             appendLine("Bis System ${v.system} gekommen"+if(st.exams>0)" · ${st.exams} Prüfungen bestanden" else "")
-            appendLine("Schub ${number(v.score)} · beste Zündung ${number(st.bestGain)}")
+            appendLine("${number(v.score)} Punkte · beste Karte ${number(st.bestGain)}")
             append("${st.correct} von ${st.answered} Antworten richtig")
         }
-        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),"Laufbilanz teilen"))
+        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),"Ergebnis teilen"))
     }
     Screen {
         Line {
             Mascot(v.pilot,Modifier.size(84.dp),mood=if(victory)Mood.CHEER else Mood.CALM)
             Column(Modifier.weight(1f)) {
-                Label("Laufbilanz",Haze)
+                Label("Ergebnis",Haze)
                 Title("System ${v.system}",30,if(victory)Honey else Milk)
             }
         }
-        Copy(when(st.exams) {
-            0->"Bis System ${v.system} geflogen. Jede Antwort hat deinen Lernplan verbessert."
-            1->"Eine Prüfungskommission überzeugt, bis System ${v.system} geflogen. Deine Antworten fließen in den Lernplan ein."
-            else->"${st.exams} Prüfungskommissionen überzeugt, bis System ${v.system} geflogen. Deine Antworten fließen in den Lernplan ein."
-        },Milk)
+        if(st.exams>0)Copy(if(st.exams==1)"Eine Prüfung bestanden" else "${st.exams} Prüfungen bestanden",Milk)
         val place=s.ranking.indexOfFirst { it.id==v.id }
         if(place>=0) {
             val accent=when(place) { 0->Honey; 1->Sea; 2->Iris; else->Milk }
@@ -1234,8 +1153,8 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
                 Glyph(G.FLAG,accent,Modifier.size(22.dp))
                 Column(Modifier.weight(1f)) {
                     Copy(when {
-                        place==0 && s.ranking.size>1->"Neuer Rekord: Kein Flug kam weiter."
-                        place==0->"Dein erster Eintrag in der Rangliste."
+                        place==0 && s.ranking.size>1->"Neuer Rekord!"
+                        place==0->"Dein erster Eintrag!"
                         else->"Platz ${place+1} von ${s.ranking.size}"
                     },Milk,14)
                 }
@@ -1243,9 +1162,9 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
             }
         }
         // Six numbers in two rows, no box around them.
-        val figures=listOf(Triple("Schub gesamt",short(v.score.toDouble()),Honey),Triple("Beste Zündung",short(st.bestGain.toDouble()),Volt),
+        val figures=listOf(Triple("Punkte",short(v.score.toDouble()),Honey),Triple("Beste Karte",short(st.bestGain.toDouble()),Volt),
             Triple("Richtig","${st.correct}/${st.answered}",Milk),Triple("Längste Serie","${st.bestStreak}",Flare),
-            Triple("Ehrlich gepasst","${st.unknown}",Sea),Triple("Fällige gelöst","${st.due}",Honey))
+            Triple("Revanchen","${st.rematch}",Sea),Triple("Wiederholt","${st.due}",Honey))
         for(row in figures.chunked(3))Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             for((label,value,tone) in row)Column(Modifier.weight(1f).semantics(mergeDescendants=true) {}) {
                 Digit(value,20,tone)
@@ -1253,13 +1172,13 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
             }
         }
         if(st.bestNote.isNotBlank())Copy(st.bestNote,size=13)
-        if(st.wrong.isNotEmpty())Fold("Kommt wieder · ${st.wrong.size}","Diese Aufgaben plant der Lernkern bald erneut ein") {
+        if(st.wrong.isNotEmpty())Fold("Kommt wieder · ${st.wrong.size}","Diese Fragen übst du bald noch einmal") {
             for(id in st.wrong.take(12)) vm.mind.byId[id]?.let { q-> Copy("LF ${q.field} · ${q.topic}",Milk,14) }
         }
         Standings(s,v.id)
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Action("Zur Startseite",!vm.busy,Sea,3){vm.endRun()} }
-            KeyButton(G.SHARE,"Bilanz teilen",Iris,click=share)
+            KeyButton(G.SHARE,"Ergebnis teilen",Iris,click=share)
         }
     }
 }

@@ -13,7 +13,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -59,7 +58,7 @@ class MediaTest {
                                 MediumTile(def("checkliste"),status="noch 2" to Rose,counter=3)
                                 MediumTile(def("pareto"),status="Rate 4" to Sea)
                                 MediumTile(def("leasing"),off=true)
-                                MediumTile(def("backup"),ring=Brush.linearGradient(listOf(Color(0xffe8ecf5),Color(0xff8a93a8),Color(0xfff7f9ff))))
+                                MediumTile(def("backup"),edition=Edition.CHROME,upgrades=3)
                                 MediumTile(def("kaizen"),status="im Bau 2" to Haze)
                             }
                             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -91,6 +90,37 @@ class MediaTest {
         var n=0
         for(y in 0 until a.height step 2)for(x in 0 until a.width step 2)if(a.getPixel(x,y)!=b.getPixel(x,y))n++
         return n
+    }
+
+    /** One row per rarity: plain, the four special finishes; below them the levels. All look different at a glance. */
+    @Test fun everyFinishHasItsOwnShimmer() {
+        val rows=Rarity.entries.map { r->catalog.first { it.rarity==r && it.family==(if(r==Rarity.EPIC)Family.RULE else if(r==Rarity.LEGENDARY)Family.MULTIPLIER else Family.ENERGY) || it.rarity==r } }
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                val view=LocalView.current
+                val deck=remember { SoundDeck(view) }
+                CompositionLocalProvider(LocalSound provides deck) {
+                    SpaceTheme(Look.DARK,false) {
+                        Column(Modifier.fillMaxSize().padding(14.dp),verticalArrangement=Arrangement.spacedBy(20.dp)) {
+                            for(d in rows)Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                                for(e in Edition.entries)MediumTile(d,Modifier.testTag("${d.rarity}-$e"),edition=e)
+                            }
+                            for(d in rows.takeLast(2))Row(horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+                                for(n in listOf(1L,2,3,5,12))MediumTile(d,Modifier.testTag("${d.rarity}-up$n"),upgrades=n,edition=if(n==12L)Edition.CHROME else Edition.NONE)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ui.waitForIdle()
+        val all=capture("Modul-Schimmer")
+        fun crop(tag:String):Bitmap {
+            val b=ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+            return Bitmap.createBitmap(all,b.left.toInt(),b.top.toInt(),b.width.toInt(),b.height.toInt())
+        }
+        for(d in rows)for(a in Edition.entries)for(b in Edition.entries)if(a<b)
+            check(differs(crop("${d.rarity}-$a"),crop("${d.rarity}-$b"))>600) { "${d.rarity}: $a und $b sehen gleich aus" }
     }
 
     @Test fun everyFamilyHasItsMedium() {
