@@ -292,10 +292,11 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
         return nice(t)
     }
 
+    internal val progress get()=system-1+stop/3.0
+
     /** Fraction of reliable extra power expected from this loadout. Continuous across stops,
      * starting on the first landing. Performance nudges it, but a lucky win can't set the target. */
     internal fun buildShare(kind:Stop):Double {
-        val progress=system-1+stop/3.0
         // Slow at first, increasingly steep through the middle systems, then approaching a limit.
         val steady=.12*(1-exp(-progress/12))
         val late=.64*(1-exp(-(progress/17).pow(2.65)))
@@ -479,7 +480,12 @@ private fun lowerGoal(value:Double)=max(1.0,if(value<100)floor(value) else floor
 internal fun Voyage.balancedGoal(kind:Stop,goal:Double,best:Double,reliable:Double):Double {
     val share=buildShare(kind)
     val extra=max(0.0,reliable-best)
-    val requested=goal+share*extra
+    // If even the deterministic run beats the natural hand by more than an order of
+    // magnitude, a single correct card can clear many systems in a row. Apply pressure
+    // only to the excess above 12×. Ease keeps this gentle after losses.
+    val sustained=(1-exp(-(progress/3.25).pow(2)))*(ease-.5).coerceIn(.2,1.0)
+    val surplus=max(0.0,reliable-12*best)
+    val requested=goal+share*extra+.25*sustained*(1-share)*surplus
     // A playable ceiling for weak decks. Even in endless mode at least 12 % stays in reserve.
     return lowerGoal(min(requested,reliable*min(.88,share+.18)))
 }
