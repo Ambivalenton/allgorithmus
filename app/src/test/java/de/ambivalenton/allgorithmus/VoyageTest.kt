@@ -8,24 +8,25 @@ import kotlin.random.Random
 /** Rules of the run: dealing, ignition, modules, shop, hulls, saving and a balance simulation. */
 class VoyageTest {
     companion object {
-        private val split=listOf(Kind.SINGLE to 11,Kind.MULTI to 3,Kind.TERM to 2,Kind.NUMBER to 2,Kind.TEXT to 2)
+        private val split=listOf(Kind.SINGLE to 11,Kind.MULTI to 3,Kind.TERM to 2,Kind.NUMBER to 2,Kind.TEXT to 2,Kind.TRUTH to 2)
         private val modules=(rivals.map { it.module }+"D05").distinct()
         /** A synthetic course with the format mix of the real catalog: 54 % single choice, the rest in equal parts. */
         val bank:List<Exercise> =buildList {
             var n=0
             for(copy in 0..1)for(field in 1..12)for((kind,count) in split)repeat(count) { j->
                 val id="S${n++}"
-                val choice=kind==Kind.SINGLE || kind==Kind.MULTI
+                val choice=kind==Kind.SINGLE || kind==Kind.MULTI || kind==Kind.TRUTH
                 val module=modules[(field*7+j+copy) % modules.size]
                 add(Exercise(id,moduleSubject.getValue(module).title,"Thema $field ${kind.name}",module,field,
                     if(field<=6)"AP1" else "AP2","skill-$field-${kind.name}-$j","family-$id","aufgabe",1+(j+copy)%3,kind,
                     "Frage $id","Lösung $id","Begründung",
-                    options=if(choice)listOf("Alpha","Beta","Gamma","Delta") else emptyList(),
-                    right=when(kind){Kind.SINGLE->setOf(0);Kind.MULTI->setOf(0,1);else->emptySet()},
+                    options=if(kind==Kind.TRUTH)listOf("Wahr","Falsch") else if(choice)listOf("Alpha","Beta","Gamma","Delta") else emptyList(),
+                    right=when(kind){Kind.SINGLE,Kind.TRUTH->setOf(0);Kind.MULTI->setOf(0,1);else->emptySet()},
                     criteria=if(kind==Kind.TEXT)listOf(listOf("lösung")) else emptyList()))
             }
         }
         val byId=bank.associateBy { it.id }
+        val showers=Subject.entries.map { shower(it.title) }
     }
 
     private fun fresh(pilot:Pilot=Pilot.BIT,mode:Tour=Tour.ENDLESS,comet:Int=0,seed:Int=5)=
@@ -371,7 +372,7 @@ class VoyageTest {
         check(v.freeSlots==3 && ig.gain==960.0)
         val steps=ig.steps
         fun at(label:String)=steps.indexOfFirst { it.label==label }
-        val seal=at("Lernfokus ×2")
+        val seal=at("Schwachpunkt ×2")
         val series=at("Serie 3 · ×2")
         val kanban=at("Kanban")
         val data=at("Datensparsamkeit")
@@ -514,7 +515,7 @@ class VoyageTest {
         check(runCatching { original.copy(modules=emptyList()).buy(1) }.isFailure)
         check(runCatching { original.buy(1,targetUid=uid) }.isFailure)
         val a=original.move(0,4).buy(0,targetUid=uid)
-        check(a.funds==91 && a.modules.last().upgrades==1L && a.modules.last().upgradeValue()=="×2,1")
+        check(a.funds==91 && a.modules.last().upgrades==1L && a.modules.last().upgradeValue()=="Multiplikator ×2,1")
         check(runCatching { a.buy(0,targetUid=uid) }.isFailure)
         val random=a.buy(1)
         check(random.funds==86 && random.modules.sumOf { it.upgrades }==2L && random.modules==a.buy(1).modules)
@@ -555,7 +556,7 @@ class VoyageTest {
         check(batch.answer(0).answer(100).fight!!.last!!.gain==44.0)
         val change=table(fresh().copy(modules=owned("schnittstelle")),first,write)
         check(change.answer(100).answer(100).fight!!.last!!.gain==360.0)
-        check(change.answer(0).answer(100).fight!!.last!!.gain==150.0)
+        check(change.answer(0).answer(100).fight!!.last!!.gain==240.0)
         val growth=Owned(1,"kaizen",bonus=mapOf(Format.NUMBER to 20),upgrades=5)
         check(table(fresh().copy(modules=listOf(growth)),write).answer(100).fight!!.last!!.gain==240.0)
         // The same card and state in two different subjects and learning fields.
@@ -726,7 +727,7 @@ class VoyageTest {
     private fun simulate(seed:Int,mode:Tour,skill:Double,comet:Int=0,pilot:Pilot=Pilot.LUNA,cap:Int=40,practice:Int=140):Run {
         val rnd=Random(seed*7919+13)
         var now=40*DAY
-        var mind=Mind(bank,emptyList())
+        var mind=Mind(bank,emptyList(),showers=showers)
         // A returning learner: earlier practice spread over five weeks.
         val times=List(practice){ rnd.nextLong(5*DAY,39*DAY) }.sorted()
         for((i,q) in bank.shuffled(Random(seed)).take(practice).withIndex()) {
@@ -762,18 +763,20 @@ class VoyageTest {
                     } else {
                         val c=f.activeCard!!
                         val q=mind.byId.getValue(c.id)
-                        val cost=when(c.format){Format.CHOICE->0.0;Format.GAP->.06;Format.MULTI->.08;Format.NUMBER->.1;Format.TYPED->.12;Format.FREE->.15}
+                        val cost=when(c.format){Format.CHOICE,Format.TRUTH,Format.RUSH->0.0;Format.GAP->.06;Format.MULTI->.08;Format.NUMBER->.1;Format.TYPED->.12;Format.FREE->.15}
                         // Shorter clocks in later systems cost a little, even for answers the learner knows.
                         val knows=rnd.nextDouble()<skill-cost-.04*(q.level-1)-.006*(v.system-2).coerceIn(0,25)
-                        val lucky=!knows && c.format==Format.CHOICE && rnd.nextDouble()<.3
+                        val lucky=!knows && rnd.nextDouble()<when(c.format){Format.CHOICE->.3;Format.TRUTH->.5;else->0.0}
                         // A known answer slips now and then. The game has no "Weiß ich nicht": every card is answered.
                         val slip=knows && rnd.nextDouble()<.04
                         val pass=false
                         val points=if(!slip && (knows || lucky))100 else 0
-                        val a=mind.record(q,Grade(points),20000,c.format.typed,false,"Reise",now)
-                        mind=mind.after(a)
+                        // A quick round leaves no trace in the learning profile; its right answers set the energy.
+                        val a=if(c.format==Format.RUSH)null else mind.record(q,Grade(points),20000,c.format.typed,false,"Reise",now)
+                        if(a!=null)mind=mind.after(a)
+                        else v=v.showered(if(points==100)rnd.nextInt(4,9) else 2)
                         playedFormats.merge(c.format,1,Int::plus)
-                        v.resolve(q,points,pass,a.mix).also { n->
+                        v.resolve(q,points,pass,a?.mix ?: -1.0).also { n->
                             gains.getOrPut(v.system){ArrayList()}+=n.fight!!.last!!.gain
                             if(v.fights==0 && firstWon==null && n.phase!=Phase.FIGHT)firstWon=n.outcome?.won==true
                         }

@@ -2,13 +2,10 @@ package de.ambivalenton.allgorithmus
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -78,12 +75,23 @@ import kotlinx.coroutines.launch
 /** Seconds on one clock shared by every nebula surface. With reduced motion the clock stands still. */
 val LocalNebula=staticCompositionLocalOf<State<Float>> { mutableFloatStateOf(7f) }
 
-/** The shared clock, created once in the theme. Twenty minutes per loop; all wave counts are whole numbers. */
-@Composable internal fun rememberNebulaClock(calm:Boolean):State<Float> {
-    val still=remember { mutableFloatStateOf(7f) }
-    val loop=rememberInfiniteTransition(label="Nebel")
-    val time=loop.animateFloat(0f,1200f,infiniteRepeatable(tween(1_200_000,easing=LinearEasing)),label="Nebelzeit")
-    return if(calm)still else time
+/** The shared clock, created once in the theme. */
+@Composable internal fun rememberNebulaClock(calm:Boolean):State<Float> = endlessClock(calm,7f)
+
+/**
+ * Seconds that only ever count up. A looping clock would jump back to its start, and with it every colour and cloud
+ * that does not happen to complete a whole number of waves in one loop. With [calm] it stands still at [pose].
+ */
+@Composable internal fun endlessClock(calm:Boolean,pose:Float=0f):State<Float> {
+    val time=remember { mutableFloatStateOf(pose) }
+    LaunchedEffect(calm) {
+        if(calm){ time.floatValue=pose;return@LaunchedEffect }
+        // Picks up where it stands, so switching reduced motion off never jumps either.
+        val from=time.floatValue
+        val start=withInfiniteAnimationFrameNanos { it }
+        while(true)withInfiniteAnimationFrameNanos { time.floatValue=from+((it-start)/1e9).toFloat() }
+    }
+    return time
 }
 
 /** The deep blue-black every nebula sits on: a dark window keeps light text legible in every theme. */

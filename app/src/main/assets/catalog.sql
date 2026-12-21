@@ -6,4 +6,8 @@ CREATE TABLE exercise (
 );
 CREATE INDEX course ON exercise(area,topic,level);
 CREATE INDEX transfer ON exercise(skill,family);
+CREATE TABLE rush (
+ subject TEXT NOT NULL, prompt TEXT NOT NULL, right TEXT NOT NULL, wrong TEXT NOT NULL,
+ PRIMARY KEY(subject,prompt,right,wrong)
+);
 PRAGMA user_version=1;

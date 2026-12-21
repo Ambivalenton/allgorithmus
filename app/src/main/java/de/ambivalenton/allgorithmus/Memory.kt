@@ -198,9 +198,9 @@ class Brain private constructor(
     /**
      * Picks a session: due families first (below the target retention), then new material in the
      * productive zone of roughly 60 to 90 percent predicted success. Every family appears once.
-     * With an exam date [exam] less than 30 days away, a memory that would fade below 95 % by exam day
+     * With an exam date [exam] less than [EXAM_WINDOW] days away, a memory that would fade below 95 % by exam day
      * is pulled forward, but only after at least 15 % of the time between its last review and the exam
-     * has passed (spacing ridgeline after Cepeda et al. 2008). New material is interleaved across
+     * has passed (spacing ridgeline after Cepeda et al. 2008), and never ahead of a review that is due. New material is interleaved across
      * topics and subjects instead of being blocked (Rohrer & Taylor 2007, Brunmair & Richter 2019).
      */
     fun plan(pool:List<Exercise>,count:Int,seed:Int,now:Long,recall:Boolean=false,
@@ -260,12 +260,17 @@ class Brain private constructor(
         private val mixPrior=doubleArrayOf(0.0,1.0,0.0,0.0)
         /** Retention aimed for on exam day: higher than the everyday target of 90 %. */
         const val EXAM_RETENTION=.95
+        /**
+         * Days before an exam in which fading memories are pulled forward. Over 30 simulated learners a window of
+         * 30 days crowded out due reviews and new material and cost half a point of exam knowledge.
+         */
+        const val EXAM_WINDOW=7
         /** Above zero when a memory would fall below [EXAM_RETENTION] on exam day and enough time has passed since its last review. */
         internal fun examUrgency(t:Trace,now:Long,examAt:Long?):Double {
-            if(examAt==null || examAt<=now || examAt-now>30*DAY)return 0.0
+            if(examAt==null || examAt<=now || examAt-now>EXAM_WINDOW*DAY)return 0.0
             val atExam=t.recall(examAt)
             if(atExam>=EXAM_RETENTION || now-t.last<.15*(examAt-t.last))return 0.0
-            return 1.0-atExam
+            return .1*(1.0-atExam)
         }
         /**
          * Greedy selection with diminishing returns per topic and subject: the best candidates come

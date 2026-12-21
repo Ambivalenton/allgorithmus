@@ -92,7 +92,7 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
                 val theta=x/10.dp.toPx()-time
                 val y=h+crest*(sin(theta)+.22f*sin(theta*2-time))
                 val y2=h-crest*.74f*echoWave(x/10.dp.toPx(),time)
-                val y3=h+crest*.5f*sin(x/6.5.dp.toPx()+time*1.6f+1.3f)
+                val y3=h+crest*.5f*sin(x/6.5.dp.toPx()+time*2f+1.3f)
                 if(i==0){path.moveTo(start,y);echo.moveTo(start,y2);voice.moveTo(start,y3)}
                 else {path.lineTo(x+start,y);echo.lineTo(x+start,y2);voice.lineTo(x+start,y3)}
             }
@@ -179,7 +179,7 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
                 if(!calm)drawOval(Brush.radialGradient(listOf(fill.copy(.28f+.12f*kotlin.math.sin(t*6.2832f)),Color.Transparent),
                     Offset(w,size.height/2),size.height*1.6f),Offset(w-size.height*1.6f,-size.height*.3f),Size(size.height*3.2f,size.height*1.6f))
                 drawRoundRect(Brush.horizontalGradient(listOf(fill.copy(.7f),fill)),size=Size(w,size.height),cornerRadius=r)
-                val x=(w*((t*1.7f)%1f))
+                val x=(w*((t*2f)%1f))
                 if(!calm && w>24f)drawRect(Brush.horizontalGradient(listOf(Color.Transparent,Color.White.copy(.35f),Color.Transparent),
                     x-18f,x+18f),Offset(max(0f,x-18f),0f),Size(min(36f,w-max(0f,x-18f)),size.height))
                 if(flash.value>0f) {
@@ -217,10 +217,10 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
     LaunchedEffect(streak) { if(!calm && streak>0){ pop.snapTo(1.28f);pop.animateTo(1f,spring(.34f,420f)) } }
     val next=streakFactor(streak+1)
     val tone=if(streak>=2)Flare else Honey
-    InfoBadge("hud-streak",tone,"Serie $streak. Nächster Treffer: Multiplikator mal ${factorText(next)}","Serie",
+    InfoBadge("hud-streak",tone,"Serie $streak. Nächste richtige Antwort: Multiplikator mal ${factorText(next)}","Serie",
         modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value },info={
             BubbleText(if(streak==1)"1 richtige Antwort in Folge." else "$streak richtige Antworten in Folge.",17,weight=FontWeight.SemiBold)
-            BubbleText("Die nächste richtige Antwort zählt mal ${factorText(next)}. Ab der dritten richtigen Antwort in Folge zählt jede doppelt. Eine falsche Antwort beendet die Serie.")
+            BubbleText("Die nächste zählt ×${factorText(next)}. Ein Fehler beendet die Serie.")
         }) {
         Glyph(19,lerp(tone,Color.White,.3f),Modifier.size(14.dp))
         Digit("$streak",15,NebulaInk)
@@ -348,8 +348,8 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
     val fresh=steps.any { it.kind==StepKind.SHIELD } && !ig.shield
     val tone=when { ig.correct->Honey; ig.penalty>0->Rose; ig.skipped->Iris; ig.shield || fresh->Sea; else->Rose }
     val spoken=when {
-        ig.correct && done->"Zündung: Schub plus ${number(ig.gain)}. Ziel ${number(ig.after)} von ${number(target)}"
-        ig.correct->"Zündung läuft"
+        ig.correct && done->"Plus ${number(ig.gain)} Punkte. Ziel ${number(ig.after)} von ${number(target)}"
+        ig.correct->"Punkte werden gezählt"
         else->"${missTitle(ig,fresh)}. ${missText(ig,fresh)} Ziel ${number(score)} von ${number(target)}"
     }
     val frame=RoundedCornerShape(20.dp)
@@ -382,7 +382,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
                         else (slideInVertically(tween(150)) { it }+fadeIn(tween(110))) togetherWith (slideOutVertically(tween(120)) { -it }+fadeOut(tween(80)))
                     },label="Schritt") { k->
                         val st=steps[k]
-                        BasicText(if(st.kind==StepKind.RESULT)"Schub" else st.label,Modifier.fillMaxWidth(),
+                        BasicText(if(st.kind==StepKind.RESULT)"Punkte" else st.label,Modifier.fillMaxWidth(),
                             TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=18.sp),
                             maxLines=1,autoSize=TextAutoSize.StepBased(10.sp,14.sp,.5.sp))
                     }
@@ -424,12 +424,12 @@ private fun missTitle(ig:Ignition,fresh:Boolean)=when {
     ig.shield->"Abgefangen"
     fresh->"Neue Karte"
     ig.penalty>0->"Abzug"
-    else->"Kein Schub"
+    else->"Keine Punkte"
 }
 private fun missText(ig:Ignition,fresh:Boolean)=when {
-    ig.skipped->"Der Zug ist verbraucht, deine Serie bleibt."
+    ig.skipped->"Deine Serie bleibt."
     ig.shield->ig.steps.first { it.kind==StepKind.SHIELD }.label.substringBefore(" · ")+". Deine Serie bleibt."
-    fresh->"Erste Begegnung: kein Schub, aber deine Serie bleibt."
-    ig.penalty>0->"Die Auditorin nimmt 25 % deines Kampfstands."
-    else->"Diesmal kein Schub. Die Serie beginnt von vorn."
+    fresh->"Deine Serie bleibt."
+    ig.penalty>0->"Die Auditorin nimmt ein Viertel deiner Punkte."
+    else->"Deine Serie beginnt von vorn."
 }

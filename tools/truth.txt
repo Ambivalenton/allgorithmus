@@ -1,0 +1,301 @@
+# Wahr oder falsch: kleine Geschichten und Behauptungen. Thema|W oder F|Aussage|Erklärung
+A01|F|Omas PC hat 4 GB RAM und eine riesige Festplatte. Enkel Tim meint: „Mit mehr Festplatte laufen die vielen offenen Programme flüssiger.“|Offene Programme liegen im RAM. Mehr Festplatte schafft nur Platz für Dateien.
+A01|W|Ein Notebook fällt vom Tisch, während es arbeitet. Mit einer SSD übersteht das Laufwerk den Sturz eher als eine HDD.|Eine SSD hat keine beweglichen Teile. In einer HDD kann der Lesekopf die Scheiben beschädigen.
+A01|F|Der Strom fällt aus, bevor Mia ihren Text gespeichert hat. Der Text liegt aber noch im RAM und ist nach dem Einschalten wieder da.|RAM ist flüchtig. Ohne Strom ist sein Inhalt weg.
+A01|W|Ein PC piept nur und zeigt kein Bild. Die Firmware des Mainboards arbeitet trotzdem schon, denn sie startet vor Windows.|Das UEFI prüft die Hardware, bevor das Betriebssystem geladen wird.
+A01|F|Je mehr Watt das Netzteil liefern kann, desto schneller rechnet der Prozessor.|Das Netzteil liefert nur den Strom, der gebraucht wird. Das Tempo hängt vom Prozessor ab.
+A01|W|Ein Grafiker schneidet Videos, eine Kollegin schreibt Briefe. Nur bei ihm lohnt sich eine teure Grafikkarte.|Für Texte reicht einfache Grafik. Videoschnitt nutzt die GPU stark.
+A02|W|Jana sitzt mit dem Rücken zum Fenster und sieht im Monitor vor allem sich selbst. Dreht sie den Tisch, sodass das Fenster seitlich liegt, spiegelt es weniger.|Seitliches Licht vermeidet Spiegelungen und Blendung.
+A02|F|Ein Monitor mit mehr Hertz zeigt schärfere Buchstaben.|Hertz steht für Bilder pro Sekunde. Für scharfe Schrift zählt die Auflösung.
+A02|F|Alles, was in eine USB-C-Buchse passt, kann auch jedes Notebook laden und Monitore ansteuern.|USB-C beschreibt nur die Form. Was darüber läuft, hängt von Gerät und Kabel ab.
+A02|W|Auf dem 4K-Monitor ist alles winzig. Mit 150 Prozent Skalierung wird die Schrift größer, ohne dass das Bild unscharf wird.|Die Pixel bleiben gleich, nur die Bedienelemente werden größer gezeichnet.
+A02|F|Die Oberkante des Monitors gehört deutlich über die Augen, damit man aufrecht sitzt.|Sie gehört höchstens auf Augenhöhe. Sonst verspannt der Nacken.
+A02|W|Ein Screenreader kann ein Bild nur vorlesen, wenn jemand einen Alternativtext hinterlegt hat.|Ohne Alternativtext nennt er höchstens den Dateinamen.
+A03|F|Freitag, 16 Uhr: Die IT installiert das neue System gleich auf allen 400 PCs. So fallen Fehler am schnellsten auf und es ist am sichersten.|Ein Fehler träfe sofort alle. Besser ist ein Pilotbetrieb mit wenigen Geräten.
+A03|W|Nach einem Update druckt niemand mehr. Die IT geht auf die alte Version zurück und sucht dann in Ruhe den Fehler. Das ist ein Rollback.|Ein Rollback stellt den letzten funktionierenden Stand wieder her.
+A03|F|Ein Druckertreiber ist ein Programm, mit dem man Briefe schreibt.|Ein Treiber verbindet Betriebssystem und Gerät.
+A03|W|Dreißig neue Laptops sollen gleich aussehen. Die IT richtet einen Laptop ein und überträgt ihn als Image auf die anderen.|Ein Image ist eine vollständige Kopie eines eingerichteten Systems.
+A03|F|Wer eine Festplatte in C: und D: aufteilt, hat automatisch eine Sicherungskopie.|Fällt die Platte aus, sind beide Bereiche weg.
+A03|W|Ein Betrieb weiß nicht, wie viele PCs er hat. Vor dem Umstieg auf ein neues Betriebssystem sollte er sie erfassen.|Ohne Inventar lassen sich Kosten, Lizenzen und Aufwand nicht planen.
+A04|W|Lenas Firma nutzt ein Textprogramm im Browser. Um Updates kümmert sich der Anbieter.|Das ist SaaS: Der Anbieter betreibt die fertige Software.
+A04|F|„Open Source“ heißt: Die Software ist immer kostenlos und man darf damit alles machen.|Der Code ist offen, aber die Lizenz enthält Regeln. Auch Geld verlangen ist möglich.
+A04|W|Ein Callcenter arbeitet in drei Schichten mit je 20 Personen. Lizenzen für 20 gleichzeitige Nutzer können genügen.|Beim Concurrent User zählt, wie viele zur selben Zeit arbeiten.
+A04|F|In der Cloud braucht niemand mehr ein Backup, denn dort kann nichts verloren gehen.|Auch dort werden Daten gelöscht oder verschlüsselt. Verantwortung für Kopien bleibt nötig.
+A04|F|Bei IaaS bekommt der Kunde ein fertiges Programm und muss nichts einrichten.|Bei IaaS mietet er nur Rechner, Speicher und Netz. Das System richtet er selbst ein.
+A04|W|Ein Onlineshop braucht im Dezember dreimal so viel Leistung wie im März. Genau dafür ist eine Cloud praktisch.|Leistung lässt sich zubuchen und wieder abbestellen.
+A05|F|Ein Nutzer ruft wütend an, weil sein Hintergrundbild weg ist. Gleichzeitig stehen alle Kassen still. Der Wütende kommt zuerst dran.|Entscheidend sind Auswirkung und Dringlichkeit, nicht die Lautstärke.
+A05|W|„Ich brauche ab Montag eine zweite Maus“ ist keine Störung, sondern eine Serviceanfrage.|Nichts ist kaputt. Es wird etwas Neues gewünscht.
+A05|W|Der Drucker im zweiten Stock ist defekt. Bis zur Reparatur druckt das Team im ersten Stock. Das nennt man Workaround.|Ein Workaround hilft vorläufig, ohne die Ursache zu beheben.
+A05|F|Ein Ticket kann geschlossen werden, sobald der Support eine Vermutung hat.|Geschlossen wird erst, wenn die Lösung geprüft und bestätigt ist.
+A05|F|Im SLA steht eine Reaktionszeit von vier Stunden. Also ist jeder Fehler nach vier Stunden behoben.|Reaktionszeit heißt: Bis dahin meldet sich jemand. Die Lösung darf länger dauern.
+A05|W|Fünfmal pro Woche hängt sich dieselbe Kasse auf. Jetzt lohnt es sich, nach der gemeinsamen Ursache zu suchen.|Wiederholte Störungen deuten auf ein Problem mit einer Ursache hin.
+A06|F|Paul stellt drei Repeater hintereinander auf. Mit jedem wird sein WLAN schneller.|Ein Repeater vergrößert die Reichweite. Das Tempo sinkt dabei meist.
+A06|W|Zwischen zwei Gebäuden liegt eine Strecke von 400 Metern. Glasfaser passt hier besser als ein normales Netzwerkkabel aus Kupfer.|Kupferkabel für Ethernet reichen etwa 100 Meter. Glasfaser schafft Kilometer.
+A06|W|Die Kamera an der Decke hat keine Steckdose, aber ein Netzwerkkabel. Mit PoE bekommt sie darüber auch Strom.|Power over Ethernet überträgt Daten und Strom über dasselbe Kabel.
+A06|F|Wer den Namen seines WLANs versteckt, braucht kein Passwort mehr.|Ein versteckter Name ist leicht zu finden. Schutz bietet die Verschlüsselung.
+A06|W|Fällt in einem Sternnetz ein einzelnes Kabel aus, arbeiten die anderen PCs weiter.|Jeder PC hat seine eigene Leitung zum Switch. Kritisch ist nur der Switch.
+A06|F|Aishas Leitung schafft 80 Mbit/s. Eine Datei mit 80 MB ist nach einer Sekunde da.|1 Byte hat 8 Bit. Es dauert mindestens 8 Sekunden.
+A07|W|Ein PC zeigt die Adresse 169.254.7.3. Der erste Verdacht: Er hat keine Antwort vom DHCP-Server bekommen.|Diese Adressen vergibt sich Windows selbst, wenn DHCP fehlt.
+A07|F|192.168.1.255 im Netz 192.168.1.0/24 ist frei. Der neue Drucker kann sie bekommen.|Das ist die Broadcastadresse. Sie spricht alle Geräte an.
+A07|W|Hinter /25 passen weniger Geräte in ein Netz als hinter /24.|Je größer die Zahl, desto kleiner das Netz: 126 statt 254 Geräte.
+A07|F|Zwei PCs hängen am selben Switch, also können sie sich immer ohne Router erreichen, egal welche IP-Adressen sie haben.|Liegen die Adressen in verschiedenen Netzen, brauchen sie einen Router.
+A07|F|Die IPv4-Adresse 192.168.300.5 ist ungewöhnlich, aber gültig.|Jede der vier Zahlen darf höchstens 255 sein.
+A07|W|In fast jedem Haushalt gibt es Geräte mit einer 192.168er-Adresse. Trotzdem kommen sie sich im Internet nicht in die Quere.|Private Adressen gelten nur im eigenen Netz. Nach außen zeigt der Router eine öffentliche Adresse.
+A08|F|Das Schloss neben der Adresse beweist, dass der Shop seriös ist.|HTTPS schützt nur die Übertragung. Auch Betrüger können es nutzen.
+A08|W|www.beispiel.de geht nicht, die IP-Adresse der Seite schon. Wahrscheinlich klemmt es beim DNS.|DNS übersetzt Namen in Adressen. Mit der Adresse geht es auch ohne.
+A08|W|Oma löscht eine Mail am Tablet, und am PC ist sie auch weg. Das spricht für IMAP.|Bei IMAP liegen die Mails auf dem Server, und alle Geräte zeigen denselben Stand.
+A08|F|SMTP holt neue E-Mails vom Server ab.|SMTP verschickt E-Mails. Abgeholt wird mit IMAP oder POP3.
+A08|F|Ein Videoanruf ruckelt trotz 500 Mbit/s. Bei so viel Bandbreite kann die Latenz keine Rolle spielen.|Bandbreite und Latenz sind zweierlei. Auch eine schnelle Leitung kann verzögert antworten.
+A08|W|Derselbe Rechner kann zugleich Client und Server sein.|Es sind Rollen: Er kann eine Datei anbieten und gleichzeitig eine Webseite abrufen.
+A09|W|Ein Praktikant ändert aus Versehen Beträge in der Preisliste. Verletzt ist die Integrität.|Integrität heißt: Daten sind richtig und unverändert.
+A09|F|Passwort und Sicherheitsfrage zusammen sind zwei Faktoren.|Beides ist Wissen. Ein zweiter Faktor wäre zum Beispiel eine Chipkarte.
+A09|F|Die Chefin bekommt überall Vollzugriff, schließlich ist sie die Chefin. Das entspricht dem Least-Privilege-Prinzip.|Jeder bekommt nur die Rechte, die er für seine Arbeit braucht, auch die Chefin.
+A09|W|Der Shop ist nach einem Angriff offline, aber keine Daten wurden gelesen oder geändert. Trotzdem ist ein Schutzziel verletzt.|Die Verfügbarkeit ist verletzt.
+A09|W|Ein Mann mit Leiter und Warnweste kommt ohne Ausweis ins Rechenzentrum. Hier hat die Zutrittskontrolle versagt.|Zutritt meint, wer Räume betreten darf.
+A09|F|Erst prüft das System, was Ben darf. Danach prüft es, ob er wirklich Ben ist.|Umgekehrt: Zuerst kommt die Authentifizierung, dann die Autorisierung.
+A10|F|Unser Server spiegelt alle Daten sofort auf eine zweite Platte. Ein Backup brauchen wir also nicht.|Löscht jemand eine Datei, ist sie sofort auf beiden Platten weg.
+A10|W|Der Chef schreibt per Mail: „Bin in einer Sitzung, kauf schnell Gutscheine und schick mir die Codes.“ Das ist sehr wahrscheinlich Betrug.|Zeitdruck, Geheimhaltung und Gutscheine sind typische Zeichen. Lieber anrufen.
+A10|W|Ein Backup, das nie probeweise zurückgespielt wurde, ist nur eine Hoffnung.|Erst der Restore-Test zeigt, ob die Daten wirklich brauchbar sind.
+A10|F|Nach einem Ransomware-Angriff sollte man das Lösegeld zahlen, dann sind die Daten sicher wieder da.|Es gibt keine Garantie. Sicherer ist ein sauberes Backup.
+A10|F|Die Sicherungsplatte steckt immer am Server. So ist sie auch bei Ransomware sicher.|Was verbunden ist, kann mitverschlüsselt werden. Die Platte gehört getrennt gelagert.
+A10|W|Ein Buchstabe in einem langen Vertrag wird geändert. Der Hashwert sieht danach völlig anders aus.|Schon kleinste Änderungen ergeben einen anderen Hashwert.
+A11|F|Aus „Mia Wolf“ wird „Kundin 4711“, die Liste mit den Namen liegt im Safe. Damit sind die Daten anonym.|Mit der Liste lässt sich der Name wiederfinden. Das ist nur pseudonym.
+A11|W|Für den Versand eines T-Shirts fragt ein Shop nach dem Beruf der Kundin. Das widerspricht der Datenminimierung.|Der Beruf ist für den Versand nicht nötig.
+A11|F|Das Häkchen für den Newsletter war schon gesetzt. Damit hat der Kunde wirksam eingewilligt.|Eine Einwilligung braucht eine aktive Handlung.
+A11|W|Tom fragt einen Shop, welche Daten über ihn gespeichert sind. Der Shop muss antworten.|Betroffene haben ein Recht auf Auskunft.
+A11|F|Eine Firma lässt ihre Briefe von einer Druckerei verschicken. Für den Datenschutz ist jetzt nur noch die Druckerei zuständig.|Die Firma bleibt verantwortlich. Die Druckerei arbeitet nach ihrer Weisung.
+A11|W|Ein Geburtstagskalender mit Namen hängt gut sichtbar im Kundenbereich. Dafür braucht es ein Einverständnis.|Name und Geburtstag sind personenbezogene Daten.
+A12|F|Eine Postleitzahl speichert man am besten als Zahl, denn sie besteht nur aus Ziffern.|Aus 01067 würde 1067. Außerdem rechnet niemand mit Postleitzahlen.
+A12|W|„Gieße jede Pflanze auf dem Balkon“ ist eine Schleife.|Dieselbe Anweisung wird für jede Pflanze wiederholt.
+A12|F|„Wenn es regnet, nimm den Schirm, sonst die Sonnenbrille“ ist eine Schleife.|Es ist eine Verzweigung: Je nach Bedingung passiert das eine oder das andere.
+A12|W|Ein Zähler startet bei 0 und die Schleife läuft, solange er kleiner als 3 ist. Sie läuft dreimal.|Der Zähler hat die Werte 0, 1 und 2. Bei 3 ist Schluss.
+A12|F|Ein Programm startet ohne Fehlermeldung. Also rechnet es auch richtig.|Logikfehler fallen erst beim Testen auf, zum Beispiel ein falsches Vorzeichen.
+A12|W|Eine Freigrenze gilt ab 50 €. Besonders lehrreich sind Tests mit 49,99 € und 50 €.|An Grenzen passieren die meisten Fehler, zum Beispiel > statt ≥.
+A13|W|„Auto“ ist die Klasse, das verbeulte rote Auto von Onkel Kurt ist ein Objekt.|Die Klasse ist der Bauplan, das Objekt ein konkretes Exemplar.
+A13|F|In einer Klasse „Konto“ ist „einzahlen()“ ein Attribut.|Einzahlen ist eine Tätigkeit, also eine Methode. Der Kontostand wäre ein Attribut.
+A13|W|Im Use-Case-Diagramm kann auch ein anderes System ein Akteur sein, zum Beispiel ein Bezahldienst.|Akteure stehen außerhalb und nutzen das System. Es müssen keine Menschen sein.
+A13|F|Ein Klassendiagramm zeigt, in welcher Reihenfolge ein Programm arbeitet.|Es zeigt den Aufbau. Abläufe zeigt das Aktivitätsdiagramm.
+A13|W|Zwei Entwickler arbeiten am selben Projekt. Mit Git kann jeder in Ruhe auf seinem eigenen Zweig arbeiten.|Die Zweige werden später zusammengeführt.
+A13|F|Wer Versionsverwaltung nutzt, sollte zur Sicherheit trotzdem „projekt_neu_final_v3“ als Dateinamen verwenden.|Die alten Stände stecken schon in der Versionsverwaltung.
+A14|W|Eine Band hat viele Fans, und ein Fan hört viele Bands. Dafür braucht die Datenbank eine Zwischentabelle.|Das ist n zu m. Zwei Tabellen allein reichen dafür nicht.
+A14|F|Der Nachname ist ein guter Primärschlüssel, denn jeder Mensch hat einen.|Viele Menschen heißen gleich. Der Schlüssel muss eindeutig sein.
+A14|W|Ein Haustier gehört genau einer Person, eine Person kann viele Haustiere haben. Die Personennummer steht dann beim Haustier.|Bei 1 zu n steht der Fremdschlüssel auf der n-Seite.
+A14|F|In einer Kundentabelle ist jede Zeile ein Merkmal und jede Spalte ein Kunde.|Umgekehrt: Eine Zeile ist ein Kunde, eine Spalte ein Merkmal.
+A14|W|„Kundin Nummer 73“ ist eine Entität, „Kunde“ ist der Entitätstyp.|Der Typ fasst gleichartige Entitäten zusammen.
+A14|F|Vor dem Anlegen der Tabellen ein ER-Modell zu zeichnen, ist Zeitverschwendung.|Fehler lassen sich auf Papier leichter beheben als in einer gefüllten Datenbank.
+A15|W|„Die App soll schnell sein“ lässt sich nicht prüfen. „Die Suche dauert höchstens 2 Sekunden“ schon.|Gute Anforderungen sind messbar.
+A15|F|Das Pflichtenheft schreibt der Kunde, damit der Anbieter seine Pflichten kennt.|Der Kunde schreibt das Lastenheft. Das Pflichtenheft ist die Antwort des Anbieters.
+A15|W|Im Interview sagt Herr Krug, er prüfe jede Rechnung. Beim Zusehen stempelt er sie ungelesen ab. Darum lohnt sich eine Beobachtung.|Sie zeigt, was wirklich passiert, nicht nur, was erzählt wird.
+A15|F|„Haben Sie Probleme mit der Software?“ ist die beste Frage, um viel zu erfahren.|Darauf reicht ein Ja oder Nein. „Was stört Sie?“ bringt mehr.
+A15|F|Fehlt einem Angebot ein Muss-Kriterium, kann es das durch einen niedrigen Preis ausgleichen.|Ohne Muss-Kriterium scheidet das Angebot aus.
+A15|W|„Das System druckt Rechnungen“ ist eine funktionale Anforderung, „Es ist leicht zu bedienen“ eine nichtfunktionale.|Funktional heißt: was es kann. Nichtfunktional: wie gut.
+B01|F|In einer Pizzeria ist die Buchhaltung der Kernprozess, denn dort geht es ums Geld.|Kernprozess ist das Backen und Verkaufen. Die Buchhaltung unterstützt.
+B01|W|Für eine Putzfirma ist Putzen ein Kernprozess, für eine Schule nur ein Unterstützungsprozess.|Es kommt darauf an, wofür die Kunden bezahlen.
+B01|W|Zwischen Verkauf und Lager wird ein Zettel weitergereicht, und manchmal geht er verloren. Das ist ein Problem an einer Schnittstelle.|An Übergaben gehen leicht Informationen verloren.
+B01|F|Ein Prozess braucht nur einen Anfang. Was am Ende herauskommt, ergibt sich von selbst.|Ein Prozess hat Input und einen festgelegten Output.
+B01|F|Eine Prozesslandkarte zeigt jeden einzelnen Klick der Beschäftigten.|Sie gibt nur den Überblick über alle Prozesse.
+B01|W|Ein Tischler macht aus Holz für 40 € einen Tisch für 200 €. Dazwischen liegt Wertschöpfung.|Durch die Arbeit steigt der Wert.
+B02|W|Ein Antrag wird in 10 Minuten bearbeitet und ist trotzdem 5 Tage unterwegs. Am meisten bringt es, die Liegezeit zu verkürzen.|Die reine Arbeit ist winzig, fast alles ist Warten.
+B02|F|Das Team druckt eine E-Mail aus, unterschreibt sie und scannt sie wieder ein. So wird ein Medienbruch vermieden.|Genau das ist ein Medienbruch: digital, Papier, digital.
+B02|F|Ein schlechter Ablauf wird gut, sobald man ihn automatisiert.|Dann läuft er nur schneller schlecht. Zuerst wird er verbessert.
+B02|W|Vor der Packstation stapeln sich Kisten, dahinter langweilen sich die Fahrer. Die Packstation ist der Engpass.|Der Engpass bestimmt das Tempo des ganzen Prozesses.
+B02|F|Um einen Engpass zu lösen, beschleunigt man am besten die Schritte davor.|Dann staut es sich dort noch mehr.
+B02|W|Eine Bäckerei schaut, wie eine Fluggesellschaft ihre Schlangen verkürzt. Auch das kann Benchmarking sein.|Man vergleicht sich mit den Besten, auch aus anderen Branchen.
+B03|W|Die Raute mit einem X im BPMN-Diagramm bedeutet: Es geht nur auf einem der Wege weiter.|Das ist das exklusive Gateway: entweder oder.
+B03|F|Nach der Raute mit einem Plus wählt man einen der Wege aus.|Beim parallelen Gateway werden alle Wege gegangen.
+B03|F|Kunde und Händler stehen im BPMN-Diagramm als zwei Lanes im selben Pool.|Sie sind getrennte Organisationen und bekommen je einen Pool.
+B03|W|Ein Kreis mit einer Uhr kann bedeuten: „Warte drei Tage, dann erinnere den Kunden.“|Das ist ein Zeitereignis.
+B03|W|Eine E-Mail vom Händler an den Kunden wird im BPMN-Diagramm als gestrichelter Pfeil gezeichnet.|Zwischen zwei Pools fließen Nachrichten, kein Sequenzfluss.
+B03|F|Ein BPMN-Diagramm kommt ohne Endereignis aus, weil Prozesse nie aufhören.|Jeder Ablauf braucht ein klares Ende.
+B04|F|Ein CRM-System steuert die Maschinen in der Fabrik.|Ein CRM pflegt Kundenkontakte. Maschinen plant ein PPS-System.
+B04|W|Ein Software-Roboter tippt jede Nacht 500 Bestellungen vom Webshop ins alte System. Das ist RPA.|RPA ahmt Klicks und Eingaben nach, ohne die alten Programme umzubauen.
+B04|W|Vertrieb, Lager und Buchhaltung sehen denselben Auftrag. Das ist die Stärke eines ERP-Systems.|Alle Abteilungen arbeiten mit derselben Datenbasis.
+B04|F|Eine eingescannte Rechnung kann man immer sofort nach Wörtern durchsuchen.|Der Scan ist zuerst nur ein Bild. Erst OCR macht daraus Text.
+B04|F|Bei EDI schicken sich zwei Firmen Bestellungen als Fax, die jemand abtippt.|EDI überträgt strukturierte Daten direkt von System zu System.
+B04|W|Zwei Kolleginnen bearbeiten denselben Vertrag. Ein DMS hilft, weil es Versionen aufbewahrt.|So geht keine Änderung verloren.
+B05|W|Der Kopierer streikt. Warum? Papierstau. Warum? Feuchtes Papier. Warum? Es lagert im Keller. Das ist die 5-Why-Methode.|Durch wiederholtes Fragen kommt man zur eigentlichen Ursache.
+B05|F|Nach dem Pareto-Prinzip sind alle Fehlerursachen gleich wichtig.|Wenige Ursachen verursachen meist den größten Teil der Fehler.
+B05|F|Die neue Software kommt am Montag. Erklärt wird sie besser erst danach, sonst gibt es nur Unruhe.|Frühe Information senkt Ängste und Widerstand.
+B05|W|KVP lebt von vielen kleinen Ideen, auch von der des Azubis.|Kontinuierliche Verbesserung ist Sache aller Beschäftigten.
+B05|W|Nach „Check“ ist im PDCA-Zyklus nicht Schluss.|Es folgt „Act“, und danach beginnt der Kreis von vorn.
+B05|F|Wer gegen eine Veränderung ist, hat meistens keine Gründe und sollte übergangen werden.|Widerstand zeigt oft echte Probleme oder Ängste. Man sollte nachfragen.
+B06|F|SELECT * FROM kunde löscht alle Kunden.|SELECT liest nur. Zum Löschen gibt es DELETE.
+B06|W|DELETE FROM kunde ohne WHERE ist ein teurer Tippfehler.|Ohne WHERE werden alle Zeilen gelöscht.
+B06|W|ORDER BY preis DESC zeigt den teuersten Artikel zuerst.|DESC sortiert absteigend.
+B06|F|Mit WHERE kann man nach dem Gruppieren alle Städte mit mehr als 10 Kunden herausfiltern.|Für Gruppen ist HAVING da. WHERE filtert einzelne Zeilen davor.
+B06|F|SELECT DISTINCT ort zeigt „Köln“ so oft, wie es Kunden aus Köln gibt.|DISTINCT zeigt jeden Ort nur einmal.
+B06|W|Ohne ORDER BY darf man sich auf keine bestimmte Reihenfolge der Zeilen verlassen.|Die Datenbank liefert die Zeilen dann in beliebiger Reihenfolge.
+B07|W|Ein Kunde hat noch nie bestellt. Bei einem INNER JOIN mit den Bestellungen taucht er nicht auf.|Der INNER JOIN zeigt nur Zeilen mit Partner in beiden Tabellen.
+B07|F|WHERE telefon = NULL findet alle Kunden ohne Telefonnummer.|Dafür braucht es IS NULL. Ein Vergleich mit = klappt bei NULL nicht.
+B07|F|SUM(preis) und COUNT(preis) liefern dasselbe, solange kein Preis fehlt.|SUM addiert die Preise, COUNT zählt sie.
+B07|W|LIKE 'Ma%' findet Mayer, Maier und Marmelade.|Das % steht für beliebig viele Zeichen.
+B07|W|BETWEEN 10 AND 20 schließt die 10 und die 20 mit ein.|Beide Grenzen gehören dazu.
+B07|F|Zehn Bestellungen, bei dreien fehlt der Rabatt. COUNT(rabatt) ergibt trotzdem 10.|COUNT mit Spaltenname überspringt NULL. Ergebnis: 7.
+B08|W|Frau Müller steht als „Müller“ und als „Mueller“ in der Kundenliste. Sie bekommt den Katalog doppelt.|Dubletten kosten Geld und Nerven.
+B08|F|Das Geburtsdatum 31.02.1990 ist unplausibel, das Format stimmt aber, also ist alles in Ordnung.|Das Format allein genügt nicht. Den 31. Februar gibt es nicht.
+B08|F|Die Lieferadresse eines Stammkunden gehört zu den Bewegungsdaten, weil Menschen umziehen.|Adressen sind Stammdaten. Bewegungsdaten entstehen durch Vorgänge wie Bestellungen.
+B08|W|Das Aufnahmedatum eines Fotos gehört zu seinen Metadaten.|Metadaten beschreiben andere Daten.
+B08|W|Ein Kunde mit offenen Rechnungen lässt sich nicht löschen. Die Datenbank schützt so vor Rechnungen ohne Kunden.|Das nennt man referenzielle Integrität.
+B08|F|Vor dem Umzug in ein neues System ist Aufräumen unnötig, das neue System macht das schon.|Alte Fehler ziehen sonst einfach mit um.
+B09|W|Aus „Jürgen“ wird nach dem Import „JÃ¼rgen“. Vermutlich wurde UTF-8 mit der falschen Kodierung gelesen.|Umlaute bestehen in UTF-8 aus zwei Bytes, die falsch gedeutet wurden.
+B09|F|Eine CSV-Datei kann nur mit Excel geöffnet werden.|CSV ist reiner Text und lässt sich mit jedem Editor öffnen.
+B09|F|Statuscode 404 heißt: Der Server ist abgestürzt.|404 heißt: Die gewünschte Seite wurde nicht gefunden.
+B09|W|Eine Wetter-App misst nicht selbst, sondern fragt einen Dienst über eine API.|Über APIs tauschen Programme Daten aus.
+B09|W|In einer CSV-Datei mit Komma als Trennzeichen macht der Preis 3,50 Ärger.|Das Komma im Preis wirkt wie eine Spaltengrenze. Hilfe: Semikolon oder Anführungszeichen.
+B09|F|Bei ETL werden die Daten zuerst geladen, dann umgewandelt und zuletzt aus der Quelle geholt.|Reihenfolge: Extract, Transform, Load.
+B10|W|In einer Kneipe sitzen zehn Azubis. Eine Millionärin kommt herein. Das Durchschnittseinkommen springt nach oben, der Median kaum.|Der Mittelwert reagiert stark auf Ausreißer.
+B10|F|Im Sommer steigen Eisverkauf und Sonnenbrände. Also verursacht Eis Sonnenbrand.|Beide hängen mit der Sonne zusammen. Gemeinsam steigen heißt nicht verursachen.
+B10|F|Für den Umsatz der letzten zwölf Monate ist ein Kreisdiagramm am besten.|Eine Entwicklung zeigt das Liniendiagramm.
+B10|W|Ein Diagramm beginnt bei 95 statt bei 0. Ein winziger Unterschied sieht dadurch riesig aus.|Abgeschnittene Achsen übertreiben Unterschiede.
+B10|W|Ein Fitnessstudio fragt seine Mitglieder, ob Sport wichtig ist. Das Ergebnis gilt nicht für alle Menschen.|Die Stichprobe ist nicht repräsentativ.
+B10|F|Um den Median zu finden, addiert man alle Werte und teilt durch ihre Anzahl.|So entsteht der Mittelwert. Beim Median wird sortiert.
+B11|W|Rasierer billig, Klingen teuer: Dieses Modell verdient am Nachkauf.|Der günstige Einstieg bindet Kunden an das teure Verbrauchsmaterial.
+B11|F|Eine Dating-App mit nur einer Nutzerin ist genauso wertvoll wie eine mit einer Million.|Durch den Netzwerkeffekt steigt der Nutzen mit der Zahl der Nutzer.
+B11|W|Eine App ist gratis, ohne Werbung kostet sie 3 € im Monat. Das ist Freemium.|Die Grundversion ist frei, Extras kosten Geld.
+B11|F|Das Wertangebot beschreibt, wie viel das Unternehmen wert ist.|Es beschreibt den Nutzen für die Kunden.
+B11|F|Eine Plattform für Ferienwohnungen muss selbst viele Wohnungen besitzen.|Sie bringt nur Anbieter und Gäste zusammen.
+B11|W|Beim E-Scooter zahlt man je Minute. Wer ihn selten braucht, fährt damit günstiger als mit einem eigenen.|Bei Pay per Use zahlt man nur die Nutzung.
+B12|F|Die KI antwortet flüssig, höflich und mit Quellenangabe. Dann stimmt die Antwort auch.|Sprachmodelle können Quellen erfinden. Wichtige Aussagen muss man prüfen.
+B12|W|Eine KI wurde nur mit Fotos von Dackeln und Schäferhunden trainiert. Beim Mops tut sie sich schwer.|Sie erkennt nur, was in den Trainingsdaten vorkam.
+B12|W|Der Aufzug meldet ungewöhnliche Vibrationen, und die Technikerin kommt vor dem Ausfall. Das ist Predictive Maintenance.|Sensordaten sagen voraus, wann eine Wartung nötig wird.
+B12|F|Wer Papierformulare einscannt, hat sein Unternehmen digital transformiert.|Das ist nur Digitalisierung. Die Transformation ändert auch das Geschäftsmodell.
+B12|F|Ein MVP ist das fertige Produkt mit allen Funktionen.|Es ist die kleinste nutzbare Version, um früh Rückmeldungen zu bekommen.
+B12|W|Eine Bewerbungs-KI lernt aus alten Einstellungen, bei denen fast nur Männer genommen wurden. Sie kann Frauen benachteiligen.|Die KI übernimmt die Schieflage aus den Daten. Das heißt Bias.
+B13|W|Ein Shop wertet seine alten Bestellungen aus, statt neue Leute zu befragen. Das ist Sekundärforschung.|Es werden vorhandene Daten genutzt.
+B13|F|Unser Umsatz ist gestiegen, also ist auch unser Marktanteil gestiegen.|Wächst der Markt schneller als wir, sinkt der Anteil trotzdem.
+B13|F|Das Marktpotenzial ist immer kleiner als das Marktvolumen.|Es ist das höchstens Mögliche und damit mindestens so groß.
+B13|W|„Warum haben Sie den Kauf abgebrochen?“ bringt mehr Einsicht in Gründe als „Haben Sie abgebrochen?“|Offene Fragen liefern qualitative Antworten.
+B13|W|Persona „Gerd, 62, tippt mit zwei Fingern“ gibt es nicht wirklich. Trotzdem hilft Gerd beim Gestalten der App.|Eine Persona macht die Zielgruppe anschaulich.
+B13|F|Eine Umfrage im eigenen Freundeskreis zeigt zuverlässig, was ganz Deutschland denkt.|Freunde sind einander oft ähnlich. Die Stichprobe ist nicht repräsentativ.
+B14|W|„Möchten Sie Pommes dazu?“ ist Cross Selling.|Es wird etwas Passendes zusätzlich verkauft.
+B14|F|„Für 1 € mehr gibt es den großen Becher“ ist Cross Selling.|Die größere Variante desselben Produkts ist Upselling.
+B14|F|100 Personen besuchen den Shop, 4 kaufen. Die Conversion Rate beträgt 25 Prozent.|4 von 100 sind 4 Prozent.
+B14|W|Ein Bauer verkauft Eier am eigenen Hof. Das ist direkter Vertrieb.|Kein Händler steht dazwischen.
+B14|F|Zum Marketing gehört nur Werbung.|Auch Produkt, Preis und Vertriebsweg gehören dazu.
+B14|W|„Wir liefern pünktlich“ ist ein schwacher USP, wenn alle anderen das auch tun.|Ein USP muss einzigartig sein.
+B15|F|Ein neues Gesetz bedroht das Geschäft. In der SWOT-Analyse ist das eine Schwäche.|Es kommt von außen, also ist es ein Risiko.
+B15|W|Sparsame Lampen brennen jetzt rund um die Uhr, weil sie so wenig kosten. Das ist der Rebound-Effekt.|Die Einsparung wird durch mehr Nutzung aufgezehrt.
+B15|W|Ein Laptop, der sechs statt drei Jahre genutzt wird, spart meist mehr CO₂ als ein sparsameres neues Gerät.|Ein großer Teil der Emissionen entsteht bei der Herstellung.
+B15|F|Ein Schuhladen verkauft plötzlich auch Versicherungen an ganz neue Kunden. Das ist Marktdurchdringung.|Neues Produkt und neuer Markt: Das ist Diversifikation.
+B15|F|Gebrauchte Laptops kann man nach dem Löschen im Papierkorb bedenkenlos verschenken.|Gelöschte Dateien lassen sich oft wiederherstellen. Sie müssen sicher gelöscht werden.
+B15|W|„Unser Team spricht fünf Sprachen“ gehört in der SWOT-Analyse zu den Stärken.|Es ist intern und positiv.
+C01|F|Eine Anfrage verpflichtet zum Kauf.|Sie ist unverbindlich und fragt nur nach Preisen und Bedingungen.
+C01|W|Der Fahrer drängt: „Schnell unterschreiben!“ Der Karton hat ein Loch. Der Schaden gehört trotzdem auf den Lieferschein.|Sichtbare Schäden werden sofort festgehalten.
+C01|W|Bestellt waren 10 Mäuse, geliefert 9, berechnet 10. Der Drei-Wege-Abgleich deckt das auf.|Er vergleicht Bestellung, Lieferung und Rechnung.
+C01|F|Der Lieferschein ist die Aufforderung, zu bezahlen.|Das ist die Rechnung. Der Lieferschein zeigt nur, was geliefert wurde.
+C01|F|Händlerin Ute merkt nach drei Wochen, dass die gelieferten Stühle die falsche Farbe haben. Für eine Rüge ist im Handelskauf ewig Zeit.|Kaufleute müssen offene Mängel unverzüglich rügen.
+C01|W|Auf ein Angebot antwortet der Kunde: „Ja, aber 10 % billiger.“ Damit ist noch kein Vertrag zustande gekommen.|Eine geänderte Annahme gilt als neues Angebot.
+C02|F|„20 % Rabatt und dann noch 10 %“ sind zusammen 30 %.|Aus 100 € werden 80 € und dann 72 €. Das sind 28 %.
+C02|W|Das günstigste Angebot kann mit Fracht das teuerste sein.|Entscheidend ist der Bezugspreis, nicht der Listenpreis.
+C02|W|Skonto ist die Belohnung für schnelles Bezahlen.|Wer innerhalb der Frist zahlt, darf den Betrag kürzen.
+C02|F|Bei der Nutzwertanalyse gewinnt immer der niedrigste Preis.|Es zählen mehrere gewichtete Kriterien.
+C02|F|Ein Bonus wird sofort auf jeder Rechnung abgezogen.|Er wird meist nachträglich gewährt, zum Beispiel am Jahresende.
+C02|W|Nur ein Lieferant für alle Akkus: bequem, bis seine Fabrik brennt.|Single Sourcing schafft Abhängigkeit.
+C03|W|Der Bäcker stellt frische Milch nach hinten ins Regal, damit die ältere zuerst gekauft wird. Das ist FIFO.|First in, first out: Was zuerst kam, geht zuerst.
+C03|F|Der Mindestbestand ist die Menge, bei der bestellt wird.|Bestellt wird beim höheren Meldebestand. Der Mindestbestand ist die Reserve.
+C03|F|Ein volles Lager kostet nichts, die Ware ist ja schon bezahlt.|Miete, Verderb und gebundenes Kapital kosten Geld.
+C03|W|Just in Time spart Lagerplatz, macht aber empfindlich für jeden Stau.|Ohne Vorrat steht bei Verspätung die Arbeit still.
+C03|F|Wegen ihrer großen Stückzahl sind Schrauben A-Artikel.|Bei ABC zählt der Wertanteil. Schrauben sind meist C-Artikel.
+C03|W|Laut Computer liegen 50 Tastaturen im Lager, gezählt werden 47. Genau deshalb gibt es eine Inventur.|Sie deckt Schwund und Buchungsfehler auf.
+C04|F|Frisörtermin: Gefällt der Schnitt nicht, war es ein Dienstvertrag, und Mängel spielen nie eine Rolle.|Ein Haarschnitt schuldet einen Erfolg und ist damit ein Werkvertrag.
+C04|W|Eine IT-Schulung ist ein Dienstvertrag. Bezahlt wird sie auch, wenn jemand nichts behält.|Geschuldet ist die Tätigkeit, nicht der Lernerfolg.
+C04|F|Der Hersteller gibt zwei Jahre Garantie. Damit entfällt die Gewährleistung des Händlers.|Die gesetzliche Gewährleistung gilt zusätzlich.
+C04|W|Mia hat den Beamer gemietet. Sie ist Besitzerin, aber nicht Eigentümerin.|Besitz heißt, die Sache zu haben. Eigentum heißt, dass sie einem gehört.
+C04|F|Das neue Notebook ist defekt. Der Händler darf Reparatur und Ersatz ablehnen und sofort auf Geld zurück bestehen.|Zuerst kommt die Nacherfüllung: reparieren oder ersetzen.
+C04|W|Eine Klausel, mit der niemand rechnen muss, wird auch im Kleingedruckten nicht Teil des Vertrags.|Überraschende Klauseln in AGB gelten nicht.
+C05|W|Das Lieferauto steht links in der Bilanz, der Kredit dafür rechts.|Links steht das Vermögen, rechts seine Herkunft.
+C05|F|Bei einer gut laufenden Firma ist die linke Seite der Bilanz größer als die rechte.|Beide Seiten sind immer gleich groß.
+C05|F|Eine Firma hat 10.000 € Gewinn, also liegen 10.000 € in der Kasse.|Gewinn ist nicht Bargeld. Kunden können zum Beispiel noch nicht bezahlt haben.
+C05|W|Ein Laptop im Büro ist Anlagevermögen, derselbe Laptop im Regal des Händlers Umlaufvermögen.|Es zählt der Zweck: dauerhaft nutzen oder verkaufen.
+C05|W|Keine Buchung ohne Beleg gilt auch für den Kaffee des Chefs.|Jede Buchung braucht einen Nachweis.
+C05|F|Eigenkapital ist Geld, das die Firma der Bank schuldet.|Das ist Fremdkapital. Eigenkapital kommt von den Eigentümern.
+C06|W|Die Eisdiele hat im Winter zu. Die Miete läuft trotzdem weiter. Miete gehört also zu den Fixkosten.|Fixkosten hängen nicht von der verkauften Menge ab.
+C06|F|Ein Produkt mit positivem Deckungsbeitrag macht immer Gewinn.|Erst müssen auch die Fixkosten gedeckt sein.
+C06|W|1.000 Flyer kosten kaum mehr als 100, weil die Einrichtung der Druckmaschine nur einmal anfällt.|Die Fixkosten verteilen sich auf mehr Stück.
+C06|F|An der Gewinnschwelle verdient der Betrieb am meisten.|Dort sind Gewinn und Verlust genau null.
+C06|F|Das Gehalt der Buchhalterin lässt sich direkt jedem Stuhl zuordnen, den die Tischlerei baut.|Es sind Gemeinkosten. Sie werden über Zuschläge verteilt.
+C06|W|Freie Plätze im Flugzeug billig zu verkaufen, kann sich kurz vor dem Abflug lohnen.|Jeder Preis über den variablen Kosten bringt noch einen Deckungsbeitrag.
+C07|W|Eine Firma macht Gewinn und ist trotzdem pleite, weil kein Kunde pünktlich zahlt.|Ohne Liquidität kann sie ihre eigenen Rechnungen nicht bezahlen.
+C07|F|Bei jeder Kreditrate sinken die Schulden um den vollen Betrag der Rate.|Nur die Tilgung senkt die Schuld. Der Rest sind Zinsen.
+C07|W|Der billige Drucker frisst teure Patronen. Die TCO zeigt, dass der teurere Drucker günstiger ist.|TCO zählt alle Kosten über die gesamte Nutzung.
+C07|F|Eine Maschine spart 2.000 € im Jahr und kostet 10.000 €. Nach zwei Jahren ist das Geld zurück.|10.000 ÷ 2.000 = 5 Jahre.
+C07|F|Abschreibung heißt: Das Unternehmen überweist jedes Jahr Geld an die Bank.|Sie erfasst nur den Wertverlust. Es fließt kein Geld.
+C07|W|Lässt die Eigentümerin den Gewinn im Betrieb, ist das Innenfinanzierung.|Das Geld kommt aus dem Betrieb selbst.
+C08|F|Mehr Umsatz bedeutet immer mehr Gewinn.|Steigen die Kosten stärker, sinkt der Gewinn.
+C08|W|Ein Kiosk verkauft 100 Kaugummis und ein Autohaus ein Auto. Beim Absatz gewinnt der Kiosk, beim Umsatz das Autohaus.|Absatz zählt Stück, Umsatz zählt Euro.
+C08|F|119 € mit 19 % Umsatzsteuer sind 96,39 € netto.|119 ÷ 1,19 = 100 €. Die 19 % beziehen sich auf den Nettopreis.
+C08|W|Die Umsatzsteuer ist für den Laden nur ein durchlaufender Posten.|Er nimmt sie ein und führt sie an das Finanzamt ab.
+C08|F|Verkauft ein Laden zum Selbstkostenpreis, bleibt ihm ein kleiner Gewinn.|Dann sind nur die Kosten gedeckt. Der Gewinn ist null.
+C08|W|Wer dem Kunden Skonto gewährt, sollte ihn vorher in den Preis einrechnen.|Sonst geht der Nachlass vom eigenen Gewinn ab.
+C09|W|„Wir hatten 50 Reklamationen“ sagt wenig. „50 von 100“ oder „50 von 10.000“ macht den Unterschied.|Kennzahlen brauchen eine Bezugsgröße.
+C09|F|Das Budget ist überschritten. Am einfachsten ändert man den Plan, dann stimmt es wieder.|Zuerst sucht man die Ursache der Abweichung.
+C09|F|Zwei Teams schaffen je 100 Pakete. Eines braucht 5 Stunden, das andere 10. Beide sind gleich produktiv.|Produktivität ist Menge je Stunde: 20 gegen 10.
+C09|W|Wirtschaftlichkeit von 1,2 bedeutet: Für jeden eingesetzten Euro kommen 1,20 € zurück.|Ertrag geteilt durch Aufwand ergibt 1,2.
+C09|W|Ein Forecast darf sich im Laufe des Jahres ändern.|Er wird an neue Erkenntnisse angepasst.
+C09|F|Je höher die Retourenquote, desto zufriedener die Kunden.|Viele Rücksendungen deuten auf Probleme hin.
+C10|W|Ein Server im Keller, darauf laufen zehn virtuelle Server. Fällt er aus, sind alle zehn weg.|Darum braucht Virtualisierung einen Plan für den Ausfall.
+C10|F|Im RAID 5 dürfen zwei Platten gleichzeitig ausfallen.|Nur eine. Zwei verkraftet RAID 6.
+C10|F|Eine USV versorgt das Rechenzentrum eine Woche lang mit Strom.|Sie überbrückt Minuten, bis der Strom wieder da ist oder alles sauber herunterfährt.
+C10|W|RPO eine Stunde heißt: Wir verlieren höchstens die Arbeit der letzten Stunde.|Es muss also mindestens stündlich gesichert werden.
+C10|W|Ein Container startet schneller als eine virtuelle Maschine.|Er bringt kein eigenes Betriebssystem mit.
+C10|F|RAID 0 ist besonders sicher, weil die Daten auf mehreren Platten liegen.|Fällt eine Platte aus, sind alle Daten verloren.
+D01|F|Die tägliche Datensicherung ist ein Projekt, denn sie hat jeden Tag ein Ende.|Sie wiederholt sich ständig. Das ist Routine.
+D01|W|Die Hochzeit deiner Schwester erfüllt alle Merkmale eines Projekts.|Einmalig, fester Termin, begrenztes Budget, klares Ziel.
+D01|W|Der Chef will das Projekt früher, billiger und mit mehr Funktionen. Das magische Dreieck sagt: Das wird schwierig.|Zeit, Kosten und Leistung hängen voneinander ab.
+D01|F|„Wir wollen moderner werden“ ist ein SMARTes Ziel.|Es ist weder messbar noch hat es einen Termin.
+D01|F|Ein Meilenstein ist die längste Aufgabe im Projekt.|Er ist ein wichtiger Zeitpunkt ohne eigene Dauer.
+D01|W|Der Nachbar, der über Baulärm schimpft, ist ein Stakeholder.|Stakeholder sind alle, die vom Projekt betroffen sind.
+D02|W|Neun Frauen bekommen nicht in einem Monat ein Kind. Manche Vorgänge werden mit mehr Personal nicht kürzer.|Nicht jede Arbeit lässt sich aufteilen.
+D02|F|Ein Vorgang auf dem kritischen Pfad darf sich ruhig zwei Tage verspäten.|Dort gibt es keinen Puffer. Das Projektende verschiebt sich.
+D02|F|Zwei Vorgänge dauern 3 und 5 Tage und laufen gleichzeitig. Zusammen dauert das 8 Tage.|Parallel zählt nur der längere: 5 Tage.
+D02|W|Ein Vorgang kann frühestens an Tag 4 und spätestens an Tag 6 beginnen. Sein Gesamtpuffer beträgt 2 Tage.|SAZ minus FAZ: 6 − 4 = 2.
+D02|W|Beginnt ein Vorgang erst nach zwei Vorgängern, zählt der, der später fertig wird.|Der FAZ ist der größte FEZ der Vorgänger.
+D02|F|Im Gantt-Diagramm steht ein langer Balken für eine wichtige Aufgabe.|Die Länge zeigt die Dauer, nicht die Wichtigkeit.
+D03|F|Agil heißt: Es gibt keinen Plan.|Es wird ständig geplant, aber in kurzen Abschnitten.
+D03|W|Eine Brücke baut man eher nach dem Wasserfallmodell, eine neue App eher agil.|Feste Anforderungen passen zum Wasserfall, unklare zu agilem Vorgehen.
+D03|F|Der Scrum Master ist der Chef und verteilt die Aufgaben.|Er hilft dem Team und räumt Hindernisse weg. Das Team verteilt selbst.
+D03|W|Beim Sprint Review geht es um das Produkt, bei der Retrospektive um die Zusammenarbeit.|Zwei Treffen, zwei Fragen: Was haben wir geschafft? Wie arbeiten wir?
+D03|F|Im Daily Scrum werden eine Stunde lang alle Probleme gelöst.|Es dauert höchstens 15 Minuten. Größere Themen werden danach geklärt.
+D03|W|In der Spalte „In Arbeit“ dürfen höchstens drei Karten hängen. Wer Neues anfangen will, muss erst etwas fertig machen.|Das WIP-Limit verhindert zu viele angefangene Aufgaben.
+D04|F|Der Test hat keinen Fehler gefunden. Also gibt es keine.|Tests zeigen nur, dass Fehler da sind, nie, dass es keine gibt.
+D04|W|Beim Altersfeld „−5“ einzugeben, ist kein Unfug, sondern ein Negativtest.|Das Programm soll falsche Eingaben sauber ablehnen.
+D04|W|Nach einem kleinen Update geht plötzlich der Druck nicht mehr. Ein Regressionstest hätte das gezeigt.|Er prüft, ob alte Funktionen noch laufen.
+D04|F|„Geht nicht“ ist ein guter Fehlerbericht.|Nötig sind Schritte, erwartetes und tatsächliches Ergebnis.
+D04|F|Beim Black-Box-Test liest die Testerin zuerst den Quellcode.|Sie prüft nur Eingabe und Ausgabe.
+D04|W|Die Abnahme macht am Ende der Auftraggeber.|Er bestätigt, dass das Ergebnis wie vereinbart ist.
+D05|F|Je mehr Text auf der Folie steht, desto besser versteht das Publikum den Vortrag.|Wer liest, hört nicht zu. Stichworte genügen.
+D05|W|Vor der Geschäftsleitung zählt der Nutzen, vor den Technikern die Umsetzung.|Eine Präsentation richtet sich nach dem Publikum.
+D05|F|Läuft im Projekt etwas schief, lässt man das in der Dokumentation besser weg.|Abweichungen gehören hinein, mit Begründung.
+D05|W|„Wir haben den Aufwand unterschätzt“ ist ein wertvoller Satz für die Lessons Learned.|Daraus lernt das nächste Projekt.
+D05|W|Die Erklärung „Klicken Sie auf Drucken“ gehört ins Benutzerhandbuch, der Neustart des Servers ins Betriebshandbuch.|Die Leserinnen und Leser sind verschieden.
+D05|F|Bei der Projektabgrenzung steht nur, was alles zum Projekt gehört.|Sie nennt auch, was nicht dazugehört.
+W01|F|Azubi Can soll dem Chef samstags privat den Rasen mähen. Das gehört zur Ausbildung.|Aufgaben müssen dem Ausbildungszweck dienen.
+W01|W|Die Berufsschule beginnt um 8 Uhr. Der Betrieb muss den Azubi dafür freistellen.|Das schreibt das BBiG vor.
+W01|F|In der Probezeit braucht der Betrieb für eine Kündigung einen wichtigen Grund.|In der Probezeit können beide ohne Grund und Frist kündigen.
+W01|W|Das Fachbuch für den Betrieb und die Werkzeuge bezahlt der Ausbildungsbetrieb.|Ausbildungsmittel für den Betrieb sind kostenlos zu stellen.
+W01|F|Der Ausbildungsnachweis ist freiwillig und nur ein Tagebuch.|Er ist Voraussetzung für die Zulassung zur Prüfung.
+W01|W|Nach dem Abschluss darf sich eine Auszubildende auch in einem anderen Betrieb bewerben, ganz ohne Kündigung.|Die Ausbildung endet mit der bestandenen Prüfung.
+W02|W|Auf dem direkten Weg zur Arbeit rutscht Emre auf dem Eis aus. Die gesetzliche Unfallversicherung ist zuständig.|Wegeunfälle sind mitversichert.
+W02|F|Die Beiträge zur Unfallversicherung zahlen Betrieb und Beschäftigte je zur Hälfte.|Der Betrieb zahlt sie allein.
+W02|F|Der Betriebsrat ist eine Abteilung der Gewerkschaft.|Er wird von den Beschäftigten im Betrieb gewählt.
+W02|W|Azubis dürfen eine eigene Vertretung wählen, wenn es im Betrieb genug junge Leute gibt.|Ab fünf Jugendlichen oder Auszubildenden und mit Betriebsrat gibt es eine JAV.
+W02|F|Über Löhne entscheidet in Deutschland der Staat, denn er schreibt die Tarifverträge.|Gewerkschaften und Arbeitgeber handeln sie frei aus. Das ist die Tarifautonomie.
+W02|W|Eine kürzere Pause als im Gesetz erlaubt auch der netteste Betriebsrat nicht.|Betriebsvereinbarungen dürfen Gesetze nicht unterlaufen.
+W03|F|Auf dem Wochenmarkt bieten zehn Stände Äpfel an. Jeder kann seinen Preis beliebig hoch setzen.|Beim Polypol wechseln die Kunden einfach zum Nachbarstand.
+W03|W|Nach dem Volksfest sind Lebkuchenherzen spottbillig. Das Angebot ist größer als die Nachfrage.|Ein Angebotsüberhang drückt den Preis.
+W03|F|Bei einer Inflation bekommt man für 10 € immer mehr.|Die Preise steigen, also bekommt man weniger.
+W03|W|Sinkende Preise klingen toll. Wenn aber alle mit dem Kauf warten, schadet das der Wirtschaft.|Bei einer Deflation gehen Aufträge und Arbeitsplätze verloren.
+W03|W|Tankstellen ändern ihre Preise oft fast gleichzeitig. Das passt zu einem Oligopol.|Wenige Anbieter beobachten einander genau.
+W03|F|Das BIP misst, wie glücklich die Menschen sind.|Es misst den Wert der erzeugten Waren und Dienste.
+W04|F|Für die Schulden einer GmbH müssen die Gesellschafter immer mit ihrem Privathaus einstehen.|Es haftet die GmbH mit ihrem Vermögen.
+W04|W|„Mit 20 € möglichst weit fahren“ ist das Maximalprinzip.|Die Mittel stehen fest, das Ergebnis soll groß werden.
+W04|F|„Mit möglichst wenig Geld möglichst viel erreichen“ ist das Minimalprinzip.|Beides zugleich geht nicht. Eine Größe muss feststehen.
+W04|W|In einer Matrixorganisation kann es passieren, dass zwei Chefs verschiedene Dinge verlangen.|Dort gibt es zwei Weisungslinien.
+W04|F|Umweltschutz und niedrige Kosten sind immer ein Zielkonflikt.|Strom sparen dient beiden Zielen. Das ist Zielharmonie.
+W04|W|In einer Genossenschaft hat ein Mitglied mit zehn Anteilen grundsätzlich genauso eine Stimme wie das mit einem Anteil.|Ein Mitglied, eine Stimme ist die Grundregel.
+W05|F|Die Sicherheitsunterweisung gilt nur für die Werkstatt. Im Büro kann ja nichts passieren.|Auch im Büro gibt es Gefahren. Alle werden unterwiesen.
+W05|W|Von Untertiteln in Schulungsvideos haben auch Leute im lauten Großraumbüro etwas.|Barrierefreiheit nützt oft allen.
+W05|W|Reparieren ist besser als Recyceln.|Beim Recycling gehen Energie und Material verloren.
+W05|F|Der Einkäufer vergibt den Auftrag an seinen Bruder. Solange der Preis stimmt, muss das niemand wissen.|Das ist ein Interessenkonflikt und muss offengelegt werden.
+W05|F|Bei einer Mediation entscheidet die Mediatorin, wer recht hat.|Sie hilft nur. Die Lösung finden die Beteiligten selbst.
+W05|W|Eine Gefährdungsbeurteilung braucht auch der ganz normale Bildschirmarbeitsplatz.|Sie ist für jeden Arbeitsplatz Pflicht.

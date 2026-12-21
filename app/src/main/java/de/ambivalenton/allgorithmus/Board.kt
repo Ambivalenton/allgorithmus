@@ -73,13 +73,11 @@ internal val SheetGuard=object:NestedScrollConnection {
 
 /** The on-board computer: equipment, rules of the run, sound and help, each on its own tab and without scrolling. */
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun Board(vm:Cabin,v:Voyage,close:()->Unit,giveUp:()->Unit) {
-    var detail by remember { mutableStateOf<Owned?>(null) }
-    detail?.let { m->ModuleSheet(vm,v,m){detail=null} }
+@Composable fun Board(vm:Cabin,v:Voyage,close:()->Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val calm=LocalCalm.current
     ModalBottomSheet(onDismissRequest=close,containerColor=Panel,
-        sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) { BubbleLayer(fill=false) {
         Column(Modifier.fillMaxWidth().padding(horizontal=18.dp),horizontalAlignment=Alignment.CenterHorizontally,
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Line {
@@ -102,21 +100,20 @@ internal val SheetGuard=object:NestedScrollConnection {
                         0->{
                             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                                 Stat("System","${v.system}",Milk,Modifier.weight(1f))
-                                Stat("Schub",short(v.score.toDouble()),Honey,Modifier.weight(1f))
-                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) { Copy("Hüllen",size=12); Hulls(v) }
+                                Stat("Punkte",short(v.score.toDouble()),Honey,Modifier.weight(1f))
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) { Copy("Leben",size=12); Hulls(v) }
                                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) { Copy("Funken",size=12); Funds(v.funds) }
                             }
-                            if(v.comet>0)Copy("Kometenstufe ${v.comet}: "+cometRules.take(v.comet).joinToString(" · "),Rose,13)
                             Label("Module · ${v.modules.size}/${v.slots}",Haze)
-                            if(v.modules.isEmpty())Copy("Noch keine Module. Im Shop findest du die ersten.",size=13)
-                            ModuleRail(vm,v,v.fight?.active?.let { it<0 } ?: true,bubble=false){detail=it}
+                            if(v.modules.isEmpty())Copy("Module gibt es im Shop.",size=13)
+                            ModuleRail(vm,v,v.fight?.active?.let { it<0 } ?: true)
                             ToolShelf(vm,v,-1,false)
                             Label("Sternkarten",Haze)
                             StarLevels(v)
                             if(v.vouchers.isNotEmpty())Copy("Gutscheine · "+v.vouchers.joinToString { it.title },Milk,13)
-                            if(v.revenge.isNotEmpty())Copy("${v.revenge.size} Revanche-Karten warten auf dich.",Rose,13)
+                            if(v.revenge.isNotEmpty())Copy("Revanche · ${v.revenge.size}",Rose,13)
                         }
-                        1->HowTo(v)
+                        1->HowTo(v.interestCap)
                         else->{
                             AudioOptions()
                             Toggle("Weniger Bewegung",vm.state.calm){vm.opt(calm=it)}
@@ -126,18 +123,31 @@ internal val SheetGuard=object:NestedScrollConnection {
                     }
                 }
             }
-            GiveUpKey(!vm.busy,Modifier.padding(bottom=12.dp)) { close();giveUp() }
+            GiveUpKey(!vm.busy,Modifier.padding(bottom=12.dp)) { close();vm.retire() }
         }
-    }
+    } }
 }
 
 /** Bright red fire for the one key that ends the flight. */
 private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),Color(0xffff4f7a))
 
-/** Giving up is a real, fluid key, but bright red, so it can never be mistaken for going on. */
-@Composable private fun GiveUpKey(ready:Boolean,modifier:Modifier=Modifier,click:()->Unit) {
+/** Bright red, so it can never be mistaken for going on. A tap turns the key itself into the question. */
+@Composable internal fun GiveUpKey(ready:Boolean,modifier:Modifier=Modifier,confirm:()->Unit) {
+    val bubbles=LocalBubbles.current
+    val place=rememberAnchor()
+    GiveUpFace(ready,modifier.anchor(place,"give-up").testTag("give-up")) {
+        bubbles?.fromRounded("give-up",place,Alarm,24.dp,"Reise aufgeben?",{ GiveUpFace(true) {} }) { stay->
+            BubbleText("Diese Reise ist dann vorbei. Dein Rekord bleibt.",16)
+            Action("Weiterfliegen",tint=Iris,icon=-1) { stay() }
+            Action("Aufgeben",ready,Rose,-1,Modifier.testTag("give-up-yes")) { confirm() }
+            Spacer(Modifier.height(2.dp))
+        }
+    }
+}
+
+@Composable private fun GiveUpFace(ready:Boolean,modifier:Modifier=Modifier,click:()->Unit) {
     val fx=LocalSound.current
-    NebulaKey(ready,Alarm,modifier.fillMaxWidth().testTag("give-up"),energy=1f,corner=24.dp,amp=2.dp,seed=41,minHeight=54.dp,
+    NebulaKey(ready,Alarm,modifier.fillMaxWidth(),energy=1f,corner=24.dp,amp=2.dp,seed=41,minHeight=54.dp,
         pad=PaddingValues(horizontal=20.dp,vertical=10.dp),
         semantics={ text=androidx.compose.ui.text.AnnotatedString("Reise aufgeben");role=Role.Button;if(!ready)disabled() },
         onClick={ fx.cue(Cue.TAP);click() }) { ink->
@@ -197,33 +207,31 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
 @Composable private fun Sign(s:String)=Text(s,color=Haze,fontWeight=FontWeight.Bold,fontSize=13.sp)
 
 /** The rules of a flight, each with a picture, separated by fluid lines. */
-@Composable private fun HowTo(v:Voyage) {
+@Composable internal fun HowTo(interest:Int=5) {
     val volt=Volt
     val flare=Flare
     Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        HowRule(15,volt,"Schub","Jede Karte bringt Energie und einen Multiplikator. Schwerere Formate bringen mehr.") {
-            Token("Energie",volt,15);Sign("×");Token("Multiplikator",flare);Sign("=");Token("Schub",Honey)
+        HowRule(15,volt,"Punkte","Schwere Fragen bringen mehr.") {
+            Token("Energie",volt,15);Sign("×");Token("Multiplikator",flare);Sign("=");Token("Punkte",Honey)
         }
         FluidDivider(seed=1)
-        HowRule(19,flare,"Serie","Richtige Antworten in Folge vervielfachen den Schub. Ein Fehler setzt die Serie zurück.") {
+        HowRule(19,flare,"Serie","Richtige Antworten in Folge zählen mehr.") {
             Token("1.  ×1",Haze);Sign("→");Token("2.  ×1,5",Honey);Sign("→");Token("3.  ×2",flare)
         }
         FluidDivider(seed=2)
-        HowRule(32,Sea,"Mischung","Drei richtige Karten aus drei Fächern hintereinander geben Multiplikator +3. Die Farbe einer Karte zeigt ihr Fach.") {
+        HowRule(32,Sea,"Drei Fächer","Drei verschiedene Fächer in Folge richtig: Multiplikator +3.") {
             for(sub in listOf(Subject.BWL,Subject.NETZWERKE,Subject.PROJEKTE))
                 Box(Modifier.size(14.dp).background(subjectTone(sub),CircleShape))
             Sign("=");Token("+3",flare)
         }
         FluidDivider(seed=3)
-        HowRule(40,Honey,"Ziele","Mit jedem System brauchst du mehr von dem Schub, den deine Karten und Module schaffen. Anfangs hast du mehr Spielraum, nach Niederlagen lässt der Druck nach. Volle Punkte in jedem Zug ohne Tipp sichern dir den Sieg, auch bei ungünstiger Kartenfolge.") {
-            Token("Ziel erreicht, wenn die Kugel überschwappt",Honey)
-        }
+        HowRule(40,Honey,"Ziel","Erreiche das Ziel, bevor deine Züge aufgebraucht sind. Sonst verlierst du ein Leben.") {}
         FluidDivider(seed=4)
-        HowRule(26,Iris,"Module","Module wirken von links nach rechts. Die Form zeigt die Wirkung, die Farbe die Seltenheit. Silber ist gewöhnlich, Blau selten, Violett episch und Gold legendär. Im Shop erhöht ein Impuls zufällig eine Stufe. Mit Feinschliff wählst du selbst. Der Pfeil ↑ zeigt den Ausbau.") {
-            Token("1",Iris);Sign("→");Token("2",Iris);Sign("→");Token("3",Iris)
+        HowRule(26,Iris,"Module","Sie wirken von links nach rechts. Form = Wirkung, Farbe = Seltenheit.") {
+            for(r in Rarity.entries)Token(r.title,rarityColor(r))
         }
         FluidDivider(seed=5)
-        HowRule(G.COIN,Honey,"Zinsen","Nach jedem Sieg gibt es pro fünf gesparte Funken einen dazu, höchstens ${v.interestCap}.") {
+        HowRule(G.COIN,Honey,"Zinsen","Nach jedem Sieg. Höchstens $interest.") {
             Token("5",Honey,G.COIN);Sign("→");Token("+1",Honey,G.COIN)
         }
     }
@@ -280,7 +288,7 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
 
 @Composable fun Standings(s:Save,highlight:String?=null) {
     Fold("Lokale Rangliste",if(s.ranking.isEmpty())"Noch keine Punkte" else "Top 30   ·   Rekord "+number(s.high)) {
-        if(s.ranking.isEmpty())Copy("Dein erster Schub trägt die Reise hier ein.")
+        if(s.ranking.isEmpty())Copy("Hier stehen deine besten Reisen.")
         val format=remember {java.text.SimpleDateFormat("dd.MM.yy HH:mm",java.util.Locale.GERMANY)}
         for((i,place) in s.ranking.withIndex())key(place.id) {
             val accent=when(i){0->Honey;1->Sea;2->Iris;else->Haze}
@@ -289,7 +297,7 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
             Line(Modifier.background(accent.copy(if(active).17f else .06f),RoundedCornerShape(18.dp)).padding(10.dp)) {
                 Label("#"+(i+1),accent)
                 Column(Modifier.weight(1f)) {
-                    Label(place.pilot+when { running->" · aktiv"; active->" · dieser Flug"; else->"" },Milk)
+                    Label(place.pilot+when { running->" · aktiv"; active->" · diese Reise"; else->"" },Milk)
                     if(place.sector>0)Copy("System ${place.sector}",size=12)
                     if(place.at>0)Copy(format.format(java.util.Date(place.at)),size=11)
                 }

@@ -90,7 +90,7 @@ val Voyage.moonHere get()=orbit?.takeIf { it.moon>=0 }?.let { moonSpec(it.planet
 fun Moon.reward(level:Int):String {
     val l=level.coerceIn(1,3)-1
     return when(this) {
-        Moon.STATION->listOf("+1 Hülle","+1 Hülle · +3 Funken","+1 Hülle · +6 Funken")[l]
+        Moon.STATION->listOf("+1 Leben","+1 Leben · +3 Funken","+1 Leben · +6 Funken")[l]
         Moon.FOUND->"+${foundSparks[l]} Funken"
         Moon.LAB->listOf("Sternkarte","Sternkarte · +3 Funken","2 Sternkarten")[l]
         Moon.WORKSHOP->"Modul in "+listOf(Edition.CHROME,Edition.NEBULA,Edition.AURORA)[l].title

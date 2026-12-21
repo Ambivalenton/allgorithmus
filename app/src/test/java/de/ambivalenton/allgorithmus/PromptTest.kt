@@ -23,7 +23,7 @@ class PromptTest {
         for(n in listOf(1,5,7,20,63,100)) {
             val kinds=promptKinds(n,true,emptySet())
             check(kinds.values.sum()==n)
-            if(n>=5)check(kinds.keys==Kind.entries.toSet())
+            if(n>=5)check(kinds.keys==Kind.entries.toSet()-setOf(Kind.TRUTH,Kind.RUSH))
         }
         check(promptKinds(20,true,emptySet())==mapOf(Kind.SINGLE to 8,Kind.MULTI to 3,Kind.TERM to 3,Kind.NUMBER to 2,Kind.TEXT to 4))
         val noMath=promptKinds(20,false,setOf(Kind.TERM))

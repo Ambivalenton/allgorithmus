@@ -82,8 +82,8 @@ private class Tones(val top:Color,val bottom:Color,val star:Color,val warm:Color
     val c1 by animateColorAsState(mood.clouds[1],spec,label="Nebel 2")
     val c2 by animateColorAsState(mood.clouds[2],spec,label="Nebel 3")
     val glow by animateFloatAsState(mood.glow*t.glow,if(calm)snap() else tween(2200),label="Leuchten")
-    val phase=if(calm)null else rememberInfiniteTransition(label="Nebel")
-        .animateFloat(0f,1f,infiniteRepeatable(tween(90_000,easing=LinearEasing)),label="Nebelphase")
+    // Every cloud swings back and forth on the endless clock: there is no end of a loop that could jump to its start.
+    val clock=LocalNebula.current
     val layers=listOf(Triple(c0,1,.24f),Triple(c1,2,.19f),Triple(c2,3,.13f))
     // All clouds are drawn on one full-screen canvas and only their centres drift. A moved layer would show its own
     // edge as a hard vertical line at the side of the screen; drawn this way, the screen edge is the only edge.
@@ -97,7 +97,7 @@ private class Tones(val top:Color,val bottom:Color,val star:Color,val warm:Color
         val h=size.height
         for((i,layer) in layers.withIndex()) {
             val (colour,seed,strength)=layer
-            val p=((phase?.value ?: 0f)*seed+seed*.31f)*6.2832f
+            val p=(clock.value/90f*seed+seed*.31f)*6.2832f
             val shift=Offset(sin(p)*w*.035f*seed,cos(p*.8f)*h*.02f*seed)
             // Quieter than before: the sky sets a mood, it is not a light show.
             val a=(strength*glow*2.2f).coerceIn(0f,.8f)

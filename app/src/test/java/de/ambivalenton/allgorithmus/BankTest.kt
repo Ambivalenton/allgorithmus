@@ -16,7 +16,7 @@ class BankTest {
     @Test fun aNewcomerWhoAnswersEverythingWinsTheFirstLanding() {
         val bank=bundled(RuntimeEnvironment.getApplication())
         if(bank.isEmpty())return
-        val mind=Mind(bank,emptyList())
+        val mind=Mind(bank,emptyList(),showers=showers(RuntimeEnvironment.getApplication()).keys.map(::shower))
         val totals=Array(2){ ArrayList<Double>() }
         val wins=IntArray(2)
         val seeds=1..240
@@ -25,7 +25,7 @@ class BankTest {
             while(v.phase==Phase.FIGHT) {
                 val f=v.fight!!
                 val card=if(policy==0)f.hand.first() else f.hand.maxBy { c->v.printed(c,mind.byId.getValue(c.id),0).let { it.first*it.second } }
-                v=v.play(card.uid).resolve(mind.byId.getValue(card.id),100)
+                v=v.play(card.uid).let { if(card.format==Format.RUSH)it.showered(RUSH_PAR) else it }.resolve(mind.byId.getValue(card.id),100)
             }
             totals[policy]+=v.stats.let { v.score }
             if(v.outcome?.won==true)wins[policy]++
@@ -37,6 +37,28 @@ class BankTest {
         }
         check(wins[1]==n){"stärkste Karte: ${wins[1]} von $n"}
         check(wins[0]>=n*95/100){"linke Karte: ${wins[0]} von $n"}
+    }
+
+    @Test fun everySubjectHasEnoughQuestionsForQuickRounds() {
+        val app=RuntimeEnvironment.getApplication()
+        val bank=bundled(app)
+        if(bank.isEmpty())return
+        val rapid=showers(app)
+        check(rapid.keys==bank.map { it.subject }.toSet()){"${rapid.keys}"}
+        for((subject,rows) in rapid) {
+            check(rows.size>=200){"$subject: ${rows.size}"}
+            check(rows.all { it.right!=it.wrong && it.prompt.isNotBlank() } && rows.distinct().size==rows.size){subject}
+        }
+        val truths=bank.filter { it.kind==Kind.TRUTH }
+        check(truths.size>=300 && truths.all { it.options==listOf("Wahr","Falsch") && it.right.size==1 && it.why.isNotBlank() })
+        check(truths.count { 0 in it.right }==truths.size/2)
+        // Every deck of an ordinary landing brings two quick rounds and at least one statement.
+        val mind=Mind(bank,emptyList(),showers=rapid.keys.map(::shower))
+        for(seed in 1..30) {
+            val f=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"n").enter(mind,10L).fight!!
+            val deck=f.hand+f.draw
+            check(deck.count { it.format==Format.RUSH }==2 && deck.any { it.format==Format.TRUTH }){"$seed: ${deck.map { it.format }}"}
+        }
     }
 
     @Test fun moonGamesFindTermsInTheCatalog() {
@@ -105,7 +127,7 @@ class BankTest {
         val example=java.io.File("../docs/beispiel.md").readText()
         check(parseBundle(example,emptyList()).exercises.size==4)
         check(pack.exercises.size==5){pack.problems.joinToString()}
-        check(pack.exercises.map { it.kind }.toSet()==Kind.entries.toSet())
+        check(pack.exercises.map { it.kind }.toSet()==Kind.entries.toSet()-setOf(Kind.TRUTH,Kind.RUSH))
         check(parseBundle(sample,pack.exercises).duplicates==5)
         val malformed=parseBundle(sample.replace("\"15\"","\"xyz\""),emptyList())
         check(malformed.problems.size==1)

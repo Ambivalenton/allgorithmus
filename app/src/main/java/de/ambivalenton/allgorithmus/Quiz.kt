@@ -105,7 +105,7 @@ private val trainerQuestions=listOf(
                     Label("Prüfungstermine",Volt)
                     ExamDate("AP1 · Teil 1",meta.ap1){d->vm.meta { it.copy(ap1=d) }}
                     ExamDate("AP2 · Teil 2",meta.ap2){d->vm.meta { it.copy(ap2=d) }}
-                    Copy("Mit Termin gewichtet die Lernplanung den nächsten Prüfungsteil stärker, je näher er rückt.",size=12)
+                    Copy("Je näher die Prüfung, desto mehr Fragen dazu.",size=12)
                 }
                 Tile {
                     Label("Auf diesem Gerät",Sea)
@@ -114,7 +114,7 @@ private val trainerQuestions=listOf(
                     WaveTrack(n.toFloat()/log.size.coerceAtLeast(1))
                     Label("${mind.ap1Breadth} verschiedene AP1-Aufgaben",Sea)
                     Copy(if(mind.advancedPercent==0)"Ab 85 verschiedenen AP1-Aufgaben mischen sich weitere Prüfungsbereiche dazu." else "Anteil weiterer Prüfungsbereiche · ca. ${mind.advancedPercent} %",size=13)
-                    if(mind.gaps.isEmpty())Copy("Nach ein paar unterschiedlichen Aufgaben siehst du hier deinen Lernbedarf.")
+                    if(mind.gaps.isEmpty())Copy("Nach ein paar Fragen siehst du hier, was du üben solltest.")
                     mind.gaps.take(4).forEach { gap->
                         Line {
                             Column(Modifier.weight(1f)) { Title(gap.label,17);Copy(gap.summary,size=13) }
@@ -153,7 +153,7 @@ private val trainerQuestions=listOf(
                 Title("Fragenpakete",24)
                 Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Title("Neue Aufgaben von einer KI",22)
-                    Copy("Wähle Fächer und Anzahl. Den Feinschliff übernimmt dein Lernprofil: Es lenkt die Aufgaben auf die Themen, die bei dir noch nicht sitzen. Kopiert werden nur Themen, Bedarf und Dateiformat, keine Einzelantworten.",size=14)
+                    Copy("Wähle Fächer und Anzahl. Kopiere den Text und gib ihn einer KI.",size=14)
                     Label("Fächer",Haze)
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                         Chip("Alle Fächer",picked.isEmpty(),Honey){ picked=emptyList();copied=false }
@@ -180,7 +180,7 @@ private val trainerQuestions=listOf(
                 Spacer(Modifier.fillMaxWidth().height(1.dp).background(Hairline))
                 Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Title("Antwort der KI übernehmen",22)
-                    Copy("Lade die Markdown-Antwort oder füge sie als Text ein, auch mehrere Blöcke auf einmal. Prüfe jede Musterlösung vor dem Übernehmen. Eigene Aufgaben kommen ins Quiz und in die Blitzrunde und lernen dort mit, die Reise nutzt nur den geprüften Katalog.")
+                    Copy("Füge die Antwort der KI ein und prüfe die Lösungen. Die Fragen erscheinen danach im Quiz.")
                     Action("Datei prüfen",!vm.busy,Sea,13){picker.launch(arrayOf("*/*"))}
                     Fold("Text einfügen"){
                         OutlinedTextField(raw,{if(it.length<=524288)raw=it},Modifier.fillMaxWidth(),minLines=3,maxLines=7,label={Text("Markdown")})
@@ -205,14 +205,13 @@ private val trainerQuestions=listOf(
                 Title("Design",25)
                 ThemeChooser(vm)
                 Tile(pad=14) {
-                    Label("Zündung")
+                    Label("Punkte-Animation")
                     Toggle("Schnelle Kaskade",meta.speed>=2,"Spielt die Zündung doppelt so schnell ab"){on->vm.meta { it.copy(speed=if(on)2 else 1) }}
                 }
                 Tile(pad=14) {
                     Label("Klang und Haptik")
                     AudioOptions()
                 }
-                Copy("Systemfarbe folgt deinem Gerät. Die Farbe des App-Symbols stellst du im Launcher ein.",size=14)
                 AboutAllgorithmus()
                 Label("Allgorithmus ${androidx.compose.ui.res.stringResource(R.string.release_name)}  ·  ${mind.bank.size} Aufgaben")
             }
@@ -237,7 +236,7 @@ private val trainerQuestions=listOf(
             }
         }
         if(plan.topics.size>5)Copy("und ${plan.topics.size-5} weitere Themen",size=12)
-        Text(plan.kinds.entries.joinToString("  ·  ") { (k,c)->"$c "+when(k){Kind.SINGLE->"Auswahl";Kind.MULTI->"Mehrfachwahl";Kind.TERM->"Lücke";Kind.NUMBER->"Rechnen";Kind.TEXT->"Freitext"} },
+        Text(plan.kinds.entries.joinToString("  ·  ") { (k,c)->"$c "+when(k){Kind.SINGLE->"Auswahl";Kind.MULTI->"Mehrfachwahl";Kind.TERM->"Lücke";Kind.NUMBER->"Rechnen";Kind.TEXT->"Freitext";else->k.title} },
             color=Haze,fontSize=12.sp,lineHeight=16.sp)
     }
 }
@@ -250,7 +249,7 @@ private val trainerQuestions=listOf(
     Fold("Logbuch","${meta.rivals.size}/31 Rivalen · ${meta.modules.size}/${catalog.size} Module · ${meta.wins} Siege") {
         Line { Copy("Reisen",modifier=Modifier.weight(1f)); Digit("${meta.runs}",17) }
         Line { Copy("Weitestes System",modifier=Modifier.weight(1f)); Digit("${meta.bestSystem}",17) }
-        Line { Copy("Beste Zündung",modifier=Modifier.weight(1f)); Digit(number(meta.bestIgnition),17,Honey) }
+        Line { Copy("Beste Karte",modifier=Modifier.weight(1f)); Digit(number(meta.bestIgnition),17,Honey) }
         if(meta.bestNote.isNotBlank())Copy(meta.bestNote,size=12)
         Line { Copy("Längste Serie",modifier=Modifier.weight(1f)); Digit("${meta.bestStreak}",17,Flare) }
         if(meta.endless>0)Line { Copy("Weitestes System",modifier=Modifier.weight(1f)); Digit("${meta.endless}",17,Iris) }
@@ -290,7 +289,7 @@ private val trainerQuestions=listOf(
         AlertDialog(onDismissRequest={shown=null},icon={Emblem(d.family,tint(d),Modifier.size(40.dp))},
             title={Title(if(seen)d.label else "Noch nicht entdeckt",21)},
             text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                if(seen){Copy(d.effect,Milk);Copy(d.term)} else Copy("Taucht im Shop oder in Modulpaketen auf.")
+                if(seen){Copy(d.effect,Milk);Copy(d.term)} else Copy("Noch nicht entdeckt.")
                 d.unlock?.let { Copy((if(d.key in locked)"Freischalten: " else "Freigeschaltet: ")+it.text,Honey,13) }
             }},
             confirmButton={TextButton({shown=null}){Text("Schließen")}})
@@ -306,7 +305,7 @@ private val trainerQuestions=listOf(
     var result by rememberSaveable { mutableStateOf(project.result) }
     val changed=Project(title,goal,methods,result)!=project
     Fold("Fachgespräch-Trainer","Fragen zu deinem betrieblichen Projekt") {
-        Copy("Trage Stichworte zu deinem Projekt ein. Die Fragen orientieren sich am Ablauf des Fachgesprächs: Ziel, Vorgehen, Wirtschaftlichkeit, Ergebnis, Reflexion.",size=13)
+        Copy("Trage Stichworte zu deinem Projekt ein.",size=13)
         OutlinedTextField(title,{title=it.take(120)},Modifier.fillMaxWidth(),label={Text("Projekttitel")},singleLine=true)
         OutlinedTextField(goal,{goal=it.take(200)},Modifier.fillMaxWidth(),label={Text("Ziel")})
         OutlinedTextField(methods,{methods=it.take(200)},Modifier.fillMaxWidth(),label={Text("Methoden und Werkzeuge")})
@@ -321,7 +320,7 @@ private val trainerQuestions=listOf(
                     Copy(text,Milk,14,Modifier.weight(1f))
                 }
             }
-            Copy("Antworte laut und in ganzen Sätzen. Begründe jede Entscheidung mit einem Kriterium.",size=12)
+            Copy("Antworte laut und begründe deine Entscheidungen.",size=12)
         }
         val talk=remember(vm.mind) { vm.mind.bank.filter { it.module=="D05" }.map { it.topic }.toSet() }
         if(talk.isNotEmpty())OutlinedButton({vm.filter=Filter(topics=talk);vm.page=1;close()},Modifier.fillMaxWidth()){Text("Kommissionsfragen im Quiz üben")}
@@ -340,7 +339,7 @@ private val trainerQuestions=listOf(
     val now=remember(mind) { System.currentTimeMillis() }
     val traces=remember(mind) { mind.brain.traces().values.toList() }
     Title("Diagnose",25)
-    Copy("Vor jeder Antwort speichert Allgorithmus, wie wahrscheinlich ein Treffer ist. Hier siehst du, wie gut diese Vorhersagen später gepasst haben.",Milk,14)
+    Copy("Wie gut die App deine Antworten vorhersagt.",Milk,14)
     Tile {
         Label("Vorhersagegüte",Iris)
         Line {
@@ -357,11 +356,11 @@ private val trainerQuestions=listOf(
             Text(if(q.auc.isNaN())"–" else "%.2f".format(Locale.GERMANY,q.auc),Modifier.weight(.8f),Milk,style=digits,fontSize=13.sp)
             Text(if(q.n==0)"–" else "%.3f".format(Locale.GERMANY,q.ece),Modifier.weight(.8f),Milk,style=digits,fontSize=13.sp)
         }
-        Copy("Log-Loss und ECE: kleiner ist besser. AUC: größer ist besser, 0,5 wäre Raten. Erst ab etwa 200 Antworten sind die Werte aussagekräftig.",size=12)
+        Copy("Log-Loss und ECE: kleiner ist besser. AUC: größer ist besser.",size=12)
     }
     val mix=scores.first()
     if(mix.n>0)Tile {
-        Label("Kalibrierung des Mischers",Iris)
+        Label("Vorhersage und Ergebnis",Iris)
         val line=Haze.copy(.3f)
         val dot=Sea
         val bar=Iris.copy(.25f)
@@ -378,7 +377,7 @@ private val trainerQuestions=listOf(
                 if(b.third>0)drawCircle(dot,(4+8*b.third.toFloat()/most).dp.toPx()/2,Offset((b.first*w).toFloat(),(h-b.second*h).toFloat()))
             }
         }
-        Copy("Punkte auf der Diagonale bedeuten: Eine Vorhersage von 70 % trifft auch in 70 % der Fälle zu.",size=12)
+        Copy("Je näher an der Diagonale, desto besser.",size=12)
     }
     val certain=history.filter { it.certainty in 1..3 }
     if(certain.isNotEmpty())Tile {
@@ -401,19 +400,15 @@ private val trainerQuestions=listOf(
         val strong=traces.count { it.recall(now)>=.9 }
         val fading=traces.count { it.recall(now) in .7..<.9 }
         val weak=traces.size-strong-fading
-        Line { Copy("Aufgabenfamilien im Gedächtnismodell",modifier=Modifier.weight(1f)); Digit("${traces.size}",17) }
-        Line { Copy("Sicher abrufbar (≥ 90 %)",modifier=Modifier.weight(1f)); Digit("$strong",17,Sea) }
+        Line { Copy("Themen im Gedächtnis",modifier=Modifier.weight(1f)); Digit("${traces.size}",17) }
+        Line { Copy("Sicher (ab 90 %)",modifier=Modifier.weight(1f)); Digit("$strong",17,Sea) }
         Line { Copy("Verblassend (70 bis 90 %)",modifier=Modifier.weight(1f)); Digit("$fading",17,Honey) }
         Line { Copy("Gefährdet (unter 70 %)",modifier=Modifier.weight(1f)); Digit("$weak",17,Rose) }
         val median=traces.map { it.stability }.sorted().let { if(it.isEmpty())0.0 else it[it.size/2] }
-        Line { Copy("Mittlere Stabilität",modifier=Modifier.weight(1f)); Digit("${median.roundToInt()} Tage",17) }
+        Line { Copy("Hält im Schnitt",modifier=Modifier.weight(1f)); Digit("${median.roundToInt()} Tage",17) }
     }
     Fold("Wie lernt Allgorithmus?") {
-        Copy("Gedächtnis: Für jede Aufgabenfamilie schätzt ein FSRS-6-Modell Stabilität und Schwierigkeit. Wiederholt wird kurz bevor die Abrufwahrscheinlichkeit unter 90 % sinkt.",Milk,14)
-        Copy("Können: Ein hierarchisches Elo-Modell schätzt deine Fähigkeit je Modul und die Schwierigkeit jeder Aufgabe. Neue Aufgaben werden so passend dosiert.",Milk,14)
-        Copy("Mischer: Ein kleines, lokal lernendes logistisches Modell kombiniert beide Schätzungen, Antwortform und Zeit zu einer kalibrierten Trefferwahrscheinlichkeit.",Milk,14)
-        Copy("Sicherheit: Wie flüssig du antwortest, zählt mit. Ein schneller, getippter Treffer verlängert den Abstand bis zur nächsten Wiederholung, ein mühsamer verkürzt ihn. „Weiß ich nicht“ ist ehrlicher als Raten und wird genauso schnell wiederholt wie ein Fehler.",Milk,14)
-        Copy("Auswahl: Abgerufen wird, was fällig ist, was dich am meisten weiterbringt und was abwechselt. Mischung über Lernfelder fördert den Transfer.",Milk,14)
-        Copy("Alles bleibt auf diesem Gerät. Das alte neuronale Netz läuft nur noch als Vergleich mit.",Milk,14)
+        Copy("Die App merkt sich, was du kannst, und fragt kurz vor dem Vergessen noch einmal nach.",Milk,14)
+        Copy("Schnelle, sichere Antworten kommen später wieder, unsichere früher. Alles bleibt auf diesem Gerät.",Milk,14)
     }
 }

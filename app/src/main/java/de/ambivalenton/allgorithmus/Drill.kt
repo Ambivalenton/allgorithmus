@@ -123,14 +123,13 @@ private val light @Composable get()=Night.luminance()>.5f
             val focus=f.focus?.label ?: f.topics.takeIf { it.isNotEmpty() }?.joinToString()
             if(!tight && level<1)AnimatedContent(f.mode to focus,transitionSpec={ fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },label="Spielart") { (mode,aim)->
                 Text(when {
-                    aim!=null->"Lernfokus · $aim"
-                    mode==Mode.ADAPT->if(mind.advancedPercent==0)"Fälliges zuerst, jede zehnte Frage neu."
-                        else "AP1 und AP2: Fälliges zuerst, jede zehnte Frage neu."
-                    mode==Mode.RANDOM->"Zufällige Aufgaben aus deiner Auswahl, gut gemischt."
-                    mode==Mode.MARKS->"Deine gemerkten Fragen, gemerkt per Lesezeichen."
-                    mode==Mode.ERRORS->"Aufgaben, die zuletzt noch nicht saßen."
-                    mode==Mode.OWN->"Deine aktivierten Fragenpakete."
-                    else->"Prüfungsfälle mit gemeinsamen Unterlagen."
+                    aim!=null->"Schwachpunkt · $aim"
+                    mode==Mode.ADAPT->"Was du gerade üben solltest"
+                    mode==Mode.RANDOM->"Bunt gemischt"
+                    mode==Mode.MARKS->"Deine Lesezeichen"
+                    mode==Mode.ERRORS->"Was zuletzt falsch war"
+                    mode==Mode.OWN->"Deine Fragenpakete"
+                    else->"Mehrere Fragen zu einem Fall"
                 },color=if(aim!=null)Flare else Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
             Settings(f,if(level>=5)28.dp else if(tight || level>=3)32.dp else 36.dp,vm::tune)
@@ -140,12 +139,12 @@ private val light @Composable get()=Night.luminance()>.5f
             val picked=f.subjects.size+f.modules.size+f.topics.size+(if(f.focus!=null)1 else 0)
             FilterKey("Fächer",11,picked>0,Color(0xff3fd6c0),Modifier.weight(1f)) { sheet=3 }
             FilterKey("Prüfung",17,f.exams.isNotEmpty() || f.paper.isNotBlank() || f.fields.isNotEmpty() || f.levels.isNotEmpty(),Color(0xffffc84a),Modifier.weight(1f)) { sheet=0 }
-            FilterKey("Typen",1,f.kinds.isNotEmpty() || f.visual || vm.state.meta.certainty,Color(0xffae78ff),Modifier.weight(1f)) { sheet=1 }
+            FilterKey("Arten",1,f.kinds.isNotEmpty() || f.visual || vm.state.meta.certainty,Color(0xffae78ff),Modifier.weight(1f)) { sheet=1 }
             if(f.mode==Mode.CASE)FilterKey("Fall",34,f.file.isNotBlank(),Color(0xffff6f86),Modifier.weight(1f)) { sheet=2 }
             else FilterKey("Probe",G.TIME,false,Color(0xffff6f86),Modifier.weight(1f)) { sheet=4 }
             FilterKey("Spiele",G.MOON,f.games!=Games.OFF,Color(0xff4f8dff),Modifier.weight(1f)) { sheet=5 }
         }
-        AnimatedVisibility(total==0 && !arcade) { Copy("Keine Treffer · Auswahl ändern",Honey,14) }
+        AnimatedVisibility(total==0 && !arcade) { Copy("Keine Fragen · Auswahl ändern",Honey,14) }
         Action(startLabel,(total>0 || arcade) && !vm.busy,Sea) { vm.quiz() }
     }
     if(sheet>=0)FilterSheet(vm,sheet,dossiers,total,tree,counts,order,opened,{ order=it },{ opened=it }) { sheet=-1 }
@@ -175,7 +174,7 @@ private val light @Composable get()=Night.luminance()>.5f
     }
 }
 
-private val sheetNames=listOf("Prüfung und Niveau","Fragetypen","Fallakte","Fächer und Themen","Prüfungsprobe","Minispiele")
+private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallakte","Fächer und Themen","Prüfungsprobe","Minispiele")
 
 /**
  * The quick round: one tap, seven questions chosen by the learning model. The dots preview the round in order,
@@ -187,9 +186,9 @@ private val sheetNames=listOf("Prüfung und Niveau","Fragetypen","Fallakte","Fä
     val weak=plan.count { it.second==Motive.SLIP || it.second==Motive.GAP }
     val title=when {
         plan.isEmpty()->"Noch keine Aufgaben"
-        weak>0->"Gezielt auf deine Schwachstellen"
-        plan.any { it.second==Motive.DUE }->"Fällige Wiederholungen festigen"
-        else->"Dein Einstieg mit neuen Aufgaben"
+        weak>0->"Deine Schwachpunkte"
+        plan.any { it.second==Motive.DUE }->"Zeit zum Wiederholen"
+        else->"Neue Fragen für dich"
     }
     // The clock budget is generous; a typical answer takes about 60 % of it, and never more than the clock allows.
     val seconds=plan.sumOf { (q,_)->if(pace==Pace.OFF)q.seconds*.6 else min(q.seconds*.6,q.seconds*pace.factor) }
@@ -230,7 +229,7 @@ private val sheetNames=listOf("Prüfung und Niveau","Fragetypen","Fallakte","Fä
                 }
             }
             if(focus.isNotEmpty() && !tight)Text("Zielt auf: "+focus.joinToString(" · "),color=Haze,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-        } else if(!minimal)Copy("Sobald der Katalog geladen ist, stellt der Lernkern hier deine Runde zusammen.",size=13)
+        } else if(!minimal)Copy("Der Fragenkatalog wird geladen.",size=13)
     }
 }
 
@@ -515,23 +514,22 @@ private val sheetNames=listOf("Prüfung und Niveau","Fragetypen","Fallakte","Fä
                         }
                         Label("Lernfelder",Haze)
                         Chips((1..12).toList(),f.fields,{ "LF $it" }) { vm.tune(f.copy(fields=it,file="")) }
-                        Label("Niveau",Haze)
+                        Label("Schwierigkeit",Haze)
                         Chips((1..LevelNames.size).toList(),f.levels,{ LevelNames[it-1] }) { vm.tune(f.copy(levels=it,file="")) }
                     }
                     1->{
-                        if(f.mode==Mode.CASE)Copy("Prüfungsfälle starten mit allen Teilaufgaben. Die Filter helfen bei der Auswahl.",size=13)
                         Toggle("Nur mit Schaubild",f.visual) { vm.tune(f.copy(visual=it)) }
-                        Label("Fragetypen",Haze)
+                        Label("Fragenarten",Haze)
                         Chips(Kind.entries,f.kinds,{ it.title }) { vm.tune(f.copy(kinds=it)) }
-                        Toggle("Gewissheit angeben",vm.state.meta.certainty,"Vor dem Prüfen sagen, wie sicher du bist") { on-> vm.meta { it.copy(certainty=on) } }
+                        Toggle("Gewissheit angeben",vm.state.meta.certainty,"Vor der Lösung angeben, wie sicher du bist") { on-> vm.meta { it.copy(certainty=on) } }
                     }
                     3->{
                         val focus=f.focus?.label ?: f.topics.takeIf { it.isNotEmpty() }?.joinToString()
-                        if(focus!=null)Ghost("Lernfokus · $focus",6,Flare,trail="Lösen") { vm.tune(f.copy(focus=null,topics=emptySet())) }
+                        if(focus!=null)Ghost("Schwachpunkt · $focus",6,Flare,trail="Lösen") { vm.tune(f.copy(focus=null,topics=emptySet())) }
                         Atlas(tree,counts,f,order,opened,setOrder,open,vm::tune)
                     }
                     4->{
-                        Copy("Echte Dauer, kein Spiel, Note nach IHK-Schlüssel. Ohne Tipps und Gewissheit; unbearbeitete Aufgaben zählen null Punkte.",size=13)
+                        Copy("Wie in der echten Prüfung: mit Zeitlimit und Note, ohne Tipps.",size=13)
                         for(area in Rehearsal.entries) {
                             val shape=RoundedCornerShape(18.dp)
                             Line(Modifier.clip(shape).background(Panel.copy(.6f)).border(1.dp,Milk.copy(.08f),shape)
@@ -547,12 +545,11 @@ private val sheetNames=listOf("Prüfung und Niveau","Fragetypen","Fallakte","Fä
                         }
                     }
                     5->{
-                        Copy("Die Minispiele der Mondlandungen auch im Quiz: Rechnen, Netze, Formeln, Reihenfolgen und Begriffe, passend zu den gewählten Fächern. Sie zählen nur für die Runde, nicht fürs Lernprofil.",size=13)
                         for(g in Games.entries) {
                             val text=when(g) {
                                 Games.OFF->"Nur Fragen"
-                                Games.MIXED->"Nach etwa jeder vierten Frage ein Zwischenspiel"
-                                Games.ONLY->"Eine Runde mit bis zu $GAME_ROUND Minispielen, von leicht bis schwer"
+                                Games.MIXED->"Nach etwa vier Fragen ein Spiel"
+                                Games.ONLY->"Bis zu $GAME_ROUND Spiele, von leicht bis schwer"
                             }
                             Ghost(g.title+"\n"+text,if(g==Games.OFF)G.CARDS else G.MOON,if(g==Games.OFF)Iris else Flare,
                                 modifier=Modifier.testTag("games-${g.name}"),trail=if(f.games==g)"✓" else null) { vm.tune(f.copy(games=g));close() }
@@ -598,12 +595,12 @@ private fun soon(due:Long,now:Long):String {
     val points=first.sum()
     val percent=if(total==0)0 else points/total
     val repeats=r.results.drop(total)
-    val wrong=r.ids.take(total).filterIndexed { i,id->(first.getOrNull(i) ?: 100)<100 &&
+    val mind=vm.mind
+    val wrong=r.ids.take(total).filterIndexed { i,id->mind.byId[id]?.kind!=Kind.RUSH && (first.getOrNull(i) ?: 100)<100 &&
         r.ids.drop(total).indexOf(id).let { k->k<0 || (repeats.getOrNull(k) ?: 0)<100 } }.distinct()
     val exam=r.exam.isNotBlank()
     val quick=r.label.equals("Blitzrunde",ignoreCase=true) || r.label.equals("Schnellrunde",ignoreCase=true)
     val calm=LocalCalm.current
-    val mind=vm.mind
     val now=remember(mind) { System.currentTimeMillis() }
     val right=first.count { it==100 }
     val stars=when { total==0->0; right==total->3; right*4>=total*3->2; right*2>=total->1; else->0 }
@@ -644,15 +641,15 @@ private fun soon(due:Long,now:Long):String {
                         }
                     }
                 }
-                Copy(if(exam)"Note nach IHK-Schlüssel: ${grade(percent)}. Bestanden ab 50 Punkten." else when(stars) {
-                    3->"Makellos. Alles saß beim ersten Versuch."
-                    2->"Stark. Die Lücken plant das Gedächtnismodell gezielt ein."
-                    1->"Solide Basis. Wiederhole die unsicheren Aufgaben gleich."
-                    else->"Jeder Fehler zeigt dem Lernkern, was du brauchst."
+                Copy(if(exam)"Note: ${grade(percent)}. Bestanden ab 50 Punkten." else when(stars) {
+                    3->"Alles richtig!"
+                    2->"Stark!"
+                    1->"Gute Basis."
+                    else->"Übung macht den Unterschied."
                 },Milk,13)
             }
         }
-        if(exam)Copy("${r.results.size} von $total Aufgaben bearbeitet. Unbearbeitete zählen mit null Punkten.",size=12)
+        if(exam)Copy("${r.results.size} von $total Aufgaben bearbeitet. Offene zählen als falsch.",size=12)
         else Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Stat("${(r.elapsed/1000/total.coerceAtLeast(1))} s","pro Frage",Modifier.weight(1f))
             Stat("$streak","beste Serie",Modifier.weight(1f))
@@ -667,7 +664,7 @@ private fun soon(due:Long,now:Long):String {
                     val c=when { result==null->Haze.copy(.5f); result==100->Sea; result>=50->Honey; else->Rose }
                     val q=mind.byId[id]
                     Box(Modifier.size(32.dp).clip(CircleShape).background(c.copy(.16f)).border(1.dp,c.copy(.6f),CircleShape)
-                        .clickable(enabled=q!=null) { shown=i }
+                        .clickable(enabled=q!=null && q.kind!=Kind.RUSH) { shown=i }
                         .semantics { contentDescription="Aufgabe ${i+1}: "+(if(result==null)"nicht bearbeitet" else "$result Prozent") },
                         contentAlignment=Alignment.Center) {
                         Text("${i+1}",color=Milk,style=numerals,fontWeight=FontWeight.Bold,fontSize=12.sp)
@@ -675,7 +672,7 @@ private fun soon(due:Long,now:Long):String {
                 }
             }
         }
-        if(returns.isNotEmpty())Copy("Gedächtnismodell: "+returns.entries
+        if(returns.isNotEmpty())Copy("Kommt wieder: "+returns.entries
             .sortedBy { e->listOf("gleich noch einmal","heute","morgen").indexOf(e.key).let { if(it<0)9 else it } }
             .joinToString(" · ") { (label,n)->"$n × $label" },size=13)
         if(repeats.isNotEmpty())Line {
@@ -687,7 +684,7 @@ private fun soon(due:Long,now:Long):String {
             Copy("${r.won} von ${r.breaks.size} geschafft",size=13,modifier=Modifier.weight(1f))
         }
         Spacer(Modifier.weight(1f))
-        mind.target?.let { Copy("Nächster Lernfokus · ${it.topic}",Honey,13) }
+        mind.target?.let { Copy("Als Nächstes üben · ${it.topic}",Honey,13) }
         if(wrong.isNotEmpty())Action("Unsichere wiederholen · ${wrong.size}",!vm.busy,Sea) { vm.quiz(wrong) }
         if(quick)Action("Noch eine Blitzrunde",!vm.busy,Iris,23) {
             val plan=vm.quickPlan(System.currentTimeMillis())
@@ -718,9 +715,9 @@ private fun soon(due:Long,now:Long):String {
         Label("Minispiele · Auswertung")
         Title("${r.won} von $n geschafft",28,tone)
         Copy(when {
-            r.won==n->"Alles gelöst. Die nächste Runde beginnt wieder leicht und wird schwerer."
-            r.won*2>=n->"Gut dabei. Die schweren Stufen am Ende erlauben weniger Fehler."
-            else->"Schau dir die Lösungswege nach jeder Aufgabe genau an, dann klappt die nächste Runde besser."
+            r.won==n->"Alles gelöst!"
+            r.won*2>=n->"Gut gemacht!"
+            else->"Beim nächsten Mal klappt mehr."
         },Milk,14)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             r.games.take(n).forEachIndexed { i,code->
@@ -781,4 +778,4 @@ private fun soon(due:Long,now:Long):String {
 }
 
 /** Number with the matching singular or plural noun, e.g. "1 Frage" and "3 Fragen". */
-private fun counted(n:Int,one:String,many:String)="$n "+if(n==1)one else many
+internal fun counted(n:Int,one:String,many:String)="$n "+if(n==1)one else many

@@ -218,7 +218,8 @@ class SystemsTest {
         check(Rule.NOVA in v.rulesFor(rival))
         val fight=v.enter(mind,0L)
         check(Rule.NOVA in fight.fight!!.rules)
-        val card=fight.fight!!.hand.first()
+        // A statement has no clock, so take a card that has one.
+        val card=fight.fight!!.hand.first { byId.getValue(it.id).kind!=Kind.TRUTH }
         val q=byId.getValue(card.id)
         val calm=fight.copy(fight=fight.fight!!.copy(rules=fight.fight!!.rules-Rule.NOVA))
         check(fight.clockFor(q) in 8..calm.clockFor(q)/2+1)
