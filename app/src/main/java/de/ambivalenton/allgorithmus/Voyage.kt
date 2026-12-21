@@ -224,7 +224,10 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     }
     fun has(key:String)=modules.any { it.key==key }
     fun count(key:String)=modules.count { it.key==key }
-    val slots get()=5+count("cloudabo")+modules.count { it.edition==Edition.ANTIMATTER }
+    val slots get()=5+2*count("cloudabo")+modules.count { it.edition==Edition.ANTIMATTER }
+    // A subscription supplies its own slot and one usable slot, even on a full ship.
+    fun canInstall(key:String)=modules.size<slots || key=="cloudabo" && modules.size<=slots+1
+    fun canRemove(m:Owned)=m.key!="cloudabo" || modules.size-1<=slots-2-(if(m.edition==Edition.ANTIMATTER)1 else 0)
     val freeSlots get()=(slots-modules.size).coerceAtLeast(0)
     val toolSlots get()=2+(if(pilot==Pilot.KERNEL)2 else 0)+(if(Voucher.TOOLBELT in vouchers)1 else 0)
     val interestCap get()=(if(Voucher.INTEREST2 in vouchers)20 else if(Voucher.INTEREST in vouchers || pilot==Pilot.OTTA)10 else 5)+
@@ -932,7 +935,7 @@ fun Voyage.buy(index:Int,build:Boolean=false):Voyage {
     val r=rng(71)
     return when(o.kind) {
         OfferKind.MODULE->{
-            require(modules.size<slots){"Alle Modulplätze sind belegt."}
+            require(canInstall(o.key)){"Alle Modulplätze sind belegt."}
             var key=o.key
             var lease=0
             if(key=="leasing") {
@@ -959,7 +962,7 @@ fun Voyage.pick(choice:Int):Voyage {
             copy(tools=tools+Tool.valueOf(key),pack=null)
         }
         PackKind.MODULES->{
-            require(modules.size<slots){"Alle Modulplätze sind belegt."}
+            require(canInstall(key)){"Alle Modulplätze sind belegt."}
             val ed=p.editions.getOrElse(choice){Edition.NONE}
             copy(modules=modules+Owned(nextUid,key,ed,life=if(comet>=7)8 else -1,paid=moduleByKey.getValue(key).price),
                 nextUid=nextUid+1,pack=null,discovered=discovered+key)
@@ -982,6 +985,7 @@ fun Voyage.sellValue(m:Owned)=if(m.lease>0)0 else max(1,m.paid/2)
 fun Voyage.sell(uid:Int):Voyage {
     require(phase!=Phase.FIGHT || fight?.active==-1)
     val m=modules.first { it.uid==uid }
+    require(canRemove(m)){"Gib zuerst die zusätzlich genutzten Modulplätze frei."}
     return copy(funds=funds+sellValue(m),modules=modules-m)
 }
 fun Voyage.leave():Voyage {

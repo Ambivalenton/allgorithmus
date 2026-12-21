@@ -261,7 +261,8 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
                 OutlinedButton({vm.moveModule(index,index+1)},Modifier.weight(1f),enabled=canEdit && index<v.modules.lastIndex){Text("Nach rechts")}
             }
             val value=v.sellValue(m)
-            OutlinedButton({vm.sell(m.uid);close()},Modifier.fillMaxWidth().heightIn(min=50.dp),enabled=canEdit && !vm.busy) {
+            if(!v.canRemove(m))Text("Gib zuerst die zusätzlich genutzten Modulplätze frei.")
+            OutlinedButton({vm.sell(m.uid);close()},Modifier.fillMaxWidth().heightIn(min=50.dp),enabled=canEdit && !vm.busy && v.canRemove(m)) {
                 Text(if(m.lease>0)"Zurückgeben" else "Verkaufen · +$value Funken",color=Rose)
             }
         }
@@ -320,7 +321,8 @@ private val formatColors=mapOf(Format.CHOICE to Color(0xff4f8dff),Format.GAP to 
         if(index<v.modules.lastIndex)NebulaChip("Nach rechts",Iris,Modifier.weight(1f)) { vm.moveModule(index,index+1);close() }
     }
     val value=v.sellValue(m)
-    Action(if(m.lease>0)"Zurückgeben" else "Verkaufen für $value Funken",canEdit && !vm.busy,Rose,-1) { fx.cue(Cue.BUY);close();vm.sell(m.uid) }
+    if(!v.canRemove(m))BubbleText("Gib zuerst die zusätzlich genutzten Modulplätze frei.",14)
+    Action(if(m.lease>0)"Zurückgeben" else "Verkaufen für $value Funken",canEdit && !vm.busy && v.canRemove(m),Rose,-1) { fx.cue(Cue.BUY);close();vm.sell(m.uid) }
 }
 
 @Composable fun ToolShelf(vm:Cabin,v:Voyage,selected:Int,fight:Boolean) {
@@ -952,7 +954,8 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
     val bubbles=LocalBubbles.current
     val anchor=rememberAnchor()
     val key="offer-$index-${o.key}"
-    val ready=v.funds>=price && v.freeSlots>0 && !vm.busy
+    val fits=v.canInstall(o.key)
+    val ready=v.funds>=price && fits && !vm.busy
     val buy={ fx.cue(Cue.BUY);vm.buy(index) }
     val k=if(tight).68f else .8f
     val medium:@Composable ()->Unit={
@@ -971,7 +974,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
             }
             when {
                 o.sold->BubbleText("Schon gekauft.",14,NebulaInk.copy(.8f))
-                v.freeSlots==0->BubbleText("Alle Plätze an Bord sind belegt. Verkaufe zuerst ein Modul.",14,lerp(Rose,Color.White,.3f))
+                !fits->BubbleText("Alle Plätze an Bord sind belegt. Verkaufe zuerst ein Modul.",14,lerp(Rose,Color.White,.3f))
                 else->BuyKey(if(price==0)"Gratis nehmen" else "Kaufen für $price Funken",if(price==0)null else "$price",ready,color,Modifier.fillMaxWidth()) { buy();close() }
             }
         }
@@ -984,12 +987,12 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
         Box(Modifier.anchor(anchor,key)) { medium() }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
             FitWords(d.label,Milk,16f,11f,if(tight)1 else 2,Modifier.fillMaxWidth(),FontWeight.Bold)
-            if(!o.sold && v.freeSlots==0)Text("Alle Plätze belegt",color=Rose,fontSize=11.sp,lineHeight=14.sp,maxLines=1)
+            if(!o.sold && !fits)Text("Alle Plätze belegt",color=Rose,fontSize=11.sp,lineHeight=14.sp,maxLines=1)
             Text(d.effect,color=Milk,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.SemiBold,maxLines=when { level>=4->1;tight->2;else->3 },overflow=TextOverflow.Ellipsis)
         }
         if(!o.sold)Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(6.dp)) {
             BuyKey(if(price==0)"Gratis nehmen" else "Kaufen für $price Funken",if(price==0)null else "$price",ready,color) { buy() }
-            if(v.has("makeorbuy"))NebulaChip("Selbst bauen",Sea) { if(v.freeSlots>0 && !vm.busy)vm.buy(index,true) }
+            if(v.has("makeorbuy"))NebulaChip("Selbst bauen",Sea) { if(fits && !vm.busy)vm.buy(index,true) }
         } else Label("Verkauft",Haze)
     }
 }
@@ -1023,7 +1026,7 @@ private fun story(o:Offer,v:Voyage):String=when(o.kind) {
         PackKind.STARS->"Du ziehst drei Sternkarten und behältst eine davon. Eine Sternkarte stärkt einen Aufgabentyp, zum Beispiel Rechnen: Jede Karte dieses Typs bringt danach mehr Energie und einen höheren Multiplikator."
         PackKind.TOOLS->"Du ziehst drei Werkzeuge und behältst eins davon. Ein Werkzeug setzt du einmal im Kampf ein, etwa einen Spickzettel für einen Tipp oder eine Zeitkapsel für einen Zug mehr."+
             if(v.tools.size>=v.toolSlots)" Gerade ist kein Werkzeugplatz frei." else ""
-        PackKind.MODULES->"Du ziehst drei Module, auch seltene, und behältst eins davon."+if(v.freeSlots==0)" Gerade ist kein Platz an Bord frei." else ""
+        PackKind.MODULES->"Du ziehst drei Module, auch seltene, und behältst eins davon."+if(v.freeSlots==0)" Bei voller Belegung passt noch das Cloud-Abo." else ""
     }
     else->"Gilt für die ganze Reise. "+when(Voucher.valueOf(o.key)) {
         Voucher.SWAP->"In jedem Kampf darfst du eine Karte mehr tauschen."
@@ -1111,12 +1114,12 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
                 val (title,text,color,enabled)=when(p.kind) {
                     PackKind.STARS->Format.valueOf(key).let { f->
                         val level=(v.stars[f] ?: 0)+1
-                        Quad("${f.hue} = ${f.title}","Stufe $level · +${f.starEnergy} Energie und Multiplikator +${f.starFocus} für jede ${f.title}-Karte",formatTint(f),true)
+                        Quad(f.title,"Stufe $level · +${f.starEnergy} Energie und Multiplikator +${f.starFocus} für jede ${f.title}-Karte",formatTint(f),true)
                     }
                     PackKind.TOOLS->Tool.valueOf(key).let { Quad(it.title,it.text,Sea,v.tools.size<v.toolSlots) }
                     PackKind.MODULES->moduleByKey.getValue(key).let { d->
                         val ed=p.editions.getOrElse(i){Edition.NONE}
-                        Quad(d.label+if(ed!=Edition.NONE)" · ${ed.title}" else "",d.rarity.title+" · "+d.effect,tint(d),v.freeSlots>0)
+                        Quad(d.label+if(ed!=Edition.NONE)" · ${ed.title}" else "",d.rarity.title+" · "+d.effect,tint(d),v.canInstall(key))
                     }
                 }
                 Row(Modifier.fillMaxWidth().graphicsLayer {

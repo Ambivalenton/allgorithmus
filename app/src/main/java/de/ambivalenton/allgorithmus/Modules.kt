@@ -69,7 +69,7 @@ val catalog=listOf(
     m("skonto","Skonto",Rarity.COMMON,Family.ECONOMY,4,"Erster Kauf nach einer Sonne kostet 3 weniger","Skonto ist ein Preisnachlass für Zahlung innerhalb einer kurzen Frist."),
     m("zinseszins","Zinseszins",Rarity.RARE,Family.ECONOMY,7,"Voller Zins nach einem Kampf: Zinsdeckel dauerhaft +1","Beim Zinseszins werden Zinsen mitverzinst. Das Kapital wächst exponentiell."),
     m("leasing","Leasing",Rarity.RARE,Family.ECONOMY,3,"Sofort ein seltenes Modul, 2 Funken je Kampf, nach 6 Kämpfen deins","Beim Leasing zahlt man Raten für die Nutzung. Eigentümer bleibt der Leasinggeber."),
-    m("cloudabo","Cloud-Abo",Rarity.COMMON,Family.ECONOMY,4,"+1 Modulplatz, kostet 1 Funken je Kampf","Software as a Service: Nutzung gegen laufende Gebühr statt einmaligem Kauf."),
+    m("cloudabo","Cloud-Abo",Rarity.COMMON,Family.ECONOMY,4,"+2 Plätze, davon 1 fürs Abo. Kostet 1 Funken je Kampf.","Software as a Service: Nutzung gegen laufende Gebühr statt einmaligem Kauf."),
     m("makeorbuy","Make-or-Buy",Rarity.RARE,Family.ECONOMY,7,"Module 3 teurer kaufen oder gratis selbst bauen, dann erst nach 2 Kämpfen aktiv","Make-or-Buy entscheidet zwischen Eigenfertigung und Fremdbezug nach Kosten und Know-how."),
     m("tagesgeld","Tagesgeld",Rarity.COMMON,Family.ECONOMY,5,"+2 Funken nach jedem Kampf","Tagesgeld ist eine täglich verfügbare, verzinste Geldanlage."),
     m("mengenrabatt","Mengenrabatt",Rarity.COMMON,Family.ECONOMY,5,"Neu würfeln kostet 1 weniger","Ein Mengenrabatt ist ein Preisnachlass ab einer bestimmten Abnahmemenge."),

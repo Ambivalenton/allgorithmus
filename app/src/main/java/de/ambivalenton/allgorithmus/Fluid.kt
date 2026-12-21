@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -281,7 +282,25 @@ fun Bubbles.fromRounded(key:String,a:Anchor,colors:List<Color>,corner:Dp,title:S
     }
 }
 
-private fun lerpRect(a:Rect,b:Rect,k:Float)=Rect(a.left+(b.left-a.left)*k,a.top+(b.top-a.top)*k,a.right+(b.right-a.right)*k,a.bottom+(b.bottom-a.bottom)*k)
+/** The rim leads on the horizontal axis and catches up vertically. Bound recoil in
+ * the local size of each endpoint, so a tiny badge never flips or drifts off screen. */
+internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
+    if(k==0f)return a
+    if(k==1f)return b
+    if(k<0f || k>1f) {
+        val end=if(k<0f)a else b
+        val delta=if(k<0f)k else k-1f
+        val amount=delta/(1f+abs(delta)*if(k<0f)9f else 22f)
+        val dx=end.width*amount*.52f
+        val dy=end.height*amount*.72f
+        return Rect(end.left-dx,end.top-dy,end.right+dx,end.bottom+dy)
+    }
+    val wave=.115f*k*(1f-k)
+    val x=k+wave
+    val y=k-wave
+    return Rect(a.left+(b.left-a.left)*x,a.top+(b.top-a.top)*y,
+        a.right+(b.right-a.right)*x,a.bottom+(b.bottom-a.bottom)*y)
+}
 
 @Composable private fun BubbleStage(b:Bubbles,spec:BubbleSpec) {
     val calm=LocalCalm.current
@@ -306,14 +325,14 @@ private fun lerpRect(a:Rect,b:Rect,k:Float)=Rect(a.left+(b.left-a.left)*k,a.top+
             val y=(origin.center.y-h/2).coerceIn(top,(bottom-h).coerceAtLeast(top))
             Rect((W-width)/2,y,(W+width)/2,y+h)
         }
-        LaunchedEffect(target!=null,b.closing) {
+        LaunchedEffect(target!=null,b.closing,calm) {
             if(target==null)return@LaunchedEffect
             if(!b.closing) {
                 fx.cue(Cue.OPEN)
-                if(calm)p.snapTo(1f) else p.animateTo(1f,spring(.87f,135f))
+                if(calm)p.snapTo(1f) else p.animateTo(1f,spring(.73f,210f,visibilityThreshold=.001f))
             } else {
                 fx.cue(Cue.CLOSE,haptic=false)
-                if(calm)p.snapTo(0f) else p.animateTo(0f,spring(1f,185f),initialVelocity=0f)
+                if(calm)p.snapTo(0f) else p.animateTo(0f,spring(.71f,310f,visibilityThreshold=.001f))
                 b.gone()
             }
         }
@@ -321,11 +340,14 @@ private fun lerpRect(a:Rect,b:Rect,k:Float)=Rect(a.left+(b.left-a.left)*k,a.top+
         Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black.copy(.55f*p.value.coerceIn(0f,1f))) }
             .pointerInput(Unit) { detectTapGestures { b.close() } })
         if(target!=null) {
-            val source=remember(origin.size) {
+            // Sample each endpoint once. Only the interpolated points change during a frame.
+            val goal=remember(target.size,density) {
+                sampleOutline(roundedPath(target.width,target.height,with(density) { 28.dp.toPx() }))
+            }
+            val source=remember(origin.size,goal) {
                 val w=origin.width.coerceAtLeast(1f);val h=origin.height.coerceAtLeast(1f)
                 val o=sampleOutline(spec.outline(Size(w,h),density))
                 // Shift the start so the first point of the element meets the first point of the bubble.
-                val goal=sampleOutline(roundedPath(target.width,target.height,with(density) { 28.dp.toPx() }))
                 val gx=goal.x[0]/target.width;val gy=goal.y[0]/target.height
                 var best=0;var dist=Float.MAX_VALUE
                 for(i in 0 until o.n) { val dx=o.x[i]/w-gx;val dy=o.y[i]/h-gy;val d=dx*dx+dy*dy;if(d<dist){ dist=d;best=i } }
@@ -336,25 +358,28 @@ private fun lerpRect(a:Rect,b:Rect,k:Float)=Rect(a.left+(b.left-a.left)*k,a.top+
             val mx=remember { FloatArray(SAMPLES) }
             val my=remember { FloatArray(SAMPLES) }
             val seed=seedOf(spec.key)
-            // The liquid body, sized to where the morph is right now.
-            Box(Modifier.layout { m,c->
-                val r=lerpRect(origin,target,p.value)
-                val pl=m.measure(Constraints.fixed(max(1,r.width.roundToInt()),max(1,r.height.roundToInt())))
-                layout(c.maxWidth,c.maxHeight) { pl.place(r.left.roundToInt(),r.top.roundToInt()) }
-            }.graphicsLayer { alpha=if(spec.ghost==null)1f else smoothstep(0f,.18f,p.value) }.drawBehind {
+            // Keep the layout fixed. Drawing in the moving rectangle also keeps subpixel motion.
+            Box(Modifier.fillMaxSize().graphicsLayer {
+                alpha=if(spec.ghost==null)1f else smoothstep(0f,.18f,p.value)
+            }.drawBehind {
                 val k=p.value
+                val r=bubbleBounds(origin,target,k)
+                if(r.width<1f || r.height<1f)return@drawBehind
                 val s=smoothstep(0f,.85f,k)
-                val goal=sampleOutline(roundedPath(size.width,size.height,28.dp.toPx()))
+                val sx=r.width/target.width
+                val sy=r.height/target.height
                 for(i in 0 until SAMPLES) {
-                    mx[i]=source.x[i]*size.width+(goal.x[i]-source.x[i]*size.width)*s
-                    my[i]=source.y[i]*size.height+(goal.y[i]-source.y[i]*size.height)*s
+                    mx[i]=source.x[i]*r.width*(1f-s)+goal.x[i]*sx*s
+                    my[i]=source.y[i]*r.height*(1f-s)+goal.y[i]*sy*s
                 }
                 val t=clock.value+seed*.37f
-                // In flight the skin swells into big slow waves, at rest it only breathes like a button.
                 val transit=sin(PI.toFloat()*k.coerceIn(0f,1f))
-                val amp=(1.4f+4f*transit).dp.toPx()
-                path.skin(mx,my,pts) { _,u-> amp*breathe(u,t+transit*.4f,seed)+transit*2.dp.toPx()*sin(2*u+t*2f) }
-                fluidBody(path,spec.colors,t,.88f,.5f*s,seed,null,core=true)
+                val amp=(1.4f+3.1f*transit).dp.toPx()
+                val ripple=transit*2.6.dp.toPx()
+                path.skin(mx,my,pts) { _,u-> amp*breathe(u,t+transit*.4f,seed)+ripple*sin(2*u-4f*k) }
+                inset(r.left,r.top,size.width-r.right,size.height-r.bottom) {
+                    fluidBody(path,spec.colors,t,.88f,.5f*s,seed,null,core=true)
+                }
             })
             // The element itself rides along at first and melts into the drop.
             spec.ghost?.let { ghost->
@@ -363,7 +388,7 @@ private fun lerpRect(a:Rect,b:Rect,k:Float)=Rect(a.left+(b.left-a.left)*k,a.top+
                     val pl=m.measure(Constraints.fixed(ow,oh))
                     layout(c.maxWidth,c.maxHeight) {
                         pl.placeWithLayer(origin.left.roundToInt(),origin.top.roundToInt()) {
-                            val r=lerpRect(origin,target,p.value)
+                            val r=bubbleBounds(origin,target,p.value)
                             transformOrigin=TransformOrigin(0f,0f)
                             translationX=r.left-origin.left;translationY=r.top-origin.top
                             scaleX=r.width/ow;scaleY=r.height/oh
@@ -382,7 +407,7 @@ private fun lerpRect(a:Rect,b:Rect,k:Float)=Rect(a.left+(b.left-a.left)*k,a.top+
         }.graphicsLayer {
             val k=p.value
             alpha=if(target==null)0f else smoothstep(.8f,1f,k)
-            val sc=.94f+.06f*smoothstep(.4f,1f,k)
+            val sc=.94f+.06f*smoothstep(.4f,1f,k)+.35f*(k-1f).coerceIn(0f,.05f)
             scaleX=sc;scaleY=sc
         }.pointerInput(Unit) { detectTapGestures { } }.semantics { paneTitle=spec.title }) {
             Column(Modifier.fillMaxWidth().padding(start=20.dp,end=14.dp,top=14.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -473,7 +498,7 @@ private val retryLights=listOf(Color(0xffff8094),Color(0xffdf536b),Color(0xffffb
     val grow=remember(calm) { Animatable(if(calm)1f else 0f) }
     val chips=remember(rewards,calm) { rewards.map { Animatable(if(calm)1f else 0f) } }
     LaunchedEffect(grow) {
-        if(!calm)grow.animateTo(1f,spring(.83f,205f))
+        if(!calm)grow.animateTo(1f,spring(.69f,230f))
     }
     LaunchedEffect(chips) {
         if(calm)return@LaunchedEffect
