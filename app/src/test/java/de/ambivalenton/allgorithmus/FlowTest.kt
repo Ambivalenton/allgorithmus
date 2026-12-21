@@ -198,7 +198,16 @@ class FlowTest {
         render("RAID-Fehler")
         tag("ask-solution")
         ui.onNodeWithText("Aufgabe 2 von 3").assertIsDisplayed()
-        answer(play.asks[1])
+        val ask=play.asks[1] as FigureAsk
+        for(c in ask.formula.filterNot { it.isWhitespace() })tag("key-$c")
+        tag("key-÷")
+        ui.onNodeWithTag("check").assertIsNotEnabled()
+        tag("key-0")
+        ui.onNodeWithTag("check").assertIsNotEnabled()
+        repeat(2) { tag("key-⌫") }
+        ui.onNodeWithTag("check").assertIsEnabled()
+        render("RAID-Rechenweg")
+        tag("check")
         ui.onNodeWithTag("ask-solution").assertHasClickAction().assert(hasContentDescription(play.asks[1].solution,substring=true))
         render("RAID-Richtig")
         tag("next")

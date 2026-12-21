@@ -683,41 +683,61 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
     }
 }
 
-/** A number typed on a small keypad, with the unit beside it. */
+private val numberRows=listOf(
+    listOf("+","−","×","÷","(",")"),
+    listOf("1","2","3","⌫"),
+    listOf("4","5","6",","),
+    listOf("7","8","9","0")
+)
+private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to "Geteilt durch",
+    "(" to "Klammer auf",")" to "Klammer zu","," to "Komma","⌫" to "Löschen")
+
+/** A learner may submit the result or a complete calculation. Long expressions follow the last key. */
 @Composable private fun FigureInput(ask:FigureAsk,verdict:Boolean?,frozen:Boolean,check:(String)->Unit) {
     var text by remember(ask) { mutableStateOf("") }
     val fx=LocalSound.current
     val open=verdict==null && !frozen
-    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+    val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
+    val value=remember(text) { calculate(text) }
+    val result=if(verdict!=null && value!=null && text.any { it in "+−×÷" })
+        calculationResult(value,if(verdict==true)ask.decimals else max(4,ask.decimals)) else ""
+    val scroll=rememberScrollState()
+    LaunchedEffect(text,result,scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
+    val invalid=value==null && text.isNotEmpty() && (text.last().isDigit() || text.last()==')') &&
+        text.count { it=='(' }==text.count { it==')' }
+    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(if(tight)4.dp else 6.dp)) {
         val shape=RoundedCornerShape(14.dp)
-        val edge=when(verdict) { true->Sea; false->Rose; null->Honey }
-        Row(Modifier.fillMaxWidth().height(46.dp).clip(shape).background(Night.copy(.45f)).border(1.5.dp,edge.copy(.8f),shape).padding(horizontal=14.dp),
-            verticalAlignment=Alignment.CenterVertically) {
-            Digit(text.ifEmpty { "?" },24,if(text.isEmpty())Haze else Milk,Modifier.weight(1f).testTag("figure"))
-            if(ask.unit.isNotEmpty())Text(ask.unit,color=Haze,fontSize=15.sp)
+        val edge=when(verdict) { true->Sea; false->Rose; null->if(invalid)Rose else Honey }
+        Row(Modifier.fillMaxWidth().height(if(tight)38.dp else 46.dp).clip(shape).background(Night.copy(.45f))
+            .border(1.5.dp,edge.copy(.8f),shape).padding(horizontal=12.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.weight(1f).horizontalScroll(scroll)) {
+                if(text.isEmpty())Text("Ergebnis oder Rechenweg",Modifier.testTag("figure"),color=Haze,fontSize=14.sp,maxLines=1)
+                else Digit(text+result,if(text.length>14)18 else 23,Milk,Modifier.testTag("figure"))
+            }
+            if(ask.unit.isNotEmpty())Text(ask.unit,color=Haze,fontSize=14.sp)
         }
         if(open) {
-            val keys=listOf(listOf("1","2","3","⌫"),listOf("4","5","6",","),listOf("7","8","9","0"))
-            for(row in keys) {
-                Row(Modifier.fillMaxWidth().weight(1f).heightIn(max=52.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            numberRows.forEachIndexed { index,row->
+                Row(Modifier.fillMaxWidth().weight(1f).heightIn(max=52.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                     for(k in row) {
-                        val label=if(k=="⌫")"Löschen" else k
-                        Box(Modifier.weight(1f).fillMaxHeight().choice(false,if(k=="⌫")Rose else Iris,14.dp,k.hashCode() and 63)
-                            .clickable(role=Role.Button) {
+                        val tint=when { index==0->Sea; k=="⌫"->Rose; else->Iris }
+                        val active=enterFigure(text,k)!=text
+                        Box(Modifier.weight(1f).fillMaxHeight().alpha(if(active)1f else .45f)
+                            .choice(index==0,tint,14.dp,k.hashCode() and 63)
+                            .clickable(enabled=active,role=Role.Button) {
                                 fx.cue(Cue.TAP)
-                                text=when(k) {
-                                    "⌫"->text.dropLast(1)
-                                    ","->if(',' in text || text.isEmpty())text else "$text,"
-                                    else->if(text.length>=9)text else text+k
-                                }
-                            }.semantics { contentDescription=label }.testTag("key-$k"),contentAlignment=Alignment.Center) {
+                                text=enterFigure(text,k)
+                            }.semantics { contentDescription=keyNames[k] ?: k }.testTag("key-$k"),
+                            contentAlignment=Alignment.Center) {
                             if(k=="⌫")Glyph(3,NebulaInk,Modifier.size(18.dp).graphicsLayer { rotationZ=180f })
-                            else Digit(k,20,NebulaInk)
+                            else Text(k,color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=if(tight)17.sp else 20.sp,
+                                lineHeight=if(tight)19.sp else 22.sp,maxLines=1)
                         }
                     }
                 }
             }
-            Action("Prüfen",text.isNotEmpty() && text!=",",Sea,5,Modifier.testTag("check")) { check(text) }
+            Action(if(invalid)"Teilen durch null geht nicht" else "Prüfen",value!=null,Sea,5,Modifier.testTag("check")) { check(text) }
         }
     }
 }

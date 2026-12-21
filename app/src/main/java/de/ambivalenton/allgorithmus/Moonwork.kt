@@ -121,20 +121,8 @@ data class BinsPlay(val title:String,val bins:List<String>,val items:List<Pair<S
 /** One task of a series: choose, type a number, or set bits and digits. */
 sealed interface Ask { val prompt:String; val shown:String; val solution:String }
 data class PickAsk(override val prompt:String,override val shown:String,val options:List<String>,val answer:Int,override val solution:String):Ask
-data class FigureAsk(override val prompt:String,override val shown:String,val answer:Double,val unit:String,override val solution:String,
-                     val tolerance:Double=max(.01,abs(answer)*.005)):Ask {
-    fun accepts(text:String):Boolean {
-        val x=parseNumber(text) ?: return false
-        return abs(x-answer)<=tolerance+1e-9
-    }
-}
 data class DialAsk(override val prompt:String,override val shown:String,val input:RiddleInput,val answer:Int,override val solution:String):Ask
 
-/** "1.234,5" or "1234,5" as a number; null when it is not one. */
-fun parseNumber(text:String):Double? {
-    val t=text.trim().replace(".","").replace(',','.')
-    return t.toDoubleOrNull()
-}
 /** A number the German way: thousands with dots, at most [digits] decimals, no trailing zeros. */
 fun num(x:Double,digits:Int=2):String {
     val s=String.format(Locale.GERMANY,"%,.${digits}f",x)
@@ -392,14 +380,21 @@ private fun pick(r:Random,prompt:String,shown:String,right:String,wrong:List<Str
     return PickAsk(prompt,shown,options,answer,solution)
 }
 
+private fun binarySum(n:Int):String {
+    val weights=(7 downTo 0).map { 1 shl it }.filter { n and it!=0 }
+    return if(weights.size==1)"1 × $n" else weights.joinToString(" + ")
+}
+
 internal fun numbers(r:Random,level:Int,k:Int):Ask {
     val n=r.nextInt(17,255)
     return when(if(k==0 && level>1)1 else level) {
         1->if(r.nextBoolean())DialAsk("Stelle die Dezimalzahl als Byte ein.","$n",RiddleInput.BITS,n,byteText(n))
-            else FigureAsk("Welche Dezimalzahl ist dieses Byte?",byteText(n),n.toDouble(),"","${byteText(n)} = $n",0.0)
+            else FigureAsk("Welche Dezimalzahl ist dieses Byte?",byteText(n),
+                binarySum(n),"","Addiere die Stellenwerte der gesetzten Bits.",0)
         2->when(r.nextInt(3)) {
             0->DialAsk("Schreibe die Dezimalzahl hexadezimal.","$n",RiddleInput.HEX,n,"$n = 0x${hex(n)}")
-            1->FigureAsk("Welche Dezimalzahl ist das?","0x${hex(n)}",n.toDouble(),"","0x${hex(n)} = ${n/16}·16 + ${n%16} = $n",0.0)
+            1->FigureAsk("Welche Dezimalzahl ist das?","0x${hex(n)}",
+                "${n/16} × 16 + ${n%16}","","Jede Stelle zählt das 16-Fache der Stelle rechts daneben.",0)
             else->DialAsk("Schreibe das Byte hexadezimal.",byteText(n),RiddleInput.HEX,n,"${byteText(n)} = 0x${hex(n)}, je vier Bits eine Stelle")
         }
         else->when(r.nextInt(3)) {
@@ -407,7 +402,8 @@ internal fun numbers(r:Random,level:Int,k:Int):Ask {
             1->DialAsk("Stelle die Hexadezimalzahl als Byte ein.","0x${hex(n)}",RiddleInput.BITS,n,"0x${hex(n)} = ${byteText(n)}")
             else->{
                 val big=r.nextInt(256,4096)
-                FigureAsk("Welche Dezimalzahl ist das?","0x${hex(big,3)}",big.toDouble(),"","0x${hex(big,3)} = ${big/256}·256 + ${big/16%16}·16 + ${big%16} = $big",0.0)
+                FigureAsk("Welche Dezimalzahl ist das?","0x${hex(big,3)}",
+                "${big/256} × 256 + ${big/16%16} × 16 + ${big%16}","","Die Stellenwerte sind 256, 16 und 1.",0)
             }
         }
     }
@@ -425,8 +421,8 @@ internal fun subnet(r:Random,level:Int):Ask = when(level) {
     }
     2->if(r.nextBoolean()) {
         val p=r.nextInt(22,31)
-        val hosts=(1 shl (32-p))-2
-        FigureAsk("Wie viele Hosts sind in diesem Netz nutzbar?","/$p",hosts.toDouble(),"Hosts","2^${32-p} − 2 = ${num(hosts)}",0.0)
+        FigureAsk("Wie viele Hosts sind in diesem Netz nutzbar?","/$p",
+                "${1 shl (32-p)} − 2","Hosts","2^${32-p} Adressen, abzüglich Netz- und Broadcastadresse.",0)
     } else {
         val need=listOf(5,12,25,30,50,60,100,120,200,250,500,1000).random(r)
         val bits=(1..16).first { (1 shl it)-2>=need }
@@ -500,51 +496,55 @@ internal fun ipv6(r:Random,level:Int):Ask {
             pick(r,"Wie lautet die Adresse ausgeschrieben?",short6(g),right,wrongs,"Das :: steht für so viele 0000-Gruppen, dass es acht werden: $right")
         } else {
             val from=listOf(48,52,56,60).random(r)
-            val count=1 shl (64-from)
-            FigureAsk("Wie viele /64-Netze passen in dieses Präfix?","/$from",count.toDouble(),"Netze","2^(64 − $from) = ${num(count)}",0.0)
+            val factors=if(from==60)"2 × 2 × 2 × 2" else List((64-from)/4) { "16" }.joinToString(" × ")
+            FigureAsk("Wie viele /64-Netze passen in dieses Präfix?","/$from",
+                factors,"Netze","${64-from} zusätzliche Bits ergeben 2^${64-from} Netze.",0)
         }
     }
 }
 
 internal fun data(r:Random,level:Int):Ask = when(level) {
     1->when(r.nextInt(3)) {
-        0->r.nextInt(2,40).let { x->FigureAsk("Wie viele Megabyte sind das? (Dezimalpräfix)","$x GB",x*1000.0,"MB","$x × 1000 = ${num(x*1000)} MB",0.0) }
-        1->r.nextInt(2,20).let { x->FigureAsk("Wie viele Mebibyte sind das?","$x GiB",x*1024.0,"MiB","$x × 1024 = ${num(x*1024)} MiB",0.0) }
-        else->r.nextInt(2,200).let { x->FigureAsk("Wie viele Bit sind das?","$x Byte",x*8.0,"Bit","$x × 8 = ${num(x*8)} Bit",0.0) }
+        0->r.nextInt(2,40).let { x->FigureAsk("Wie viele Megabyte sind das? (Dezimalpräfix)","$x GB","$x × 1000","MB",decimals=0) }
+        1->r.nextInt(2,20).let { x->FigureAsk("Wie viele Mebibyte sind das?","$x GiB","$x × 1024","MiB",decimals=0) }
+        else->r.nextInt(2,200).let { x->FigureAsk("Wie viele Bit sind das?","$x Byte","$x × 8","Bit",decimals=0) }
     }
     2->{
         val rate=listOf(10,16,25,50,100,250,1000).random(r)
         val size=listOf(25,50,100,125,200,250,500,750,1000).random(r)
-        val t=size*8.0/rate
-        FigureAsk("Wie viele Sekunden dauert die Übertragung? (1 MB = 8 Mbit)","$size MB bei $rate Mbit/s",t,"s","$size × 8 ÷ $rate = ${num(t)} s")
+        FigureAsk("Wie viele Sekunden dauert die Übertragung? (1 MB = 8 Mbit)","$size MB bei $rate Mbit/s",
+                "$size × 8 ÷ $rate","s")
     }
     else->if(r.nextBoolean()) {
         val (w,h)=listOf(1920 to 1080,1280 to 720,2560 to 1440,1024 to 768,3840 to 2160).random(r)
         val depth=listOf(24,32).random(r)
-        val mib=w.toDouble()*h*depth/8/1024/1024
-        FigureAsk("Wie groß ist das unkomprimierte Bild in MiB? Auf zwei Stellen.","$w × $h Pixel, $depth Bit",mib,"MiB",
-            "$w × $h × $depth ÷ 8 ÷ 1024 ÷ 1024 = ${num(mib)} MiB",.01)
+        FigureAsk("Wie groß ist das unkomprimierte Bild in MiB? Auf zwei Stellen.","$w × $h Pixel, $depth Bit",
+                "$w × $h × $depth ÷ 8 ÷ 1024 ÷ 1024","MiB","Erst Bit in Byte, dann Byte in MiB umrechnen.")
     } else {
         val gb=listOf(2,3,4,6,9,12,15).random(r)
         val rate=listOf(16,50,100,200).random(r)
-        val minutes=gb*8000.0/rate/60
-        FigureAsk("Wie viele Minuten dauert der Download? Auf eine Stelle.","$gb GB bei $rate Mbit/s",minutes,"min",
-            "$gb × 8000 ÷ $rate ÷ 60 = ${num(minutes,1)} min",.06)
+        FigureAsk("Wie viele Minuten dauert der Download? Auf eine Stelle.","$gb GB bei $rate Mbit/s",
+                "$gb × 8000 ÷ $rate ÷ 60","min","8.000 Mbit je GB, 60 Sekunden je Minute.",1)
     }
 }
 
 internal fun raid(r:Random,level:Int):Ask {
     val size=listOf(1,2,4,6,8,10,12).random(r)
     return when(level) {
-        1->if(r.nextBoolean())FigureAsk("Wie viel Speicher ist nutzbar?","RAID 1 aus 2 × $size TB",size.toDouble(),"TB","Spiegelung: nutzbar ist eine Platte, $size TB",0.0)
-            else FigureAsk("Wie viel Speicher ist nutzbar?","RAID 0 aus 2 × $size TB",2.0*size,"TB","Striping ohne Redundanz: 2 × $size = ${2*size} TB",0.0)
+        1->if(r.nextBoolean())FigureAsk("Wie viel Speicher ist nutzbar?","RAID 1 aus 2 × $size TB",
+                "2 × $size ÷ 2","TB","Beide Platten enthalten dieselben Daten.",0)
+            else FigureAsk("Wie viel Speicher ist nutzbar?","RAID 0 aus 2 × $size TB",
+                "2 × $size","TB","Beim Striping ohne Redundanz zählt jede Platte.",0)
         2->{
             val n=r.nextInt(3,9)
-            FigureAsk("Wie viel Speicher ist nutzbar?","RAID 5 aus $n × $size TB",(n-1.0)*size,"TB","Eine Platte für Parität: ($n − 1) × $size = ${(n-1)*size} TB",0.0)
+            FigureAsk("Wie viel Speicher ist nutzbar?","RAID 5 aus $n × $size TB",
+                "($n − 1) × $size","TB","Die Parität benötigt die Kapazität einer Platte.",0)
         }
         else->when(r.nextInt(3)) {
-            0->r.nextInt(4,10).let { n->FigureAsk("Wie viel Speicher ist nutzbar?","RAID 6 aus $n × $size TB",(n-2.0)*size,"TB","Zwei Platten für Parität: ($n − 2) × $size = ${(n-2)*size} TB",0.0) }
-            1->(2*r.nextInt(2,5)).let { n->FigureAsk("Wie viel Speicher ist nutzbar?","RAID 10 aus $n × $size TB",n/2.0*size,"TB","Gespiegelte Paare: $n ÷ 2 × $size = ${n/2*size} TB",0.0) }
+            0->r.nextInt(4,10).let { n->FigureAsk("Wie viel Speicher ist nutzbar?","RAID 6 aus $n × $size TB",
+                "($n − 2) × $size","TB","Die Parität benötigt die Kapazität zweier Platten.",0) }
+            1->(2*r.nextInt(2,5)).let { n->FigureAsk("Wie viel Speicher ist nutzbar?","RAID 10 aus $n × $size TB",
+                "$n ÷ 2 × $size","TB","Pro gespiegeltem Paar zählt eine Platte.",0) }
             else->{
                 val (name,ok)=listOf("RAID 0" to "keine","RAID 1 aus zwei Platten" to "eine","RAID 5" to "eine","RAID 6" to "zwei").random(r)
                 PickAsk("Wie viele Platten dürfen gleichzeitig ausfallen?",name,listOf("keine","eine","zwei","drei"),listOf("keine","eine","zwei","drei").indexOf(ok),"$name verkraftet $ok")
@@ -556,24 +556,25 @@ internal fun raid(r:Random,level:Int):Ask {
 internal fun power(r:Random,level:Int):Ask = when(level) {
     1->if(r.nextBoolean()) {
         val i=listOf(0.5,1.0,1.5,2.0,2.5,4.0,10.0).random(r)
-        FigureAsk("Welche Leistung nimmt das Gerät auf?","230 V, ${num(i)} A",230*i,"W","P = U × I = 230 × ${num(i)} = ${num(230*i)} W")
+        FigureAsk("Welche Leistung nimmt das Gerät auf?","230 V, ${num(i)} A",
+                "230 × ${num(i)}","W","Leistung = Spannung × Stromstärke.")
     } else {
         val p=listOf(46,115,230,460,690,920).random(r)
-        FigureAsk("Welcher Strom fließt?","$p W an 230 V",p/230.0,"A","I = P ÷ U = $p ÷ 230 = ${num(p/230.0)} A")
+        FigureAsk("Welcher Strom fließt?","$p W an 230 V","$p ÷ 230","A","Stromstärke = Leistung ÷ Spannung.")
     }
     2->{
         val p=listOf(60,120,250,400,500,800,1200,2000).random(r)
         val h=listOf(2,4,5,8,10,24).random(r)
-        FigureAsk("Wie viele Kilowattstunden verbraucht das Gerät?","$p W für $h Stunden",p*h/1000.0,"kWh","W = P × t = $p × $h ÷ 1000 = ${num(p*h/1000.0)} kWh")
+        FigureAsk("Wie viele Kilowattstunden verbraucht das Gerät?","$p W für $h Stunden",
+                "$p × $h ÷ 1000","kWh","Wattstunden durch 1.000 teilen.")
     }
     else->{
         val p=listOf(30,45,60,80,120,150,300,450).random(r)
         val h=listOf(8,10,12,24).random(r)
         val d=listOf(220,250,365).random(r)
         val ct=listOf(28,30,32,35,40).random(r)
-        val euro=p*h*d/1000.0*ct/100
-        FigureAsk("Was kostet der Strom im Jahr? In Euro, auf Cent.","$p W, $h h am Tag, $d Tage, $ct ct/kWh",euro,"€",
-            "$p × $h × $d ÷ 1000 = ${num(p*h*d/1000.0)} kWh × ${num(ct/100.0)} € = ${num(euro)} €",.011)
+        FigureAsk("Was kostet der Strom im Jahr? In Euro, auf Cent.","$p W, $h h am Tag, $d Tage, $ct ct/kWh",
+                "$p × $h × $d ÷ 1000 × $ct ÷ 100","€","Jahresverbrauch in kWh mit dem Preis in Euro multiplizieren.")
     }
 }
 
@@ -598,90 +599,88 @@ internal fun rule3(r:Random,level:Int):Ask = when(level) {
     1->{
         val (what,unit)=listOf("Lizenzen" to "€","Druckerpatronen" to "€","Monitore" to "€","Arbeitsstunden" to "€").random(r)
         val a=r.nextInt(2,9); val price=r.nextInt(3,60)*5; val b=r.nextInt(2,15).let { if(it==a)it+1 else it }
-        FigureAsk("$a $what kosten ${num(a*price)} $unit. Was kosten $b $what?","Proportional",b*price.toDouble(),unit,
-            "${num(a*price)} ÷ $a × $b = ${num(b*price)} $unit",0.0)
+        FigureAsk("$a $what kosten ${num(a*price)} $unit. Was kosten $b $what?","Proportional",
+                "${a*price} ÷ $a × $b",unit,"Erst den Einzelpreis berechnen.")
     }
     2->{
         val days=listOf(12,18,24,30,36,48,60).random(r)
         val divisors=(2..12).filter { days%it==0 }
         val a=divisors.random(r); val b=divisors.filter { it!=a }.random(r)
         FigureAsk("$a Techniker brauchen ${days/a} Tage für ein Rollout. Wie viele Tage brauchen $b Techniker?","Antiproportional",
-            days.toDouble()/b,"Tage","${days/a} × $a ÷ $b = ${num(days.toDouble()/b)} Tage")
+                "${days/a} × $a ÷ $b","Tage","Die Arbeit in Personentagen bleibt gleich.")
     }
     else->{
         val per=r.nextInt(2,9)*50
         val a=r.nextInt(2,7); val h=r.nextInt(2,6); val b=r.nextInt(2,9); val k=r.nextInt(2,9)
         val total=a*h*per
         FigureAsk("$a Drucker drucken in $h Stunden ${num(total)} Seiten. Wie viele Seiten drucken $b Drucker in $k Stunden?","Zusammengesetzt",
-            b*k*per.toDouble(),"Seiten","${num(total)} ÷ $a ÷ $h × $b × $k = ${num(b*k*per)} Seiten",0.0)
+                "$total ÷ $a ÷ $h × $b × $k","Seiten","Erst die Leistung je Drucker und Stunde berechnen.",0)
     }
 }
 
 internal fun percent(r:Random,level:Int):Ask = when(level) {
     1->if(r.nextBoolean()) {
         val price=r.nextInt(8,80)*20; val p=listOf(5,10,15,20,25).random(r)
-        FigureAsk("Wie viel Euro beträgt der Rabatt?","${num(price)} € Listenpreis, $p % Rabatt",price*p/100.0,"€","${num(price)} × $p ÷ 100 = ${num(price*p/100.0)} €")
+        FigureAsk("Wie viel Euro beträgt der Rabatt?","${num(price)} € Listenpreis, $p % Rabatt","$price × $p ÷ 100","€")
     } else {
         val net=r.nextInt(4,90)*10
-        FigureAsk("Wie hoch ist der Bruttopreis?","${num(net)} € netto zuzüglich 19 % USt",net*1.19,"€","${num(net)} × 1,19 = ${num(net*1.19)} €")
+        FigureAsk("Wie hoch ist der Bruttopreis?","${num(net)} € netto zuzüglich 19 % USt",
+                "$net × 1,19","€","Brutto sind 119 % vom Nettopreis.")
     }
     2->if(r.nextBoolean()) {
         val net=r.nextInt(4,90)*10
-        FigureAsk("Wie hoch ist der Nettopreis?","${num(net*1.19)} € brutto inkl. 19 % USt",net.toDouble(),"€","${num(net*1.19)} ÷ 1,19 = ${num(net)} €")
+        FigureAsk("Wie hoch ist der Nettopreis?","${num(net*1.19)} € brutto inkl. 19 % USt",
+                "${num(net*1.19)} ÷ 1,19","€","Der Bruttopreis entspricht 119 %.")
     } else {
         val bill=r.nextInt(5,60)*100; val s=listOf(2,3).random(r)
-        FigureAsk("Welcher Betrag wird überwiesen?","Rechnung ${num(bill)} €, $s % Skonto",bill*(1-s/100.0),"€","${num(bill)} × ${num(1-s/100.0)} = ${num(bill*(1-s/100.0))} €")
+        FigureAsk("Welcher Betrag wird überwiesen?","Rechnung ${num(bill)} €, $s % Skonto",
+                "$bill × (100 − $s) ÷ 100","€","Nach Skonto bleiben ${100-s} % zu zahlen.")
     }
     else->if(r.nextBoolean()) {
         val list=r.nextInt(5,40)*100; val rab=listOf(10,15,20).random(r); val s=listOf(2,3).random(r)
-        val pay=list*(1-rab/100.0)*(1-s/100.0)
-        FigureAsk("Welcher Betrag wird überwiesen?","${num(list)} € Liste, $rab % Rabatt, dann $s % Skonto",pay,"€",
-            "${num(list)} × ${num(1-rab/100.0)} × ${num(1-s/100.0)} = ${num(pay)} €")
+        FigureAsk("Welcher Betrag wird überwiesen?","${num(list)} € Liste, $rab % Rabatt, dann $s % Skonto",
+                "$list × ${num(1-rab/100.0)} × ${num(1-s/100.0)}","€","Das Skonto gilt für den bereits rabattierten Betrag.")
     } else {
         val (from,to)=listOf(4 to 5,5 to 6,8 to 10,10 to 12,20 to 25,2 to 3).random(r)
-        val change=(to-from)*100.0/from
-        FigureAsk("Um wie viel Prozent ist die Quote gestiegen?","von $from % auf $to %",change,"%","${to-from} Prozentpunkte ÷ $from × 100 = ${num(change)} %")
+        FigureAsk("Um wie viel Prozent ist die Quote gestiegen?","von $from % auf $to %",
+                "($to − $from) ÷ $from × 100","%","Teile die Änderung durch die Ausgangsquote.")
     }
 }
 
 /** A purchase calculation: list price, discount, cash discount and delivery costs to the purchase price. */
 private fun bezug(r:Random):Ask {
     val list=r.nextInt(10,80)*50; val rab=listOf(5,10,15,20,25).random(r); val s=listOf(2,3).random(r); val bk=r.nextInt(2,20)*5
-    val ziel=list*(1-rab/100.0); val bar=ziel*(1-s/100.0); val bezug=bar+bk
-    return FigureAsk("Wie hoch ist der Bezugspreis?","LEP ${num(list)} €, $rab % Rabatt, $s % Skonto, ${num(bk)} € Bezugskosten",bezug,"€",
-        "${num(list)} − $rab % = ${num(ziel)} − $s % = ${num(bar)} + ${num(bk)} = ${num(bezug)} €",.011)
+    return FigureAsk("Wie hoch ist der Bezugspreis?","LEP ${num(list)} €, $rab % Rabatt, $s % Skonto, ${num(bk)} € Bezugskosten",
+                "$list × ${num(1-rab/100.0)} × ${num(1-s/100.0)} + $bk","€","Bezugskosten erst nach Rabatt und Skonto addieren.")
 }
 /** A sales calculation: purchase price plus overheads plus profit to the cash sales price. */
 private fun verkauf(r:Random):Ask {
     val bezug=r.nextInt(10,60)*20; val hk=listOf(20,25,30,40).random(r); val g=listOf(10,15,20,25).random(r)
-    val self=bezug*(1+hk/100.0); val bar=self*(1+g/100.0)
-    return FigureAsk("Wie hoch ist der Barverkaufspreis?","Bezugspreis ${num(bezug)} €, $hk % Handlungskosten, $g % Gewinn",bar,"€",
-        "${num(bezug)} + $hk % = ${num(self)} + $g % = ${num(bar)} €",.011)
+    return FigureAsk("Wie hoch ist der Barverkaufspreis?","Bezugspreis ${num(bezug)} €, $hk % Handlungskosten, $g % Gewinn",
+                "$bezug × ${num(1+hk/100.0)} × ${num(1+g/100.0)}","€","Den Gewinn auf die Selbstkosten aufschlagen.")
 }
 
 internal fun interest(r:Random,level:Int):Ask = when(level) {
     1->{
         val k=r.nextInt(2,50)*500; val p=listOf(2.0,2.5,3.0,4.0,5.0,6.0).random(r)
-        FigureAsk("Wie viele Zinsen fallen in einem Jahr an?","${num(k)} € zu ${num(p)} %",k*p/100,"€","${num(k)} × ${num(p)} ÷ 100 = ${num(k*p/100)} €")
+        FigureAsk("Wie viele Zinsen fallen in einem Jahr an?","${num(k)} € zu ${num(p)} %","$k × ${num(p)} ÷ 100","€")
     }
     2->{
         val k=r.nextInt(2,40)*1000; val p=listOf(3.0,4.0,4.5,6.0,9.0).random(r); val t=listOf(30,45,60,90,120,180).random(r)
-        val z=k*p*t/36000
-        FigureAsk("Wie viele Zinsen fallen an? (Bankjahr 360 Tage)","${num(k)} € zu ${num(p)} % für $t Tage",z,"€","${num(k)} × ${num(p)} × $t ÷ 36 000 = ${num(z)} €",.011)
+        FigureAsk("Wie viele Zinsen fallen an? (Bankjahr 360 Tage)","${num(k)} € zu ${num(p)} % für $t Tage",
+                "$k × ${num(p)} × $t ÷ 36000","€","360 Banktage und der Prozentfaktor 100 ergeben 36.000.")
     }
     else->{
         val nd=listOf(3,4,5,8,10).random(r); val ak=r.nextInt(2,40)*nd*120
         if(r.nextBoolean()) {
             val n=r.nextInt(1,nd)
-            val rest=ak-n*ak.toDouble()/nd
-            FigureAsk("Welcher Restbuchwert bleibt nach $n Jahren? (linear)","Anschaffung ${num(ak)} €, Nutzungsdauer $nd Jahre",rest,"€",
-                "${num(ak)} − $n × ${num(ak.toDouble()/nd)} = ${num(rest)} €",.011)
+            FigureAsk("Welcher Restbuchwert bleibt nach $n Jahren? (linear)","Anschaffung ${num(ak)} €, Nutzungsdauer $nd Jahre",
+                "$ak − $n × $ak ÷ $nd","€","Ziehe die lineare Abschreibung für $n Jahre ab.")
         } else {
             val month=r.nextInt(2,12)
             val names=listOf("Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember")
-            val first=ak.toDouble()/nd*(13-month)/12
-            FigureAsk("Wie hoch ist die AfA im Anschaffungsjahr? (monatsgenau)","${num(ak)} €, $nd Jahre, gekauft im ${names[month-1]}",first,"€",
-                "${num(ak)} ÷ $nd × ${13-month} ÷ 12 = ${num(first)} €",.011)
+            FigureAsk("Wie hoch ist die AfA im Anschaffungsjahr? (monatsgenau)","${num(ak)} €, $nd Jahre, gekauft im ${names[month-1]}",
+                "$ak ÷ $nd × (13 − $month) ÷ 12","€","Der Kaufmonat zählt mit, also ${13-month} Monate.")
         }
     }
 }
