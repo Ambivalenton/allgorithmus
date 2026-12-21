@@ -157,21 +157,22 @@ fun bundled(context:Context):List<Exercise> {
     }
 }
 
-class Ledger(context:Context):SQLiteOpenHelper(context,"allgorithmus.db",null,2) {
+class Ledger(context:Context):SQLiteOpenHelper(context,"allgorithmus.db",null,3) {
     override fun onCreate(db:SQLiteDatabase) {
         db.execSQL("CREATE TABLE state(k INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
         db.execSQL("CREATE TABLE log(q TEXT, at INTEGER, points INTEGER, ms INTEGER, written INTEGER, aid INTEGER, prediction REAL, due INTEGER, origin TEXT, retry INTEGER)")
         db.execSQL("CREATE TABLE pack(k TEXT PRIMARY KEY, active INTEGER, payload TEXT)")
-        onUpgrade(db,1,2)
+        onUpgrade(db,1,3)
     }
-    /** Version 2 records certainty, the FSRS rating and the new models' forecasts next to the legacy one. */
+    /** Version 2 records certainty, the FSRS rating and the forecasts, version 3 the concept chosen by mistake. */
     override fun onUpgrade(db:SQLiteDatabase,oldVersion:Int,newVersion:Int) {
-        require(oldVersion>=1 && newVersion<=2){"Unbekanntes Format"}
+        require(oldVersion>=1 && newVersion<=3){"Unbekanntes Format"}
         if(oldVersion<2) {
             for(column in listOf("certainty INTEGER NOT NULL DEFAULT 0","grade INTEGER NOT NULL DEFAULT 0",
                 "p_mix REAL NOT NULL DEFAULT -1","p_fsrs REAL NOT NULL DEFAULT -1","p_elo REAL NOT NULL DEFAULT -1"))
                 db.execSQL("ALTER TABLE log ADD COLUMN $column")
         }
+        if(oldVersion<3)db.execSQL("ALTER TABLE log ADD COLUMN mixup TEXT NOT NULL DEFAULT ''")
     }
     fun read()=readableDatabase.rawQuery("SELECT payload FROM state WHERE k=1",null).use {
         if(!it.moveToFirst())return@use Save()
@@ -185,21 +186,21 @@ class Ledger(context:Context):SQLiteOpenHelper(context,"allgorithmus.db",null,2)
             saved.copy(days=dates)
         }
     }
-    /** The complete answer log in order. The newest 4,096 entries feed the legacy network. */
+    /** The complete answer log in order. The column prediction belonged to a former model and is no longer read. */
     fun log(limit:Int=250_000)=readableDatabase.rawQuery(
-        "SELECT q,at,points,ms,written,aid,prediction,due,origin,retry,certainty,grade,p_mix,p_fsrs,p_elo FROM log ORDER BY rowid DESC LIMIT $limit",null).use { c->
+        "SELECT q,at,points,ms,written,aid,due,origin,retry,certainty,grade,p_mix,p_fsrs,p_elo,mixup FROM log ORDER BY rowid DESC LIMIT $limit",null).use { c->
         buildList { while(c.moveToNext())add(Attempt(c.getString(0),c.getLong(1),c.getInt(2),c.getLong(3),
-            c.getInt(4)!=0,c.getInt(5)!=0,c.getDouble(6),c.getLong(7),c.getString(8),c.getInt(9)!=0,
-            c.getInt(10),c.getInt(11),c.getDouble(12),c.getDouble(13),c.getDouble(14))) }.reversed()
+            c.getInt(4)!=0,c.getInt(5)!=0,c.getLong(6),c.getString(7),c.getInt(8)!=0,
+            c.getInt(9),c.getInt(10),c.getDouble(11),c.getDouble(12),c.getDouble(13),c.getString(14))) }.reversed()
     }
     fun write(save:Save,a:Attempt?=null) {
         val db=writableDatabase
         db.beginTransaction()
         try {
             db.execSQL("INSERT OR REPLACE INTO state VALUES(1,?)",arrayOf(save.json()))
-            if(a!=null)db.execSQL("INSERT INTO log(q,at,points,ms,written,aid,prediction,due,origin,retry,certainty,grade,p_mix,p_fsrs,p_elo) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                arrayOf<Any>(a.id,a.at,a.points,a.ms,if(a.written)1 else 0,if(a.aided)1 else 0,a.forecast,a.due,a.origin,if(a.retry)1 else 0,
-                    a.certainty,a.grade,a.mix,a.fsrs,a.elo))
+            if(a!=null)db.execSQL("INSERT INTO log(q,at,points,ms,written,aid,due,origin,retry,certainty,grade,p_mix,p_fsrs,p_elo,mixup) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                arrayOf<Any>(a.id,a.at,a.points,a.ms,if(a.written)1 else 0,if(a.aided)1 else 0,a.due,a.origin,if(a.retry)1 else 0,
+                    a.certainty,a.grade,a.mix,a.fsrs,a.elo,a.mixup))
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
     }

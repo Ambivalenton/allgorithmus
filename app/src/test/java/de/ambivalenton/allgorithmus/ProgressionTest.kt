@@ -33,7 +33,7 @@ class ProgressionTest {
     @Test fun newMaterialStartsBroadAndDueMemoriesComeFirst() {
         val bank=List(1300){i->card.copy(id="q$i",subject="F${i%6}",topic="T${i%42}",family="U$i",skill="K$i",exam=if(i<700)"AP1" else "AP2")}
         fun at(n:Int):Mind {
-            val attempts=bank.take(n).mapIndexed {i,q->Attempt(q.id,DAY,if(i%3==0)0 else 100,5000,false,false,.8,2*DAY,"Reise")}
+            val attempts=bank.take(n).mapIndexed {i,q->Attempt(q.id,DAY,if(i%3==0)0 else 100,5000,false,false,2*DAY,"Reise")}
             return Mind(bank,attempts)
         }
         for(n in listOf(0,60,240,400)) {
@@ -51,10 +51,10 @@ class ProgressionTest {
             if(n==60)check(upper==0)
             if(n==400)check(upper==13 && brain.reviewPercent==90)
         }
-        val errors=List(4){i->Attempt("q0",(402+i)*DAY,0,3000,true,false,.8,(403+i)*DAY,"Quiz")}
+        val errors=List(4){i->Attempt("q0",(402+i)*DAY,0,3000,true,false,(403+i)*DAY,"Quiz")}
         val trained=Mind(bank,at(400).history+errors)
         val planned=trained.plan(bank,10,5,500*DAY)
-        check(planned.first {it.id in trained.last}.id=="q0")
+        check(trained.struggles.first()=="U0" && trained.quick(bank,7,5,500*DAY).any { it.first.id=="q0" && it.second==Motive.SLIP })
         check(planned.count {it.id in trained.last} in 9..10)
         check(Mind(bank,List(100){errors.first()}).ap1Breadth==1)
     }

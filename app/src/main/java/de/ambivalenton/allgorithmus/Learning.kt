@@ -21,6 +21,17 @@ fun shower(subject:String)=Exercise("hagel-$subject",subject,"Fragenhagel","",0,
 /** Five task levels: recall, understanding, application, analysis of a case, evaluation of alternatives. */
 val LevelNames=listOf("Einstieg","Grundlagen","Anwendung","Analyse","Bewertung")
 
+/** Another number set of a calculation: same way, new result. */
+data class Take(val prompt:String,val solution:String,val why:String)
+/** The task behind a number set: "R001#5" belongs to "R001". Learning histories only know the task. */
+val String.task get()=substringBefore('#')
+/** All tasks by id. "R001#5" finds the task R001 with its fifth number set. */
+class Catalogue(private val rows:Map<String,Exercise>):Map<String,Exercise> by rows {
+    constructor(list:List<Exercise>):this(list.associateBy { it.id })
+    override fun get(key:String)=rows[key] ?: key.substringAfter('#',"").toIntOrNull()?.let { k->rows[key.task]?.take(k) }
+    override fun containsKey(key:String)=key in rows || key.task in rows
+}
+
 data class Exercise(
     val id:String, val subject:String, val topic:String, val module:String, val field:Int, val exam:String,
     val skill:String, val family:String, val task:String, val level:Int, val kind:Kind, val prompt:String,
@@ -28,8 +39,16 @@ data class Exercise(
     val aliases:List<String> = emptyList(), val criteria:List<List<String>> = emptyList(), val unit:String="",
     val tolerance:Double=0.0, val tags:List<String> = emptyList(), val source:String="", val recall:String=prompt,
     val exhibit:Exhibit?=null, val promptPattern:String="", val optionFeedback:List<String> = emptyList(),
-    val dossier:Dossier?=null, val pitfall:String=""
+    val dossier:Dossier?=null, val pitfall:String="", val takes:List<Take> = emptyList()
 ) {
+    /** The same task with number set [k], stored under "id#k". Set 0 is the printed one. */
+    fun take(k:Int):Exercise {
+        if(takes.isEmpty())return this
+        val n=Math.floorMod(k,takes.size+1)
+        val t=if(n==0)return copy(id="$id#0",takes=emptyList()) else takes[n-1]
+        return copy(id="$id#$n",prompt=t.prompt,recall=t.prompt,solution=t.solution,why=t.why,
+            aliases=if(kind==Kind.TERM)listOf(t.solution) else aliases,takes=emptyList())
+    }
     internal val promptStart=prompt.lineSequence().first().trim().split(Regex("\\s+"),limit=5)
         .take(4).joinToString(" ").lowercase()
     val choice get()=options.isNotEmpty()
@@ -44,12 +63,7 @@ data class Exercise(
     val levelName get()=LevelNames[level-1]
 }
 
-/**
- * Due reviews come first, but at least every tenth question is new. In the learner simulation
- * (LearningOutcomeTest) a share growing from 30 to 70 % left no more knowledge than random picks,
- * because fading memories piled up. With 90 % the planner keeps up with a Leitner box on every
- * tested exam horizon and still meets a quarter more of the material.
- */
+/** Due reviews come first, but at least every tenth question is new. */
 const val REVIEW_SHARE=.9
 
 /** Keep the priority within each lane while looking ahead for a different formulation. */
@@ -157,15 +171,17 @@ fun evaluate(q:Exercise,raw:String,picks:Set<Int> = emptySet()):Grade {
     }
 }
 
-/** One answer. [forecast] is the legacy network's shadow estimate, [mix], [fsrs] and [elo] the new models'. */
+/**
+ * One answer. [mix], [fsrs] and [elo] are the forecasts made before it. [mixup] is the family of the concept
+ * that was chosen by mistake.
+ */
 data class Attempt(val id:String,val at:Long,val points:Int,val ms:Long,val written:Boolean,val aided:Boolean,
-                   val forecast:Double,val due:Long,val origin:String,val retry:Boolean=false,
-                   val certainty:Int=0,val grade:Int=0,val mix:Double=-1.0,val fsrs:Double=-1.0,val elo:Double=-1.0) {
+                   val due:Long,val origin:String,val retry:Boolean=false,
+                   val certainty:Int=0,val grade:Int=0,val mix:Double=-1.0,val fsrs:Double=-1.0,val elo:Double=-1.0,val mixup:String="") {
     val outcome get()=if(points>=100 && !aided)1.0 else 0.0
 }
-data class Prediction(val probability:Double,val seconds:Int,val evidence:Int)
 /** Why the quick round picked an exercise. */
-enum class Motive(val title:String) { SLIP("Fehler von zuletzt"), GAP("Schwachstelle"), DUE("Wiederholung"), FRESH("Neu") }
+enum class Motive(val title:String) { SLIP("Fehler von zuletzt"), MIXUP("Verwechslung"), GAP("Schwachstelle"), DUE("Wiederholung"), FRESH("Neu") }
 /** Memory of a group of task families: sure (at least 90 % recall), fading, and all of them. */
 data class Mastery(val families:Int=0,val sure:Int=0,val fading:Int=0) {
     val share get()=if(families==0)0f else sure.toFloat()/families
@@ -185,13 +201,9 @@ data class Gap(val label:String,val count:Int,val errors:Int,val slow:Boolean,va
 }
 private data class Observation(val q:Exercise,val a:Attempt) {
     val quality=a.points/100.0*(if(a.aided).55 else if(q.choice && !a.written).82 else 1.0)
-    val weight=if(a.retry).18 else if(q.open).22 else 1.0
 }
 
-/**
- * Learner state. [brain] (FSRS, Elo, mixer) schedules and selects. The small legacy network is
- * replayed causally as before, but only as a shadow forecast for the diagnosis screen.
- */
+/** Learner state: the answers so far and the [brain] (FSRS, Elo, mixer) that schedules and selects. */
 class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>,previous:Mind?,archive:Map<String,Attempt>,log:List<Attempt>,
                                showers:List<Exercise>) {
     /** [showers] are the quick rounds, one per subject. They can be dealt but never enter the learning plan. */
@@ -199,9 +211,15 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         this(bank,history,null,archive,log,showers)
     fun after(a:Attempt)=Mind(bank,(history+a).takeLast(4096),this,emptyMap(),emptyList(),showers)
     val showers:List<Exercise> =showers
-    val byId:Map<String,Exercise> =previous?.byId ?: (bank+showers).associateBy { it.id }
+    val byId:Map<String,Exercise> =previous?.byId ?: Catalogue(bank+showers)
     val brain:Brain =previous?.brain?.copy()?.also { b-> history.lastOrNull()?.let { a->byId[a.id]?.let { b.observe(it,a) } } }
         ?: Brain.replay(byId,log)
+    /** The family of every workplace concept by learning module and name, to recognise mix-ups. */
+    private val concepts:Map<String,String> =previous?.concepts ?: bank.filter { it.kind==Kind.SINGLE && "-G" in it.id }
+        .associate { it.module+"/"+it.solution to it.family }
+    /** The concept behind a wrong choice, as long as it has a family of its own. */
+    fun mixup(q:Exercise,picks:Collection<Int>)=picks.filter { it !in q.right }
+        .firstNotNullOfOrNull { i->q.options.getOrNull(i)?.let { concepts[q.module+"/"+it] } }?.takeIf { it!=q.family }.orEmpty()
     val last:Map<String,Attempt> =if(previous==null)archive+history.associateBy {it.id}
         else previous.last+(history.last().id to history.last())
     val ap1Breadth by lazy { last.keys.count {byId[it]?.exam=="AP1" && !it.startsWith("local-")} }
@@ -209,7 +227,7 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
     val reviewPercent get()=(REVIEW_SHARE*100).roundToInt()
     fun dueCount(now:Long)=brain.traces().count { (family,t)->t.due<=now && family in liveFamilies }
     private val liveFamilies by lazy { bank.mapTo(hashSetOf()) { it.family } }
-    fun forecast(q:Exercise,now:Long,written:Boolean=true)=brain.forecast(q,now,written,predict(q,now,written).probability)
+    fun forecast(q:Exercise,now:Long,written:Boolean=true)=brain.forecast(q,now,written)
     /** Families due for review, counted per subject: the planets of the map show them. */
     fun dueBySubject(now:Long):Map<Subject,Int> {
         val out=HashMap<Subject,Int>()
@@ -220,110 +238,14 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         }
         return out
     }
-    private val seen=ArrayList<Observation>()
-    private val random=Random(311)
-    private val layer=Array(12) { DoubleArray(20) { random.nextDouble(-.37,.37) } }
-    private val head=DoubleArray(12)
-    private var bias=0.0
-    private val replay=ArrayList<Pair<DoubleArray,Observation>>()
-    private fun flag(b:Boolean)=if(b)1.0 else 0.0
-    // Estimate retention at the current interval. Only earlier attempts are available during replay.
-    private val prior=hashMapOf<String,Attempt>()
-    private fun retention(last:Attempt?,now:Long):Double {
-        if(last==null || last.points<100 || last.aided)return 0.0
-        val ratio=(now-last.at).coerceAtLeast(0L).toDouble()/(last.due-last.at).coerceAtLeast(600000L)
-        return .85.pow(ratio)
-    }
-    private fun inputs(q:Exercise,now:Long,written:Boolean):DoubleArray {
-        var mass=.42
-        var gain=0.0
-        var seconds=.6
-        var valid=.6
-        val support=hashSetOf<String>()
-        var raw=0.0
-        var speed=0.0
-        for(i in seen.lastIndex downTo max(0,seen.size-96)) {
-            val e=seen[i]
-            val old=e.q
-            val age=max(0.0,(now-e.a.at)/DAY.toDouble())
-            val shared=q.skill==old.skill
-            val sim=3.0*flag(shared)+1.55*flag(q.topic==old.topic)+.55*flag(q.subject==old.subject)+
-                .8*flag(q.task==old.task)+.9*flag(q.kind==old.kind)+.7*flag(q.calculation && old.calculation)+
-                .5*flag(written==e.a.written)+.42*q.tags.count { it in old.tags }-abs(q.level-old.level)*.38
-            val w=exp(sim-5.8-age/18)*e.weight
-            mass+=w
-            gain+=w*(e.quality-.7)
-            if(e.a.written)raw+=w*(e.quality-.7)
-            if((shared || old.topic==q.topic) && !e.a.retry && !old.open && age<35)support+=old.family
-            if(e.a.ms in 1500L..900000L && e.a.points==100 && !e.a.aided && !e.a.retry && e.a.written==written) {
-                val ratio=(e.a.ms/1000.0/old.seconds).coerceIn(.35,3.0)
-                valid+=w; seconds+=w*ratio; speed+=w*(ratio-1.0)
-            }
-        }
-        return doubleArrayOf(gain/mass,raw/mass,speed/valid,flag(written),q.level/5.0,flag(q.calculation),
-            flag(q.kind==Kind.TERM),flag(q.kind==Kind.MULTI),flag(q.open),flag("mehrstufig" in q.tags),
-            flag("Einheiten" in q.tags),flag("Prozent" in q.tags),flag("Belegauswahl" in q.tags || "Anlage" in q.tags),
-            flag("Praxisfall" in q.tags),min(1.0,q.prompt.length/250.0),flag(q.exam=="AP1"),
-            flag(q.exam=="AP2"),q.field/12.0,1.0,retention(prior[q.id],now),seconds/valid,support.size.toDouble())
-    }
-    private fun hidden(x:DoubleArray)=DoubleArray(layer.size) { i->
-        var sum=0.0
-        for(j in layer[i].indices)sum+=layer[i][j]*x[j]
-        tanh(sum)
-    }
-    private fun read(x:DoubleArray,h:DoubleArray):Double {
-        var z=1.38-1.25*x[4]-.32*x[3]+2.7*x[0]+.5*x[1]+.65*x[19]+bias
-        for(i in h.indices)z+=h[i]*head[i]
-        return 1/(1+exp(-z))
-    }
-    private fun adapt(x:DoubleArray,e:Observation,rate:Double) {
-        val h=hidden(x)
-        val delta=rate*e.weight*(e.quality-read(x,h))
-        bias=(bias+delta).coerceIn(-.8,.8)
-        for(i in head.indices) {
-            val d=delta*head[i]*(1-h[i]*h[i])
-            head[i]=(head[i]*.999+delta*h[i]).coerceIn(-.8,.8)
-            for(j in layer[i].indices)layer[i][j]=(layer[i][j]+d*x[j]).coerceIn(-1.0,1.0)
-        }
-    }
-    private fun observe(a:Attempt) {
-        val q=byId[a.id] ?: return
-        val x=inputs(q,a.at,a.written)
-        val e=Observation(q,a)
-        adapt(x,e,.043)
-        if(replay.size>=8) {
-            val index=Random(311 xor replay.size).nextInt(replay.size)
-            replay[index].let { adapt(it.first,it.second,.012) }
-        }
-        seen+=e
-        replay+=x to e
-        prior[q.id]=a
-    }
-    init {
-        // Sliding window with a 128-example stride. Copy only learned parameters and
-        // immutable observations. Rebase periodically so reloads reproduce the same state.
-        val start=((history.size-512).coerceAtLeast(0)+127)/128*128
-        if(previous!=null && previous.history.size<4096 && history.size-start==previous.seen.size+1) {
-            for(i in layer.indices)previous.layer[i].copyInto(layer[i])
-            previous.head.copyInto(head)
-            bias=previous.bias
-            seen.addAll(previous.seen)
-            replay.addAll(previous.replay)
-            prior.putAll(previous.prior)
-            observe(history.last())
-        } else history.drop(start).forEach(::observe)
-    }
-    fun predict(q:Exercise,now:Long,written:Boolean=true):Prediction {
-        val x=inputs(q,now,written)
-        return Prediction(read(x,hidden(x)),(x[20]*q.seconds).roundToInt(),x[21].toInt())
-    }
-    fun record(q:Exercise,g:Grade,ms:Long,written:Boolean,aided:Boolean,origin:String,now:Long,certainty:Int=0):Attempt {
-        val previous=last[q.id]
+    private val seen by lazy { history.takeLast(512).mapNotNull { a->byId[a.id]?.let { Observation(it,a) } } }
+    fun record(q:Exercise,g:Grade,ms:Long,written:Boolean,aided:Boolean,origin:String,now:Long,certainty:Int=0,mixup:String=""):Attempt {
+        val previous=last[q.id.task]
         val retry=previous!=null && now-previous.at<600000
         val f=forecast(q,now,written)
         val grade=rating(g.score,aided,written,certainty,q.open,ms,expectedSeconds(q,written))
-        val due=if(retry)previous!!.due else brain.schedule(q,now,grade,g.score).second
-        return Attempt(q.id,now,g.score,ms,written,aided,f.net,due,origin,retry,certainty,grade,f.mix,f.fsrs,f.elo)
+        val due=if(retry)previous!!.due else brain.schedule(q,now,grade,g.score).due
+        return Attempt(q.id.task,now,g.score,ms,written,aided,due,origin,retry,certainty,grade,f.mix,f.fsrs,f.elo,if(g.correct)"" else mixup)
     }
     val gaps:List<Gap> by lazy {
         val recent=seen.takeLast(150).asReversed().filterNot { it.a.retry || it.q.open }
@@ -364,9 +286,19 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         }
         out.toList()
     }
+    /** Concepts chosen by mistake in place of another one and not answered since, newest first. */
+    val mixups:List<String> by lazy {
+        val settled=hashSetOf<String>()
+        val out=LinkedHashSet<String>()
+        for(a in history.takeLast(200).asReversed()) {
+            if(a.mixup.isNotEmpty() && a.mixup !in settled)out+=a.mixup
+            byId[a.id]?.let { settled+=it.family }
+        }
+        out.toList()
+    }
     /**
      * A short round aimed at weak spots: unresolved mistakes first, asked as a sibling variant where the family has one,
-     * then the largest gaps, then due reviews and well-dosed new tasks from the regular plan. It opens and closes with the
+     * with the concept it was mixed up with next to it (telling similar things apart, Kang & Pashler 2012), then the largest gaps, then due reviews and well-dosed new tasks from the regular plan. It opens and closes with the
      * most likely successes; the hard part sits in the middle.
      */
     fun quick(pool:List<Exercise>,count:Int,seed:Int,now:Long,recall:Boolean=false,goals:Goals=Goals()):List<Pair<Exercise,Motive>> {
@@ -379,6 +311,10 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         for(family in struggles) {
             if(chosen.size>=(count*3+3)/7)break
             families[family]?.let { chosen[family]=variant(it) to Motive.SLIP }
+        }
+        for(family in mixups) {
+            if(chosen.size>=(count*4+3)/7)break
+            if(family !in chosen)families[family]?.let { chosen[family]=variant(it) to Motive.MIXUP }
         }
         for(gap in gaps) {
             if(chosen.size>=(count*5+3)/7)break

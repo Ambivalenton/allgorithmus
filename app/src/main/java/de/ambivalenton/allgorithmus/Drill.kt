@@ -73,9 +73,9 @@ private val modeGlyphs=mapOf(Mode.ADAPT to 21,Mode.RANDOM to G.DICE,Mode.MARKS t
 @Composable private fun modeTone(m:Mode)=when(m) {
     Mode.ADAPT->Iris; Mode.RANDOM->Volt; Mode.MARKS->Honey; Mode.ERRORS->Rose; Mode.OWN->Lime; Mode.CASE->Flare
 }
+private val weakMotives=setOf(Motive.SLIP,Motive.MIXUP,Motive.GAP)
 /** The colours of the game's seals: a mistake returns as a rematch, a gap is the learning focus. */
-@Composable internal fun motiveTone(m:Motive)=when(m) { Motive.SLIP->Rose; Motive.GAP->Flare; Motive.DUE->Honey; Motive.FRESH->Sea }
-private val motiveGlyphs=mapOf(Motive.SLIP to 20,Motive.GAP to G.TARGET,Motive.DUE to G.TIME,Motive.FRESH to 8)
+@Composable internal fun motiveTone(m:Motive)=when(m) { Motive.SLIP->Rose; Motive.MIXUP->Iris; Motive.GAP->Flare; Motive.DUE->Honey; Motive.FRESH->Sea }
 private val light @Composable get()=Night.luminance()>.5f
 
 @Composable fun Quiz(vm:Cabin,lab:()->Unit) {
@@ -183,7 +183,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
 @Composable private fun QuickCard(plan:List<Pair<Exercise,Motive>>,due:Int,pace:Pace,ready:Boolean,compact:Boolean=false,minimal:Boolean=false,start:()->Unit) {
     val shape=RoundedCornerShape(28.dp)
     val calm=LocalCalm.current
-    val weak=plan.count { it.second==Motive.SLIP || it.second==Motive.GAP }
+    val weak=plan.count { it.second in weakMotives }
     val title=when {
         plan.isEmpty()->"Noch keine Aufgaben"
         weak>0->"Deine Schwachpunkte"
@@ -193,7 +193,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
     // The clock budget is generous; a typical answer takes about 60 % of it, and never more than the clock allows.
     val seconds=plan.sumOf { (q,_)->if(pace==Pace.OFF)q.seconds*.6 else min(q.seconds*.6,q.seconds*pace.factor) }
     val minutes=ceil(seconds/60).toInt().coerceAtLeast(1)
-    val focus=plan.filter { it.second==Motive.SLIP || it.second==Motive.GAP }.map { it.first.topic }.distinct().take(3)
+    val focus=plan.filter { it.second in weakMotives }.map { it.first.topic }.distinct().take(3)
     // On short screens the bar alone tells the mix, so the quiz settings and the start button keep their room.
     val tight=compact || androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
     Column(Modifier.fillMaxWidth().clip(shape).background(Panel.copy(.82f)).border(1.dp,Milk.copy(.1f),shape)

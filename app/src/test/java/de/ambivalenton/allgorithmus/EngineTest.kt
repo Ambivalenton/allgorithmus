@@ -14,9 +14,9 @@ class EngineTest {
         val model=Mind(bank,attempts)
         check(model.gaps.any {it.label=="Bilanzen"})
         val member=bank.last()
-        val p=model.predict(member,now)
-        check(p.evidence==13 && p.probability<fresh.predict(member,now).probability)
-        check(p==Mind(bank,attempts).predict(member,now))
+        // Thirteen mistakes in the same topic lower the forecast for a task never seen.
+        val p=model.forecast(member,now)
+        check(p.mix<fresh.forecast(member,now).mix && p==Mind(bank,attempts).forecast(member,now))
         val deck=model.plan(bank,10,23,now)
         check(deck.size==10 && deck.distinct().size==10 && deck.any { it.id !in model.last })
         check(model.record(q,Grade(0),1000,false,false,"Quiz",now).due==now+600000)
@@ -30,7 +30,7 @@ class EngineTest {
         val repeated=Mind(listOf(q),listOf(a)).record(q,Grade(100),5000,true,false,"Probe",10000L)
         check(repeated.retry && repeated.due==a.due)
         val learned=Mind(listOf(q),listOf(a))
-        check(learned.predict(q,DAY).probability>learned.predict(q,20*DAY).probability)
+        check(learned.forecast(q,DAY).mix>learned.forecast(q,20*DAY).mix)
         repeat(675) { i->
             val row=bank[i%bank.size]
             val now=i*600001L
@@ -40,7 +40,7 @@ class EngineTest {
             check(before.history.size==i)
             if(i in listOf(1,63,511,512,513,640,674)) {
                 val cold=Mind(bank,brain.history)
-                check(cold.predict(row,now)==brain.predict(row,now))
+                check(cold.forecast(row,now)==brain.forecast(row,now))
                 check(cold.plan(bank,12,74,now)==brain.plan(bank,12,74,now))
             }
         }
@@ -63,25 +63,62 @@ class EngineTest {
         }
         check(nextTime(winter,150).hour==3)
     }
-    @Test fun examDatesPullFadingMemoriesForward() {
-        val t=Trace(20.0,5.0,0L,20*DAY,2,0,3)
-        check(Brain.examUrgency(t,10*DAY,null)==0.0)
-        check(Brain.examUrgency(t,10*DAY,80*DAY)==0.0)
-        check(Brain.examUrgency(t,2*DAY,25*DAY)==0.0)
-        val urgent=Brain.examUrgency(t,10*DAY,25*DAY)
-        check(urgent in .05..0.25){"$urgent"}
-        check(Brain.examUrgency(Trace(900.0,5.0,0L,900*DAY,6,0,3),10*DAY,25*DAY)==0.0)
-        // Through the planner: a memory that is not due yet is pulled forward only with an exam ahead.
-        val bank=listOf(q.copy(id="a",family="a",skill="a",exam="AP1"),q.copy(id="b",family="b",skill="b",exam="AP1"))
-        val log=listOf(0L,3*DAY,12*DAY).map { at->Attempt("a",at,100,9000,true,false,.5,0,"Quiz",grade=3) }
+    @Test fun theLastDaysCountForExamDayAlone() {
+        val bank=List(12){ i->q.copy(id="m$i",family="m$i",skill="m$i",topic="T$i",exam="AP1") }
+        // m0 is solid, m1 was learned two days ago and will fade before the exam, the rest is new.
+        val log=listOf(0L,3*DAY,20*DAY).map { at->Attempt("m0",at,100,9000,true,false,0,"Quiz",grade=3) }+
+            Attempt("m1",28*DAY,100,9000,true,false,0,"Quiz",grade=3)
         val mind=Mind(bank,log)
-        val now=20*DAY
-        val trace=mind.brain.trace("a")!!
-        check(trace.due>now+5*DAY){"${trace.due/DAY.toDouble()}"}
-        check(mind.brain.plan(bank,1,7,now,reviewShare=1.0).single().id=="b")
-        check(mind.brain.plan(bank,1,7,now,reviewShare=1.0,exam={now+20*DAY}).single().id=="a")
+        val now=30*DAY
+        val exam=now+9*DAY
+        check(mind.brain.trace("m0")!!.due>now && mind.brain.trace("m1")!!.due>now)
+        fun gain(i:Int)=mind.brain.gain(bank[i],now,exam)
+        check(gain(5)>gain(1) && gain(1)>gain(0) && gain(0)>=0)
+        // Without a date nothing is due, so every place goes to new material. With one, m1 competes and m0 comes last.
+        check(mind.brain.plan(bank,10,7,now).none { it.id=="m0" || it.id=="m1" })
+        val dated=mind.brain.plan(bank,11,7,now,exam={exam}).map { it.id }
+        check("m1" in dated && "m0" !in dated){"$dated"}
+        // A task answered minutes ago rests, however much another look would add.
+        check(mind.brain.plan(bank,10,7,28*DAY+60_000,exam={exam}).none { it.id=="m1" })
         check(Goals(ap1=30,ap2=90).examDay(bank[0],20)==30L && Goals(ap1=10,ap2=90).examDay(bank[0],20)==null)
         check(Goals(ap1=10,ap2=90).examDay(q,20)==90L)
+    }
+    @Test fun theModelLearnsHowLongThisPersonKeepsThings() {
+        val bank=List(60){ i->q.copy(id="h$i",family="h$i",skill="h$i") }
+        fun after(correct:(Int)->Boolean)=Mind(bank,bank.flatMapIndexed { i,row->listOf(
+            Attempt(row.id,i*60_000L,100,9000,true,false,0,"Quiz",grade=3),
+            Attempt(row.id,8*DAY+i*60_000L,if(correct(i))100 else 0,9000,true,false,0,"Quiz",grade=if(correct(i))3 else 1)) }
+            .sortedBy { it.at }).brain
+        val steady=after { true }
+        val quick=after { it%3==0 }
+        check(Brain().hold==1.0 && steady.hold>1.5 && quick.hold<.5){"${steady.hold} ${quick.hold}"}
+        // Whoever forgets faster sees the same memory again sooner.
+        check(steady.trace("h0")!!.let { it.due-it.last }>quick.trace("h0")!!.let { it.due-it.last }*2)
+        check(steady.holdEvidence==60)
+    }
+    @Test fun mixedUpConceptsReturnInTheQuickRound() {
+        val names=listOf("RAM","Cache","SSD","HDD")
+        val terms=names.mapIndexed { i,name->q.copy(id="A01-G0$i",module="A01",topic="Rechner",family="A01.$i",skill="A01.$i",kind=Kind.SINGLE,
+            solution=name,options=names,right=setOf(i),criteria=listOf(listOf(name)),unit="") }
+        val bank=terms+List(30){ q.copy(id="z$it",family="z$it",skill="z$it",topic="Z$it") }
+        val fresh=Mind(bank,emptyList())
+        check(fresh.mixup(terms[0],setOf(1))=="A01.1" && fresh.mixup(terms[0],setOf(0)).isEmpty())
+        val slip=fresh.after(fresh.record(terms[0],Grade(0),4000,false,false,"Quiz",DAY,mixup=fresh.mixup(terms[0],setOf(1))))
+        check(slip.mixups==listOf("A01.1"))
+        val round=slip.quick(bank,7,3,2*DAY).associate { it.first.family to it.second }
+        check(round["A01.0"]==Motive.SLIP && round["A01.1"]==Motive.MIXUP)
+        val settled=slip.after(slip.record(terms[1],Grade(100),4000,false,false,"Quiz",2*DAY))
+        check(settled.mixups.isEmpty())
+    }
+    @Test fun numberSetsKeepOneHistory() {
+        val sets=q.copy(id="R1",prompt="2 × 3 = ?",solution="6",why="2 × 3 = 6",takes=listOf(Take("4 × 5 = ?","20","4 × 5 = 20"),Take("7 × 8 = ?","56","7 × 8 = 56")))
+        val mind=Mind(listOf(sets),emptyList())
+        check(mind.byId.getValue("R1#0").solution=="6" && mind.byId.getValue("R1#2").solution=="56" && mind.byId["R1#4"]!!.solution=="20")
+        check("R1#1" in mind.byId && "R2#1" !in mind.byId && mind.byId["x#y"]==null)
+        val row=sets.take(1)
+        check(evaluate(row,"20").correct && !evaluate(row,"6").correct && row.family==sets.family)
+        val after=mind.after(mind.record(row,Grade(100),5000,true,false,"Quiz",DAY))
+        check(after.last.keys==setOf("R1") && after.brain.lastSeen("R1")==DAY)
     }
     @Test fun newMaterialIsInterleavedAcrossTopics() {
         val pool=List(30){ i->q.copy(id="n$i",family="n$i",skill="n$i",topic="T${i/10}",subject="F${i/10}") }
