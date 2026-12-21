@@ -2,7 +2,7 @@
 
 # Allgorithmus
 
-Prüfungstraining für **Kaufleute für Digitalisierungsmanagement**, gebaut als endloses Kartenspiel durch Sternsysteme. Jede Karte ist eine Prüfungsaufgabe, jede richtige Antwort gibt Schub. Dazu gibt es ein Quiz für fünf Minuten zwischendurch. 3.456 eigene Aufgaben für AP1 und AP2, jede mit Begründung.
+Prüfungstraining für **Kaufleute für Digitalisierungsmanagement**, gebaut als endloses Kartenspiel durch Sternsysteme. Jede Karte ist eine Prüfungsaufgabe, jede richtige Antwort gibt Schub. Dazu gibt es ein Quiz für fünf Minuten zwischendurch. 3.890 eigene Aufgaben für AP1 und AP2, jede mit Begründung.
 
 **[Aktuelle APK herunterladen](https://github.com/Ambivalenton/allgorithmus/releases/latest)** (Datei `Allgorithmus-<Version>.apk`, mit Release-Notes und SHA-256-Prüfsumme) · [Website ansehen](https://ambivalenton.github.io/allgorithmus/)
 

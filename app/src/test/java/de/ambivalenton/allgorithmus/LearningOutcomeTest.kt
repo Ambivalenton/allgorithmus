@@ -39,7 +39,7 @@ class LearningOutcomeTest {
         fun studied(family:String)=family in half
         fun answer(q:Exercise,now:Long,dice:Random):Boolean {
             val known=know(q,now).let { if(q.choice)it else it.pow(1.4) }
-            val guess=when { !q.choice->0.0; q.kind==Kind.MULTI->1/6.0; else->.25 }
+            val guess=when { !q.choice->0.0; q.kind==Kind.MULTI->1/6.0; q.kind==Kind.TRUTH->.5; else->.25 }
             val correct=dice.nextDouble()<guess+(1-guess)*known
             // Feedback follows every answer. A hard but successful retrieval strengthens memory the most.
             val before=half[q.family]
@@ -136,7 +136,7 @@ class LearningOutcomeTest {
         val bank=bundled(RuntimeEnvironment.getApplication())
         if(bank.isEmpty())return
         val pool=bank.filter { it.exam=="AP1" && !it.open }
-        val learners=0 until 6
+        val learners=0 until 30
         val days=43
         fun mean(runs:List<Outcome>,f:(Outcome)->Double)=runs.map(f).average()*100
         val dated=learners.map { run(pool,Policy.APP,it,days,gap=1,goals=Goals(ap1=(days+1).toLong())) }

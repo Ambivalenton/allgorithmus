@@ -55,7 +55,7 @@ private val RocketSpill=88.dp
             AllgorithmusMark()
             Column(Modifier.weight(1f)) {
                 Title("Allgorithmus",18)
-                Copy("Lernflug für KDM-Azubis",size=12)
+                Copy("Lern-App für KDM-Azubis",size=12)
             }
             Knob(G.FLAG,"Logbuch: Rekorde, Rangliste und Anleitung"){log=true}
             Knob(2,"Lernprofil und Pakete",Iris){vm.profilePage=0;lab()}
@@ -130,7 +130,6 @@ private val RocketSpill=88.dp
                 }
             }
         }
-        AnimatedContent(tour,label="Flugtext") { Text(it.text,color=Haze,fontSize=13.sp,maxLines=1) }
         Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy && open,accent,23){vm.launch(pilot,tour)}
         if(!vm.hasGame)Copy("In diesem Build kannst du über das Lernprofil eigene Pakete ins Quiz laden.",size=12)
     }
@@ -153,18 +152,13 @@ private val RocketSpill=88.dp
                             Glyph(G.CALENDAR,Volt)
                             Column(Modifier.weight(1f)) {
                                 Text(if(days==0L)"$name ist heute" else "$name in $days Tagen",color=Volt,fontWeight=FontWeight.Bold,fontSize=16.sp)
-                                Copy("Die Lernplanung gewichtet die Prüfungsbereiche danach.",size=12)
                             }
                         }
                     }
                     DailyBadge(s){ close();vm.profilePage=0;lab() }
                     Standings(s)
                 } else {
-                    Copy("Die Reise hat kein Ende. Jedes System hat zwei Planeten und eine Sonne, und mit jedem System steigen die Ziele. Du fliegst, bis die letzte Hülle bricht.",Milk,14)
-                    Copy("Auf jedem Halt erreichst du mit vier Zügen eine Punktzahl. Jede Karte ist eine Prüfungsaufgabe. Schub = Energie × Multiplikator. Schwere Formate wie Freitext oder Rechnen bringen mehr.",Milk,14)
-                    Copy("Mit der Zeit wird es härter: Eine Uhr läuft mit, es kommen mehr Aufgaben ohne Antwortvorgaben, und Rivalen bringen zwei Regeln mit. In jedem vierten System wartet die Prüfungskommission.",Milk,14)
-                    Copy("Richtige Antworten in Folge bauen eine Serie auf: Die zweite gibt Multiplikator ×1,5, ab der dritten ×2. Ein Fehler setzt die Serie zurück, und die Aufgabe kommt später als Revanche zurück.",Milk,14)
-                    Copy("Im Shop kaufst du Module. Sie wirken von links nach rechts und verstärken sich gegenseitig. Jedes Modul erklärt einen Fachbegriff.",Milk,14)
+                    HowTo()
                 }
             }
         }
@@ -177,8 +171,8 @@ private val RocketSpill=88.dp
     Tile(pad=14) {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
             for((label,value,tone) in listOf(Triple("Weitestes System",if(m.endless>0)"${m.endless}" else "–",Iris),
-                Triple("Bester Schub",if(m.bestIgnition>0)short(m.bestIgnition) else "–",Honey),
-                Triple("Flüge","${m.runs}",Sea))) {
+                Triple("Beste Karte",if(m.bestIgnition>0)short(m.bestIgnition) else "–",Honey),
+                Triple("Reisen","${m.runs}",Sea))) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants=true){},horizontalAlignment=Alignment.CenterHorizontally) {
                     Digit(value,22,tone)
                     Text(label,color=Haze,fontWeight=FontWeight.Medium,fontSize=12.sp,maxLines=1)

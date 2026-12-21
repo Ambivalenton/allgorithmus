@@ -16,10 +16,10 @@ import kotlin.random.Random
     OTTA("Otta","Otter mit Münze","Zinsdeckel 10, startet aber ohne Funken.",Unlock("An 5 Tagen gelernt",days=5))
 }
 /** Every flight is endless: systems keep coming until the last hull is gone. Only the start differs. */
-@Serializable enum class Tour(val title:String,val text:String) {
-    ENDLESS("Endlosflug","Ohne Ende · jedes System schwerer"),
-    DAILY("Tagesflug","Endlos mit festem Tages-Seed"),
-    TRIAL("Probeflug","Feste Startbedingungen und Hinweise von Ada")
+@Serializable enum class Tour(val title:String) {
+    ENDLESS("Endlosreise"),
+    DAILY("Tagesreise"),
+    TRIAL("Probereise")
 }
 /** Every fourth system ends with the examination board instead of a rival. */
 const val EXAM_EVERY=4
@@ -31,26 +31,30 @@ const val EXAM_EVERY=4
     MULTI("Mehrfachwahl",45,2,"Violett",20,1,28),
     NUMBER("Rechnen",50,3,"Orange",25,1,26),
     TYPED("Getippt",60,3,"Grün",30,1,24),
-    FREE("Freitext",80,4,"Rot",35,2,18);
-    val typed get()=this!=CHOICE && this!=MULTI
+    FREE("Freitext",80,4,"Rot",35,2,18),
+    /** One statement, no clock, the fewest points. */
+    TRUTH("Wahr oder falsch",20,1,"Türkis",15,1,5),
+    /** The energy counts for every right answer within ten seconds. */
+    RUSH("Fragenhagel",10,2,"Pink",15,1,G.TIME);
+    val typed get()=this==GAP || this==NUMBER || this==TYPED || this==FREE
 }
 @Serializable enum class Seal(val title:String,val hint:String) {
     NONE("",""),
-    FOCUS("Lernfokus","Deine schwächste Fertigkeit · Multiplikator ×2"),
-    DUE("Fällig","Kurz vor dem Vergessen · +2 Funken bei Erfolg"),
-    REMATCH("Revanche","Hier lagst du falsch · Multiplikator ×3"),
-    NEW("Neu","Erste Begegnung · Multiplikator +1, ein Fehler kostet keine Serie")
+    FOCUS("Schwachpunkt","Hier bist du noch unsicher: Multiplikator ×2"),
+    DUE("Fällig","Zeit zum Wiederholen: +2 Funken"),
+    REMATCH("Revanche","Hier lagst du falsch: Multiplikator ×3"),
+    NEW("Neu","Multiplikator +1. Ein Fehler beendet deine Serie nicht.")
 }
 @Serializable enum class Edition(val title:String,val effect:String) {
     NONE("",""), CHROME("Chrom","+50 Energie"), NEBULA("Nebel","Multiplikator +10"), AURORA("Polarlicht","Multiplikator ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
 }
 /** Landing sites and the star. Harder bodies pay more; the dwarf planet pays with a pack instead of sparks. */
 @Serializable enum class Stop(val title:String,val factor:Double,val reward:Int,val text:String) {
-    SMALL("Gesteinsplanet",1.0,3,"Leichter Kampf"),
-    BIG("Gasriese",1.5,5,"Schwerer Kampf, viele Monde"),
-    SUN("Stern",2.0,5,"Rivalin oder Rivale mit eigener Regel"),
-    ICE("Eisriese",1.25,4,"Mittlerer Kampf, ein bis drei Monde"),
-    DWARF("Zwergplanet",.6,0,"Kurzer, leichter Kampf · Belohnung: ein Paket")
+    SMALL("Gesteinsplanet",1.0,3,"Leicht"),
+    BIG("Gasriese",1.5,5,"Schwer"),
+    SUN("Stern",2.0,5,"Rivale"),
+    ICE("Eisriese",1.25,4,"Mittel"),
+    DWARF("Zwergplanet",.6,0,"Leicht, bringt ein Paket")
 }
 @Serializable enum class Phase { MAP, FIGHT, RESULT, ROUTE, MOON, SHOP, OVER, ORBIT }
 
@@ -62,7 +66,11 @@ const val EXAM_EVERY=4
 @Serializable enum class StepKind { BASE, CHAIN, SEAL, STREAK, MODULE, EDITION, PENALTY, SHIELD, MONEY, RESULT }
 
 @Serializable data class Card(val uid:Int,val id:String,val format:Format,val seal:Seal=Seal.NONE,val edition:Edition=Edition.NONE,
-                              val aided:Boolean=false,val peek:Boolean=false,val case:Boolean=false)
+                              val aided:Boolean=false,val peek:Boolean=false,val case:Boolean=false,
+                              /** Right answers of a played quick round, −1 before that. */
+                              val hits:Int=-1) {
+    val energy get()=if(format==Format.RUSH)format.energy*(if(hits>=0)hits else RUSH_PAR) else format.energy
+}
 @Serializable data class Owned(val uid:Int,val key:String,val edition:Edition=Edition.NONE,val counter:Int=0,
                                val bonus:Map<Format,Int> = emptyMap(),val param:Int=0,val lease:Int=0,val idle:Int=0,val life:Int=-1,val paid:Int=0,
                                val upgrades:Long=0,val credit:Int=0) {
@@ -218,6 +226,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     fun examAt(system:Int)=system%EXAM_EVERY==0
     /** Seconds per card: the clock starts in system 3 (comet 6: right away) and gets shorter every system. */
     fun clockFor(q:Exercise):Int {
+        if(q.kind==Kind.TRUTH || q.kind==Kind.RUSH)return 0
         val nova=Rule.NOVA in activeRules
         val start=if(comet>=6 || nova)1 else 3
         if(system<start)return 0
@@ -229,7 +238,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     fun count(key:String)=modules.count { it.key==key }
     val slots get()=5+2*count("cloudabo")+modules.count { it.edition==Edition.ANTIMATTER }
     // A subscription supplies its own slot and one usable slot, even on a full ship.
-    fun canInstall(key:String)=modules.size<slots || key=="cloudabo" && modules.size<=slots+1
+    fun canInstall(key:String,edition:Edition=Edition.NONE)=modules.size<slots || modules.size==slots && (key=="cloudabo" || edition==Edition.ANTIMATTER)
     fun canRemove(m:Owned)=m.key!="cloudabo" || modules.size-1<=slots-2-(if(m.edition==Edition.ANTIMATTER)1 else 0)
     val freeSlots get()=(slots-modules.size).coerceAtLeast(0)
     val toolSlots get()=2+(if(pilot==Pilot.KERNEL)2 else 0)+(if(Voucher.TOOLBELT in vouchers)1 else 0)
@@ -352,6 +361,8 @@ private fun formatOf(q:Exercise,known:Double,system:Int=1)=when(q.kind) {
     Kind.TERM->Format.GAP
     Kind.NUMBER->Format.NUMBER
     Kind.TEXT->Format.FREE
+    Kind.TRUTH->Format.TRUTH
+    Kind.RUSH->Format.RUSH
 }
 
 /** The learning model fills the deck. Rivals and planets only shift which part of the course it draws from. */
@@ -411,6 +422,8 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
             val freeCount=openCards(system,pilot)
             if(boss!=null)take(general.filter { it.module==boss.module },n/2)
             else if(subject!=null)take(general.filter { it.subject==subject.title },n*2/5)
+            // At least one statement to judge, from the same subject where there is one.
+            take(general.filter { it.kind==Kind.TRUTH && (subject==null || it.subject==subject.title) },1)
             val before=deck.size
             take(eligible.filter { it.open },freeCount)
             // Open cases do not belong at the very front of the first hand.
@@ -420,6 +433,12 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
                 extra.forEachIndexed { i,q->deck.add(min(deck.size,2+i*3),q) }
             }
             take(general,n)
+            // Two quick rounds per deck: one early, one later. They come on top of the planned questions.
+            val shower=mind.showers.firstOrNull { it.subject==subject?.title } ?: mind.showers.randomOrNull(r)
+            if(shower!=null && deck.size>=6) {
+                deck.add(6+r.nextInt(deck.size-5),shower)
+                deck.add(1+r.nextInt(5),shower)
+            }
         }
     }
     var uid=nextUid
@@ -434,18 +453,19 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
         val trace=brain.trace(q.family)
         val p=brain.forecast(q,now,true).mix
         val seal=when {
+            q.kind==Kind.RUSH->Seal.NONE
             trace==null && mind.last[q.id]==null->Seal.NEW
             trace!=null && now>=trace.due->Seal.DUE
             else->Seal.NONE
         }
         val format=when {
-            Rule.CONTROLLER in rules && q.kind!=Kind.NUMBER->Format.TYPED
+            Rule.CONTROLLER in rules && q.kind!=Kind.NUMBER && q.kind!=Kind.TRUTH->Format.TYPED
             Rule.SINGULARITY in rules->formatOf(q,1.0,Int.MAX_VALUE)
             else->formatOf(q,if(trace==null)0.0 else p,system)
         }
         val roll=r.nextDouble()
         val edition=if(kind==Stop.SMALL || kind==Stop.DWARF || roll>=.05)Edition.NONE else if(roll<.025)Edition.CHROME else if(roll<.043)Edition.NEBULA else Edition.AURORA
-        if(seal!=Seal.NEW && p<lowestP){lowest=cards.size;lowestP=p}
+        if(seal!=Seal.NEW && q.kind!=Kind.RUSH && p<lowestP){lowest=cards.size;lowestP=p}
         cards+=Card(uid++,q.id,format,seal,edition)
     }
     if(lowest>=0 && cards[lowest].seal!=Seal.REMATCH)cards[lowest]=cards[lowest].copy(seal=Seal.FOCUS)
@@ -516,6 +536,13 @@ fun Voyage.play(uid:Int):Voyage {
     return copy(fight=f.copy(active=uid))
 }
 
+/** The result of a quick round goes onto the active card before it scores. */
+fun Voyage.showered(hits:Int):Voyage {
+    val f=fight!!
+    require(f.activeCard?.format==Format.RUSH)
+    return copy(fight=f.copy(hand=f.hand.map { if(it.uid==f.active)it.copy(hits=hits) else it }))
+}
+
 fun Voyage.swap(uid:Int):Voyage {
     val f=fight!!
     require(phase==Phase.FIGHT && f.active<0 && f.swaps>0)
@@ -553,24 +580,26 @@ private class Ctx(val v:Voyage,val f:Fight,val card:Card,val q:Exercise,val fore
 private fun effect(m:Owned,c:Ctx):Effect {
     val v=c.v
     return when(m.key) {
-        "paragrafenreiter"->if(!c.card.aided && (c.q.level>=2 || c.fmt==Format.FREE))Effect(e=40.0) else NONE
+        "paragrafenreiter"->if(c.q.level>=2)Effect(e=40.0) else NONE
         "taschenrechner"->if(c.hits==0 || c.fmt==Format.NUMBER)Effect(e=35.0) else NONE
         "glossar"->Effect(e=if(c.fmt==Format.GAP)30.0 else 10.0)
         "zehnfinger"->Effect(e=if(c.fmt.typed)40.0 else 8.0)
         "checkliste"->if(c.hits>0 || c.fmt==Format.MULTI)Effect(e=35.0) else NONE
         "lastenheft"->Effect(e=if(v.has("pflichtenheft"))60.0 else 20.0)
-        "deckungsbeitrag"->Effect(e=5.0*(v.funds-10).coerceIn(0,20)+max(0,v.funds-30))
+        "deckungsbeitrag"->Effect(e=5.0*(v.funds-10).coerceIn(0,20))
         "cache"->Effect(e=v.lastEnergy)
         "ergonomie"->Effect(e=15.0*(c.f.turns-1))
+        "wetterballon"->if(c.card.hits>0)Effect(e=5.0*c.card.hits) else NONE
+        "faktencheck"->if(c.fmt==Format.TRUTH)Effect(e=60.0) else NONE
         "handbuch"->Effect(e=if(c.q.level>=3)50.0 else 15.0)
         "volumenlizenz"->Effect(e=10.0*v.modules.size)
         "stapel"->Effect(e=12.0*c.stack)
-        "schnittstelle"->if(c.f.played.lastOrNull()?.let { it.correct && it.format.typed!=c.fmt.typed }==true)Effect(x=1.6) else NONE
+        "schnittstelle"->if(c.f.played.lastOrNull()?.let { it.format.typed!=c.fmt.typed }==true)Effect(x=1.6) else NONE
         "reserve"->Effect(e=6.0*c.f.swaps)
         "wiederanlauf"->if(c.f.played.lastOrNull()?.let { !it.correct && !it.skipped }==true)Effect(x=1.6) else NONE
         "ping"->if(c.forecast in 0.0..0.6)Effect(e=25.0) else NONE
         "kaufvertrag","werkvertrag","dienstvertrag"->{
-            val earned=c.fmt==Format.FREE || when(m.key) {
+            val earned=when(m.key) {
                 "kaufvertrag"->c.hits==0
                 "werkvertrag"->!c.card.aided
                 else->!c.last
@@ -650,19 +679,19 @@ private fun Voyage.resolveEffect(i:Int,c:Ctx,depth:Int=0):Effect {
 internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boolean,forecast:Double,lfStar:Int):Ignition {
     val steps=ArrayList<Step>()
     val fmt=card.format
-    var e=fmt.energy.toDouble()
+    var e=card.energy.toDouble()
     var x=fmt.focus.toDouble()
     fun step(label:String,kind:StepKind,module:Int=-1,times:Double=1.0){steps+=Step(label,e,x,kind,module,times)}
-    step(fmt.title,StepKind.BASE)
+    step(if(card.hits>=0)counted(card.hits,"richtige Antwort","richtige Antworten") else fmt.title,StepKind.BASE)
     val star=stars[fmt] ?: 0
     if(star>0){e+=star*fmt.starEnergy;x+=star*fmt.starFocus;step("Sternkarte ${fmt.hue} · Stufe $star",StepKind.BASE)}
-    if(q.level>1){e+=15.0*(q.level-1);step("Niveau ${q.level}",StepKind.BASE)}
+    if(q.level>1){e+=15.0*(q.level-1);step("Schwierigkeit ${q.level}",StepKind.BASE)}
     if(lfStar>0){e+=5.0*lfStar;step("LF ${q.field} · "+"★".repeat(lfStar),StepKind.BASE)}
     if(card.edition==Edition.CHROME){e+=50;step("Chrom",StepKind.EDITION)}
     if(card.edition==Edition.NEBULA){x+=10;step("Nebel",StepKind.EDITION)}
     if(pilot==Pilot.NOVA && fmt==Format.FREE){x+=2;step("Nova · Freitext",StepKind.BASE)}
     if(pilot==Pilot.NOVA && fmt==Format.CHOICE){e/=2;step("Nova · halbe Energie",StepKind.BASE)}
-    if(pilot==Pilot.PIXEL && lastFormat!=null && lastFormat!=fmt){x+=1;step("Pixel · Formatwechsel",StepKind.BASE)}
+    if(pilot==Pilot.PIXEL && lastFormat!=null && lastFormat!=fmt){x+=1;step("Pixel · andere Fragenart",StepKind.BASE)}
     if(card.aided){e/=2;step("Tipp · Energie halbiert",StepKind.BASE)}
     val base=e
     val correct=if(fmt==Format.FREE)points>=50 else points>=100
@@ -680,7 +709,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
         if(shield)steps+=Step(f.shields.first()+" fängt den Fehler ab · Serie bleibt",0.0,0.0,StepKind.SHIELD)
         val penalty=if(audit && !fresh && !shield)floor(before*AUDIT_SHARE) else 0.0
         if(penalty>0)steps+=Step("Auditorin · −25 % der Punkte",-penalty,0.0,StepKind.PENALTY)
-        steps+=Step("Keine Energie",0.0,0.0,StepKind.RESULT)
+        steps+=Step("Keine Punkte",0.0,0.0,StepKind.RESULT)
         val kept=if(fresh || shield)streak else 0
         return Ignition(steps,0.0,before,before-penalty,false,0,card,false,points,penalty,base,shield,kept)
     }
@@ -692,7 +721,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     when(card.seal) {
         // Trying new material pays: a newcomer with recognition cards only still wins the first landing.
         Seal.NEW->{x+=1;step("Neu · Multiplikator +1",StepKind.SEAL)}
-        Seal.FOCUS->{x*=2;step("Lernfokus ×2",StepKind.SEAL,times=2.0)}
+        Seal.FOCUS->{x*=2;step("Schwachpunkt ×2",StepKind.SEAL,times=2.0)}
         Seal.REMATCH->{x*=3;step("Revanche ×3",StepKind.SEAL,times=3.0)}
         else->{}
     }
@@ -739,7 +768,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
         x=gain/e
         step("Fehlerfrei · Ziel erreicht",StepKind.CHAIN)
     }
-    steps+=Step("Schub",e,x,StepKind.RESULT)
+    steps+=Step("Punkte",e,x,StepKind.RESULT)
     return Ignition(steps,gain,before,if(bridge)f.target else before+gain,true,funds,card,false,points,base=base,streak=series)
 }
 /** 1.5 as "1,5", 2.0 as "2". */
@@ -774,7 +803,7 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
         unknown=stats.unknown+(if(skipped)1 else 0),caught=stats.caught+(if(ig.shield)1 else 0),typed=stats.typed+(if(ok && card.format.typed)1 else 0),
         due=stats.due+(if(ok && card.seal==Seal.DUE)1 else 0),fresh=stats.fresh+(if(card.seal==Seal.NEW)1 else 0),
         rematch=stats.rematch+(if(ok && card.seal==Seal.REMATCH)1 else 0),
-        wrong=if(!ok)(stats.wrong+q.id).distinct().takeLast(40) else stats.wrong,
+        wrong=if(!ok && q.kind!=Kind.RUSH)(stats.wrong+q.id).distinct().takeLast(40) else stats.wrong,
         solid=if(ok && (card.seal==Seal.DUE || card.seal==Seal.REMATCH))(stats.solid+q.id).distinct().takeLast(40) else stats.solid)
     if(ig.streak>s.bestStreak)s=s.copy(bestStreak=ig.streak)
     if(ig.gain>s.bestGain)s=s.copy(bestGain=ig.gain,bestNote=if(note.isBlank())card.format.title else note)
@@ -788,7 +817,7 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
             else->m
         }
     }
-    val returns=if(ok)revenge else revenge.filter { it.id!=q.id }+Revenge(q.id,fights+revengeDelay)
+    val returns=if(ok || q.kind==Kind.RUSH)revenge else revenge.filter { it.id!=q.id }+Revenge(q.id,fights+revengeDelay)
     var v=copy(fight=next,funds=funds+ig.funds,modules=grown,stats=s,revenge=returns,
         mix=if(ok)(mix+q.subject).takeLast(3) else if(kept)mix else emptyList(),
         lastFormat=if(skipped)lastFormat else card.format,streak=ig.streak,
@@ -826,7 +855,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
         if(m.upgrades==0L || m.tuning.stat!=Boost.INCOME || !isActive(m,f))return@map m
         // Tenths belong to this particular module and survive a save or a change of position.
         val total=m.credit+m.upgrades*m.tuning.tenths
-        if(total>=10)items+=Item(m.def.name+" · Ausbau",(total/10).toInt())
+        if(total>=10)items+=Item(m.def.name+" · Aufwertung",(total/10).toInt())
         m.copy(credit=(total%10).toInt())
     }
     var money=funds+items.sumOf { it.value }
@@ -1071,13 +1100,14 @@ fun Voyage.buy(index:Int,build:Boolean=false,targetUid:Int?=null):Voyage {
                 modules=modules.map { if(it.uid==target.uid)tuned else it },nonce=nonce+1)
         }
         OfferKind.MODULE->{
-            require(canInstall(o.key)){"Alle Modulplätze sind belegt."}
+            require(canInstall(o.key,o.edition)){"Alle Modulplätze sind belegt."}
             val key=installedKey(o.key,r)
             val lease=if(o.key=="leasing")6 else 0
-            val aurora=Signal.AURORA in signals
+            // The gift waits for a plain module; it never overwrites a finish that was paid for.
+            val aurora=Signal.AURORA in signals && o.edition==Edition.NONE
             val owned=Owned(nextUid,key,if(aurora)Edition.AURORA else o.edition,lease=lease,idle=if(build)2 else 0,
                 life=if(comet>=7)8 else -1,paid=if(lease>0)0 else cost,param=0)
-            copy(funds=funds-cost,shop=sold,modules=modules+owned,nextUid=nextUid+1,signals=signals-Signal.AURORA,discovered=discovered+key)
+            copy(funds=funds-cost,shop=sold,modules=modules+owned,nextUid=nextUid+1,signals=if(aurora)signals-Signal.AURORA else signals,discovered=discovered+key)
         }
         OfferKind.PACK->copy(funds=funds-cost,shop=sold,pack=packFor(PackKind.valueOf(o.key),r),nonce=nonce+1)
         OfferKind.VOUCHER->copy(funds=funds-cost,shop=sold,vouchers=vouchers+Voucher.valueOf(o.key))
@@ -1098,8 +1128,8 @@ fun Voyage.pick(choice:Int):Voyage {
             copy(tools=tools+Tool.valueOf(key),pack=null)
         }
         PackKind.MODULES->{
-            require(canInstall(key)){"Alle Modulplätze sind belegt."}
             val ed=p.editions.getOrElse(choice){Edition.NONE}
+            require(canInstall(key,ed)){"Alle Modulplätze sind belegt."}
             val installed=installedKey(key,rng(71))
             copy(modules=modules+Owned(nextUid,installed,ed,lease=if(key=="leasing")6 else 0,life=if(comet>=7)8 else -1,
                 paid=if(key=="leasing")0 else moduleByKey.getValue(key).price),
@@ -1117,13 +1147,13 @@ fun Voyage.reroll():Voyage {
     val fresh=moduleOffers(r)
     val rest=s.offers.filter { it.kind!=OfferKind.MODULE }
     return copy(funds=funds-cost,shop=s.copy(offers=fresh+rest,rerolls=s.rerolls+(if(s.freeRerolls>0)0 else 1),
-        freeRerolls=max(0,s.freeRerolls-1),freeModule=false),nonce=nonce+1,discovered=discovered+fresh.map { it.key })
+        freeRerolls=max(0,s.freeRerolls-1),freeModule=s.freeModule),nonce=nonce+1,discovered=discovered+fresh.map { it.key })
 }
 fun Voyage.sellValue(m:Owned)=if(m.lease>0)0 else max(1,m.paid/2)
 fun Voyage.sell(uid:Int):Voyage {
     require(phase!=Phase.FIGHT || fight?.active==-1)
     val m=modules.first { it.uid==uid }
-    require(canRemove(m)){"Gib zuerst die zusätzlich genutzten Modulplätze frei."}
+    require(canRemove(m)){"Verkaufe zuerst ein anderes Modul."}
     return copy(funds=funds+sellValue(m),modules=modules-m)
 }
 fun Voyage.leave():Voyage {
@@ -1179,8 +1209,8 @@ fun Voyage.use(slot:Int,target:Int,mind:Mind,now:Long):Voyage {
         }
         Tool.STAMP->copy(tools=rest,fight=mapCard { it.copy(seal=if(it.seal==Seal.REMATCH)Seal.REMATCH else Seal.FOCUS) })
         Tool.CAPSULE->copy(tools=rest,fight=f.copy(turns=f.turns+1,turnsMax=f.turnsMax+1))
-        Tool.CRIB->copy(tools=rest,fight=mapCard { it.copy(aided=true) })
-        Tool.LOOKUP->copy(tools=rest,fight=mapCard { it.copy(seal=Seal.NEW,peek=true) })
+        Tool.CRIB->if(card!!.format==Format.RUSH)error("Beim Fragenhagel gibt es keinen Tipp.") else copy(tools=rest,fight=mapCard { it.copy(aided=true) })
+        Tool.LOOKUP->if(card!!.format==Format.RUSH)error("Beim Fragenhagel gibt es nichts nachzuschlagen.") else copy(tools=rest,fight=mapCard { it.copy(seal=Seal.NEW,peek=true) })
         Tool.COPIER->{
             val q=mind.byId.getValue(card!!.id)
             val taken=(f.hand+f.draw).map { it.id }.toSet()+f.played.map { it.id }
@@ -1211,7 +1241,7 @@ fun Voyage.discard(slot:Int)=copy(tools=tools.filterIndexed { i,_->i!=slot })
 /** Energy and focus of a card before certainty and modules, as printed on the card. */
 fun Voyage.printed(card:Card,q:Exercise,lfStar:Int):Pair<Int,Int> {
     val star=stars[card.format] ?: 0
-    var e=card.format.energy+star*card.format.starEnergy+15*(q.level-1)+5*lfStar+(if(card.edition==Edition.CHROME)50 else 0)
+    var e=card.energy+star*card.format.starEnergy+15*(q.level-1)+5*lfStar+(if(card.edition==Edition.CHROME)50 else 0)
     var x=card.format.focus+star*card.format.starFocus+(if(card.edition==Edition.NEBULA)10 else 0)
     if(pilot==Pilot.NOVA && card.format==Format.FREE)x+=2
     if(pilot==Pilot.NOVA && card.format==Format.CHOICE)e/=2

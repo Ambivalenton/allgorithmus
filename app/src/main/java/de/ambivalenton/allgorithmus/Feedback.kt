@@ -22,7 +22,7 @@ import kotlin.math.*
 import kotlin.random.Random
 
 internal fun Kind.symbol()=when(this) {
-    Kind.TERM->27; Kind.NUMBER->26; Kind.TEXT->18; Kind.SINGLE->1; Kind.MULTI->28
+    Kind.TERM->27; Kind.NUMBER->26; Kind.TEXT->18; Kind.SINGLE->1; Kind.MULTI->28; Kind.TRUTH->5; Kind.RUSH->G.TIME
 }
 internal fun actual(q:Exercise)=if(q.kind==Kind.NUMBER)q.solution.replace('.',',')+" "+q.unit else q.solution
 

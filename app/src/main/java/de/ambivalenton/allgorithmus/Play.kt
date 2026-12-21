@@ -84,6 +84,7 @@ private fun shapeOf(level:Int)=when(level) {
     if(r.done) { Summary(vm,r);return }
     if(r.gameDue) { QuizGame(vm,r);return }
     val q=vm.mind.byId[r.current] ?: return
+    if(q.kind==Kind.RUSH) { ShowerPage(vm,s,r,q,exit);return }
     val v=s.voyage?.takeIf { r.game }
     val fight=v?.fight?.takeIf { !r.moon }
     val playing=fight?.activeCard ?: fight?.last?.card?.takeIf { r.feedback && it.id==q.id }
@@ -110,10 +111,10 @@ private fun shapeOf(level:Int)=when(level) {
     fun submit(certainty:Int) {
         vm.answer(r,if(type)value else "",if(type)emptySet() else picks.toSet(),type,elapsed(),certainty)
     }
-    val firewall=Rule.FIREWALL in rules && !r.feedback
+    val firewall=Rule.FIREWALL in rules && !r.feedback && q.kind!=Kind.TRUTH
     var revealed by remember(id){ mutableStateOf(!firewall) }
     LaunchedEffect(id,firewall) { if(firewall && !revealed){ delay(3000);revealed=true } }
-    if(board && v!=null)Board(vm,v,{board=false},exit)
+    if(board && v!=null)Board(vm,v,{board=false})
     LifecycleResumeEffect(id,r.feedback,board) {
         if(!r.feedback && !board && !r.rating)start=SystemClock.elapsedRealtime()
         onPauseOrDispose {
@@ -219,7 +220,7 @@ private fun shapeOf(level:Int)=when(level) {
                     if(playing!=null && !r.feedback && v!=null) {
                         val printed=remember(playing,v.stars) { v.printed(playing,q,vm.stars[q.field] ?: 0) }
                         Thrust(printed.first.toDouble(),printed.second.toDouble(),13)
-                    } else Text("LF ${q.field}",color=accent,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=12.sp)
+                    } else if(q.field>0)Text("LF ${q.field}",color=accent,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=12.sp)
                 }
                 if(playing!=null && !r.feedback && v!=null && (playing.seal!=Seal.NONE || v.ping)) {
                     val p=if(v.ping)remember(q.id) { vm.mind.forecast(q,System.currentTimeMillis(),playing.format.typed).mix } else null
@@ -254,7 +255,7 @@ private fun shapeOf(level:Int)=when(level) {
                         val right=i in q.right
                         val chose=i in picks
                         val reason=if(chose && !right)q.optionFeedback.getOrNull(i).orEmpty() else ""
-                        OptionTile(pos,optionText(q,i,removed),if(namedOffers)null else ('A'+pos).toString(),
+                        OptionTile(pos,optionText(q,i,removed),if(namedOffers)null else if(q.kind==Kind.TRUTH)q.options[i].take(1) else ('A'+pos).toString(),
                             when { right->Pick.RIGHT;chose->Pick.WRONG;else->Pick.MUTED },variant,reason,"option-$i",true,null)
                     }
                 } else Solution(q,r,v?.pilot,variant)
@@ -270,7 +271,7 @@ private fun shapeOf(level:Int)=when(level) {
                     if(written)Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         val label=when(q.kind) {
                             Kind.MULTI->"Zwei Begriffe mit Semikolon trennen"
-                            Kind.NUMBER->"Ergebnis in ${q.unit}"
+                            Kind.NUMBER->if(q.unit.isBlank())"Ergebnis" else "Ergebnis in ${q.unit}"
                             Kind.TEXT->"Dein Lösungsvorschlag"
                             Kind.TERM->"Fehlender Begriff"
                             else->"Deine Antwort"
@@ -290,7 +291,7 @@ private fun shapeOf(level:Int)=when(level) {
                         for((pos,i) in order.withIndex()) {
                             val chosen=i in picks
                             Arrival(variant+pos%2,35*pos) {
-                                OptionTile(pos,optionText(q,i,removed),if(namedOffers)null else ('A'+pos).toString(),
+                                OptionTile(pos,optionText(q,i,removed),if(namedOffers)null else if(q.kind==Kind.TRUTH)q.options[i].take(1) else ('A'+pos).toString(),
                                     if(i in removed)Pick.MUTED else if(chosen)Pick.CHOSEN else Pick.IDLE,variant,"","option-$i",false,
                                     if(i in removed)null else {{
                                         sound.cue(Cue.TAP)
@@ -306,7 +307,7 @@ private fun shapeOf(level:Int)=when(level) {
                     }
                 }
                 // Writing instead of choosing: a quiet text link, so the keys below keep their room.
-                if(q.choice && !focus)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
+                if(q.choice && !focus && q.kind!=Kind.TRUTH)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
                     TextButton({ sound.cue(Cue.TAP);type=!type;picks=intArrayOf();value="" },Modifier.heightIn(min=40.dp)) {
                         Glyph(if(type)1 else 18,Iris,Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
@@ -320,7 +321,7 @@ private fun shapeOf(level:Int)=when(level) {
         } else if(!r.feedback) {
             // One row: pass honestly, answer, or buy a tip. The game's tip costs three sparks.
             val paid=r.game && !r.moon
-            val tipShown=!r.aid && (r.options>2 || type) && r.exam.isBlank() && !(r.game && Rule.COMMISSION in rules)
+            val tipShown=!r.aid && q.kind!=Kind.TRUTH && (r.options>2 || type) && r.exam.isBlank() && !(r.game && Rule.COMMISSION in rules)
             if(certaintyOn) {
                 Label("Wie sicher bist du?",Haze)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -488,7 +489,7 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
  * The engine key of the game. Ready, it burns: a hot face over a flickering flame. Pressed, it recoils into its
  * edge and springs back while an energy wave rises towards the target.
  */
-@Composable private fun Ignite(ready:Boolean,click:()->Unit) {
+@Composable internal fun Ignite(ready:Boolean,click:()->Unit) {
     val calm=LocalCalm.current
     val recoil=remember { Animatable(0f) }
     val scope=rememberCoroutineScope()

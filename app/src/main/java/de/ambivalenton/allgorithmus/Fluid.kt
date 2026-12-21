@@ -286,13 +286,16 @@ fun Bubbles.fromRounded(key:String,a:Anchor,colors:List<Color>,corner:Dp,title:S
     show(BubbleSpec(key,a.bounds,{ s,d-> roundedPath(s.width,s.height,with(d) { corner.toPx() }) },colors,ghost,title,content))
 }
 
-/** Lays the app out with room for a bubble above everything. */
-@Composable fun BubbleLayer(content:@Composable ()->Unit) {
+/**
+ * Lays the app out with room for a bubble above everything. A sheet is a window of its own and needs its own layer;
+ * there the layer is only as large as the content, with [fill] off.
+ */
+@Composable fun BubbleLayer(fill:Boolean=true,content:@Composable ()->Unit) {
     val bubbles=remember { Bubbles() }
     androidx.compose.runtime.CompositionLocalProvider(LocalBubbles provides bubbles) {
-        Box(Modifier.fillMaxSize()) {
+        Box(if(fill)Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
             content()
-            bubbles.spec?.let { s-> key(s) { BubbleStage(bubbles,s) } }
+            bubbles.spec?.let { s-> key(s) { Box(Modifier.matchParentSize()) { BubbleStage(bubbles,s) } } }
         }
     }
 }
@@ -557,7 +560,7 @@ private val retryLights=listOf(Color(0xffff8094),Color(0xffdf536b),Color(0xffffb
                 rewards.forEachIndexed { i,r->
                     val c=chips[i]
                     Text(r,Modifier.graphicsLayer { val v=c.value;scaleX=.7f+.3f*v;scaleY=scaleX;alpha=v.coerceIn(0f,1f) }
-                        .nebula(mediumColors(if(r.contains("Funken"))Color(0xffffc84a) else if(r.contains("Hülle"))Color(0xffff6f86) else Color(0xff8fd3ff)),
+                        .nebula(mediumColors(if(r.contains("Funken"))Color(0xffffc84a) else if(r.contains("Leben"))Color(0xffff6f86) else Color(0xff8fd3ff)),
                             true,.9f,veil=.2f,amp=1.dp,corner=12.dp,glow=false,seed=i*11+5)
                         .padding(horizontal=9.dp,vertical=4.dp),
                         color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=13.sp,lineHeight=16.sp,style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow))
