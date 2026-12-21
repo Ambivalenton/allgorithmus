@@ -766,7 +766,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val ending=v.hulls<=0
     val fx=LocalSound.current
     // Win: a rising swell with a firm knock. Loss: the short double buzz of a miss.
-    LaunchedEffect(v.id,v.system,o.won) { delay(260);if(o.won)fx.land(true) else fx.cue(Cue.LEARN) }
+    LaunchedEffect(v.id,v.system,o.won) { delay(260);if(o.won)fx.land(true) else fx.answer(false) }
     Screen {
         Box(Modifier.fillMaxWidth().height(130.dp),contentAlignment=Alignment.Center) {
             if(o.nova)Supernova(Modifier.fillMaxSize()) else Sky(Modifier.fillMaxSize(),false)

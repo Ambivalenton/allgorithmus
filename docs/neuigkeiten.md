@@ -2,6 +2,15 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.7
+
+- Richtige Antworten haben sechs sanfte Tonfolgen, falsche fünf. Wenn du ein Minispiel schaffst, hörst du das Erfolgsmotiv mit einem längeren Schluss und spürst eine kleine Folge von Impulsen.
+- Alle 32 Bosskämpfe haben eigene Musik mit tiefen Trommeln, Streichern, Hörnern und Chor. Du kannst sie in den Einstellungen unter „Musik“ einschalten.
+- In Minispielen zeigt eine grüne oder rote Blase die Lösung und das Ergebnis. Tippe auf die Blase oder die Taste darunter, um weiterzuspielen. Auch in der Begriffsschmiede bestimmst du jetzt das Lesetempo.
+- Auf dem Kartentisch siehst du die verbleibenden Züge als kleine Tropfen mit der Zahl darunter. Die Tauschzahl steht direkt auf der Tauschtaste.
+- Die Crew reagiert mit eigener Mimik. Bit zeigt kantige Leuchtzeichen, Vega bekommt Sternenaugen und Nova öffnet beim Jubeln den Schnabel.
+- Fenster öffnen und schließen sich ruhiger. Die Raketen spiegeln den Himmel auf Metall und Glas. Auf der Startseite gehen sie oben weich in den Hintergrund über.
+
 ## 1.1.6
 
 - **Blasen statt Listen:** Wer im Shop oder an Bord auf ein Modul tippt, sieht es sich verwandeln: Die Form der SD-Karte, Diskette oder CD zerfließt zu einer runden, flüssigen Blase und wächst zu einem kleinen Fenster heran. Darin steht, was das Modul kann, und dort kaufst oder verkaufst du es. Ein Tipp daneben oder auf das × lässt die Blase federnd zur ursprünglichen Form zurückschrumpfen.

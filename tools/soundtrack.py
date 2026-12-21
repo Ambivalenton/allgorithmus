@@ -2,6 +2,8 @@
 from array import array
 from functools import lru_cache
 from math import sin, tau, exp
+import shutil
+import subprocess
 from pathlib import Path
 import sys
 import wave
@@ -16,7 +18,17 @@ def voice(key, duration, instrument):
     for j in range(total):
         t = j / SR
         a = tau * f * t
-        if instrument == 'cloud':
+        if instrument in ('felt', 'pearl', 'harp'):
+            # A soft hammer and a quieter, slightly stretched overtone. No hard attack on phone speakers.
+            bright = instrument != 'felt'
+            attack = .012 if bright else .021
+            env = sin(min(1, t / attack) * tau / 4)**2 * exp(-4.3 * t / duration)
+            signal = .83*sin(a) + .17*sin(1.002*a) + (.16 if bright else .07)*sin(2.004*a)*exp(-9*t)
+            if instrument == 'harp':
+                signal += .095*sin(3.008*a)*exp(-13*t)
+            elif instrument == 'pearl':
+                signal += .06*sin(4.024*a)*exp(-22*t)
+        elif instrument == 'cloud':
             signal = .48*sin(a) + .25*sin(a*1.003) + .22*sin(.998*a) + .05*sin(2*a)
             env = sin(tau * .5 * j / total)**1.4
         elif instrument == 'base':
@@ -26,8 +38,7 @@ def voice(key, duration, instrument):
             signal = sin(a + .28*exp(-7*t)*sin(2*a)) + .14*sin(3*a)
             env = min(1,t*120)*exp(-4.2*t/duration)
         else:
-            signal = sin(a + .67*(1-exp(-27*t))) + .16*sin(2*a)
-            env = min(1,t*220)*exp(-3.85*t/duration)
+            raise ValueError(instrument)
         out.append(signal * env * min(1, (total-j)/280))
     return out
 
@@ -35,18 +46,28 @@ class Mix:
     def __init__(self, seconds):
         self.data = array('f',[0])*round(seconds*SR)
 
-    def note(self, when, key, seconds, gain, instrument='bell'):
+    def note(self, when, key, seconds, gain, instrument='pearl'):
         k = round(when*SR)
         count = len(self.data)
         for i,v in enumerate(voice(key,seconds,instrument)):
             self.data[(k+i)%count] += gain*v
 
-    def write(self, folder, name, peak):
+    def write(self, folder, name, peak, music=False):
+        # Longer pieces use Vorbis when available. A plain Python offline build can still emit Android-ready PCM.
         scale = peak * 32767 / max(map(abs,self.data))
         samples = array('h',(round(x*scale) for x in self.data))
         if sys.byteorder!='little':
             samples.byteswap()
-        with wave.open(str(folder/(name+'.wav')),'wb') as w:
+        wav = folder / (name + '.wav')
+        ogg = folder / (name + '.ogg')
+        if music and shutil.which('ffmpeg'):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR),
+                            '-ac', '1', '-i', 'pipe:0', '-c:a', 'libvorbis', '-q:a', '5',
+                            str(ogg)], input=samples.tobytes(), check=True)
+            wav.unlink(missing_ok=True)
+            return
+        ogg.unlink(missing_ok=True)
+        with wave.open(str(wav),'wb') as w:
             w.setparams((1,2,SR,len(samples),'NONE','PCM'))
             w.writeframes(samples.tobytes())
 
@@ -78,25 +99,44 @@ def compose(folder):
         if 3<=bar<15:
             for i,n in enumerate([0,2,1,3]):
                 track.note(pos+(.5+i)*beat,notes[n]+12,.92,.032,'glass')
-    track.write(folder,'orbit_music',.51)
-    motifs = {
-        'hit_a':([66,69,76],.085,.40,.54),
-        'hit_b':([62,69,73,78],.072,.36,.53),
-        'hit_c':([69,74,78],.096,.38,.54),
-        'again':([64,62],.135,.24,.25),
-        'touch':([81],.02,.083,.15),
-        'purchase':([74,81,86],.06,.27,.39),
-        'star_day':([62,66,73,69,81],.12,.52,.52),
-        'launch':([50,57,62,69,73],.088,.51,.49),
-        'spark':([88,93],.04,.17,.22)
-    }
-    for name,(keys,offset,release,volume) in motifs.items():
-        effect=Mix(release+offset*len(keys))
-        for i,key in enumerate(keys):
-            effect.note(i*offset,key,release,1/(1+.08*i))
-        effect.write(folder,name,volume)
+    track.write(folder, 'orbit_music', .51, music=True)
+    for name, (keys, beats, tail, peak, voice_name) in CUES.items():
+        # Leave room for the delayed reflections so a one-shot never wraps around to its attack.
+        effect = Mix(beats[-1] + tail + .12)
+        for i, (key, when) in enumerate(zip(keys, beats, strict=True)):
+            strength = 1 - .06*i
+            effect.note(when, key, tail, strength, voice_name)
+            effect.note(when + .064, key, tail, .105*strength, 'felt')
+            if tail > .32:
+                effect.note(when + .014, key-12, tail*.85, .29*strength, 'felt')
+        effect.write(folder, name, peak)
+
+
+# MIDI pitches, onsets in seconds, decay, peak and timbre. The finish quotes the first three notes of hit_a.
+CUES = {
+    'hit_a': ((62, 66, 69), (0, .092, .19), .55, .40, 'pearl'),
+    'hit_b': ((66, 69, 74), (0, .108, .18), .52, .39, 'harp'),
+    'hit_c': ((62, 69, 71, 74), (0, .085, .152, .26), .52, .39, 'pearl'),
+    'hit_d': ((57, 64, 69), (0, .115, .212), .55, .40, 'harp'),
+    'hit_e': ((66, 71, 69, 74), (0, .08, .152, .244), .50, .40, 'pearl'),
+    'hit_f': ((59, 62, 66, 71), (0, .099, .17, .265), .53, .39, 'harp'),
+    'again': ((66, 62), (0, .153), .47, .28, 'felt'),
+    'again_b': ((64, 59), (0, .16), .51, .28, 'felt'),
+    'again_c': ((69, 66, 62), (0, .11, .215), .42, .27, 'felt'),
+    'again_d': ((62, 57), (0, .138), .48, .29, 'felt'),
+    'again_e': ((66, 64, 59), (0, .10, .208), .46, .28, 'felt'),
+    'solved': ((62, 66, 69, 76, 74, 81), (0, .092, .19, .36, .51, .54), .90, .47, 'pearl'),
+    'touch': ((69,), (0,), .098, .115, 'felt'),
+    'purchase': ((69, 73, 76), (0, .063, .154), .35, .29, 'harp'),
+    'star_day': ((59, 66, 71, 74, 78), (0, .104, .224, .405, .442), .73, .43, 'pearl'),
+    'launch': ((50, 57, 64, 66, 69), (0, .107, .195, .26, .355), .66, .35, 'harp'),
+    'spark': ((76, 81), (0, .055), .19, .16, 'pearl'),
+    'unfold': ((62, 69), (0, .095), .265, .17, 'pearl'),
+    'fold': ((69, 62), (0, .077), .22, .14, 'felt'),
+    'link': ((66, 71), (0, .059), .24, .225, 'harp'),
+}
 
 if __name__=='__main__':
     compose(Path(sys.argv[1]))
     from encounters import battles
-    battles(Path(sys.argv[1]), Mix)
+    battles(Path(sys.argv[1]), Mix, SR)

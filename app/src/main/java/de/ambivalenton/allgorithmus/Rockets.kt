@@ -131,13 +131,13 @@ internal fun DrawScope.ship(p:Pilot,t:Float,detail:Boolean,thrust:Float=0f,cabin
     val hull=hulls[p.ordinal]
     drawPath(hull,metal)
     clipPath(hull) {
-        if(detail)metalRows(look,metal)
         markings(p,look,metal,t,detail)
         if(detail) {
             seams(look,metal)
             wear(p,look,metal)
         }
         light(look,detail,t)
+        if(detail)drawPath(brushing[p.ordinal],Color.White.copy(.115f),style=Stroke(.045f))
     }
     drawPath(hull,metal.dim(.55f).copy(if(detail).5f else .35f),style=Stroke(if(detail).22f else .6f))
     fins(p,look,metal,detail,false)
@@ -164,7 +164,9 @@ private fun DrawScope.nozzle(look:Hull) {
 /** Fills a fin with light from the upper left and a darker edge. */
 private fun DrawScope.fin(path:Path,color:Color,detail:Boolean) {
     val b=path.getBounds()
-    drawPath(path,Brush.linearGradient(listOf(color.lit(.28f),color,color.dim(.38f)),b.topLeft,b.bottomRight))
+    drawPath(path,Brush.linearGradient(0f to color.lit(.52f),.2f to color,.39f to color.lit(.32f),
+        .47f to color,.72f to color.dim(.38f),.92f to color,.99f to color.dim(.28f),start=b.topLeft,end=b.bottomRight))
+    if(detail)drawPath(path,color.lit(.68f).copy(.54f),style=Stroke(.46f))
     drawPath(path,color.dim(.55f).copy(.6f),style=Stroke(if(detail).25f else .6f))
 }
 
@@ -450,41 +452,71 @@ private fun DrawScope.wear(p:Pilot,look:Hull,metal:Color) {
     drawRect(Brush.verticalGradient(listOf(Color.Transparent,Color(0xff1b1510).copy(.32f)),30f,46f),Offset(-30f,30f),Size(60f,16f))
 }
 
-private val shadeStops=listOf(
-    0f to Color.Black.copy(.55f), .1f to Color.Black.copy(.26f), .27f to Color.White.copy(.34f), .35f to Color.White.copy(.07f),
-    .55f to Color.Transparent, .8f to Color.Black.copy(.2f), .92f to Color.White.copy(.08f), 1f to Color.Black.copy(.58f))
-
-/** The light stops laid over [base] as solid colours, scaled by [strength] when they stay see-through. */
-private fun stopsOver(base:Color?,strength:Float=1f)=shadeStops.map { (k,c)->
-    k to if(base==null)c.copy(c.alpha*strength) else lerp(base,c.copy(1f),c.alpha)
-}.toTypedArray()
-
-/**
- * Light on a cylinder of polished metal: dark at the edges, a bright stripe on the left where the sun stands, a faint
- * rim of reflected light on the right. In the close-up the bare metal is shaded row by row along the narrowing nose,
- * in solid colours so the rows leave no lines.
- */
-private fun DrawScope.metalRows(look:Hull,metal:Color) {
-    val stops=stopsOver(metal)
-    var y=look.profile.first().y-.5f
-    val end=look.profile.last().y+.5f
-    while(y<end) {
-        val hw=max(look.halfAt((y+.25f).coerceIn(look.profile.first().y+.01f,look.profile.last().y)),.6f)
-        drawRect(Brush.horizontalGradient(*stops,startX=-hw,endX=hw),Offset(-hw-.6f,y),Size(2*hw+1.2f,.8f))
-        y+=.5f
+// Brushed grain follows the curvature of each hull. Build it once, never in the frame loop.
+private val brushing=looks.mapIndexed { i,look->
+    val rng=Random(284+i)
+    shape {
+        repeat(340) {
+            val y=-36f+rng.nextFloat()*76f
+            val a=rng.nextFloat()*2.9f-1.45f
+            val length=.035f+rng.nextFloat()*.37f
+            val start=look.onHull(a,y)
+            val mid=look.onHull(a+length*.5f,y)
+            val end=look.onHull(a+length,y)
+            moveTo(start.x,start.y)
+            quadraticTo(mid.x,mid.y,end.x,end.y)
+        }
     }
 }
 
-/** Light over the paint and decals, less below, and in the close-up a slow glint. */
+/** A curved ribbon of reflected light, narrow at the nose and broad at the shoulders. */
+private fun Hull.reflection(left:Float,right:Float)=shape {
+    for((i,point) in profile.withIndex()) {
+        val x=point.x*left
+        if(i==0)moveTo(x,point.y) else lineTo(x,point.y)
+    }
+    for(point in profile.asReversed())lineTo(point.x*right,point.y)
+    close()
+}
+
+private val reflections=looks.associateWith { hull->
+    listOf(hull.reflection(-.84f,-.79f),hull.reflection(-.77f,-.63f),hull.reflection(.7f,.73f),
+        hull.reflection(.86f,.95f))
+}
+
+/** The sky, the dark horizon and warm bounce light share a moving axis across paint and metal. */
 private fun DrawScope.light(look:Hull,detail:Boolean,t:Float) {
     val w=look.profile.maxOf { it.x }
-    drawRect(Brush.horizontalGradient(*stopsOver(null,if(detail).4f else 1f),startX=-w,endX=w),Offset(-w-1f,-60f),Size(2*w+2f,110f))
+    val drift=if(detail).023f*sin(t*.58f) else 0f
+    val navy=Color(0xff11132c)
+    val sky=Color(0xffc7e9ff)
+    val chrome=Brush.horizontalGradient(
+        0f to navy.copy(.67f),.045f to sky.copy(.45f),.098f to navy.copy(.4f),
+        .17f to navy.copy(.19f),(.235f+drift) to sky.copy(.36f),(.264f+drift) to Color.White.copy(.67f),
+        (.31f+drift) to Color.White.copy(.23f),.45f to Color.Transparent,.6f to navy.copy(.21f),
+        .76f to navy.copy(.49f),.83f to navy.copy(.32f),.88f to look.light.copy(.29f),
+        .939f to Color.White.copy(.4f),1f to navy.copy(.62f),startX=-w,endX=w)
+    drawRect(chrome,Offset(-w-1f,-60f),Size(2*w+2f,110f))
     if(detail) {
-        val sweep=((t*.06f)%1.6f)*70f-45f
-        drawRect(Brush.linearGradient(0f to Color.Transparent,.5f to Color.White.copy(.13f),1f to Color.Transparent,
-            start=Offset(sweep-7f,-40f),end=Offset(sweep+7f,-30f)),Offset(-30f,-60f),Size(60f,110f))
+        val (edge,bank,slit,rim)=reflections.getValue(look)
+        translate(drift*w,0f) {
+            drawPath(edge,sky.copy(.32f))
+            drawPath(bank,Brush.verticalGradient(listOf(Color.Transparent,sky.copy(.2f),Color.Transparent),-24f,23f))
+            drawPath(slit,Color.White.copy(.29f))
+            drawPath(rim,look.light.lit(.58f).copy(.28f))
+        }
+        // A planet reflected in the convex side panels. The two sides catch the horizon at different heights.
+        val level=1.5f*sin(t*.42f)
+        for(side in listOf(-1f,1f)) {
+            val center=Offset(side*w*1.25f,22f+side*2f+level)
+            drawCircle(Brush.radialGradient(.5f to Color.Transparent,.83f to navy.copy(.13f),
+                .955f to navy.copy(.28f),.977f to look.light.copy(.26f),.99f to sky.copy(.4f),
+                1f to Color.Transparent,center=center,radius=24f),24f,center)
+        }
+        val glint=Offset(-w*.54f+drift*2f*w,-8.5f+3.8f*sin(t*.36f))
+        drawCircle(Brush.radialGradient(listOf(Color.White.copy(.45f),Color.Transparent),glint,4.6f),4.6f,glint)
     }
-    drawRect(Brush.verticalGradient(listOf(Color.Transparent,Color.Black.copy(.32f)),-10f,46f),Offset(-30f,-10f),Size(60f,56f))
+    drawRect(Brush.verticalGradient(listOf(Color.Transparent,navy.copy(.33f)),-10f,46f),Offset(-30f,-10f),Size(60f,56f))
 }
 
 /** What sits on top of the nose and shoulders: ears, antenna, tufts, the crest. */
@@ -538,6 +570,17 @@ private fun DrawScope.window(p:Pilot,look:Hull,t:Float,detail:Boolean,cabin:(Dra
     drawCircle(Brush.linearGradient(listOf(ring.dim(.45f),ring.lit(.4f)),Offset(-WINDOW,-WINDOW),Offset(WINDOW,WINDOW)),WINDOW-.8f,Offset.Zero)
     drawCircle(Brush.linearGradient(listOf(ring.lit(.25f),ring.dim(.18f)),Offset(-WINDOW,-WINDOW),Offset(WINDOW,WINDOW)),WINDOW-1.3f,Offset.Zero)
     if(detail) {
+        // Machined bevels: narrow specular peaks, opposite dark returns and a recessed rubber seal.
+        val polish=Brush.sweepGradient(0f to ring.dim(.3f),.085f to ring.lit(.73f),.16f to ring.dim(.12f),
+            .26f to ring.dim(.63f),.4f to ring.lit(.45f),.5f to ring.dim(.36f),.59f to ring.lit(.76f),
+            .635f to Color.White,.68f to ring.lit(.25f),.78f to ring.dim(.42f),.93f to ring.lit(.52f),
+            1f to ring.dim(.3f),center=Offset.Zero)
+        rotate(4f*sin(t*.47f),Offset.Zero) {
+            drawCircle(polish,WINDOW-.41f,Offset.Zero,style=Stroke(.82f))
+            drawCircle(polish,WINDOW-1.52f,Offset.Zero,style=Stroke(.32f))
+        }
+        drawCircle(ring.lit(.72f).copy(.78f),WINDOW-.82f,Offset.Zero,style=Stroke(.062f))
+        drawCircle(ink.copy(.52f),WINDOW-.96f,Offset.Zero,style=Stroke(.095f))
         val mid=(WINDOW+GLASS)/2f+.05f
         when(p) {
             Pilot.OTTA->for(k in 0 until 48) {
@@ -587,7 +630,10 @@ private fun DrawScope.window(p:Pilot,look:Hull,t:Float,detail:Boolean,cabin:(Dra
             drawPath(shape {
                 moveTo(-6.9f,-2.2f);quadraticTo(-6.2f,-6.6f,-1.6f,-7.4f);quadraticTo(-4.6f,-5.2f,-5.2f,-1.4f);close()
             },Color.White.copy(.26f))
-            drawArc(Color.White.copy(.16f),18f,46f,false,Offset(-6.7f,-6.7f),Size(13.4f,13.4f),style=Stroke(.45f,cap=StrokeCap.Round))
+            val shift=sin(t*.55f)*4f
+            drawArc(look.light.lit(.45f).copy(.45f),14f+shift,49f,false,Offset(-7.3f,-7.3f),Size(14.6f,14.6f),style=Stroke(.24f,cap=StrokeCap.Round))
+            drawArc(Color.White.copy(.72f),205f+shift,31f,false,Offset(-7.55f,-7.55f),Size(15.1f,15.1f),style=Stroke(.13f,cap=StrokeCap.Round))
+            drawArc(Color.White.copy(.28f),30f+shift,16f,false,Offset(-6.85f,-6.85f),Size(13.7f,13.7f),style=Stroke(.15f,cap=StrokeCap.Round))
             drawCircle(Color.White.copy(.75f),.42f,Offset(-3.2f,-5.6f))
             drawCircle(Color.White.copy(.4f),.22f,Offset(-1.9f,-6.2f))
         } else drawCircle(Color.White.copy(.6f),2.2f,Offset(-2.6f,-2.6f))

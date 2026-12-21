@@ -15,6 +15,39 @@ from build_sample import build, root
 from version import next_release
 
 
+def verify_audio(archive):
+    # Resource optimization may rename files. Inspect the encoded audio instead of relying on resource names.
+    from soundtrack import CUES, SR
+    tracks = [x for x in archive.namelist() if x.endswith(('.wav', '.ogg'))]
+    assert len(tracks) == 33 + len(CUES), tracks
+    assert len({archive.getinfo(t).CRC for t in tracks}) == len(tracks)
+    durations = []
+    for name in tracks:
+        assert archive.getinfo(name).compress_type == zipfile.ZIP_STORED
+        data = archive.read(name)
+        if name.endswith('.ogg'):
+            # Vorbis identification packet, mono and sample rate. The final page records the loop length in frames.
+            header = data.index(b'\x01vorbis')
+            assert data.startswith(b'OggS') and data[header+11] == 1
+            assert int.from_bytes(data[header+12:header+16], 'little') == SR
+            end = data.rindex(b'OggS')
+            assert data[end+5] & 4
+            frames = int.from_bytes(data[end+6:end+14], 'little')
+        else:
+            with wave.open(io.BytesIO(data)) as clip:
+                assert (clip.getnchannels(), clip.getsampwidth(), clip.getframerate()) == (1, 2, SR)
+                frames = clip.getnframes()
+                assert any(clip.readframes(SR//5))
+                if frames < 2*SR:
+                    clip.setpos(frames-1)
+                    assert clip.readframes(1) == b'\0\0'
+        durations.append(frames / SR)
+    assert sum(.1 < x < 2 for x in durations) == len(CUES)
+    assert sum(29 < x < 42 for x in durations) == 32
+    assert 45 < max(durations) < 46
+    print(f'Audio verified: orbit, 30 rivals, commission, singularity and {len(CUES)} cues')
+
+
 def snapshot(path):
     with sqlite3.connect(path) as db:
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
@@ -251,20 +284,7 @@ with tempfile.TemporaryDirectory() as work:
         with zipfile.ZipFile(args.apk) as archive:
             assert archive.testzip() is None
             assert 'assets/catalog.sql' in archive.namelist()
-            # Resource optimization may rename the files, so verify their actual PCM format.
-            tracks=[x for x in archive.namelist() if x.endswith('.wav')]
-            assert len(tracks)==41, tracks
-            lengths=[]
-            assert len({archive.getinfo(t).CRC for t in tracks})==41
-            for name in tracks:
-                assert archive.getinfo(name).compress_type==zipfile.ZIP_STORED
-                with wave.open(io.BytesIO(archive.read(name))) as clip:
-                    assert (clip.getnchannels(),clip.getsampwidth(),clip.getframerate())==(1,2,22050)
-                    lengths.append(clip.getnframes()/clip.getframerate())
-                    assert any(clip.readframes(4410))
-            assert 45<max(lengths)<46 and sum(0<x<1.3 for x in lengths)==9
-            assert sum(11<x<20 for x in lengths)==31
-            print('PCM verified: orbit, 30 rivals, singularity and nine cues')
+            verify_audio(archive)
             if args.empty:
                 assert 'assets/sample.db' not in archive.namelist()
             else:

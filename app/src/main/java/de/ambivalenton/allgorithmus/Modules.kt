@@ -159,7 +159,7 @@ val rivals=listOf(
     Rival("Tarif Tanja","Vereinbarungen","W02",Rule.AUDIT,"Tarifvertrag schlägt Arbeitsvertrag – meistens."),
     Rival("Geschäftsführung","Fachgespräch","D05",Rule.CLIENT,"Überzeugen Sie mich in drei Sätzen."),
 )
-/** The final boss uses the theme of the former singularity, index 30. */
+/** The commission and singularity have separate battle themes. */
 val commission=Rival("Prüfungskommission","Fall mit Anlagen","D05",Rule.COMMISSION,"Wir prüfen fair. Begründen Sie Ihre Entscheidungen.")
 const val COMMISSION_ID=30
 /** The black hole at the centre of rare systems. */

@@ -832,16 +832,11 @@ fun Voyage.chooseRoute(viaMoon:Boolean,index:Int=0):Voyage {
         else->copy(phase=Phase.MOON,moon=chosen)
     }
 }
-/**
- * Ends the moon's game. [score] counts the correct answers of a lightning round (one spark each, at most eight);
- * the other games only know [success]. Before the landing the rocket returns to the planet's orbit.
- */
-fun Voyage.moonDone(success:Boolean,score:Int=-1):Voyage {
-    require(phase==Phase.MOON)
+/** Preview the exact payout, including spark substitutions for a full hull or fully upgraded modules. */
+internal fun Voyage.withMoonReward(score:Int):Voyage {
     val r=rng(61)
     val l=moonHere.level.coerceIn(1,3)-1
-    var v=this
-    if(success)v=when(moon!!) {
+    return when(moon!!) {
         Moon.STATION->if(hulls<hullsMax)copy(hulls=hulls+1,funds=funds+listOf(0,3,6)[l]) else copy(funds=funds+listOf(4,7,10)[l])
         Moon.FOUND->copy(funds=funds+foundSparks[l])
         Moon.RUSH->copy(funds=funds+(if(score<0)rushCap[l] else (score*(l+1)).coerceAtMost(rushCap[l])))
@@ -860,6 +855,12 @@ fun Voyage.moonDone(success:Boolean,score:Int=-1):Voyage {
         }
         Moon.ECHO->this
     }
+}
+
+/** Return to orbit or visit the shop only once the learner accepts the result. */
+fun Voyage.moonDone(success:Boolean,score:Int=-1):Voyage {
+    require(phase==Phase.MOON)
+    val v=if(success)withMoonReward(score) else this
     val o=orbit
     if(o!=null && !o.landed)return v.copy(phase=Phase.ORBIT,moon=null,nonce=nonce+1)
     return v.copy(orbit=null).openShop(0)
