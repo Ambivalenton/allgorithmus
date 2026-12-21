@@ -31,9 +31,9 @@ class MemoryTest {
                 }
             }
         }
-        check(abs(Fsrs.interval(10.0)-10.0)<1e-9)
+        check(abs(Fsrs.interval(10.0,.9)-10.0)<1e-9 && Fsrs.interval(10.0)>10.0)
         check(abs(Fsrs.retrievability(5.0,10.0)-0.9403442888929227)<1e-12)
-        check(abs(Fsrs.interval(121.01552)-121.01551)<1e-4)
+        check(abs(Fsrs.interval(121.01552,.9)-121.01551)<1e-4)
     }
 
     @Test fun ratingsKeepGuessesAndHelpModest() {
@@ -123,15 +123,14 @@ class MemoryTest {
     }
 
     /**
-     * Synthetic learners with item difficulty, topic ability and forgetting. The new mixer must
-     * beat a constant forecast and the legacy network on future answers it has not seen.
+     * Synthetic learners with item difficulty, topic ability and forgetting. The mixer must
+     * beat a constant forecast on future answers it has not seen.
      */
-    @Test fun mixerOutperformsLegacyNetworkOnSyntheticLearners() {
+    @Test fun mixerForecastsSyntheticLearners() {
         val bank=List(260){ i->base.copy(id="q$i",family="f${i/2}",skill="k${i%23}",module="M${i%8}",
             topic="T${i%8}",level=1+i%3,kind=if(i%3==0)Kind.SINGLE else Kind.TERM,
             options=if(i%3==0)listOf("a","b","c","d") else emptyList(),right=if(i%3==0)setOf(0) else emptySet()) }
         val mixed=ArrayList<Pair<Double,Double>>()
-        val legacy=ArrayList<Pair<Double,Double>>()
         val flat=ArrayList<Pair<Double,Double>>()
         repeat(5) { learner->
             val rng=Random(100+learner)
@@ -155,7 +154,6 @@ class MemoryTest {
                 val a=mind.record(q,Grade(if(correct)100 else 0),8000,written,false,"Sim",now,2)
                 if(step>=150) {
                     mixed+=a.mix to a.outcome
-                    legacy+=a.forecast to a.outcome
                     flat+=hits/step to a.outcome
                 }
                 if(correct)hits++
@@ -165,11 +163,10 @@ class MemoryTest {
             }
         }
         val m=quality("mix",mixed)
-        val l=quality("net",legacy)
         val c=quality("flat",flat)
-        println("Synthetic forecast quality: mix ${m.logLoss} / AUC ${m.auc}, legacy ${l.logLoss} / AUC ${l.auc}, flat ${c.logLoss}")
-        check(m.logLoss<c.logLoss && m.logLoss<l.logLoss){"log loss"}
+        println("Synthetic forecast quality: mix ${m.logLoss} / AUC ${m.auc}, flat ${c.logLoss}")
+        check(m.logLoss<c.logLoss){"log loss"}
         // Most answers are reviews near their due date, so outcomes are similar and AUC stays moderate.
-        check(m.auc>.6 && m.auc>l.auc && m.ece<l.ece){"AUC ${m.auc} / ECE ${m.ece} vs ${l.ece}"}
+        check(m.auc>.6 && m.ece<.1){"AUC ${m.auc} / ECE ${m.ece}"}
     }
 }

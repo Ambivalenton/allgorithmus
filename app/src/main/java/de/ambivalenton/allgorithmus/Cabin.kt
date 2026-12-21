@@ -429,7 +429,8 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val now=System.currentTimeMillis()
         val skipped=!expired && raw.isBlank() && picks.isEmpty()
         val a=withContext(io) {
-            mind.record(q,grade,ms,recalled,r.aid,if(r.game)"Reise" else if(r.exam.isNotBlank())"Probe" else "Quiz",now,if(skipped)0 else certainty)
+            mind.record(q,grade,ms,recalled,r.aid,if(r.game)"Reise" else if(r.exam.isNotBlank())"Probe" else "Quiz",now,if(skipped)0 else certainty,
+                mind.mixup(q,picks))
         }
         var v=state.voyage
         if(r.game && v!=null) {

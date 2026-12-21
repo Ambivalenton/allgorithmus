@@ -334,7 +334,7 @@ private val trainerQuestions=listOf(
     val scores=remember(history) {
         fun pairs(p:(Attempt)->Double)=history.filter { p(it) in 0.0..1.0 && !it.retry }.map { p(it) to it.outcome }
         listOf(quality("Mischer (aktiv)",pairs { it.mix }),quality("FSRS-6",pairs { it.fsrs }),
-            quality("Elo",pairs { it.elo }),quality("Altes Netz (Schatten)",pairs { it.forecast }))
+            quality("Elo",pairs { it.elo }))
     }
     val now=remember(mind) { System.currentTimeMillis() }
     val traces=remember(mind) { mind.brain.traces().values.toList() }
