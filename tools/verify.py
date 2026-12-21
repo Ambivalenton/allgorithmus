@@ -1,7 +1,7 @@
 """Validate the full shipped bank, release progression and detachable APK."""
 import argparse
 import json
-from math import ceil, isclose, isfinite, log2
+from math import ceil, isclose, isfinite, log2, sqrt
 import re
 from collections import Counter
 from pathlib import Path
@@ -65,14 +65,14 @@ def tripled_until(limit):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 3890
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 4033
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
     # Levels 4 and 5 exist so that deep endless runs and the level filter find analysis and evaluation tasks.
     levels = Counter(r[9] for r in rows)
     assert set(levels) == {1, 2, 3, 4, 5} and levels[4] >= 40 and levels[5] >= 10, levels
-    assert Counter(row[10] for row in rows) == dict(single=1615, multi=636, term=422, number=344, text=573, truth=300)
+    assert Counter(row[10] for row in rows) == dict(single=1695, multi=640, term=423, number=398, text=577, truth=300)
     # A lean catalog: retired duplicates stay out, and no code shares a family with a calculation case.
     retired = dict(line.split('|', 1) for line in (root/'tools/retired.txt').read_text(encoding='utf8').splitlines()
                    if line.strip() and not line.startswith('#'))
@@ -172,6 +172,28 @@ def check(rows):
     for area in {row[1] for row in rows}:
         for kind in ('single','multi','term','number'):
             assert counts[area,kind]>=5,(area,kind)
+    # The further number sets: the worked steps are evaluated here again and have to lead to the stored result.
+    def worked(steps, prompt):
+        line = steps.rsplit(' = ', 1)[0].replace('/', '')
+        if line.endswith('Median'):
+            days = [int(n) for n in re.findall(r'\d+', prompt.split('Tage')[0])]
+            return sorted(days[-5:])[2]
+        line = re.sub(r'(?<=\d)\.(?=\d{3})', '', re.split(r'\. ', line)[-1])
+        line = re.sub(r'Maximum aus ([\d,]+) und ([\d,]+)', r'max(\1;\2)', line).replace(',', '.').replace(';', ',')
+        line = line.replace('Wurzel aus ', 'sqrt').replace(' hoch ', '**').replace('×', '*').replace('÷', '/').replace('−', '-')
+        line = re.search(r'(?:max\(|sqrt\(|[\d(])[^A-Za-zÄÖÜäöüß=]*$', line)[0]
+        return eval(line, {'__builtins__': {}, 'max': max, 'sqrt': sqrt})
+    dealt = 0
+    for row in rows:
+        takes = json.loads(row[14]).get('takes', ())
+        assert row[10] == 'number' or not takes, row[0]
+        if takes:
+            assert len({take[0] for take in takes} | {row[11]}) == len(takes)+1, row[0]
+        for prompt, result, steps in takes:
+            assert isclose(round(worked(steps, prompt), 2), float(result), abs_tol=.006), (row[0], prompt, steps)
+            assert len(prompt) <= 400 and float(result) > 0, (row[0], prompt)
+            dealt += 1
+    assert dealt >= 900, dealt
     # Independent reference calculations for the new cases, kept apart from their authoring file.
     values=[117/180*100,36*8000/80/60,12*25*1600/1000*.32,4*240/60*30-150,
             (125000-113750)/125000*100,82+51-120]
@@ -220,7 +242,7 @@ def check(rows):
     # Tasks that close gaps against the training regulations: every option explains itself,
     # and each number is recomputed here from the premises in the prompt.
     syllabus=[r for r in rows if re.fullmatch(r'L\d{3}', r[0])]
-    assert len(syllabus)==425 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
+    assert len(syllabus)==520 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
     for row in syllabus:
         meta=json.loads(row[14])
         if row[10] in ('single','multi'):
@@ -238,7 +260,8 @@ def check(rows):
         'L359':(6*450-2*600)/1000*8760*.30,'L360':max(3+5,3+2+4)+4-(3+5+4),'L361':(6+4*9+18)/6,
         'L362':max(.3*20000,.05*150000,.6*4000),'L373':8*300*4*300,'L374':round(1920*1080*24/8/1e6,2),
         'L375':(460+230)/230,'L379':[4,7,9,12][2],'L395':200*1.25,'L397':480000-415000,'L399':18000/(50-20),
-        'L403':6,'L406':60,'L409':5,
+        'L403':6,'L406':60,'L409':5,'L468':0b1011,'L469':0xFF,'L470':log2(64),'L503':15000*.2,
+        'L515':round(400*1.25*1.1/.98,2),'L516':next(m for m in range(1,100) if 3600+20*m<130*m),
     }
     found={r[0]:float(r[12]) for r in syllabus if r[10]=='number'}
     assert found.keys()==syllabus_numbers.keys()
