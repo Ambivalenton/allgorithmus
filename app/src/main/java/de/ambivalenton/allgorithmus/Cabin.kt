@@ -180,10 +180,11 @@ class Cabin(app:Application):AndroidViewModel(app) {
     fun lockedModules()=catalog.filter { d->d.unlock?.met(mind,state.meta,state.days.size)==false }.map { it.key }.toSet()
 
     // ---- Game -------------------------------------------------------------------------------
-    fun launch(pilot:Pilot,mode:Tour,comet:Int=0)=work {
+    /** The difficulty adapts in the background (ease), so there are no stages to pick. */
+    fun launch(pilot:Pilot,mode:Tour)=work {
         val today=java.time.LocalDate.now().toEpochDay()
         val seed=when(mode){Tour.DAILY->today.toInt()*7919+2027;Tour.TRIAL->1843;else->Random.nextInt()}
-        val v=voyage(seed,pilot,mode,if(mode==Tour.ENDLESS)comet.coerceIn(0,state.meta.comet) else 0,
+        val v=voyage(seed,pilot,mode,0,
             lockedModules(),System.currentTimeMillis()).let { if(mode==Tour.ENDLESS)it.copy(ease=state.meta.ease) else it }
         commit(state.copy(voyage=v,round=null,meta=state.meta.copy(runs=state.meta.runs+1)))
     }
@@ -254,13 +255,13 @@ class Cabin(app:Application):AndroidViewModel(app) {
     fun pick(choice:Int)=work { change { it.pick(choice) } }
     fun skipPack()=work { change { it.skipPack() } }
     fun leaveShop()=work { change { it.leave() } }
-    /** Closes the summary of a finished run. Passing the board in system 8 counts as a win and opens the next comet stage. */
+    /** Closes the summary of a finished run. Passing the board in system 8 counts as a win. */
     fun endRun()=work {
         val v=state.voyage
         var meta=state.meta
         if(v!=null && v.over) {
             val win=v.stats.exams>=2
-            if(win && v.mode!=Tour.DAILY && v.mode!=Tour.TRIAL)meta=meta.copy(wins=meta.wins+1,comet=max(meta.comet,min(8,v.comet+1)))
+            if(win && v.mode!=Tour.DAILY && v.mode!=Tour.TRIAL)meta=meta.copy(wins=meta.wins+1)
         }
         // The difficulty carries over to the next endless flight, so it keeps adapting game by game.
         if(v!=null && v.mode==Tour.ENDLESS)meta=meta.copy(ease=v.ease)
