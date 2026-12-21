@@ -204,7 +204,7 @@ private class Skin {
 }
 
 /**
- * Colours of a medium stay close to the family colour: only a narrow turn around the wheel, so a module is clearly
+ * Colours of a medium stay close to the rarity colour: only a narrow turn around the wheel, so a module is clearly
  * blue, red or gold and never a rainbow like the buttons.
  */
 internal fun mediumColors(tint:Color):List<Color> {
@@ -216,7 +216,7 @@ internal fun mediumColors(tint:Color):List<Color> {
     return listOf(turn(0f),turn(14f,.95f,1.08f),turn(-12f,1.08f,.9f),turn(26f,.7f,.85f))
 }
 
-/** Pale metal for plugs and shutters, tinted by the family. */
+/** Pale metal for plugs and shutters, tinted by rarity. */
 private fun metal(c:Color)=Brush.verticalGradient(listOf(lerp(Color(0xffe9edf5),c,.18f).copy(.62f),lerp(Color(0xff9aa3b5),c,.12f).copy(.5f)))
 
 /** The printed parts of a medium: contacts, plugs, shutters, holes and the dark label field the name sits on. */

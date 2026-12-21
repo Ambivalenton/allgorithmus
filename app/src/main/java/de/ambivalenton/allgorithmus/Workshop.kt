@@ -6,7 +6,7 @@ enum class Upgrade(val title:String,val price:Int,val text:String) {
 }
 
 /** Prices and steps are independent. Tenths keep e.g. 10 upgrades of ×0.1 exact. */
-internal enum class Boost { ENERGY, FOCUS, FACTOR, INCOME, PER_MODULE, PER_SWAP, PER_CARD, PER_TURN, PER_HIT, COPY }
+internal enum class Boost { ENERGY, FOCUS, FACTOR, INCOME, PER_MODULE, PER_SWAP, PER_CARD, PER_TURN, PER_PLAY, PER_STACK, GROWTH, COPY }
 internal data class Tuning(val stat:Boost,val tenths:Int) {
     fun extra(level:Long)=level.toDouble()*tenths/10
 }
@@ -23,7 +23,9 @@ internal val Owned.tuning:Tuning get()=when(key) {
     "primaerschluessel","changemanagement","ticketsystem","sla"->Tuning(Boost.FOCUS,4)
     "pflichtenheft","stichprobe","kanban","nutzwertanalyse","matrixorganisation"->Tuning(Boost.FOCUS,3)
     "vieraugen","fehlerkultur"->Tuning(Boost.FOCUS,5)
-    "dailyscrum"->Tuning(Boost.PER_HIT,1)
+    "dailyscrum"->Tuning(Boost.PER_PLAY,1)
+    "stapel"->Tuning(Boost.PER_STACK,20)
+    "schnittstelle"->Tuning(Boost.FACTOR,1)
     "kritischerpfad","kiassistent"->Tuning(Boost.FACTOR,5)
     "zweifaktor","breakeven","netzwerkeffekt","bigdata","blockchain"->Tuning(Boost.FACTOR,1)
     "wiederanlauf","datensparsamkeit","pruefungsfieber","pruefungsamt"->Tuning(Boost.FACTOR,2)
@@ -33,8 +35,8 @@ internal val Owned.tuning:Tuning get()=when(key) {
     "crowdfunding","mahnwesen"->Tuning(Boost.INCOME,3)
     "homeoffice","backup","firewall","ueberstunden","zertifikat"->Tuning(Boost.PER_CARD,3)
     "loadbalancer"->Tuning(Boost.PER_SWAP,20)
-    "kaizen","lessonslearned","wissensdatenbank"->Tuning(Boost.PER_CARD,4)
-    "velocity","retrospektive","ausbilderin"->Tuning(Boost.PER_CARD,3)
+    "kaizen","lessonslearned","wissensdatenbank"->Tuning(Boost.GROWTH,1)
+    "velocity","retrospektive","ausbilderin"->Tuning(Boost.GROWTH,1)
     else->error("Ausbauregel fehlt für $key")
 }
 
@@ -47,22 +49,24 @@ internal fun Owned.upgradeValue(level:Long=upgrades):String {
         Boost.FOCUS->"+$n Multiplikator beim Auslösen"
         Boost.PER_MODULE->"+$n Energie je Modul"
         Boost.PER_TURN->"+$n Energie je Restzug"
-        Boost.PER_HIT->"+$n Multiplikator je gespieltem Zug"
+        Boost.PER_STACK->"+"+factorText(12+bonus)+" Energie je Treffer im Stapel"
+        Boost.GROWTH->"×"+factorText(1+bonus)+" auf den gesammelten Bonus"
+        Boost.PER_PLAY->"+$n Multiplikator je gespieltem Zug"
         Boost.PER_SWAP->"+$n Energie je übrigem Tausch"
-        Boost.PER_CARD->"+$n Multiplikator je Treffer"
+        Boost.PER_CARD->"+$n Multiplikator pro richtiger Karte"
         Boost.INCOME->"+$n Funken je Kampf"
         Boost.COPY->"×"+factorText(1+bonus)+" bei erfolgreicher Kopie"
         Boost.FACTOR->when(key) {
             "zweifaktor","breakeven"->"×"+factorText(2+bonus)
             "kritischerpfad","kiassistent","pruefungsamt"->"×"+factorText(3+bonus)
-            "wiederanlauf"->"×"+factorText(1.6+bonus)
+            "schnittstelle","wiederanlauf"->"×"+factorText(1.6+bonus)
             else->"Faktor +$n beim Auslösen"
         }
     }
 }
 
 internal fun Owned.upgradePreview():String {
-    val now=if(upgrades>0 || tuning.stat in listOf(Boost.FACTOR,Boost.COPY))upgradeValue()+" → " else ""
+    val now=if(upgrades>0 || tuning.stat in listOf(Boost.FACTOR,Boost.COPY,Boost.PER_STACK,Boost.GROWTH))upgradeValue()+" → " else ""
     return "↑${upgrades+1}  "+now+upgradeValue(upgrades+1)
 }
 

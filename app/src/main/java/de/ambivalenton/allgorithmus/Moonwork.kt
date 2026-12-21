@@ -389,11 +389,11 @@ internal fun numbers(r:Random,level:Int,k:Int):Ask {
     val n=r.nextInt(17,255)
     return when(if(k==0 && level>1)1 else level) {
         1->if(r.nextBoolean())DialAsk("Stelle die Dezimalzahl als Byte ein.","$n",RiddleInput.BITS,n,byteText(n))
-            else FigureAsk("Welche Dezimalzahl ist dieses Byte?",byteText(n),
+            else FigureAsk("Welche Dezimalzahl stellt dieses Byte ohne Vorzeichen dar?",byteText(n),
                 binarySum(n),"","Addiere die Stellenwerte der gesetzten Bits.",0)
         2->when(r.nextInt(3)) {
             0->DialAsk("Schreibe die Dezimalzahl hexadezimal.","$n",RiddleInput.HEX,n,"$n = 0x${hex(n)}")
-            1->FigureAsk("Welche Dezimalzahl ist das?","0x${hex(n)}",
+            1->FigureAsk("Welche Dezimalzahl entspricht diesem Hexadezimalwert?","0x${hex(n)}",
                 "${n/16} × 16 + ${n%16}","","Jede Stelle zählt das 16-Fache der Stelle rechts daneben.",0)
             else->DialAsk("Schreibe das Byte hexadezimal.",byteText(n),RiddleInput.HEX,n,"${byteText(n)} = 0x${hex(n)}, je vier Bits eine Stelle")
         }
@@ -402,7 +402,7 @@ internal fun numbers(r:Random,level:Int,k:Int):Ask {
             1->DialAsk("Stelle die Hexadezimalzahl als Byte ein.","0x${hex(n)}",RiddleInput.BITS,n,"0x${hex(n)} = ${byteText(n)}")
             else->{
                 val big=r.nextInt(256,4096)
-                FigureAsk("Welche Dezimalzahl ist das?","0x${hex(big,3)}",
+                FigureAsk("Welche Dezimalzahl entspricht diesem Hexadezimalwert?","0x${hex(big,3)}",
                 "${big/256} × 256 + ${big/16%16} × 16 + ${big%16}","","Die Stellenwerte sind 256, 16 und 1.",0)
             }
         }
@@ -414,19 +414,19 @@ private fun maskOf(p:Int)=(0xffffffffL shl (32-p)) and 0xffffffffL
 internal fun subnet(r:Random,level:Int):Ask = when(level) {
     1->if(r.nextBoolean()) {
         val p=r.nextInt(17,31)
-        pick(r,"Welche Subnetzmaske gehört zu diesem Präfix?","/$p",ipText(maskOf(p)),listOf(p-1,p+1,p+2,p-2).map { ipText(maskOf(it)) },"/$p = ${ipText(maskOf(p))}")
+        pick(r,"Welche IPv4-Subnetzmaske gehört zu diesem Präfix?","/$p",ipText(maskOf(p)),listOf(p-1,p+1,p+2,p-2).map { ipText(maskOf(it)) },"/$p = ${ipText(maskOf(p))}")
     } else {
         val p=r.nextInt(17,31)
-        pick(r,"Welches Präfix hat diese Maske?",ipText(maskOf(p)),"/$p",listOf(p-1,p+1,p+2,p-2).map { "/$it" },"${ipText(maskOf(p))} = /$p")
+        pick(r,"Welche IPv4-Präfixlänge entspricht dieser Subnetzmaske?",ipText(maskOf(p)),"/$p",listOf(p-1,p+1,p+2,p-2).map { "/$it" },"${ipText(maskOf(p))} = /$p")
     }
     2->if(r.nextBoolean()) {
         val p=r.nextInt(22,31)
-        FigureAsk("Wie viele Hosts sind in diesem Netz nutzbar?","/$p",
+        FigureAsk("Wie viele Hosts sind in diesem Netz mit eigener IPv4-Adresse möglich? Netz- und Broadcastadresse bleiben frei.","/$p",
                 "${1 shl (32-p)} − 2","Hosts","2^${32-p} Adressen, abzüglich Netz- und Broadcastadresse.",0)
     } else {
         val need=listOf(5,12,25,30,50,60,100,120,200,250,500,1000).random(r)
         val bits=(1..16).first { (1 shl it)-2>=need }
-        pick(r,"Welches Präfix reicht für so viele Hosts, ohne Adressen zu verschenken?","${need} Hosts","/${32-bits}",
+        pick(r,"Welches Präfix liefert das kleinste IPv4-Subnetz mit ausreichend nutzbaren Hostadressen?","${need} Hosts","/${32-bits}",
             listOf("/${33-bits}","/${31-bits}","/${34-bits}","/${30-bits}"),"2^$bits − 2 = ${(1 shl bits)-2} ≥ $need, also /${32-bits}")
     }
     else->{
@@ -435,9 +435,9 @@ internal fun subnet(r:Random,level:Int):Ask = when(level) {
         val net=ip and maskOf(p)
         val broad=net or (maskOf(p) xor 0xffffffffL)
         val size=1L shl (32-p)
-        if(r.nextBoolean())pick(r,"Wie lautet die Netzadresse?","${ipText(ip)}/$p",ipText(net),
+        if(r.nextBoolean())pick(r,"Welche Netzadresse gehört zu diesem IPv4-Subnetz?","${ipText(ip)}/$p",ipText(net),
             listOf(ipText(net+size),ipText(broad),ipText((net-size).coerceAtLeast(0)),ipText(net+1)),"Blockgröße $size: ${ipText(net)} bis ${ipText(broad)}")
-        else pick(r,"Wie lautet die Broadcastadresse?","${ipText(ip)}/$p",ipText(broad),
+        else pick(r,"Welche Broadcastadresse gehört zu diesem IPv4-Subnetz?","${ipText(ip)}/$p",ipText(broad),
             listOf(ipText(net),ipText(broad+size),ipText(broad-1),ipText((broad-size).coerceAtLeast(0))),"Blockgröße $size: ${ipText(net)} bis ${ipText(broad)}")
     }
 }
@@ -474,7 +474,7 @@ internal fun ipv6(r:Random,level:Int):Ask {
                 g.joinToString(":") { it.toString(16).padStart(4,'0').drop(1) },
                 full(g),
                 g.joinToString(":") { if(it==0)"" else it.toString(16) })
-            pick(r,"Welche Schreibweise lässt nur die führenden Nullen weg?",full(g),right,wrongs,"Führende Nullen je Gruppe entfallen: $right")
+            pick(r,"Welche Schreibweise der IPv6-Adresse entfernt nur die führenden Nullen jeder Gruppe?",full(g),right,wrongs,"Führende Nullen je Gruppe entfallen: $right")
         }
         2->{
             val right=short6(g)
@@ -485,7 +485,7 @@ internal fun ipv6(r:Random,level:Int):Ask {
                 "$head::0:$tail",
                 bare(g),
                 right.replaceFirst(":","::"))
-            pick(r,"Wie lautet die kürzeste gültige Schreibweise?",full(g),right,wrongs,"Führende Nullen weg, die längste Nullfolge einmal als ::  →  $right")
+            pick(r,"Wie lautet die kürzeste gültige Schreibweise dieser IPv6-Adresse?",full(g),right,wrongs,"Führende Nullen weg, die längste Nullfolge einmal als ::  →  $right")
         }
         else->if(r.nextBoolean()) {
             val right=full(g)
@@ -493,11 +493,11 @@ internal fun ipv6(r:Random,level:Int):Ask {
                 g.joinToString(":") { it.toString(16).padEnd(4,'0') },
                 full(g).replaceFirst("0db8","db80"),
                 full(g.take(2)+g.drop(2).reversed()))
-            pick(r,"Wie lautet die Adresse ausgeschrieben?",short6(g),right,wrongs,"Das :: steht für so viele 0000-Gruppen, dass es acht werden: $right")
+            pick(r,"Wie lautet die vollständige IPv6-Adresse mit acht Gruppen zu je vier Stellen?",short6(g),right,wrongs,"Das :: steht für so viele 0000-Gruppen, dass es acht werden: $right")
         } else {
             val from=listOf(48,52,56,60).random(r)
             val factors=if(from==60)"2 × 2 × 2 × 2" else List((64-from)/4) { "16" }.joinToString(" × ")
-            FigureAsk("Wie viele /64-Netze passen in dieses Präfix?","/$from",
+            FigureAsk("Wie viele IPv6-Subnetze mit jeweils /64 kannst du aus diesem Präfix bilden?","/$from",
                 factors,"Netze","${64-from} zusätzliche Bits ergeben 2^${64-from} Netze.",0)
         }
     }
@@ -505,25 +505,25 @@ internal fun ipv6(r:Random,level:Int):Ask {
 
 internal fun data(r:Random,level:Int):Ask = when(level) {
     1->when(r.nextInt(3)) {
-        0->r.nextInt(2,40).let { x->FigureAsk("Wie viele Megabyte sind das? (Dezimalpräfix)","$x GB","$x × 1000","MB",decimals=0) }
-        1->r.nextInt(2,20).let { x->FigureAsk("Wie viele Mebibyte sind das?","$x GiB","$x × 1024","MiB",decimals=0) }
-        else->r.nextInt(2,200).let { x->FigureAsk("Wie viele Bit sind das?","$x Byte","$x × 8","Bit",decimals=0) }
+        0->r.nextInt(2,40).let { x->FigureAsk("Wie groß ist die Sicherungsdatei in Megabyte? Rechne mit Dezimalpräfixen.","$x GB","$x × 1000","MB",decimals=0) }
+        1->r.nextInt(2,20).let { x->FigureAsk("Wie viel Arbeitsspeicher entspricht dieser Angabe in Mebibyte?","$x GiB","$x × 1024","MiB",decimals=0) }
+        else->r.nextInt(2,200).let { x->FigureAsk("Ein Datensatz belegt die angegebene Anzahl Byte. Wie viele Bit sind das?","$x Byte","$x × 8","Bit",decimals=0) }
     }
     2->{
         val rate=listOf(10,16,25,50,100,250,1000).random(r)
         val size=listOf(25,50,100,125,200,250,500,750,1000).random(r)
-        FigureAsk("Wie viele Sekunden dauert die Übertragung? (1 MB = 8 Mbit)","$size MB bei $rate Mbit/s",
+        FigureAsk("Eine Datei wird mit konstanter Nutzdatenrate übertragen. Wie viele Sekunden dauert das? (1 MB = 8 Mbit)","$size MB bei $rate Mbit/s",
                 "$size × 8 ÷ $rate","s")
     }
     else->if(r.nextBoolean()) {
         val (w,h)=listOf(1920 to 1080,1280 to 720,2560 to 1440,1024 to 768,3840 to 2160).random(r)
         val depth=listOf(24,32).random(r)
-        FigureAsk("Wie groß ist das unkomprimierte Bild in MiB? Auf zwei Stellen.","$w × $h Pixel, $depth Bit",
+        FigureAsk("Wie viel Speicher benötigen die unkomprimierten Bildpunkte in MiB? Runde auf zwei Nachkommastellen.","$w × $h Pixel, $depth Bit",
                 "$w × $h × $depth ÷ 8 ÷ 1024 ÷ 1024","MiB","Erst Bit in Byte, dann Byte in MiB umrechnen.")
     } else {
         val gb=listOf(2,3,4,6,9,12,15).random(r)
         val rate=listOf(16,50,100,200).random(r)
-        FigureAsk("Wie viele Minuten dauert der Download? Auf eine Stelle.","$gb GB bei $rate Mbit/s",
+        FigureAsk("Wie lange dauert der Download bei konstanter Nutzdatenrate? Runde auf eine Nachkommastelle in Minuten.","$gb GB bei $rate Mbit/s",
                 "$gb × 8000 ÷ $rate ÷ 60","min","8.000 Mbit je GB, 60 Sekunden je Minute.",1)
     }
 }
@@ -531,23 +531,23 @@ internal fun data(r:Random,level:Int):Ask = when(level) {
 internal fun raid(r:Random,level:Int):Ask {
     val size=listOf(1,2,4,6,8,10,12).random(r)
     return when(level) {
-        1->if(r.nextBoolean())FigureAsk("Wie viel Speicher ist nutzbar?","RAID 1 aus 2 × $size TB",
+        1->if(r.nextBoolean())FigureAsk("Wie viel Speicherplatz in TB bleibt für Nutzdaten? Ignoriere die Formatierung.","RAID 1 aus 2 × $size TB",
                 "2 × $size ÷ 2","TB","Beide Platten enthalten dieselben Daten.",0)
-            else FigureAsk("Wie viel Speicher ist nutzbar?","RAID 0 aus 2 × $size TB",
+            else FigureAsk("Wie viel Speicherplatz in TB bleibt für Nutzdaten? Ignoriere die Formatierung.","RAID 0 aus 2 × $size TB",
                 "2 × $size","TB","Beim Striping ohne Redundanz zählt jede Platte.",0)
         2->{
             val n=r.nextInt(3,9)
-            FigureAsk("Wie viel Speicher ist nutzbar?","RAID 5 aus $n × $size TB",
+            FigureAsk("Wie viel Speicherplatz in TB bleibt für Nutzdaten? Ignoriere die Formatierung.","RAID 5 aus $n × $size TB",
                 "($n − 1) × $size","TB","Die Parität benötigt die Kapazität einer Platte.",0)
         }
         else->when(r.nextInt(3)) {
-            0->r.nextInt(4,10).let { n->FigureAsk("Wie viel Speicher ist nutzbar?","RAID 6 aus $n × $size TB",
+            0->r.nextInt(4,10).let { n->FigureAsk("Wie viel Speicherplatz in TB bleibt für Nutzdaten? Ignoriere die Formatierung.","RAID 6 aus $n × $size TB",
                 "($n − 2) × $size","TB","Die Parität benötigt die Kapazität zweier Platten.",0) }
-            1->(2*r.nextInt(2,5)).let { n->FigureAsk("Wie viel Speicher ist nutzbar?","RAID 10 aus $n × $size TB",
+            1->(2*r.nextInt(2,5)).let { n->FigureAsk("Wie viel Speicherplatz in TB bleibt für Nutzdaten? Ignoriere die Formatierung.","RAID 10 aus $n × $size TB",
                 "$n ÷ 2 × $size","TB","Pro gespiegeltem Paar zählt eine Platte.",0) }
             else->{
                 val (name,ok)=listOf("RAID 0" to "keine","RAID 1 aus zwei Platten" to "eine","RAID 5" to "eine","RAID 6" to "zwei").random(r)
-                PickAsk("Wie viele Platten dürfen gleichzeitig ausfallen?",name,listOf("keine","eine","zwei","drei"),listOf("keine","eine","zwei","drei").indexOf(ok),"$name verkraftet $ok")
+                PickAsk("Wie viele Platten dürfen gleichzeitig ausfallen, ohne dass Nutzdaten verloren gehen?",name,listOf("keine","eine","zwei","drei"),listOf("keine","eine","zwei","drei").indexOf(ok),"$name verkraftet $ok")
             }
         }
     }
@@ -556,16 +556,16 @@ internal fun raid(r:Random,level:Int):Ask {
 internal fun power(r:Random,level:Int):Ask = when(level) {
     1->if(r.nextBoolean()) {
         val i=listOf(0.5,1.0,1.5,2.0,2.5,4.0,10.0).random(r)
-        FigureAsk("Welche Leistung nimmt das Gerät auf?","230 V, ${num(i)} A",
+        FigureAsk("Welche elektrische Leistung nimmt das Gerät bei einem Leistungsfaktor von 1 auf?","230 V, ${num(i)} A",
                 "230 × ${num(i)}","W","Leistung = Spannung × Stromstärke.")
     } else {
         val p=listOf(46,115,230,460,690,920).random(r)
-        FigureAsk("Welcher Strom fließt?","$p W an 230 V","$p ÷ 230","A","Stromstärke = Leistung ÷ Spannung.")
+        FigureAsk("Welche Stromstärke fließt bei einem Leistungsfaktor von 1?","$p W an 230 V","$p ÷ 230","A","Stromstärke = Leistung ÷ Spannung.")
     }
     2->{
         val p=listOf(60,120,250,400,500,800,1200,2000).random(r)
         val h=listOf(2,4,5,8,10,24).random(r)
-        FigureAsk("Wie viele Kilowattstunden verbraucht das Gerät?","$p W für $h Stunden",
+        FigureAsk("Wie viele Kilowattstunden verbraucht das Gerät bei konstanter Leistung in dieser Zeit?","$p W für $h Stunden",
                 "$p × $h ÷ 1000","kWh","Wattstunden durch 1.000 teilen.")
     }
     else->{
@@ -573,7 +573,7 @@ internal fun power(r:Random,level:Int):Ask = when(level) {
         val h=listOf(8,10,12,24).random(r)
         val d=listOf(220,250,365).random(r)
         val ct=listOf(28,30,32,35,40).random(r)
-        FigureAsk("Was kostet der Strom im Jahr? In Euro, auf Cent.","$p W, $h h am Tag, $d Tage, $ct ct/kWh",
+        FigureAsk("Ein PC läuft an den angegebenen Tagen mit konstanter Leistung. Wie hoch sind seine jährlichen Stromkosten in Euro? Runde auf Cent.","$p W, $h h am Tag, $d Tage, $ct ct/kWh",
                 "$p × $h × $d ÷ 1000 × $ct ÷ 100","€","Jahresverbrauch in kWh mit dem Preis in Euro multiplizieren.")
     }
 }
@@ -592,28 +592,28 @@ internal fun logic(r:Random,level:Int):Ask {
     fun bit(x:Boolean)=if(x)"1" else "0"
     val v=g.value(a,b,c)
     val inputs=if(level==1)"A = ${bit(a)}, B = ${bit(b)}" else "A = ${bit(a)}, B = ${bit(b)}, C = ${bit(c)}"
-    return PickAsk(g.text,inputs,listOf("0","1"),if(v)1 else 0,"${g.text} ergibt bei $inputs: ${bit(v)}")
+    return PickAsk("Welchen Wert liefert der Ausdruck ${g.text}?",inputs,listOf("0","1"),if(v)1 else 0,"${g.text} ergibt bei $inputs: ${bit(v)}")
 }
 
 internal fun rule3(r:Random,level:Int):Ask = when(level) {
     1->{
         val (what,unit)=listOf("Lizenzen" to "€","Druckerpatronen" to "€","Monitore" to "€","Arbeitsstunden" to "€").random(r)
         val a=r.nextInt(2,9); val price=r.nextInt(3,60)*5; val b=r.nextInt(2,15).let { if(it==a)it+1 else it }
-        FigureAsk("$a $what kosten ${num(a*price)} $unit. Was kosten $b $what?","Proportional",
+        FigureAsk("$a $what kosten ${num(a*price)} $unit. Was kosten $b $what bei gleichem Einzelpreis?","Proportional",
                 "${a*price} ÷ $a × $b",unit,"Erst den Einzelpreis berechnen.")
     }
     2->{
         val days=listOf(12,18,24,30,36,48,60).random(r)
         val divisors=(2..12).filter { days%it==0 }
         val a=divisors.random(r); val b=divisors.filter { it!=a }.random(r)
-        FigureAsk("$a Techniker brauchen ${days/a} Tage für ein Rollout. Wie viele Tage brauchen $b Techniker?","Antiproportional",
+        FigureAsk("$a Techniker benötigen für einen Rollout ${days/a} Tage. Die Arbeit ist frei teilbar. Wie lange brauchen $b gleich schnelle Techniker?","Antiproportional",
                 "${days/a} × $a ÷ $b","Tage","Die Arbeit in Personentagen bleibt gleich.")
     }
     else->{
         val per=r.nextInt(2,9)*50
         val a=r.nextInt(2,7); val h=r.nextInt(2,6); val b=r.nextInt(2,9); val k=r.nextInt(2,9)
         val total=a*h*per
-        FigureAsk("$a Drucker drucken in $h Stunden ${num(total)} Seiten. Wie viele Seiten drucken $b Drucker in $k Stunden?","Zusammengesetzt",
+        FigureAsk("$a Drucker drucken in $h Stunden ${num(total)} Seiten. Wie viele Seiten schaffen $b baugleiche Drucker bei gleicher Leistung in $k Stunden?","Zusammengesetzt",
                 "$total ÷ $a ÷ $h × $b × $k","Seiten","Erst die Leistung je Drucker und Stunde berechnen.",0)
     }
 }
@@ -621,28 +621,28 @@ internal fun rule3(r:Random,level:Int):Ask = when(level) {
 internal fun percent(r:Random,level:Int):Ask = when(level) {
     1->if(r.nextBoolean()) {
         val price=r.nextInt(8,80)*20; val p=listOf(5,10,15,20,25).random(r)
-        FigureAsk("Wie viel Euro beträgt der Rabatt?","${num(price)} € Listenpreis, $p % Rabatt","$price × $p ÷ 100","€")
+        FigureAsk("Wie viele Euro sparst du durch den Rabatt auf den Listenpreis?","${num(price)} € Listenpreis, $p % Rabatt","$price × $p ÷ 100","€")
     } else {
         val net=r.nextInt(4,90)*10
-        FigureAsk("Wie hoch ist der Bruttopreis?","${num(net)} € netto zuzüglich 19 % USt",
+        FigureAsk("Ein Händler nennt den Nettopreis. Wie viel zahlst du einschließlich Umsatzsteuer?","${num(net)} € netto zuzüglich 19 % USt",
                 "$net × 1,19","€","Brutto sind 119 % vom Nettopreis.")
     }
     2->if(r.nextBoolean()) {
         val net=r.nextInt(4,90)*10
-        FigureAsk("Wie hoch ist der Nettopreis?","${num(net*1.19)} € brutto inkl. 19 % USt",
+        FigureAsk("Der Kassenbon weist den Bruttopreis aus. Wie hoch ist der Preis ohne Umsatzsteuer?","${num(net*1.19)} € brutto inkl. 19 % USt",
                 "${num(net*1.19)} ÷ 1,19","€","Der Bruttopreis entspricht 119 %.")
     } else {
         val bill=r.nextInt(5,60)*100; val s=listOf(2,3).random(r)
-        FigureAsk("Welcher Betrag wird überwiesen?","Rechnung ${num(bill)} €, $s % Skonto",
+        FigureAsk("Die Buchhaltung nutzt das vereinbarte Skonto fristgerecht. Welchen Betrag überweist sie?","Rechnung ${num(bill)} €, $s % Skonto",
                 "$bill × (100 − $s) ÷ 100","€","Nach Skonto bleiben ${100-s} % zu zahlen.")
     }
     else->if(r.nextBoolean()) {
         val list=r.nextInt(5,40)*100; val rab=listOf(10,15,20).random(r); val s=listOf(2,3).random(r)
-        FigureAsk("Welcher Betrag wird überwiesen?","${num(list)} € Liste, $rab % Rabatt, dann $s % Skonto",
+        FigureAsk("Die Buchhaltung nutzt das vereinbarte Skonto fristgerecht. Welchen Betrag überweist sie?","${num(list)} € Liste, $rab % Rabatt, dann $s % Skonto",
                 "$list × ${num(1-rab/100.0)} × ${num(1-s/100.0)}","€","Das Skonto gilt für den bereits rabattierten Betrag.")
     } else {
         val (from,to)=listOf(4 to 5,5 to 6,8 to 10,10 to 12,20 to 25,2 to 3).random(r)
-        FigureAsk("Um wie viel Prozent ist die Quote gestiegen?","von $from % auf $to %",
+        FigureAsk("Um wie viel Prozent ist die Retourenquote gegenüber dem Ausgangswert relativ gestiegen?","von $from % auf $to %",
                 "($to − $from) ÷ $from × 100","%","Teile die Änderung durch die Ausgangsquote.")
     }
 }
@@ -650,36 +650,36 @@ internal fun percent(r:Random,level:Int):Ask = when(level) {
 /** A purchase calculation: list price, discount, cash discount and delivery costs to the purchase price. */
 private fun bezug(r:Random):Ask {
     val list=r.nextInt(10,80)*50; val rab=listOf(5,10,15,20,25).random(r); val s=listOf(2,3).random(r); val bk=r.nextInt(2,20)*5
-    return FigureAsk("Wie hoch ist der Bezugspreis?","LEP ${num(list)} €, $rab % Rabatt, $s % Skonto, ${num(bk)} € Bezugskosten",
+    return FigureAsk("Der Einkauf nutzt Rabatt und Skonto. Wie hoch ist der Bezugspreis einschließlich der ungekürzten Bezugskosten?","LEP ${num(list)} €, $rab % Rabatt, $s % Skonto, ${num(bk)} € Bezugskosten",
                 "$list × ${num(1-rab/100.0)} × ${num(1-s/100.0)} + $bk","€","Bezugskosten erst nach Rabatt und Skonto addieren.")
 }
 /** A sales calculation: purchase price plus overheads plus profit to the cash sales price. */
 private fun verkauf(r:Random):Ask {
     val bezug=r.nextInt(10,60)*20; val hk=listOf(20,25,30,40).random(r); val g=listOf(10,15,20,25).random(r)
-    return FigureAsk("Wie hoch ist der Barverkaufspreis?","Bezugspreis ${num(bezug)} €, $hk % Handlungskosten, $g % Gewinn",
+    return FigureAsk("Der Händler schlägt den Gewinn auf die Selbstkosten auf. Wie hoch ist der Barverkaufspreis?","Bezugspreis ${num(bezug)} €, $hk % Handlungskosten, $g % Gewinn",
                 "$bezug × ${num(1+hk/100.0)} × ${num(1+g/100.0)}","€","Den Gewinn auf die Selbstkosten aufschlagen.")
 }
 
 internal fun interest(r:Random,level:Int):Ask = when(level) {
     1->{
         val k=r.nextInt(2,50)*500; val p=listOf(2.0,2.5,3.0,4.0,5.0,6.0).random(r)
-        FigureAsk("Wie viele Zinsen fallen in einem Jahr an?","${num(k)} € zu ${num(p)} %","$k × ${num(p)} ÷ 100","€")
+        FigureAsk("Ein Kredit läuft ein volles Jahr ohne Tilgung. Wie hoch sind die Zinsen in Euro?","${num(k)} € zu ${num(p)} %","$k × ${num(p)} ÷ 100","€")
     }
     2->{
         val k=r.nextInt(2,40)*1000; val p=listOf(3.0,4.0,4.5,6.0,9.0).random(r); val t=listOf(30,45,60,90,120,180).random(r)
-        FigureAsk("Wie viele Zinsen fallen an? (Bankjahr 360 Tage)","${num(k)} € zu ${num(p)} % für $t Tage",
+        FigureAsk("Wie hoch sind die Zinsen für die angegebene Laufzeit? Rechne mit dem Jahreszinssatz und 360 Tagen pro Jahr.","${num(k)} € zu ${num(p)} % für $t Tage",
                 "$k × ${num(p)} × $t ÷ 36000","€","360 Banktage und der Prozentfaktor 100 ergeben 36.000.")
     }
     else->{
         val nd=listOf(3,4,5,8,10).random(r); val ak=r.nextInt(2,40)*nd*120
         if(r.nextBoolean()) {
             val n=r.nextInt(1,nd)
-            FigureAsk("Welcher Restbuchwert bleibt nach $n Jahren? (linear)","Anschaffung ${num(ak)} €, Nutzungsdauer $nd Jahre",
+            FigureAsk("Eine Maschine wird linear auf null abgeschrieben. Wie hoch ist der Restbuchwert nach ${if(n==1)"einem Jahr" else "$n Jahren"}?","Anschaffung ${num(ak)} €, Nutzungsdauer $nd Jahre",
                 "$ak − $n × $ak ÷ $nd","€","Ziehe die lineare Abschreibung für $n Jahre ab.")
         } else {
             val month=r.nextInt(2,12)
             val names=listOf("Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember")
-            FigureAsk("Wie hoch ist die AfA im Anschaffungsjahr? (monatsgenau)","${num(ak)} €, $nd Jahre, gekauft im ${names[month-1]}",
+            FigureAsk("Eine Maschine wird linear auf null abgeschrieben. Wie hoch ist die monatsgenaue Abschreibung im Kaufjahr einschließlich des Kaufmonats?","${num(ak)} €, $nd Jahre, gekauft im ${names[month-1]}",
                 "$ak ÷ $nd × (13 − $month) ÷ 12","€","Der Kaufmonat zählt mit, also ${13-month} Monate.")
         }
     }

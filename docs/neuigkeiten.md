@@ -2,6 +2,14 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.10
+
+- 668 Aufgaben beschreiben die Situation und deinen Arbeitsauftrag genauer. Auch in der Mond-Werkstatt sind die Angaben präziser. Lösungen, Antwortmöglichkeiten und dein Lernstand bleiben erhalten.
+- Jedes Modul funktioniert in allen Fächern. Die Form zeigt die Wirkung. Silber, Blau, Violett und Gold stehen für die vier Seltenheiten. Beim Neuwürfeln behält eine microSD jetzt ihre eigene Kontur.
+- Mit **Stapelverarbeitung** lohnt es sich, mehrmals dasselbe Aufgabenformat richtig zu lösen. **Schnittstelle** belohnt den Wechsel zwischen Auswahl und eigener Eingabe.
+- Im Shop verbessert **Impuls** ein zufälliges Modul. Beim sehr seltenen **Feinschliff** suchst du es selbst aus. Du siehst vor dem Kauf, wie sich die nächste Stufe auswirkt. Es gibt keine feste Höchststufe.
+- Das Ziel auf der Karte berücksichtigt deine Ausrüstung und die tatsächlich ausgeteilten Fragen. Mit jedem System wächst die Herausforderung. Bei voller Punktzahl in allen Zügen ohne Tipp erreichst du das Ziel auch dann, wenn du die Karten ungünstig gespielt hast.
+
 ## 1.1.9
 
 - 2.461 Aufgaben haben neue Texte. Du bearbeitest zum Beispiel Werkstattaufträge, prüfst Angebote oder findest heraus, warum ein System langsam ist. Bei der Mehrfachwahl zu den Fachbegriffen gibt es für jede richtige Antwort einen eigenen Hinweis. Bei zwei Aufgaben haben die falschen Optionen jetzt mehr mit dem Thema zu tun. Richtige Lösungen und Lernstand bleiben erhalten.

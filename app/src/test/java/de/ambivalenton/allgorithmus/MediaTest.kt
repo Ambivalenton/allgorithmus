@@ -108,6 +108,37 @@ class MediaTest {
         capture("Module-hell")
     }
 
+    /** The same slot must look identical to a freshly composed tile after changing the medium. */
+    @Test fun rerollFromUsbToMicroSdReplacesTheContour() {
+        val current=androidx.compose.runtime.mutableStateOf(def("tagesgeld"))
+        val revision=androidx.compose.runtime.mutableIntStateOf(0)
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                val view=LocalView.current
+                val deck=remember { SoundDeck(view) }
+                CompositionLocalProvider(LocalSound provides deck) {
+                    SpaceTheme(Look.DARK,true) {
+                        Column(Modifier.padding(32.dp)) {
+                            androidx.compose.runtime.key(revision.intValue) {
+                                MediumTile(current.value)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ui.waitForIdle()
+        val usb=capture("Rahmen-USB")
+        ui.runOnIdle { current.value=def("vieraugen") }
+        ui.waitForIdle()
+        val changed=capture("Rahmen-microSD")
+        ui.runOnIdle { revision.intValue++ }
+        ui.waitForIdle()
+        val fresh=capture("Rahmen-Referenz")
+        check(differs(usb,changed)>500)
+        check(differs(changed,fresh)<50) { "Nach dem Wechsel ist noch die alte Kontur sichtbar" }
+    }
+
     @Test fun aFingerReshapesModulesAndSlotsAndClicksArriveOnce() {
         var clicks=0
         stage(Look.DARK) { clicks++ }

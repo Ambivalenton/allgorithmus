@@ -53,14 +53,14 @@ val palette @Composable get()=listOf(Iris,Sea,Honey,if(bright)Color(0xff075a94) 
     Rose,if(bright)Color(0xff954000) else Color(0xffffaf82))
 
 /**
- * Module families: colour, emblem and medium tell them apart, also without colour vision. Whatever raises energy is
- * blue, whatever raises the multiplier is red, the rest has clear colours of its own.
+ * Category colours for headings. The modules themselves use rarity colours, with the
+ * medium and emblem indicating the family independently of colour.
  */
 @Composable fun tint(f:Family)=when(f) {
     Family.ENERGY->Volt; Family.FOCUS->Ember; Family.MULTIPLIER->Flare
     Family.ECONOMY->Honey; Family.RULE->Orchid; Family.GROWTH->Lime
 }
-/** A module takes the colour of the format it works on; neutral modules are silver. */
+/** Consistent rarity colours on every storage medium, independent of subject and edition. */
 internal fun rarityColor(r:Rarity)=when(r) {
     Rarity.COMMON->Color(0xffc7cfdf)
     Rarity.RARE->Color(0xff59baff)

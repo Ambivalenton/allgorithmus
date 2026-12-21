@@ -80,7 +80,9 @@ const val EXAM_EVERY=4
 @Serializable data class Fight(val stop:Stop,val target:Double,val turns:Int,val turnsMax:Int,val swaps:Int,val hand:List<Card>,val draw:List<Card>,
                                val rival:Int=-1,val rules:List<Rule> = emptyList(),val score:Double=0.0,val active:Int=-1,
                                val played:List<Played> = emptyList(),val shields:List<String> = emptyList(),val disabled:Set<Int> = emptySet(),
-                               val last:Ignition?=null,val subject:String="",val site:Int=-1) {
+                               val last:Ignition?=null,val subject:String="",val site:Int=-1,
+                               // Set on a new deal. A miss, hint or partial answer ends eligibility for this fight.
+                               val perfect:Boolean=false) {
     val activeCard get()=hand.firstOrNull { it.uid==active }
     val won get()=score>=target
 }
@@ -295,9 +297,10 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     internal fun buildShare(kind:Stop):Double {
         val progress=system-1+stop/3.0
         // Slow at first, increasingly steep through the middle systems, then approaching a limit.
-        val curve=.115+.705*(1-exp(-(progress/12).pow(1.55)))
-        val pressure=.035*(kind.factor-1)+.075*(ease-1)+(if(comet>=1).035 else 0.0)
-        return (curve+pressure).coerceIn(.075,.84)
+        val steady=.12*(1-exp(-progress/12))
+        val late=.64*(1-exp(-(progress/17).pow(2.65)))
+        val pressure=.025*(kind.factor-1)+.06*(ease-1)+(if(comet>=1).035 else 0.0)
+        return (.08+steady+late+pressure).coerceIn(.04,.86)
     }
     /** Name of the current destination: the chosen body or the rival. */
     fun destination()=when { stop>=2->rivalOf(rivalAt(system))?.name ?: "Stern"; arena!=null->arena!!.name; else->body().name }
@@ -457,7 +460,7 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
     val proposed=target()
     val goal=if(cap>0 && proposed>cap)floor(cap/10)*10 else proposed
     val fight=Fight(kind,goal,turns,turns,swapsFor(rules),cards.take(size),cards.drop(size),rival,rules,shields=shields,subject=subject?.title ?: "",
-        site=landing?.index ?: -1)
+        site=landing?.index ?: -1,perfect=true)
     val dealt=copy(phase=Phase.FIGHT,fight=fight,nextUid=uid,revenge=revenge-due.toSet(),signals=signals-Signal.DOUBLE_SHIFT,nonce=nonce+1,
         site=landing?.index ?: site,visited=if(landing!=null)visited+landing.index else visited)
     // Compare identical hands, including seals, series, pilot and mix on both sides. A natural
@@ -478,13 +481,13 @@ internal fun Voyage.balancedGoal(kind:Stop,goal:Double,best:Double,reliable:Doub
     val extra=max(0.0,reliable-best)
     val requested=goal+share*extra
     // A playable ceiling for weak decks. Even in endless mode at least 12 % stays in reserve.
-    return lowerGoal(min(requested,reliable*min(.88,share+.24)))
+    return lowerGoal(min(requested,reliable*min(.88,share+.18)))
 }
 
 /** Same draw order, growth and turn restrictions as live play. Never resolve a final turn into
  * a reward, and never write a simulated answer to the learner's history. */
 internal fun Voyage.trialScore(mind:Mind,miss:Int=-1):Double {
-    var trial=copy(fight=fight!!.copy(target=Double.MAX_VALUE,
+    var trial=copy(fight=fight!!.copy(target=Double.MAX_VALUE,perfect=false,
         disabled=fight.disabled+modules.filter { it.key=="stichprobe" }.map { it.uid }))
     while(true) {
         val f=trial.fight!!
@@ -539,6 +542,7 @@ private class Ctx(val v:Voyage,val f:Fight,val card:Card,val q:Exercise,val fore
     val turnIndex get()=f.turnsMax-f.turns
     val last get()=f.turns==1
     val hits get()=f.played.count { it.correct }
+    val stack get()=1+f.played.takeLastWhile { it.correct && it.format==fmt }.size
 }
 private fun effect(m:Owned,c:Ctx):Effect {
     val v=c.v
@@ -552,8 +556,10 @@ private fun effect(m:Owned,c:Ctx):Effect {
         "deckungsbeitrag"->Effect(e=5.0*(v.funds-10).coerceIn(0,20)+max(0,v.funds-30))
         "cache"->Effect(e=v.lastEnergy)
         "ergonomie"->Effect(e=15.0*(c.f.turns-1))
-        "handbuch"->if(c.q.level>=3)Effect(e=50.0) else NONE
+        "handbuch"->Effect(e=if(c.q.level>=3)50.0 else 15.0)
         "volumenlizenz"->Effect(e=10.0*v.modules.size)
+        "stapel"->Effect(e=12.0*c.stack)
+        "schnittstelle"->if(c.f.played.lastOrNull()?.let { it.correct && it.format.typed!=c.fmt.typed }==true)Effect(x=1.6) else NONE
         "reserve"->Effect(e=6.0*c.f.swaps)
         "wiederanlauf"->if(c.f.played.lastOrNull()?.let { !it.correct && !it.skipped }==true)Effect(x=1.6) else NONE
         "ping"->if(c.forecast in 0.0..0.6)Effect(e=25.0) else NONE
@@ -571,8 +577,12 @@ private fun effect(m:Owned,c:Ctx):Effect {
         "pflichtenheft"->Effect(f=if(v.has("lastenheft"))5.0 else 2.0)
         "nutzwertanalyse"->Effect(f=if(c.fmt.ordinal==m.param)4.0 else 1.0)
         "kanban"->Effect(f=4.0)
-        "fehlerkultur"->if(c.card.seal==Seal.REMATCH)Effect(f=6.0) else NONE
-        "ticketsystem"->if(c.card.seal==Seal.DUE)Effect(f=3.0) else NONE
+        "fehlerkultur"->when {
+            c.card.seal==Seal.REMATCH->Effect(f=6.0)
+            c.f.played.lastOrNull()?.let { !it.correct && !it.skipped }==true->Effect(f=3.0)
+            else->NONE
+        }
+        "ticketsystem"->Effect(f=if(c.card.seal==Seal.DUE || c.card.seal==Seal.FOCUS)3.0 else 1.0)
         "dailyscrum"->Effect(f=c.turnIndex.toDouble())
         "sla"->if(c.streak>=3)Effect(f=3.0) else NONE
         "matrixorganisation"->if(c.f.played.lastOrNull()?.correct==true)Effect(f=3.0) else NONE
@@ -609,7 +619,9 @@ private fun Effect.upgraded(m:Owned,c:Ctx):Effect {
         Boost.PER_MODULE->copy(e=e+amount*c.v.modules.size)
         Boost.PER_TURN->copy(e=e+amount*(c.f.turns-1))
         Boost.PER_SWAP->copy(e=e+amount*c.f.swaps)
-        Boost.PER_HIT->copy(f=f+amount*c.turnIndex)
+        Boost.PER_STACK->copy(e=e+amount*c.stack)
+        Boost.GROWTH->copy(e=e*(1+amount),f=f*(1+amount))
+        Boost.PER_PLAY->copy(f=f+amount*c.turnIndex)
         Boost.PER_CARD->copy(f=f+amount)
         Boost.INCOME->this // credited at the end of the fight
     }
@@ -687,7 +699,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     val ctx=Ctx(this,f,card,q,forecast,series,rng(97))
     val raw=modules.indices.map { resolveEffect(it,ctx) }
     val pareto=modules.indices.any { modules[it].key=="pareto" && isActive(modules[it],f) }
-    val strongest=if(!pareto)-1 else raw.indices.filter { !raw[it].empty }.maxByOrNull { i->
+    val strongest=if(!pareto)-1 else raw.indices.filter { modules[it].key!="pareto" && !raw[it].empty }.maxByOrNull { i->
         val r=raw[i]
         (e+r.e)*(x+r.f)*r.x/(e*x)
     } ?: -1
@@ -711,12 +723,25 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     if(card.edition==Edition.AURORA){x*=1.5;step("Polarlicht ×1,5",StepKind.EDITION,times=1.5)}
     x=max(1.0,x)
     e=max(0.0,e)
-    val gain=floor(e*x)
+    // A player may answer the weakest cards first or move/sell a module after landing.
+    // A completely correct round must still pass. This bonus never feeds into trialScore.
+    val rawGain=floor(e*x)
+    val last=f.turns==1 || f.hand.size+f.draw.size==1
+    val bridge=f.perfect && last && !card.aided && points==100 && before+rawGain<f.target
+    val gain=if(bridge)f.target-before else rawGain
+    if(bridge) {
+        x=gain/e
+        step("Fehlerfrei · Ziel erreicht",StepKind.CHAIN)
+    }
     steps+=Step("Schub",e,x,StepKind.RESULT)
-    return Ignition(steps,gain,before,before+gain,true,funds,card,false,points,base=base,streak=series)
+    return Ignition(steps,gain,before,if(bridge)f.target else before+gain,true,funds,card,false,points,base=base,streak=series)
 }
 /** 1.5 as "1,5", 2.0 as "2". */
-fun factorText(x:Double)=if(x==floor(x))x.toLong().toString() else "%.1f".format(java.util.Locale.GERMANY,x)
+fun factorText(x:Double):String {
+    if(abs(x)>=1e12)return number(x)
+    if(x==floor(x))return x.toLong().toString()
+    return "%.2f".format(java.util.Locale.GERMANY,x).trimEnd('0').trimEnd(',')
+}
 
 /** Resolves the active card. [points] is 0 to 100; [skipped] means "Weiß ich nicht": the turn is used, the series stays. */
 fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-1.0,lfStar:Int=0):Voyage {
@@ -736,7 +761,7 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
         disabled=disabled+listOf(i-1,i+1).filter { it in modules.indices }.map { modules[it].uid }
     val played=Played(q.id,q.field,card.format,ok,skipped,ig.gain,card.seal,q.subject)
     val next=f.copy(hand=hand,draw=draw,turns=f.turns-1,score=ig.after,active=-1,played=f.played+played,last=ig,
-        shields=shields,disabled=disabled)
+        shields=shields,disabled=disabled,perfect=f.perfect && ok && points==100 && !card.aided)
     val note=ig.modules.take(3).joinToString(" + ")
     val kept=skipped || ok || ig.shield || card.seal==Seal.NEW
     var s=stats.copy(right=stats.right+(if(ok)1 else 0),miss=stats.miss+(if(!ok && !skipped)1 else 0),
@@ -748,7 +773,7 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
     if(ig.streak>s.bestStreak)s=s.copy(bestStreak=ig.streak)
     if(ig.gain>s.bestGain)s=s.copy(bestGain=ig.gain,bestNote=if(note.isBlank())card.format.title else note)
     val grown=modules.map { m->
-        if(!ok)return@map m
+        if(!ok || !isActive(m,f))return@map m
         when(m.key) {
             "kaizen"->m.copy(bonus=m.bonus+(card.format to (m.bonus[card.format] ?: 0)+2))
             "lessonslearned"->if(card.seal==Seal.REMATCH)m.copy(counter=m.counter+3) else m
@@ -787,7 +812,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
         val interest=min(funds/5,interestCap)
         if(interest>0)items+=Item("Zinsen",interest)
     }
-    val daily=2*count("tagesgeld")
+    val daily=2*modules.count { it.key=="tagesgeld" && isActive(it,f) }
     if(daily>0)items+=Item("Tagesgeld",daily)
     val cloud=count("cloudabo")
     if(cloud>0)items+=Item("Cloud-Abo",-cloud)
@@ -806,7 +831,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
     }
     money=money.coerceAtLeast(0)
     val fullInterest=won && min(funds/5,interestCap)==interestCap
-    val clean=f.played.none { !it.correct && !it.skipped }
+    val clean=f.played.all { it.correct }
     val r=rng(41)
     var starsNow=stars
     leased=leased.mapNotNull { m->
@@ -814,6 +839,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
         if(x.idle>0)x=x.copy(idle=x.idle-1)
         if(x.life>0)x=x.copy(life=x.life-1)
         if(x.life==0)return@mapNotNull null
+        if(!isActive(m,f))return@mapNotNull x
         when(x.key) {
             "zinseszins"->if(fullInterest)x.copy(counter=x.counter+1) else x
             "velocity"->if(won && f.turnsMax-f.turns<=2)x.copy(counter=x.counter+1) else x

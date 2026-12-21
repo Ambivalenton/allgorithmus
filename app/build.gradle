@@ -56,10 +56,12 @@ if (!providers.gradleProperty('withoutSample').map { it.toBoolean() }.getOrElse(
 // CI provides a verified SDK for the API 34 tests. Other builds use Robolectric's regular resolver.
 def testSdkDir = providers.environmentVariable('ALLGORITHMUS_TEST_SDK')
 tasks.withType(Test).configureEach {
-    testLogging {
-        exceptionFormat = 'full'
-        // Keep the balance simulation visible in CI, including on failing runs.
-        showStandardStreams = true
+    testLogging.exceptionFormat = 'full'
+    // Keep the simulation results visible without printing general Android debug output.
+    onOutput { descriptor, event ->
+        if (event.message.startsWith('Balance ') || event.message.startsWith('Wiederspielwert')) {
+            logger.lifecycle(event.message.trim())
+        }
     }
     if (testSdkDir.isPresent()) {
         systemProperty 'robolectric.dependency.dir', testSdkDir.get()

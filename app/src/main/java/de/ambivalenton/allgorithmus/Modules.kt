@@ -21,7 +21,7 @@ private fun m(key:String,name:String,rarity:Rarity,family:Family,price:Int,effec
     ModuleDef(key,name,rarity,family,price,effect,term,unlock)
 
 val catalog=listOf(
-    m("paragrafenreiter","Paragrafenreiter",Rarity.COMMON,Family.ENERGY,5,"Ohne Tipp ab Niveau 2 oder bei Freitext +40 Energie","Begründen im Gutachtenstil: Rechtsgrundlage nennen, Sachverhalt prüfen, Ergebnis ziehen."),
+    m("paragrafenreiter","Paragrafenreiter",Rarity.COMMON,Family.ENERGY,5,"Ohne Tipp +40 Energie ab Niveau 2 oder bei Freitext","Begründen im Gutachtenstil: Rechtsgrundlage nennen, Sachverhalt prüfen, Ergebnis ziehen."),
     m("taschenrechner","Taschenrechner",Rarity.COMMON,Family.ENERGY,4,"Erster Treffer im Kampf oder Rechenkarte +35 Energie","Kalkulieren wie in der Prüfung: Rechenweg notieren, Einheit angeben, sinnvoll runden."),
     m("glossar","Glossar",Rarity.COMMON,Family.ENERGY,4,"+10 Energie, bei Lücken insgesamt +30","Ein Glossar erklärt Fachbegriffe einheitlich und gehört in jede Projektdokumentation."),
     m("zehnfinger","Zehnfingersystem",Rarity.COMMON,Family.ENERGY,4,"Ohne Antwortvorgaben +40 Energie, sonst +8","Freies Erinnern ohne Vorgaben festigt Wissen stärker als bloßes Wiedererkennen."),
@@ -30,12 +30,13 @@ val catalog=listOf(
     m("deckungsbeitrag","Deckungsbeitrag",Rarity.COMMON,Family.ENERGY,5,"+5 Energie pro Funke von 11 bis 30, danach +1 pro Funke","Deckungsbeitrag = Erlös − variable Kosten. Er trägt die Fixkosten und danach den Gewinn."),
     m("cache","Cache",Rarity.COMMON,Family.ENERGY,5,"Grundenergie der letzten richtigen Antwort kommt dazu","Ein Cache hält zuletzt genutzte Daten bereit und beschleunigt so den Zugriff."),
     m("ergonomie","Ergonomie",Rarity.COMMON,Family.ENERGY,4,"+15 Energie je übrigem Zug","Ergonomie richtet den Bildschirmarbeitsplatz nach Arbeitsstättenverordnung gesund ein."),
-    m("handbuch","Handbuch",Rarity.COMMON,Family.ENERGY,5,"Ab Niveau 3 +50 Energie","Das Benutzerhandbuch erklärt Bedienung und Fehlerbehebung für die Anwender."),
+    m("handbuch","Handbuch",Rarity.COMMON,Family.ENERGY,5,"+15 Energie, ab Niveau 3 insgesamt +50","Das Benutzerhandbuch erklärt Bedienung und Fehlerbehebung für die Anwender."),
     m("volumenlizenz","Volumenlizenz",Rarity.RARE,Family.ENERGY,7,"+10 Energie je Modul an Bord","Volumenlizenzen decken viele Installationen ab und senken den Preis pro Platz."),
     m("kaufvertrag","Kaufvertrag",Rarity.COMMON,Family.ENERGY,5,"Erster Treffer oder Freitext +20 Energie · alle drei Verträge zusammen ×3","Kaufvertrag (§ 433 BGB): Übergabe und Eigentum der Sache gegen den Kaufpreis."),
     m("werkvertrag","Werkvertrag",Rarity.COMMON,Family.ENERGY,5,"Ohne Tipp oder Freitext +20 Energie · alle drei Verträge zusammen ×3","Werkvertrag (§ 631 BGB): geschuldet ist der Erfolg, zum Beispiel eine fertige Software."),
     m("dienstvertrag","Dienstvertrag",Rarity.COMMON,Family.ENERGY,5,"Vor dem letzten Zug oder Freitext +20 Energie · alle drei Verträge zusammen ×3","Dienstvertrag (§ 611 BGB): geschuldet ist die Tätigkeit, nicht ein bestimmter Erfolg."),
 
+    m("stapel","Stapelverarbeitung",Rarity.COMMON,Family.ENERGY,5,"+12 Energie je Treffer desselben Formats in Folge, einschließlich dieser Karte","Stapelverarbeitung führt gesammelte Aufträge gemeinsam aus, etwa die Lohnabrechnungen eines Monats."),
     m("reserve","Kapazitätsreserve",Rarity.COMMON,Family.ENERGY,4,"+6 Energie je ungenutztem Tausch","Eine Kapazitätsreserve lässt Spielraum für unerwartete Lastspitzen."),
 
     m("primaerschluessel","Primärschlüssel",Rarity.COMMON,Family.FOCUS,5,"Erster Treffer im Kampf +3 Multiplikator","Ein Primärschlüssel identifiziert jeden Datensatz einer Tabelle eindeutig."),
@@ -43,14 +44,15 @@ val catalog=listOf(
     m("pflichtenheft","Pflichtenheft",Rarity.COMMON,Family.FOCUS,5,"Multiplikator +2, mit Lastenheft-Modul +5","Das Pflichtenheft beschreibt die Umsetzung durch den Auftragnehmer: wie und womit."),
     m("nutzwertanalyse","Nutzwertanalyse",Rarity.RARE,Family.FOCUS,7,"Gewählter Aufgabentyp +4 Multiplikator, sonst +1","Nutzwertanalyse: Kriterien gewichten, Alternativen bewerten, gewichtete Summen vergleichen."),
     m("kanban","Kanban",Rarity.RARE,Family.FOCUS,7,"Eine Handkarte weniger, jede Karte: Multiplikator +4","Kanban begrenzt die Arbeit in Bearbeitung (WIP-Limit) und macht Engpässe sichtbar."),
-    m("fehlerkultur","Fehlerkultur",Rarity.RARE,Family.FOCUS,7,"Revanche-Karten: Multiplikator +6","Eine offene Fehlerkultur nutzt Fehler als Lernchance, statt Schuld zu verteilen."),
+    m("fehlerkultur","Fehlerkultur",Rarity.RARE,Family.FOCUS,7,"Nach einem Fehler +3 Multiplikator, bei Revanche stattdessen +6","Eine offene Fehlerkultur nutzt Fehler als Lernchance, statt Schuld zu verteilen."),
     m("matrixorganisation","Matrixorganisation",Rarity.RARE,Family.FOCUS,7,"Nach einem richtigen Zug erneut richtig +3 Multiplikator","In der Matrixorganisation berichten Mitarbeitende an Linie und Projekt zugleich."),
-    m("ticketsystem","Ticketsystem",Rarity.COMMON,Family.FOCUS,5,"Fällige Karten: Multiplikator +3","Ein Ticketsystem erfasst, priorisiert und dokumentiert Serviceanfragen."),
-    m("dailyscrum","Daily Scrum",Rarity.COMMON,Family.FOCUS,4,"Multiplikator +1 je Zug, der in diesem Kampf schon gespielt wurde","Daily Scrum: täglich 15 Minuten zu Fortschritt, Plan und Hindernissen."),
+    m("ticketsystem","Ticketsystem",Rarity.COMMON,Family.FOCUS,5,"Fällige Karte oder Lernfokus +3 Multiplikator, sonst +1","Ein Ticketsystem erfasst, priorisiert und dokumentiert Serviceanfragen."),
+    m("dailyscrum","Daily Scrum",Rarity.COMMON,Family.FOCUS,4,"+1 Multiplikator je bisherigem Zug im Kampf","Daily Scrum: täglich 15 Minuten zu Fortschritt, Plan und Hindernissen."),
     m("sla","SLA",Rarity.COMMON,Family.FOCUS,5,"Ab Serie 3: Multiplikator +3","Ein Service Level Agreement legt messbare Leistungen wie Verfügbarkeit und Reaktionszeiten fest."),
     m("vieraugen","Vier-Augen-Prinzip",Rarity.RARE,Family.FOCUS,7,"Jeder zweite Treffer im Kampf +4 Multiplikator","Beim Vier-Augen-Prinzip prüft und genehmigt eine zweite Person kritische Vorgänge."),
-    m("stichprobe","Stichprobe",Rarity.COMMON,Family.FOCUS,4,"Zufällig Multiplikator +0 bis +6","Eine Stichprobe schließt von einer Teilmenge auf die Grundgesamtheit."),
+    m("stichprobe","Stichprobe",Rarity.COMMON,Family.FOCUS,4,"Zufällig +0 bis +6 Multiplikator","Eine Stichprobe schließt von einer Teilmenge auf die Grundgesamtheit."),
 
+    m("schnittstelle","Schnittstelle",Rarity.RARE,Family.MULTIPLIER,7,"×1,6 beim Wechsel zwischen Auswahl und eigener Eingabe nach einem Treffer im Kampf","Eine Schnittstelle legt fest, wie zwei Systeme Informationen austauschen."),
     m("wiederanlauf","Wiederanlauf",Rarity.RARE,Family.MULTIPLIER,6,"Direkt nach einer falschen Antwort im Kampf ×1,6","Ein Wiederanlaufplan legt fest, in welcher Reihenfolge Dienste nach einem Ausfall starten."),
     m("kritischerpfad","Kritischer Pfad",Rarity.RARE,Family.MULTIPLIER,8,"Letzter Zug: Multiplikator ×3","Der kritische Pfad hat keinen Puffer: Jede Verzögerung verschiebt das Projektende."),
     m("breakeven","Break-even",Rarity.RARE,Family.MULTIPLIER,8,"Ab halbem Ziel: Multiplikator ×2","Im Break-even-Point decken die Erlöse alle Kosten. Danach beginnt der Gewinn."),
@@ -66,7 +68,7 @@ val catalog=listOf(
         Unlock("Eine Reise gewonnen",wins=1)),
     m("digitalerzwilling","Digitaler Zwilling",Rarity.EPIC,Family.MULTIPLIER,10,"Kopiert den Punkte- und Funkenbonus des letzten anderen Moduls","Ein digitaler Zwilling bildet ein reales Objekt mit Live-Daten virtuell ab.",
         Unlock("System 5 erreicht",system=5)),
-    m("kiassistent","KI-Assistent",Rarity.EPIC,Family.MULTIPLIER,10,"Erfolgsprognose unter 60 %: Multiplikator ×3","Generative KI kann halluzinieren. Ergebnisse immer fachlich prüfen und Quellen kontrollieren.",
+    m("kiassistent","KI-Assistent",Rarity.EPIC,Family.MULTIPLIER,10,"Erfolgsprognose bis 60 %: Multiplikator ×3","Generative KI kann halluzinieren. Ergebnisse immer fachlich prüfen und Quellen kontrollieren.",
         Unlock("30 verschiedene Aufgaben ohne Hilfe richtig gelöst",correct=30)),
 
     m("skonto","Skonto",Rarity.COMMON,Family.ECONOMY,4,"Erster Kauf nach einer Sonne kostet 3 weniger","Skonto ist ein Preisnachlass für Zahlung innerhalb einer kurzen Frist."),

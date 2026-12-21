@@ -990,7 +990,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
         horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
         Box(Modifier.anchor(anchor,key)) { medium() }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            FitWords(d.label,Milk,16f,11f,if(tight)1 else 2,Modifier.fillMaxWidth(),FontWeight.Bold)
+            FitWords(d.name,Milk,16f,11f,2,Modifier.fillMaxWidth(),FontWeight.Bold)
             if(!o.sold && !fits)Text("Alle Plätze belegt",color=Rose,fontSize=11.sp,lineHeight=14.sp,maxLines=1)
             Text(d.effect,color=Milk,fontSize=13.sp,lineHeight=17.sp,fontWeight=FontWeight.SemiBold,maxLines=when { level>=4->1;tight->2;else->3 },overflow=TextOverflow.Ellipsis)
         }
@@ -1107,6 +1107,7 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
                             .clickable(press,null,role=Role.RadioButton) { chosen=m.uid;fx.notch() }
                             .semantics { selected=on }.padding(12.dp)) {
                             BubbleText((if(on)"✓ " else "")+m.def.name+" · ↑"+m.upgrades,15,tint(m.def),FontWeight.Bold)
+                            if(on)BubbleText(m.def.effect,14)
                             BubbleText(m.upgradePreview(),14)
                             if(m.lease>0 || m.life>0)BubbleText(if(m.lease>0)"Geleast" else "Noch ${m.life} Kämpfe",13,Honey)
                         }

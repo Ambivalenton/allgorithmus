@@ -215,7 +215,7 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
             Sign("=");Token("+3",flare)
         }
         FluidDivider(seed=3)
-        HowRule(40,Honey,"Ziele","Mit jedem System brauchst du mehr von dem Schub, den deine Karten und Module schaffen. Zu Beginn hast du mehr Spielraum für Fehler. Nach einer Niederlage lässt der Druck nach.") {
+        HowRule(40,Honey,"Ziele","Mit jedem System brauchst du mehr von dem Schub, den deine Karten und Module schaffen. Anfangs hast du mehr Spielraum, nach Niederlagen lässt der Druck nach. Volle Punkte in jedem Zug ohne Tipp sichern dir den Sieg, auch bei ungünstiger Kartenfolge.") {
             Token("Ziel erreicht, wenn die Kugel überschwappt",Honey)
         }
         FluidDivider(seed=4)
