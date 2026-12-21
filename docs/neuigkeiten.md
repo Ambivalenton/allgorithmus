@@ -2,7 +2,7 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
-## 1.1.11
+## 1.1.9.1
 
 - Die Kometenstufen sind weg. Auf der Startseite wählst du keine Stufe mehr. Die Schwierigkeit passt sich unsichtbar an dein Können an und steigt mit jedem System spürbar an. Mit richtigen Antworten bleibt jedes Ziel erreichbar.
 
