@@ -63,7 +63,7 @@ data class Exercise(
     val levelName get()=LevelNames[level-1]
 }
 
-/** Due reviews come first, but at least every tenth question is new. */
+/** Largest share of due reviews in a session. At least every tenth question is new. */
 const val REVIEW_SHARE=.9
 
 /** Keep the priority within each lane while looking ahead for a different formulation. */

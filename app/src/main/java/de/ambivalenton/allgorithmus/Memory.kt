@@ -308,7 +308,8 @@ class Brain private constructor(
         val urgent=interleaved(final,min(final.size,n))
         val rest=n-urgent.size
         // Who keeps things longer needs fewer reviews, which leaves more room for new material.
-        val share=reviewShare-FREED*((ln(keep.factor/HOLD_SHORT)/ln(HOLD_LONG/HOLD_SHORT)).coerceIn(0.0,1.0))
+        // Without spaced answers there is nothing to go by yet, so reviews keep their full share.
+        val share=reviewShare-FREED*((ln(keep.factor/HOLD_SHORT)/ln(HOLD_LONG/HOLD_SHORT)).coerceIn(0.0,1.0))*keep.n/(keep.n+30)
         val reviews=min(due.size,max((rest*share+rng.nextDouble()).toInt(),rest-fresh.size)).coerceAtMost(rest)
         val news=min(fresh.size,rest-reviews)
         val reviewLane=due.take(reviews).map { it.first }

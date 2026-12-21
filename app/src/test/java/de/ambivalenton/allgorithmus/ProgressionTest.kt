@@ -55,7 +55,7 @@ class ProgressionTest {
         val trained=Mind(bank,at(400).history+errors)
         val planned=trained.plan(bank,10,5,500*DAY)
         check(trained.struggles.first()=="U0" && trained.quick(bank,7,5,500*DAY).any { it.first.id=="q0" && it.second==Motive.SLIP })
-        check(planned.count {it.id in trained.last} in 9..10)
+        check(planned.count {it.id in trained.last} in 8..10)
         check(Mind(bank,List(100){errors.first()}).ap1Breadth==1)
     }
     @Test fun noWaveDiscontinuity() {

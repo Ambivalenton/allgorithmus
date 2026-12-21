@@ -14,8 +14,8 @@ import kotlin.random.Random
 /**
  * Simulated learners on the shipped AP1 catalog. Nobody knows how a given person forgets, so three kinds sit the
  * exam: two by a half-life model (in the spirit of Settles and Meeder, 2016), one of them forgetting very fast, and
- * one by FSRS with a third of the average stability. The planner knows none of this. Every policy gets the same learners, days and number of questions. Feedback after each answer
- * counts as study, as it does in the app. The result is evidence from a model, not a study with people.
+ * one by FSRS with a third of the average stability. The planner knows none of this. Every policy gets the same
+ * learners, days and number of questions. Feedback after each answer counts as study, as it does in the app. The result is evidence from a model, not a study with people.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34])
