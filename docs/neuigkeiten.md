@@ -4,7 +4,7 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 
 ## 1.1.9
 
-- Über 2.300 Aufgaben haben neue Texte. Du bearbeitest zum Beispiel Werkstattaufträge, prüfst Angebote oder findest heraus, warum ein System langsam ist. Bei der Mehrfachwahl zu den Fachbegriffen gibt es für jede richtige Antwort einen eigenen Hinweis. Die Lösungen und dein bisheriger Lernstand bleiben erhalten.
+- 2.461 Aufgaben haben neue Texte. Du bearbeitest zum Beispiel Werkstattaufträge, prüfst Angebote oder findest heraus, warum ein System langsam ist. Bei der Mehrfachwahl zu den Fachbegriffen gibt es für jede richtige Antwort einen eigenen Hinweis. Bei zwei Aufgaben haben die falschen Optionen jetzt mehr mit dem Thema zu tun. Richtige Lösungen und Lernstand bleiben erhalten.
 - Pop-up-Blasen federn beim Öffnen und Schließen leicht nach. In der Crew- und Himmelskörperauswahl zeigen die Pfeile schon vor dem Antippen die Farbtöne des nächsten Ziels in ihrer Richtung.
 - Das Cloud-Abo schafft zwei Modulplätze und belegt selbst einen. So bleibt ein zusätzlicher Platz frei, auch wenn du es bei voller Ausrüstung kaufst. Das Abo kostet weiterhin einen Funken pro Kampf.
 - Bei der Kartenwahl steht als Überschrift direkt der Aufgabentyp. Die Farblegende findest du weiterhin in der Ausrüstung.
