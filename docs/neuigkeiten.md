@@ -7,6 +7,7 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - In den Rechen-Minispielen kannst du das Ergebnis oder deinen Rechenweg eingeben. Für 144 geht zum Beispiel auch „12 × 12“. Über den Zahlen findest du Plus, Minus, Mal, Geteilt und Klammern.
 - Nach dem Prüfen zeigt die Blase eine passende Musterrechnung mit dem Ergebnis und der Einheit. Auch andere Rechenwege mit dem richtigen Ergebnis zählen. Die App berücksichtigt Punkt vor Strich und rundet erst am Schluss.
 - Wenn noch eine Klammer fehlt oder du durch null teilst, kannst du die Eingabe korrigieren, ohne einen Versuch zu verlieren.
+- Alle 32 Boss-Stücke und die Musik im Orbit sind jetzt komprimiert. Die Musik bleibt offline verfügbar.
 
 ## 1.1.7
 

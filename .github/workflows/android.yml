@@ -66,6 +66,14 @@ jobs:
           fi
           valid "$folder/$jar" || { echo "::error::Kein geprüftes Android-Test-SDK verfügbar"; exit 1; }
           echo "ALLGORITHMUS_TEST_SDK=$folder" >> "$GITHUB_ENV"
+      - name: Musik für die APK mit Vorbis komprimieren
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get -o Acquire::Retries=3 update -qq
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -encoders | grep -w libvorbis
       - name: Testbank, Spielregeln und Release prüfen
         run: |
           set -euo pipefail
@@ -73,6 +81,8 @@ jobs:
           ./gradlew --no-daemon --max-workers=3 testDebugUnitTest lintDebug assembleRelease
           install -D app/build/outputs/apk/release/app-release-unsigned.apk dist/unsigned.apk
           python3 tools/verify.py dist/unsigned.apk
+          # The offline fallback is useful locally. Published builds should always contain the smaller music files.
+          test "$(unzip -Z1 dist/unsigned.apk | grep -c '\.ogg$')" -eq 33
       - name: Abgekoppelte Testbank prüfen
         run: |
           set -euo pipefail
