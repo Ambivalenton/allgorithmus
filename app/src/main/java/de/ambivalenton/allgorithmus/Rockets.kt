@@ -505,14 +505,6 @@ private fun DrawScope.light(look:Hull,detail:Boolean,t:Float) {
             drawPath(slit,Color.White.copy(.29f))
             drawPath(rim,look.light.lit(.58f).copy(.28f))
         }
-        // A planet reflected in the convex side panels. The two sides catch the horizon at different heights.
-        val level=1.5f*sin(t*.42f)
-        for(side in listOf(-1f,1f)) {
-            val center=Offset(side*w*1.25f,22f+side*2f+level)
-            drawCircle(Brush.radialGradient(.5f to Color.Transparent,.83f to navy.copy(.13f),
-                .955f to navy.copy(.28f),.977f to look.light.copy(.26f),.99f to sky.copy(.4f),
-                1f to Color.Transparent,center=center,radius=24f),24f,center)
-        }
         val glint=Offset(-w*.54f+drift*2f*w,-8.5f+3.8f*sin(t*.36f))
         drawCircle(Brush.radialGradient(listOf(Color.White.copy(.45f),Color.Transparent),glint,4.6f),4.6f,glint)
     }

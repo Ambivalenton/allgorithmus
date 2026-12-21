@@ -267,7 +267,12 @@ assert next_release(['allgorithmus-1.0.2','allgorithmus-1.0.10']) == (1000, '1.1
 assert next_release(['vorschau-6']) == (1000, '1.1')
 assert next_release(['allgorithmus-1.1', 'allgorithmus-1.0.10']) == (1001, '1.1.1')
 assert next_release(['allgorithmus-1.1.1', 'allgorithmus-1.1']) == (1002, '1.1.2')
-assert next_release(['allgorithmus-1.1.999']) == (2000, '1.2')
+assert next_release(['allgorithmus-1.1.7']) == (1008, '1.1.8')
+assert next_release(['allgorithmus-1.1.8']) == (1009, '1.1.8.1')
+assert next_release(['allgorithmus-1.1.8.1', 'allgorithmus-1.1.8']) == (1010, '1.1.9')
+assert next_release(['allgorithmus-1.1.8.1']) == (1010, '1.1.9')
+assert next_release(['allgorithmus-1.1.9']) == (1011, '1.1.10')
+assert next_release(['allgorithmus-1.1.999']) == (2001, '1.2')
 from release_notes import section
 assert section('## 1.2\n\n- b\n\n## 1.1\n\n- a\n', '1.1') == '- a' and section('## 1.1\n- a', '1.1.1') is None
 assert next_release(['allgorithmus-1.1.0']) == (1001, '1.1.1')
