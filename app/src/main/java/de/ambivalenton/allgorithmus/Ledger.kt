@@ -18,12 +18,19 @@ data class Round(
     val certainty:Int=0,val pending:Int=-1,val budget:Long=0,val elapsed:Long=0,val exam:String="",val moon:Boolean=false,
     val extra:Int=0,val label:String="",
     /** Mini games of the quiz ("GAME:level"), each before the question at the same place in [breaks]. */
-    val games:List<String> = emptyList(),val breaks:List<Int> = emptyList(),val played:Int=0,val won:Int=0
+    val games:List<String> = emptyList(),val breaks:List<Int> = emptyList(),val played:Int=0,val won:Int=0,
+    /** An exam paper: the answers so far, the time spent on each task and the task that lies open. */
+    val given:List<String> = emptyList(),val times:List<Long> = emptyList(),val at:Int=0
 ) {
-    val index get()=results.size-(if(feedback)1 else 0)
-    val done get()=index==ids.size && played>=breaks.size || budget>0 && elapsed>=budget && !feedback
+    val paper get()=exam.isNotBlank()
+    /** The paper was handed in. Until then nothing is checked. */
+    val handed get()=paper && results.isNotEmpty()
+    /** The next open answer the learner has to rate, or -1. */
+    val unrated get()=if(paper)results.indexOfFirst { it<0 } else -1
+    val index get()=if(paper)at else results.size-(if(feedback)1 else 0)
+    val done get()=if(paper)handed && unrated<0 else index==ids.size && played>=breaks.size
     /** A mini game comes before the current question. */
-    val gameDue get()=!feedback && played<breaks.size && breaks[played]<=index && !(budget>0 && elapsed>=budget)
+    val gameDue get()=!feedback && played<breaks.size && breaks[played]<=index
     /** The mini game due now, as game and level. */
     val nextGame get()=games.getOrNull(played)?.split(':')?.let { (g,l)->MoonGame.entries.firstOrNull { it.name==g }?.let { MoonSpec(it,l.toIntOrNull() ?: 1) } }
     val current get()=ids.getOrNull(index)
@@ -55,7 +62,9 @@ fun thrust(x:Double):BigInteger=java.math.BigDecimal(floor(x.coerceAtLeast(0.0))
     val hints:Set<String> = emptySet(),val notice:String="",val ap1:Long=0,val ap2:Long=0,val project:Project=Project(),
     val daily:Map<Long,Double> = emptyMap(),val certainty:Boolean=false,val speed:Int=1,
     /** The running difficulty of the last endless flight; the next one picks it up. */
-    val ease:Double=1.0
+    val ease:Double=1.0,
+    /** Marks of the exam rehearsals, oldest first. */
+    val sheets:List<Sheet> = emptyList()
 )
 
 data class Save(val voyage:Voyage?=null,val round:Round?=null,val high:BigInteger=BigInteger.ZERO,
@@ -66,13 +75,15 @@ internal val store=Json { ignoreUnknownKeys=true;encodeDefaults=true }
 // Index 10 held the receipt of the former scoring. It stays empty so older versions can still read the array.
 private fun Round.encode()=JSONArray(listOf(JSONArray(ids),seed,game,JSONArray(typed.toList()),JSONArray(clocks),
     JSONArray(results),spent,feedback,aid,answer,JSONArray(),expired,newDay,place,options,draft,JSONArray(selected),writing,record,
-    certainty,pending,budget,elapsed,exam,moon,extra,label,JSONArray(games),JSONArray(breaks),played,won))
+    certainty,pending,budget,elapsed,exam,moon,extra,label,JSONArray(games),JSONArray(breaks),played,won,
+    JSONArray(given),JSONArray(times),at))
 private fun JSONArray.round()=Round(getJSONArray(0).strings(),getInt(1),getBoolean(2),getJSONArray(3).ints().toSet(),
     getJSONArray(4).ints(),getJSONArray(5).ints(),getLong(6),getBoolean(7),getBoolean(8),getString(9),
     getBoolean(11),optBoolean(12),optString(13,""),optInt(14,4),
     optString(15,""),optJSONArray(16)?.ints().orEmpty(),optBoolean(17),optBoolean(18),
     optInt(19,0),optInt(20,-1),optLong(21,0),optLong(22,0),optString(23,""),optBoolean(24),optInt(25,0),optString(26,""),
-    optJSONArray(27)?.strings().orEmpty(),optJSONArray(28)?.ints().orEmpty(),optInt(29,0),optInt(30,0))
+    optJSONArray(27)?.strings().orEmpty(),optJSONArray(28)?.ints().orEmpty(),optInt(29,0),optInt(30,0),
+    optJSONArray(31)?.strings().orEmpty(),optJSONArray(32)?.let { t->List(t.length()) { t.getLong(it) } }.orEmpty(),optInt(33,0))
 fun Save.json()=JSONObject().put("voyage",voyage?.let { store.encodeToString(Voyage.serializer(),it) })
     .put("round",round?.encode()).put("parked",parked?.encode()).put("high",high.toString())
     .put("marks",JSONArray(marks.toList())).put("calm",calm).put("look",look.name).put("days",JSONArray(days.toList()))
@@ -194,12 +205,12 @@ class Ledger(context:Context):SQLiteOpenHelper(context,"allgorithmus.db",null,3)
             c.getInt(4)!=0,c.getInt(5)!=0,c.getLong(6),c.getString(7),c.getInt(8)!=0,
             c.getInt(9),c.getInt(10),c.getDouble(11),c.getDouble(12),c.getDouble(13),c.getString(14))) }.reversed()
     }
-    fun write(save:Save,a:Attempt?=null) {
+    fun write(save:Save,attempts:List<Attempt> = emptyList()) {
         val db=writableDatabase
         db.beginTransaction()
         try {
             db.execSQL("INSERT OR REPLACE INTO state VALUES(1,?)",arrayOf(save.json()))
-            if(a!=null)db.execSQL("INSERT INTO log(q,at,points,ms,written,aid,due,origin,retry,certainty,grade,p_mix,p_fsrs,p_elo,mixup) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            for(a in attempts)db.execSQL("INSERT INTO log(q,at,points,ms,written,aid,due,origin,retry,certainty,grade,p_mix,p_fsrs,p_elo,mixup) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 arrayOf<Any>(a.id,a.at,a.points,a.ms,if(a.written)1 else 0,if(a.aided)1 else 0,a.due,a.origin,if(a.retry)1 else 0,
                     a.certainty,a.grade,a.mix,a.fsrs,a.elo,a.mixup))
             db.setTransactionSuccessful()

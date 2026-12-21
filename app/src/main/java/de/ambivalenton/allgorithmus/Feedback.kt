@@ -255,7 +255,6 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                             .padding(horizontal=11.dp,vertical=5.dp))
                     }
                 }
-                Copy("Der Stichwortvergleich war nur ein Vorschlag. Gezählt hat deine eigene Bewertung.",size=13)
             }
             if(r.answer.isNotBlank() && q.open)
                 Copy("Deine Antwort · ${r.answer}",size=13)
@@ -263,7 +262,7 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
     }
 }
 
-/** Open answers: the learner compares with the model solution and rates the answer. The keyword match is only a hint. */
+/** Open answers: the learner compares with the model solution and rates the answer. The missing keywords are only a hint. */
 @Composable fun SelfRating(q:Exercise,r:Round,busy:Boolean,rate:(Int)->Unit) {
     val missing=remember(q,r.answer){ evaluate(q,r.answer).missing }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(GlassFill).background(Brush.verticalGradient(listOf(Iris.copy(.14f),Color.Transparent)))
@@ -274,19 +273,15 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
         Label("Musterlösung",Sea)
         Copy(actual(q),Milk,16)
         if(q.why.isNotBlank())Copy(q.why,size=14)
-        Line {
-            Glyph(G.TARGET,Honey,Modifier.size(20.dp))
-            Copy("Stichwortvergleich schlägt ${r.pending} % vor",Honey,14,Modifier.weight(1f))
-        }
+        Label(if(missing.isEmpty())"Alle Stichworte gefunden" else "Diese Stichworte fehlen",if(missing.isEmpty())Sea else Honey)
         if(missing.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
             for(word in missing)Label(word,Honey,Modifier.background(Honey.copy(.12f),CircleShape).padding(horizontal=11.dp,vertical=5.dp))
         }
         Title("Wie vollständig war deine Antwort?",18)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            for((label,points,tone) in listOf(Triple("Daneben",0,Rose),Triple("Teilweise",50,Honey),Triple("Vollständig",100,Sea))) {
+            for((label,points,tone) in listOf(Triple("Kaum",0,Rose),Triple("Teils",50,Honey),Triple("Ganz",100,Sea))) {
                 Box(Modifier.weight(1f)) { Action(label,!busy,tone,-1,Modifier.testTag("rate-$points")){rate(points)} }
             }
         }
-        Copy("Ehrlich bewerten lohnt sich: Die Lernplanung richtet die Wiederholung danach aus.",size=12)
     }
 }

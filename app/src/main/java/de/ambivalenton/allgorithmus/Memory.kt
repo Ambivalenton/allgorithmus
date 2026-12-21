@@ -254,6 +254,17 @@ class Brain private constructor(
         val met=trace(q.family) ?: return UNSEEN*ability
         return 1-(1-UNSEEN*ability)*(1-met.recall(at))
     }
+    /**
+     * The same chance for an honest forecast: practice in other modules says little about a module that was hardly
+     * touched, so the learner's ability counts only as far as the module itself was practised.
+     */
+    fun expects(q:Exercise,at:Long):Double {
+        val module=modules[q.module]
+        val share=module?.let { it.n/(it.n+10.0) } ?: 0.0
+        val ability=sigmoid(share*(global.value+(module?.value ?: 0.0))-(families[q.family]?.value ?: prior(q))+formPrior[form(q,true)])
+        val met=trace(q.family) ?: return UNSEEN*ability
+        return 1-(1-UNSEEN*ability)*(1-met.recall(at))
+    }
     /** What one more answer [now] adds to the knowledge on exam day [at]. */
     internal fun gain(q:Exercise,now:Long,at:Long):Double {
         val days=(at-now)/DAY.toDouble()

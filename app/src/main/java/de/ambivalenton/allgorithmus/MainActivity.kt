@@ -376,7 +376,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
           BubbleLayer {
             Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
-                    !vm.ready->"load";lab->"lab"
+                    !vm.ready->"load";vm.glossary->"glossary";lab->"lab"
                     r!=null->"${r.seed}-${r.index}-${r.played}"
                     else->"main"
                 }
@@ -390,6 +390,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
                     when(dest) {
                         "load"->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ CircularProgressIndicator() }
                         "lab"->Lab(vm){lab=false;vm.profilePage=0}
+                        "glossary"->Glossary(vm) { vm.glossary=false }
                         "main"->MainPages(vm,saved){lab=true}
                         else->ExercisePage(vm,saved,dossierView){leave=true}
                     }
@@ -405,10 +406,10 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
           }
         }
         if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},
-            title={Title(if(r.game)"Reise aufgeben?" else if(r.exam.isNotBlank())"Probe abbrechen?" else "Quiz beenden?",23)},
+            title={Title(if(r.game)"Reise aufgeben?" else if(r.paper && !r.done)"Probe abbrechen?" else "Quiz beenden?",23)},
             text={Copy(if(r.game)"Diese Reise ist dann vorbei. Dein Rekord bleibt."
-                else "Deine Antworten bleiben gespeichert.")},
-            dismissButton={TextButton({leave=false}){Text("Weiterlernen")}},
+                else if(r.paper && !r.handed)"Ohne Abgabe gibt es keine Note." else "Deine Antworten bleiben gespeichert.")},
+            dismissButton={TextButton({leave=false}){Text(if(r.game)"Weiterfliegen" else "Weiter")}},
             confirmButton={TextButton({leave=false;if(r.game)vm.retire() else vm.endQuiz()}){Text(if(r.game)"Aufgeben" else "Beenden",color=Rose)}})
         vm.issue?.let { message->
             AlertDialog(onDismissRequest={vm.issue=null},title={Title("Hinweis",22)},text={Copy(message)},

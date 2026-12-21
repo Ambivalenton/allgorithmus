@@ -96,6 +96,8 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var profilePage by mutableIntStateOf(0)
     /** Set to open the settings page from anywhere, for example from the on-board computer during a flight. */
     var settingsWanted by mutableStateOf(false)
+    /** The glossary covers the screen, above the quiz and the profile. */
+    var glossary by mutableStateOf(false)
     fun openSettings() { profilePage=3;settingsWanted=true }
     private var base=listOf<Exercise>()
     /** The questions of the quick rounds, per subject. */
@@ -127,7 +129,8 @@ class Cabin(app:Application):AndroidViewModel(app) {
         rapid=withContext(io) { showers(getApplication()) }
         reload()
         val saved=withContext(io){ledger.read()}
-        val missing=saved.round?.ids?.any { it !in mind.byId }==true
+        // Rehearsals of older versions checked every answer at once and can't be continued.
+        val missing=saved.round?.let { r->r.ids.any { it !in mind.byId } || r.paper && r.given.size!=r.ids.size }==true
         val invalidPause=!hasGame || saved.parked?.ids?.any { it !in mind.byId }==true
         val lost=saved.voyage?.let { v->!hasGame || v.fight?.let { f->(f.hand+f.draw).any { it.id !in mind.byId } }==true }==true
         state=saved.copy(round=if(missing)null else saved.round,parked=if(invalidPause)null else saved.parked,
@@ -162,14 +165,14 @@ class Cabin(app:Application):AndroidViewModel(app) {
             .entries.sortedBy { it.key }.takeLast(60).associate { it.key to it.value })
         return m
     }
-    private suspend fun commit(s:Save,attempt:Attempt?=null) {
+    private suspend fun commit(s:Save,attempts:List<Attempt> = emptyList()) {
         val before=mind
         val v=s.voyage
         val updated=s.copy(ranking=v?.let {ranked(s.ranking,it,System.currentTimeMillis())} ?: s.ranking,
             high=maxOf(s.high,v?.let { thrust(it.score) } ?: s.high),meta=progress(s.meta,v))
         val after=withContext(io) {
-            val brain=if(attempt==null)before else before.after(attempt)
-            ledger.write(updated,attempt)
+            val brain=attempts.fold(before) { m,a->m.after(a) }
+            ledger.write(updated,attempts)
             brain
         }
         mind=after
@@ -348,17 +351,54 @@ class Cabin(app:Application):AndroidViewModel(app) {
         filter=f
         habits.edit().putInt("count",f.count).putString("pace",f.pace.name).putBoolean("recall",f.recall).putString("games",f.games.name).apply()
     }
-    /** Exam rehearsal: the real duration for one examination area, without any game layer. */
+    /** Exam rehearsal: a balanced paper with the real duration. Nothing is checked before it is handed in. */
     fun rehearse(area:Rehearsal)=work {
         require(state.round?.game!=true)
         val seed=Random.nextInt()
-        val rows=withContext(io) {
-            val pool=mind.bank.filter { q->q.dossier==null && q.kind!=Kind.TRUTH && !q.id.startsWith("local-") && area.fits(q) }
-            mind.plan(pool,area.count,seed,System.currentTimeMillis(),goals=goals).let { plan->val dice=Random(seed);plan.map { it.dealt(dice) } }
-        }
+        val rows=withContext(io) { mind.paper(area,seed) }
         require(rows.isNotEmpty()){"Für diesen Prüfungsbereich fehlen Aufgaben."}
         commit(state.copy(round=Round(rows.map { it.id },seed,false,rows.indices.filter { !rows[it].choice }.toSet(),rows.map { 0 },
-            budget=area.minutes*60_000L,exam=area.title)))
+            budget=area.minutes*60_000L,exam=area.title,given=rows.map { "" },times=rows.map { 0L })))
+    }
+    /** Books the answer of the open exam task and turns to task [to]. */
+    fun turn(r:Round,answer:String,ms:Long,to:Int)=work {
+        if(state.round!=r || !r.paper || r.handed)return@work
+        commit(state.copy(round=r.jot(answer,ms).copy(at=to.coerceIn(r.ids.indices))))
+    }
+    /** The clock of an exam stops with the app; the answer so far is kept. */
+    fun rest(r:Round,answer:String,ms:Long) {
+        if(r!=state.round || busy || !r.paper || r.handed)return
+        val s=state.copy(round=r.jot(answer,ms))
+        state=s
+        keep(s)
+    }
+    /** Hands the paper in: everything is checked at once, open answers wait for the learner's own rating. */
+    fun handIn(r:Round,answer:String,ms:Long)=work {
+        if(state.round!=r || !r.paper || r.handed)return@work
+        val sheet=r.jot(answer,ms)
+        val now=System.currentTimeMillis()
+        val log=ArrayList<Attempt>()
+        val results=withContext(io) {
+            var m=mind
+            sheet.ids.mapIndexed { i,id->
+                val q=m.byId.getValue(id)
+                val raw=sheet.given[i]
+                val time=sheet.times[i]
+                // A task nobody looked at says nothing about memory. It only costs points.
+                if(raw.isBlank() && time<GLANCE)return@mapIndexed 0
+                if(raw.isNotBlank() && q.open)return@mapIndexed -1
+                val picks=raw.picked()
+                val g=if(raw.isBlank())Grade(0) else evaluate(q,if(picks.isEmpty())raw else "",picks)
+                val a=m.record(q,g,time,!q.choice,false,"Probe",now+i,0,m.mixup(q,picks))
+                m=m.after(a)
+                log+=a
+                g.score
+            }
+        }
+        val day=java.time.LocalDate.now().toEpochDay()
+        val done=sheet.copy(results=results)
+        commit(state.copy(round=done,days=if(day in state.days || done.given.all { it.isBlank() })state.days else state.days+day,meta=state.meta.filed(done,mind,now)),log)
+        LearningReminder.clearNotification(getApplication())
     }
     /** A mini game of the quiz has ended; it counts for the round only, not for the learning profile. */
     fun gameDone(success:Boolean)=work {
@@ -371,6 +411,9 @@ class Cabin(app:Application):AndroidViewModel(app) {
         if(r!=state.round || busy || r.feedback || r.done)return
         val s=state.copy(round=r.copy(spent=ms))
         state=s
+        keep(s)
+    }
+    private fun keep(s:Save) {
         viewModelScope.launch(io) {
             try {ledger.write(s)}
             catch(_:Exception){withContext(Dispatchers.Main){issue="Zeitstand konnte nicht gespeichert werden."}}
@@ -421,9 +464,20 @@ class Cabin(app:Application):AndroidViewModel(app) {
     }
     fun rate(points:Int)=work {
         val r=state.round ?: return@work
+        if(r.paper){ rateSheet(r,points);return@work }
         if(!r.rating)return@work
         val q=mind.byId.getValue(r.current!!)
         finish(r.copy(pending=-1),q,Grade(points,evaluate(q,r.answer).missing),r.answer,emptySet(),true,r.spent,r.certainty,false)
+    }
+    /** The learner rates the open answers of a handed-in paper one after the other. */
+    private suspend fun rateSheet(r:Round,points:Int) {
+        val i=r.unrated
+        if(i<0)return
+        val q=mind.byId.getValue(r.ids[i])
+        val now=System.currentTimeMillis()
+        val a=withContext(io) { mind.record(q,Grade(points,evaluate(q,r.given[i]).missing),r.times[i],true,false,"Probe",now) }
+        val done=r.copy(results=r.results.mapIndexed { k,x->if(k==i)points else x })
+        commit(state.copy(round=done,meta=state.meta.filed(done,mind,now)),listOf(a))
     }
     private suspend fun finish(r:Round,q:Exercise,grade:Grade,raw:String,picks:Set<Int>,written:Boolean,ms:Long,certainty:Int,expired:Boolean) {
         // Switching to text after seeing the alternatives is still recognition practice.
@@ -431,7 +485,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val now=System.currentTimeMillis()
         val skipped=!expired && raw.isBlank() && picks.isEmpty()
         val a=withContext(io) {
-            mind.record(q,grade,ms,recalled,r.aid,if(r.game)"Reise" else if(r.exam.isNotBlank())"Probe" else "Quiz",now,if(skipped)0 else certainty,
+            mind.record(q,grade,ms,recalled,r.aid,if(r.game)"Reise" else "Quiz",now,if(skipped)0 else certainty,
                 mind.mixup(q,picks))
         }
         var v=state.voyage
@@ -447,7 +501,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val record=v!=null && r.game && thrust(v.score)>state.high
         val result=r.copy(record=record,newDay=newDay,results=r.results+grade.score,feedback=true,draft="",selected=emptyList(),writing=false,
             answer=response,expired=expired,spent=ms,certainty=certainty,pending=-1,elapsed=r.elapsed+ms)
-        commit(state.copy(voyage=v,round=result,days=if(newDay)state.days+day else state.days),a)
+        commit(state.copy(voyage=v,round=result,days=if(newDay)state.days+day else state.days),listOf(a))
         if(newDay)LearningReminder.clearNotification(getApplication())
     }
     fun next()=work {
@@ -466,7 +520,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val id=r.ids[i]
         val q=mind.byId[id]
         val first=r.ids.indexOfFirst { it.task==id.task }==i
-        val again=!r.game && r.exam.isBlank() && q!=null && !q.open && q.kind!=Kind.RUSH && r.results.last()<100 && first && r.extra<3 &&
+        val again=!r.game && q!=null && !q.open && q.kind!=Kind.RUSH && r.results.last()<100 && first && r.extra<3 &&
             r.ids.drop(i+1).none { it.task==id.task }
         if(!again)return r
         val other=id.substringAfter('#',"").toIntOrNull()?.let { mind.byId["${id.task}#${it+1}"]?.id } ?: id
@@ -500,18 +554,4 @@ class Cabin(app:Application):AndroidViewModel(app) {
         page=1
     }
     fun toggle(pack:Pack)=work {withContext(io){ledger.toggle(pack)};reload()}
-}
-
-/** The written examinations of the ordinance with their real durations. */
-enum class Rehearsal(val title:String,val minutes:Int,val count:Int,val text:String) {
-    AP1("AP1 · IT-Arbeitsplatz",90,30,"Teil 1 · Einrichten eines IT-gestützten Arbeitsplatzes"),
-    MODEL("AP2 · Geschäftsmodell",90,28,"Entwicklung eines digitalen Geschäftsmodells"),
-    SUPPORT("AP2 · Unterstützungsprozesse",90,28,"Kaufmännische Unterstützungsprozesse"),
-    WISO("WiSo",60,30,"Wirtschafts- und Sozialkunde");
-    fun fits(q:Exercise)=when(this) {
-        AP1->q.exam=="AP1" || "AP1" in q.tags
-        MODEL->q.exam=="AP2" && q.field in setOf(9,11,12)
-        SUPPORT->q.exam=="AP2" && q.field in setOf(8,10)
-        WISO->q.exam=="WiSo"
-    }
 }
