@@ -234,11 +234,11 @@ class Cabin(app:Application):AndroidViewModel(app) {
     fun play(uid:Int)=work {
         val v=state.voyage!!.play(uid)
         val card=v.fight!!.activeCard!!
-        val q=mind.byId.getValue(card.id)
+        val seed=v.seed xor (v.fights*7919) xor card.uid
+        val q=mind.byId.getValue(card.id).dealt(Random(seed))
         val p=mind.brain.forecast(q,System.currentTimeMillis(),card.format.typed).mix
         val typed=if(q.writes(card.format.typed))setOf(0) else emptySet()
         val clock=v.clockFor(q)
-        val seed=v.seed xor (v.fights*7919) xor card.uid
         commit(state.copy(voyage=v,round=Round(listOf(q.id),seed,true,typed,listOf(clock),options=if(p<.45)3 else 4,
             place=v.destination())))
     }
@@ -320,12 +320,14 @@ class Cabin(app:Application):AndroidViewModel(app) {
             }
         }
         require(rows.isNotEmpty()){"Dazu gibt es keine Fragen."}
+        val dice=Random(seed)
+        val dealt=rows.map { it.dealt(dice) }
         val typed=rows.indices.filter { rows[it].writes(f.recall) }.toSet()
         // Mixed: about one game after every four questions, never before the first one.
         val many=maxOf(1,rows.size/4)
         val breaks=if(repeat==null && f.games==Games.MIXED && rows.size>=2)(1..many).map { k->k*rows.size/(many+1) }.filter { it>0 }.distinct()
             else emptyList()
-        commit(state.copy(round=Round(rows.map { it.id },seed,false,typed,rows.mapIndexed { i,q->f.clock(q,i in typed) },
+        commit(state.copy(round=Round(dealt.map { it.id },seed,false,typed,dealt.mapIndexed { i,q->f.clock(q,i in typed) },
             label=if(repeat!=null)"Wiederholung" else "",games=quizGames(chosen,breaks.size,seed,ramp=false),breaks=breaks)))
     }
     /** The quick round shown on the quiz page, so the start button plays exactly what the card promised. */
@@ -335,7 +337,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     fun quick(ids:List<String>)=work {
         require(state.round?.game!=true)
         val f=filter
-        val rows=ids.mapNotNull { mind.byId[it] }
+        val rows=ids.mapNotNull { mind.byId[it]?.dealt(Random) }
         require(rows.isNotEmpty()){"Noch keine Aufgaben verfügbar."}
         val typed=rows.indices.filter { rows[it].writes(f.recall) }.toSet()
         commit(state.copy(round=Round(rows.map { it.id },Random.nextInt(),false,typed,rows.mapIndexed { i,q->f.clock(q,i in typed) },
@@ -352,7 +354,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val seed=Random.nextInt()
         val rows=withContext(io) {
             val pool=mind.bank.filter { q->q.dossier==null && q.kind!=Kind.TRUTH && !q.id.startsWith("local-") && area.fits(q) }
-            mind.plan(pool,area.count,seed,System.currentTimeMillis(),goals=goals)
+            mind.plan(pool,area.count,seed,System.currentTimeMillis(),goals=goals).let { plan->val dice=Random(seed);plan.map { it.dealt(dice) } }
         }
         require(rows.isNotEmpty()){"Für diesen Prüfungsbereich fehlen Aufgaben."}
         commit(state.copy(round=Round(rows.map { it.id },seed,false,rows.indices.filter { !rows[it].choice }.toSet(),rows.map { 0 },
@@ -456,18 +458,19 @@ class Cabin(app:Application):AndroidViewModel(app) {
     }
     /**
      * Successive relearning: a missed exercise returns once at the end of a quiz round, after the
-     * explanation was read. The repeat counts as practice but does not move the memory model.
+     * explanation was read, a calculation with other numbers. The repeat counts as practice but does not move the memory model.
      */
     fun relearns(r:Round)=r.feedback && relearn(r)!==r
     private fun relearn(r:Round):Round {
         val i=r.index
         val id=r.ids[i]
         val q=mind.byId[id]
-        val first=r.ids.indexOf(id)==i
+        val first=r.ids.indexOfFirst { it.task==id.task }==i
         val again=!r.game && r.exam.isBlank() && q!=null && !q.open && q.kind!=Kind.RUSH && r.results.last()<100 && first && r.extra<3 &&
-            id !in r.ids.drop(i+1)
+            r.ids.drop(i+1).none { it.task==id.task }
         if(!again)return r
-        return r.copy(ids=r.ids+id,clocks=r.clocks+r.clock,typed=if(i in r.typed)r.typed+r.ids.size else r.typed,extra=r.extra+1)
+        val other=id.substringAfter('#',"").toIntOrNull()?.let { mind.byId["${id.task}#${it+1}"]?.id } ?: id
+        return r.copy(ids=r.ids+other,clocks=r.clocks+r.clock,typed=if(i in r.typed)r.typed+r.ids.size else r.typed,extra=r.extra+1)
     }
     fun inspect(uri:Uri)=work {
         preview=null

@@ -49,6 +49,8 @@ data class Exercise(
         return copy(id="$id#$n",prompt=t.prompt,recall=t.prompt,solution=t.solution,why=t.why,
             aliases=if(kind==Kind.TERM)listOf(t.solution) else aliases,takes=emptyList())
     }
+    /** One of the number sets by chance. Tasks without further sets stay as they are. */
+    fun dealt(rng:Random)=if(takes.isEmpty())this else take(rng.nextInt(takes.size+1))
     internal val promptStart=prompt.lineSequence().first().trim().split(Regex("\\s+"),limit=5)
         .take(4).joinToString(" ").lowercase()
     val choice get()=options.isNotEmpty()

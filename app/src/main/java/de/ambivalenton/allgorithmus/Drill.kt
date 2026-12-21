@@ -597,7 +597,7 @@ private fun soon(due:Long,now:Long):String {
     val repeats=r.results.drop(total)
     val mind=vm.mind
     val wrong=r.ids.take(total).filterIndexed { i,id->mind.byId[id]?.kind!=Kind.RUSH && (first.getOrNull(i) ?: 100)<100 &&
-        r.ids.drop(total).indexOf(id).let { k->k<0 || (repeats.getOrNull(k) ?: 0)<100 } }.distinct()
+        r.ids.drop(total).indexOfFirst { it.task==id.task }.let { k->k<0 || (repeats.getOrNull(k) ?: 0)<100 } }.map { it.task }.distinct()
     val exam=r.exam.isNotBlank()
     val quick=r.label.equals("Blitzrunde",ignoreCase=true) || r.label.equals("Schnellrunde",ignoreCase=true)
     val calm=LocalCalm.current
@@ -695,7 +695,7 @@ private fun soon(due:Long,now:Long):String {
     }
     if(shown>=0)r.ids.getOrNull(shown)?.let { mind.byId[it] }?.let { q->
         val result=r.results.getOrNull(shown)
-        val second=r.ids.drop(total).indexOf(q.id).takeIf { it>=0 }?.let { repeats.getOrNull(it) }
+        val second=r.ids.drop(total).indexOfFirst { it.task==q.id.task }.takeIf { it>=0 }?.let { repeats.getOrNull(it) }
         ModalBottomSheet(onDismissRequest={ shown=-1 },containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             Column(Modifier.fillMaxWidth().nestedScroll(SheetGuard).verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=22.dp),
                 verticalArrangement=Arrangement.spacedBy(10.dp)) {
