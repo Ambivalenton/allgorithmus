@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
@@ -35,18 +36,56 @@ import kotlin.random.Random
  * finish(success, score, verdict). Nothing here scrolls: rows share the height with weights.
  */
 
-/** Shows the screen that fits the dealt game. */
-@Composable fun PlayGame(play:Play,seed:Int,frozen:Boolean,finish:(Boolean,Int,String)->Unit) {
-    when(play) {
-        is MatchPlay->MatchGame(play,frozen,finish)
-        is MemoryPlay->MemoryGame(play,seed,frozen,finish)
-        is ForgePlay->ForgeGame(play,seed,frozen,finish)
-        is RushPlay->RushGame(play,frozen,finish)
-        is LadderPlay->LadderGame(play,seed,frozen,finish)
-        is SeriesPlay->SeriesGame(play,frozen,finish)
-        is FormulaPlay->FormulaGame(play,frozen,finish)
-        is BinsPlay->BinsGame(play,frozen,finish)
+private data class GameEnd(val success:Boolean,val score:Int,val detail:String)
+
+/** Quiz and moon games share the same footer. Reserve its space so it never covers a solution. */
+@Composable internal fun ColumnScope.GameBoard(play:Play?,seed:Int,pilot:Pilot,tag:String,action:String,skip:String,
+    ready:Boolean,rewards:(Int)->List<String> = { emptyList() },advance:(Boolean,Int)->Unit) {
+    val fx=LocalSound.current
+    var end by remember(seed,play) { mutableStateOf<GameEnd?>(null) }
+    val finish:(Boolean,Int,String)->Unit={ ok,score,detail->
+        if(end==null) {
+            end=GameEnd(ok,score,detail)
+            fx.finishGame(ok)
+        }
     }
+    val result=end
+    Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
+        val frozen=result!=null
+        key(seed,play) {
+            when(play) {
+                null->Text("Dieses Spiel braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
+                is MatchPlay->MatchGame(play,frozen,finish)
+                is MemoryPlay->MemoryGame(play,seed,frozen,finish)
+                is ForgePlay->ForgeGame(play,seed,frozen,pilot,finish)
+                is RushPlay->RushGame(play,frozen,finish)
+                is LadderPlay->LadderGame(play,seed,frozen,finish)
+                is SeriesPlay->SeriesGame(play,frozen,pilot,finish)
+                is FormulaPlay->FormulaGame(play,frozen,finish)
+                is BinsPlay->BinsGame(play,frozen,finish)
+            }
+        }
+    }
+    if(result==null && play!=null) {
+        Ghost(skip,3,Haze,ready) { if(end==null)advance(false,-1) }
+        return
+    }
+    val next={ advance(result?.success==true,result?.score ?: -1) }
+    if(result!=null)key(seed,result) {
+        val ok=result.success
+        val title=if(ok)cheer(seed,result.detail.contains("ohne Fehler")) else "Nicht geschafft"
+        val chips=remember(result) { if(ok)rewards(result.score) else emptyList() }
+        GameBubble(title,result.detail,ok,pilot,if(ok)Mood.CHEER else Mood.SAD,action,
+            Modifier.testTag("$tag-verdict"),chips,ready,next)
+    }
+    Action(action,ready,if(tag=="moon")Iris else Sea,3,Modifier.testTag("$tag-next"),next)
+}
+
+/** Both taps advance the same step. The caller checks that the verdict is still current. */
+@Composable private fun StepFeedback(ok:Boolean,detail:String,pilot:Pilot,index:Int,action:String="Nächste Aufgabe",next:()->Unit) {
+    GameBubble(if(ok)"Richtig!" else "Nicht ganz",detail,ok,pilot,answerMood(ok,false,index+1),
+        action,Modifier.testTag("ask-solution"),advance=next)
+    Action(action,true,Sea,3,Modifier.testTag("next"),next)
 }
 
 /** The tasks a mini game of the quiz deals; null when a term game finds no catalog. */
@@ -66,9 +105,6 @@ internal val Round.gameSeed get()=seed*31+played*7919
     val lex=remember(vm.mind.bank.size) { lexicon(vm.mind.bank) }
     val seed=r.gameSeed
     val play=remember(r.seed,r.played) { quizPlay(spec,lex,vm.filter.subjects,seed) }
-    var end by remember(r.seed,r.played) { mutableStateOf<Pair<Boolean,String>?>(null) }
-    val fx=LocalSound.current
-    val finish:(Boolean,Int,String)->Unit={ ok,_,text-> if(end==null) { end=ok to text;fx.cue(if(ok)Cue.SPARK else Cue.LEARN) } }
     val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
     val only=r.ids.isEmpty()
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
@@ -80,18 +116,9 @@ internal val Round.gameSeed get()=seed*31+played*7919
             Title(spec.game.title,if(tight)20 else 24)
             if(!tight)Text(spec.game.text,color=Haze,fontSize=13.sp,lineHeight=17.sp)
         }
-        val e=end
-        Box(Modifier.fillMaxWidth().weight(1f)) {
-            if(play==null)Text("Dieses Spiel braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
-            else PlayGame(play,seed,end!=null,finish)
-            if(e!=null && e.first)SolvedBubble(cheer(seed,e.second.contains("ohne Fehler")),e.second,emptyList(),vm.state.voyage?.pilot ?: Pilot.LUNA,
-                Modifier.align(Alignment.BottomCenter).testTag("game-verdict"))
+        GameBoard(play,seed,vm.state.voyage?.pilot ?: Pilot.LUNA,"game","Weiter","Überspringen",!vm.busy) { ok,_->
+            if(vm.state.round==r)vm.gameDone(ok)
         }
-        if(e!=null) {
-            if(!e.first)Text(e.second,color=Rose,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp,modifier=Modifier.testTag("game-verdict"))
-            Action("Weiter",!vm.busy,Sea,3,Modifier.testTag("game-next")) { vm.gameDone(e.first) }
-        } else if(play==null)Action("Weiter",!vm.busy,Sea) { vm.gameDone(false) }
-        else Ghost("Überspringen",3,Haze,!vm.busy) { vm.gameDone(false) }
     }
 }
 
@@ -166,12 +193,18 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
     var misses by remember(play) { mutableIntStateOf(0) }
     var revealed by remember(play) { mutableStateOf(false) }
     val tint=Sea
+    val fx=LocalSound.current
     fun judge() {
-        if(left<0 || right<0 || frozen)return
+        if(left<0 || right<0 || frozen || wrong!=null)return
         if(order[right]==left) {
             links[left]=right
             if(links.size==n)finish(true,n,if(misses==0)"Alle $n Verbindungen stimmen, ohne Fehler." else "Alle $n Verbindungen stimmen.")
-        } else { wrong=left to right;misses++ }
+            else fx.cue(Cue.LINK,haptic=false)
+        } else {
+            wrong=left to right
+            misses++
+            if(misses<=play.misses)fx.answer(false)
+        }
         left=-1;right=-1
     }
     LaunchedEffect(wrong) {
@@ -251,6 +284,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
     var tries by remember(play) { mutableIntStateOf(0) }
     var revealed by remember(play) { mutableStateOf(false) }
     val limit=play.tries
+    val fx=LocalSound.current
     LaunchedEffect(open.size) {
         if(open.size<2)return@LaunchedEffect
         val (a,b)=open[0] to open[1]
@@ -259,7 +293,9 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
             found+=a/2
             open.clear()
             if(found.size==n)finish(true,n,"Alle Paare gefunden, in $tries Versuchen.")
+            else fx.cue(Cue.LINK,haptic=false)
         } else {
+            if(tries<limit)fx.answer(false)
             delay(900)
             open.clear()
             if(tries>=limit) { revealed=true;finish(false,found.size,"Die Versuche sind aufgebraucht. ${found.size} von $n Paaren gefunden.") }
@@ -320,7 +356,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
  * The meaning is given, the term lies in shuffled letters. A letter goes into the next free slot, a slot gives
  * its letter back. Two attempts per word; [ForgePlay.need] solved words win.
  */
-@Composable fun ForgeGame(play:ForgePlay,seed:Int,frozen:Boolean,finish:(Boolean,Int,String)->Unit) {
+@Composable fun ForgeGame(play:ForgePlay,seed:Int,frozen:Boolean,pilot:Pilot,finish:(Boolean,Int,String)->Unit) {
     val items=play.words
     var word by remember(play) { mutableIntStateOf(0) }
     var solved by remember(play) { mutableIntStateOf(0) }
@@ -331,21 +367,26 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
     val placed=remember(play,word) { mutableStateListOf<Int>() }
     val fx=LocalSound.current
     LaunchedEffect(placed.size,word) {
-        if(placed.size<letters.size || state!=CellState.IDLE)return@LaunchedEffect
+        if(frozen || placed.size<letters.size || state!=CellState.IDLE)return@LaunchedEffect
         val guess=placed.map { letters[it] }.joinToString("")
-        if(guess.equals(entry.term,ignoreCase=true)) {
-            state=CellState.LINKED;solved++;fx.cue(Cue.SPARK)
+        val correct=guess.equals(entry.term,ignoreCase=true)
+        if(correct) {
+            state=CellState.LINKED
+            solved++
         } else {
             attempts++
             state=if(attempts>=2)CellState.SHOWN else CellState.WRONG
-            fx.cue(Cue.LEARN)
         }
-        delay(if(state==CellState.WRONG)650 else 1300)
-        if(state==CellState.WRONG) { placed.clear();state=CellState.IDLE;return@LaunchedEffect }
-        if(word==items.lastIndex) {
+        if(state==CellState.WRONG) {
+            fx.answer(false)
+            delay(650)
+            placed.clear()
+            state=CellState.IDLE
+        } else if(word==items.lastIndex) {
             val ok=solved>=play.need
-            finish(ok,solved,if(ok)"$solved von ${items.size} Begriffen richtig zusammengesetzt." else "Nur $solved von ${items.size} Begriffen, ${play.need} waren nötig.")
-        } else { word++;attempts=0;state=CellState.IDLE }
+            val summary=if(ok)"$solved von ${items.size} Begriffen richtig zusammengesetzt." else "$solved von ${items.size} Begriffen richtig. ${play.need} waren nötig."
+            finish(ok,solved,"$summary\nGesucht war „${entry.term}“.")
+        } else fx.answer(correct)
     }
     val shift=remember { Animatable(0f) }
     LaunchedEffect(state) { if(state==CellState.WRONG)for(x in listOf(9f,-8f,6f,-3f,0f))shift.animateTo(x,tween(45)) }
@@ -371,8 +412,20 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
                 }
             }
         }
-        if(state==CellState.SHOWN)Text("Gesucht war: ${entry.term}",color=Rose,fontSize=14.sp)
-        else if(state==CellState.LINKED)Text("Richtig: ${entry.term}",color=Sea,fontSize=14.sp)
+        if(state==CellState.SHOWN || state==CellState.LINKED) {
+            Spacer(Modifier.weight(1f))
+            if(!frozen)key(word) {
+                val current=word
+                StepFeedback(state==CellState.LINKED,"Gesucht war „${entry.term}“.",pilot,word,"Nächster Begriff") {
+                    if(current==word && current<items.lastIndex) {
+                        word++
+                        attempts=0
+                        state=CellState.IDLE
+                    }
+                }
+            }
+            return@Column
+        }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // Up to twelve letters in at most two rows.
             val perRow=if(letters.size<=6)letters.size else (letters.size+1)/2
@@ -419,7 +472,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
         val ok=cards[index].third==says
         if(ok)right++
         flash=ok
-        fx.cue(if(ok)Cue.TAP else Cue.LEARN)
+        if(ok)fx.cue(Cue.LINK) else fx.answer(false)
     }
     LaunchedEffect(flash) {
         if(flash==null)return@LaunchedEffect
@@ -477,12 +530,18 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
     var wrong by remember(play) { mutableStateOf<Int?>(null) }
     var misses by remember(play) { mutableIntStateOf(0) }
     var revealed by remember(play) { mutableStateOf(false) }
+    val fx=LocalSound.current
     fun tap(i:Int) {
         if(frozen || revealed || wrong!=null)return
         if(i==placed.size) {
             placed+=i
             if(placed.size==n)finish(true,n,if(misses==0)"Die Reihenfolge stimmt, ohne Fehler." else "Die Reihenfolge stimmt.")
-        } else { wrong=i;misses++ }
+            else fx.cue(Cue.LINK,haptic=false)
+        } else {
+            wrong=i
+            misses++
+            if(misses<=play.misses)fx.answer(false)
+        }
     }
     LaunchedEffect(wrong) {
         if(wrong==null)return@LaunchedEffect
@@ -543,7 +602,7 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
  * Tasks one after another: choose an answer, type a number or set bits and digits. After each answer the solution
  * path stays on screen. More mistakes than [SeriesPlay.asks] minus [SeriesPlay.need] end the game.
  */
-@Composable fun SeriesGame(play:SeriesPlay,frozen:Boolean,finish:(Boolean,Int,String)->Unit) {
+@Composable fun SeriesGame(play:SeriesPlay,frozen:Boolean,pilot:Pilot,finish:(Boolean,Int,String)->Unit) {
     val n=play.asks.size
     val allowed=n-play.need
     var index by remember(play) { mutableIntStateOf(0) }
@@ -556,9 +615,15 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
         if(verdict!=null || frozen)return
         verdict=ok
         if(ok)right++ else wrongs++
-        fx.cue(if(ok)Cue.TAP else Cue.LEARN)
-        if(wrongs>allowed)finish(false,right,"Zu viele Fehler: $right von $n richtig.")
-        else if(index==n-1)finish(true,right,if(right==n)"Alle $n Aufgaben richtig." else "$right von $n Aufgaben richtig.")
+        when {
+            wrongs>allowed->finish(false,right,"Zu viele Fehler. $right von $n richtig.\n${ask.solution}")
+            index==n-1->{
+                val summary=if(right==n)"Alle $n Aufgaben richtig." else "$right von $n Aufgaben richtig."
+                val solution=if(ok)ask.solution else "Letzte Aufgabe falsch. ${ask.solution}"
+                finish(true,right,"$summary\n$solution")
+            }
+            else->fx.answer(ok)
+        }
     }
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line {
@@ -583,10 +648,14 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
             }
         }
         val v=verdict
-        if(v!=null) {
-            Text((if(v)"Richtig. " else "Leider nicht. ")+"Lösung: ${ask.solution}",color=if(v)Sea else Rose,fontSize=14.sp,lineHeight=18.sp,
-                fontWeight=FontWeight.SemiBold,modifier=Modifier.testTag("ask-solution"))
-            if(!frozen)Action("Nächste Aufgabe",true,Sea,3,Modifier.testTag("next")) { index++;verdict=null }
+        if(v!=null && !frozen)key(index) {
+            val current=index
+            StepFeedback(v,ask.solution,pilot,index) {
+                if(verdict!=null && current==index && current<n-1) {
+                    verdict=null
+                    index++
+                }
+            }
         }
     }
 }
@@ -594,7 +663,6 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
 /** Two or four answers; the tap is the answer. Afterwards the right one is green and a wrong choice red. */
 @Composable private fun PickInput(ask:PickAsk,verdict:Boolean?,frozen:Boolean,choose:(Int)->Unit) {
     var chosen by remember(ask) { mutableIntStateOf(-1) }
-    val fx=LocalSound.current
     val wide=ask.options.size<=2 || ask.options.any { it.length>16 }
     val columns=if(ask.options.size<=2)2 else if(wide)1 else 2
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -605,7 +673,7 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
                     val tint=when { shown && i==ask.answer->Sea; shown && i==chosen->Rose; else->Iris }
                     val on=chosen==i || (shown && i==ask.answer)
                     Box(Modifier.weight(1f).fillMaxHeight().choice(on,tint,16.dp,i*17+3)
-                        .clickable(enabled=!shown && !frozen,role=Role.Button) { fx.cue(Cue.TAP);chosen=i;choose(i) }
+                        .clickable(enabled=!shown && !frozen,role=Role.Button) { chosen=i;choose(i) }
                         .semantics { selected=on }.testTag("option-$i").padding(horizontal=10.dp,vertical=4.dp),contentAlignment=Alignment.Center) {
                         FitWords(ask.options[i],NebulaInk,18f,10f,2,weight=FontWeight.Bold,align=TextAlign.Center)
                     }
@@ -730,15 +798,19 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
     fun check() {
         val result=f.check(placed.map { it?.let { t->f.pool[t] } })
         marks=result
-        if(result.all { it }) { solved++;fx.cue(Cue.SPARK) }
-        else { misses++;fx.cue(Cue.LEARN) }
+        if(result.all { it }) {
+            solved++
+            if(index<n-1)fx.answer(true)
+        } else {
+            misses++
+            if(misses<=play.misses)fx.answer(false)
+        }
     }
     LaunchedEffect(marks) {
         val m=marks ?: return@LaunchedEffect
         if(m.all { it }) {
-            delay(900)
             if(index==n-1)finish(true,solved,if(misses==0)"Alle $n Formeln stimmen, ohne Fehler." else "Alle $n Formeln stimmen.")
-            else { index++;marks=null }
+            else { delay(900);index++;marks=null }
         } else if(misses>play.misses) {
             revealed=true
             finish(false,solved,"Zu viele Fehler. So lautet die Formel.")
@@ -861,7 +933,7 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
         if(!ok)misses++
         counts[bin]++
         flash=b to ok
-        fx.cue(if(ok)Cue.TAP else Cue.LEARN)
+        if(index<n-1) { if(ok)fx.cue(Cue.LINK) else fx.answer(false) }
     }
     LaunchedEffect(flash) {
         val f=flash ?: return@LaunchedEffect

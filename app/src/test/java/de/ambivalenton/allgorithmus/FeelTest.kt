@@ -36,17 +36,20 @@ class FeelTest {
         check(played.last().map { it.third }.zipWithNext().all { (a,b)->b>a })
         deck.land(false)
         check(played.last().map { it.first }==listOf(PRIMITIVE_CLICK,PRIMITIVE_CLICK))
+        deck.finishGame(true)
+        check(played.last().map { it.first }==listOf(PRIMITIVE_CLICK,PRIMITIVE_CLICK,PRIMITIVE_QUICK_RISE,PRIMITIVE_CLICK))
+        check(played.last().zipWithNext().all { (a,b)->a.second<b.second })
         deck.notch(.3f)
         check(played.last().single().let { it.first==PRIMITIVE_TICK && it.second<scales.last() })
         val count=played.size
         // The switch in the app silences every pattern.
         deck.setTouchOn(false)
-        deck.tick(.2f);deck.land(true);deck.notch()
+        deck.tick(.2f);deck.land(true);deck.notch();deck.finishGame(true)
         check(played.size==count)
         // So does the system setting for touch feedback.
         deck.setTouchOn(true)
         Settings.System.putInt(activity.contentResolver,Settings.System.HAPTIC_FEEDBACK_ENABLED,0)
-        deck.tick(1f,heavy=true)
+        deck.tick(1f,heavy=true);deck.finishGame(true)
         check(played.size==count)
         // A simple motor gets the system's own clicks instead.
         Settings.System.putInt(activity.contentResolver,Settings.System.HAPTIC_FEEDBACK_ENABLED,1)
@@ -60,6 +63,20 @@ class FeelTest {
         deck.flip(true)
         check(shadowOf(view).lastHapticFeedbackPerformed()==HapticFeedbackConstants.TOGGLE_ON)
         deck.dispose()
+    }
+
+    @Test fun answersRotateSeparatelyWithoutRepeating() {
+        val sounds=AnswerSounds()
+        val correct=mutableListOf<Cue>()
+        val wrong=mutableListOf<Cue>()
+        repeat(12) {
+            correct+=sounds.next(true)
+            wrong+=sounds.next(false)
+        }
+        check(correct.take(6).distinct().size==6 && wrong.take(5).distinct().size==5)
+        check(correct.zipWithNext().none { it.first==it.second })
+        check(wrong.zipWithNext().none { it.first==it.second })
+        check(correct.intersect(wrong.toSet()).isEmpty())
     }
 
     /** Long German words break between syllables, never inside "sch", "ch" or "ck", and short words stay whole. */

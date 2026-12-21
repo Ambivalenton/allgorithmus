@@ -155,8 +155,7 @@ class FlowTest {
                     letters[at]=null
                     tag("letter-$at")
                 }
-                ui.mainClock.advanceTimeBy(1500)
-                settle()
+                if(w<play.words.lastIndex)tag("ask-solution")
             }
             is RushPlay->{
                 tag("blitz-start")
@@ -186,6 +185,38 @@ class FlowTest {
             tap("Weiter zum Shop")
             check(vm.state.voyage!!.phase==Phase.SHOP && vm.state.voyage!!.funds==want) { "$game: ${vm.state.voyage!!.funds} statt $want" }
         }
+    }
+
+    @Test fun raidFeedbackAdvancesOnlyOnceAndKeepsTheFinalSolution() {
+        settle()
+        val lex=lexicon(vm.mind.bank)
+        val play=station(MoonGame.RAID,1,lex) as SeriesPlay
+        val before=vm.state.voyage!!
+        fun wrong() { tag("key-0");tag("check") }
+        wrong()
+        ui.onNodeWithTag("ask-solution").assertHasClickAction().assert(hasContentDescription("Nicht ganz",substring=true))
+        render("RAID-Fehler")
+        tag("ask-solution")
+        ui.onNodeWithText("Aufgabe 2 von 3").assertIsDisplayed()
+        answer(play.asks[1])
+        ui.onNodeWithTag("ask-solution").assertHasClickAction().assert(hasContentDescription(play.asks[1].solution,substring=true))
+        render("RAID-Richtig")
+        tag("next")
+        answer(play.asks[2])
+        ui.onNodeWithTag("ask-solution").assertDoesNotExist()
+        ui.onNodeWithTag("moon-verdict").assertHasClickAction().assert(hasContentDescription(play.asks[2].solution,substring=true))
+        render("RAID-Abschluss")
+        tag("moon-verdict")
+        check(vm.state.voyage!!.funds==before.moonDone(true).funds)
+        station(MoonGame.RAID,1,lex)
+        wrong()
+        tag("next")
+        wrong()
+        ui.onNodeWithTag("ask-solution").assertDoesNotExist()
+        ui.onNodeWithTag("moon-verdict").assert(hasContentDescription("Nicht geschafft",substring=true))
+        render("RAID-Nicht-geschafft")
+        tag("moon-verdict")
+        check(vm.state.voyage!!.funds==before.moonDone(false).funds)
     }
 
     @org.junit.After fun cleanup() {
@@ -237,6 +268,30 @@ class FlowTest {
         }
         Guide.entries.forEach { ui.onNodeWithContentDescription(it.title+" · "+it.role).assertIsDisplayed() }
         render("Crew-Portraets")
+    }
+
+    @Test fun crewExpressionsAtFeedbackSize() {
+        settle()
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                SpaceTheme(Look.DARK,true) {
+                    Column(Modifier.fillMaxSize().background(Night).padding(5.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                        for(mood in Mood.entries) {
+                            Text(mood.description,color=Milk,fontSize=11.sp)
+                            Row {
+                                Pilot.entries.forEach { Mascot(it,Modifier.size(42.dp),animate=false,mood=mood) }
+                                Guide.entries.forEach { Face(it,Modifier.size(42.dp),mood) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for(mood in Mood.entries.drop(1)) {
+            val state=SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,mood.description)
+            ui.onAllNodes(state).assertCountEquals(Pilot.entries.size+Guide.entries.size)
+        }
+        render("Crew-Mimik")
     }
 
     @Test fun everyPilotFliesTheirOwnRocket() {
@@ -330,6 +385,11 @@ class FlowTest {
         ui.onNodeWithTag("table-pilot").assertIsDisplayed()
         // Exactly the score drop: a card topic such as "Zielgruppe" must not match as well.
         ui.onNodeWithContentDescription("Ziel ${number(f.score)} von ${number(f.target)}").assertIsDisplayed()
+        ui.onNodeWithTag("turns-left").assertTextEquals("${f.turns} Züge")
+        ui.onNodeWithContentDescription("Karte tauschen, ${f.swaps} übrig").assertIsDisplayed()
+        step { travel(start.copy(fight=f.copy(turns=1))) }
+        ui.onNodeWithTag("turns-left").assertTextEquals("1 Zug")
+        render("Buehne-Letzter-Zug")
         val rock=start.here.bodies.firstOrNull { it.kind!=Stop.BIG }
         if(rock!=null)step { travel(start.copy(fight=f.copy(site=rock.index,stop=rock.kind,score=f.target*.55))) }
         render("Buehne-Planet")
@@ -480,7 +540,8 @@ class FlowTest {
         playMoon(play,here.moonSeed)
         ui.onNodeWithTag("moon-verdict").assertIsDisplayed()
         render("Mond-im-Orbit-geschafft")
-        tap("Zurück in den Orbit")
+        ui.onNodeWithText("Zurück in den Orbit").assertIsDisplayed()
+        tag("moon-verdict")
         check(vm.state.voyage!!.phase==Phase.ORBIT && vm.state.voyage!!.orbit!!.moon==0)
         // The rocket stands on the visited moon and points at the planet, wherever the moon is on its orbit.
         for(t in 0 until 4) { ui.mainClock.advanceTimeBy(2300);render("Orbit-nach-Mond-$t") }
@@ -746,7 +807,7 @@ class FlowTest {
             playMoon(play,r.gameSeed)
             ui.onNodeWithTag("game-verdict").assertIsDisplayed()
             if(k++==0)render("QuizSpiel-geschafft")
-            tag("game-next")
+            tag(if(k%2==1)"game-verdict" else "game-next")
         }
         val done=vm.state.round!!
         check(done.played==5 && done.won==5 && done.games.map { it.substringAfter(':') }==listOf("1","1","2","2","3")) { "$done" }

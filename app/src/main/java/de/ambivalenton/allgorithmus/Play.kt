@@ -147,7 +147,7 @@ private fun shapeOf(level:Int)=when(level) {
             manager.clearFocus()
             if(fresh) {
                 fresh=false
-                if(fight==null)sound.cue(if(answered)Cue.entries[variant.mod(3)] else Cue.LEARN)
+                if(fight==null)sound.answer(answered)
                 if(r.newDay) {delay(970);sound.cue(Cue.DAY)}
             }
         }

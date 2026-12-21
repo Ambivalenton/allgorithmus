@@ -1,5 +1,6 @@
 package de.ambivalenton.allgorithmus
 
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.*
 import android.media.*
@@ -15,11 +16,32 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalView
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.core.animation.doOnEnd
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 enum class Cue(val resource:Int) {
-    HIT_A(R.raw.hit_a), HIT_B(R.raw.hit_b), HIT_C(R.raw.hit_c), LEARN(R.raw.again), TAP(R.raw.touch),
-    BUY(R.raw.purchase), DAY(R.raw.star_day), START(R.raw.launch), SPARK(R.raw.spark)
+    HIT_A(R.raw.hit_a), HIT_B(R.raw.hit_b), HIT_C(R.raw.hit_c), HIT_D(R.raw.hit_d), HIT_E(R.raw.hit_e), HIT_F(R.raw.hit_f),
+    LEARN(R.raw.again), AGAIN_B(R.raw.again_b), AGAIN_C(R.raw.again_c), AGAIN_D(R.raw.again_d), AGAIN_E(R.raw.again_e),
+    TAP(R.raw.touch), BUY(R.raw.purchase), DAY(R.raw.star_day), START(R.raw.launch), SPARK(R.raw.spark),
+    SOLVED(R.raw.solved), OPEN(R.raw.unfold), CLOSE(R.raw.fold), LINK(R.raw.link)
+}
+
+/** Independent rotations keep a long run of either outcome varied, including across screens. */
+internal class AnswerSounds {
+    private val wins=listOf(Cue.HIT_A,Cue.HIT_B,Cue.HIT_C,Cue.HIT_D,Cue.HIT_E,Cue.HIT_F)
+    private val misses=listOf(Cue.LEARN,Cue.AGAIN_B,Cue.AGAIN_C,Cue.AGAIN_D,Cue.AGAIN_E)
+    private var win=0
+    private var miss=0
+    fun next(correct:Boolean):Cue {
+        if(correct) {
+            val sound=wins[win]
+            win=(win+1)%wins.size
+            return sound
+        }
+        val sound=misses[miss]
+        miss=(miss+1)%misses.size
+        return sound
+    }
 }
 
 val LocalSound=staticCompositionLocalOf<SoundDeck> { error("Kein Audiokontext") }
@@ -39,22 +61,47 @@ class SoundDeck(private val view:View) {
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
     private var pool:SoundPool?=null
     private var clips=emptyMap<Cue,Int>()
+    private val answers=AnswerSounds()
     private var track:MediaPlayer?=null
+    private var fade:ValueAnimator?=null
+    private var volume=0f
     private val battles=intArrayOf(
         R.raw.rival_00,R.raw.rival_01,R.raw.rival_02,R.raw.rival_03,R.raw.rival_04,R.raw.rival_05,
         R.raw.rival_06,R.raw.rival_07,R.raw.rival_08,R.raw.rival_09,R.raw.rival_10,R.raw.rival_11,
         R.raw.rival_12,R.raw.rival_13,R.raw.rival_14,R.raw.rival_15,R.raw.rival_16,R.raw.rival_17,
         R.raw.rival_18,R.raw.rival_19,R.raw.rival_20,R.raw.rival_21,R.raw.rival_22,R.raw.rival_23,
         R.raw.rival_24,R.raw.rival_25,R.raw.rival_26,R.raw.rival_27,R.raw.rival_28,R.raw.rival_29,
-        R.raw.rival_30
+        R.raw.rival_30,R.raw.rival_31
     )
     private var resource=R.raw.orbit_music
     fun selectTheme(index:Int) {
         val next=battles.getOrNull(index) ?: R.raw.orbit_music
         if(next==resource)return
         resource=next
-        stopTrack()
-        startTrack()
+        fun switch() {
+            stopTrack()
+            startTrack()
+        }
+        if(prepared && granted)fadeTo(0f,360) { switch() } else switch()
+    }
+
+    private fun cancelFade() {
+        fade?.removeAllListeners()
+        fade?.cancel()
+        fade=null
+    }
+
+    private fun fadeTo(target:Float,millis:Long,done:()->Unit={}) {
+        cancelFade()
+        val animation=ValueAnimator.ofFloat(volume,target)
+        fade=animation
+        animation.duration=millis
+        animation.addUpdateListener {
+            volume=it.animatedValue as Float
+            track?.setVolume(volume,volume)
+        }
+        animation.doOnEnd { fade=null;done() }
+        animation.start()
     }
     private var prepared=false
     private var resumed=false
@@ -145,14 +192,33 @@ class SoundDeck(private val view:View) {
             else play(Triple(click,.9f,0),Triple(click,.45f,70))
         if(!done)view.performHapticFeedback(if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
     }
+    fun answer(correct:Boolean,haptic:Boolean=true)=cue(answers.next(correct),haptic)
+
+    /** One cadence per game, independent of animated reward chips and reduced motion. */
+    @SuppressLint("InlinedApi")
+    fun finishGame(won:Boolean) {
+        if(!resumed)return
+        if(!won) {
+            answer(false)
+            return
+        }
+        cue(Cue.SOLVED,haptic=false)
+        if(!touch || !systemTouch())return
+        val click=VibrationEffect.Composition.PRIMITIVE_CLICK
+        val rise=VibrationEffect.Composition.PRIMITIVE_QUICK_RISE
+        val pattern=listOf(Triple(click,.36f,0),Triple(click,.58f,78),Triple(rise,.8f,76),Triple(click,.9f,95))
+        if(!compose(pattern) && !compose(listOf(Triple(click,.45f,0),Triple(click,.92f,145))))
+            view.performHapticFeedback(if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
+    }
+
     /** Sound and, unless [haptic] is off, the matching system haptics of an event. */
     fun cue(event:Cue,haptic:Boolean=true) {
         if(!resumed)return
         if(touch && haptic && event!=Cue.SPARK) {
             val kind=when(event) {
                 // A wrong answer gets its own short double buzz where the phone knows it.
-                Cue.LEARN->if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.REJECT else HapticFeedbackConstants.CLOCK_TICK
-                Cue.TAP->HapticFeedbackConstants.KEYBOARD_TAP
+                Cue.LEARN,Cue.AGAIN_B,Cue.AGAIN_C,Cue.AGAIN_D,Cue.AGAIN_E->if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.REJECT else HapticFeedbackConstants.CLOCK_TICK
+                Cue.TAP,Cue.OPEN,Cue.LINK->HapticFeedbackConstants.KEYBOARD_TAP
                 Cue.START,Cue.BUY->HapticFeedbackConstants.VIRTUAL_KEY
                 else->if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
             }
@@ -172,18 +238,21 @@ class SoundDeck(private val view:View) {
                 player.setDataSource(it.fileDescriptor,it.startOffset,it.length)
             }
             player.isLooping=true
-            player.setVolume(.30f,.30f)
+            volume=0f
+            player.setVolume(0f,0f)
             player.setOnErrorListener { playing,_,_-> if(track===playing)stopTrack();true }
             player.setOnPreparedListener {
                 if(it===track) {
                     prepared=true
                     if(resumed && granted && music && !muted)it.start()
+                    fadeTo(.30f,820)
                 }
             }
             player.prepareAsync()
         } catch (_:Exception) {stopTrack()}
     }
     private fun stopTrack() {
+        cancelFade()
         val old=track
         track=null
         prepared=false
@@ -240,5 +309,5 @@ class SoundDeck(private val view:View) {
     val fx=LocalSound.current
     Toggle("Effekttöne",fx.effects,update=fx::setEffectsOn)
     Toggle("Haptik",fx.touch,update=fx::setTouchOn)
-    Toggle("Musik",fx.music,"Sternenpost und 31 Kampfstücke",fx::setMusicOn)
+    Toggle("Musik",fx.music,"Sternenpost und 32 Kampfstücke",fx::setMusicOn)
 }

@@ -309,9 +309,9 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
         if(landed)return
         landed=true
         when {
-            ig.correct->{ fx.land(crossing);fx.cue(if(crossing)Cue.DAY else Cue.HIT_A,haptic=false) }
+            ig.correct->{ fx.land(crossing);if(crossing)fx.cue(Cue.DAY,haptic=false) else fx.answer(true,haptic=false) }
             ig.skipped->fx.tick(.35f)
-            else->fx.cue(Cue.LEARN)
+            else->fx.answer(false)
         }
     }
     LaunchedEffect(ig,replay,rushed) {

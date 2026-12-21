@@ -448,7 +448,12 @@ fun Modifier.spill(extra:Dp)=layout { measurable,constraints->
             ship(p,t,true,0f) { cabin(p,crew,t,open) }
         }
         // The nose fades into the sky at the top; below, the hull fades out behind the description.
-        drawRect(Brush.verticalGradient(0f to Color.Transparent,.07f*h/full to Color.Black,h/full to Color.Black,
+        // Ease the mask through a quarter of the visible hull. The glass starts below this transition.
+        val fade=h*.25f/full
+        drawRect(Brush.verticalGradient(0f to Color.Transparent,
+            fade*.16f to Color.Black.copy(.055f),fade*.34f to Color.Black.copy(.24f),
+            fade*.5f to Color.Black.copy(.5f),fade*.66f to Color.Black.copy(.76f),
+            fade*.84f to Color.Black.copy(.945f),fade to Color.Black,h/full to Color.Black,
             (h+(full-h)*.45f)/full to Color.Black.copy(.35f),1f to Color.Transparent),blendMode=BlendMode.DstIn)
         // Darker towards the words, so they stay readable on the metal.
         drawRect(Brush.verticalGradient(listOf(Color.Transparent,Color(0xff0d1022).copy(.7f)),h*.76f,full),Offset(0f,h*.76f),Size(w,full-h*.76f),

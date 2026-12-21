@@ -354,8 +354,15 @@ internal fun blitzCards(items:List<Entry>,seed:Int):List<Triple<String,String,Bo
     }
 }
 
-/** How a moon game ended: success, the right answers of a lightning round, and the verdict to show. */
-private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
+private fun Voyage.rewardChips(score:Int):List<String> {
+    val paid=withMoonReward(score)
+    return buildList {
+        if(paid.hulls>hulls)add("+1 Hülle")
+        if(paid.stars!=stars)add(if(moonHere.level==3)"2 Sternkarten" else "Sternkarte")
+        if(paid.modules!=modules)add(Moon.WORKSHOP.reward(moonHere.level))
+        if(paid.funds>funds)add("+${paid.funds-funds} Funken")
+    }
+}
 
 /**
  * The landing on a moon: the surface with the planet in its sky, then the moon's game at its level. The result
@@ -367,11 +374,6 @@ private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
     val spec=v.moonHere
     val lex=remember(vm.hasGame,vm.mind.bank.size) { lexicon(vm.mind.bank) }
     val play=remember(lex,v.moonSeed,spec) { v.moonPlay(lex) }
-    var end by remember(v.nonce) { mutableStateOf<MoonEnd?>(null) }
-    val fx=LocalSound.current
-    val finish:(Boolean,Int,String)->Unit={ ok,score,text->
-        if(end==null) { end=MoonEnd(ok,score,text);fx.cue(if(ok)Cue.SPARK else Cue.LEARN) }
-    }
     val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
         Line {
@@ -387,21 +389,9 @@ private data class MoonEnd(val success:Boolean,val score:Int,val verdict:String)
             }
         }
         MoonSurface(b,v.pilot,Modifier.fillMaxWidth().height(if(tight)44.dp else 64.dp).bleed(20.dp))
-        val e=end
-        Box(Modifier.fillMaxWidth().weight(1f)) {
-            val frozen=end!=null
-            val seed=v.moonSeed
-            if(play==null)Text("Dieser Mond braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
-            else PlayGame(play,seed,frozen,finish)
-            // A solved game earns a real moment: a drop of light springs up with the cheering pilot and the rewards.
-            if(e!=null && e.success)SolvedBubble(cheer(v.moonSeed,e.verdict.contains("ohne Fehler")),e.verdict,
-                if(m==Moon.RUSH)emptyList() else m.reward(spec.level).split(" · "),v.pilot,Modifier.align(Alignment.BottomCenter).testTag("moon-verdict"))
+        GameBoard(play,v.moonSeed,v.pilot,"moon",v.afterMoon,"Ohne Belohnung weiter",!vm.busy,v::rewardChips) { ok,score->
+            if(vm.state.voyage==v)vm.moonResult(ok,score)
         }
-        if(e!=null) {
-            if(!e.success)Text(e.verdict,color=Rose,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp,modifier=Modifier.testTag("moon-verdict"))
-            Action(v.afterMoon,!vm.busy,Iris) { vm.moonResult(e.success,e.score) }
-        } else if(play==null) Action(v.afterMoon,!vm.busy,Iris) { vm.moonResult(false) }
-        else Ghost("Ohne Belohnung weiter",3,Haze) { vm.moonResult(false) }
     }
 }
 

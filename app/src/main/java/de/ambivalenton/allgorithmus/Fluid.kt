@@ -4,6 +4,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -54,6 +58,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -303,10 +309,11 @@ private fun lerpRect(a:Rect,b:Rect,k:Float)=Rect(a.left+(b.left-a.left)*k,a.top+
         LaunchedEffect(target!=null,b.closing) {
             if(target==null)return@LaunchedEffect
             if(!b.closing) {
-                fx.cue(Cue.TAP)
-                if(calm)p.snapTo(1f) else p.animateTo(1f,spring(.58f,170f))
+                fx.cue(Cue.OPEN)
+                if(calm)p.snapTo(1f) else p.animateTo(1f,spring(.87f,135f))
             } else {
-                if(calm)p.snapTo(0f) else p.animateTo(0f,spring(.5f,210f))
+                fx.cue(Cue.CLOSE,haptic=false)
+                if(calm)p.snapTo(0f) else p.animateTo(0f,spring(1f,185f),initialVelocity=0f)
                 b.gone()
             }
         }
@@ -345,8 +352,8 @@ private fun lerpRect(a:Rect,b:Rect,k:Float)=Rect(a.left+(b.left-a.left)*k,a.top+
                 val t=clock.value+seed*.37f
                 // In flight the skin swells into big slow waves, at rest it only breathes like a button.
                 val transit=sin(PI.toFloat()*k.coerceIn(0f,1f))
-                val amp=(1.4f+7f*transit).dp.toPx()
-                path.skin(mx,my,pts) { _,u-> amp*breathe(u,t*(1f+transit),seed)+transit*4.dp.toPx()*sin(2*u+t*2f) }
+                val amp=(1.4f+4f*transit).dp.toPx()
+                path.skin(mx,my,pts) { _,u-> amp*breathe(u,t+transit*.4f,seed)+transit*2.dp.toPx()*sin(2*u+t*2f) }
                 fluidBody(path,spec.colors,t,.88f,.5f*s,seed,null,core=true)
             })
             // The element itself rides along at first and melts into the drop.
@@ -453,63 +460,64 @@ private const val NOISE="#%&*+=?<>/\\|[]{}~^@$0123456789ABCDEFXYZ"
 
 // ---- Rewards ---------------------------------------------------------------------------------
 
-/**
- * The moment a mini game is solved: a drop of liquid light springs up from the bottom, a tick draws itself in it, the
- * pilot cheers and the rewards pop in one after the other. It covers only the lower part of the finished game.
- */
-@Composable fun SolvedBubble(title:String,detail:String,rewards:List<String>,pilot:Pilot?,modifier:Modifier=Modifier) {
+private val successLights=listOf(Color(0xff60efb2),Color(0xff21bf91),Color(0xff92f8db),Color(0xff269b87))
+private val retryLights=listOf(Color(0xffff8094),Color(0xffdf536b),Color(0xffffb29e),Color(0xffc9486d))
+
+/** One accessible surface for an answer or a final result, laid out above its matching button. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable internal fun GameBubble(title:String,detail:String,positive:Boolean,pilot:Pilot,mood:Mood,
+    action:String,modifier:Modifier=Modifier,rewards:List<String> = emptyList(),enabled:Boolean=true,advance:()->Unit) {
     val calm=LocalCalm.current
-    val fx=LocalSound.current
-    val grow=remember { Animatable(if(calm)1f else 0f) }
-    val tick=remember { Animatable(if(calm)1f else 0f) }
-    val chips=remember(rewards) { rewards.map { Animatable(if(calm)1f else 0f) } }
-    LaunchedEffect(Unit) {
-        if(calm)return@LaunchedEffect
-        grow.animateTo(1f,spring(.45f,190f))
+    val screen=androidx.compose.ui.platform.LocalConfiguration.current
+    val tight=screen.screenHeightDp<720 || screen.screenWidthDp<360 || LocalDensity.current.fontScale>1.2f
+    val grow=remember(calm) { Animatable(if(calm)1f else 0f) }
+    val chips=remember(rewards,calm) { rewards.map { Animatable(if(calm)1f else 0f) } }
+    LaunchedEffect(grow) {
+        if(!calm)grow.animateTo(1f,spring(.83f,205f))
     }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(chips) {
         if(calm)return@LaunchedEffect
-        delay(160)
-        tick.animateTo(1f,androidx.compose.animation.core.tween(420))
-        for(c in chips) { fx.cue(Cue.BUY,haptic=true);c.animateTo(1f,spring(.4f,420f));delay(60) }
+        delay(190)
+        for(c in chips)c.animateTo(1f,spring(.8f,440f))
     }
-    val colors=remember { listOf(Color(0xff4fd6a4),Color(0xff6be0ff),Color(0xffffd36b),Color(0xff9b7bff)) }
     val liquid=rememberLiquid()
-    LaunchedEffect(Unit) { if(!calm) { delay(240);liquid.splash() } }
+    val source=remember { MutableInteractionSource() }
+    val colors=if(positive)successLights else retryLights
     Row(modifier.fillMaxWidth().graphicsLayer {
             val g=grow.value
-            scaleX=.4f+.6f*g;scaleY=.2f+.8f*g;alpha=g.coerceIn(0f,1f)
+            scaleX=.93f+.07f*g;scaleY=.78f+.22f*g;alpha=g.coerceIn(0f,1f)
             transformOrigin=TransformOrigin(.5f,1f)
-        }.jelly(liquid)
-        .nebula(colors,true,1f,veil=.12f,amp=2.4.dp,corner=30.dp,glow=true,seed=37,liquid=liquid)
-        .semantics(mergeDescendants=true) { contentDescription=listOf(title,detail).plus(rewards).joinToString(". ") }
-        .padding(horizontal=16.dp,vertical=14.dp),
-        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-        if(pilot!=null)Mascot(pilot,Modifier.size(64.dp),mood=Mood.CHEER)
-        else Box(Modifier.size(52.dp).drawBehind {
-            val c=Offset(size.width/2,size.height/2)
-            drawCircle(Color.White.copy(.16f),size.minDimension/2,c)
-            val p=Path().apply { moveTo(size.width*.27f,size.height*.53f);lineTo(size.width*.44f,size.height*.69f);lineTo(size.width*.75f,size.height*.34f) }
-            val m=PathMeasure();m.setPath(p,false)
-            val part=Path();m.getSegment(0f,m.length*tick.value,part,true)
-            drawPath(part,NebulaInk,style=Stroke(5.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round,join=androidx.compose.ui.graphics.StrokeJoin.Round))
-        })
-        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            Text(title,color=NebulaInk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=24.sp,lineHeight=28.sp,
+        }.jelly(liquid,.45f)
+        .clickable(source,null,enabled=enabled,role=Role.Button,onClickLabel=action,onClick=advance)
+        .clearAndSetSemantics {
+            contentDescription=(listOf(title,detail)+rewards).joinToString(" ")
+            liveRegion=LiveRegionMode.Polite
+        }
+        .liquidTouch(liquid,enabled)
+        .nebula(colors,true,1f,veil=.12f,amp=2.4.dp,corner=28.dp,glow=true,seed=37,liquid=liquid)
+        .padding(horizontal=if(tight)12.dp else 16.dp,vertical=if(tight)10.dp else 14.dp),
+        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(if(tight)8.dp else 12.dp)) {
+        Mascot(pilot,Modifier.size(if(tight)44.dp else 60.dp),mood=mood)
+        Column(Modifier.weight(1f).heightIn(max=(screen.screenHeightDp*.26f).dp).verticalScroll(rememberScrollState()),
+            verticalArrangement=Arrangement.spacedBy(3.dp)) {
+            Text(title,color=NebulaInk,fontFamily=Display,fontWeight=FontWeight.Bold,
+                fontSize=if(tight)18.sp else 22.sp,lineHeight=if(tight)21.sp else 25.sp,
                 style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow))
-            if(detail.isNotBlank())Text(detail,color=NebulaInk.copy(.86f),fontSize=14.sp,lineHeight=18.sp,
+            Text(detail,color=NebulaInk.copy(.94f),fontSize=if(tight)13.sp else 14.sp,lineHeight=if(tight)16.sp else 18.sp,
                 style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow))
-            if(rewards.isNotEmpty())Row(horizontalArrangement=Arrangement.spacedBy(6.dp),modifier=Modifier.padding(top=4.dp)) {
+            if(rewards.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),
+                verticalArrangement=Arrangement.spacedBy(4.dp),modifier=Modifier.padding(top=3.dp)) {
                 rewards.forEachIndexed { i,r->
                     val c=chips[i]
-                    Text(r,Modifier.graphicsLayer { val v=c.value;scaleX=.3f+.7f*v;scaleY=scaleX;alpha=v.coerceIn(0f,1f) }
+                    Text(r,Modifier.graphicsLayer { val v=c.value;scaleX=.7f+.3f*v;scaleY=scaleX;alpha=v.coerceIn(0f,1f) }
                         .nebula(mediumColors(if(r.contains("Funken"))Color(0xffffc84a) else if(r.contains("Hülle"))Color(0xffff6f86) else Color(0xff8fd3ff)),
                             true,.9f,veil=.2f,amp=1.dp,corner=12.dp,glow=false,seed=i*11+5)
-                        .padding(horizontal=10.dp,vertical=4.dp),
-                        color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=14.sp,maxLines=1,style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow))
+                        .padding(horizontal=9.dp,vertical=4.dp),
+                        color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=13.sp,lineHeight=16.sp,style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow))
                 }
             }
         }
+        Glyph(3,NebulaInk.copy(.84f),Modifier.size(if(tight)15.dp else 19.dp))
     }
 }
 

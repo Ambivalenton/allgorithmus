@@ -13,18 +13,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,7 +30,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -176,7 +170,6 @@ private class Actor {
 }
 
 /** The top of the table: name, score drop and moves on the left, the scene with the pilot on the right. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable fun FightStage(v:Voyage,f:Fight,modifier:Modifier=Modifier) {
     val rival=rivalOf(f.rival)
     val arena=v.arena
@@ -208,34 +201,66 @@ private class Actor {
         Column(Modifier.width(w*(if(compact).6f else .56f)).padding(top=2.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
             Label(if(rival!=null)rival.topic else f.subject,if(rival!=null)Haze else subjectTone(f.subject))
             if(rival==null && arena!=null)Lettered(arena.name,v.here.tongue,v.here.script,20) else Title(rival?.name ?: v.destination(),20)
-            Row(Modifier.padding(top=4.dp).semantics(mergeDescendants=true) {
-                val fraction=(f.score/f.target.coerceAtLeast(1.0)).toFloat().coerceIn(0f,1f)
-                contentDescription="Ziel ${number(f.score)} von ${number(f.target)}"
-                progressBarRangeInfo=ProgressBarRangeInfo(fraction,0f..1f)
-            },verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(if(compact)6.dp else 10.dp)) {
-                ScoreDrop(f,key,tone,Modifier.size(if(compact)76.dp else 92.dp))
+            Row(Modifier.padding(top=4.dp),verticalAlignment=Alignment.CenterVertically,
+                horizontalArrangement=Arrangement.spacedBy(if(compact)6.dp else 10.dp)) {
+                ScoreDrop(f,key,tone,Modifier.size(if(compact)76.dp else 92.dp).semantics {
+                    val fraction=(f.score/f.target.coerceAtLeast(1.0)).toFloat().coerceIn(0f,1f)
+                    contentDescription="Ziel ${number(f.score)} von ${number(f.target)}"
+                    progressBarRangeInfo=ProgressBarRangeInfo(fraction,0f..1f)
+                })
                 Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
                     val done=f.score>=f.target
                     Digit(number(f.score),if(compact)22 else 26,if(done)Honey else Milk)
                     Text("von "+short(f.target),color=Haze,style=numerals,fontSize=12.sp)
-                    FlowRow(horizontalArrangement=Arrangement.spacedBy(5.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                        Row(Modifier.heightIn(min=16.dp),verticalAlignment=Alignment.CenterVertically,
-                            horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-                            repeat(f.turnsMax) { k->
-                                Box(Modifier.size(width=if(compact)8.dp else 10.dp,height=6.dp).clip(CircleShape)
-                                    .background(if(k<f.turns)Volt else Haze.copy(.22f)))
-                            }
-                        }
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-                            Glyph(G.SWAP,Haze,Modifier.size(14.dp))
-                            Text("${f.swaps}",color=Haze,style=numerals,fontWeight=FontWeight.Bold,fontSize=11.sp)
-                        }
-                    }
-                    Text("Züge",color=Volt,fontWeight=FontWeight.SemiBold,fontSize=12.sp,lineHeight=14.sp)
+                    Turns(f.turns,f.turnsMax,compact)
                 }
             }
         }
     }
+}
+
+private val turnRed=Color(0xffff607b)
+private val turnGold=Color(0xffffc15a)
+private val turnGreen=Color(0xff52edaa)
+
+/** Slots drain from the right. The last move always occupies the red drop on the left. */
+@Composable private fun Turns(left:Int,total:Int,compact:Boolean) {
+    val clock=LocalNebula.current
+    val haze=Haze
+    val colors=remember(total) {
+        List(total) { i->
+            val k=i.toFloat()/(total-1).coerceAtLeast(1)
+            if(k<.5f)lerp(turnRed,turnGold,k*2f) else lerp(turnGold,turnGreen,k*2f-1f)
+        }
+    }
+    val shape=remember { Path() }
+    val width=if(compact)10 else 12
+    Canvas(Modifier.size(((width+3)*total-3).coerceAtLeast(1).dp,10.dp)) {
+        if(total<1 || size.minDimension<=0f)return@Canvas
+        val gap=min(3.dp.toPx(),size.width/(total*4))
+        val cell=(size.width-gap*(total-1))/total
+        val r=min(size.height*.39f,cell*.55f)
+        for(i in colors.indices) {
+            val center=Offset(cell*.5f+(cell+gap)*i,size.height/2)
+            val color=colors[i]
+            val active=i<left
+            val t=clock.value+i*1.6f
+            scale(cell*.47f/r,1f,center) {
+                blob(shape,center,r,if(active)r*.115f else 0f,t,i)
+                if(active) {
+                    drawPath(shape,color.copy(.22f),style=Stroke(1.8.dp.toPx()))
+                    drawPath(shape,Brush.verticalGradient(listOf(lerp(color,Color.White,.45f),color,
+                        lerp(color,Deep,.23f)),center.y-r,center.y+r))
+                    drawOval(Color.White.copy(.65f),center+Offset((-.55f+.10f*sin(t))*r,-.65f*r),Size(.78f*r,.34f*r))
+                } else {
+                    drawPath(shape,haze.copy(.12f))
+                    drawPath(shape,haze.copy(.36f),style=Stroke(.75.dp.toPx()))
+                }
+            }
+        }
+    }
+    Text(if(left==1)"1 Zug" else "$left Züge",Modifier.testTag("turns-left"),color=Milk,
+        fontWeight=FontWeight.Bold,fontSize=13.sp,lineHeight=15.sp,maxLines=1)
 }
 
 /** Seconds on the shared nebula clock; still with reduced motion. */
