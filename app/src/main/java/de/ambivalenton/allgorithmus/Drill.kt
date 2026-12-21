@@ -110,7 +110,10 @@ private val light @Composable get()=Night.luminance()>.5f
     Column(Modifier.fillMaxSize().padding(horizontal=18.dp).padding(top=8.dp,bottom=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line {
             Title("Was trainierst du heute?",if(tight)20 else 24,modifier=Modifier.weight(1f))
-            Knob(20,"Auswahl zurücksetzen") { vm.tune(f.reset()) }
+            AnimatedVisibility(f!=f.reset(),enter=scaleIn(spring(.5f,400f))+fadeIn()+expandHorizontally(),exit=scaleOut()+fadeOut()+shrinkHorizontally()) {
+                Knob(20,"Auswahl zurücksetzen") { vm.tune(f.reset()) }
+            }
+            Knob(G.SEARCH,"Lexikon",Sea) { vm.glossary=true }
             Knob(2,"Lernprofil und Pakete",Iris) { vm.profilePage=0;lab() }
         }
         // The middle gives way first when the text is large: descriptions, then the details of the quick round, then
@@ -529,18 +532,21 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
                         Atlas(tree,counts,f,order,opened,setOrder,open,vm::tune)
                     }
                     4->{
-                        Copy("Wie in der echten Prüfung: mit Zeitlimit und Note, ohne Tipps.",size=13)
+                        Copy("Wie bei der IHK: ein Fall, dann alle Themen. Die Lösungen kommen erst nach der Abgabe.",size=13)
+                        val outlook=remember(vm.mind) { vm.mind.outlook(System.currentTimeMillis(),vm.goals) }
                         for(area in Rehearsal.entries) {
                             val shape=RoundedCornerShape(18.dp)
                             Line(Modifier.clip(shape).background(Panel.copy(.6f)).border(1.dp,Milk.copy(.08f),shape)
                                 .clickable(enabled=!vm.busy,role=Role.Button) { close();vm.rehearse(area) }
                                 .testTag("rehearsal-${area.name}").padding(12.dp)) {
-                                Glyph(G.TIME,Volt)
+                                val o=outlook.first { it.area==area }
+                                Tank(if(o.known)o.points/100f else .06f,area.tone,Modifier.size(42.dp),line=PASS/100f,seed=area.ordinal,delay=120*area.ordinal)
                                 Column(Modifier.weight(1f)) {
                                     Title(area.title,15)
-                                    Copy("${area.minutes} Minuten · ${area.count} Aufgaben · ${area.text}",size=12)
+                                    Copy("${area.minutes} Minuten · ${area.text}",size=12)
                                 }
-                                Glyph(3,Haze)
+                                val last=vm.state.meta.sheets.lastOrNull { it.area==area.name }
+                                if(last!=null)Digit("${last.points}",18,if(last.points>=PASS)Sea else Rose) else Glyph(3,Haze)
                             }
                         }
                     }
@@ -598,7 +604,6 @@ private fun soon(due:Long,now:Long):String {
     val mind=vm.mind
     val wrong=r.ids.take(total).filterIndexed { i,id->mind.byId[id]?.kind!=Kind.RUSH && (first.getOrNull(i) ?: 100)<100 &&
         r.ids.drop(total).indexOfFirst { it.task==id.task }.let { k->k<0 || (repeats.getOrNull(k) ?: 0)<100 } }.map { it.task }.distinct()
-    val exam=r.exam.isNotBlank()
     val quick=r.label.equals("Blitzrunde",ignoreCase=true) || r.label.equals("Schnellrunde",ignoreCase=true)
     val calm=LocalCalm.current
     val now=remember(mind) { System.currentTimeMillis() }
@@ -610,10 +615,10 @@ private fun soon(due:Long,now:Long):String {
         r.ids.take(total).mapNotNull { id->mind.byId[id]?.let { q->mind.brain.trace(q.family)?.due } }.groupingBy { soon(it,now) }.eachCount()
     }
     val streak=remember(first) { var best=0;var run=0;for(x in first){run=if(x==100)run+1 else 0;best=max(best,run)};best }
-    val tone=if(exam)(if(percent>=50)Sea else Rose) else if(percent>=75)Sea else if(percent>=50)Honey else Rose
+    val tone=if(percent>=75)Sea else if(percent>=50)Honey else Rose
     var shown by remember { mutableStateOf(-1) }
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=22.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Label(if(exam)"Prüfungsprobe · ${r.exam}" else (r.label.ifBlank { "Quiz" })+" · Auswertung")
+        Label(r.label.ifBlank { "Quiz" }+" · Auswertung")
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             Box(Modifier.size(96.dp),contentAlignment=Alignment.Center) {
                 val track=Haze.copy(.18f)
@@ -626,12 +631,12 @@ private fun soon(due:Long,now:Long):String {
                 }
                 Column(horizontalAlignment=Alignment.CenterHorizontally) {
                     Text("${count.value.roundToInt()}",color=Milk,style=numerals,fontWeight=FontWeight.Black,fontSize=28.sp,lineHeight=30.sp)
-                    Text(if(exam)"Punkte" else "Prozent",color=Haze,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
+                    Text("Prozent",color=Haze,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
                 }
             }
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Title(if(exam)"$percent von 100 Punkten" else "$right von ${first.size} richtig",24)
-                if(!exam)Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                Title("$right von ${first.size} richtig",24)
+                Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(i in 0 until 3) {
                         val pop=remember { Animatable(if(calm || i>=stars)1f else 0f) }
                         LaunchedEffect(stars) { if(!calm && i<stars)pop.animateTo(1f,tween(480,delayMillis=700+i*220,easing=EaseOutBack)) }
@@ -641,7 +646,7 @@ private fun soon(due:Long,now:Long):String {
                         }
                     }
                 }
-                Copy(if(exam)"Note: ${grade(percent)}. Bestanden ab 50 Punkten." else when(stars) {
+                Copy(when(stars) {
                     3->"Alles richtig!"
                     2->"Stark!"
                     1->"Gute Basis."
@@ -649,8 +654,7 @@ private fun soon(due:Long,now:Long):String {
                 },Milk,13)
             }
         }
-        if(exam)Copy("${r.results.size} von $total Aufgaben bearbeitet. Offene zählen als falsch.",size=12)
-        else Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Stat("${(r.elapsed/1000/total.coerceAtLeast(1))} s","pro Frage",Modifier.weight(1f))
             Stat("$streak","beste Serie",Modifier.weight(1f))
             Stat("$percent %","Gesamtpunkte",Modifier.weight(1f))
@@ -690,8 +694,7 @@ private fun soon(due:Long,now:Long):String {
             val plan=vm.quickPlan(System.currentTimeMillis())
             if(plan.isNotEmpty())vm.quick(plan.map { it.first.id })
         }
-        val back=if(exam)"Zurück zum Quiz" else "Zum Quiz"
-        if(wrong.isEmpty() && !quick)Action(back,!vm.busy,Sea) { vm.endQuiz() } else Ghost(back,G.BACK,ready=!vm.busy) { vm.endQuiz() }
+        if(wrong.isEmpty() && !quick)Action("Zum Quiz",!vm.busy,Sea) { vm.endQuiz() } else Ghost("Zum Quiz",G.BACK,ready=!vm.busy) { vm.endQuiz() }
     }
     if(shown>=0)r.ids.getOrNull(shown)?.let { mind.byId[it] }?.let { q->
         val result=r.results.getOrNull(shown)

@@ -3,7 +3,6 @@ package de.ambivalenton.allgorithmus
 
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import android.app.DatePickerDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -28,48 +27,17 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val dateFormat=DateTimeFormatter.ofPattern("d. MMMM yyyy",Locale.GERMANY)
-@Composable private fun ExamDate(label:String,day:Long,set:(Long)->Unit) {
-    val context=LocalContext.current
-    Line {
-        Glyph(G.CALENDAR,Volt)
-        Column(Modifier.weight(1f)) {
-            Title(label,16)
-            Copy(if(day<=0)"Noch kein Termin" else LocalDate.ofEpochDay(day).format(dateFormat),size=13)
-        }
-        TextButton({
-            val d=if(day>0)LocalDate.ofEpochDay(day) else LocalDate.now().plusMonths(3)
-            DatePickerDialog(context,{_,y,m,dd->set(LocalDate.of(y,m+1,dd).toEpochDay())},d.year,d.monthValue-1,d.dayOfMonth).show()
-        }){Text(if(day<=0)"Festlegen" else "Ändern")}
-        if(day>0)TextButton({set(0)}){Text("Löschen",color=Haze)}
-    }
-}
-
-private val trainerQuestions=listOf(
-    "Beschreiben Sie Ihr Projekt in drei Sätzen: Ausgangslage, Ziel, Ergebnis.",
-    "Warum war das Ziel „%2\$s“ für Ihren Betrieb wichtig? Nennen Sie einen messbaren Nutzen.",
-    "Weshalb haben Sie %3\$s gewählt? Welche Alternative haben Sie verworfen und warum?",
-    "Welche Risiken gab es, und wie sind Sie damit umgegangen?",
-    "Wie haben Sie die Wirtschaftlichkeit geprüft, zum Beispiel mit Kosten-Nutzen-Vergleich oder Amortisation?",
-    "Wie haben Sie Datenschutz und IT-Sicherheit berücksichtigt?",
-    "Wie haben Sie das Ergebnis „%4\$s“ übergeben: Schulung, Dokumentation, Abnahme?",
-    "Was würden Sie heute anders machen, und was haben Sie dabei gelernt?")
-
-/** Profile, diagnosis, packages and design. */
+/** Profile, exam, packages and design. */
 @Composable fun Lab(vm:Cabin,close:()->Unit) {
     val context=LocalContext.current
     val fx=LocalSound.current
     val mind=vm.mind
     val log=mind.history
     val meta=vm.state.meta
-    val n=log.count { it.points==100 }
     val now=remember(mind) { System.currentTimeMillis() }
-    val today=remember(mind){mind.dueCount(now)}
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()){if(it!=null)vm.inspect(it)}
     var raw by remember { mutableStateOf("") }
     var copied by remember { mutableStateOf(false) }
@@ -86,7 +54,7 @@ private val trainerQuestions=listOf(
             Knob(6,"Profil schließen",click=close)
         }
         Row(Modifier.padding(horizontal=18.dp,vertical=10.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            listOf("Profil","Diagnose","Pakete","Design").forEachIndexed { index,name->
+            listOf("Profil","Prüfung","Pakete","Design").forEachIndexed { index,name->
                 val active=tab==index
                 val source=remember { MutableInteractionSource() }
                 Box(Modifier.weight(1f).springy(source).choice(active,Iris,20.dp,index*17+3).clickable(source,null) {tab=index}
@@ -101,38 +69,8 @@ private val trainerQuestions=listOf(
             when(page) {
             0->{
                 DailySettings(vm.state)
-                Tile {
-                    Label("Prüfungstermine",Volt)
-                    ExamDate("AP1 · Teil 1",meta.ap1){d->vm.meta { it.copy(ap1=d) }}
-                    ExamDate("AP2 · Teil 2",meta.ap2){d->vm.meta { it.copy(ap2=d) }}
-                    Copy("Je näher die Prüfung, desto mehr Fragen dazu.",size=12)
-                }
-                Tile {
-                    Label("Auf diesem Gerät",Sea)
-                    Title("$n / ${log.size}",34)
-                    Copy("Richtig  ·  $today Wiederholungen fällig")
-                    WaveTrack(n.toFloat()/log.size.coerceAtLeast(1))
-                    Label("${mind.ap1Breadth} verschiedene AP1-Aufgaben",Sea)
-                    Copy(if(mind.advancedPercent==0)"Ab 85 verschiedenen AP1-Aufgaben mischen sich weitere Prüfungsbereiche dazu." else "Anteil weiterer Prüfungsbereiche · ca. ${mind.advancedPercent} %",size=13)
-                    if(mind.gaps.isEmpty())Copy("Nach ein paar Fragen siehst du hier, was du üben solltest.")
-                    mind.gaps.take(4).forEach { gap->
-                        Line {
-                            Column(Modifier.weight(1f)) { Title(gap.label,17);Copy(gap.summary,size=13) }
-                            TextButton({
-                                val q=mind.bank.firstOrNull(gap::fits)
-                                vm.filter=when(gap.group) {
-                                    "kind"->Filter(kinds=setOfNotNull(q?.kind))
-                                    "subject"->Filter(subjects=setOf(gap.label))
-                                    "topic"->Filter(topics=setOf(gap.label))
-                                    else->Filter(focus=gap)
-                                }
-                                vm.page=1;close()
-                            }){Text("Üben")}
-                        }
-                    }
-                }
+                Memory(vm,close)
                 Logbook(vm)
-                Trainer(vm,close)
                 if(log.isNotEmpty())Fold("Letzte Versuche","Zeit, Sicherheit und nächster Abruf") {
                     val formatter=remember { java.text.SimpleDateFormat("dd.MM. · HH:mm",Locale.GERMANY) }
                     log.takeLast(16).asReversed().forEach { a->
@@ -148,7 +86,7 @@ private val trainerQuestions=listOf(
                     }
                 }
             }
-            1->Diagnosis(vm)
+            1->Readiness(vm,close)
             2->{
                 Title("Fragenpakete",24)
                 Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -248,11 +186,10 @@ private val trainerQuestions=listOf(
     val locked=remember(vm.mind,meta) { vm.lockedModules() }
     Fold("Logbuch","${meta.rivals.size}/31 Rivalen · ${meta.modules.size}/${catalog.size} Module · ${meta.wins} Siege") {
         Line { Copy("Reisen",modifier=Modifier.weight(1f)); Digit("${meta.runs}",17) }
-        Line { Copy("Weitestes System",modifier=Modifier.weight(1f)); Digit("${meta.bestSystem}",17) }
+        Line { Copy("Weitestes System",modifier=Modifier.weight(1f)); Digit("${maxOf(meta.bestSystem,meta.endless)}",17) }
         Line { Copy("Beste Karte",modifier=Modifier.weight(1f)); Digit(number(meta.bestIgnition),17,Honey) }
         if(meta.bestNote.isNotBlank())Copy(meta.bestNote,size=12)
         Line { Copy("Längste Serie",modifier=Modifier.weight(1f)); Digit("${meta.bestStreak}",17,Flare) }
-        if(meta.endless>0)Line { Copy("Weitestes System",modifier=Modifier.weight(1f)); Digit("${meta.endless}",17,Iris) }
         Label("Rivalen",Rose)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             for(id in 0..COMMISSION_ID) {
@@ -296,119 +233,51 @@ private val trainerQuestions=listOf(
     }
 }
 
-/** Preparation for the oral exam on the company project. */
-@Composable private fun Trainer(vm:Cabin,close:()->Unit) {
-    val project=vm.state.meta.project
-    var title by rememberSaveable { mutableStateOf(project.title) }
-    var goal by rememberSaveable { mutableStateOf(project.goal) }
-    var methods by rememberSaveable { mutableStateOf(project.methods) }
-    var result by rememberSaveable { mutableStateOf(project.result) }
-    val changed=Project(title,goal,methods,result)!=project
-    Fold("Fachgespräch-Trainer","Fragen zu deinem betrieblichen Projekt") {
-        Copy("Trage Stichworte zu deinem Projekt ein.",size=13)
-        OutlinedTextField(title,{title=it.take(120)},Modifier.fillMaxWidth(),label={Text("Projekttitel")},singleLine=true)
-        OutlinedTextField(goal,{goal=it.take(200)},Modifier.fillMaxWidth(),label={Text("Ziel")})
-        OutlinedTextField(methods,{methods=it.take(200)},Modifier.fillMaxWidth(),label={Text("Methoden und Werkzeuge")})
-        OutlinedTextField(result,{result=it.take(200)},Modifier.fillMaxWidth(),label={Text("Ergebnis")})
-        if(changed)TextButton({vm.meta { it.copy(project=Project(title.trim(),goal.trim(),methods.trim(),result.trim())) }}){Text("Speichern")}
-        if(project.title.isNotBlank()) {
-            Label("So könnte die Kommission fragen",Rose)
-            trainerQuestions.forEachIndexed { i,template->
-                val text=template.format(project.title,project.goal.ifBlank { "dieses Ziel" },project.methods.ifBlank { "Ihr Vorgehen" },project.result.ifBlank { "Ihr Ergebnis" })
-                Line(Modifier.background(Loft,RoundedCornerShape(16.dp)).padding(10.dp)) {
-                    Label("${i+1}",Rose)
-                    Copy(text,Milk,14,Modifier.weight(1f))
-                }
-            }
-            Copy("Antworte laut und begründe deine Entscheidungen.",size=12)
-        }
-        val talk=remember(vm.mind) { vm.mind.bank.filter { it.module=="D05" }.map { it.topic }.toSet() }
-        if(talk.isNotEmpty())OutlinedButton({vm.filter=Filter(topics=talk);vm.page=1;close()},Modifier.fillMaxWidth()){Text("Kommissionsfragen im Quiz üben")}
-    }
-}
-
-/** Honest numbers about the learning models, computed from real answers on this device. */
-@Composable private fun Diagnosis(vm:Cabin) {
+/** What sits, what fades and what is still new, then the topics that need practice. */
+@Composable private fun Memory(vm:Cabin,close:()->Unit) {
     val mind=vm.mind
-    val history=mind.history
-    val scores=remember(history) {
-        fun pairs(p:(Attempt)->Double)=history.filter { p(it) in 0.0..1.0 && !it.retry }.map { p(it) to it.outcome }
-        listOf(quality("Mischer (aktiv)",pairs { it.mix }),quality("FSRS-6",pairs { it.fsrs }),
-            quality("Elo",pairs { it.elo }))
-    }
     val now=remember(mind) { System.currentTimeMillis() }
-    val traces=remember(mind) { mind.brain.traces().values.toList() }
-    Title("Diagnose",25)
-    Copy("Wie gut die App deine Antworten vorhersagt.",Milk,14)
+    val all=remember(mind) { mind.mastery(now).values.fold(Mastery()) { a,b->a+b } }
+    val due=remember(mind) { mind.dueCount(now) }
+    val fresh=all.families-all.sure-all.fading
     Tile {
-        Label("Vorhersagegüte",Iris)
-        Line {
-            Copy("Modell",size=12,modifier=Modifier.weight(1.6f))
-            Copy("n",size=12,modifier=Modifier.weight(.6f))
-            Copy("Log-Loss",size=12,modifier=Modifier.weight(1f))
-            Copy("AUC",size=12,modifier=Modifier.weight(.8f))
-            Copy("ECE",size=12,modifier=Modifier.weight(.8f))
-        }
-        for(q in scores)Line {
-            Copy(q.model,Milk,13,Modifier.weight(1.6f))
-            Text("${q.n}",Modifier.weight(.6f),Haze,style=digits,fontSize=13.sp)
-            Text(if(q.n==0)"–" else "%.3f".format(Locale.GERMANY,q.logLoss),Modifier.weight(1f),Milk,style=digits,fontSize=13.sp)
-            Text(if(q.auc.isNaN())"–" else "%.2f".format(Locale.GERMANY,q.auc),Modifier.weight(.8f),Milk,style=digits,fontSize=13.sp)
-            Text(if(q.n==0)"–" else "%.3f".format(Locale.GERMANY,q.ece),Modifier.weight(.8f),Milk,style=digits,fontSize=13.sp)
-        }
-        Copy("Log-Loss und ECE: kleiner ist besser. AUC: größer ist besser.",size=12)
-    }
-    val mix=scores.first()
-    if(mix.n>0)Tile {
-        Label("Vorhersage und Ergebnis",Iris)
-        val line=Haze.copy(.3f)
-        val dot=Sea
-        val bar=Iris.copy(.25f)
-        Canvas(Modifier.fillMaxWidth().aspectRatio(1.6f).semantics { contentDescription="Kalibrierungsdiagramm: vorhergesagte gegen beobachtete Trefferquote" }) {
-            val w=size.width
-            val h=size.height
-            drawLine(line,Offset(0f,h),Offset(w,0f),2f)
-            drawLine(line,Offset(0f,h),Offset(w,h),2f)
-            drawLine(line,Offset(0f,0f),Offset(0f,h),2f)
-            val most=mix.bins.maxOf { it.third }.coerceAtLeast(1)
-            for((i,b) in mix.bins.withIndex()) {
-                val bw=w/10
-                drawRect(bar,Offset(i*bw+2f,h-h*.25f*b.third/most),Size(bw-4f,h*.25f*b.third/most))
-                if(b.third>0)drawCircle(dot,(4+8*b.third.toFloat()/most).dp.toPx()/2,Offset((b.first*w).toFloat(),(h-b.second*h).toFloat()))
+        Title(if(all.sure+all.fading==0)"Dein Gedächtnis" else counted(all.sure,"Thema sitzt","Themen sitzen"),22)
+        val parts=listOf(Triple("sicher",all.sure,Sea),Triple("verblasst",all.fading,Honey),Triple("neu",fresh,Haze))
+        Row(Modifier.fillMaxWidth().height(20.dp).clearAndSetSemantics { contentDescription=parts.joinToString { "${it.second} ${it.first}" } },
+            horizontalArrangement=Arrangement.spacedBy(3.dp)) {
+            parts.filter { it.second>0 }.forEachIndexed { i,(_,n,tone)->
+                Box(Modifier.weight(n.toFloat().coerceAtLeast(all.families*.04f)).fillMaxHeight()
+                    .nebula(remember(tone) { mediumColors(tone) },true,if(tone==Haze).25f else .85f,veil=.12f,amp=.8.dp,corner=9.dp,glow=false,seed=i*7+5))
             }
         }
-        Copy("Je näher an der Diagonale, desto besser.",size=12)
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+            for((name,n,tone) in parts)Row(Modifier.clearAndSetSemantics {},verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                Box(Modifier.size(8.dp).background(tone,CircleShape))
+                Text("$n $name",color=Milk,fontSize=13.sp,fontFamily=Prose,fontWeight=FontWeight.Medium)
+            }
+        }
+        if(due>0)Copy(counted(due,"Wiederholung","Wiederholungen")+" fällig",Honey,14)
+        for(gap in mind.gaps.take(3))Line {
+            Column(Modifier.weight(1f)) { Title(gap.label,16);Copy(gap.summary,size=12) }
+            NebulaChip("Üben",Flare) {
+                val q=mind.bank.firstOrNull(gap::fits)
+                vm.filter=when(gap.group) {
+                    "kind"->Filter(kinds=setOfNotNull(q?.kind))
+                    "subject"->Filter(subjects=setOf(gap.label))
+                    "topic"->Filter(topics=setOf(gap.label))
+                    else->Filter(focus=gap)
+                }
+                vm.page=1;close()
+            }
+        }
     }
-    val certain=history.filter { it.certainty in 1..3 }
+    val certain=mind.history.filter { it.certainty in 1..3 }
     if(certain.isNotEmpty())Tile {
         Label("Gewissheit",Flare)
-        run {
-            val calib=MutableList(6){0}
-            for(a in certain)calib[(a.certainty-1)*2+(if(a.outcome>=1.0)0 else 1)]++
-            Calibration(calib)
-            val sure=certain.filter { it.certainty==3 }
-            val rate=if(sure.isEmpty())1.0 else sure.count { it.outcome>=1.0 }.toDouble()/sure.size
-            Copy(when {
-                sure.size<5->"Sammle noch ein paar „Todsicher“-Antworten für eine Einschätzung."
-                rate<.8->"Bei „Todsicher“ liegst du öfter daneben als gedacht. Prüfe dort genauer oder wähle „Ziemlich sicher“."
-                else->"Deine „Todsicher“-Antworten sind verlässlich. Das ist echtes, abrufbares Wissen."
-            },Milk,13)
-        }
-    }
-    Tile {
-        Label("Gedächtnis",Sea)
-        val strong=traces.count { it.recall(now)>=.9 }
-        val fading=traces.count { it.recall(now) in .7..<.9 }
-        val weak=traces.size-strong-fading
-        Line { Copy("Themen im Gedächtnis",modifier=Modifier.weight(1f)); Digit("${traces.size}",17) }
-        Line { Copy("Sicher (ab 90 %)",modifier=Modifier.weight(1f)); Digit("$strong",17,Sea) }
-        Line { Copy("Verblassend (70 bis 90 %)",modifier=Modifier.weight(1f)); Digit("$fading",17,Honey) }
-        Line { Copy("Gefährdet (unter 70 %)",modifier=Modifier.weight(1f)); Digit("$weak",17,Rose) }
-        val median=traces.map { it.stability }.sorted().let { if(it.isEmpty())0.0 else it[it.size/2] }
-        Line { Copy("Hält im Schnitt",modifier=Modifier.weight(1f)); Digit("${median.roundToInt()} Tage",17) }
-    }
-    Fold("Wie lernt Allgorithmus?") {
-        Copy("Die App merkt sich, was du kannst, und fragt kurz vor dem Vergessen noch einmal nach.",Milk,14)
-        Copy("Schnelle, sichere Antworten kommen später wieder, unsichere früher. Alles bleibt auf diesem Gerät.",Milk,14)
+        val calib=MutableList(6){0}
+        for(a in certain)calib[(a.certainty-1)*2+(if(a.outcome>=1.0)0 else 1)]++
+        Calibration(calib)
+        val sure=certain.filter { it.certainty==3 }
+        if(sure.size>=5)Copy(if(sure.count { it.outcome>=1.0 }<sure.size*.8)"Bei „Todsicher“ liegst du öfter daneben, als du denkst." else "Auf dein „Todsicher“ ist Verlass.",Milk,13)
     }
 }

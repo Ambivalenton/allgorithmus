@@ -81,6 +81,7 @@ private fun shapeOf(level:Int)=when(level) {
 
 @Composable internal fun ExercisePage(vm:Cabin,s:Save,dossierView:DossierViewState,exit:()->Unit) {
     val r=s.round ?: return
+    if(r.paper) { ExamPage(vm,r,dossierView,exit);return }
     if(r.done) { Summary(vm,r);return }
     if(r.gameDue) { QuizGame(vm,r);return }
     val q=vm.mind.byId[r.current] ?: return
@@ -95,7 +96,6 @@ private fun shapeOf(level:Int)=when(level) {
     var type by rememberSaveable(id){ mutableStateOf(focus || r.writing) }
     var value by rememberSaveable(id){mutableStateOf(r.draft)}
     var picks by rememberSaveable(id){ mutableStateOf(r.selected.toIntArray()) }
-    val namedOffers=q.options.any { it.length==1 && it[0] in 'A'..'D' }
     val order=remember(id) { choicesFor(q,r.seed,r.options) }
     val removed=if(r.aid)order.filterNot { it in q.right }.take(1) else emptyList()
     var start by remember(id){mutableLongStateOf(-1L)}
@@ -103,11 +103,10 @@ private fun shapeOf(level:Int)=when(level) {
     fun elapsed()=base+if(start>=0)SystemClock.elapsedRealtime()-start else 0L
     val live by rememberUpdatedState(r)
     var left by remember(id){mutableIntStateOf((r.clock-r.spent/1000).toInt().coerceAtLeast(0))}
-    var budget by remember(id){mutableLongStateOf((r.budget-r.elapsed-r.spent).coerceAtLeast(0))}
     val rules=fight?.rules.orEmpty()
     val canAnswer=type && value.isNotBlank() || !type && picks.size==q.right.size
     // Stated certainty is an opt-in of the quiz. The game rewards a series instead and never asks.
-    val certaintyOn=!r.game && r.exam.isBlank() && s.meta.certainty
+    val certaintyOn=!r.game && s.meta.certainty
     fun submit(certainty:Int) {
         vm.answer(r,if(type)value else "",if(type)emptySet() else picks.toSet(),type,elapsed(),certainty)
     }
@@ -124,12 +123,11 @@ private fun shapeOf(level:Int)=when(level) {
             }
         }
     }
-    LaunchedEffect(id,r.feedback,r.clock,r.budget,start,r.aid,r.rating) {
-        if(!r.feedback && !r.rating && (r.clock>0 || r.budget>0) && start>=0) {
+    LaunchedEffect(id,r.feedback,r.clock,start,r.aid,r.rating) {
+        if(!r.feedback && !r.rating && r.clock>0 && start>=0) {
             while(true) {
-                if(r.clock>0)left=(r.clock-elapsed()/1000).toInt().coerceAtLeast(0)
-                if(r.budget>0)budget=(r.budget-r.elapsed-elapsed()).coerceAtLeast(0)
-                if(((r.clock>0 && left==0) || (r.budget>0 && budget==0L)) && !vm.busy){
+                left=(r.clock-elapsed()/1000).toInt().coerceAtLeast(0)
+                if(left==0 && !vm.busy){
                     vm.answer(r,if(type)value else "",if(type)emptySet() else picks.toSet(),type,elapsed(),0);break
                 }
                 delay(240)
@@ -172,12 +170,11 @@ private fun shapeOf(level:Int)=when(level) {
         // The top stays put: menu, where you are, the badges and the bookmark.
         Line {
             if(r.game)Knob(17,"Bordcomputer"){manager.clearFocus();board=true}
-            else Knob(6,if(r.exam.isNotBlank())"Probe beenden" else "Quiz beenden",click=exit)
+            else Knob(6,"Quiz beenden",click=exit)
             Column(Modifier.weight(1f)) {
                 Label(when {
                     r.moon->"Mond · "+r.place
                     r.game->r.place
-                    r.exam.isNotBlank()->"Prüfungsprobe"
                     r.index>=r.planned->r.label.ifBlank { "Quiz" }+" · Zweiter Anlauf"
                     else->r.label.ifBlank { "Quiz" }
                 },Haze)
@@ -192,8 +189,6 @@ private fun shapeOf(level:Int)=when(level) {
             }
             if(v!=null && !r.moon && v.streak>0)StreakBadge(v.streak)
             if(v!=null)Funds(v.funds,v)
-            if(r.budget>0)Text("%d:%02d".format(budget/60000,(budget/1000)%60),color=if(budget<300_000)Rose else Honey,style=numerals,
-                fontWeight=FontWeight.Bold,fontSize=16.sp)
             if(r.clock>0 && !r.feedback)ClockRing(left,r.clock)
             Knob(9,if(mark)"Markierung entfernen" else "Frage merken",on=mark){vm.mark(q.id.task)}
         }
@@ -201,22 +196,13 @@ private fun shapeOf(level:Int)=when(level) {
         when {
             last!=null->IgnitionCascade(last,fight.target,s.meta.speed)
             fight!=null->TargetGauge(fight.score,fight.target)
-            else->WaveTrack(progress,signal=if(answered)1 else if(r.feedback)-1 else 0,slots=if(r.exam.isBlank())r.planned else 0,
+            else->WaveTrack(progress,signal=if(answered)1 else if(r.feedback)-1 else 0,slots=r.planned,
                 marks=r.results.take(r.planned),height=26.dp)
         }
         // The middle holds the question and the answers. It is laid out to fit; only a very long case scrolls.
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             QuestionCard(accent) {
-                Line {
-                    Box(Modifier.size(30.dp).drawBehind { orb(accent,true) },contentAlignment=Alignment.Center) {
-                        if(playing!=null)Text(playing.format.title.take(1),color=Deep,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=14.sp)
-                        else Glyph(q.kind.symbol(),Deep,Modifier.size(16.dp))
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=18.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                        Text(listOf(q.subject.takeUnless { it==q.topic },q.levelName).filterNotNull().joinToString(" · "),
-                            color=Haze,fontSize=12.sp,lineHeight=15.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    }
+                TopicLine(q,accent,playing?.format?.title?.take(1)) {
                     if(playing!=null && !r.feedback && v!=null) {
                         val printed=remember(playing,v.stars) { v.printed(playing,q,vm.stars[q.field] ?: 0) }
                         Thrust(printed.first.toDouble(),printed.second.toDouble(),13)
@@ -228,23 +214,7 @@ private fun shapeOf(level:Int)=when(level) {
                         color=if(playing.seal!=Seal.NONE)tint(playing.seal) else Sea,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
                 }
                 Prompt(parts.first(),q,r,variant)
-                q.dossier?.let { dossier->
-                    key(dossier.id){ DossierPanel(dossier,dossierView) }
-                }
-                q.exhibit?.let {FigurePreview(it)}
-                if(parts.size==2)key(r.feedback) {
-                    Fold("Anlage",parts.last().substringBefore('\n'),initial=!r.feedback) {
-                        val lines=parts.last().lines()
-                        Copy(lines.getOrElse(1){""},size=14)
-                        lines.drop(2).forEach { line->
-                            var highlight by rememberSaveable {mutableStateOf(false)}
-                            Copy(line,if(highlight)Honey else Milk,14,Modifier.fillMaxWidth()
-                                .background(if(highlight)Honey.copy(.14f) else Loft.copy(.6f),RoundedCornerShape(10.dp))
-                                .clickable { highlight=!highlight }.padding(9.dp))
-                        }
-                        Copy("Zeile antippen, um sie hervorzuheben.",size=12)
-                    }
-                }
+                Documents(q,parts.getOrNull(1),dossierView,!r.feedback)
             }
             if(r.rating) {
                 SelfRating(q,r,vm.busy){vm.rate(it)}
@@ -255,7 +225,7 @@ private fun shapeOf(level:Int)=when(level) {
                         val right=i in q.right
                         val chose=i in picks
                         val reason=if(chose && !right)q.optionFeedback.getOrNull(i).orEmpty() else ""
-                        OptionTile(pos,optionText(q,i,removed),if(namedOffers)null else if(q.kind==Kind.TRUTH)q.options[i].take(1) else ('A'+pos).toString(),
+                        OptionTile(pos,optionText(q,i,removed),letterOf(q,i,pos),
                             when { right->Pick.RIGHT;chose->Pick.WRONG;else->Pick.MUTED },variant,reason,"option-$i",true,null)
                     }
                 } else Solution(q,r,v?.pilot,variant)
@@ -269,42 +239,10 @@ private fun shapeOf(level:Int)=when(level) {
             } else {
                 AnimatedContent(type,label="Antwortform") { written->
                     if(written)Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                        val label=when(q.kind) {
-                            Kind.MULTI->"Zwei Begriffe mit Semikolon trennen"
-                            Kind.NUMBER->if(q.unit.isBlank())"Ergebnis" else "Ergebnis in ${q.unit}"
-                            Kind.TEXT->"Dein Lösungsvorschlag"
-                            Kind.TERM->"Fehlender Begriff"
-                            else->"Deine Antwort"
-                        }
-                        OutlinedTextField(value,{if(it.length<=1800)value=it},Modifier.fillMaxWidth().testTag("answer"),
-                            label={Text(label)},minLines=if(q.open)4 else 1,maxLines=8,shape=RoundedCornerShape(16.dp),
-                            textStyle=androidx.compose.ui.text.TextStyle(fontSize=18.sp,lineHeight=24.sp,color=Milk),
-                            colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=accent,unfocusedBorderColor=Haze.copy(.4f),
-                                focusedContainerColor=Panel.copy(.72f),unfocusedContainerColor=Panel.copy(.55f),focusedLabelColor=accent,cursorColor=accent),
-                            keyboardActions=KeyboardActions(onDone={if(canAnswer && !vm.busy && !certaintyOn)submit(0) else manager.clearFocus()}),
-                            keyboardOptions=KeyboardOptions(imeAction=if(q.open)ImeAction.Default else ImeAction.Done,
-                                keyboardType=if(q.kind==Kind.NUMBER)KeyboardType.Decimal else KeyboardType.Text))
+                        WriteField(q,value,accent,{ if(canAnswer && !vm.busy && !certaintyOn)submit(0) else manager.clearFocus() }) { value=it }
                         if(q.open)Copy("Danach vergleichst du mit der Musterlösung und bewertest deine Antwort selbst.",size=13)
                         if(r.aid)Copy("Anfang · "+q.right.map { q.options[it] }.ifEmpty { listOf(q.solution) }.joinToString(" / "){it.take(1)+"…"},Honey)
-                    } else Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                        if(q.right.size==2)Label("Zwei Antworten",Haze)
-                        for((pos,i) in order.withIndex()) {
-                            val chosen=i in picks
-                            Arrival(variant+pos%2,35*pos) {
-                                OptionTile(pos,optionText(q,i,removed),if(namedOffers)null else if(q.kind==Kind.TRUTH)q.options[i].take(1) else ('A'+pos).toString(),
-                                    if(i in removed)Pick.MUTED else if(chosen)Pick.CHOSEN else Pick.IDLE,variant,"","option-$i",false,
-                                    if(i in removed)null else {{
-                                        sound.cue(Cue.TAP)
-                                        picks=when {
-                                            i in picks->picks.filterNot { it==i }.toIntArray()
-                                            q.right.size==1->intArrayOf(i)
-                                            picks.size<q.right.size->picks+i
-                                            else->picks
-                                        }
-                                    }})
-                            }
-                        }
-                    }
+                    } else ChoiceList(q,order,picks,removed,variant) { picks=it }
                 }
                 // Writing instead of choosing: a quiet text link, so the keys below keep their room.
                 if(q.choice && !focus && q.kind!=Kind.TRUTH)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
@@ -321,7 +259,7 @@ private fun shapeOf(level:Int)=when(level) {
         } else if(!r.feedback) {
             // One row: pass honestly, answer, or buy a tip. The game's tip costs three sparks.
             val paid=r.game && !r.moon
-            val tipShown=!r.aid && q.kind!=Kind.TRUTH && (r.options>2 || type) && r.exam.isBlank() && !(r.game && Rule.COMMISSION in rules)
+            val tipShown=!r.aid && q.kind!=Kind.TRUTH && (r.options>2 || type) && !(r.game && Rule.COMMISSION in rules)
             if(certaintyOn) {
                 Label("Wie sicher bist du?",Haze)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -351,7 +289,7 @@ private fun shapeOf(level:Int)=when(level) {
                     r.moon->"Zum Shop"
                     r.game && v?.phase==Phase.RESULT->"Zur Auswertung"
                     r.game->"Zurück zum Tisch"
-                    end || (r.budget>0 && r.elapsed>=r.budget)->"Auswertung"
+                    end->"Auswertung"
                     vm.relearns(r)->"Weiter · am Ende noch einmal"
                     else->"Weiter"
                 },!vm.busy,tone,3){vm.next()}
@@ -362,6 +300,86 @@ private fun shapeOf(level:Int)=when(level) {
     }
 }
 
+/** What a task is about: a glowing mark, topic, subject and level, and a [corner] for its value or learning field. */
+@Composable internal fun TopicLine(q:Exercise,accent:Color,letter:String?=null,corner:@Composable RowScope.()->Unit) {
+    Line {
+        Box(Modifier.size(30.dp).drawBehind { orb(accent,true) },contentAlignment=Alignment.Center) {
+            if(letter!=null)Text(letter,color=Deep,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=14.sp)
+            else Glyph(q.kind.symbol(),Deep,Modifier.size(16.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=18.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+            Text(listOf(q.subject.takeUnless { it==q.topic },q.levelName).filterNotNull().joinToString(" · "),
+                color=Haze,fontSize=12.sp,lineHeight=15.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+        }
+        corner()
+    }
+}
+/** Case files, figures and the attachment of a task. [open] unfolds the attachment. */
+@Composable internal fun Documents(q:Exercise,attachment:String?,view:DossierViewState,open:Boolean) {
+    q.dossier?.let { dossier->key(dossier.id){ DossierPanel(dossier,view) } }
+    q.exhibit?.let {FigurePreview(it)}
+    if(attachment!=null)key(open) {
+        val lines=attachment.lines()
+        Fold("Anlage",lines.first(),initial=open) {
+            Copy(lines.getOrElse(1){""},size=14)
+            lines.drop(2).forEach { line->
+                var highlight by rememberSaveable {mutableStateOf(false)}
+                Copy(line,if(highlight)Honey else Milk,14,Modifier.fillMaxWidth()
+                    .background(if(highlight)Honey.copy(.14f) else Loft.copy(.6f),RoundedCornerShape(10.dp))
+                    .clickable { highlight=!highlight }.padding(9.dp))
+            }
+            Copy("Zeile antippen, um sie hervorzuheben.",size=12)
+        }
+    }
+}
+/** The text field for a written answer, with the keyboard that fits the task. */
+@Composable internal fun WriteField(q:Exercise,value:String,accent:Color,done:()->Unit,change:(String)->Unit) {
+    val label=when(q.kind) {
+        Kind.MULTI->"Zwei Begriffe mit Semikolon trennen"
+        Kind.NUMBER->if(q.unit.isBlank())"Ergebnis" else "Ergebnis in ${q.unit}"
+        Kind.TEXT->"Dein Lösungsvorschlag"
+        Kind.TERM->"Fehlender Begriff"
+        else->"Deine Antwort"
+    }
+    OutlinedTextField(value,{if(it.length<=1800)change(it)},Modifier.fillMaxWidth().testTag("answer"),
+        label={Text(label)},minLines=if(q.open)4 else 1,maxLines=8,shape=RoundedCornerShape(16.dp),
+        textStyle=androidx.compose.ui.text.TextStyle(fontSize=18.sp,lineHeight=24.sp,color=Milk),
+        colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=accent,unfocusedBorderColor=Haze.copy(.4f),
+            focusedContainerColor=Panel.copy(.72f),unfocusedContainerColor=Panel.copy(.55f),focusedLabelColor=accent,cursorColor=accent),
+        keyboardActions=KeyboardActions(onDone={done()}),
+        keyboardOptions=KeyboardOptions(imeAction=if(q.open)ImeAction.Default else ImeAction.Done,
+            keyboardType=if(q.kind==Kind.NUMBER)KeyboardType.Decimal else KeyboardType.Text))
+}
+/** The options of a task in their dealt [order]. [removed] ones were ruled out by a tip. */
+@Composable internal fun ChoiceList(q:Exercise,order:List<Int>,picks:IntArray,removed:List<Int>,variant:Int,change:(IntArray)->Unit) {
+    val sound=LocalSound.current
+    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        if(q.right.size==2)Label("Zwei Antworten",Haze)
+        for((pos,i) in order.withIndex()) {
+            val chosen=i in picks
+            Arrival(variant+pos%2,35*pos) {
+                OptionTile(pos,optionText(q,i,removed),letterOf(q,i,pos),
+                    if(i in removed)Pick.MUTED else if(chosen)Pick.CHOSEN else Pick.IDLE,variant,"","option-$i",false,
+                    if(i in removed)null else {{
+                        sound.cue(Cue.TAP)
+                        change(when {
+                            i in picks->picks.filterNot { it==i }.toIntArray()
+                            q.right.size==1->intArrayOf(i)
+                            picks.size<q.right.size->picks+i
+                            else->picks
+                        })
+                    }})
+            }
+        }
+    }
+}
+/** Named offers carry their letter in the text already, statements use W and F. */
+private fun letterOf(q:Exercise,i:Int,pos:Int)=when {
+    q.options.any { it.length==1 && it[0] in 'A'..'D' }->null
+    q.kind==Kind.TRUTH->q.options[i].take(1)
+    else->('A'+pos).toString()
+}
 private fun optionText(q:Exercise,i:Int,removed:List<Int>)=when {
     i in removed->"Ausgeschlossen"
     q.options.all { it.length==1 && it[0] in 'A'..'D' } && "Anlage" in q.tags->"Angebot "+q.options[i]
@@ -372,7 +390,7 @@ private fun optionText(q:Exercise,i:Int,removed:List<Int>)=when {
  * The question sits in a calm frame: a dark, even panel with a fine edge in its subject colour. The frame holds the
  * text together against the moving sky without competing with it.
  */
-@Composable private fun QuestionCard(accent:Color,content:@Composable ColumnScope.()->Unit) {
+@Composable internal fun QuestionCard(accent:Color,content:@Composable ColumnScope.()->Unit) {
     val shape=RoundedCornerShape(20.dp)
     Column(Modifier.fillMaxWidth().clip(shape).background(Panel.copy(.82f)).border(1.dp,accent.copy(.28f),shape)
         .padding(horizontal=14.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
