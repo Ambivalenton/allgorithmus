@@ -595,6 +595,19 @@ class VoyageTest {
         check(hits.distinct()==listOf(1,2,3,4) && hits.last()==4) { "Treffer $hits" }
     }
 
+    @Test fun oversizedBuildDoesNotWinWithOneHitForever() {
+        // A four-turn loadout that can repeat the 38,192-point ignition from the example fight.
+        val hit=38192.0
+        val plain=2870.0
+        val targets=(1..30).map { stage->
+            val v=fresh().copy(system=stage,ease=1.5)
+            v.balancedGoal(Stop.SMALL,minOf(baseTarget(stage),plain),plain,4*hit)
+        }
+        check(targets.zipWithNext().all { (a,b)->b>=a })
+        check(targets.first()<hit && targets[4]>hit && targets.last()>3*hit)
+        check(targets.all { it<=4*hit*.88 })
+    }
+
     @Test fun continuousBuildCurveKeepsCleanPlayWinnable() {
         val mind=Mind(bank,emptyList())
         val strong=fresh().copy(modules=owned("zweifaktor","adakern","pruefungsamt","kaizen","netzwerkeffekt","raid0","vieraugen")
