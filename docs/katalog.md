@@ -31,6 +31,8 @@ Der [Abgleich mit dem Rahmenplan](rahmenplan.md) dokumentiert Lernfeldabdeckung,
 
 Der Generator prüft die Begriffe und ihre Zuordnung zu den bestehenden Antwortgruppen. Die Katalogprüfung sucht außerdem nach verräterischen Antwortvarianten im Text und nach wiederkehrenden alten Formulierungen. Bei Änderungen an Aufgabentexten bleiben die Kennungen für den Lernverlauf erhalten.
 
+Die Merkmale „mehrstufig“ und „Prozent“ stehen pro Aufgabenkennung in [learning_tags.txt](../tools/learning_tags.txt). Die Textlänge fließt weiter in die geschätzte Lesezeit ein. Sie entscheidet nicht darüber, ob der Lernplan eine Aufgabe als mehrstufig einstuft. Auch ein Prozentzeichen als Platzhalter in einer SQL-Abfrage macht aus der Aufgabe keine Prozentrechnung.
+
 ## Fünf Stufen
 
 Jede Aufgabe trägt eine Stufe. Im Quiz lässt sie sich unter **Prüfung & Niveau** filtern, und der Fragen-Prompt für eigene Pakete fragt alle fünf ab.

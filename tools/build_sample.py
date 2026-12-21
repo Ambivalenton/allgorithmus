@@ -34,6 +34,15 @@ def table(name):
 
 def build(target):
     prompts, formats, units = set(), Counter(), {}
+    # These tags affect initial difficulty and gap analysis. A longer scenario or a SQL
+    # wildcard must not silently change the learning model. Check each declared ID once.
+    tags = {'mehrstufig': set(), 'Prozent': set()}
+    for line in lines('learning_tags.txt'):
+        if line and not line.startswith('#'):
+            label, ids = line.split('|')
+            for code in ids.split():
+                assert code not in tags[label], (label, code)
+                tags[label].add(code)
     # Hand-written explanations for every option of older choice items, in stored option order.
     feedback = {code: text.split('~') for code, text in table('feedback.txt').items()}
     # Items that repeat another item of the catalog without adding a new thinking step.
@@ -113,9 +122,9 @@ def build(target):
                 paper={'AP1':'IT-Arbeitsplatz','WiSo':'Wirtschaft und Soziales','Projekt':'Digitale Prozesse'}[exam]
             details=dict(options=choices,right=[choices.index(g[0]) for g in groups] if choices else [],
                 aliases=aliases,criteria=groups,unit=unit,tolerance=float(tol),
-                features=[paper]+[k for k,yes in {'mehrstufig':len(prompt)>155,'Fallakte':code.startswith(('K31','E')), 'Anlage':'Anlage ·' in prompt,
+                features=[paper]+[k for k,yes in {'mehrstufig':code in tags['mehrstufig'],'Fallakte':code.startswith(('K31','E')), 'Anlage':'Anlage ·' in prompt,
                     'Einheiten':unit in ('s','kWh','Mbit/s','MB','GB','min'),'Praxisfall':code.startswith(('K','P')) or '-X' in code or '-Y' in code,
-                    'Prozent': '%' in prompt or unit=='%', 'Belegauswahl':code in ('K000','K300','K301','K312')}.items() if yes])
+                    'Prozent':code in tags['Prozent'], 'Belegauswahl':code in ('K000','K300','K301','K312')}.items() if yes])
             if pattern:
                 details['pattern'] = pattern
             if option_feedback:
@@ -291,6 +300,9 @@ def build(target):
         assert dropped == retired.keys(), retired.keys() - dropped
         assert not feedback, sorted(feedback)
         assert len(units)==50 and formats == Counter(single=1191, multi=611, text=512, term=412, number=195) + added, formats
+        shipped = {r[0] for r in db.execute('SELECT id FROM exercise')}
+        for label, ids in tags.items():
+            assert ids <= shipped, (label, ids - shipped)
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         print(len(prompts), formats)
