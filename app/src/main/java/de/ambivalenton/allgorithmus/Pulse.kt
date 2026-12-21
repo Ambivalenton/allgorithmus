@@ -197,12 +197,12 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
 
 /** Energy (blue) times focus (red): the printed value of a card or the running value of an ignition. */
 @Composable fun Thrust(energy:Double,focus:Double,size:Int=16,modifier:Modifier=Modifier,highlight:Int=0) {
-    Row(modifier.semantics(mergeDescendants=true) { contentDescription="${number(energy)} Energie mal Multiplikator ${fmt(focus)}" },
+    Row(modifier.semantics(mergeDescendants=true) { contentDescription="${energyText(energy)} Energie mal Multiplikator ${fmt(focus)}" },
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         val e=Volt
         val f=Flare
         Box(Modifier.clip(RoundedCornerShape(9.dp)).background(if(highlight==1)e else e.copy(.18f)).padding(horizontal=7.dp,vertical=2.dp)) {
-            Digit(number(energy),size,if(highlight==1)Ink else e)
+            Digit(energyText(energy),size,if(highlight==1)Ink else e)
         }
         Text("×",color=Haze,fontSize=size.sp,fontWeight=FontWeight.Bold)
         Box(Modifier.clip(RoundedCornerShape(9.dp)).background(if(highlight==2)f else f.copy(.18f)).padding(horizontal=7.dp,vertical=2.dp)) {
@@ -228,7 +228,8 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
     }
 }
 
-internal fun fmt(x:Double):String=if(abs(x-round(x))<.05)round(x).toLong().toString() else String.format(java.util.Locale.GERMANY,"%.1f",x)
+internal fun fmt(x:Double):String=if(x>=10000)short(x) else factorText(x)
+private fun energyText(x:Double)=if(x==kotlin.math.floor(x))number(x) else fmt(x)
 
 private fun icon(kind:StepKind)=when(kind) {
     StepKind.BASE->19; StepKind.CHAIN->2; StepKind.SEAL->9; StepKind.STREAK->G.TARGET; StepKind.MODULE->15
@@ -385,7 +386,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
                             TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=18.sp),
                             maxLines=1,autoSize=TextAutoSize.StepBased(10.sp,14.sp,.5.sp))
                     }
-                    Channel(number(max(0.0,e)),Volt,changedE,if(changedE)1f+kick.value else 1f)
+                    Channel(energyText(max(0.0,e)),Volt,changedE,if(changedE)1f+kick.value else 1f)
                     Text("×",color=Haze,fontSize=15.sp,fontWeight=FontWeight.Bold)
                     Channel(fmt(max(0.0,f)),Flare,changedF,if(changedF)1f+kick.value else 1f)
                     BasicText("+"+number(thrust),Modifier.widthIn(min=56.dp).graphicsLayer {
@@ -411,7 +412,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
                     Glyph(icon(s.kind),if(k==index)stepColor(s.kind) else Haze,Modifier.size(18.dp))
                     Copy(s.label,if(k==index)Milk else Haze,14,Modifier.weight(1f))
                     if(s.kind==StepKind.PENALTY)Digit(number(-s.energy),14,Rose)
-                    else if(s.kind!=StepKind.RESULT || ig.correct)Text(number(s.energy)+" × "+fmt(s.focus),color=Haze,style=digits,fontSize=13.sp)
+                    else if(s.kind!=StepKind.RESULT || ig.correct)Text(energyText(s.energy)+" × "+fmt(s.focus),color=Haze,style=digits,fontSize=13.sp)
                 }
                 if(!calm && ig.correct)TextButton({replay++}) { Glyph(20,Iris,Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Erneut abspielen") }
             }

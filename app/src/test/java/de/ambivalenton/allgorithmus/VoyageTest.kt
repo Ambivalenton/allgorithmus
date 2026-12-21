@@ -536,6 +536,53 @@ class VoyageTest {
         check(rolls.count { it=="CHOICE" } in 10..55 && rolls.count { it=="RANDOM" } in 240..360)
     }
 
+    @Test fun workshopEffectsSurviveSavingAndDoNotDependOnSubjects() {
+        val json=kotlinx.serialization.json.Json
+        val old=json.decodeFromString(Owned.serializer(),"""{"uid":17,"key":"zweifaktor"}""")
+        check(old.upgrades==0L && old.credit==0)
+        val all=fresh().copy(modules=catalog.mapIndexed { i,d->Owned(i+1,d.key,upgrades=27,credit=3) })
+        val data=json.encodeToString(Voyage.serializer(),all)
+        check(json.decodeFromString(Voyage.serializer(),data)==all)
+        val num=q(Kind.NUMBER)
+        val single=q(Kind.SINGLE)
+        val first=card(single,Format.CHOICE)
+        val same=card(single,Format.CHOICE,2)
+        val write=card(num,Format.NUMBER,3)
+        val batch=table(fresh().copy(modules=listOf(Owned(1,"stapel",upgrades=1))),first,same,write)
+        val one=batch.answer(100)
+        check(one.fight!!.last!!.gain==44.0)
+        check(one.answer(100).fight!!.last!!.gain==87.0)
+        check(batch.answer(0).answer(100).fight!!.last!!.gain==44.0)
+        val change=table(fresh().copy(modules=owned("schnittstelle")),first,write)
+        check(change.answer(100).answer(100).fight!!.last!!.gain==360.0)
+        check(change.answer(0).answer(100).fight!!.last!!.gain==150.0)
+        val growth=Owned(1,"kaizen",bonus=mapOf(Format.NUMBER to 20),upgrades=5)
+        check(table(fresh().copy(modules=listOf(growth)),write).answer(100).fight!!.last!!.gain==240.0)
+        // The same card and state in two different subjects and learning fields.
+        for(m in all.modules) {
+            val v=table(fresh().copy(modules=listOf(m)),write)
+            fun run(task:Exercise)=v.ignite(v.fight!!,write,task,100,false,.5,0)
+            check(run(num)==run(num.copy(subject="Anderes Fach",field=12,module="W05"))) { m.key }
+        }
+    }
+
+    @Test fun perfectAnswersCoverEvenAnUnfortunateOrderButNeverAnError() {
+        val single=q(Kind.SINGLE)
+        val a=card(single,Format.CHOICE)
+        val b=a.copy(uid=2)
+        val dealt=table(fresh(),a,b,turns=2,target=180.0)
+        val start=dealt.copy(fight=dealt.fight!!.copy(perfect=true))
+        check(start.trialScore(Mind(bank,emptyList()))==75.0)
+        val win=start.answer(100).answer(100)
+        check(win.outcome!!.won && win.score==180.0 && win.fight!!.last!!.steps.any { it.label.startsWith("Fehlerfrei") })
+        check(!start.answer(0).answer(100).outcome!!.won && !start.answer(100).answer(0).outcome!!.won)
+        val hinted=start.copy(fight=start.fight!!.copy(hand=listOf(a.copy(aided=true),b)))
+        check(!hinted.answer(100).answer(100).outcome!!.won)
+        val partial=card(q(Kind.TEXT),Format.FREE)
+        val free=start.copy(fight=start.fight!!.copy(target=1000.0,hand=listOf(partial,b)))
+        check(!free.answer(50).answer(100).outcome!!.won)
+    }
+
     @Test fun sameHandNeedsMoreHitsAsTheFlightProgresses() {
         // Four identical 100-point cards, same loadout throughout. Start at series 3, 10× total.
         val points=2000.0
@@ -556,8 +603,10 @@ class VoyageTest {
         check(curve.zipWithNext().all { (a,b)->b>a && b-a<.025 })
         for(seed in 1..12)for(stage in listOf(1,2,3,4,5,8,11,15,24))for(stop in listOf(0,2)) {
             val v=strong.copy(seed=seed,system=stage,stop=stop)
-            var run=v.enter(mind,0L)
-            val f=run.fight!!
+            val deal=v.enter(mind,0L)
+            val f=deal.fight!!
+            // Verify that the dealt hand is winnable even without the perfect-round fallback.
+            var run=deal.copy(fight=f.copy(perfect=false))
             val plain=v.copy(modules=emptyList()).enter(mind,0L).fight!!.target
             // Early RAID failures can wipe out both adjacent modules, so the one-miss cap takes precedence.
             if(stage>FORGIVING_SYSTEMS)check(f.target>plain) { "System $stage, Seed $seed, $stop, ${f.target} / $plain" }
@@ -651,7 +700,7 @@ class VoyageTest {
         "taschenrechner"->if(main==Format.NUMBER)6.0 else 1.0; "glossar"->if(main==Format.GAP)6.0 else 1.0
         "zehnfinger"->if(main==Format.TYPED)6.0 else 1.0; "checkliste","vieraugen"->if(main==Format.MULTI)6.0 else 1.0
         "paragrafenreiter"->if(main==Format.FREE)6.0 else 1.0
-        "changemanagement","stichprobe","matrixorganisation","cache","ergonomie","tagesgeld","crowdfunding","wissensdatenbank",
+        "stapel","schnittstelle","changemanagement","stichprobe","matrixorganisation","cache","ergonomie","tagesgeld","crowdfunding","wissensdatenbank",
         "velocity","ausbilderin","firewall","homeoffice","leasing","kiassistent"->4.0
         else->2.0
     }

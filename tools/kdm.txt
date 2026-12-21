@@ -39,7 +39,7 @@ Pilotbetrieb,Pilotphase,Pilot|begrenzter Praxistest vor breiter Einführung|Nur 
 Rollout,Ausrollung|geplante Verteilung einer Lösung|Nach erfolgreichem Test werden alle Filialen schrittweise umgestellt.
 Inventarisierung,Bestandsaufnahme|systematische Erfassung vorhandener Geräte|Seriennummer, Standort und Besitzer jedes PCs werden im Bestand erfasst.
 Benutzerprofil,Profil|persönliche Einstellungen eines Kontos|Nach der Anmeldung erscheinen das eigene Hintergrundbild und persönliche Einstellungen.
-!Wie würdest du bei einem Update für 400 Arbeitsplätze das Risiko eines Ausfalls begrenzen?|Erst im Pilotbetrieb testen und einen Rollback auf die vorige Version vorbereiten.|Pilotbetrieb,Pilot,Testgruppe,testen,Test~Rollback,Rückkehr,Rücksicherung,Backup
+!Die IT soll ein Softwareupdate auf 400 Arbeitsplätzen installieren. Wie prüfst du die Änderung vor der Verteilung und wie bereitest du den Fall vor, dass das Update den Betrieb stört?|Erst im Pilotbetrieb testen und einen Rollback auf die vorige Version vorbereiten.|Pilotbetrieb,Pilot,Testgruppe,testen,Test~Rollback,Rückkehr,Rücksicherung,Backup
 @A04|IT-Arbeitsplatz|Cloud und Lizenzen|AP1 · LF 2
 SaaS,Software as a Service|fertige Anwendung als Onlinedienst|Der Vertrieb nutzt ein fertiges CRM im Browser.
 PaaS,Platform as a Service|verwaltete Entwicklungs- und Laufzeitplattform|Das Team lädt eigenen Code hoch. Der Anbieter pflegt die Laufzeitumgebung.
@@ -81,7 +81,7 @@ PoE,Power over Ethernet|Stromversorgung über Ethernet|Das IP-Telefon erhält En
 Stern,Sterntopologie|Topologie mit zentralem Knoten|Alle PCs haben eine eigene Leitung zum selben Verteiler.
 SSID|sichtbarer oder verborgener Name eines Funknetzes|In der WLAN-Liste erscheint der Name „Besucher“.
 VPN,Virtual Private Network|virtuelles privates Netz|Das Homeoffice greift durch einen geschützten Tunnel aufs Firmennetz zu.
-!In einer Halle fehlt WLAN und an der Decke gibt es nur Netzwerkkabel. Plane die Anbindung.|Ein Access Point bringt WLAN. Ein PoE-Switch versorgt ihn über das vorhandene Kabel.|Access Point,AP,Funkzugangspunkt~PoE,Power over Ethernet,Strom
+!Die Handscanner in einer Lagerhalle benötigen WLAN. An der Hallendecke liegen Netzwerkkabel, aber keine Steckdosen. Wie stellst du den Funkzugang und die Stromversorgung dort bereit?|Ein Access Point bringt WLAN. Ein PoE-Switch versorgt ihn über das vorhandene Kabel.|Access Point,AP,Funkzugangspunkt~PoE,Power over Ethernet,Strom
 @A07|Netzwerke|IP im Büro|AP1 · LF 3
 IPv4|IP-Version mit 32-Bit-Adressen|Die Adresse lautet 192.168.3.8.
 IPv6|IP-Version mit 128-Bit-Adressen|Eine Adresse beginnt mit 2001:db8 und enthält Doppelpunkte.
@@ -123,7 +123,7 @@ Zugangskontrolle|Beschränkung der Systemanmeldung|Nur registrierte Beschäftigt
 Zugriffskontrolle|Beschränkung von Datenoperationen|Für eine bestimmte Datei wird das Schreibrecht entzogen.
 Least Privilege,Minimalprinzip,Minimalrechte|Vergabe nur notwendiger Rechte|Azubis bekommen genau die Befugnisse ihrer aktuellen Aufgabe.
 Vier-Augen-Prinzip|Kontrolle durch eine zweite Person|Zwei Personen müssen eine Überweisung gemeinsam freigeben.
-!Plane den Zugriff einer Aushilfe auf die Lagerliste. Sie soll ausschließlich Bestände ansehen.|Ein persönliches Konto mit Leserecht für die Lagerliste reicht. Schreibrechte bleiben gesperrt.|Konto,Account,Benutzer,Rolle~Leserecht,Leserechte,lesen,Schreibrechte
+!Eine Aushilfe soll in der Lagerliste ausschließlich Bestände ansehen können. Beschreibe, wie du ihren Zugang einrichtest und welche Berechtigungen du vergibst.|Ein persönliches Konto mit Leserecht für die Lagerliste reicht. Schreibrechte bleiben gesperrt.|Konto,Account,Benutzer,Rolle~Leserecht,Leserechte,lesen,Schreibrechte
 @A10|IT-Sicherheit|Datensicherung und Betrieb|AP1 · LF 4
 Vollsicherung,Vollbackup|Kopie aller ausgewählten Daten|Sonntags werden sämtliche Projektdateien gesichert.
 Differenzielle Sicherung,Differenzielles Backup|Sicherung aller Änderungen seit dem letzten Vollbackup|Jeden Abend werden erneut alle Änderungen seit der Sonntagsvollkopie gespeichert.
@@ -179,7 +179,7 @@ Klassendiagramm|UML-Modell der statischen Klassenstruktur|Rechtecke mit Namen, A
 Compiler|Übersetzer von Quellcode in Zielcode|Vor dem Start wird der gesamte Quelltext in Maschinencode übersetzt.
 Interpreter|direkter Ausführer von Programmanweisungen|Eine Laufzeitumgebung wertet die Skriptanweisungen schrittweise aus.
 Versionsverwaltung,Git|Verwaltung von Quelltextständen|Das Team kann frühere Änderungen im Code samt Autor nachverfolgen.
-!Skizziere die Klasse Rechnung in Worten. Gib ein sinnvolles Datenfeld und eine Aktion an.|Als Attribut speichere ich die Rechnungsnummer. Eine Methode berechnet den Gesamtbetrag.|Attribut,Nummer,Rechnungsnummer,Datum,Betrag~Methode,berechnet,berechnen,drucken,stornieren
+!Für eine Buchhaltungssoftware modellierst du die Klasse „Rechnung“. Beschreibe ein sinnvolles Datenfeld und eine Aktion, die ein Objekt dieser Klasse ausführen kann.|Als Attribut speichere ich die Rechnungsnummer. Eine Methode berechnet den Gesamtbetrag.|Attribut,Nummer,Rechnungsnummer,Datum,Betrag~Methode,berechnet,berechnen,drucken,stornieren
 @A14|Datenbanken|Datenmodell entwerfen|AP1 · LF 5
 Entität,Entity|einzeln betrachtetes reales oder abstraktes Objekt|Das Modell erfasst einen bestimmten Lieferanten.
 Entitätstyp,Entitytyp|Gruppe gleichartiger Entitäten|Alle Artikel werden im ER-Modell unter einem gemeinsamen Typ geführt.
@@ -235,7 +235,7 @@ Automatisierung|selbstständige Ausführung nach Regeln|Das System versendet ein
 Standardisierung|Vereinheitlichung von Abläufen|Alle Standorte verwenden künftig dieselbe Bestellvorlage.
 Parallelisierung|gleichzeitige Ausführung unabhängiger Schritte|Lagerprüfung und Bonitätsprüfung laufen zeitgleich.
 Benchmarking|systematischer Vergleich mit Referenzleistungen|Die Retourendauer wird mit der des Branchenbesten verglichen.
-!Papierformulare werden zweimal abgetippt. Entwirf eine Verbesserung und eine Erfolgskontrolle.|Ein Onlineformular übernimmt Daten direkt ins ERP. Ich vergleiche die Fehlerquote vor und nach der Umstellung.|Onlineformular,Formular,Schnittstelle,Übernahme,ERP~Fehlerquote,Zeit,Durchlaufzeit,Fehler,vergleiche
+!Zwei Beschäftigte tippen die Angaben desselben Papierformulars nacheinander in verschiedene Systeme ein. Schlage eine digitale Verbesserung vor und beschreibe, wie du ihren Erfolg misst.|Ein Onlineformular übernimmt Daten direkt ins ERP. Ich vergleiche die Fehlerquote vor und nach der Umstellung.|Onlineformular,Formular,Schnittstelle,Übernahme,ERP~Fehlerquote,Zeit,Durchlaufzeit,Fehler,vergleiche
 @B03|Prozesse|BPMN lesen|AP2 · LF 12
 Startereignis,Start Event|Auslöser eines Ablaufs|Ein dünn umrandeter Kreis markiert den Beginn.
 Endereignis,End Event|Abschluss eines Prozesspfades|Ein dick umrandeter Kreis beendet die Bearbeitung.
@@ -263,7 +263,7 @@ Workflow|festgelegte Folge von Bearbeitungsschritten|Nach dem Antrag folgen auto
 Groupware,Kollaborationssoftware|Software für Zusammenarbeit|Ein Team teilt Kalender und Aufgabenlisten.
 BI,Business Intelligence|betriebliche Datenanalyse zur Entscheidungsunterstützung|Die Leitung wertet Umsätze aus mehreren Systemen für ihre Planung aus.
 EDI,Electronic Data Interchange|standardisierter elektronischer Geschäftsdatenverkehr|Lieferant und Kunde tauschen maschinenlesbare Bestellungen per EDIFACT aus.
-!Ein Betrieb sucht Papierrechnungen mühsam in Ordnern. Verbinde zwei Werkzeuge zu einer Lösung.|OCR erkennt Text im Scan. Ein DMS verwaltet die Dokumente und ermöglicht die Suche.|OCR,Texterkennung~DMS,Dokumentenmanagement,Archiv
+!Die Buchhaltung sucht einzelne Papierrechnungen mühsam in Ordnern. Wie kombinierst du zwei digitale Werkzeuge, damit gescannte Rechnungen über ihren Inhalt auffindbar sind?|OCR erkennt Text im Scan. Ein DMS verwaltet die Dokumente und ermöglicht die Suche.|OCR,Texterkennung~DMS,Dokumentenmanagement,Archiv
 @B05|Prozesse|Qualität und Wandel|AP2 · LF 12
 KVP,Kontinuierlicher Verbesserungsprozess|laufende Verbesserung in kleinen Schritten|Jede Woche setzt das Team einen kleinen Verbesserungsvorschlag um.
 PDCA,Demingkreis|Zyklus aus Planen, Umsetzen, Prüfen und Handeln|Nach dem Versuch wird geprüft und ein guter Ablauf zum Standard gemacht.
@@ -305,7 +305,7 @@ AS|Schlüsselwort für einen expliziten Alias|Die Spalte SUM(preis) soll im Erge
 IS NULL|Prüfung auf einen fehlenden Wert|Es werden Zeilen ohne hinterlegte Telefonnummer gesucht, das Feld ist NULL.
 LIKE|Klausel für den Vergleich mit einem Textmuster, etwa Prozentzeichen für beliebig viele Zeichen|Alle Nachnamen, die mit Me beginnen, sollen gefunden werden. Das Suchmuster lautet Me%.
 BETWEEN|Bereichsvergleich inklusive beider Grenzen|Gesucht ist das SQL-Schlüsselwort für einen Bereich von 10 bis einschließlich 20 mit AND.
-!Ermittle in SQL den Gesamtwert je Kunde. Nutze Verkauf(kunde, betrag).|SELECT kunde, SUM(betrag) FROM Verkauf GROUP BY kunde|sum betrag~group by kunde
+!Die Tabelle Verkauf(kunde, betrag) enthält je Verkauf eine Zeile. Schreibe eine SQL-Abfrage, die für jeden Kunden den Gesamtbetrag seiner Verkäufe ausgibt.|SELECT kunde, SUM(betrag) FROM Verkauf GROUP BY kunde|sum betrag~group by kunde
 @B08|Datenbanken|Datenqualität|AP2 · LF 11
 Stammdaten|länger gültige Grunddaten|Die Anschrift eines Lieferanten dient vielen Bestellungen.
 Bewegungsdaten|Daten einzelner Geschäftsvorfälle|Ein konkreter Wareneingang wird mit Zeit und Menge erfasst.
@@ -319,7 +319,7 @@ Formatprüfung|Kontrolle des vorgeschriebenen Aufbaus|Ein Formular erwartet gena
 Normalisierung|strukturierte Aufteilung relationaler Daten|Kundendaten werden einmal in einer eigenen Tabelle statt in jeder Bestellung geführt.
 Referenzielle Integrität|Gültigkeit von Fremdschlüsselbezügen|Ein Auftrag darf nur auf eine existierende Kundennummer verweisen.
 Migration,Datenmigration|Überführung in ein anderes System|Alle Kundendaten ziehen vom alten ins neue ERP um.
-!Beim CRM-Wechsel tauchen doppelte Kunden auf. Beschreibe eine sichere Bereinigung.|Ich vergleiche Kundennummer und Adresse. Vor dem Zusammenführen sichere ich die Daten und prüfe zugeordnete Aufträge.|vergleiche,abgleichen,Kundennummer,Adresse~sichere,Backup,Aufträge,Sicherung
+!Nach dem Wechsel des CRM-Systems sind einige Kunden doppelt angelegt. Beschreibe, wie du die Datensätze prüfst und zusammenführst, ohne Kundendaten oder Aufträge zu verlieren.|Ich vergleiche Kundennummer und Adresse. Vor dem Zusammenführen sichere ich die Daten und prüfe zugeordnete Aufträge.|vergleiche,abgleichen,Kundennummer,Adresse~sichere,Backup,Aufträge,Sicherung
 @B09|Datenanalyse|Daten austauschen|AP2 · LF 11
 CSV|Textformat aus getrennten Tabellenwerten|Eine Exportzeile enthält Artikel, Menge und Preis mit Semikolon als Trenner.
 JSON|Objektnotation mit Schlüssel-Wert-Paaren|Geschweifte Klammern umschließen Feldnamen in doppelten Anführungszeichen.
@@ -333,7 +333,7 @@ Statuscode,HTTP Statuscode|numerische HTTP-Rückmeldung|Der Dienst meldet 404 f�
 Mapping,Feldzuordnung|Zuordnung von Quell- zu Zielfeldern|Das Feld surname wird der Spalte Nachname zugeordnet.
 Validierung,Validation|Prüfung auf Einhaltung definierter Regeln|Vor dem Import wird die Datei gegen ein Schema geprüft.
 ETL,Extract Transform Load|Extrahieren, Umformen und Laden|Daten werden aus Quellen gelesen, vereinheitlicht und ins Zielsystem geschrieben.
-!Im CSV-Import landen alle Werte in einer Spalte und Umlaute sind falsch. Was prüfst du?|Ich prüfe das Trennzeichen und vergleiche die Zeichenkodierung, etwa UTF-8, mit der Quelle.|Trennzeichen,Semikolon,Komma,Separator~Zeichenkodierung,Kodierung,UTF 8,Zeichensatz
+!Beim Import einer CSV-Datei in die Tabellenkalkulation stehen alle Werte in einer Spalte und die Umlaute sind unlesbar. Welche beiden Importeinstellungen prüfst du?|Ich prüfe das Trennzeichen und vergleiche die Zeichenkodierung, etwa UTF-8, mit der Quelle.|Trennzeichen,Semikolon,Komma,Separator~Zeichenkodierung,Kodierung,UTF 8,Zeichensatz
 @B10|Datenanalyse|Kennzahlen darstellen|AP2 · LF 11
 Median,Zentralwert|mittlerer Wert einer sortierten Zahlenreihe, bei gerader Anzahl der Durchschnitt der beiden mittleren Werte|Bei fünf sortierten Bearbeitungszeiten zählt nur die dritte.
 Mittelwert,arithmetisches Mittel,Durchschnitt|Summe der Werte geteilt durch ihre Anzahl|Die Gesamtwartezeit wird durch die Zahl der Anrufe geteilt.
@@ -375,7 +375,7 @@ Regression|Vorhersage eines kontinuierlichen Zahlenwerts|Ein Modell schätzt den
 Trainingsdaten|Beispiele zum Anpassen eines Modells|An markierten Rechnungen lernt das System die Felderkennung.
 Bias,Verzerrung|systematische Abweichung, die bestimmte Ergebnisse oder Gruppen begünstigt|Ein einseitiger Datenbestand benachteiligt bestimmte Gruppen regelmäßig.
 Halluzination|plausibel klingende erfundene KI-Ausgabe|Ein Chatbot nennt eine tatsächlich nie erschienene Studie.
-!Ein Textassistent erfindet Quellen. Plane zwei Kontrollen vor Veröffentlichung.|Ich prüfe Aussagen anhand der Originalquelle und lasse eine zweite Person den Text freigeben.|Quelle,Originalquelle,Quellen,prüfen~Freigabe,Person,Mensch,prüft,Kontrolle
+!Ein KI-Textassistent hat für einen Fachartikel Quellen erfunden. Beschreibe zwei Kontrollen, mit denen die Redaktion solche Fehler vor der Veröffentlichung erkennen kann.|Ich prüfe Aussagen anhand der Originalquelle und lasse eine zweite Person den Text freigeben.|Quelle,Originalquelle,Quellen,prüfen~Freigabe,Person,Mensch,prüft,Kontrolle
 @B13|Marketing|Marktforschung|AP2 · LF 12
 Primärforschung,Field Research|eigene erstmalige Datenerhebung|Ein Betrieb befragt eigens 200 Käufer zum neuen Produkt.
 Sekundärforschung,Desk Research|Auswertung bereits vorhandener Daten|Das Team verwendet veröffentlichte Branchenberichte.
@@ -389,7 +389,7 @@ Marktanteil|eigener Anteil am Marktvolumen|Der eigene Absatz wird ins Verhältni
 Marktsättigung,Sättigungsgrad|Ausnutzung des Marktpotenzials|Der tatsächliche Gesamtabsatz wird mit dem maximal möglichen verglichen.
 Persona|fiktives datenbasiertes Kundenprofil|Die Zielgruppe erhält stellvertretend einen Namen, Ziele und typische Probleme.
 Marktsegmentierung,Segmentierung|Aufteilung des Marktes in homogene Gruppen|Die Firma gruppiert Käufer nach Branche und Betriebsgröße.
-!Ein Shop verliert Kunden im Warenkorb. Kombiniere vorhandene Daten mit eigener Forschung.|Ich analysiere Abbruchquoten aus der Statistik und befrage Kunden nach ihren Gründen.|Statistik,Quote,Abbruchquoten,Daten,Analyse~befrage,Befragung,Interview,Umfrage,fragen
+!Viele Kunden legen Artikel in den Warenkorb und verlassen den Shop vor dem Kauf. Wie kombinierst du vorhandene Daten und eine eigene Erhebung, um die Ursachen zu untersuchen?|Ich analysiere Abbruchquoten aus der Statistik und befrage Kunden nach ihren Gründen.|Statistik,Quote,Abbruchquoten,Daten,Analyse~befrage,Befragung,Interview,Umfrage,fragen
 @B14|Marketing|Vertrieb|AP2 · LF 12
 Produktpolitik,Product|Gestaltung der angebotenen Leistung|Eine Software erhält eine neue Exportfunktion.
 Preispolitik,Price|Gestaltung von Preisen und Konditionen|Schulen bekommen einen vergünstigten Jahrestarif.
@@ -403,7 +403,7 @@ Cross Selling,Querverkauf|Angebot eines ergänzenden Produkts|Zum Laptop wird ei
 Upselling|Angebot einer höherwertigen Variante|Statt des Basismodells empfiehlt der Verkäufer das größere Modell.
 USP,Alleinstellungsmerkmal|einzigartiger Wettbewerbsvorteil|Nur dieser Anbieter garantiert Vor-Ort-Service am selben Tag.
 Conversion Rate,Konversionsrate|Anteil erfolgreicher Zielaktionen|Der Shop misst den Anteil der Besucher mit Kaufabschluss.
-!Plane für eine kleine B2B-Software einen Absatzweg und eine passende Werbemaßnahme.|Ich verkaufe direkt über die Website und zeige den Nutzen in einem Webinar für Firmen.|direkt,Website,Vertrieb,Shop,Händler~Webinar,Werbung,Anzeige,Demo,Messe
+!Ein Start-up vertreibt eine neue Software für kleine Geschäftskunden. Schlage einen geeigneten Absatzweg vor und beschreibe eine dazu passende Werbemaßnahme.|Ich verkaufe direkt über die Website und zeige den Nutzen in einem Webinar für Firmen.|direkt,Website,Vertrieb,Shop,Händler~Webinar,Werbung,Anzeige,Demo,Messe
 @B15|Digitalisierung|Strategie und Nachhaltigkeit|AP2 · LF 12
 Stärke,Strength|positiver interner SWOT-Faktor|Das eigene Team besitzt einzigartiges Fachwissen.
 Schwäche,Weakness|negativer interner SWOT-Faktor|Die eigene Software ist stark veraltet.
@@ -417,7 +417,7 @@ Green IT|umweltschonender IT-Einsatz|Ein Betrieb reduziert Energie und Ressource
 Refurbishing,Wiederaufbereitung|Aufbereitung gebrauchter Geräte|Alte Laptops erhalten neue Akkus und werden erneut verkauft.
 Recycling,stoffliche Verwertung|Rückgewinnung von Rohstoffen|Aus defekten Platinen werden Metalle zurückgewonnen.
 Rebound-Effekt|teilweiser Verlust einer Einsparung durch Mehrnutzung|Nach dem Umstieg auf sparsame Server laufen deutlich mehr Instanzen als zuvor.
-!Eine Schule ersetzt ihre PCs. Schlage eine nachhaltige Weiterverwendung mit Datenschutz vor.|Funktionsfähige Geräte lasse ich aufbereiten und vor Weitergabe die Daten sicher löschen.|aufbereiten,weiterverwenden,Spende,spenden,refurbishing~löschen,Löschung,Datenträger,Daten
+!Eine Schule ersetzt ihre PCs. Mehrere Geräte funktionieren noch und enthalten personenbezogene Daten. Wie ermöglichst du eine nachhaltige Weiterverwendung unter Beachtung des Datenschutzes?|Funktionsfähige Geräte lasse ich aufbereiten und vor Weitergabe die Daten sicher löschen.|aufbereiten,weiterverwenden,Spende,spenden,refurbishing~löschen,Löschung,Datenträger,Daten
 @C01|Beschaffung|Vom Bedarf zur Rechnung|AP2 · LF 8
 Bedarfsmeldung,BANF,Bestellanforderung|interne Anforderung eines Einkaufs|Die Abteilung bittet den Einkauf um zehn Monitore.
 Anfrage|Bitte um ein Angebot|Der Einkauf erkundigt sich bei drei Händlern nach Preis und Lieferzeit.
@@ -431,7 +431,7 @@ Drei-Wege-Abgleich,Three Way Match|Vergleich von Bestellung, Wareneingang und Re
 Zahlungsziel|vereinbarte Frist für die Zahlung|Der Rechnungsbetrag ist innerhalb von 30 Tagen fällig.
 Reklamation,Mängelrüge|Beanstandung einer Lieferung|Der Einkauf meldet beschädigte Ware an den Lieferanten.
 Lieferantenbewertung|systematische Beurteilung von Anbietern|Der Einkauf bewertet Termintreue, Qualität und Service jedes Partners.
-!Zehn Geräte sind berechnet, acht angekommen. Wie gehst du vor?|Ich gleiche Lieferschein und Bestellung ab und kläre vor der Zahlungsfreigabe die Differenz mit dem Lieferanten.|Lieferschein,Bestellung,Wareneingang~Lieferant,Lieferanten,klären,Reklamation,Zahlung
+!Der Lieferant berechnet zehn Monitore, im Lager sind nur acht angekommen. Wie prüfst du die Abweichung und mit wem klärst du sie vor der Zahlungsfreigabe?|Ich gleiche Lieferschein und Bestellung ab und kläre vor der Zahlungsfreigabe die Differenz mit dem Lieferanten.|Lieferschein,Bestellung,Wareneingang~Lieferant,Lieferanten,klären,Reklamation,Zahlung
 @C02|Beschaffung|Bezugskalkulation|AP2 · LF 8
 Listeneinkaufspreis,Listenpreis,LEP|Ausgangspreis laut Preisliste|Vor allen Abzügen steht der Katalogpreis des Lieferanten.
 Rabatt,Preisnachlass|Verringerung des Listenpreises etwa wegen Bestellmenge, Aktion oder Kundengruppe|Bei Abnahme von 20 Geräten sinkt der Preis um fünf Prozent.
@@ -459,7 +459,7 @@ XYZ-Analyse|Klassifizierung nach Verbrauchsregelmäßigkeit|Artikel werden nach 
 Just in Time,JIT|bedarfssynchrone Anlieferung|Teile kommen genau zum geplanten Montagezeitpunkt.
 FIFO,First In First Out|älteste Zugänge zuerst entnehmen|Das zuerst eingetroffene Paket verlässt zuerst das Lager.
 Inventur|körperliche oder buchmäßige Bestandsaufnahme|Das Team zählt alle Monitore und vergleicht mit dem Buchbestand.
-!Ein wichtiger Lieferant braucht künftig doppelt so lange. Wie verhinderst du Fehlbestände?|Ich erhöhe den Meldebestand entsprechend dem Verbrauch während der längeren Lieferzeit und prüfe die Reserve.|Meldebestand,Bestellpunkt,früher~Verbrauch,Lieferzeit,Reserve,Sicherheitsbestand
+!Ein wichtiger Lieferant benötigt künftig doppelt so lange für die Lieferung. Der tägliche Verbrauch bleibt gleich. Welche Bestandsgrenzen prüfst du, um Fehlbestände zu vermeiden?|Ich erhöhe den Meldebestand entsprechend dem Verbrauch während der längeren Lieferzeit und prüfe die Reserve.|Meldebestand,Bestellpunkt,früher~Verbrauch,Lieferzeit,Reserve,Sicherheitsbestand
 @C04|Beschaffung|Vertrag und Nutzung|AP2 · LF 8
 Kaufvertrag,Kauf|Vertrag über entgeltlichen Erwerb|Die Firma erwirbt zehn Notebooks dauerhaft gegen Zahlung.
 Mietvertrag,Miete|zeitweise Gebrauchsüberlassung gegen Entgelt|Die Firma zahlt monatlich dafür, einen Büroraum befristet nutzen zu können. Der Raum bleibt im Eigentum der anderen Vertragspartei.
@@ -487,7 +487,7 @@ Forderung,Forderungen|eigener Zahlungsanspruch gegenüber Dritten|Ein Kunde hat 
 Verbindlichkeit,Verbindlichkeiten|eigene Verpflichtung gegenüber Dritten|Eine Lieferantenrechnung ist von uns noch zu bezahlen.
 GuV,Gewinn und Verlustrechnung|Gegenüberstellung von Aufwendungen und Erträgen|Das Team ermittelt den Jahreserfolg aus Aufwendungen und Erträgen.
 Beleg|Nachweis eines Geschäftsvorfalls|Eine Quittung dokumentiert den Einkauf für die Buchhaltung.
-!Derselbe Laptop wird einmal verkauft und einmal intern jahrelang genutzt. Ordne beide Bestände zu.|Die Handelsware zählt zum Umlaufvermögen. Das eigene Arbeitsgerät dient dauerhaft als Anlagevermögen.|Umlaufvermögen,UV~Anlagevermögen,AV
+!Ein Händler hat zwei baugleiche Notebooks. Eines ist für den Verkauf bestimmt, das andere wird jahrelang intern genutzt. Welchen Vermögensgruppen ordnest du die Geräte jeweils zu?|Die Handelsware zählt zum Umlaufvermögen. Das eigene Arbeitsgerät dient dauerhaft als Anlagevermögen.|Umlaufvermögen,UV~Anlagevermögen,AV
 @C06|BWL|Kostenrechnung|AP2 · LF 10
 Fixkosten,feste Kosten|mengenunabhängige Kosten im relevanten Bereich|Die monatliche Hallenmiete bleibt bei mehr Produktion gleich.
 Variable Kosten|von der Beschäftigung abhängige Kosten|Für jedes Gerät wird zusätzlich Material verbraucht.
@@ -515,7 +515,7 @@ Rentabilität|Verhältnis einer Erfolgsgröße zu einer Bezugsgröße wie Kapita
 Amortisationsdauer,Amortisationszeit|Zeit bis zum Rückfluss des Kapitaleinsatzes|Nach drei Jahren gleichen Einsparungen den Kaufpreis aus.
 Abschreibung,AfA|Verteilung des abschreibbaren Wertes auf Nutzungsperioden|Ein Rechner wird planmäßig über mehrere Jahre als Aufwand erfasst.
 TCO,Total Cost of Ownership|Gesamtkosten über die Nutzungszeit|Zum Kaufpreis werden Wartung, Betrieb und Entsorgung addiert.
-!Warum kann ein profitabler Betrieb eine Rechnung eventuell nicht sofort bezahlen?|Gewinn ist noch keine Liquidität. Offene Forderungen bringen erst bei Zahlung Geld aufs Konto.|Gewinn,Ertrag~Zahlung,Forderungen,Liquidität,Geld
+!Ein Betrieb weist Gewinn aus, kann aber heute eine fällige Rechnung nicht bezahlen. Erkläre den Unterschied zwischen Erfolg und Zahlungsfähigkeit an einem Beispiel.|Gewinn ist noch keine Liquidität. Offene Forderungen bringen erst bei Zahlung Geld aufs Konto.|Gewinn,Ertrag~Zahlung,Forderungen,Liquidität,Geld
 @C08|BWL|Preise und Erfolg|AP2 · LF 10
 Absatz,Absatzmenge|verkaufte Menge|Im Monat wurden 120 Stück verkauft.
 Umsatz,Umsatzerlöse,Erlös|Wert der Verkäufe ohne Abzug der Kosten|Der Nettostückpreis wird mit der verkauften Menge multipliziert.
@@ -529,7 +529,7 @@ Barverkaufspreis,BVP|Selbstkosten zuzüglich Gewinn in der Zuschlagskalkulation|
 Zielverkaufspreis,ZVP|Verkaufspreis nach Kundenrabatt vor Skonto|Vom Listenverkaufspreis ist nur der Kundenrabatt abgezogen.
 Listenverkaufspreis,LVP|angebotener Verkaufspreis vor Kundennachlässen|Der Verkäufer nennt seinen Katalogpreis vor Rabatt und Skonto.
 Handelsspanne|Differenz zwischen Verkauf und Einstand bezogen auf den Nettoverkaufspreis|Der Händler teilt den Rohgewinn durch den Nettoverkaufspreis und multipliziert mit 100.
-!Der Umsatz steigt und der Gewinn sinkt. Entwickle eine schlüssige Erklärung.|Die höheren Erlöse werden durch noch stärker steigende Kosten für Material und Personal übertroffen.|Erlöse,Umsatz,Verkäufe~Kosten,Material,Personal,Aufwand
+!Im Jahresvergleich steigt der Umsatz eines IT-Händlers, gleichzeitig sinkt sein Gewinn. Erkläre an einem Beispiel, welche Entwicklung auf der Kostenseite dazu führen kann.|Die höheren Erlöse werden durch noch stärker steigende Kosten für Material und Personal übertroffen.|Erlöse,Umsatz,Verkäufe~Kosten,Material,Personal,Aufwand
 @C09|BWL|Controlling|AP2 · LF 10
 Kennzahl,KPI|verdichtete messbare Steuerungsgröße|Die Leitung verfolgt die Termintreue als zentralen Leistungsindikator.
 Sollwert,Planwert|angestrebte Größe|Die Vorgabe für den Monatsumsatz liegt bei 80000 Euro.
@@ -571,7 +571,7 @@ Projektstrukturplan,PSP|hierarchische Zerlegung des Gesamtprojekts|Ein Baum glie
 Arbeitspaket|abgrenzbare Einheit mit Ergebnis und Zuständigkeit|Eine Person übernimmt im Strukturplan die klar abgegrenzte Aufgabe „Testdaten erstellen“.
 Meilenstein|wichtiger Projektzeitpunkt ohne eigene Dauer|Die erteilte Freigabe markiert das Ende der Planung.
 Risikomatrix|Darstellung von Eintrittswahrscheinlichkeit und Schadenshöhe|Ein Raster ordnet Risiken nach Wahrscheinlichkeit und Auswirkung.
-!Formuliere ein messbares Projektziel für die Bearbeitung von Tickets.|Bis Dezember sinkt die durchschnittliche Antwortzeit auf zwei Stunden.|bis,spätestens,innerhalb~Stunden,Minuten,Prozent,Tage
+!Ein IT-Support will die Bearbeitung von Tickets beschleunigen. Formuliere dafür ein messbares Projektziel mit einem konkreten Zielwert und einem Termin.|Bis Dezember sinkt die durchschnittliche Antwortzeit auf zwei Stunden.|bis,spätestens,innerhalb~Stunden,Minuten,Prozent,Tage
 @D02|Projekte|Termine und Aufwand|Projekt · LF 7
 Gantt-Diagramm,Balkenplan|zeitliche Balkendarstellung der Vorgänge|Auf einer Zeitachse sieht man pro Aufgabe einen Balken.
 Netzplan|Abhängigkeitsmodell mit berechneten Terminen|Verknüpfte Knoten zeigen früheste und späteste Termine.
@@ -585,7 +585,7 @@ Gesamtpuffer,GP|Verschiebungsspielraum ohne späteres Projektende|Vom spätesten
 Freier Puffer,FP|Spielraum ohne späteren frühesten Start eines Nachfolgers|Die Aufgabe darf sich verzögern, ohne einen direkten Nachfolger zu verschieben.
 Kritischer Pfad,kritischer Weg|längste terminbestimmende Vorgangskette|Die Vorgangskette hat im einfachen Netzplan keinen Gesamtpuffer.
 Personentag,PT|Aufwand einer Person an einem Arbeitstag|Eine Fachkraft arbeitet einen vollen Arbeitstag am Auftrag. Welche Aufwandseinheit passt?
-!Eine Aufgabe ohne Puffer verspätet sich. Welche Folge erwartest du und wie steuerst du gegen?|Der Endtermin ist gefährdet. Ich prüfe, ob sich unabhängige Arbeiten parallel ausführen lassen.|Endtermin,Termin,Verzögerung,Projektende~parallel,Prioritäten,Ressourcen,Personal
+!Die Installation eines Servers verzögert sich. Im Netzplan hat der Vorgang keinen Zeitpuffer. Was bedeutet das für den Projektabschluss und wie könntest du gegensteuern?|Der Endtermin ist gefährdet. Ich prüfe, ob sich unabhängige Arbeiten parallel ausführen lassen.|Endtermin,Termin,Verzögerung,Projektende~parallel,Prioritäten,Ressourcen,Personal
 @D03|Projekte|Vorgehensmodelle|Projekt · LF 7
 Wasserfallmodell,Wasserfall|phasengeordnetes Vorgehen mit aufeinanderfolgenden Abschnitten|Erst nach abgeschlossener Planung beginnt die Umsetzung der nächsten Phase.
 Agilität,agiles Vorgehen|anpassungsfähiges Vorgehen in kurzen Zyklen|Regelmäßige Rückmeldung verändert den nächsten Entwicklungsschritt.
@@ -599,7 +599,7 @@ Sprint Review,Review|gemeinsame Betrachtung des Ergebnisses mit Stakeholdern|Nut
 Retrospektive,Sprint Retrospective,Retro|Rückblick zur Verbesserung der Zusammenarbeit|Das Team reflektiert seinen eigenen Arbeitsprozess am Sprintende.
 Kanban|Steuerung des Arbeitsflusses mit visualisierter Arbeit|Karten wandern zwischen Spalten mit begrenzter paralleler Arbeit.
 WIP-Limit,WIP Limitierung|Obergrenze gleichzeitig laufender Arbeit|In der Spalte „in Arbeit“ sind maximal drei Karten erlaubt.
-!Eine App hat noch unklare Anforderungen. Begründe ein Vorgehen und beziehe Nutzer ein.|Kurze Sprints erlauben Anpassungen. Im Review erhalten wir direktes Feedback der Nutzer.|Sprints,agil,Iterationen,Prototyp~Feedback,Review,Nutzer,Rückmeldung
+!Bei der Entwicklung einer App sind viele Anforderungen noch unklar. Begründe ein geeignetes Vorgehen und beschreibe, wie das Team Rückmeldungen der Nutzer einbezieht.|Kurze Sprints erlauben Anpassungen. Im Review erhalten wir direktes Feedback der Nutzer.|Sprints,agil,Iterationen,Prototyp~Feedback,Review,Nutzer,Rückmeldung
 @D04|Projekte|Testen und Freigabe|Projekt · LF 7
 Testfall|konkrete Eingabe mit Bedingungen und erwartetem Ergebnis|Die Prüfung dokumentiert Startzustand, Eingabe und Sollausgabe.
 Modultest,Unit Test,Komponententest|isolierte Prüfung eines Bausteins|Nur die Funktion zur Rabattberechnung wird einzeln getestet.
@@ -641,7 +641,7 @@ Ausbildender,Ausbildungsbetrieb|vertraglich ausbildende Seite|Das Unternehmen sc
 Probezeit|anfängliche Phase zum gegenseitigen Kennenlernen|Zu Beginn prüfen beide Seiten, ob die Ausbildung passt.
 IHK,Industrie und Handelskammer|zuständige Kammer für viele kaufmännische Berufe|Die zuständige Kammer organisiert die KDM-Abschlussprüfung.
 Ausbildungsvergütung|Entgelt im Berufsausbildungsverhältnis|Der Azubi erhält die vereinbarte monatliche Zahlung für seine Ausbildung.
-!In einer Abteilung fehlen wichtige Lerninhalte. Wie bereitest du ein Gespräch dazu vor?|Ich vergleiche Ausbildungsplan und Berichtsheft und vereinbare mit dem Ausbilder einen Nachholtermin.|Ausbildungsplan,Rahmenplan,Berichtsheft~Ausbilder,Ausbilderin,Termin,Gespräch
+!In einer Ausbildungsabteilung wurden mehrere vorgesehene Inhalte nicht behandelt. Welche Unterlagen vergleichst du und was möchtest du im Gespräch mit der Ausbildungskraft vereinbaren?|Ich vergleiche Ausbildungsplan und Berichtsheft und vereinbare mit dem Ausbilder einen Nachholtermin.|Ausbildungsplan,Rahmenplan,Berichtsheft~Ausbilder,Ausbilderin,Termin,Gespräch
 @W02|WiSo|Mitbestimmung und Sozialversicherung|WiSo · LF 1
 Betriebsrat|gewählte Interessenvertretung der Beschäftigten im Betrieb|Die Belegschaft wählt ihre betriebliche Vertretung.
 JAV,Jugend und Auszubildendenvertretung|besondere betriebliche Vertretung junger Beschäftigter und Azubis|Azubis bringen ihre Ausbildungsanliegen über dieses Gremium zum Betriebsrat.
@@ -683,7 +683,7 @@ Minimalprinzip,Minimumprinzip|festes Ziel mit möglichst wenig Einsatz|100 Gerä
 Maximalprinzip,Maximumprinzip|größtmöglicher Ertrag bei festem Einsatz|Mit 10000 Euro sollen möglichst viele geeignete Geräte beschafft werden.
 Zielkonflikt,Zielkonkurrenz|Erreichen eines Ziels erschwert ein anderes|Zusätzliche Qualitätstests erschweren die Einhaltung einer extrem kurzen Frist.
 Zielharmonie,Zielkomplementarität|Erreichen eines Ziels fördert ein anderes|Weniger Ausschuss spart gleichzeitig Material und Geld.
-!Finde ein IT-Beispiel, bei dem ein Umweltziel gleichzeitig Kosten senkt.|Ein Energiesparmodus verringert den Stromverbrauch und senkt die Stromkosten.|Energie,Energiesparmodus,Stromverbrauch,Papier,Strom~Geld,Kosten,Stromkosten,spart
+!Die IT soll die Umweltbelastung und die laufenden Kosten des Betriebs senken. Nenne eine konkrete Maßnahme und erkläre, wie sie beide Ziele zugleich unterstützt.|Ein Energiesparmodus verringert den Stromverbrauch und senkt die Stromkosten.|Energie,Energiesparmodus,Stromverbrauch,Papier,Strom~Geld,Kosten,Stromkosten,spart
 @W05|WiSo|Zusammenarbeit und Verantwortung|WiSo · LF 1
 Arbeitsschutz|Maßnahmen zum Schutz der Beschäftigten bei der Arbeit|Der Betrieb verhindert gesundheitliche Gefahren am Arbeitsplatz.
 Gefährdungsbeurteilung|systematische Ermittlung und Bewertung von Arbeitsgefahren|Das Team analysiert Stolperstellen und Belastungen am Arbeitsplatz.
