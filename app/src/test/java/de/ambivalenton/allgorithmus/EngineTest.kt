@@ -67,19 +67,22 @@ class EngineTest {
         val t=Trace(20.0,5.0,0L,20*DAY,2,0,3)
         check(Brain.examUrgency(t,10*DAY,null)==0.0)
         check(Brain.examUrgency(t,10*DAY,80*DAY)==0.0)
-        check(Brain.examUrgency(t,2*DAY,25*DAY)==0.0)
-        val urgent=Brain.examUrgency(t,10*DAY,25*DAY)
-        check(urgent in .05..0.25){"$urgent"}
-        check(Brain.examUrgency(Trace(900.0,5.0,0L,900*DAY,6,0,3),10*DAY,25*DAY)==0.0)
+        check(Brain.examUrgency(t,10*DAY,18*DAY)==0.0)
+        check(Brain.examUrgency(t,1*DAY,8*DAY)==0.0)
+        val urgent=Brain.examUrgency(t,10*DAY,17*DAY)
+        // Any due review has an urgency of at least .15, so a memory pulled forward never displaces it.
+        check(urgent>0 && urgent<.15){"$urgent"}
+        check(Brain.examUrgency(Trace(900.0,5.0,0L,900*DAY,6,0,3),10*DAY,17*DAY)==0.0)
         // Through the planner: a memory that is not due yet is pulled forward only with an exam ahead.
         val bank=listOf(q.copy(id="a",family="a",skill="a",exam="AP1"),q.copy(id="b",family="b",skill="b",exam="AP1"))
         val log=listOf(0L,3*DAY,12*DAY).map { at->Attempt("a",at,100,9000,true,false,.5,0,"Quiz",grade=3) }
         val mind=Mind(bank,log)
-        val now=20*DAY
         val trace=mind.brain.trace("a")!!
-        check(trace.due>now+5*DAY){"${trace.due/DAY.toDouble()}"}
+        val now=trace.due-6*DAY
+        check(now-trace.last>2*DAY){"${trace.due/DAY.toDouble()}"}
         check(mind.brain.plan(bank,1,7,now,reviewShare=1.0).single().id=="b")
-        check(mind.brain.plan(bank,1,7,now,reviewShare=1.0,exam={now+20*DAY}).single().id=="a")
+        check(mind.brain.plan(bank,1,7,now,reviewShare=1.0,exam={now+7*DAY}).single().id=="a")
+        check(mind.brain.plan(bank,1,7,now,reviewShare=1.0,exam={now+20*DAY}).single().id=="b")
         check(Goals(ap1=30,ap2=90).examDay(bank[0],20)==30L && Goals(ap1=10,ap2=90).examDay(bank[0],20)==null)
         check(Goals(ap1=10,ap2=90).examDay(q,20)==90L)
     }
