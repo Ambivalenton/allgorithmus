@@ -498,6 +498,11 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     }
 }
 
+@Composable internal fun landingText(vm:Cabin,v:Voyage,site:Int=-1):String=key(v,site,vm.mind,vm.goals) {
+    val result by produceState("…") { value=vm.landingGoal(v,site)?.let { short(it) } ?: "–" }
+    result
+}
+
 /** A landing site: what it trains, what it costs, what it pays. Open on the sky, without a frame. */
 @Composable private fun PlanetCard(vm:Cabin,v:Voyage,b:Body,due:Int,go:(()->Unit)->Unit) {
     val tone=subjectTone(b.subject)
@@ -522,7 +527,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
         if(due>0)Text(if(due==1)"1 Wiederholung fällig" else "$due Wiederholungen fällig",color=Rose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
         Readouts {
-            Readout(G.TARGET,"Ziel",short(v.target(site=b.index)),Honey,Modifier.weight(1f))
+            Readout(G.TARGET,"Ziel",landingText(vm,v,b.index),Honey,Modifier.weight(1f).testTag("landing-goal"))
             Readout(G.COIN,"Beute",if(b.kind==Stop.DWARF)"Paket" else "+$reward",Sea,Modifier.weight(1f))
             Readout(G.MOON,"Monde",if(b.moonCount==0)"keine" else "${b.moonCount}",Milk,Modifier.weight(1f))
         }
@@ -562,7 +567,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             }
         }
         Readouts {
-            Readout(G.TARGET,"Ziel",short(v.target()),Honey,Modifier.weight(1f))
+            Readout(G.TARGET,"Ziel",landingText(vm,v),Honey,Modifier.weight(1f))
             Readout(G.COIN,"Beute",when { hole->"+5 · Legende"; exam->"+10"; else->"+${Stop.SUN.reward+(cls?.bonus ?: 0)}" },Sea,Modifier.weight(1f))
             if(cls!=null && !exam)Readout(19,"Klasse",cls.letter,Color(cls.tone),Modifier.weight(1f))
         }

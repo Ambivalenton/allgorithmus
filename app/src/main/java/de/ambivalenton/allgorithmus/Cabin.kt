@@ -191,11 +191,29 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val v=state.voyage ?: error("Keine Reise aktiv.")
         commit(state.copy(voyage=transform(v)))
     }
+    // Plan off the UI thread, once per selection. Keep the shown goal and the actual deal together.
+    private data class Landing(val start:Voyage,val course:Mind,val goals:Goals,val next:Voyage)
+    private var landing:Landing?=null
+    private suspend fun prepare(v:Voyage):Voyage {
+        val course=mind
+        val plan=goals
+        return withContext(io) {
+            val cached=landing
+            if(cached!=null && cached.start==v && cached.course===course && cached.goals==plan)cached.next
+            else v.enter(course,System.currentTimeMillis(),plan).also { landing=Landing(v,course,plan,it) }
+        }
+    }
+    suspend fun landingGoal(base:Voyage,site:Int):Double? {
+        if(!hasGame || base.pack!=null || base.phase !in listOf(Phase.MAP,Phase.ORBIT) || base.orbit?.landed==true)return null
+        val dest=if(base.phase==Phase.MAP && site>=0 && base.stop<2 && site!=base.site)base.select(site) else base
+        val v=if(dest.phase==Phase.MAP && dest.stop<2 && dest.body().moons.isNotEmpty())dest.approach(dest.body().index) else dest
+        return prepare(v).fight?.target
+    }
     /** Lands on body [site] (or, at the centre, challenges the chosen star). */
     fun enter(site:Int=-1)=work {
         val base=state.voyage!!
         val v=if(site>=0 && base.stop<2 && base.site!=site)base.select(site) else base
-        val next=withContext(io){v.enter(mind,System.currentTimeMillis(),goals)}
+        val next=prepare(v)
         require(next.fight!!.hand.isNotEmpty()){"Dieser Flug braucht den KDM-Katalog."}
         commit(state.copy(voyage=next))
     }

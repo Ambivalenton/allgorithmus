@@ -294,9 +294,10 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
      * starting on the first landing. Performance nudges it, but a lucky win can't set the target. */
     internal fun buildShare(kind:Stop):Double {
         val progress=system-1+stop/3.0
-        val curve=.23+.56*(1-exp(-progress/9))
-        val pressure=.09*(kind.factor-1)+.10*(ease-1)+(if(comet>=1).035 else 0.0)
-        return (curve+pressure).coerceIn(.15,.83)
+        // Slow at first, increasingly steep through the middle systems, then approaching a limit.
+        val curve=.115+.705*(1-exp(-(progress/12).pow(1.55)))
+        val pressure=.035*(kind.factor-1)+.075*(ease-1)+(if(comet>=1).035 else 0.0)
+        return (curve+pressure).coerceIn(.075,.84)
     }
     /** Name of the current destination: the chosen body or the rival. */
     fun destination()=when { stop>=2->rivalOf(rivalAt(system))?.name ?: "Stern"; arena!=null->arena!!.name; else->body().name }
@@ -459,21 +460,30 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
         site=landing?.index ?: -1)
     val dealt=copy(phase=Phase.FIGHT,fight=fight,nextUid=uid,revenge=revenge-due.toSet(),signals=signals-Signal.DOUBLE_SHIFT,nonce=nonce+1,
         site=landing?.index ?: site,visited=if(landing!=null)visited+landing.index else visited)
-    // Compare the printed deck with an actual, playable sequence. A better loadout keeps a share
-    // of its advantage, even in endless mode. Never assume a reroll, hint, lucky roll or ideal swap.
-    val reliable=dealt.cleanRun(mind)
+    // Compare identical hands, including seals, series, pilot and mix on both sides. A natural
+    // streak is not equipment. Score neither random procs nor Break-even before setting the goal.
+    val reliable=dealt.trialScore(mind)
+    val natural=if(modules.isEmpty())reliable else dealt.copy(modules=emptyList()).trialScore(mind)
+    val adjusted=balancedGoal(kind,goal,max(best,natural),reliable)
+    // An early miss can also break RAID 0 or a series. Replay every possible position of that miss.
+    val safe=if(system<=FORGIVING_SYSTEMS && min(turns,cards.size)>1)
+        (0 until min(turns,cards.size)).minOf { dealt.trialScore(mind,it) } else reliable
+    return dealt.copy(fight=fight.copy(target=min(adjusted,lowerGoal(safe))))
+}
+
+private fun lowerGoal(value:Double)=max(1.0,if(value<100)floor(value) else floor(value/10)*10)
+
+internal fun Voyage.balancedGoal(kind:Stop,goal:Double,best:Double,reliable:Double):Double {
     val share=buildShare(kind)
     val extra=max(0.0,reliable-best)
     val requested=goal+share*extra
-    val ceiling=reliable*min(.88,share+.18)
-    val adjusted=min(requested,ceiling)
-    val rounded=if(adjusted<100)floor(adjusted) else floor(adjusted/10)*10
-    return dealt.copy(fight=fight.copy(target=max(1.0,rounded)))
+    // A playable ceiling for weak decks. Even in endless mode at least 12 % stays in reserve.
+    return lowerGoal(min(requested,reliable*min(.88,share+.24)))
 }
 
-/** Simulate on immutable copies, using the same scoring, draws, streaks and module growth as live play.
- * An unreachable test target keeps Break-even inactive. Do not finish a fight or award a prize. */
-private fun Voyage.cleanRun(mind:Mind):Double {
+/** Same draw order, growth and turn restrictions as live play. Never resolve a final turn into
+ * a reward, and never write a simulated answer to the learner's history. */
+internal fun Voyage.trialScore(mind:Mind,miss:Int=-1):Double {
     var trial=copy(fight=fight!!.copy(target=Double.MAX_VALUE,
         disabled=fight.disabled+modules.filter { it.key=="stichprobe" }.map { it.uid }))
     while(true) {
@@ -483,8 +493,9 @@ private fun Voyage.cleanRun(mind:Mind):Double {
             trial.printed(card,mind.byId.getValue(card.id),0).let { (e,x)->e.toDouble()*x }
         }
         val q=mind.byId.getValue(c.id)
-        if(f.turns==1 || f.hand.size+f.draw.size==1)return trial.ignite(f,c,q,100,false,-1.0,0).after
-        trial=trial.play(c.uid).resolve(q,100)
+        val points=if(f.played.size==miss)0 else 100
+        if(f.turns==1 || f.hand.size+f.draw.size==1)return trial.ignite(f,c,q,points,false,-1.0,0).after
+        trial=trial.play(c.uid).resolve(q,points)
     }
 }
 

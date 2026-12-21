@@ -56,6 +56,11 @@ if (!providers.gradleProperty('withoutSample').map { it.toBoolean() }.getOrElse(
 // CI provides a verified SDK for the API 34 tests. Other builds use Robolectric's regular resolver.
 def testSdkDir = providers.environmentVariable('ALLGORITHMUS_TEST_SDK')
 tasks.withType(Test).configureEach {
+    testLogging {
+        exceptionFormat = 'full'
+        // Keep the balance simulation visible in CI, including on failing runs.
+        showStandardStreams = true
+    }
     if (testSdkDir.isPresent()) {
         systemProperty 'robolectric.dependency.dir', testSdkDir.get()
         systemProperty 'robolectric.offline', 'true'

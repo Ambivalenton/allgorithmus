@@ -265,7 +265,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
             Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 if(k<0) {
                     Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                        Fact("Ziel",if(o.landed)"erledigt" else short(v.target(site=b.index)),Honey,Modifier.weight(1f))
+                        Fact("Ziel",if(o.landed)"erledigt" else landingText(vm,v,b.index),Honey,Modifier.weight(1f))
                         Fact("Beute",if(b.kind==Stop.DWARF)"Paket" else "+${if(v.comet>=2 && b.kind==Stop.SMALL)0 else b.kind.reward}",Sea,Modifier.weight(1f))
                         Fact("Kampf",b.kind.text.substringBefore(',').substringBefore(" ·"),Milk,Modifier.weight(1.4f))
                     }
