@@ -43,7 +43,10 @@ private val RocketSpill=88.dp
     val open=vm.pilotOpen(pilot)
     val fx=LocalSound.current
     val today=rememberToday()
-    val accent=palette[current%6]
+    val calm=LocalCalm.current
+    val accent=pilotTint[current]
+    val back=(current-1).mod(Pilot.entries.size)
+    val next=(current+1)%Pilot.entries.size
     var log by rememberSaveable { mutableStateOf(false) }
     if(log)Logbook(vm,s,today,lab) { log=false }
     // One screen: crew on the stage, choice of crew and flight below, the start key at the bottom. Records, ranking
@@ -66,14 +69,14 @@ private val RocketSpill=88.dp
         Box(Modifier.fillMaxWidth().weight(1f).heightIn(min=140.dp)) {
             // The chosen pilot's rocket from close by; it reaches down behind the description and fades out there.
             AnimatedContent(pilot,transitionSpec={
-                val dir=if(targetState.ordinal>initialState.ordinal)1 else -1
-                (slideInHorizontally(spring(.8f,220f)) { it*dir }+fadeIn(tween(260))) togetherWith
+                val dir=if((targetState.ordinal-initialState.ordinal).mod(Pilot.entries.size)<=Pilot.entries.size/2)1 else -1
+                if(calm)fadeIn(snap()) togetherWith fadeOut(snap()) else (slideInHorizontally(spring(.72f,255f)) { it*dir }+fadeIn(tween(260))) togetherWith
                     (slideOutHorizontally(tween(300)) { -it*dir }+fadeOut(tween(260))) using SizeTransform(clip=false)
             },modifier=Modifier.fillMaxSize().spill(RocketSpill),label="Rakete") { p->
                 Porthole(p,vm.pilotOpen(p),RocketSpill,Modifier.fillMaxSize())
             }
-            FluidArrow(false,Sea,"Vorherige Crew",Modifier.align(Alignment.CenterStart).offset(x=(-6).dp),extent=64.dp) { current=(current-1).mod(Pilot.entries.size) }
-            FluidArrow(true,Iris,"Nächste Crew",Modifier.align(Alignment.CenterEnd).offset(x=6.dp),extent=64.dp) { current=(current+1)%Pilot.entries.size }
+            FluidArrow(false,pilotTint[back],"Vorherige Crew",Modifier.align(Alignment.CenterStart).offset(x=(-6).dp),extent=64.dp) { current=back }
+            FluidArrow(true,pilotTint[next],"Nächste Crew",Modifier.align(Alignment.CenterEnd).offset(x=6.dp),extent=64.dp) { current=next }
             if(!open)Row(Modifier.align(Alignment.BottomCenter).clip(RoundedCornerShape(14.dp)).background(GlassFill)
                 .border(1.dp,Honey.copy(.4f),RoundedCornerShape(14.dp)).padding(horizontal=12.dp,vertical=7.dp),
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -82,8 +85,8 @@ private val RocketSpill=88.dp
             }
         }
         AnimatedContent(pilot,transitionSpec={
-            val dir=if(targetState.ordinal>initialState.ordinal)1 else -1
-            (slideInHorizontally { it/4*dir }+fadeIn()) togetherWith (slideOutHorizontally { -it/4*dir }+fadeOut())
+            val dir=if((targetState.ordinal-initialState.ordinal).mod(Pilot.entries.size)<=Pilot.entries.size/2)1 else -1
+            if(calm)fadeIn(snap()) togetherWith fadeOut(snap()) else (slideInHorizontally(spring(.74f,310f)) { it/4*dir }+fadeIn()) togetherWith (slideOutHorizontally { -it/4*dir }+fadeOut())
         },label="Crewname") { p->
             Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment=Alignment.Bottom,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -98,7 +101,7 @@ private val RocketSpill=88.dp
             Pilot.entries.forEachIndexed { i,p->
                 val free=vm.pilotOpen(p)
                 val on=i==current
-                val ring=palette[i%6]
+                val ring=pilotTint[i]
                 Box(Modifier.weight(1f).aspectRatio(1f).widthIn(max=50.dp)
                     .semantics(mergeDescendants=true) {contentDescription=p.title+if(free)"" else ", gesperrt";selected=on}
                     .clickable { fx.cue(Cue.TAP);current=i }.testTag("pilot-$i")) {

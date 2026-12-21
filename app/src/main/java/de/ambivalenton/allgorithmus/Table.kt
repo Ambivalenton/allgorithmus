@@ -491,13 +491,13 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 /**
  * Arrow keys at the foot of the map for stepping through the open targets without aiming at a moving body.
  */
-@Composable private fun MapArrows(index:Int,count:Int,what:String,modifier:Modifier=Modifier,step:(Int)->Unit) {
+@Composable private fun MapArrows(index:Int,count:Int,what:String,tint:(Int)->Color,modifier:Modifier=Modifier,step:(Int)->Unit) {
     Row(modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         val back=(index-1).mod(count)
         val next=(index+1).mod(count)
-        FluidArrow(false,Sea,"Vorheriges Ziel: $what ${back+1} von $count",Modifier.offset(x=(-8).dp)) { step(back) }
+        FluidArrow(false,tint(back),"Vorheriges Ziel: $what ${back+1} von $count",Modifier.offset(x=(-8).dp)) { step(back) }
         Spacer(Modifier.weight(1f))
-        FluidArrow(true,Iris,"Nächstes Ziel: $what ${next+1} von $count",Modifier.offset(x=8.dp)) { step(next) }
+        FluidArrow(true,tint(next),"Nächstes Ziel: $what ${next+1} von $count",Modifier.offset(x=8.dp)) { step(next) }
     }
 }
 
@@ -624,9 +624,10 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         Box(Modifier.fillMaxWidth().bleed(20.dp)) {
             Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals,v.pilot) { flight.value }
             Box(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
-            if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Stern",Modifier.align(Alignment.BottomCenter)) { vm.select(it) }
+            if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Stern",
+                { Color(sky.stars[it].tone) },Modifier.align(Alignment.BottomCenter)) { if(!vm.busy && !flight.isRunning)vm.select(it) }
             else if(target!=null && open.size>1)MapArrows(open.indexOfFirst { it.index==target.index }.coerceAtLeast(0),open.size,"Planet",
-                Modifier.align(Alignment.BottomCenter)) { vm.select(open[it].index) }
+                { open[it].subject.color },Modifier.align(Alignment.BottomCenter)) { if(!vm.busy && !flight.isRunning)vm.select(open[it].index) }
             }
         }
       },below={
@@ -638,7 +639,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             val dir=if(targetState<0 && initialState<0)(if(-targetState>-initialState)1 else -1)
                 else if(order.indexOf(targetState)>=order.indexOf(initialState))1 else -1
             if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
-            else ((slideInHorizontally(tween(340,easing=FastOutSlowInEasing)) { it/3*dir }+fadeIn(tween(260,delayMillis=60))) togetherWith
+            else ((slideInHorizontally(spring(.74f,335f)) { it/3*dir }+fadeIn(tween(260,delayMillis=60))) togetherWith
                 (slideOutHorizontally(tween(280,easing=FastOutSlowInEasing)) { -it/3*dir }+fadeOut(tween(160)))).using(SizeTransform(clip=false))
         },label="Ziel") { k->
             val body=if(k>=0)sky.bodies.firstOrNull { it.index==k } else null
