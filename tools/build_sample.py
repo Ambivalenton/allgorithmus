@@ -13,7 +13,7 @@ from figures import add_figures, add_diagrams
 from exam_practice import add_exam_practice
 from dossiers import add_dossiers
 from syllabus import add_syllabus
-from wording import concept_prompt, term_feedback
+from wording import load_scenarios, term_feedback
 from overlaps import load as load_overlaps, clean
 
 root = pathlib.Path(__file__).resolve().parents[1]
@@ -172,6 +172,7 @@ def build(target):
                 current = labels.setdefault(row[1:4], [])
             elif not row.startswith('!'):
                 current.append(row.split('|')[0].split(','))
+        scenarios = load_scenarios()
         overlaps = load_overlaps(labels)
         assert len(transfer_cases) == 166
         for row in lines('kdm.txt'):
@@ -203,11 +204,12 @@ def build(target):
                                                           for i in order])
 
                 indices = [0,3,7,10] if tag in ('A01','A02') else [2,6,11]
-                transfer(add,tag,module,concepts,transfer_cases,overlaps,gapped=indices)
-                # G asks the definition. The practice example appears in the pair item X and in the open
-                # items, so a separate example item (F) would ask the same term with the same cue again.
-                for i,(aliases,meaning,case) in enumerate(concepts):
-                    choose(f'-G{i:02}',[i],1,concept_prompt('definition',tag,i,meaning))
+                instruction, teach, scenes = scenarios.pop(tag)
+                assert list(scenes) == names, tag
+                transfer(add,tag,module,concepts,transfer_cases,overlaps,scenes,instruction,gapped=indices)
+                # One short, independently authored recognition task per term.
+                for i, name in enumerate(names):
+                    choose(f'-G{i:02}',[i],1,scenes[name].question)
                 for i,prompt in zip(indices,blanks.pop(tag),strict=True):
                     aliases, meaning, case = concepts[i]
                     add(f'{tag}-L{i}',module,'term',2,prompt,aliases[0],term_feedback(concepts[i]),aliases=aliases)
@@ -218,7 +220,7 @@ def build(target):
                 i,j = 0,1
                 a,b = names[i], names[j]
                 x,y = concepts[i], concepts[j]
-                prompt = concept_prompt('teach',tag,0,a,b)
+                prompt = teach
                 answer = '\n'.join(v[2]+' → '+v[0][0]+' – '+v[1]+'.' for v in (x,y))
                 def keywords(v):
                     words = re.findall(r'[^\W\d_]+',v[1])
@@ -231,7 +233,7 @@ def build(target):
                     assert len(targets)==2,(tag,letter)
                     answer = marked.replace('[','').replace(']','')
                     add(tag+f'-T{idx}',module,'text',3,prompt,answer,groups=[[v,v] for v in targets])
-        assert not briefs and not blanks and not transfer_cases
+        assert not briefs and not blanks and not transfer_cases and not scenarios
         # Two number sets per formula: one to learn, one to check. Each formula is its own family.
         for i,(tag,unit,prompt,result,steps,level,variant,first) in enumerate(practice()):
             if variant<2:

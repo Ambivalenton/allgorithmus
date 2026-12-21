@@ -98,11 +98,24 @@ def check(rows):
     authored = dict(line.split('|', 1) for line in (root/'tools/transfer_cases.txt').read_text(encoding='utf8').splitlines())
     assert {r[0]:r[11] for r in transfer_rows} == authored
     assert len(authored) == 166
-    assert all(not re.search(r'Im Handbuch wurde .* eingetragen|^Glossar ergänzen[.]', r[11], re.I) for r in rows)
+    boilerplate = re.compile(
+        r'Im Handbuch wurde .* eingetragen|Glossar ergänzen|Jemand ordnet den Fall|Im Protokoll steht dazu|'
+        r'Prüfe den Vorschlag|Eine Kundin fragt nach „|Welche der Bezeichnungen deckt|Für den Praxisfall fehlt|'
+        r'Gesucht ist ein Fachbegriff|Welche Zahl trägst du|Für die Entscheidung fehlt|Im Folgezeitraum soll', re.I)
+    for row in rows:
+        assert not boilerplate.search(row[11]), row[0]
+    pair_orders = Counter()
+    for code, *_, prompt, answer, why, details, origin in rows:
+        if re.fullmatch(r'[A-Z]\d{2}-X\d+', code):
+            lines = prompt.splitlines()
+            clues = [s for s in lines if s.startswith('• ')]
+            assert len(lines) == 3 and len(set(clues)) == 2, code
+            pair_orders.update(s for s in lines if s not in clues)
+    assert sum(pair_orders.values()) == 600 and max(pair_orders.values()) <= 6
     transfer_gaps = [r for r in rows if re.fullmatch(r'[A-Z]\d{2}-H\d+', r[0])]
     assert len(transfer_gaps) == 200
     intros = Counter(' '.join(r[11].split()[:3]) for r in rows)
-    assert intros.most_common(1)[0][1] <= 90, intros.most_common(5)
+    assert intros.most_common(1)[0][1] <= 35, intros.most_common(5)
     assert {'gap', 'gap-case'} == {json.loads(r[14])['pattern'] for r in transfer_gaps}
     cases = {}
     counts = Counter()
@@ -120,9 +133,11 @@ def check(rows):
             # Every option explains itself, whichever answer was chosen.
             assert len(data['options']) == len(data['optionFeedback']) == 4, code
             assert all(data['optionFeedback']),code
-        if re.fullmatch(r'[A-Z]\d{2}-G\d+',code):
-            for alias in data['criteria'][0]:
-                if len(alias)>4 or alias.isupper() and len(alias)>=3:
+        if re.fullmatch(r'[A-Z]\d{2}-[GHULX]\d+', code):
+            # In written comparisons the other term may be supplied. The target must still be inferred.
+            groups = data['criteria'][:1 if kind == 'text' else 2]
+            for alias in data['aliases'] + [name for group in groups for name in group]:
+                if len(alias) >= 2:
                     assert not re.search(r'(?<!\w)'+re.escape(alias)+r'(?!\w)',prompt,re.I),(code,alias)
         assert why.strip() and data['features'][0] in ('IT-Arbeitsplatz','Digitales Geschäftsmodell',
             'Kaufmännische Unterstützung','Digitale Prozesse','Wirtschaft und Soziales'), code
