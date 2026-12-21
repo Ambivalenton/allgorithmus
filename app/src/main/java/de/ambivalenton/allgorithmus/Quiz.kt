@@ -250,7 +250,6 @@ private val trainerQuestions=listOf(
     Fold("Logbuch","${meta.rivals.size}/31 Rivalen · ${meta.modules.size}/${catalog.size} Module · ${meta.wins} Siege") {
         Line { Copy("Reisen",modifier=Modifier.weight(1f)); Digit("${meta.runs}",17) }
         Line { Copy("Weitestes System",modifier=Modifier.weight(1f)); Digit("${meta.bestSystem}",17) }
-        Line { Copy("Freigeschaltete Kometenstufe",modifier=Modifier.weight(1f)); Digit("${meta.comet}",17,Rose) }
         Line { Copy("Beste Zündung",modifier=Modifier.weight(1f)); Digit(number(meta.bestIgnition),17,Honey) }
         if(meta.bestNote.isNotBlank())Copy(meta.bestNote,size=12)
         Line { Copy("Längste Serie",modifier=Modifier.weight(1f)); Digit("${meta.bestStreak}",17,Flare) }

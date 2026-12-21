@@ -38,7 +38,6 @@ private val RocketSpill=88.dp
     val meta=s.meta
     var current by rememberSaveable { mutableIntStateOf(0) }
     var tour by rememberSaveable { mutableStateOf(if(meta.runs==0)Tour.TRIAL else Tour.ENDLESS) }
-    var comet by rememberSaveable { mutableIntStateOf(meta.comet) }
     val pilot=Pilot.entries[current]
     val open=vm.pilotOpen(pilot)
     val fx=LocalSound.current
@@ -131,16 +130,8 @@ private val RocketSpill=88.dp
                 }
             }
         }
-        if(meta.comet>0 && tour==Tour.ENDLESS)Line {
-            Column(Modifier.weight(1f)) {
-                Text(if(comet==0)"Ohne Kometen" else "Kometenstufe $comet",color=if(comet>0)Rose else Milk,fontWeight=FontWeight.Bold,fontSize=15.sp)
-                Text(if(comet>0)cometRules.take(comet).joinToString(" · ") else Tour.ENDLESS.text,color=Haze,fontSize=12.sp,maxLines=1,
-                    overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            }
-            Knob(G.MINUS,"Stufe senken"){if(comet>0)comet--}
-            Knob(12,"Stufe erhöhen",Rose){if(comet<meta.comet)comet++}
-        } else AnimatedContent(tour,label="Flugtext") { Text(it.text,color=Haze,fontSize=13.sp,maxLines=1) }
-        Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy && open,accent,23){vm.launch(pilot,tour,comet)}
+        AnimatedContent(tour,label="Flugtext") { Text(it.text,color=Haze,fontSize=13.sp,maxLines=1) }
+        Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy && open,accent,23){vm.launch(pilot,tour)}
         if(!vm.hasGame)Copy("In diesem Build kannst du über das Lernprofil eigene Pakete ins Quiz laden.",size=12)
     }
 }
