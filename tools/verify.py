@@ -65,14 +65,14 @@ def tripled_until(limit):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 4033
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 4069
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
     # Levels 4 and 5 exist so that deep endless runs and the level filter find analysis and evaluation tasks.
     levels = Counter(r[9] for r in rows)
     assert set(levels) == {1, 2, 3, 4, 5} and levels[4] >= 40 and levels[5] >= 10, levels
-    assert Counter(row[10] for row in rows) == dict(single=1695, multi=640, term=423, number=398, text=577, truth=300)
+    assert Counter(row[10] for row in rows) == dict(single=1695, multi=640, term=423, number=416, text=595, truth=300)
     # A lean catalog: retired duplicates stay out, and no code shares a family with a calculation case.
     retired = dict(line.split('|', 1) for line in (root/'tools/retired.txt').read_text(encoding='utf8').splitlines()
                    if line.strip() and not line.startswith('#'))
@@ -300,13 +300,13 @@ def check(rows):
             width=len(attachment.get('columns', ())) if attachment['style']=='table' else 2
             assert width>=2 and len(attachment['rows'])>=2, (family, letter)
             assert all(len(cells)==width and all(cells) for cells in attachment['rows']), (family, letter)
-    assert set(dossiers)=={f'F{i:02}' for i in range(1,7)}
+    assert set(dossiers)=={f'F{i:02}' for i in range(1,13)}
     for family, tasks in dossiers.items():
         assert [code for code,_,_ in tasks]==[family+str(i) for i in range(1,7)]
         assert all((case,paper)==tasks[0][1:] for _,case,paper in tasks)
-    assert sum(len(tasks[0][1]['attachments']) for tasks in dossiers.values())==20
+    assert sum(len(tasks[0][1]['attachments']) for tasks in dossiers.values())==39
     assert Counter(tasks[0][2] for tasks in dossiers.values()) == {
-        'IT-Arbeitsplatz':2, 'Digitales Geschäftsmodell':2, 'Kaufmännische Unterstützung':2,
+        'IT-Arbeitsplatz':4, 'Digitales Geschäftsmodell':4, 'Kaufmännische Unterstützung':4,
     }
     reference_dossier_numbers = {
         'F012': 2**5-2-(4+4+4)-8, 'F013':16-(3+4+8),
@@ -316,6 +316,13 @@ def check(rows):
         'F052':round(12*220*.95*.98+48,2), 'F053':round(12*215*.96*.99+24,2), 'F055':12-2,
         'F061':47-25, 'F062':1760/(47-25), 'F064':90*(47-27)-1760,
         'F065':100*(47-25)-90*(47-27),
+        'F071':1200+6*60, 'F072':12000//(1200+6*60), 'F074':1.2e6/100/60,
+        'F081':sum(w*x for w,x in zip((.3,.4,.2,.1),(6,9,8,7))), 'F082':20*(90-60)/1000*8*220*.3,
+        'F091':480/8000*100, 'F092':12*39-.04*10800, 'F093':12+9,
+        'F101':(900*.8*4+600*.5*6)/60, 'F102':(900*.8*4+600*.5*6)/60*36-650, 'F104':(900*.8+600*.5)*5/100,
+        'F111':(18000-1800)/3, 'F112':120/(120+180)*100, 'F113':18000*(1+.04*3)+36*50-1800,
+        'F114':18000*(1+.04*3)+36*50-1800-36*540,
+        'F121':25*8+75, 'F122':360/(6000/((500+300)/2)), 'F124':7140*.98,
     }
     assert dossier_numbers.keys()==reference_dossier_numbers.keys()
     for code,value in dossier_numbers.items():
