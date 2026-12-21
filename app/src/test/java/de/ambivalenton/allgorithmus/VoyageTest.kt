@@ -472,6 +472,35 @@ class VoyageTest {
         check(!full.outcome!!.repaired && full.hulls==2)
     }
 
+    @Test fun bubbleReturnsToSmallBadgeWithoutInverting() {
+        val badge=androidx.compose.ui.geometry.Rect(4f,10f,22f,28f)
+        val panel=androidx.compose.ui.geometry.Rect(16f,30f,396f,720f)
+        check(bubbleBounds(badge,panel,0f)==badge && bubbleBounds(badge,panel,1f)==panel)
+        for(i in -10..110) {
+            val r=bubbleBounds(badge,panel,i/100f)
+            check(r.width>0 && r.height>0)
+            if(i<0)check(r.width<badge.width && (r.center-badge.center).getDistance()<.001f)
+            if(i>100)check(r.width>panel.width && r.width<panel.width*1.04f)
+        }
+    }
+
+    @Test fun subscriptionAddsOneUsableSlotEvenWhenFull() {
+        val full=fresh().copy(phase=Phase.SHOP,modules=List(5){Owned(60+it,"ping")},funds=30,
+            shop=Shop(listOf(Offer(OfferKind.MODULE,"cloudabo",4),Offer(OfferKind.MODULE,"backup",3))))
+        check(runCatching { full.buy(1) }.isFailure)
+        val sub=full.buy(0)
+        check(sub.slots==7 && sub.modules.size==6 && sub.freeSlots==1 && sub.funds==26)
+        val uid=sub.modules.last().uid
+        val used=sub.buy(1)
+        check(used.freeSlots==0 && runCatching { used.sell(uid) }.isFailure)
+        val sold=used.sell(used.modules.last().uid).sell(uid)
+        check(sold.slots==5 && sold.modules==full.modules)
+        val pack=full.copy(pack=PackOpen(PackKind.MODULES,listOf("cloudabo","ping")))
+        check(runCatching { pack.pick(1) }.isFailure && pack.pick(0).freeSlots==1)
+        val fight=table(sub,card(q(Kind.SINGLE),Format.CHOICE),turns=1).answer(0)
+        check(fight.outcome!!.items.single { it.label=="Cloud-Abo" }.value == -1)
+    }
+
     @Test fun shopPacksSignalsAndSelling() {
         val v=fresh().copy(funds=30,phase=Phase.RESULT,outcome=Outcome(true,Stop.SMALL,emptyList(),0.0,false,false,false,-1,2,1.0,1.0))
         val shop=v.proceed().chooseRoute(false)
@@ -487,7 +516,7 @@ class VoyageTest {
         // Rerolling starts at one spark and costs one more each time.
         check(shop.rerollPrice==1 && shop.reroll().let { it.funds==29 && it.rerollPrice==2 })
         val full=shop.copy(modules=List(5){Owned(60+it,"ping",paid=3)})
-        check(runCatching { full.buy(i) }.isFailure)
+        check(runCatching { full.buy(i) }.isSuccess == (s.offers[i].key=="cloudabo"))
         val pack=s.offers.indexOfFirst { it.kind==OfferKind.PACK }
         val opened=shop.buy(pack)
         check(opened.pack!!.choices.size==3 && runCatching { opened.leave() }.isFailure)
