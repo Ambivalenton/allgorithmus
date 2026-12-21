@@ -423,10 +423,14 @@ class FlowTest {
         tag("tour-ENDLESS")
         tap("Reise starten")
         val start=vm.state.voyage!!
+        fun preview()=ui.onNodeWithTag("landing-goal").fetchSemanticsNode().config[SemanticsProperties.Text].last().text
+        ui.waitUntil(30000) { preview().any { it.isDigit() } }
+        val shown=preview()
         land()
-        val f=vm.state.voyage!!.fight!!
-        // The first landing asks 200, or more on a heavier body, and never more than the cards reach.
-        check(f.target==start.target(1,0,f.site) || f.target<start.target(1,0,f.site)) { "Ziel ${f.target}" }
+        val dealt=vm.state.voyage!!
+        val f=dealt.fight!!
+        check(shown==short(f.target)) { "Vor der Landung $shown, im Kampf ${f.target}" }
+        check(f.target>0 && f.target<=dealt.trialScore(vm.mind))
         check(start.target(1,0,start.open.first { it.kind==Stop.SMALL }.index)==200.0)
         ui.onNodeWithTag("table-pilot").assertIsDisplayed()
         ui.onNodeWithText("Punkte",substring=true).assertIsDisplayed()
@@ -643,6 +647,31 @@ class FlowTest {
             for((i,t) in at.withIndex()) { ui.mainClock.advanceTimeBy(t-now);now=t;render("$name-$i") }
         } finally { ui.mainClock.autoAdvance=true }
         settle()
+    }
+
+    @Test fun workshopChoiceNeedsConfirmationAndKeepsTheSlot() {
+        settle()
+        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.SHOP,funds=28,
+            modules=listOf(Owned(1,"vieraugen"),Owned(2,"zweifaktor"),Owned(3,"homeoffice"),Owned(4,"raid1"),Owned(5,"adakern")),
+            shop=Shop(listOf(Offer(OfferKind.MODULE,"stichprobe",4),Offer(OfferKind.MODULE,"cache",5),
+                Offer(OfferKind.PACK,"TOOLS",4),Offer(OfferKind.UPGRADE,"CHOICE",9),Offer(OfferKind.UPGRADE,"RANDOM",5))))
+        step { travel(base) }
+        tag("offer-3")
+        ui.onNodeWithTag("tune-buy").assertIsNotEnabled()
+        tag("tune-2")
+        render("Feinschliff")
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        settle()
+        check(vm.state.voyage!!.funds==28)
+        tag("offer-3")
+        tag("tune-2")
+        tag("tune-buy")
+        val v=vm.state.voyage!!
+        check(v.modules.size==5 && v.modules[1].upgrades==1L && v.funds==19)
+        render("Modul-Ausbau")
+        tag("offer-4")
+        tag("tune-buy")
+        check(vm.state.voyage!!.modules.sumOf { it.upgrades }==2L)
     }
 
     @Test fun bubblesGrowOutOfModulesGoodsAndBadges() {

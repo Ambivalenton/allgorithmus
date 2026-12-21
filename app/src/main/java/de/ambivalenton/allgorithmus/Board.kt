@@ -215,7 +215,7 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
             Sign("=");Token("+3",flare)
         }
         FluidDivider(seed=3)
-        HowRule(40,Honey,"Ziele","Sie passen sich dir an: deutlich übertroffen steigen sie etwas, nach knappen Siegen und Niederlagen sinken sie. Jedes Ziel ist mit deinen Karten erreichbar, in den ersten $FORGIVING_SYSTEMS Systemen sogar mit einem Fehler.") {
+        HowRule(40,Honey,"Ziele","Mit jedem System brauchst du mehr von dem Schub, den deine Karten und Module schaffen. Zu Beginn hast du mehr Spielraum für Fehler. Nach einer Niederlage lässt der Druck nach.") {
             Token("Ziel erreicht, wenn die Kugel überschwappt",Honey)
         }
         FluidDivider(seed=4)

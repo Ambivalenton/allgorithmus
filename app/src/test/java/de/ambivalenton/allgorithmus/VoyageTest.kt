@@ -277,8 +277,11 @@ class VoyageTest {
                 check(all.map { it.uid }.toSet().size==all.size && dealt.nextUid>all.maxOf { it.uid })
                 check(all.all { it.id in byId } && all.count { it.seal==Seal.FOCUS }<=1)
                 check(all.all { it.seal==Seal.NEW || it.seal==Seal.FOCUS })
-                // Early goals may sit below the target so that one wrong answer still wins.
-                check(f.turns==dealt.turnsFor(f.rules) && f.target<=v.target() && (v.system>FORGIVING_SYSTEMS || f.target>0))
+                // The old nominal target no longer includes the equipment premium. Test the deal itself.
+                check(f.turns==dealt.turnsFor(f.rules) && f.target>0)
+                for(miss in 0 until f.turns)check(f.target<=dealt.trialScore(mind,miss))
+                val plain=v.copy(modules=emptyList()).enter(mind,0L)
+                check(plain.fight!!.target<=v.target())
                 // The first two systems stay away from open cases.
                 if(Rule.CLIENT !in f.rules && Rule.COMMISSION !in f.rules)check(all.none { it.format==Format.FREE })
                 if(Rule.CONTROLLER in f.rules)check(all.all { it.format==Format.NUMBER || it.format==Format.TYPED })
@@ -533,6 +536,18 @@ class VoyageTest {
         check(rolls.count { it=="CHOICE" } in 10..55 && rolls.count { it=="RANDOM" } in 240..360)
     }
 
+    @Test fun sameHandNeedsMoreHitsAsTheFlightProgresses() {
+        // Four identical 100-point cards, same loadout throughout. Start at series 3, 10× total.
+        val points=2000.0
+        val goals=(1..30).map { stage->
+            val v=fresh().copy(system=stage)
+            v.balancedGoal(Stop.SMALL,minOf(baseTarget(stage),650.0),650.0,points*4)
+        }
+        check(goals.zipWithNext().all { (a,b)->b>=a })
+        val hits=goals.map { kotlin.math.ceil(it/points).toInt() }
+        check(hits.distinct()==listOf(1,2,3,4) && hits.last()==4) { "Treffer $hits" }
+    }
+
     @Test fun continuousBuildCurveKeepsCleanPlayWinnable() {
         val mind=Mind(bank,emptyList())
         val strong=fresh().copy(modules=owned("zweifaktor","adakern","pruefungsamt","kaizen","netzwerkeffekt","raid0","vieraugen")
@@ -543,7 +558,10 @@ class VoyageTest {
             val v=strong.copy(seed=seed,system=stage,stop=stop)
             var run=v.enter(mind,0L)
             val f=run.fight!!
-            check(f.target>v.copy(modules=emptyList()).enter(mind,0L).fight!!.target)
+            val plain=v.copy(modules=emptyList()).enter(mind,0L).fight!!.target
+            // Early RAID failures can wipe out both adjacent modules, so the one-miss cap takes precedence.
+            if(stage>FORGIVING_SYSTEMS)check(f.target>plain) { "System $stage, Seed $seed, $stop, ${f.target} / $plain" }
+            check(f.target<=run.trialScore(mind)*.88)
             while(run.phase==Phase.FIGHT) {
                 val turn=run.fight!!
                 val c=if(Rule.PROJECT in turn.rules)turn.hand.first() else turn.hand.maxBy {
