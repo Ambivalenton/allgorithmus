@@ -96,6 +96,8 @@ class MediaTest {
     @Test fun everyFamilyHasItsMedium() {
         check(Family.entries.map { it.medium }.toSet().size==Family.entries.size)
         check(Family.MULTIPLIER.medium==Medium.DISC)
+        check(def("vieraugen").family.medium==Medium.MICRO && def("tagesgeld").family.medium==Medium.STICK)
+        check(Rarity.entries.map { rarityColor(it) }.distinct().size==4)
         // The medium is decoration only: no module name or family title mentions it.
         val words=listOf("CD","Diskette","SD","USB","Stick","Festplatte","Karte")
         for(d in catalog)check(words.none { w-> d.name.split(' ','-').any { it.equals(w,true) } }) { d.name }

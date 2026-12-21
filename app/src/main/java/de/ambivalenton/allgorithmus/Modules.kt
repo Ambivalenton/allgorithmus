@@ -2,7 +2,7 @@ package de.ambivalenton.allgorithmus
 
 import kotlinx.serialization.Serializable
 
-/** Six families, recognisable by colour, by the shape of their emblem and on the rail by their storage medium. */
+/** Six families, recognisable by the shape of their emblem and on the rail by their storage medium. */
 enum class Family(val title:String) {
     ENERGY("Energie"), FOCUS("Multiplikator +"), MULTIPLIER("Multiplikator ×"),
     ECONOMY("Wirtschaft"), RULE("Regelbrecher"), GROWTH("Wachstum")
@@ -21,50 +21,53 @@ private fun m(key:String,name:String,rarity:Rarity,family:Family,price:Int,effec
     ModuleDef(key,name,rarity,family,price,effect,term,unlock)
 
 val catalog=listOf(
-    m("paragrafenreiter","Paragrafenreiter",Rarity.COMMON,Family.ENERGY,5,"Freitext: +40 Energie","Begründen im Gutachtenstil: Rechtsgrundlage nennen, Sachverhalt prüfen, Ergebnis ziehen."),
-    m("taschenrechner","Taschenrechner",Rarity.COMMON,Family.ENERGY,4,"Rechnen: +35 Energie","Kalkulieren wie in der Prüfung: Rechenweg notieren, Einheit angeben, sinnvoll runden."),
-    m("glossar","Glossar",Rarity.COMMON,Family.ENERGY,4,"Lücke: +30 Energie","Ein Glossar erklärt Fachbegriffe einheitlich und gehört in jede Projektdokumentation."),
-    m("zehnfinger","Zehnfingersystem",Rarity.COMMON,Family.ENERGY,4,"Getippt: +40 Energie","Freies Erinnern ohne Vorgaben festigt Wissen stärker als bloßes Wiedererkennen."),
-    m("checkliste","Checkliste",Rarity.COMMON,Family.ENERGY,4,"Mehrfachwahl: +35 Energie","Checklisten sichern Vollständigkeit, etwa bei Abnahme oder Übergabeprotokoll."),
+    m("paragrafenreiter","Paragrafenreiter",Rarity.COMMON,Family.ENERGY,5,"Ohne Tipp ab Niveau 2 oder bei Freitext +40 Energie","Begründen im Gutachtenstil: Rechtsgrundlage nennen, Sachverhalt prüfen, Ergebnis ziehen."),
+    m("taschenrechner","Taschenrechner",Rarity.COMMON,Family.ENERGY,4,"Erster Treffer im Kampf oder Rechenkarte +35 Energie","Kalkulieren wie in der Prüfung: Rechenweg notieren, Einheit angeben, sinnvoll runden."),
+    m("glossar","Glossar",Rarity.COMMON,Family.ENERGY,4,"+10 Energie, bei Lücken insgesamt +30","Ein Glossar erklärt Fachbegriffe einheitlich und gehört in jede Projektdokumentation."),
+    m("zehnfinger","Zehnfingersystem",Rarity.COMMON,Family.ENERGY,4,"Ohne Antwortvorgaben +40 Energie, sonst +8","Freies Erinnern ohne Vorgaben festigt Wissen stärker als bloßes Wiedererkennen."),
+    m("checkliste","Checkliste",Rarity.COMMON,Family.ENERGY,4,"Ab dem zweiten Treffer im Kampf oder bei Mehrfachwahl +35 Energie","Checklisten sichern Vollständigkeit, etwa bei Abnahme oder Übergabeprotokoll."),
     m("lastenheft","Lastenheft",Rarity.COMMON,Family.ENERGY,5,"+20 Energie, mit Pflichtenheft-Modul +60","Das Lastenheft beschreibt die Anforderungen des Auftraggebers: was und wofür."),
-    m("deckungsbeitrag","Deckungsbeitrag",Rarity.COMMON,Family.ENERGY,5,"+5 Energie je Funke über 10","Deckungsbeitrag = Erlös − variable Kosten. Er trägt die Fixkosten und danach den Gewinn."),
+    m("deckungsbeitrag","Deckungsbeitrag",Rarity.COMMON,Family.ENERGY,5,"+5 Energie pro Funke von 11 bis 30, danach +1 pro Funke","Deckungsbeitrag = Erlös − variable Kosten. Er trägt die Fixkosten und danach den Gewinn."),
     m("cache","Cache",Rarity.COMMON,Family.ENERGY,5,"Grundenergie der letzten richtigen Antwort kommt dazu","Ein Cache hält zuletzt genutzte Daten bereit und beschleunigt so den Zugriff."),
     m("ergonomie","Ergonomie",Rarity.COMMON,Family.ENERGY,4,"+15 Energie je übrigem Zug","Ergonomie richtet den Bildschirmarbeitsplatz nach Arbeitsstättenverordnung gesund ein."),
-    m("handbuch","Handbuch",Rarity.COMMON,Family.ENERGY,5,"Niveau 3: +50 Energie","Das Benutzerhandbuch erklärt Bedienung und Fehlerbehebung für die Anwender."),
+    m("handbuch","Handbuch",Rarity.COMMON,Family.ENERGY,5,"Ab Niveau 3 +50 Energie","Das Benutzerhandbuch erklärt Bedienung und Fehlerbehebung für die Anwender."),
     m("volumenlizenz","Volumenlizenz",Rarity.RARE,Family.ENERGY,7,"+10 Energie je Modul an Bord","Volumenlizenzen decken viele Installationen ab und senken den Preis pro Platz."),
-    m("kaufvertrag","Kaufvertrag",Rarity.COMMON,Family.ENERGY,5,"Freitext: +20 Energie · alle drei Vertrags-Module: Multiplikator ×3","Kaufvertrag (§ 433 BGB): Übergabe und Eigentum der Sache gegen den Kaufpreis."),
-    m("werkvertrag","Werkvertrag",Rarity.COMMON,Family.ENERGY,5,"Freitext: +20 Energie · alle drei Vertrags-Module: Multiplikator ×3","Werkvertrag (§ 631 BGB): geschuldet ist der Erfolg, zum Beispiel eine fertige Software."),
-    m("dienstvertrag","Dienstvertrag",Rarity.COMMON,Family.ENERGY,5,"Freitext: +20 Energie · alle drei Vertrags-Module: Multiplikator ×3","Dienstvertrag (§ 611 BGB): geschuldet ist die Tätigkeit, nicht ein bestimmter Erfolg."),
+    m("kaufvertrag","Kaufvertrag",Rarity.COMMON,Family.ENERGY,5,"Erster Treffer oder Freitext +20 Energie · alle drei Verträge zusammen ×3","Kaufvertrag (§ 433 BGB): Übergabe und Eigentum der Sache gegen den Kaufpreis."),
+    m("werkvertrag","Werkvertrag",Rarity.COMMON,Family.ENERGY,5,"Ohne Tipp oder Freitext +20 Energie · alle drei Verträge zusammen ×3","Werkvertrag (§ 631 BGB): geschuldet ist der Erfolg, zum Beispiel eine fertige Software."),
+    m("dienstvertrag","Dienstvertrag",Rarity.COMMON,Family.ENERGY,5,"Vor dem letzten Zug oder Freitext +20 Energie · alle drei Verträge zusammen ×3","Dienstvertrag (§ 611 BGB): geschuldet ist die Tätigkeit, nicht ein bestimmter Erfolg."),
 
-    m("primaerschluessel","Primärschlüssel",Rarity.COMMON,Family.FOCUS,5,"Erste Karte eines Fachs im Kampf: Multiplikator +3","Ein Primärschlüssel identifiziert jeden Datensatz einer Tabelle eindeutig."),
+    m("reserve","Kapazitätsreserve",Rarity.COMMON,Family.ENERGY,4,"+6 Energie je ungenutztem Tausch","Eine Kapazitätsreserve lässt Spielraum für unerwartete Lastspitzen."),
+
+    m("primaerschluessel","Primärschlüssel",Rarity.COMMON,Family.FOCUS,5,"Erster Treffer im Kampf +3 Multiplikator","Ein Primärschlüssel identifiziert jeden Datensatz einer Tabelle eindeutig."),
     m("changemanagement","Change Management",Rarity.COMMON,Family.FOCUS,5,"Anderes Format als im letzten Zug: Multiplikator +2","Change Management begleitet Veränderungen: informieren, beteiligen, schulen."),
     m("pflichtenheft","Pflichtenheft",Rarity.COMMON,Family.FOCUS,5,"Multiplikator +2, mit Lastenheft-Modul +5","Das Pflichtenheft beschreibt die Umsetzung durch den Auftragnehmer: wie und womit."),
-    m("nutzwertanalyse","Nutzwertanalyse",Rarity.RARE,Family.FOCUS,7,"Gewähltes Format: Multiplikator +4, alle anderen −1","Nutzwertanalyse: Kriterien gewichten, Alternativen bewerten, gewichtete Summen vergleichen."),
+    m("nutzwertanalyse","Nutzwertanalyse",Rarity.RARE,Family.FOCUS,7,"Gewählter Aufgabentyp +4 Multiplikator, sonst +1","Nutzwertanalyse: Kriterien gewichten, Alternativen bewerten, gewichtete Summen vergleichen."),
     m("kanban","Kanban",Rarity.RARE,Family.FOCUS,7,"Eine Handkarte weniger, jede Karte: Multiplikator +4","Kanban begrenzt die Arbeit in Bearbeitung (WIP-Limit) und macht Engpässe sichtbar."),
     m("fehlerkultur","Fehlerkultur",Rarity.RARE,Family.FOCUS,7,"Revanche-Karten: Multiplikator +6","Eine offene Fehlerkultur nutzt Fehler als Lernchance, statt Schuld zu verteilen."),
-    m("matrixorganisation","Matrixorganisation",Rarity.RARE,Family.FOCUS,7,"Mischung schon bei zwei verschiedenen Fächern","In der Matrixorganisation berichten Mitarbeitende an Linie und Projekt zugleich."),
+    m("matrixorganisation","Matrixorganisation",Rarity.RARE,Family.FOCUS,7,"Nach einem richtigen Zug erneut richtig +3 Multiplikator","In der Matrixorganisation berichten Mitarbeitende an Linie und Projekt zugleich."),
     m("ticketsystem","Ticketsystem",Rarity.COMMON,Family.FOCUS,5,"Fällige Karten: Multiplikator +3","Ein Ticketsystem erfasst, priorisiert und dokumentiert Serviceanfragen."),
     m("dailyscrum","Daily Scrum",Rarity.COMMON,Family.FOCUS,4,"Multiplikator +1 je Zug, der in diesem Kampf schon gespielt wurde","Daily Scrum: täglich 15 Minuten zu Fortschritt, Plan und Hindernissen."),
     m("sla","SLA",Rarity.COMMON,Family.FOCUS,5,"Ab Serie 3: Multiplikator +3","Ein Service Level Agreement legt messbare Leistungen wie Verfügbarkeit und Reaktionszeiten fest."),
-    m("vieraugen","Vier-Augen-Prinzip",Rarity.RARE,Family.FOCUS,7,"Mehrfachwahl: Multiplikator +4","Beim Vier-Augen-Prinzip prüft und genehmigt eine zweite Person kritische Vorgänge."),
+    m("vieraugen","Vier-Augen-Prinzip",Rarity.RARE,Family.FOCUS,7,"Jeder zweite Treffer im Kampf +4 Multiplikator","Beim Vier-Augen-Prinzip prüft und genehmigt eine zweite Person kritische Vorgänge."),
     m("stichprobe","Stichprobe",Rarity.COMMON,Family.FOCUS,4,"Zufällig Multiplikator +0 bis +6","Eine Stichprobe schließt von einer Teilmenge auf die Grundgesamtheit."),
 
+    m("wiederanlauf","Wiederanlauf",Rarity.RARE,Family.MULTIPLIER,6,"Direkt nach einer falschen Antwort im Kampf ×1,6","Ein Wiederanlaufplan legt fest, in welcher Reihenfolge Dienste nach einem Ausfall starten."),
     m("kritischerpfad","Kritischer Pfad",Rarity.RARE,Family.MULTIPLIER,8,"Letzter Zug: Multiplikator ×3","Der kritische Pfad hat keinen Puffer: Jede Verzögerung verschiebt das Projektende."),
     m("breakeven","Break-even",Rarity.RARE,Family.MULTIPLIER,8,"Ab halbem Ziel: Multiplikator ×2","Im Break-even-Point decken die Erlöse alle Kosten. Danach beginnt der Gewinn."),
     m("pareto","Pareto",Rarity.RARE,Family.MULTIPLIER,8,"Stärkstes Modul wirkt doppelt, alle anderen −20 %","Pareto-Prinzip: Oft bewirken 20 Prozent der Ursachen 80 Prozent der Wirkung."),
     m("zweifaktor","Zwei-Faktor",Rarity.RARE,Family.MULTIPLIER,7,"Jede zweite richtige Antwort der Serie: Multiplikator ×2","Zwei-Faktor-Authentisierung kombiniert zwei unabhängige Merkmale, etwa Wissen und Besitz."),
     m("datensparsamkeit","Datensparsamkeit",Rarity.EPIC,Family.MULTIPLIER,10,"Multiplikator ×(1 + freie Modulplätze)","Datenminimierung (Art. 5 DSGVO): nur Daten erheben, die für den Zweck nötig sind.",
-        Unlock("20 richtige Antworten in LF 4",field=4,correct=20)),
+        Unlock("20 verschiedene Aufgaben ohne Hilfe richtig gelöst",correct=20)),
     m("netzwerkeffekt","Netzwerkeffekt",Rarity.EPIC,Family.MULTIPLIER,10,"Multiplikator ×1,25 je Modul ab dem fünften","Beim Netzwerkeffekt wird ein Dienst mit jeder weiteren Nutzerin wertvoller.",
         Unlock("10 Reisen begonnen",runs=10)),
     m("bigdata","Big Data",Rarity.EPIC,Family.MULTIPLIER,10,"Multiplikator +10 % je 10 gespielte Karten im Lauf","Big Data: große, schnelle und vielfältige Datenmengen (Volume, Velocity, Variety).",
         Unlock("300 verschiedene Aufgaben gesehen",seen=300)),
-    m("blockchain","Blockchain",Rarity.EPIC,Family.MULTIPLIER,10,"Multiplikator +10 % je Treffer der Serie","Eine Blockchain verkettet Datenblöcke per Hashwert. Nachträgliche Änderungen fallen auf.",
+    m("blockchain","Blockchain",Rarity.EPIC,Family.MULTIPLIER,10,"Multiplikator +10 % je weiterem Treffer ab Serie 2","Eine Blockchain verkettet Datenblöcke per Hashwert. Nachträgliche Änderungen fallen auf.",
         Unlock("Eine Reise gewonnen",wins=1)),
-    m("digitalerzwilling","Digitaler Zwilling",Rarity.EPIC,Family.MULTIPLIER,10,"Wirkt wie das Modul ganz rechts","Ein digitaler Zwilling bildet ein reales Objekt mit Live-Daten virtuell ab.",
+    m("digitalerzwilling","Digitaler Zwilling",Rarity.EPIC,Family.MULTIPLIER,10,"Kopiert den Punkte- und Funkenbonus des letzten anderen Moduls","Ein digitaler Zwilling bildet ein reales Objekt mit Live-Daten virtuell ab.",
         Unlock("System 5 erreicht",system=5)),
     m("kiassistent","KI-Assistent",Rarity.EPIC,Family.MULTIPLIER,10,"Erfolgsprognose unter 60 %: Multiplikator ×3","Generative KI kann halluzinieren. Ergebnisse immer fachlich prüfen und Quellen kontrollieren.",
-        Unlock("30 richtige Antworten in LF 12",field=12,correct=30)),
+        Unlock("30 verschiedene Aufgaben ohne Hilfe richtig gelöst",correct=30)),
 
     m("skonto","Skonto",Rarity.COMMON,Family.ECONOMY,4,"Erster Kauf nach einer Sonne kostet 3 weniger","Skonto ist ein Preisnachlass für Zahlung innerhalb einer kurzen Frist."),
     m("zinseszins","Zinseszins",Rarity.RARE,Family.ECONOMY,7,"Voller Zins nach einem Kampf: Zinsdeckel dauerhaft +1","Beim Zinseszins werden Zinsen mitverzinst. Das Kapital wächst exponentiell."),
@@ -76,13 +79,13 @@ val catalog=listOf(
     m("crowdfunding","Crowdfunding",Rarity.RARE,Family.ECONOMY,7,"+1 Funke je richtiger Antwort","Beim Crowdfunding finanzieren viele Unterstützer gemeinsam ein Vorhaben."),
     m("mahnwesen","Mahnwesen",Rarity.COMMON,Family.ECONOMY,4,"Revanche richtig: +3 Funken","Das Mahnwesen fordert offene Posten nach Fälligkeit stufenweise ein."),
 
-    m("raid1","RAID 1",Rarity.EPIC,Family.RULE,10,"Kopiert die Wirkung des Moduls rechts daneben","RAID 1 spiegelt Daten auf zwei Platten. Fällt eine aus, läuft die andere weiter.",
-        Unlock("20 richtige Antworten in LF 3",field=3,correct=20)),
+    m("raid1","RAID 1",Rarity.EPIC,Family.RULE,10,"Kopiert den Punkte- und Funkenbonus des rechten Nachbarn","RAID 1 spiegelt Daten auf zwei Platten. Fällt eine aus, läuft die andere weiter.",
+        Unlock("25 verschiedene Aufgaben ohne Hilfe richtig gelöst",correct=25)),
     m("raid0","RAID 0",Rarity.EPIC,Family.RULE,10,"Nachbarn wirken doppelt, ein Fehler legt beide lahm","RAID 0 verteilt Daten im Striping auf mehrere Platten: schnell, aber ohne Redundanz.",
-        Unlock("20 richtige Antworten in LF 9",field=9,correct=20)),
+        Unlock("35 verschiedene Aufgaben ohne Hilfe richtig gelöst",correct=35)),
     m("backup","Backup",Rarity.RARE,Family.RULE,7,"Einmal: verfehltes Ziel kostet keine Hülle","3-2-1-Regel: drei Kopien, zwei verschiedene Medien, eine Kopie außer Haus."),
     m("firewall","Firewall",Rarity.RARE,Family.RULE,7,"Fängt pro Kampf einen Fehler ab: Die Serie bleibt","Eine Firewall filtert Datenverkehr nach festgelegten Regeln."),
-    m("ping","Ping",Rarity.COMMON,Family.RULE,3,"Zeigt vor dem Antworten die Erfolgsprognose","ping prüft per ICMP, ob ein Host erreichbar ist und wie lange die Antwort dauert."),
+    m("ping","Ping",Rarity.COMMON,Family.RULE,3,"Zeigt die Prognose an. Bei höchstens 60 % gibt es +25 Energie.","ping prüft per ICMP, ob ein Host erreichbar ist und wie lange die Antwort dauert."),
     m("loadbalancer","Load Balancer",Rarity.RARE,Family.RULE,7,"+1 Tausch pro Kampf","Ein Load Balancer verteilt eingehende Anfragen auf mehrere Server."),
     m("ueberstunden","Überstunden",Rarity.RARE,Family.RULE,8,"+1 Zug pro Kampf, Ziele +20 %","Überstunden begrenzt das Arbeitszeitgesetz. Sie werden ausgeglichen oder vergütet."),
     m("homeoffice","Homeoffice",Rarity.COMMON,Family.RULE,5,"+1 Handkarte","Mobiles Arbeiten braucht VPN, abgesicherte Geräte und klare Regeln."),
@@ -95,7 +98,7 @@ val catalog=listOf(
     m("ausbilderin","Ausbilderin",Rarity.RARE,Family.GROWTH,7,"Lernfokus richtig: Multiplikator +1 dauerhaft","Die Ausbilderin vermittelt alle Inhalte des Ausbildungsrahmenplans."),
     m("zertifikat","Zertifikat",Rarity.RARE,Family.GROWTH,8,"Nach jedem Sieg gegen eine Sonne: ein Format +1 Stufe","Zertifikate belegen geprüfte Kompetenzen, zum Beispiel nach ISO 27001."),
 
-    m("pruefungsfieber","Prüfungsfieber",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Multiplikator ×½ je System, mindestens ×1","Lampenfieber lässt sich trainieren: Simulation unter Zeitdruck, klarer Plan, Pausen."),
+    m("pruefungsfieber","Prüfungsfieber",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Multiplikator × halbe Systemnummer, mindestens ×1","Lampenfieber lässt sich trainieren: Simulation unter Zeitdruck, klarer Plan, Pausen."),
     m("adakern","Ada-Kern",Rarity.LEGENDARY,Family.FOCUS,15,"Multiplikator +3 je Modul an Bord","Ada Lovelace veröffentlichte 1843 das erste Programm für eine Rechenmaschine."),
     m("pruefungsamt","Prüfungsamt",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Antwort ohne Optionen richtig: Multiplikator ×3","Der Prüfungsausschuss der IHK bewertet unabhängig und nach festen Kriterien.")
 )
@@ -104,12 +107,6 @@ val moduleByKey=catalog.associateBy { it.key }
 /** The name as shown in the game: "Taschenrechner-Modul", "Kritischer-Pfad-Modul". */
 val ModuleDef.label get()=name.replace(' ','-')+"-Modul"
 
-/** Modules that work on one task format share its colour. All others are neutral and silver. */
-private val moduleFormat=mapOf(
-    "paragrafenreiter" to Format.FREE,"taschenrechner" to Format.NUMBER,"glossar" to Format.GAP,"zehnfinger" to Format.TYPED,
-    "checkliste" to Format.MULTI,"kaufvertrag" to Format.FREE,"werkvertrag" to Format.FREE,"dienstvertrag" to Format.FREE,
-    "vieraugen" to Format.MULTI)
-val ModuleDef.format get()=moduleFormat[key]
 val contracts=setOf("kaufvertrag","werkvertrag","dienstvertrag")
 
 enum class Rule(val title:String,val text:String,val intent:String) {

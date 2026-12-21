@@ -231,7 +231,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     fun leaveOrbit()=work { change { it.leaveOrbit() } }
     /** The end of a moon game: [score] counts the right answers of a lightning round. */
     fun moonResult(success:Boolean,score:Int=-1)=work { change { it.moonDone(success,score) } }
-    fun buy(index:Int,build:Boolean=false)=work { change { it.buy(index,build) } }
+    fun buy(index:Int,build:Boolean=false,targetUid:Int?=null)=work { change { it.buy(index,build,targetUid) } }
     fun reroll()=work { change { it.reroll() } }
     fun pick(choice:Int)=work { change { it.pick(choice) } }
     fun skipPack()=work { change { it.skipPack() } }
