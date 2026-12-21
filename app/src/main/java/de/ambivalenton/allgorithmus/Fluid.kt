@@ -437,7 +437,7 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
                     Column(Modifier.weight(1f).padding(top=6.dp)) { BubbleTitle(spec.title) }
                     CloseDrop(spec.colors) { b.close() }
                 }
-                Column(Modifier.padding(end=6.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) { spec.content(this) { b.close() } }
+                Column(Modifier.padding(end=6.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) { spec.content(this) { b.close() } }
             }
         }
     }

@@ -219,7 +219,7 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
             Token("Ziel erreicht, wenn die Kugel überschwappt",Honey)
         }
         FluidDivider(seed=4)
-        HowRule(26,Iris,"Module","Module wirken nach der Karte von links nach rechts. Die Reihenfolge zählt.") {
+        HowRule(26,Iris,"Module","Module wirken von links nach rechts. Die Form zeigt die Wirkung, die Farbe die Seltenheit. Silber ist gewöhnlich, Blau selten, Violett episch und Gold legendär. Im Shop erhöht ein Impuls zufällig eine Stufe. Mit Feinschliff wählst du selbst. Der Pfeil ↑ zeigt den Ausbau.") {
             Token("1",Iris);Sign("→");Token("2",Iris);Sign("→");Token("3",Iris)
         }
         FluidDivider(seed=5)

@@ -163,7 +163,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
         m.life>0->"noch ${m.life}" to Rose
         else->null
     }
-    MediumTile(d,modifier,off,editionBrush(m.edition),m.counter+m.bonus.values.sum(),status)
+    MediumTile(d,modifier,off,editionBrush(m.edition),m.counter+m.bonus.values.sum(),status,m.upgrades)
 }
 /** Modules act from left to right. Long press and drag to reorder; TalkBack offers the same as actions. */
 @Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,empty:Boolean=true,bubble:Boolean=true,open:(Owned)->Unit) {
@@ -241,6 +241,7 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
                 }
             }
             Copy(d.effect,Milk,18)
+            Copy(m.upgradeDetail(),Sea,14)
             Tile(tint=Loft,pad=14) {
                 Label("Fachbegriff",Sea)
                 Copy(d.term,Milk,15)
@@ -271,13 +272,8 @@ val cometRules=listOf("Ziele +25 %","Gesteinsplaneten zahlen keine Funken","Reva
 
 /** Opens a bubble that grows out of a module's medium. */
 fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Composable ()->Unit,content:@Composable ColumnScope.(close:()->Unit)->Unit) {
-    show(BubbleSpec(key,a.bounds,{ s,den-> mediumOutline(d.family.medium,s,den) },nebulaOf(moduleTint(d)),ghost,title,content))
+    show(BubbleSpec(key,a.bounds,{ s,den-> mediumOutline(d.family.medium,s,den) },nebulaOf(rarityColor(d.rarity)),ghost,title,content))
 }
-/** The colour of a module outside of composition: the colour of its format, or silver. */
-private fun moduleTint(d:ModuleDef):Color=d.format?.let { formatColors.getValue(it) } ?: Color(0xffb9c2d6)
-private val formatColors=mapOf(Format.CHOICE to Color(0xff4f8dff),Format.GAP to Color(0xffffd23f),Format.MULTI to Color(0xffae78ff),
-    Format.NUMBER to Color(0xffff8c2e),Format.TYPED to Color(0xff3fdc86),Format.FREE to Color(0xffff4f62))
-
 /** A small line above the text of a bubble, in the colour of what it describes. */
 @Composable fun BubbleLabel(s:String,color:Color) {
     Text(s,color=lerp(color,Color.White,.35f),fontWeight=FontWeight.SemiBold,fontSize=13.sp,lineHeight=17.sp,fontFamily=Prose,
@@ -292,6 +288,7 @@ private val formatColors=mapOf(Format.CHOICE to Color(0xff4f8dff),Format.GAP to 
     val canEdit=v.fight?.active?.let { it<0 } ?: true
     BubbleLabel(d.rarity.title+" · "+d.family.title,tint(d.rarity))
     BubbleText(d.effect,17,weight=FontWeight.SemiBold)
+    BubbleText(m.upgradeDetail(),14,tint(d))
     Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
         BubbleLabel("Fachbegriff",Sea)
         BubbleText(d.term,14,NebulaInk.copy(.86f))
@@ -871,7 +868,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
     // compact, so the keys at the bottom never shrink and nothing scrolls, also with large text.
     Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         VoyageBar(v){board=true}
-        val deals=listOfNotNull(if(shop.discount>0)"Rabatt −${shop.discount} auf alles" else null,
+        val deals=listOfNotNull(shop.upgradeNote.takeIf { it.isNotBlank() },if(shop.discount>0)"Rabatt −${shop.discount} auf alles" else null,
             if(shop.skonto && shop.purchases==0)"Skonto: erster Kauf −3" else null)
         Squeeze(5,Modifier.weight(1f).fillMaxWidth().testTag("counter")) { level->
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(if(level>=3)8.dp else 10.dp)) {
@@ -886,7 +883,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
                 if(deals.isNotEmpty())Text(deals.joinToString(" · "),color=Sea,fontWeight=FontWeight.SemiBold,fontSize=12.sp)
                 if(level<1)AdaHint(s,v,"shop","Module wirken von links nach rechts. Halte ein Modul gedrückt und ziehe es, um die Reihenfolge zu ändern.",vm)
                 val modules=shop.offers.withIndex().filter { it.value.kind==OfferKind.MODULE }
-                for((i,o) in modules)ModuleOffer(vm,v,o,i,level,Modifier.fillMaxWidth())
+                for((i,o) in modules)key(o.key,o.edition) { ModuleOffer(vm,v,o,i,level,Modifier.fillMaxWidth()) }
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     for((i,o) in shop.offers.withIndex().filter { it.value.kind!=OfferKind.MODULE })
                         OtherOffer(vm,v,o,i,level<2,Modifier.weight(1f).heightIn(min=if(level>=2)64.dp else 108.dp))
@@ -968,6 +965,7 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
         bubbles?.fromMedium(key,anchor,d,d.label,medium) { close->
             BubbleLabel(d.rarity.title+" · "+d.family.title+if(o.edition!=Edition.NONE)" · "+o.edition.title else "",tint(d.rarity))
             BubbleText(d.effect,17,weight=FontWeight.SemiBold)
+            if(d.key!="leasing")BubbleText("Erster Ausbau · "+Owned(0,d.key).upgradePreview(),14,tint(d))
             if(o.edition!=Edition.NONE)BubbleText(o.edition.title+": "+o.edition.effect,14)
             Column(verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 BubbleLabel("Fachbegriff",Sea)
@@ -1023,6 +1021,8 @@ private val miraLines=listOf("Frisch aus dem Lager. Alles mit Garantie, fast all
 }
 /** What a smaller good in the shop does, in full sentences. */
 private fun story(o:Offer,v:Voyage):String=when(o.kind) {
+    OfferKind.UPGRADE->if(v.modules.isEmpty())"Kaufe zuerst ein Modul." else
+        "Benötigt keinen freien Platz. Du kannst dasselbe Modul beliebig oft aufwerten. Beim Verkauf geht der Ausbau verloren."
     OfferKind.PACK->when(PackKind.valueOf(o.key)) {
         PackKind.STARS->"Du ziehst drei Sternkarten und behältst eine davon. Eine Sternkarte stärkt einen Aufgabentyp, zum Beispiel Rechnen: Jede Karte dieses Typs bringt danach mehr Energie und einen höheren Multiplikator."
         PackKind.TOOLS->"Du ziehst drei Werkzeuge und behältst eins davon. Ein Werkzeug setzt du einmal im Kampf ein, etwa einen Spickzettel für einen Tipp oder eine Zeitkapsel für einen Zug mehr."+
@@ -1043,6 +1043,7 @@ private fun story(o:Offer,v:Voyage):String=when(o.kind) {
     }
 }
 private fun offerTint(o:Offer):Color=when(o.kind) {
+    OfferKind.UPGRADE->if(o.key==Upgrade.CHOICE.name)rarityColor(Rarity.LEGENDARY) else Color(0xff56dcba)
     OfferKind.PACK->when(PackKind.valueOf(o.key)) { PackKind.STARS->Color(0xffffc84a);PackKind.TOOLS->Color(0xff4fd6c4);PackKind.MODULES->Color(0xffae78ff) }
     else->Color(0xffff6f86)
 }
@@ -1065,10 +1066,11 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
     val price=v.price(o)
     val fx=LocalSound.current
     val (title,text,glyph)=when(o.kind) {
+        OfferKind.UPGRADE->Upgrade.valueOf(o.key).let { Triple(it.title,it.text,if(it==Upgrade.RANDOM)G.DICE else G.TARGET) }
         OfferKind.PACK->PackKind.valueOf(o.key).let { Triple(it.title,it.text,G.CARDS) }
         else->Voucher.valueOf(o.key).let { Triple(it.title,it.text,9) }
     }
-    val ready=!o.sold && v.funds>=price && !vm.busy
+    val ready=!o.sold && v.funds>=price && !vm.busy && (o.kind!=OfferKind.UPGRADE || v.modules.isNotEmpty())
     val tone=offerTint(o)
     val colors=remember(tone) { nebulaOf(tone) }
     val bubbles=LocalBubbles.current
@@ -1089,6 +1091,25 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
                 BubbleText(text,17,weight=FontWeight.SemiBold)
                 BubbleText(story(o,v),15)
                 if(o.sold)BubbleText("Schon gekauft.",14,NebulaInk.copy(.8f))
+                else if(o.kind==OfferKind.UPGRADE) {
+                    val choose=o.key==Upgrade.CHOICE.name
+                    var chosen by remember { mutableStateOf<Int?>(null) }
+                    if(choose)for(m in v.modules) {
+                        val on=chosen==m.uid
+                        val press=remember(m.uid) { MutableInteractionSource() }
+                        Column(Modifier.fillMaxWidth().testTag("tune-"+m.uid).springy(press)
+                            .choice(on,tint(m.def),16.dp,m.uid)
+                            .clickable(press,null,role=Role.RadioButton) { chosen=m.uid;fx.notch() }
+                            .semantics { selected=on }.padding(12.dp)) {
+                            BubbleText((if(on)"✓ " else "")+m.def.name+" · ↑"+m.upgrades,15,tint(m.def),FontWeight.Bold)
+                            BubbleText(m.upgradePreview(),14)
+                            if(m.lease>0 || m.life>0)BubbleText(if(m.lease>0)"Geleast" else "Noch ${m.life} Kämpfe",13,Honey)
+                        }
+                    }
+                    BuyKey("Aufwerten für $price Funken",null,ready && (!choose || chosen!=null),tone,Modifier.fillMaxWidth().testTag("tune-buy")) {
+                        fx.cue(Cue.BUY);vm.buy(index,targetUid=chosen);close()
+                    }
+                }
                 else BuyKey("Kaufen für $price Funken","$price",ready,tone,Modifier.fillMaxWidth()) { fx.cue(Cue.BUY);vm.buy(index);close() }
             }
         }

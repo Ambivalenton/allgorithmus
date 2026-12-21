@@ -501,6 +501,62 @@ class VoyageTest {
         check(fight.outcome!!.items.single { it.label=="Cloud-Abo" }.value == -1)
     }
 
+    @Test fun workshopIsRepeatableAndNeverChargesAnInvalidSelection() {
+        check(catalog.all { (it.unlock?.field ?: 0)==0 && Owned(1,it.key).tuning.tenths>0 })
+        val original=fresh().copy(phase=Phase.SHOP,modules=owned("zweifaktor","backup","tagesgeld","checkliste","ping"),
+            funds=100,shop=Shop(listOf(Offer(OfferKind.UPGRADE,"CHOICE",9),Offer(OfferKind.UPGRADE,"RANDOM",5))))
+        val uid=original.modules.first().uid
+        check(runCatching { original.buy(0) }.isFailure && runCatching { original.buy(0,targetUid=-1) }.isFailure)
+        check(runCatching { original.copy(funds=8).buy(0,targetUid=uid) }.isFailure)
+        check(runCatching { original.copy(modules=emptyList()).buy(1) }.isFailure)
+        check(runCatching { original.buy(1,targetUid=uid) }.isFailure)
+        val a=original.move(0,4).buy(0,targetUid=uid)
+        check(a.funds==91 && a.modules.last().upgrades==1L && a.modules.last().upgradeValue()=="×2,1")
+        check(runCatching { a.buy(0,targetUid=uid) }.isFailure)
+        val random=a.buy(1)
+        check(random.funds==86 && random.modules.sumOf { it.upgrades }==2L && random.modules==a.buy(1).modules)
+        check(random.reroll().shop!!.offers.filter { it.kind==OfferKind.UPGRADE }.all { it.sold })
+        val boosted=original.modules.first().copy(upgrades=10000)
+        check(original.copy(modules=listOf(boosted)).buy(1).modules.single().upgrades==10001L)
+        val num=q(Kind.NUMBER)
+        fun boost(level:Long)=table(fresh().copy(streak=1,modules=listOf(boosted.copy(upgrades=level))),card(num,Format.NUMBER)).answer(100)
+        check(boost(1).fight!!.last!!.gain==472.0 && boost(10).fight!!.last!!.gain==675.0)
+        val income=original.copy(modules=listOf(Owned(1,"tagesgeld",upgrades=1)))
+        fun lose(v:Voyage)=table(v,card(num,Format.NUMBER),turns=1).answer(0)
+        val half=lose(income)
+        check(half.modules.single().credit==5 && lose(half).funds==105)
+        val lease=original.copy(modules=emptyList(),pack=PackOpen(PackKind.MODULES,listOf("leasing"))).pick(0)
+        check(lease.modules.single().lease==6 && lease.modules.single().key!="leasing")
+        val rolls=(1..1000).map { seed->original.copy(seed=seed).openShop(0).shop!!.offers.also { offers->
+            check(offers.any { it.kind==OfferKind.PACK } && offers.any { it.kind==OfferKind.VOUCHER })
+        }.find { it.kind==OfferKind.UPGRADE }?.key }
+        check(rolls.count { it=="CHOICE" } in 10..55 && rolls.count { it=="RANDOM" } in 240..360)
+    }
+
+    @Test fun continuousBuildCurveKeepsCleanPlayWinnable() {
+        val mind=Mind(bank,emptyList())
+        val strong=fresh().copy(modules=owned("zweifaktor","adakern","pruefungsamt","kaizen","netzwerkeffekt","raid0","vieraugen")
+            .map { it.copy(upgrades=4) })
+        val curve=(1..15).flatMap { stage->(0..2).map { stop->strong.copy(system=stage,stop=stop).buildShare(Stop.SMALL) } }
+        check(curve.zipWithNext().all { (a,b)->b>a && b-a<.025 })
+        for(seed in 1..12)for(stage in listOf(1,2,3,4,5,8,11,15,24))for(stop in listOf(0,2)) {
+            val v=strong.copy(seed=seed,system=stage,stop=stop)
+            var run=v.enter(mind,0L)
+            val f=run.fight!!
+            check(f.target>v.copy(modules=emptyList()).enter(mind,0L).fight!!.target)
+            while(run.phase==Phase.FIGHT) {
+                val turn=run.fight!!
+                val c=if(Rule.PROJECT in turn.rules)turn.hand.first() else turn.hand.maxBy {
+                    run.printed(it,byId.getValue(it.id),0).let { (e,x)->e.toDouble()*x }
+                }
+                run=run.answer(100,uid=c.uid)
+            }
+            check(run.outcome!!.won) { "System $stage, Seed $seed, $stop" }
+        }
+        val lost=table(strong,card(q(Kind.NUMBER),Format.NUMBER),turns=1).answer(0)
+        check(lost.buildShare(Stop.SMALL)<strong.buildShare(Stop.SMALL))
+    }
+
     @Test fun shopPacksSignalsAndSelling() {
         val v=fresh().copy(funds=30,phase=Phase.RESULT,outcome=Outcome(true,Stop.SMALL,emptyList(),0.0,false,false,false,-1,2,1.0,1.0))
         val shop=v.proceed().chooseRoute(false)
@@ -675,6 +731,11 @@ class VoyageTest {
                     }
                     val voucher=s.shop!!.offers.indexOfFirst { !it.sold && it.kind==OfferKind.VOUCHER }
                     if(voucher>=0 && s.funds>=s.price(s.shop!!.offers[voucher])+12)s=s.buy(voucher)
+                    val upgrade=s.shop!!.offers.indexOfFirst { !it.sold && it.kind==OfferKind.UPGRADE }
+                    if(upgrade>=0 && s.modules.isNotEmpty() && s.funds>=s.price(s.shop!!.offers[upgrade])+5) {
+                        val target=if(s.shop!!.offers[upgrade].key=="CHOICE")s.modules.maxBy { worth(it.key,s,focus) }.uid else null
+                        s=s.buy(upgrade,targetUid=target)
+                    }
                     // Flat bonuses first, multipliers last.
                     val order=s.modules.sortedBy { if(it.def.family==Family.MULTIPLIER)1 else 0 }
                     s=s.copy(modules=order.map { if(it.key=="nutzwertanalyse")it.copy(param=focus.ordinal) else it })

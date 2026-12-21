@@ -279,7 +279,8 @@ private fun DrawScope.details(m:Medium,w:Float,h:Float,c:List<Color>,e:Float) {
  */
 private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,ring:Brush?,seed:Int,liquid:Liquid):Modifier=composed {
     val clock=LocalNebula.current
-    val skin=remember { Skin() }
+    // A reroll can replace a USB drive by a microSD at exactly the same measured size.
+    val skin=remember(m,androidx.compose.ui.platform.LocalDensity.current.density) { Skin() }
     val calm=LocalCalm.current
     val awake by androidx.compose.animation.core.animateFloatAsState(if(ready)1f else 0f,
         if(calm)androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(450),label="Modul bereit")
@@ -372,7 +373,7 @@ internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,te
  * description for TalkBack and in the detail sheet. [status] is an optional small line.
  */
 @Composable fun MediumTile(def:ModuleDef,modifier:Modifier=Modifier,off:Boolean=false,ring:Brush?=null,
-    counter:Int=0,status:Pair<String,Color>?=null) {
+    counter:Int=0,status:Pair<String,Color>?=null,upgrades:Long=0) {
     val m=def.family.medium
     val color=tint(def)
     val colors=remember(color) { mediumColors(color) }
@@ -380,7 +381,7 @@ internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,te
     val sign=lerp(color,Color.White,.12f)
     Box(modifier.size(TileWidth,TileHeight).jelly(liquid,.55f).liquidTouch(liquid)
         .medium(m,colors,!off,ring,seedOf(def.key),liquid).graphicsLayer { alpha=if(off).55f else 1f }
-        .semantics { contentDescription=def.label+(status?.let { ", "+it.first } ?: "") },contentAlignment=Alignment.Center) {
+        .semantics { contentDescription=def.label+", "+def.rarity.title+", Ausbau "+upgrades+(status?.let { ", "+it.first } ?: "") },contentAlignment=Alignment.Center) {
         val (bw,bh)=m.body
         val l=m.label
         when(m) {
@@ -405,6 +406,8 @@ internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,te
                 }
             }
         }
+        if(upgrades>0)Text("↑$upgrades",Modifier.align(Alignment.BottomStart).background(color,CircleShape).padding(horizontal=4.dp),
+            Color(0xff15132a),fontSize=10.sp,fontWeight=FontWeight.Bold,maxLines=1,style=digits)
         if(counter>0)Text("+$counter",Modifier.align(Alignment.TopEnd).offset(4.dp,(-2).dp).background(Honey,CircleShape).padding(horizontal=4.dp),
             Ink,fontSize=9.sp,fontWeight=FontWeight.Bold,style=digits)
     }
