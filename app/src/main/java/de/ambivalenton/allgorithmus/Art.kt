@@ -25,7 +25,7 @@ private val artSky=Color(0xff94ceff)
 private val artPeach=Color(0xffffaf82)
 private val artLime=Color(0xffb9ec85)
 private val artpalette=listOf(artIris,artSea,artHoney,artSky,artRose,artPeach)
-private val pilotTint=listOf(artIris,artSea,artHoney,artSky,artRose,artLime,artPeach)
+internal val pilotTint=listOf(artIris,artSea,artHoney,artSky,artRose,artLime,artPeach)
 val LocalWave=staticCompositionLocalOf<State<Float>?> { null }
 val LocalCalm=staticCompositionLocalOf { false }
 

@@ -113,14 +113,14 @@ internal fun nebulaOf(tint:Color):List<Color> {
 private fun asleep(colors:List<Color>)=colors.map { lerp(Color(0xff6c7180),it,.18f) }
 
 /**
- * The press of a liquid: it gives way while held and settles back after release without swinging.
+ * The press of a liquid: it gives way while held and gently springs back after release.
  */
 @Composable internal fun rememberSlosh(pressed:Boolean,calm:Boolean):Animatable<Float,AnimationVector1D> {
     val slosh=remember { Animatable(0f) }
     LaunchedEffect(pressed,calm) {
         if(calm){ slosh.snapTo(0f);return@LaunchedEffect }
-        // Critically damped both ways: the press never swings back and forth, so nothing pulses after a touch.
-        if(pressed)slosh.animateTo(1f,spring(1f,420f)) else slosh.animateTo(0f,spring(1f,160f))
+        // The finger compresses the surface first. The released rim follows with a single soft rebound.
+        if(pressed)slosh.animateTo(1f,spring(1f,420f)) else slosh.animateTo(0f,spring(.68f,245f))
     }
     return slosh
 }
@@ -154,7 +154,7 @@ private fun asleep(colors:List<Color>)=colors.map { lerp(Color(0xff6c7180),it,.1
     fun move(p:Offset) { if(!calm)at=p }
     fun up() { if(!calm)scope.launch { touch.animateTo(0f,spring(1f,200f)) } }
     /** A full tap: the drop is kicked and swings a few times, quickly losing energy. */
-    fun splash() { if(!calm)scope.launch { wobble.snapTo(0f);wobble.animateTo(0f,spring(.18f,260f),initialVelocity=8f) } }
+    fun splash() { if(!calm)scope.launch { wobble.animateTo(0f,spring(.41f,325f,visibilityThreshold=.001f),initialVelocity=10f) } }
 }
 
 @Composable internal fun rememberLiquid():Liquid {
@@ -188,9 +188,9 @@ internal fun Modifier.liquidTouch(liquid:Liquid,tappable:Boolean=true):Modifier=
 /** The jelly swing of a tapped drop, wider then taller, pivoting where the finger was. */
 internal fun Modifier.jelly(liquid:Liquid,strength:Float=1f):Modifier=graphicsLayer {
     val w=liquid.wobble.value*strength
-    if(w!=0f && size.width>0f && size.height>0f) {
+    if(size.width>0f && size.height>0f) {
         scaleX=1f+.09f*w
-        scaleY=1f-.12f*w
+        scaleY=1f/scaleX
         transformOrigin=TransformOrigin((liquid.at.x/size.width).coerceIn(0f,1f),(liquid.at.y/size.height).coerceIn(0f,1f))
     }
 }

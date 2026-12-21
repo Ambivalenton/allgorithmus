@@ -1,6 +1,8 @@
 package de.ambivalenton.allgorithmus
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
@@ -184,10 +186,18 @@ private fun arrowPath(w:Float,h:Float,forward:Boolean):Path {
  * skin towards it and a tap makes it wobble. No circle around it, the arrow itself is the key.
  */
 @Composable fun FluidArrow(forward:Boolean,tint:Color,desc:String,modifier:Modifier=Modifier,extent:Dp=60.dp,click:()->Unit) {
-    val colors=remember(tint) { nebulaOf(tint) }
+    // Keep a narrow hue range while letting the gas and rim flow into the new destination.
+    val calm=LocalCalm.current
+    val destination=remember(tint) {
+        val shades=mediumColors(tint)
+        listOf(tint,lerp(shades[1],Color.White,.14f),lerp(shades[2],Color.Black,.16f),lerp(tint,shades[3],.38f))
+    }
+    val tones=destination.map { shade->
+        animateColorAsState(shade,if(calm)snap() else spring(.86f,310f),label="Pfeilfarbe")
+    }
+    val colors=remember(tones) { androidx.compose.runtime.derivedStateOf { tones.map { it.value } } }
     val source=remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val calm=LocalCalm.current
     val slosh=rememberSlosh(pressed,calm)
     val liquid=rememberLiquid()
     val clock=LocalNebula.current
@@ -196,7 +206,9 @@ private fun arrowPath(w:Float,h:Float,forward:Boolean):Path {
     val cache=remember { arrayOfNulls<Any>(2) }
     val path=remember { Path() }
     val pts=remember { FloatArray(2*SAMPLES) }
-    Box(modifier.size(extent).springy(source).jelly(liquid)
+    Box(modifier.size(extent).springy(source).jelly(liquid).graphicsLayer {
+        translationX=(if(forward)1f else -1f)*size.width*.09f*liquid.wobble.value
+    }
         .clickable(source,null,role=Role.Button) { fx.cue(Cue.TAP);click() }
         .clearAndSetSemantics { contentDescription=desc;role=Role.Button }
         .liquidTouch(liquid)
@@ -214,7 +226,7 @@ private fun arrowPath(w:Float,h:Float,forward:Boolean):Path {
                 if(ripple!=0f)d+=ripple*sin(7*u-t*3.1f)
                 d
             }
-            fluidBody(path,colors,t,1f,.3f,seed,liquid,core=false)
+            fluidBody(path,colors.value,t,1f,.16f,seed,liquid,core=false)
         })
 }
 

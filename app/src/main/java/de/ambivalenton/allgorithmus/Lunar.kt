@@ -55,6 +55,13 @@ private fun reachOf(k:Int)=1.95f+.78f*k
 /** How flat the moon orbits look. Steep enough that no moon ever hides completely behind its planet. */
 private const val FLAT=.6f
 
+/** The drawing and the controls share the same orbital palette. Index -1 denotes the planet. */
+internal fun Body.orbitTint(index:Int):Color {
+    if(index<0)return subject.color
+    val dust=lerp(subject.color,Color(0xffeef0ff),.5f)
+    return lerp(dust,Color(0xff9aa0b8),(.12f*index).coerceAtMost(1f))
+}
+
 /**
  * The macro view of a planet with moons, like the system map one level closer: the planet in the middle, its moons
  * on their orbits, the rocket parked at the edge. Tapping the planet or a moon chooses it as the target ([chosen]
@@ -71,7 +78,7 @@ private const val FLAT=.6f
     val count=b.moons.size
     val paths=remember(b) { List(count) { LunarPath(it,count,b.index*7+b.subject.ordinal) } }
     val tone=b.subject.color
-    val moonTones=remember(b) { List(count) { k->lerp(lerp(tone,Color(0xffeef0ff),.5f),Color(0xff9aa0b8),.12f*k) } }
+    val moonTones=remember(b) { List(count) { b.orbitTint(it) } }
     fun radius(size:Size,density:Density):Float {
         val margin=with(density) { 26.dp.toPx() }
         val wide=(size.width-2*margin)/(2*reachOf(count-1)+.5f)
@@ -239,16 +246,22 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
         }
         // The card of the target: the planet or one moon. Arrow keys step through them without aiming at moving bodies.
         val targets=listOf(-1)+b.moons.indices
+        val back=targets[(targets.indexOf(chosen)-1).mod(targets.size)]
+        val next=targets[(targets.indexOf(chosen)+1).mod(targets.size)]
         Line {
-            OrbitArrow(false,lerp(tone,Sea,.3f)) { chosen=targets[(targets.indexOf(chosen)-1).mod(targets.size)] }
+            OrbitArrow(false,b.orbitTint(back)) { if(!flight.isRunning)chosen=back }
             Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
                 Text(if(chosen<0)b.kind.title else "Mond · ${b.moons[chosen].title}",color=Milk,fontWeight=FontWeight.Bold,fontSize=17.sp,
                     maxLines=1,overflow=TextOverflow.Ellipsis)
                 Text("${targets.indexOf(chosen)+1} von ${targets.size}",color=Haze,fontSize=12.sp)
             }
-            OrbitArrow(true,tone) { chosen=targets[(targets.indexOf(chosen)+1).mod(targets.size)] }
+            OrbitArrow(true,b.orbitTint(next)) { if(!flight.isRunning)chosen=next }
         }
-        AnimatedContent(chosen,transitionSpec={ fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },label="Orbitziel") { k->
+        AnimatedContent(chosen,transitionSpec={
+            if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
+            else (fadeIn(tween(190))+scaleIn(spring(.65f,360f),initialScale=.94f)) togetherWith
+                (fadeOut(tween(125))+scaleOut(tween(140),targetScale=.96f))
+        },label="Orbitziel") { k->
             Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 if(k<0) {
                     Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
