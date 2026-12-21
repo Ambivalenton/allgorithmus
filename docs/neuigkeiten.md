@@ -2,6 +2,10 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.8.1
+
+- Die beiden hellen Bögen unter dem Bullauge sind bei allen sieben Raketen verschwunden. Die feinen Lichtreflexe auf Metall und Glas bleiben erhalten.
+
 ## 1.1.8
 
 - In den Rechen-Minispielen kannst du das Ergebnis oder deinen Rechenweg eingeben. Für 144 geht zum Beispiel auch „12 × 12“. Über den Zahlen findest du Plus, Minus, Mal, Geteilt und Klammern.
