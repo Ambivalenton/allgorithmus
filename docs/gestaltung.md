@@ -91,14 +91,16 @@ Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt
 | Regelbrecher | Diskette | Schild |
 | Wachstum | Festplatte | steigende Balken |
 
-- **Farbe:** Ein Modul, das zu einem Aufgabentyp gehört (zum Beispiel Taschenrechner zu Rechnen), trägt dessen Farbe. Alle anderen sind silbern.
+- **Farbe:** Sie zeigt nur die Seltenheit: Silber, Blau, Violett, Gold.
+- **Besondere Ausführungen** haben je einen eigenen Schimmer in der Farbe der Seltenheit (`sheen`): Chrom spiegelt einen Horizont, Nebel zieht in Wolken mit Sternen, Polarlicht fällt in feinen Schleiern, Antimaterie ist schwarz mit Ringen, die nach innen laufen. Seltene, sehr seltene und legendäre Module haben auch ohne Ausführung ein eigenes Muster.
+- **Aufwertung:** Um das Medium wächst ein Lichtring, je Stufe ein Bogen, dazu die Zahl.
 - **Name:** In Texten heißen Module „Taschenrechner-Modul“, „Kritischer-Pfad-Modul“. Die Form wird nie genannt.
 - Alle Medien füllen dieselbe Kachel (62 × 84 dp). Die Haut ist nur sehr leicht flüssig: Der Rand atmet kaum, wölbt sich zum Finger, ein Tipp lässt das Medium kurz nachschwingen. Licht zieht langsam über die Oberfläche.
 - Freie Plätze sind dezente, gestrichelte Kreise, die ebenso leicht atmen und dem Finger nachgeben.
 
 ## Aufgabentypen und Fächer
 
-Die sechs Aufgabentypen haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb = Lücke, Violett = Mehrfachwahl, Orange = Rechnen, Grün = Getippt, Rot = Freitext. Sie sind voller als die 13 Pastelltöne der Fächer. Auf einer Karte trägt der Rahmen den Aufgabentyp und die Fläche das Fach. Die Sternkarten zeigen nur noch „Farbe = Aufgabentyp“, den Farbnamen in Farbe, den Typ neutral.
+Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb = Lücke, Violett = Mehrfachwahl, Orange = Rechnen, Grün = Getippt, Rot = Freitext, Türkis = Wahr oder falsch, Pink = Fragenhagel. Sie sind voller als die 13 Pastelltöne der Fächer. Auf einer Karte trägt der Rahmen den Aufgabentyp und die Fläche das Fach. Die Sternkarten zeigen nur noch „Farbe = Aufgabentyp“, den Farbnamen in Farbe, den Typ neutral.
 
 ## Shop
 
@@ -121,7 +123,7 @@ Jede Figur hat ihre eigene Rakete (`Rockets.kt`), mit eigener Form, eigenen Flos
 
 Details öffnen sich nicht als Blatt von unten, sondern als Blase, die aus dem angetippten Element wächst (`Fluid.kt`). Die Umrisslinie des Elements, etwa die SD-Karte eines Moduls oder ein runder Knopf, wird an gleich vielen Punkten abgetastet wie das Ziel, ein abgerundetes Fenster. Beim Öffnen gleiten die Punkte von der einen Form zur anderen, die Haut schlägt dabei große, langsame Wellen und das Element selbst blendet aus. Eine leicht unterdämpfte Feder lässt die Blase etwas über ihre Größe hinausschwingen. Text und Knöpfe erscheinen erst, wenn sie fast ausgewachsen ist. Ein Tipp daneben, das × oder die Zurück-Geste lassen sie zur Ausgangsform zurückschrumpfen, mit einem kleinen Nachfedern. Solange die Blase offen ist, ist das Element verborgen: Es sieht aus, als verwandle es sich selbst. Mit **Bewegung reduzieren** öffnet und schließt sie ohne Übergang.
 
-Blasen gibt es für Module im Shop und an Bord, für die kleineren Waren im Shop, für Hüllen, Serie und Funken in der Kopfleiste und für die Regeln eines Sterns. Im Bordcomputer, der selbst ein Blatt ist, bleibt das Detailblatt.
+Blasen gibt es für Module im Shop und an Bord, für die kleineren Waren im Shop, für Leben, Serie und Funken in der Kopfleiste, für „Reise aufgeben“ und für die Regeln eines Sterns. Im Bordcomputer, der selbst ein Blatt ist, bleibt das Detailblatt.
 
 Pfeile zum Blättern sind selbst flüssig: ein dicker Pfeil aus Nebel ohne Kreis, mit atmender Kante, Fingerwölbung und Nachschwingen.
 
@@ -138,3 +140,20 @@ Pfeile zum Blättern sind selbst flüssig: ein dicker Pfeil aus Nebel ohne Kreis
 Die bunten Nebelknöpfe sind bewusst ein Markenzeichen der App und bleiben farbig. Außerhalb davon gelten diese Merkmale als typisch für generierte Oberflächen („AI Slop“) und kommen nicht vor: violett-pinke Verläufe als Flächenhintergrund, Etiketten in Großbuchstaben oder Monospace, Karten in Karten, Glas auf Glas, Karten mit farbigem Balken am Rand, pulsierende Statuspunkte, Verlaufstext, dekorative Lichtkreise und verspielte Serifentitel.
 
 Der Hintergrundnebel ist ein einziges Bild über den ganzen Schirm. Er wird nie als verschobene Ebene gezeichnet, weil deren Kante sonst als harte Linie am Rand sichtbar wird.
+
+## Wortschatz
+
+Ein Ding hat überall denselben Namen. Neue Texte verwenden nur diese Wörter:
+
+| Wort | Bedeutung |
+|---|---|
+| Energie × Multiplikator = Punkte | die einzige Rechnung im Spiel |
+| richtige Antwort, Fehler | nie „Treffer“ |
+| Fragenart, Schwierigkeit | Art und Stufe einer Aufgabe |
+| Reise, Kampf, Zug, Tausch | Ablauf vom Großen zum Kleinen |
+| Serie | richtige Antworten in Folge |
+| Neu, Fällig, Schwachpunkt, Revanche | Siegel auf einer Karte |
+| Leben | nie „Hüllen“ |
+| Aufwertung, Stufe | ein Modul verbessern |
+
+Modultexte nennen zuerst die Bedingung, dann die Wirkung: „Ab Schwierigkeit 2: +40 Energie“. Mehr Text gibt es nicht.

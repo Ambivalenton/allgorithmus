@@ -2,6 +2,17 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.2
+
+- Zwei neue Fragenarten. Beim **Fragenhagel** beantwortest du 10 Sekunden lang so viele Fragen wie möglich, und jede richtige Antwort erhöht die Energie. Dafür gibt es mehr als 2.700 kurze Fragen, mindestens 205 je Fach. Bei **Wahr oder falsch** beurteilst du ohne Zeitdruck eine von 300 Aussagen aus dem Betriebsalltag.
+- Bei jeder Mehrfachwahl zu Fachbegriffen gehören die beiden gesuchten Begriffe jetzt direkt zusammen, zum Beispiel Aktiva und Passiva.
+- 134 weitere Aufgaben: IP-Adressen, RAID, Kosten und andere Rechnungen auch aus der umgekehrten Richtung, dazu Themen aus dem Rahmenplan, die bisher fehlten oder kaum vorkamen, etwa WLAN-Sicherheit, Factoring, Buchungssätze und Mutterschutz.
+- Besondere Module erkennst du sofort: Chrom spiegelt, Nebel zieht, Polarlicht leuchtet in Schleiern, Antimaterie ist ein schwarzer Strudel. Die Farbe zeigt weiter die Seltenheit, die Form die Wirkung. Mit jeder Aufwertung wächst ein Lichtring um das Modul.
+- Alle Modultexte sind neu und kürzer. Überall heißen dieselben Dinge gleich: Punkte, Energie, Multiplikator, Leben, Schwachpunkt.
+- „Reise aufgeben“ fragt in einer Blase nach, die aus dem Knopf wächst. Der Farbwechsel im Hintergrund läuft ohne Sprung. „Ohne Ende · jedes System schwerer“ ist weg.
+- Zwei neue Module: **Wetterballon** für den Fragenhagel und **Faktencheck** für Wahr oder falsch.
+- Behobene Fehler: Ein geschenktes Modul geht beim Neuwürfeln nicht mehr verloren. Ein Modul mit Antimaterie passt auch auf ein volles Bord. Ein eingetragener Prüfungstermin verdrängt keine fälligen Wiederholungen mehr.
+
 ## 1.1.9.1
 
 - Die Kometenstufen sind weg. Auf der Startseite wählst du keine Stufe mehr. Die Schwierigkeit passt sich unsichtbar an dein Können an und steigt mit jedem System spürbar an. Mit richtigen Antworten bleibt jedes Ziel erreichbar.

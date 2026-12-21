@@ -86,7 +86,7 @@ private fun DrawScope.spark(t:Float,lit:Boolean,tint:Color,seed:Int) {
         drawPath(body,Brush.linearGradient(listOf(GoldLight,Gold,GoldDeep),Offset(o.x-r,o.y-r),Offset(o.x+r*.8f,o.y+r)))
         clipPath(body) {
             // A band of light glides across the face once per loop.
-            val sweep=-1.4f+2.8f*((t*1.3f+seed*.13f)%1f)
+            val sweep=-1.4f+2.8f*((t+seed*.13f)%1f)
             withTransform({ rotate(-35f,o) }) {
                 drawRect(Brush.horizontalGradient(listOf(Color.Transparent,Color.White.copy(.85f),Color.Transparent),
                     o.x+r*sweep-r*.3f,o.x+r*sweep+r*.3f),Offset(o.x-2*r,o.y-2*r),androidx.compose.ui.geometry.Size(4*r,4*r))

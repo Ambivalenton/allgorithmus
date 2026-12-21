@@ -211,7 +211,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
     val b=v.orbiting ?: return
     val o=v.orbit ?: return
     var board by remember { mutableStateOf(false) }
-    if(board)Board(vm,v,{board=false},{vm.retire()})
+    if(board)Board(vm,v,{board=false})
     val tone=subjectTone(b.subject)
     var chosen by rememberSaveable(v.nonce) { mutableIntStateOf(if(o.landed && o.moon<0)0 else -1) }
     val flight=remember(v.nonce) { Animatable(0f) }
@@ -230,15 +230,15 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
     val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=16.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
         VoyageBar(v){board=true}
-        if(!tight)AdaHint(s,v,"orbit","Im Orbit fliegst du den Planeten oder einen Mond an. Der Treibstoff reicht für einen Mond, vor oder nach der Landung.",vm)
+        if(!tight)AdaHint(s,v,"orbit","Du kannst einen Mond besuchen, vor oder nach der Landung.",vm)
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {},verticalAlignment=Alignment.Bottom) {
             Column(Modifier.weight(1f)) {
                 Label(b.subject.title,tone)
                 Lettered(b.name,sky.tongue,sky.script,18,Milk.copy(.92f))
             }
             Column(horizontalAlignment=Alignment.End) {
-                Label("Treibstoff",Haze)
-                Text(if(o.moon<0)"Reicht für einen Mond" else "Mond besucht",color=if(o.moon<0)Sea else Haze,fontSize=12.sp,lineHeight=15.sp)
+                Label("Monde",Haze)
+                Text(if(o.moon<0)"Einer möglich" else "Besucht",color=if(o.moon<0)Sea else Haze,fontSize=12.sp,lineHeight=15.sp)
             }
         }
         Box(Modifier.fillMaxWidth().weight(1f).heightIn(min=150.dp).bleed(20.dp)) {
@@ -266,10 +266,10 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
                 if(k<0) {
                     Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
                         Fact("Ziel",if(o.landed)"erledigt" else landingText(vm,v,b.index),Honey,Modifier.weight(1f))
-                        Fact("Beute",if(b.kind==Stop.DWARF)"Paket" else "+${if(v.comet>=2 && b.kind==Stop.SMALL)0 else b.kind.reward}",Sea,Modifier.weight(1f))
-                        Fact("Kampf",b.kind.text.substringBefore(',').substringBefore(" ·"),Milk,Modifier.weight(1.4f))
+                        Fact("Belohnung",if(b.kind==Stop.DWARF)"Paket" else "+${b.kind.reward}",Sea,Modifier.weight(1f))
+                        Fact("Kampf",b.kind.text.substringBefore(','),Milk,Modifier.weight(1.4f))
                     }
-                    if(o.landed)Text("Gelandet. Fliege jetzt einen Mond an oder weiter zum Shop.",color=Haze,fontSize=13.sp,lineHeight=17.sp)
+                    if(o.landed)Text("Noch einen Mond besuchen oder weiter zum Shop?",color=Haze,fontSize=13.sp,lineHeight=17.sp)
                     else Action("Landen",vm.hasGame && !vm.busy,Iris,23) { go { vm.enter() } }
                 } else {
                     val m=b.moons[k]
@@ -281,15 +281,15 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
                     }
                     if(!tight)Text(spec.game.text,color=Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                     when {
-                        o.moon==k->Text("Diesen Mond hast du schon besucht.",color=Haze,fontSize=13.sp)
-                        o.moon>=0->Text("Der Treibstoff reichte nur für einen Mond.",color=Haze,fontSize=13.sp)
+                        o.moon==k->Text("Schon besucht",color=Haze,fontSize=13.sp)
+                        o.moon>=0->Text("Nur ein Mond je Planet",color=Haze,fontSize=13.sp)
                         else->Action("Mond anfliegen",!vm.busy,Iris,23) { go { vm.visitMoon(k) } }
                     }
                 }
             }
         }
         when {
-            o.landed->Ghost("Weiterfliegen",G.SHOP,Sea,!vm.busy && !flight.isRunning,Modifier.testTag("orbit-leave"),note=if(o.moon>=0)null else if(tight)"Im Shop alles −1 Funken" else "Ohne Mond: im Shop alles 1 Funken billiger") { vm.leaveOrbit() }
+            o.landed->Ghost("Weiterfliegen",G.SHOP,Sea,!vm.busy && !flight.isRunning,Modifier.testTag("orbit-leave"),note=if(o.moon>=0)null else if(tight)"Im Shop alles −1 Funken" else "Ohne Mond ist im Shop alles 1 Funken billiger") { vm.leaveOrbit() }
         }
     }
 }
@@ -370,7 +370,7 @@ internal fun blitzCards(items:List<Entry>,seed:Int):List<Triple<String,String,Bo
 private fun Voyage.rewardChips(score:Int):List<String> {
     val paid=withMoonReward(score)
     return buildList {
-        if(paid.hulls>hulls)add("+1 Hülle")
+        if(paid.hulls>hulls)add("+1 Leben")
         if(paid.stars!=stars)add(if(moonHere.level==3)"2 Sternkarten" else "Sternkarte")
         if(paid.modules!=modules)add(Moon.WORKSHOP.reward(moonHere.level))
         if(paid.funds>funds)add("+${paid.funds-funds} Funken")

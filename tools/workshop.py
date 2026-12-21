@@ -237,35 +237,53 @@ def workshop(add, units):
                       f'Das ist nur der Änderungsbetrag von {pct} %, nicht der neue Planwert.'])
 
 
-def transfer(add,tag,module,concepts,authored,overlaps,scenes,instruction,gapped=()):
-    # Per workplace concept: one pair of practice cases (X), an authored transfer case where one
+def couple_task(add,tag,module,concepts,overlaps,couples,i):
+    """Two answers that belong together, such as assets and liabilities. The wrong options are a couple as well,
+    so recognising a couple is not enough: the clues decide which one is meant."""
+    names=[concept[0][0] for concept in concepts]
+    couple=couples[names[i]]
+    solution=[names.index(term) for term in couple.terms]
+    clash=overlaps.get(tag,set())
+    fits=lambda k:k not in solution and not any(frozenset((k,s)) in clash for s in solution)
+    others=[pair for pair in dict.fromkeys(c.terms for c in couples.values()) if all(fits(names.index(t)) for t in pair)]
+    rng=random.Random(f'{tag}-{i}-couple')
+    second=i!=min(solution)
+    if others:
+        # Both tasks of a couple stand against different couples where the topic has enough of them.
+        rest=[names.index(t) for t in others[(min(solution)+second)%len(others)]]
+    else:
+        rest=rng.sample([k for k in range(12) if fits(k)],2)
+    order=solution+rest
+    assert len(set(order))==4,(tag,i)
+    first,last=(concepts[k][0] for k in solution)
+    add(f'{tag}-X{i}',module,'multi',3,couple.prompt(int(second)),
+        first[0]+' · '+last[0],'\n\n'.join(term_feedback(concepts[k]) for k in solution),
+        choices=[names[k] for k in order],groups=[first,last],
+        pattern='pair-example',option_feedback=[term_feedback(concepts[k], example=False) for k in order])
+
+
+def transfer(add,tag,module,concepts,authored,overlaps,scenes,couples,gapped=()):
+    # Per workplace concept: one task on its couple (X), an authored transfer case where one
     # exists (Y) and one answer without options (H, U or a hand-written gap). Definitions come from G.
+    names=[concept[0][0] for concept in concepts]
     paired=set()
     for i,(aliases,meaning,case) in enumerate(concepts):
         rng=random.Random(f'{tag}-{i}')
         target,other,wrong,spare=[i]+rng.sample([k for k in range(12) if k!=i],3)
-        # Y asks for the target alone, X for target and partner: no option may overlap a solution.
+        # No option of the transfer case may overlap its solution.
         other,=clean(tag,overlaps,[target],[other],f'{tag}-{i}-partner',taken=[wrong,spare])
         if tuple(sorted((i,other))) in paired:
-            # The reverse pair would ask the same two terms again. Pick a partner not yet paired with i.
             fresh=[k for k in range(12) if k not in (i,other,wrong,spare) and tuple(sorted((i,k))) not in paired
                    and frozenset((i,k)) not in overlaps.get(tag,set())]
             other=random.Random(f'{tag}-{i}-repartner').choice(fresh)
         wrong,spare=clean(tag,overlaps,[target,other],[wrong,spare],f'{tag}-{i}-clean')
         order=[target,other,wrong,spare]
         assert len(set(order))==4
-        labels=[concepts[k][0][0] for k in order]
-        b=concepts[other][0]
+        paired.add(tuple(sorted((i,other))))
+        labels=[names[k] for k in order]
         scene=scenes[aliases[0]]
-        assert scene.partner == b[0], (tag, i, scene.partner, b[0])
-        distractor=concepts[wrong][0][0]
-        why = '\n\n'.join(term_feedback(concepts[k]) for k in (i, other))
-        pair=tuple(sorted((i,other)))
-        assert pair not in paired, (tag, i)
-        paired.add(pair)
-        add(f'{tag}-X{i}',module,'multi',3,scene.pair(instruction,i),
-            aliases[0]+' · '+b[0],why,choices=labels,groups=[aliases,b],
-            pattern='pair-example',option_feedback=[term_feedback(concepts[k], example=False) for k in order])
+        distractor=names[wrong]
+        couple_task(add,tag,module,concepts,overlaps,couples,i)
         code=f'{tag}-Y{i}'
         # Only hand-written transfer cases. Generated rewordings would repeat the definition item G.
         prompt=authored.pop(code, None)

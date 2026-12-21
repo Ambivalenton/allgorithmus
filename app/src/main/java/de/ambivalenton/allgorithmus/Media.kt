@@ -220,9 +220,9 @@ internal fun mediumColors(tint:Color):List<Color> {
 private fun metal(c:Color)=Brush.verticalGradient(listOf(lerp(Color(0xffe9edf5),c,.18f).copy(.62f),lerp(Color(0xff9aa3b5),c,.12f).copy(.5f)))
 
 /** The printed parts of a medium: contacts, plugs, shutters, holes and the dark label field the name sits on. */
-private fun DrawScope.details(m:Medium,w:Float,h:Float,c:List<Color>,e:Float) {
+private fun DrawScope.details(m:Medium,w:Float,h:Float,c:List<Color>,e:Float,shade:Float) {
     val u=1.dp.toPx()
-    val field=Color(0xff0a0e1a).copy(.58f)
+    val field=Color(0xff0a0e1a).copy(shade)
     val edge=Color.White.copy(.1f)
     val gold=lerp(c[1],Color.White,.55f).copy(.32f+.12f*e)
     fun sticker() {
@@ -274,10 +274,182 @@ private fun DrawScope.details(m:Medium,w:Float,h:Float,c:List<Color>,e:Float) {
 }
 
 /**
+ * How light moves over an ordinary medium. Each rarity has its own shimmer: plain plastic for the common one, cut
+ * glass for the rare, flowing silk for the epic and brushed metal for the legendary.
+ */
+private fun DrawScope.sheen(rarity:Rarity,c:List<Color>,t:Float,e:Float,seed:Int) {
+    val W=size.width;val H=size.height
+    val mid=Offset(W/2,H/2)
+    fun band(at:Float,wide:Float,colour:Color) {
+        val x=W*(at*1.8f-.4f)
+        drawRect(Brush.horizontalGradient(listOf(Color.Transparent,colour,Color.Transparent),x-W*wide,x+W*wide),
+            Offset(-W,-H),Size(3*W,3*H),blendMode=BlendMode.Screen)
+    }
+    val glide=((t*.045f+seed*.13f)%1f)
+    when(rarity) {
+        Rarity.COMMON->rotate(-28f,mid) { band(glide,.18f,Color.White.copy(.13f*e)) }
+        Rarity.RARE->rotate(-28f,mid) {
+            // Two reflections close together, the second one thin and bright, as on the edge of a pane.
+            band(glide,.2f,lerp(c[1],Color.White,.3f).copy(.42f*e))
+            band(glide+.13f,.045f,Color.White.copy(.6f*e))
+        }
+        Rarity.EPIC->silk(c,t,e,seed)
+        Rarity.LEGENDARY->{
+            // Fine strokes of brushed metal; a wide warm light travels across them.
+            for(i in 0 until 26) {
+                val y=H*(i+hash(i,seed))/26f
+                drawLine(Color.White.copy((.05f+.13f*hash(i+40,seed))*e),Offset(0f,y),Offset(W,y),1f)
+            }
+            rotate(-32f,mid) {
+                band(((t*.07f+seed*.13f)%1f),.3f,lerp(c[1],Color.White,.45f).copy(.62f*e))
+                band(((t*.07f+seed*.13f)%1f),.06f,Color.White.copy(.55f*e))
+            }
+        }
+    }
+}
+
+/** Broad folds of light that wander through each other. */
+private fun DrawScope.silk(c:List<Color>,t:Float,e:Float,seed:Int) {
+    val W=size.width;val H=size.height
+    val fold=Path()
+    for(k in 0 until 4) {
+        val base=H*(.08f+.28f*k)
+        fold.rewind()
+        for(i in 0..18) {
+            val u=i/18f
+            val y=base+H*(.11f*sin(5.2f*u+t*.42f+k*1.7f+seed)+.05f*sin(9f*u-t*.31f+k))
+            if(i==0)fold.moveTo(0f,y) else fold.lineTo(W*u,y)
+        }
+        drawPath(fold,lerp(c[k%3],Color.White,.35f).copy(.3f*e),style=Stroke(H*.15f),blendMode=BlendMode.Screen)
+        drawPath(fold,Color.White.copy(.42f*e),style=Stroke(H*.012f),blendMode=BlendMode.Screen)
+    }
+}
+
+/** The four special finishes. Each fills the whole medium, always in the colour of its rarity. */
+private fun DrawScope.surface(edition:Edition,c:List<Color>,t:Float,e:Float,seed:Int) {
+    val W=size.width;val H=size.height
+    val mid=Offset(W/2,H/2)
+    val deep=Color(0xff05070d)
+    when(edition) {
+        Edition.NONE->Unit
+        Edition.CHROME->{
+            // Polished metal mirrors a bright sky above a dark horizon. The mirrored line bends and sways like on a curved body.
+            val tone=c[0]
+            val sky=listOf(lerp(tone,Color.White,.92f),lerp(tone,Color.White,.45f),tone,lerp(tone,deep,.35f))
+            val ground=listOf(lerp(tone,deep,.88f),lerp(tone,deep,.5f),lerp(tone,Color.White,.2f),lerp(tone,Color.White,.8f))
+            drawRect(Brush.verticalGradient(sky,0f,H*.56f))
+            val line=Path()
+            for(k in 0 until 2) {
+                line.rewind()
+                val at=if(k==0).5f else .82f
+                for(i in 0..20) {
+                    val u=i/20f
+                    val y=H*(at+.075f*sin(3.6f*u+t*.5f+seed+k*2f)+.03f*sin(8.2f*u-t*.36f+k))
+                    if(i==0)line.moveTo(0f,y) else line.lineTo(W*u,y)
+                }
+                line.lineTo(W,H);line.lineTo(0f,H);line.close()
+                drawPath(line,if(k==0)Brush.verticalGradient(ground,H*.42f,H*.9f)
+                    else Brush.verticalGradient(listOf(lerp(tone,deep,.7f),tone,lerp(tone,Color.White,.6f)),H*.76f,H))
+            }
+            val x=W*(((t*.06f+seed*.13f)%1f)*1.8f-.4f)
+            rotate(-24f,mid) {
+                drawRect(Brush.horizontalGradient(listOf(Color.Transparent,Color.White.copy(.85f*e),Color.Transparent),x-W*.11f,x+W*.11f),
+                    Offset(-W,-H),Size(3*W,3*H))
+            }
+        }
+        Edition.NEBULA->{
+            // A window into space: gas in the rarity colour turns slowly round a bright core, stars shine through.
+            drawRect(lerp(deep,c[0],.1f))
+            rotate(t*4f+seed*20f,mid) {
+                for(k in 0 until 5) {
+                    val a=k*1.2566f
+                    val far=max(W,H)*(.24f+.08f*sin(t*.35f+k))
+                    val o=mid+Offset(cos(a)*far,sin(a)*far)
+                    val r=max(W,H)*(.34f+.06f*sin(t*.27f+k*2f))
+                    withTransform({ rotate(a*57.3f+60f,o);scale(1.35f,.62f,o) }) {
+                        drawCircle(Brush.radialGradient(listOf(lerp(c[k%4],Color.White,.2f).copy(e),c[k%4].copy(.42f*e),Color.Transparent),o,r),r,o,blendMode=BlendMode.Screen)
+                    }
+                }
+            }
+            for(i in 0 until 16) {
+                val a=.35f+.65f*(.5f+.5f*sin(t*(.8f+hash(i,seed))+i*2.1f))
+                drawCircle(Color.White.copy(a*e),(.35f+.75f*hash(i+9,seed)).dp.toPx(),Offset(W*hash(i,seed),H*hash(i+31,seed)))
+            }
+        }
+        Edition.AURORA->{
+            // Curtains of light hang in a dark sky, green at the foot like the real ones and in the rarity colour above.
+            drawRect(Brush.verticalGradient(listOf(lerp(deep,c[0],.34f),lerp(deep,c[0],.08f))))
+            val foot=Color(0xff5dffb0)
+            for(k in 0 until 3) {
+                val n=54
+                for(i in 0 until n) {
+                    val u=(i+.5f)/n
+                    val fold=sin(6.3f*u+t*(.5f+.13f*k)+k*2.1f+seed)
+                    val low=H*(.62f+.13f*k-.12f*k*k/2f+.11f*fold+.04f*sin(13f*u-t*.6f))
+                    val tall=H*(.5f+.13f*sin(4.4f*u-t*.41f+k))
+                    val glow=(.38f+.46f*(.5f+.5f*sin(9.4f*u+t*.9f+k*1.3f)))*e
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent,.45f to lerp(c[0],c[1],u).copy(.6f*glow),
+                        .82f to lerp(foot,c[0],.25f).copy(glow),1f to Color.Transparent,startY=low-tall,endY=low+H*.05f),
+                        Offset(W*i/n,low-tall),Size(W/n+.5f,tall+H*.05f),blendMode=BlendMode.Screen)
+                }
+            }
+        }
+        Edition.ANTIMATTER->{
+            // The opposite of light: rings of it fall inwards and vanish in a black core.
+            drawRect(Color.Black)
+            val far=max(W,H)*.78f
+            for(k in 0 until 6) {
+                val p=1f-((t*.09f+k/6f+seed*.07f)%1f)
+                val r=far*p*p+1f
+                val a=(sin(p*PI.toFloat())*.9f).coerceAtLeast(0f)*e
+                drawCircle(Brush.sweepGradient(listOf(Color.White.copy(a),c[0].copy(a*.5f),Color.Transparent,c[1].copy(a*.7f),Color.White.copy(a)),mid),
+                    r,mid,style=Stroke((.8f+2.4f*p).dp.toPx()))
+            }
+            drawCircle(Brush.radialGradient(0f to Color.Black,.6f to Color.Black,1f to Color.Transparent,center=mid,radius=W*.3f),W*.3f,mid)
+        }
+    }
+}
+
+/**
+ * The light on the edge. A special finish keeps a bright, steady edge. Every upgrade adds a drop of light that runs
+ * round the medium and draws a tail; five of them close to a full ring, further levels only make it brighter.
+ */
+private fun DrawScope.rimLight(o:Contour,edition:Edition,upgrades:Long,c:List<Color>,t:Float,e:Float,seed:Int) {
+    if(edition==Edition.NONE && upgrades<=0)return
+    val u=1.dp.toPx()
+    val white=lerp(c[1],Color.White,.72f)
+    fun stretch(from:Float,length:Float,colour:Color,width:Float) {
+        val steps=26
+        for(i in 0 until steps) {
+            val k=i/steps.toFloat()
+            fun at(f:Float):Offset {
+                val s=((from-f*length)%1f+1f)%1f*POINTS
+                val a=s.toInt()%POINTS;val b=(a+1)%POINTS;val m=s-s.toInt()
+                return Offset(o.x[a]+(o.x[b]-o.x[a])*m,o.y[a]+(o.y[b]-o.y[a])*m)
+            }
+            drawLine(colour.copy(alpha=colour.alpha*(1f-k)*(1f-k)),at(k),at(k+1f/steps),width*(1f-.6f*k),androidx.compose.ui.graphics.StrokeCap.Round)
+        }
+    }
+    if(edition!=Edition.NONE) {
+        stretch(t*.05f+seed*.1f,.5f,white.copy(.9f*e),1.7f*u)
+        stretch(t*.05f+seed*.1f+.5f,.5f,white.copy(.9f*e),1.7f*u)
+    }
+    if(upgrades>0) {
+        val drops=min(upgrades,5L).toInt()
+        val power=(1f+(upgrades-5).coerceIn(0,20)*.04f)
+        for(k in 0 until drops) {
+            val head=t*.085f+k/drops.toFloat()+seed*.17f
+            stretch(head,.2f,c[0].copy(.34f*e),6f*u*power)
+            stretch(head,.2f,white.copy(e),2.1f*u*power)
+        }
+    }
+}
+
+/**
  * Draws a medium behind the content: a faint glow, the liquid outline filled with slow light in the family colours,
  * its printed details, a light that follows the finger, a ripple from the touch and a luminous rim.
  */
-private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,ring:Brush?,seed:Int,liquid:Liquid):Modifier=composed {
+private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,rarity:Rarity,edition:Edition,upgrades:Long,seed:Int,liquid:Liquid):Modifier=composed {
     val clock=LocalNebula.current
     // A reroll can replace a USB drive by a microSD at exactly the same measured size.
     val skin=remember(m,androidx.compose.ui.platform.LocalDensity.current.density) { Skin() }
@@ -312,13 +484,14 @@ private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,ring:Brush
                 drawCircle(Brush.radialGradient(listOf(cc.copy(.7f*e),cc.copy(.26f*e),Color.Transparent),Offset(cx,cy),r),r,Offset(cx,cy),
                     blendMode=BlendMode.Screen)
             }
-            // A band of light sweeps slowly across, like a reflection on plastic.
-            val sweep=((t*.045f+seed*.13f)%1f)*1.8f-.4f
-            withTransform({ rotate(-28f,Offset(W/2,H/2)) }) {
-                drawRect(Brush.horizontalGradient(listOf(Color.Transparent,Color.White.copy(.13f*e),Color.Transparent),
-                    W*sweep-W*.18f,W*sweep+W*.18f),Offset(-W,-H),Size(3*W,3*H))
-            }
-            translate(left,top) { details(m,w,h,c,e) }
+            if(edition==Edition.NONE)sheen(rarity,c,t,e,seed) else surface(edition,c,t,e,seed)
+            translate(left,top) { details(m,w,h,c,e,when {
+                // The dark label steps back where the finish behind it is dark enough to carry the sign.
+                edition==Edition.CHROME->.46f
+                edition!=Edition.NONE->.16f
+                rarity==Rarity.COMMON->.58f
+                else->.4f
+            }) }
             drawRect(Brush.verticalGradient(listOf(Color.White.copy(.12f),Color.Transparent),0f,H*.28f))
             // A soft light gathers where the finger rests.
             val touch=liquid.touch.value
@@ -338,9 +511,10 @@ private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,ring:Brush
                     outer,liquid.ringAt,blendMode=BlendMode.Screen)
             }
         }
-        val rim=ring ?: Brush.linearGradient(listOf(lerp(c[0],Color.White,.25f).copy(.9f*e),c[2].copy(.45f*e),c[1].copy(.85f*e),c[3].copy(.4f*e)),
+        val rim=Brush.linearGradient(listOf(lerp(c[0],Color.White,.25f).copy(.9f*e),c[2].copy(.45f*e),c[1].copy(.85f*e),c[3].copy(.4f*e)),
             Offset(size.width*(.5f+.5f*sin(t*.25f)),0f),Offset(size.width*(.5f-.5f*sin(t*.25f)),size.height))
-        drawPath(path,rim,style=Stroke((if(ring!=null)2f else 1.2f)*u))
+        drawPath(path,rim,style=Stroke(1.2f*u))
+        rimLight(contour,edition,upgrades,c,t,e,seed)
     }
 }
 
@@ -372,7 +546,7 @@ internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,te
  * colour of the format it works on, or silver when it is neutral. The full name ("Taschenrechner-Modul") is in the
  * description for TalkBack and in the detail sheet. [status] is an optional small line.
  */
-@Composable fun MediumTile(def:ModuleDef,modifier:Modifier=Modifier,off:Boolean=false,ring:Brush?=null,
+@Composable fun MediumTile(def:ModuleDef,modifier:Modifier=Modifier,off:Boolean=false,edition:Edition=Edition.NONE,
     counter:Int=0,status:Pair<String,Color>?=null,upgrades:Long=0) {
     val m=def.family.medium
     val color=tint(def)
@@ -380,8 +554,8 @@ internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,te
     val liquid=rememberLiquid()
     val sign=lerp(color,Color.White,.12f)
     Box(modifier.size(TileWidth,TileHeight).jelly(liquid,.55f).liquidTouch(liquid)
-        .medium(m,colors,!off,ring,seedOf(def.key),liquid).graphicsLayer { alpha=if(off).55f else 1f }
-        .semantics { contentDescription=def.label+", "+def.rarity.title+", Ausbau "+upgrades+(status?.let { ", "+it.first } ?: "") },contentAlignment=Alignment.Center) {
+        .medium(m,colors,!off,def.rarity,edition,upgrades,seedOf(def.key),liquid).graphicsLayer { alpha=if(off).55f else 1f }
+        .semantics { contentDescription=def.label+", "+def.rarity.title+(if(edition!=Edition.NONE)", "+edition.title else "")+(if(upgrades>0)", Stufe $upgrades" else "")+(status?.let { ", "+it.first } ?: "") },contentAlignment=Alignment.Center) {
         val (bw,bh)=m.body
         val l=m.label
         when(m) {
@@ -406,8 +580,14 @@ internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,te
                 }
             }
         }
-        if(upgrades>0)Text("↑$upgrades",Modifier.align(Alignment.BottomStart).background(color,CircleShape).padding(horizontal=4.dp),
-            Color(0xff15132a),fontSize=10.sp,fontWeight=FontWeight.Bold,maxLines=1,style=digits)
+        // The level sits in a dark drop on the lower edge, held by the same light that runs round the rim.
+        if(upgrades>0)Text("$upgrades",Modifier.align(Alignment.BottomCenter).offset(y=(-(TileHeight.value-bh)/2+7).dp)
+            .drawBehind {
+                val r=CornerRadius(size.height/2)
+                drawRoundRect(Color(0xff0a0e1a),cornerRadius=r)
+                drawRoundRect(Brush.verticalGradient(listOf(lerp(colors[0],Color.White,.55f),colors[0].copy(.6f))),cornerRadius=r,style=Stroke(1.2.dp.toPx()))
+            }.padding(horizontal=6.dp),
+            lerp(color,Color.White,.6f),fontSize=10.sp,lineHeight=14.sp,fontWeight=FontWeight.Bold,maxLines=1,style=digits)
         if(counter>0)Text("+$counter",Modifier.align(Alignment.TopEnd).offset(4.dp,(-2).dp).background(Honey,CircleShape).padding(horizontal=4.dp),
             Ink,fontSize=9.sp,fontWeight=FontWeight.Bold,style=digits)
     }

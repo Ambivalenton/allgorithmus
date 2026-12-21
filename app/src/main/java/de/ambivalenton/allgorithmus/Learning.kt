@@ -6,8 +6,18 @@ import kotlin.random.Random
 
 const val DAY = 86_400_000L
 enum class Kind(val title:String) {
-    SINGLE("Eine Antwort"), MULTI("Mehrfachwahl"), TERM("Lückentext"), NUMBER("Rechnen"), TEXT("Offener Fall")
+    SINGLE("Eine Antwort"), MULTI("Mehrfachwahl"), TERM("Lückentext"), NUMBER("Rechnen"), TEXT("Offener Fall"),
+    TRUTH("Wahr oder falsch"), RUSH("Fragenhagel")
 }
+/** One question of a quick round: two answers, one of them right. */
+data class Rapid(val prompt:String,val right:String,val wrong:String)
+const val RUSH_SECONDS=10
+/** Right answers a printed card and the goal assume. */
+const val RUSH_PAR=4
+/** The card of a quick round for [subject]. The questions come from the rush table while the clock runs. */
+fun shower(subject:String)=Exercise("hagel-$subject",subject,"Fragenhagel","",0,"","hagel","hagel-$subject","hagel",1,Kind.RUSH,
+    "$RUSH_SECONDS Sekunden, so viele Fragen wie möglich","","")
+
 /** Five task levels: recall, understanding, application, analysis of a case, evaluation of alternatives. */
 val LevelNames=listOf("Einstieg","Grundlagen","Anwendung","Analyse","Bewertung")
 
@@ -24,8 +34,10 @@ data class Exercise(
         .take(4).joinToString(" ").lowercase()
     val choice get()=options.isNotEmpty()
     val open get()=kind==Kind.TEXT
+    /** Statements and quick rounds are always tapped, everything without options is always typed. */
+    fun writes(recall:Boolean)=kind!=Kind.TRUTH && kind!=Kind.RUSH && (!choice || recall)
     val seconds=when(kind) {
-        Kind.NUMBER->65; Kind.TEXT->105; Kind.MULTI->40; Kind.TERM->28; Kind.SINGLE->22
+        Kind.NUMBER->65; Kind.TEXT->105; Kind.MULTI->40; Kind.TERM->28; Kind.SINGLE->22; Kind.TRUTH->14; Kind.RUSH->RUSH_SECONDS
     }+prompt.length/6+4*(level-1)+(if(dossier!=null)40 else if(exhibit!=null)18 else 0)
     val calculation=kind==Kind.NUMBER || skill.startsWith("fall.") || (choice && decimal(solution)!=null)
     val focus get()=if(field==0)exam else "$exam · LF $field"
@@ -125,6 +137,8 @@ fun evaluate(q:Exercise,raw:String,picks:Set<Int> = emptySet()):Grade {
     if(raw.isBlank())return Grade(0)
     return when(q.kind) {
         Kind.NUMBER->check(decimal(raw,q.unit)?.let { abs(it-q.solution.toDouble())<=q.tolerance+1e-9 }==true)
+        Kind.TRUTH->check(raw.trim().equals(q.solution,true))
+        Kind.RUSH->Grade(0)
         Kind.TERM->check((q.aliases+q.solution).any { matches(raw,it,emptySet()) })
         Kind.SINGLE,Kind.MULTI-> {
             if(q.calculation && q.right.size==1 && decimal(q.solution)!=null && decimal(raw)!=null)
@@ -178,11 +192,14 @@ private data class Observation(val q:Exercise,val a:Attempt) {
  * Learner state. [brain] (FSRS, Elo, mixer) schedules and selects. The small legacy network is
  * replayed causally as before, but only as a shadow forecast for the diagnosis screen.
  */
-class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>,previous:Mind?,archive:Map<String,Attempt>,log:List<Attempt>) {
-    constructor(bank:List<Exercise>,history:List<Attempt>,archive:Map<String,Attempt> = emptyMap(),log:List<Attempt> = history):
-        this(bank,history,null,archive,log)
-    fun after(a:Attempt)=Mind(bank,(history+a).takeLast(4096),this,emptyMap(),emptyList())
-    val byId:Map<String,Exercise> =previous?.byId ?: bank.associateBy { it.id }
+class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>,previous:Mind?,archive:Map<String,Attempt>,log:List<Attempt>,
+                               showers:List<Exercise>) {
+    /** [showers] are the quick rounds, one per subject. They can be dealt but never enter the learning plan. */
+    constructor(bank:List<Exercise>,history:List<Attempt>,archive:Map<String,Attempt> = emptyMap(),log:List<Attempt> = history,showers:List<Exercise> = emptyList()):
+        this(bank,history,null,archive,log,showers)
+    fun after(a:Attempt)=Mind(bank,(history+a).takeLast(4096),this,emptyMap(),emptyList(),showers)
+    val showers:List<Exercise> =showers
+    val byId:Map<String,Exercise> =previous?.byId ?: (bank+showers).associateBy { it.id }
     val brain:Brain =previous?.brain?.copy()?.also { b-> history.lastOrNull()?.let { a->byId[a.id]?.let { b.observe(it,a) } } }
         ?: Brain.replay(byId,log)
     val last:Map<String,Attempt> =if(previous==null)archive+history.associateBy {it.id}

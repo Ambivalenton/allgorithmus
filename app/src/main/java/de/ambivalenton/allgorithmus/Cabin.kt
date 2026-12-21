@@ -37,7 +37,7 @@ data class Filter(val mode:Mode=Mode.ADAPT,val paper:String="",val focus:Gap?=nu
     /** A fresh selection that keeps the personal settings. */
     fun reset()=Filter(count=count,pace=pace,recall=recall,games=games)
     fun pool(mind:Mind,marks:Set<String>):List<Exercise> {
-        val matches=mind.bank.filter { q->
+        val matches=(if(Kind.RUSH in kinds)mind.bank+mind.showers else mind.bank).filter { q->
             (!visual || q.exhibit!=null || q.dossier!=null) && (focus?.fits(q)!=false) &&
             area(q) && (topics.isEmpty() || q.topic in topics) &&
             (kinds.isEmpty() || q.kind in kinds) && (levels.isEmpty() || q.level in levels) &&
@@ -98,6 +98,9 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var settingsWanted by mutableStateOf(false)
     fun openSettings() { profilePage=3;settingsWanted=true }
     private var base=listOf<Exercise>()
+    /** The questions of the quick rounds, per subject. */
+    internal var rapid=emptyMap<String,List<Rapid>>()
+        private set
     val hasGame get()=base.isNotEmpty()
     private val io=Dispatchers.IO.limitedParallelism(1)
     val goals get()=Goals(state.meta.ap1,state.meta.ap2)
@@ -121,6 +124,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     }
     fun load()=work {
         base=withContext(io) { bundled(getApplication()) }
+        rapid=withContext(io) { showers(getApplication()) }
         reload()
         val saved=withContext(io){ledger.read()}
         val missing=saved.round?.ids?.any { it !in mind.byId }==true
@@ -139,7 +143,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
             val log=ledger.log().filter { it.id in enabled }
             val attempts=log.takeLast(4096)
             val archive=if(log.size>attempts.size)log.associateBy {it.id} else emptyMap()
-            all to Mind(rows,attempts,archive,log)
+            all to Mind(rows,attempts,archive,log,rapid.keys.sorted().map(::shower))
         }
         packs=all
         mind=brain
@@ -215,7 +219,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val base=state.voyage!!
         val v=if(site>=0 && base.stop<2 && base.site!=site)base.select(site) else base
         val next=prepare(v)
-        require(next.fight!!.hand.isNotEmpty()){"Dieser Flug braucht den KDM-Katalog."}
+        require(next.fight!!.hand.isNotEmpty()){"Der Fragenkatalog fehlt."}
         commit(state.copy(voyage=next))
     }
     /** Places a prepared run on the table. Used by tests and for restoring a shared seed. */
@@ -232,7 +236,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val card=v.fight!!.activeCard!!
         val q=mind.byId.getValue(card.id)
         val p=mind.brain.forecast(q,System.currentTimeMillis(),card.format.typed).mix
-        val typed=if(card.format.typed || !q.choice)setOf(0) else emptySet()
+        val typed=if(q.writes(card.format.typed))setOf(0) else emptySet()
         val clock=v.clockFor(q)
         val seed=v.seed xor (v.fights*7919) xor card.uid
         commit(state.copy(voyage=v,round=Round(listOf(q.id),seed,true,typed,listOf(clock),options=if(p<.45)3 else 4,
@@ -300,16 +304,23 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val rows=withContext(io) {
             if(repeat!=null)repeat.mapNotNull { mind.byId[it] }
             else {
-                val pool=f.pool(mind,state.marks)
-                if(f.mode==Mode.CASE && pool.isNotEmpty()) {
+                val all=f.pool(mind,state.marks)
+                val showers=all.filter { it.kind==Kind.RUSH }.shuffled(Random(seed))
+                val pool=all-showers.toSet()
+                // Next to other questions about every fifth place is a quick round.
+                if(showers.isNotEmpty()) {
+                    val n=if(pool.isEmpty())min(f.count,showers.size) else min((f.count/5).coerceAtLeast(1),showers.size)
+                    val others=if(pool.isEmpty() || f.count<=n)emptyList() else variedQuestions(pool.shuffled(Random(seed)),f.count-n)
+                    (others+showers.take(n)).shuffled(Random(seed))
+                } else if(f.mode==Mode.CASE && pool.isNotEmpty()) {
                     val group=pool.groupBy { it.family }.values.toList().random(Random(seed)).sortedBy { it.id }
                     group.take(group.roundSize(f.count))
                 } else if(f.mode==Mode.ADAPT)mind.plan(pool,f.count,seed,System.currentTimeMillis(),recall=f.recall,course=f.guided,goals=goals)
                 else variedQuestions(pool.shuffled(Random(seed)),f.count)
             }
         }
-        require(rows.isNotEmpty()){"Die Filter treffen auf keine Aufgabe zu."}
-        val typed=rows.indices.filter { !rows[it].choice || f.recall }.toSet()
+        require(rows.isNotEmpty()){"Dazu gibt es keine Fragen."}
+        val typed=rows.indices.filter { rows[it].writes(f.recall) }.toSet()
         // Mixed: about one game after every four questions, never before the first one.
         val many=maxOf(1,rows.size/4)
         val breaks=if(repeat==null && f.games==Games.MIXED && rows.size>=2)(1..many).map { k->k*rows.size/(many+1) }.filter { it>0 }.distinct()
@@ -326,7 +337,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val f=filter
         val rows=ids.mapNotNull { mind.byId[it] }
         require(rows.isNotEmpty()){"Noch keine Aufgaben verfügbar."}
-        val typed=rows.indices.filter { !rows[it].choice || f.recall }.toSet()
+        val typed=rows.indices.filter { rows[it].writes(f.recall) }.toSet()
         commit(state.copy(round=Round(rows.map { it.id },Random.nextInt(),false,typed,rows.mapIndexed { i,q->f.clock(q,i in typed) },
             label="Blitzrunde")))
     }
@@ -340,7 +351,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         require(state.round?.game!=true)
         val seed=Random.nextInt()
         val rows=withContext(io) {
-            val pool=mind.bank.filter { q->q.dossier==null && !q.id.startsWith("local-") && area.fits(q) }
+            val pool=mind.bank.filter { q->q.dossier==null && q.kind!=Kind.TRUTH && !q.id.startsWith("local-") && area.fits(q) }
             mind.plan(pool,area.count,seed,System.currentTimeMillis(),goals=goals)
         }
         require(rows.isNotEmpty()){"Für diesen Prüfungsbereich fehlen Aufgaben."}
@@ -388,6 +399,24 @@ class Cabin(app:Application):AndroidViewModel(app) {
         }
         finish(r,q,grade,raw,picks,written,ms,certainty,expired)
     }
+    /**
+     * The result of a quick round. More right than wrong answers count as solved. It never enters the learning
+     * profile, because a guess between two answers says little about a single concept.
+     */
+    fun shower(r:Round,result:Shower)=work {
+        if(state.round!=r || r.feedback || r.done)return@work
+        val q=mind.byId.getValue(r.current!!)
+        val score=if(result.solved)100 else 0
+        val now=state.voyage
+        val v=if(r.game && now!=null)now.showered(result.hits).resolve(q,score) else now
+        val day=java.time.LocalDate.now().toEpochDay()
+        val newDay=result.hits+result.missed.size>0 && day !in state.days
+        val ms=RUSH_SECONDS*1000L
+        commit(state.copy(voyage=v,days=if(newDay)state.days+day else state.days,
+            round=r.copy(record=v!=null && r.game && thrust(v.score)>state.high,newDay=newDay,results=r.results+score,feedback=true,
+                answer=result.encode(),spent=ms,elapsed=r.elapsed+ms)))
+        if(newDay)LearningReminder.clearNotification(getApplication())
+    }
     fun rate(points:Int)=work {
         val r=state.round ?: return@work
         if(!r.rating)return@work
@@ -434,7 +463,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val id=r.ids[i]
         val q=mind.byId[id]
         val first=r.ids.indexOf(id)==i
-        val again=!r.game && r.exam.isBlank() && q!=null && !q.open && r.results.last()<100 && first && r.extra<3 &&
+        val again=!r.game && r.exam.isBlank() && q!=null && !q.open && q.kind!=Kind.RUSH && r.results.last()<100 && first && r.extra<3 &&
             id !in r.ids.drop(i+1)
         if(!again)return r
         return r.copy(ids=r.ids+id,clocks=r.clocks+r.clock,typed=if(i in r.typed)r.typed+r.ids.size else r.typed,extra=r.extra+1)

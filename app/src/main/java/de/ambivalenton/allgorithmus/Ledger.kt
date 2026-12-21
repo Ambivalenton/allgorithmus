@@ -78,7 +78,7 @@ fun Save.json()=JSONObject().put("voyage",voyage?.let { store.encodeToString(Voy
     .put("marks",JSONArray(marks.toList())).put("calm",calm).put("look",look.name).put("days",JSONArray(days.toList()))
     .put("ranking",JSONArray(ranking.map {JSONArray(listOf(it.id,it.pilot,it.sector,it.points.toString(),it.at))}))
     .put("meta",store.encodeToString(Meta.serializer(),meta)).toString()
-const val REBUILT="Die Sternenreise wurde komplett neu gebaut. Dein alter Flug ist beendet, Rangliste und Rekord bleiben erhalten."
+const val REBUILT="Die Reise wurde neu gebaut. Deine alte Reise ist beendet, Rangliste und Rekord bleiben."
 fun decode(raw:String)=JSONObject(raw).run {
     val legacy=has("flight") && !isNull("flight")
     val meta=optString("meta","").takeIf { it.isNotBlank() }?.let { runCatching { store.decodeFromString(Meta.serializer(),it) }.getOrNull() } ?: Meta()
@@ -101,8 +101,20 @@ private fun JSONObject.exhibit():Exhibit {
         optJSONArray("columns")?.strings().orEmpty())
 }
 
-fun bundled(context:Context):List<Exercise> {
-    if("sample.db" !in context.assets.list("").orEmpty())return emptyList()
+/** The questions of the quick rounds, per subject. */
+fun showers(context:Context):Map<String,List<Rapid>> {
+    val db=catalogue(context) ?: return emptyMap()
+    return SQLiteDatabase.openDatabase(db.path,null,SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { sql->
+        sql.rawQuery("SELECT subject,prompt,right,wrong FROM rush",null).use { c->
+            buildMap<String,MutableList<Rapid>> {
+                while(c.moveToNext())getOrPut(c.getString(0)) { mutableListOf() }+=Rapid(c.getString(1),c.getString(2),c.getString(3))
+            }
+        }
+    }
+}
+
+private fun catalogue(context:Context):java.io.File? {
+    if("sample.db" !in context.assets.list("").orEmpty())return null
     val db=context.cacheDir.resolve("course-"+context.getString(R.string.release_name)+".db")
     synchronized(Ledger::class.java) {
         if(!db.exists()) {
@@ -111,6 +123,11 @@ fun bundled(context:Context):List<Exercise> {
             check(tmp.renameTo(db))
         }
     }
+    return db
+}
+
+fun bundled(context:Context):List<Exercise> {
+    val db=catalogue(context) ?: return emptyList()
     return SQLiteDatabase.openDatabase(db.path,null,SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { sql->
         sql.rawQuery("SELECT * FROM exercise ORDER BY id",null).use { c->
             buildList {

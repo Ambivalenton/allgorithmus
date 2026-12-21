@@ -15,7 +15,7 @@ Der Lernkern sitzt in [Memory.kt](../app/src/main/java/de/ambivalenton/allgorith
 5. **Kalibrieren.** Ein kleiner logistischer Mischer lernt nach jeder Antwort, wie stark er dieser Schätzung vertrauen kann, ob die Familie schon bekannt ist und ob frei geschrieben wurde. Er wird zu einem sinnvollen Ausgangswert hin gezogen, damit wenige Antworten ihn nicht verbiegen. Seine Prognose steuert die Auswahl und erscheint in der Diagnose.
 6. **Neuronales Netz als Zweitmeinung.** Das ursprüngliche Netz mit 20 Eingängen, zwölf verdeckten Neuronen und einem Ausgang läuft weiter mit. Es betrachtet bis zu 96 frühere, ähnliche Beobachtungen, lernt nach jeder Antwort und spielt ältere Beispiele erneut ein. Nach spätestens 512 Versuchen schiebt sich sein Fenster in Schritten von 128 Einträgen weiter. In der Simulation unten sagt es schlechter voraus als der Mischer und sogar schlechter als die bloße bisherige Trefferquote. Deshalb entscheidet es nichts. Es bleibt als Vergleichswert in der Diagnose, bis echte Verlaufsdaten ein anderes Bild zeigen.
 7. **Neue Inhalte entdecken.** Die erste Reise beginnt mit AP1. Im ungefilterten adaptiven Quiz und auf neuen Karten wächst der Anteil späterer Inhalte nach 80 verschiedenen AP1-Aufgaben. Ganzzahlig abgerundet ergibt sich der erste Prozentpunkt bei 85, 32 Prozent bei 240 und höchstens 65 Prozent ab 400 verschiedenen AP1-Aufgaben. Ist ein Prüfungstermin eingetragen, bekommt der Stoff der nächsten Prüfung mehr Gewicht, je näher sie rückt. Eigene Importe erhöhen die AP1-Abdeckung nicht. Explizite Quizfilter und die Fallakten bleiben unabhängig davon zugänglich.
-8. **Runde zusammenstellen.** Fällige Wiederholungen kommen zuerst, bis zu 90 Prozent der Runde. Mindestens jede zehnte Frage ist neu. Fehlen fällige Fragen, rücken neue nach. Unter den fälligen haben die am weitesten verblassten und mehrfach vergessenen Vorrang. Neue Aufgaben werden so gewählt, dass die Prognose bei etwa 78 Prozent liegt: schwer genug zum Lernen, leicht genug, um dranzubleiben. Themen und Fächer wechseln sich ab, statt im Block zu kommen. Jede Familie erscheint höchstens einmal pro Runde, und von einer Familie kommt die Variante, die am längsten nicht gefragt wurde. Ist ein Prüfungstermin weniger als 30 Tage entfernt, wird eine Erinnerung vorgezogen, die bis zum Prüfungsmorgen unter 95 Prozent fallen würde.
+8. **Runde zusammenstellen.** Fällige Wiederholungen kommen zuerst, bis zu 90 Prozent der Runde. Mindestens jede zehnte Frage ist neu. Fehlen fällige Fragen, rücken neue nach. Unter den fälligen haben die am weitesten verblassten und mehrfach vergessenen Vorrang. Neue Aufgaben werden so gewählt, dass die Prognose bei etwa 78 Prozent liegt: schwer genug zum Lernen, leicht genug, um dranzubleiben. Themen und Fächer wechseln sich ab, statt im Block zu kommen. Jede Familie erscheint höchstens einmal pro Runde, und von einer Familie kommt die Variante, die am längsten nicht gefragt wurde. In den letzten sieben Tagen vor einem eingetragenen Prüfungstermin rücken auf freie Plätze Erinnerungen vor, die bis zum Prüfungsmorgen unter 95 Prozent fallen würden. Fällige Wiederholungen bleiben immer davor.
 9. **Schnellrunde.** Die Schnellrunde im Quiz holt zuerst ungelöste Fehler zurück, nach Möglichkeit in einer anderen Formulierung. Danach kommen die größten Schwachstellen, dann der reguläre Plan. Sie beginnt und endet mit den beiden Fragen, die am wahrscheinlichsten gelingen. Der schwere Teil liegt in der Mitte.
 10. **Übungsbedarf belegen.** Zwei unsichere Aufgaben aus unterschiedlichen Familien und ein Fehleranteil von mindestens einem Viertel sind nötig, bevor eine Schwachstelle angezeigt wird. Ein Tempohinweis braucht drei sichere, wiederholt langsame Lösungen ohne Fehler in der betrachteten Gruppe. Für offene Antworten erscheint kein solcher Hinweis.
 11. **Tippfehler einordnen.** Ein einzelner Vertauscher, ein fehlender oder zusätzlicher Buchstabe und eine Ersetzung werden bei längeren Wörtern toleriert. Zahlen, kurze Kürzel und abweichende angebotene Antworten bleiben streng. Bei freien Fällen bleibt der Abgleich auf Stichwörter beschränkt.
@@ -24,24 +24,24 @@ Quiz, Schnellrunde, Fallakten und Endlosflug schreiben in dasselbe Protokoll. Je
 
 ## Wie gut das funktioniert
 
-Echte Verlaufsdaten von Lernenden gibt es noch nicht. Deshalb prüft [LearningOutcomeTest](../app/src/test/java/de/ambivalenton/allgorithmus/LearningOutcomeTest.kt) die Auswahl an simulierten Lernenden auf dem echten AP1-Katalog. Wichtig ist: Die simulierten Lernenden vergessen nach einem eigenen Halbwertszeit-Modell, nicht nach den FSRS-Formeln der App. Die App wird also nicht mit ihren eigenen Annahmen benotet. Jede Strategie bekommt dieselben sechs Lernenden, dieselben Tage und gleich viele Fragen. Nach jeder Antwort zählt die Rückmeldung als Lernen, wie in der App.
+Echte Verlaufsdaten von Lernenden gibt es noch nicht. Deshalb prüft [LearningOutcomeTest](../app/src/test/java/de/ambivalenton/allgorithmus/LearningOutcomeTest.kt) die Auswahl an simulierten Lernenden auf dem echten AP1-Katalog. Wichtig ist: Die simulierten Lernenden vergessen nach einem eigenen Halbwertszeit-Modell, nicht nach den FSRS-Formeln der App. Die App wird also nicht mit ihren eigenen Annahmen benotet. Jede Strategie bekommt dieselben Lernenden (sechs in der ersten Tabelle, 30 in der zweiten), dieselben Tage und gleich viele Fragen. Nach jeder Antwort zählt die Rückmeldung als Lernen, wie in der App.
 
 **30 Tage mit je 20 Fragen, Prüfung zwei Wochen später**
 
 | Strategie | Prüfungswissen | Geübte Familien | Davon behalten |
 |---|---|---|---|
-| Allgorithmus | 30,2 % | 25 % | 57,5 % |
-| Leitner-Kasten (1, 2, 4, 8, 16 Tage) | 29,8 % | 21 % | 55,8 % |
-| Zufällige Auswahl | 25,0 % | 77 % | 25,7 % |
-| Nur neue Fragen | 22,7 % | 100 % | 22,7 % |
+| Allgorithmus | 28,4 % | 19 % | 60,4 % |
+| Leitner-Kasten (1, 2, 4, 8, 16 Tage) | 27,9 % | 15 % | 57,5 % |
+| Zufällige Auswahl | 23,8 % | 67 % | 24,9 % |
+| Nur neue Fragen | 22,3 % | 100 % | 22,3 % |
 
 **43 Tage mit je 20 Fragen bis zum Prüfungstag**
 
 | Strategie | Prüfungswissen | Geübte Familien | Davon behalten |
 |---|---|---|---|
-| Allgorithmus mit Prüfungstermin | 38,9 % | 30 % | 80,6 % |
-| Allgorithmus ohne Termin | 38,8 % | 31 % | 79,1 % |
-| Leitner-Kasten | 37,8 % | 25 % | 83,5 % |
+| Allgorithmus mit Prüfungstermin | 37,4 % | 25 % | 82,6 % |
+| Allgorithmus ohne Termin | 37,4 % | 25 % | 82,6 % |
+| Leitner-Kasten | 35,8 % | 19 % | 83,7 % |
 
 Prüfungswissen ist der Anteil aller AP1-Begriffe, den eine Person am Prüfungsmorgen sicher weiß, ohne zu raten. Die Werte wirken niedrig, weil 600 Stunden Stoff nicht in 600 Fragen passen. Verglichen werden die Strategien untereinander.
 
@@ -49,17 +49,17 @@ Was die Simulation zeigt:
 
 - Mit der vorherigen Regel (anfangs 30, später bis zu 70 Prozent Wiederholungen) lag die App mit 25,3 Prozent gleichauf mit zufälliger Auswahl. Verblassende Erinnerungen stauten sich, weil zu viel Neues dazukam. Daraus entstand die heutige Regel mit 90 Prozent. Getestet wurden 80, 90 und 100 Prozent, Prüfungen nach 3, 14 und 45 Tagen sowie 20 und 40 Fragen am Tag. Mehr Wiederholung brachte in jedem Fall mehr Wissen. 90 Prozent hält mit dem Leitner-Kasten mit und lernt dabei ein Viertel mehr Stoff kennen.
 - Die Reihenfolge unter den fälligen Fragen ist fast egal. Ob die verblassteste, die leichteste oder die instabilste zuerst kommt, ändert das Ergebnis um weniger als einen halben Prozentpunkt.
-- Ein eingetragener Prüfungstermin bringt bei täglichem Üben kaum zusätzliches Wissen, weil ohnehin fast alles rechtzeitig wiederholt wird. Er lenkt aber das Gewicht auf den Stoff der richtigen Prüfung.
+- Ein eingetragener Prüfungstermin bringt bei täglichem Üben kein zusätzliches Wissen, weil ohnehin fast alles rechtzeitig wiederholt wird. Bis Version 1.1.9.1 kostete er mit 30 Tagen Vorlauf sogar einen halben Prozentpunkt, weil vorgezogene Fragen fällige verdrängten. Er lenkt aber das Gewicht auf den Stoff der richtigen Prüfung.
 
 **Prognosegüte nach den ersten 100 Antworten (3.000 Antworten)**
 
 | Modell | LogLoss | Brier | AUC | Kalibrierfehler (ECE) |
 |---|---|---|---|---|
-| Mischer (steuert die Auswahl) | 0,619 | 0,213 | 0,635 | 0,031 |
-| FSRS allein (nur bekannte Familien) | 0,643 | 0,220 | 0,672 | 0,134 |
-| Neuronales Netz | 0,676 | 0,241 | 0,607 | 0,111 |
-| Bisherige Trefferquote | 0,652 | 0,230 | 0,534 | 0,067 |
-| Elo allein | 1,319 | 0,448 | 0,444 | 0,420 |
+| Mischer (steuert die Auswahl) | 0,599 | 0,204 | 0,632 | 0,048 |
+| FSRS allein (nur bekannte Familien) | 0,608 | 0,204 | 0,652 | 0,112 |
+| Neuronales Netz | 0,657 | 0,232 | 0,614 | 0,119 |
+| Bisherige Trefferquote | 0,633 | 0,220 | 0,549 | 0,087 |
+| Elo allein | 1,311 | 0,442 | 0,460 | 0,423 |
 
 Kleinere Werte sind bei LogLoss, Brier und ECE besser, größere bei AUC. Der Mischer sagt am genauesten und am ehrlichsten voraus: Wenn er 70 Prozent meldet, stimmt es auch ungefähr in 70 Prozent der Fälle. FSRS trennt bekannte Familien etwas schärfer, überschätzt aber die eigene Sicherheit. Elo allein wirkt schlecht, weil es das Gedächtnis absichtlich nicht kennt. Es ist ein Baustein für neue Aufgaben, keine eigene Prognose.
 
