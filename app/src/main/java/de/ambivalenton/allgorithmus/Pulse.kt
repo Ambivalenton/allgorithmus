@@ -221,13 +221,13 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
     val pop=remember { Animatable(1f) }
     LaunchedEffect(streak) { if(!calm && streak>0){ pop.snapTo(1.28f);pop.animateTo(1f,spring(.34f,420f)) } }
     val next=streakFactor(streak+1)
-    val tone=if(streak>=2)Flare else Honey
+    val tone=Chain
     InfoBadge("hud-streak",tone,"Serie $streak. Nächste richtige Antwort: Multiplikator mal ${factorText(next)}","Serie",
         modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value },info={
             BubbleText(if(streak==1)"1 richtige Antwort in Folge." else "$streak richtige Antworten in Folge.",17,weight=FontWeight.SemiBold)
             BubbleText("Die nächste zählt ×${factorText(next)}. Ein Fehler beendet die Serie.")
         }) {
-        Glyph(19,lerp(tone,Color.White,.3f),Modifier.size(14.dp))
+        Glyph(G.SERIES,lerp(tone,Color.White,.45f),Modifier.size(15.dp))
         Digit("$streak",15,NebulaInk)
         Text("×"+factorText(next),color=NebulaInk.copy(.8f),style=digits,fontSize=11.sp,maxLines=1)
     }
@@ -238,8 +238,8 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
     val calm=LocalCalm.current
     val pop=remember { Animatable(if(calm)1f else .4f) }
     LaunchedEffect(run) { if(!calm) { if(pop.value>.9f)pop.snapTo(1.3f);pop.animateTo(1f,spring(.34f,420f)) } }
-    FluidBadge(if(run>=5)Flare else Honey,"$run richtige Antworten in Folge",Modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value }) {
-        Glyph(19,lerp(Honey,Color.White,.3f),Modifier.size(14.dp))
+    FluidBadge(Chain,"$run richtige Antworten in Folge",Modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value }) {
+        Glyph(G.SERIES,lerp(Chain,Color.White,.45f),Modifier.size(15.dp))
         Digit("$run",15,NebulaInk)
     }
 }
@@ -248,11 +248,11 @@ internal fun fmt(x:Double):String=if(x>=10000)short(x) else factorText(x)
 private fun energyText(x:Double)=if(x==kotlin.math.floor(x))number(x) else fmt(x)
 
 private fun icon(kind:StepKind)=when(kind) {
-    StepKind.BASE->19; StepKind.CHAIN->2; StepKind.SEAL->9; StepKind.STREAK->G.TARGET; StepKind.MODULE->15
+    StepKind.BASE->19; StepKind.CHAIN->2; StepKind.SEAL->9; StepKind.STREAK->G.SERIES; StepKind.MODULE->15
     StepKind.EDITION->8; StepKind.PENALTY->6; StepKind.SHIELD->G.SHIELD; StepKind.MONEY->G.COIN; StepKind.RESULT->25
 }
 @Composable private fun stepColor(kind:StepKind)=when(kind) {
-    StepKind.MODULE->Volt; StepKind.SEAL,StepKind.STREAK->Flare; StepKind.PENALTY->Rose; StepKind.EDITION->Iris
+    StepKind.MODULE->Volt; StepKind.SEAL->Flare; StepKind.PENALTY->Rose; StepKind.EDITION->Iris; StepKind.STREAK->Chain
     StepKind.MONEY->Sea; else->Honey
 }
 
