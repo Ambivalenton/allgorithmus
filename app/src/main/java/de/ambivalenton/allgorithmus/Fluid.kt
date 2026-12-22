@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -49,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
@@ -57,7 +59,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -263,6 +264,8 @@ class BubbleSpec(val key:String,val origin:Rect,val outline:(Size,Density)->Path
         private set
     var closing by mutableStateOf(false)
         private set
+    /** How far the bubble has grown: 0 is the element, 1 the open window. */
+    internal val growth=Animatable(0f)
     fun show(s:BubbleSpec) { if(spec==null) { spec=s;closing=false } }
     fun close() { if(spec!=null)closing=true }
     internal fun gone() { spec=null;closing=false }
@@ -276,7 +279,13 @@ val LocalBubbles=staticCompositionLocalOf<Bubbles?> { null }
 /** Records the element's place and hides it while its bubble is out: it looks as if the element itself transforms. */
 fun Modifier.anchor(a:Anchor,key:String):Modifier=composed {
     val bubbles=LocalBubbles.current
-    onGloballyPositioned { a.bounds=it.boundsInWindow() }.graphicsLayer { alpha=if(bubbles?.spec?.key==key)0f else 1f }
+    // The full outline, also where a list cuts the element off: the bubble has to land exactly on it.
+    onGloballyPositioned { a.bounds=Rect(it.localToWindow(Offset.Zero),it.localToWindow(Offset(it.size.width.toFloat(),it.size.height.toFloat()))) }
+        .graphicsLayer {
+            val open=bubbles?.spec?.takeIf { it.key==key }
+            // Without a ghost to ride along, the element itself fades back in while the drop closes over it.
+            alpha=if(open==null)1f else if(open.ghost!=null)0f else 1f-smoothstep(.02f,.3f,bubbles.growth.value)
+        }
 }
 
 /** Opens a bubble from a rounded element such as a button or badge. */
@@ -324,7 +333,7 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
     val density=LocalDensity.current
     val fx=LocalSound.current
     val clock=LocalNebula.current
-    val p=remember { Animatable(0f) }
+    val p=b.growth
     var layer by remember { mutableStateOf<Offset?>(null) }
     var contentHeight by remember { mutableIntStateOf(0) }
     BackHandler(!b.closing) { b.close() }
@@ -346,10 +355,15 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
             if(target==null)return@LaunchedEffect
             if(!b.closing) {
                 fx.cue(Cue.OPEN)
-                if(calm)p.snapTo(1f) else p.animateTo(1f,spring(.73f,210f,visibilityThreshold=.001f))
+                p.snapTo(if(calm)1f else 0f)
+                if(!calm) p.animateTo(1f,spring(.73f,210f,visibilityThreshold=.001f))
             } else {
                 fx.cue(Cue.CLOSE,haptic=false)
-                if(calm)p.snapTo(0f) else p.animateTo(0f,spring(.71f,310f,visibilityThreshold=.001f))
+                // A soft tick in the hand when the drop is back in its place, not when the finger lets go.
+                var home=false
+                if(calm){ p.snapTo(0f);fx.notch(.3f) } else p.animateTo(0f,spring(.74f,330f,visibilityThreshold=.002f)) {
+                    if(!home && value<=.04f){ home=true;fx.notch(.3f) }
+                }
                 b.gone()
             }
         }
@@ -377,7 +391,7 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
             val seed=seedOf(spec.key)
             // Keep the layout fixed. Drawing in the moving rectangle also keeps subpixel motion.
             Box(Modifier.fillMaxSize().graphicsLayer {
-                alpha=if(spec.ghost==null)1f else smoothstep(0f,.18f,p.value)
+                alpha=smoothstep(0f,.18f,p.value)
             }.drawBehind {
                 val k=p.value
                 val r=bubbleBounds(origin,target,k)
@@ -401,17 +415,16 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
             // The element itself rides along at first and melts into the drop.
             spec.ghost?.let { ghost->
                 val ow=max(1,origin.width.roundToInt());val oh=max(1,origin.height.roundToInt())
-                Box(Modifier.layout { m,c->
-                    val pl=m.measure(Constraints.fixed(ow,oh))
-                    layout(c.maxWidth,c.maxHeight) {
-                        pl.placeWithLayer(origin.left.roundToInt(),origin.top.roundToInt()) {
-                            val r=bubbleBounds(origin,target,p.value)
-                            transformOrigin=TransformOrigin(0f,0f)
-                            translationX=r.left-origin.left;translationY=r.top-origin.top
-                            scaleX=r.width/ow;scaleY=r.height/oh
-                            alpha=1f-smoothstep(.06f,.34f,p.value)
-                        }
+                // The layer spans the screen and the drawing is scaled inside it: a layer of the element's own size would
+                // cut the glass at its old edges while it is still larger.
+                Box(Modifier.fillMaxSize().graphicsLayer { alpha=1f-smoothstep(.06f,.34f,p.value) }.drawWithContent {
+                    val r=bubbleBounds(origin,target,p.value)
+                    withTransform({ translate(r.left,r.top);scale(r.width/ow,r.height/oh,Offset.Zero) }) {
+                        this@drawWithContent.drawContent()
                     }
+                }.layout { m,c->
+                    val pl=m.measure(Constraints.fixed(ow,oh))
+                    layout(c.maxWidth,c.maxHeight) { pl.place(0,0) }
                 }.clearAndSetSemantics {}) { ghost() }
             }
         }

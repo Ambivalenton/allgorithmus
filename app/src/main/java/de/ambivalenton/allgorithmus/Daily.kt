@@ -149,26 +149,9 @@ class LearningReminder:BroadcastReceiver() {
     }
 }
 
-@Composable fun DailySettings(s:Save) {
-    val ctx=LocalContext.current
+/** The learning days in a row and the last seven of them. */
+@Composable fun LearningWeek(s:Save) {
     val today=rememberToday()
-    val p=remember(ctx){prefs(ctx)}
-    var minute by remember {mutableIntStateOf(p.getInt("minute",18*60))}
-    var enabled by remember {mutableStateOf(false)}
-    var denied by remember {mutableStateOf(false)}
-    LifecycleResumeEffect(ctx) {
-        enabled=p.getBoolean("active",false) && allowed(ctx)
-        if(enabled)LearningReminder.plan(ctx)
-        onPauseOrDispose { }
-    }
-    fun update(on:Boolean) {
-        LearningReminder.set(ctx,on,minute)
-        enabled=on && allowed(ctx)
-        denied=on && !enabled
-    }
-    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {grant->
-        update(grant); denied=!enabled
-    }
     DailyBadge(s)
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
         for(i in 6 downTo 0) {
@@ -189,7 +172,28 @@ class LearningReminder:BroadcastReceiver() {
             }
         }
     }
-    Copy("Eine Antwort am Tag reicht, auch eine falsche.",size=13)
+}
+
+/** The daily reminder, off until the learner wants it. */
+@Composable fun ReminderSettings() {
+    val ctx=LocalContext.current
+    val p=remember(ctx){prefs(ctx)}
+    var minute by remember {mutableIntStateOf(p.getInt("minute",18*60))}
+    var enabled by remember {mutableStateOf(false)}
+    var denied by remember {mutableStateOf(false)}
+    LifecycleResumeEffect(ctx) {
+        enabled=p.getBoolean("active",false) && allowed(ctx)
+        if(enabled)LearningReminder.plan(ctx)
+        onPauseOrDispose { }
+    }
+    fun update(on:Boolean) {
+        LearningReminder.set(ctx,on,minute)
+        enabled=on && allowed(ctx)
+        denied=on && !enabled
+    }
+    val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {grant->
+        update(grant); denied=!enabled
+    }
     Toggle("Lernerinnerung",enabled,"Nur wenn der Tagesstern noch fehlt.") { on->
         if(on && Build.VERSION.SDK_INT>=33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)

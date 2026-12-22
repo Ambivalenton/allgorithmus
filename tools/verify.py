@@ -65,14 +65,14 @@ def tripled_until(limit):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 4069
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5592
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
     # Levels 4 and 5 exist so that deep endless runs and the level filter find analysis and evaluation tasks.
     levels = Counter(r[9] for r in rows)
     assert set(levels) == {1, 2, 3, 4, 5} and levels[4] >= 40 and levels[5] >= 10, levels
-    assert Counter(row[10] for row in rows) == dict(single=1695, multi=640, term=423, number=416, text=595, truth=300)
+    assert Counter(row[10] for row in rows) == dict(single=3149, multi=645, term=423, number=473, text=602, truth=300)
     # A lean catalog: retired duplicates stay out, and no code shares a family with a calculation case.
     retired = dict(line.split('|', 1) for line in (root/'tools/retired.txt').read_text(encoding='utf8').splitlines()
                    if line.strip() and not line.startswith('#'))
@@ -89,6 +89,9 @@ def check(rows):
     # Per workplace concept: definition G, pair X, one answer without options, optional authored Y.
     concept_families = {f: sorted(re.sub(r'\d', '', c.split('-')[1]) for c in codes)
                         for f, codes in families.items() if re.fullmatch(r'[A-Z]\d\d\.\d+', f)}
+    # Terms after the twelve core terms of a module complete the glossary with one recognition task each.
+    glossary = {f for f in concept_families if int(f.split('.')[1]) >= 12}
+    assert len(glossary) == 1403 and all(concept_families.pop(f) == ['G'] for f in glossary)
     assert len(concept_families) == 600
     for f, kinds in concept_families.items():
         core = [k for k in kinds if k != 'Y']
@@ -243,7 +246,7 @@ def check(rows):
     # Tasks that close gaps against the training regulations: every option explains itself,
     # and each number is recomputed here from the premises in the prompt.
     syllabus=[r for r in rows if re.fullmatch(r'L\d{3}', r[0])]
-    assert len(syllabus)==520 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
+    assert len(syllabus)==640 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
     for row in syllabus:
         meta=json.loads(row[14])
         if row[10] in ('single','multi'):
@@ -263,6 +266,23 @@ def check(rows):
         'L375':(460+230)/230,'L379':[4,7,9,12][2],'L395':200*1.25,'L397':480000-415000,'L399':18000/(50-20),
         'L403':6,'L406':60,'L409':5,'L468':0b1011,'L469':0xFF,'L470':log2(64),'L503':15000*.2,
         'L515':round(400*1.25*1.1/.98,2),'L516':next(m for m in range(1,100) if 3600+20*m<130*m),
+        # Trade calculation, checked forwards: the price list leads back to the stated premises.
+        'L521':next(p for p in range(1,500) if isclose(p*1.25*1.2/.98/.9,500)),'L522':299/(200*1.3)*100-100,
+        'L523':140/80*100-100,'L524':(1-100/160)*100,'L525':45+45*.8,'L526':next(p for p in range(1,900) if isclose(p*.9,450)),
+        'L527':next(p for p in range(1,900) if isclose(p-.02*p,294)),'L528':90/300*100,
+        'L530':20/50*100,'L531':(15+33)/40*100,'L532':90/60*100,'L534':(24+6)/400*100,'L535':(120+100)/200*100,
+        'L536':42000+18000+5000,'L538':6/120*100,
+        'L539':30000/5+(30000-30000/5)*.04,'L540':4000-20000*.05,'L541':(20000*1.05-4000)*.05,'L542':sum([10000*.06]*3),
+        'L545':(600+20000*.04)-(900+20000*.02),'L546':next(n for n in range(0,99999,100) if isclose(600+.04*n,900+.02*n)),
+        'L547':10000*.8**2,'L548':40000*30/200,'L549':4500/5,
+        'L552':200+200*.1+150+150*.8,'L553':500*(1+.12+.08),'L554':120-120*.15,'L555':48000/1200,'L556':36/240*100,
+        'L557':52000-49500,'L559':240/12,'L560':sum([120,100,140,80,110])/5,'L563':(84-79)*45,
+        'L570':180000-110000,'L572':1200*9/12,'L573':4560-3800,'L582':5000*.11*36/360,'L585':370+28-390,
+        'L586':8*3*5,'L588':240/12000*100,'L589':180/240,'L590':1050/300,'L594':40*5*3,
+        'L602':60-60/10*6,'L604':450/600*100,'L605':len({(q>=1)+(q>=10)+(q>=50)+(q>100) for q in range(-5,120)}),
+        'L609':24/6*5,'L613':3000*(.146+.029)/2,'L614':min(9000,8850)*.093,'L615':100*14.60,
+        'L619':(1-1/1.25)*100,'L620':next(p for p,(d,s) in {10:(90,20),20:(60,60),30:(30,100)}.items() if d==s),
+        'L621':90-20,'L622':2.7/45*100,'L627':4000+(46000-4000-2000)/2,'L628':1.5/50*100,'L629':12000/4,
     }
     found={r[0]:float(r[12]) for r in syllabus if r[10]=='number'}
     assert found.keys()==syllabus_numbers.keys()

@@ -231,8 +231,8 @@ class VoyageTest {
     @Test fun startingConditionsAndRivalOrder() {
         for(p in Pilot.entries) {
             val v=voyage(7,p,Tour.ENDLESS,0,emptySet(),0L,"a")
-            check(v.hulls==2 && v.hullsMax==2 && v.funds==(if(p==Pilot.OTTA)0 else 4))
-            check(v.modules.isEmpty()==(p==Pilot.KERNEL))
+            check(v.hulls==2 && v.hullsMax==2 && v.funds==4)
+            check(v.modules.size==1)
             check(v.tools.size==when(p){Pilot.KERNEL->2;Pilot.PIXEL->1;else->0})
             check(v.order.size==30 && v.order.toSet().size==30 && v.order.take(2).all { it in earlyRivals })
             check(v.rivalAt(1) in earlyRivals && v.rivalAt(1,0)==-1)
@@ -724,7 +724,7 @@ class VoyageTest {
      * The policy plays the strongest printed card, buys modules that fit its build, levels its main
      * format with star packs, keeps multipliers on the right and saves for interest.
      */
-    private fun simulate(seed:Int,mode:Tour,skill:Double,comet:Int=0,pilot:Pilot=Pilot.LUNA,cap:Int=40,practice:Int=140):Run {
+    private fun simulate(seed:Int,mode:Tour,skill:Double,comet:Int=0,pilot:Pilot=Pilot.LUNA,cap:Int=40,practice:Int=140,handy:Boolean=false):Run {
         val rnd=Random(seed*7919+13)
         var now=40*DAY
         var mind=Mind(bank,emptyList(),showers=showers)
@@ -755,10 +755,11 @@ class VoyageTest {
                     aimed.enter(mind,now)
                 }
                 Phase.FIGHT->{
+                    if(handy && v.fight!!.active<0)v=prepare(v,mind,now)
                     val f=v.fight!!
                     if(f.active<0) {
                         val best=if(Rule.PROJECT in f.rules)f.hand.first() else
-                            f.hand.maxBy { c-> v.printed(c,mind.byId.getValue(c.id),0).let { (e,x)->e.toDouble()*x } }
+                            f.hand.maxBy { c-> v.printed(c,mind.byId.getValue(c.id),0).let { (e,x)->e.toDouble()*x }*(if(handy)v.crewFactor(c,mind.byId.getValue(c.id)) else 1.0) }
                         v.play(best.uid)
                     } else {
                         val c=f.activeCard!!
@@ -831,6 +832,61 @@ class VoyageTest {
         val build=v.modules.joinToString { it.key+(if(it.edition!=Edition.NONE)"/"+it.edition.name.take(3) else "")+(if(it.counter>0)"#"+it.counter else "") }+
             " | Sterne "+v.stars.entries.joinToString { it.key.name.take(3)+it.value }+" | Funken ${v.funds} | Haupt ${main()}"
         return Run(!v.over,v.system,v.fights,v.score,gains,build,v.stats.exams,v.modules.map { it.key }.toSet(),offered,main(),playedFormats,firstWon==true)
+    }
+    /** Before a card is played: use every tool that helps, then swap weak cards for the next ones in the deck. */
+    private fun prepare(start:Voyage,mind:Mind,now:Long):Voyage {
+        var v=start
+        fun worth(c:Card)=v.printed(c,mind.byId.getValue(c.id),0).let { (e,x)->e.toDouble()*x }
+        var slot=0
+        while(slot<v.tools.size) {
+            val hand=v.fight!!.hand
+            val card=when(v.tools[slot]) {
+                Tool.CONVERTER->hand.filter { c->(c.format==Format.CHOICE || c.format==Format.MULTI) && concise(mind.byId.getValue(c.id)) }.maxByOrNull(::worth)
+                Tool.STAMP->hand.filter { it.seal!=Seal.FOCUS && it.seal!=Seal.REMATCH }.maxByOrNull(::worth)
+                Tool.LOOKUP->hand.filter { it.seal==Seal.NONE && it.format!=Format.RUSH }.maxByOrNull(::worth)
+                Tool.CRIB,Tool.COPIER,Tool.CASEFILE->null
+                else->hand.first()
+            }
+            if(card==null)slot++ else v=v.use(slot,card.uid,mind,now)
+        }
+        while(v.fight!!.swaps>0 && v.fight!!.draw.isNotEmpty() && v.fight!!.hand.size>1)v=v.swap(v.fight!!.hand.minBy(::worth).uid)
+        return v
+    }
+    @Test fun crewPowersActAsDescribed() {
+        val single=q(Kind.SINGLE)
+        fun gain(v:Voyage)=v.answer(100).fight!!.last!!.gain
+        val plain=gain(table(fresh(Pilot.LUNA),card(single,Format.CHOICE)))
+        check(plain==30.0)
+        // Bit: a card taken in exchange carries +3, printed and scored.
+        val traded=card(single,Format.CHOICE).copy(traded=true)
+        check(gain(table(fresh(Pilot.BIT),traded))==120.0 && gain(table(fresh(Pilot.LUNA),traded))==30.0)
+        check(fresh(Pilot.BIT).printed(traded,single,0)==30 to 4)
+        // Vega and Pixel: only a change of subject or format pays, never the first card of a flight.
+        check(gain(table(fresh(Pilot.VEGA),card(single,Format.CHOICE)))==30.0)
+        check(gain(table(fresh(Pilot.VEGA).copy(lastSubject=single.subject),card(single,Format.CHOICE)))==30.0)
+        check(gain(table(fresh(Pilot.VEGA).copy(lastSubject="Anderes"),card(single,Format.CHOICE)))==45.0)
+        check(gain(table(fresh(Pilot.PIXEL).copy(lastFormat=Format.CHOICE),card(single,Format.CHOICE)))==30.0)
+        check(gain(table(fresh(Pilot.PIXEL).copy(lastFormat=Format.GAP),card(single,Format.CHOICE)))==60.0)
+        // Nova: every typed format.
+        check(gain(table(fresh(Pilot.NOVA),card(single,Format.TYPED)))==360.0)
+        // Otta earns more interest and does so on top of the vouchers.
+        check(fresh(Pilot.OTTA).interestCap==10 && fresh(Pilot.OTTA).copy(vouchers=setOf(Voucher.INTEREST)).interestCap==15)
+        fun won(p:Pilot)=table(fresh(p),card(single,Format.CHOICE)).let { it.copy(fight=it.fight!!.copy(target=10.0)) }.answer(100)
+        check(won(Pilot.OTTA).outcome!!.items.any { it.label=="Otta" && it.value==OTTA_WIN })
+        // Kernel finds a tool after a win while there is room.
+        val kernel=won(Pilot.KERNEL)
+        check(kernel.tools.size==3 && kernel.outcome!!.tool==kernel.tools.last() && won(Pilot.LUNA).outcome!!.tool==null)
+    }
+    /** Every pilot flies about equally far: the powers differ in style, none is a trap and none a must. */
+    @Test fun pilotsFlyAboutEquallyFar() {
+        val n=(System.getenv("PILOT_RUNS") ?: "40").toInt()
+        for(skill in listOf(.75,.92)) {
+            val runs=Pilot.entries.flatMap { p->List(n) { p to it } }.parallelStream()
+                .map { (p,i)->p to simulate(6000+i,Tour.ENDLESS,skill,pilot=p,handy=true) }.toList().groupBy({ it.first },{ it.second })
+            val means=runs.mapValues { (p,r)->report("${p.title} · ${(skill*100).toInt()} %",r).mean }
+            println("Balance Crew ${(skill*100).toInt()} %: "+means.entries.joinToString { it.key.title+" %.2f".format(it.value) })
+            check(means.values.min()>=.68*means.values.max()) { "Eine Figur fällt zurück: $means" }
+        }
     }
     /** Buys the modules that fit the build best and sells the weakest one when all slots are taken. */
     private fun shopModules(start:Voyage,focus:Format):Voyage {

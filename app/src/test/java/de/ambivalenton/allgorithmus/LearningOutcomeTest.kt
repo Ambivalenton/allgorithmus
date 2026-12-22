@@ -113,7 +113,8 @@ class LearningOutcomeTest {
             }
         }
         val exam=(days+gap)*DAY+9*3_600_000L
-        val all=families.values.map { it.first() }
+        // The exam asks no plain glossary terms, so practice spent on them brings nothing here.
+        val all=families.values.map { it.first() }.filter { !it.lookup }
         val studied=all.filter { person.studied(it.family) }
         return Outcome(all.map { person.know(it,exam) }.average(),studied.size.toDouble()/all.size,
             studied.map { person.know(it,exam) }.average(),pairs)
