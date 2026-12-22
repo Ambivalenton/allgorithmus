@@ -27,6 +27,9 @@ class StageTest {
 
     private fun show(name:String,body:@Composable ()->Unit) {
         ui.runOnUiThread { ui.activity.setContent { SpaceTheme(Look.DARK,true) { Box(Modifier.fillMaxSize().background(Night)) { body() } } } }
+        shot(name)
+    }
+    private fun shot(name:String) {
         ui.waitForIdle()
         ui.runOnIdle {
             val view=ui.activity.window.decorView
@@ -107,6 +110,52 @@ class StageTest {
             text.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
             check(lines.none { it.hasVisualOverflow }) { "$w bei $scale: abgeschnitten" }
         }
+    }
+
+    /** After the last attempt the learner's own letters stay in their slots and the solution has a row of its own. */
+    @Test fun ownLettersStayNextToTheSolution() {
+        val term="EBITDA"
+        val play=ForgePlay(listOf(Entry(term,"Gewinn vor Zinsen, Steuern und Abschreibungen",Subject.BWL.title),Entry("Inventar","Verzeichnis der Bestände",Subject.BWL.title)),1)
+        val letters=forgeLetters(term,3)
+        show("Schmiede-Start") {
+            val deck=androidx.compose.ui.platform.LocalView.current.let { v->remember { SoundDeck(v) } }
+            CompositionLocalProvider(LocalSound provides deck) { Box(Modifier.padding(16.dp)) { ForgeGame(play,3,false,Pilot.LUNA) { _,_,_-> } } }
+        }
+        check(letters.joinToString("")!=term)
+        repeat(2) {
+            letters.indices.forEach { i-> ui.onNodeWithTag("letter-$i").performClick() }
+            ui.mainClock.advanceTimeBy(1200)
+            ui.waitForIdle()
+        }
+        letters.forEachIndexed { i,c->
+            ui.onNodeWithTag("slot-$i").assertTextEquals(c.toString())
+            ui.onNodeWithTag("solution-$i").assertTextEquals(term[i].toString())
+        }
+        shot("Schmiede-Falsch")
+    }
+
+    /** The same for a formula: the wrong blocks stay marked, the right formula stands below them. */
+    @Test fun ownBlocksStayNextToTheFormula() {
+        val parts=listOf(Part("Gesamtkosten =",false),Part("Fixkosten",true),Part("+",true),Part("variable Kosten",true))
+        val pool=listOf("Tage","+","variable Kosten","Fixkosten")
+        show("Formel-Start") {
+            val deck=androidx.compose.ui.platform.LocalView.current.let { v->remember { SoundDeck(v) } }
+            var frozen by remember { mutableStateOf(false) }
+            CompositionLocalProvider(LocalSound provides deck) { Box(Modifier.padding(16.dp)) {
+                FormulaGame(FormulaPlay(listOf(Formula("Gesamtkosten",parts,pool)),0),frozen) { _,_,_->frozen=true }
+            } }
+        }
+        for(i in 0..2)ui.onNodeWithTag("block-$i").performClick()
+        ui.onNodeWithTag("check").performClick()
+        ui.waitForIdle()
+        ui.onNodeWithTag("gap-0").assertTextEquals("Tage")
+        ui.onNodeWithTag("formula-solution").assertTextEquals("Gesamtkosten = Fixkosten + variable Kosten")
+        shot("Formel-Falsch")
+        // No block loses its end.
+        val gap=ui.onNodeWithTag("gap-2",useUnmergedTree=true).onChild().fetchSemanticsNode()
+        val lines=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        gap.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
+        check(lines.none { it.lineCount>1 || it.getLineEnd(0,true)<"variable Kosten".length }) { "Baustein abgeschnitten" }
     }
 
     private val numbers=mapOf(Pilot.LUNA to Act.CHASE,Pilot.BIT to Act.BEAT,Pilot.VEGA to Act.GLIDE,Pilot.NOVA to Act.READ,
