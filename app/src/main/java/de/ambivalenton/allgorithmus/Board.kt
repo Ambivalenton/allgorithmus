@@ -1,6 +1,5 @@
 package de.ambivalenton.allgorithmus
 
-import kotlin.math.roundToInt
 import androidx.compose.ui.layout.layout
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -8,8 +7,6 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicText
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
@@ -27,68 +24,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-
-/** Name, sign and share of the width of each destination. */
-private val docks=listOf(Triple("Reise",23,1.03f),Triple("Quiz",1,.93f),Triple("Ergebnisse",2,1.42f))
-/** Where the docks begin, as shares of the width, and the end of the last one. */
-private val dockEdges=docks.runningFold(0f) { sum,d->sum+d.third }.let { list->list.map { it/list.last() } }
-private fun dockEdge(at:Float):Float {
-    val x=at.coerceIn(0f,docks.size.toFloat())
-    val i=x.toInt().coerceAtMost(docks.size-1)
-    return dockEdges[i]+(dockEdges[i+1]-dockEdges[i])*(x-i)
-}
-
-/**
- * The dock: three destinations and a drop of light that flows between them. It follows the pages, also under a finger:
- * the front of the drop springs ahead, the back follows more slowly, so it stretches thin while it moves and rounds
- * out again when it arrives.
- */
-@Composable fun NavigationPill(at:()->Float,page:Int,modifier:Modifier=Modifier,select:(Int)->Unit) {
-    val fx=LocalSound.current
-    val calm=LocalCalm.current
-    val ahead=remember { Animatable(at()) }
-    val behind=remember { Animatable(at()) }
-    val place by rememberUpdatedState(at)
-    LaunchedEffect(calm) {
-        snapshotFlow { place() }.collectLatest { x->
-            if(calm){ ahead.snapTo(x);behind.snapTo(x);return@collectLatest }
-            coroutineScope {
-                launch { ahead.animateTo(x,spring(.6f,1100f,.001f)) }
-                launch { behind.animateTo(x,spring(.74f,230f,.001f)) }
-            }
-        }
-    }
-    val shape=RoundedCornerShape(30.dp)
-    Box(modifier.padding(start=14.dp,end=14.dp,bottom=12.dp).widthIn(max=346.dp).fillMaxWidth().clip(shape).background(GlassFill).padding(5.dp)) {
-      // The drop is a little nebula: it stretches towards the new tab and keeps its volume, longer means flatter.
-      Box(Modifier.matchParentSize().layout { measurable,constraints->
-            val w=constraints.maxWidth
-            val low=minOf(ahead.value,behind.value)
-            val high=maxOf(ahead.value,behind.value)
-            val from=dockEdge(low)*w
-            val to=dockEdge(high+1)*w
-            val h=(constraints.maxHeight*(1f-.26f*(high-low).coerceIn(0f,1f))).roundToInt().coerceAtLeast(1)
-            val p=measurable.measure(androidx.compose.ui.unit.Constraints.fixed((to-from).roundToInt().coerceAtLeast(1),h))
-            layout(constraints.maxWidth,constraints.maxHeight) { p.place(from.roundToInt(),(constraints.maxHeight-h)/2) }
-        }.nebula(Sky,true,.95f,amp=1.4.dp,corner=24.dp,glow=false,seed=7))
-      Row {
-        docks.forEachIndexed { index,(name,sign,share)->
-            val active=page==index
-            val ink by animateColorAsState(if(active)NebulaInk else Haze,if(calm)snap() else tween(220),label="Tinte")
-            val source=remember { MutableInteractionSource() }
-            Row(Modifier.weight(share).heightIn(min=48.dp).springy(source).clip(RoundedCornerShape(24.dp))
-                .clickable(source,null) { fx.cue(Cue.TAP);select(index) }
-                .clearAndSetSemantics { selected=active;text=androidx.compose.ui.text.AnnotatedString(name);role=Role.Tab }.padding(horizontal=6.dp),
-                horizontalArrangement=Arrangement.spacedBy(7.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.CenterVertically) {
-                val tip by animateFloatAsState(if(active)1f else 0f,if(calm)snap() else spring(.4f,420f),label="Kippmoment")
-                Glyph(sign,ink,Modifier.size(20.dp).graphicsLayer {rotationZ=-16*(1-tip);scaleX=1+.12f*tip;scaleY=scaleX})
-                BasicText(name,Modifier.weight(1f,false),androidx.compose.ui.text.TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,
-                    shadow=if(active)NebulaShadow else null),maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(9.sp,15.sp,.25.sp))
-            }
-        }
-      }
-    }
-}
 
 /**
  * Swallows what a list inside a sheet leaves over. Without it, a fling that reaches the end of the list is handed to

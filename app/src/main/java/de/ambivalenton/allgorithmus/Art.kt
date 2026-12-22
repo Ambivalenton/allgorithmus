@@ -89,9 +89,11 @@ object G {
 @Composable fun Glyph(i:Int,color:Color=Milk,modifier:Modifier=Modifier.size(22.dp)) {
     // Funken are a golden spark everywhere in the app.
     if(i==G.COIN){ Spark(modifier,color);return }
-    Canvas(modifier) { scale(size.minDimension/24,Offset.Zero) {
-        drawPath(icons[i],color,style=Stroke(2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
-    } }
+    Canvas(modifier) { sign(i,color) }
+}
+/** The bare sign, for places whose colour changes from frame to frame. */
+internal fun DrawScope.sign(i:Int,color:Color)=scale(size.minDimension/24,Offset.Zero) {
+    drawPath(icons[i],color,style=Stroke(2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
 }
 fun DrawScope.star(o:Offset,r:Float,c:Color) {
     val p=Path().apply {
