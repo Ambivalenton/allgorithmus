@@ -183,7 +183,7 @@ Ein Ding hat überall denselben Namen. Neue Texte verwenden nur diese Wörter:
 | richtige Antwort, Fehler | nie „Treffer“ |
 | Fragenart, Schwierigkeit | Art und Stufe einer Aufgabe |
 | Reise, Kampf, Versuch, Tausch | Ablauf vom Großen zum Kleinen („Versuch“, nicht „Zug“) |
-| Serie | richtige Antworten in Folge. Zeichen: Ring in Violett (`G.SERIES`), nie der Stern der Funken |
+| Serie | richtige Antworten in Folge. Zeichen: Häkchen in Nebelgrün (`G.SERIES`, Farbe `Chain`), nie der Stern der Funken |
 | Ziel | nötige Punkte. Zeichen: karierte Zielflagge (`G.TARGET`), nur hierfür |
 | Neu, Fällig, Schwachpunkt, Revanche | Siegel auf einer Karte |
 | Leben | nie „Hüllen“ |
