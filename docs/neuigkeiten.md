@@ -2,6 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.7
+
+- **Falsche Antworten in Minispielen:** In der Begriffsschmiede und im Formel-Baukasten bleibt nach dem letzten Versuch stehen, was du eingegeben hast. Falsches ist rot, die richtige Lösung steht grün darunter. Vorher stand die Lösung in Rot in deinen Feldern und sah aus wie deine falsche Antwort.
+- **Serie:** Die Serie hat jetzt ein Häkchen in Nebelgrün.
+
 ## 1.1.9.6
 
 - **Serie und Ziel:** Die Serie hat jetzt einen violetten Ring und ist nicht mehr mit den Funken zu verwechseln. Das Ziel erkennst du überall an der karierten Zielflagge.
