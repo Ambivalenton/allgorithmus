@@ -14,7 +14,7 @@ Der Lernkern sitzt in [Memory.kt](../app/src/main/java/de/ambivalenton/allgorith
 4. **Persönliches Vergessen.** Menschen vergessen unterschiedlich schnell. Ein einziger Faktor zwischen 1/16 und 16 streckt oder staucht deshalb alle Gedächtnisspuren (`Hold`). Er wird aus jeder Antwort geschätzt, die mit Abstand auf eine frühere folgt, und bleibt nahe 1, bis genug Antworten vorliegen. Ein Faktor braucht viel weniger Antworten als eine Anpassung aller 21 FSRS-Parameter.
 5. **Können schätzen.** Für noch nie gesehene Aufgaben schätzt ein hierarchisches Elo-Modell die Lösungswahrscheinlichkeit: allgemeines Niveau, Lernmodul, Fertigkeit, Schwierigkeit der Familie und Antwortform. Es lernt nur aus dem Teil einer Antwort, den das Gedächtnis nicht schon erklärt. Beide Teile ergeben zusammen eine Schätzung: Entweder erinnert man sich, oder man löst die Aufgabe aus dem allgemeinen Können heraus.
 6. **Kalibrieren.** Ein kleiner logistischer Mischer lernt nach jeder Antwort, wie stark er dieser Schätzung vertrauen kann, ob die Familie schon bekannt ist und ob frei geschrieben wurde. Er wird zu einem sinnvollen Ausgangswert hin gezogen, damit wenige Antworten ihn nicht verbiegen. Seine Prognose steuert die Auswahl.
-7. **Neue Inhalte entdecken.** Ohne Prüfungstermin beginnt die erste Reise mit AP1. Im ungefilterten Quiz und auf neuen Karten wächst der Anteil späterer Inhalte nach 80 verschiedenen AP1-Aufgaben: 32 Prozent bei 240 und höchstens 65 Prozent ab 400. Mit Termin bekommt der Stoff der nächsten Prüfung mehr Gewicht, je näher sie rückt. Eigene Importe erhöhen die AP1-Abdeckung nicht. Weitere Lexikonbegriffe außerhalb der zwölf Kernbegriffe eines Moduls zählen bei der Auswahl halb so viel, damit Rechnen und Anwenden Vorrang behalten. In Prüfungsproben und in der Prognose fehlen sie.
+7. **Neue Inhalte entdecken.** Ohne Prüfungstermin beginnt die erste Reise mit AP1. Im ungefilterten Quiz und auf neuen Karten wächst der Anteil späterer Inhalte nach 80 verschiedenen AP1-Aufgaben: 32 Prozent bei 240 und höchstens 65 Prozent ab 400. Mit Termin bekommt der Stoff der nächsten Prüfung mehr Gewicht, je näher sie rückt. Eigene Importe erhöhen die AP1-Abdeckung nicht. Weitere Lexikonbegriffe außerhalb der zwölf Kernbegriffe eines Moduls zählen bei der Auswahl nur ein Zehntel, damit Rechnen und Anwenden Vorrang behalten. Sind nur noch solche Begriffe neu, bleibt es bei höchstens jeder zehnten Frage, solange Wiederholungen anstehen. In Prüfungsproben und in der Prognose fehlen sie.
 8. **Runde zusammenstellen.** Fällige Wiederholungen kommen zuerst, anfangs bis zu 90 Prozent der Runde. Wer nachweislich länger behält, bekommt bis zur Hälfte dieses Anteils als neuen Stoff. Neue Aufgaben werden so gewählt, dass die Prognose bei etwa 78 Prozent liegt: schwer genug zum Lernen, leicht genug, um dranzubleiben. Themen und Fächer wechseln sich ab, statt im Block zu kommen. Jede Familie erscheint höchstens einmal pro Runde, und von einer Familie kommt die Variante, die am längsten nicht gefragt wurde.
 9. **Auf den Prüfungstag planen.** In den letzten zehn Tagen vor einem eingetragenen Termin zählt nur noch eine Frage: Wie viel mehr weißt du dadurch am Prüfungsmorgen? Wiederholung und neuer Stoff treten nach diesem Maß gegeneinander an.
 10. **Blitzrunde.** Sie holt zuerst ungelöste Fehler zurück, nach Möglichkeit in einer anderen Formulierung. Danach kommen Verwechslungen und Schwachpunkte, dann der reguläre Plan. Sie beginnt und endet mit den beiden Fragen, die am wahrscheinlichsten gelingen. Der schwere Teil liegt in der Mitte.
@@ -52,41 +52,41 @@ Nach nur einer Probe liegt die Prognose also im Mittel gut sechs Punkte daneben,
 
 ## Wie gut das funktioniert
 
-Echte Verlaufsdaten von Lernenden gibt es noch nicht. Deshalb prüft [LearningOutcomeTest](../app/src/test/java/de/ambivalenton/allgorithmus/LearningOutcomeTest.kt) die Auswahl an simulierten Lernenden auf dem echten AP1-Katalog. Niemand weiß vorher, wie eine Person vergisst. Darum gibt es drei Arten: zwei vergessen nach einem Halbwertszeit-Modell, eine davon extrem schnell, und eine nach FSRS mit einem Drittel der üblichen Stabilität. Die App erfährt davon nichts. Jede Strategie bekommt dieselben sechs Lernenden je Art, dieselben Tage und 20 Fragen am Tag. Nach jeder Antwort zählt die Rückmeldung als Lernen, wie in der App. Gemessen wird das Prüfungswissen: der Anteil aller AP1-Themen, den eine Person am Prüfungsmorgen weiß, ohne zu raten.
+Echte Verlaufsdaten von Lernenden gibt es noch nicht. Deshalb prüft [LearningOutcomeTest](../app/src/test/java/de/ambivalenton/allgorithmus/LearningOutcomeTest.kt) die Auswahl an simulierten Lernenden auf dem echten AP1-Katalog. Niemand weiß vorher, wie eine Person vergisst. Darum gibt es drei Arten: zwei vergessen nach einem Halbwertszeit-Modell, eine davon extrem schnell, und eine nach FSRS mit einem Drittel der üblichen Stabilität. Die App erfährt davon nichts. Jede Strategie bekommt dieselben sechs Lernenden je Art, dieselben Tage und 20 Fragen am Tag. Nach jeder Antwort zählt die Rückmeldung als Lernen, wie in der App. Gemessen wird das Prüfungswissen: der Anteil aller AP1-Themen, den eine Person am Prüfungsmorgen weiß, ohne zu raten. Die weiteren Lexikonbegriffe zählen dabei nicht mit, geübt werden sie trotzdem.
 
 **30 Tage üben, Prüfung zwei Wochen später, kein Termin eingetragen**
 
 | Strategie | vergisst sehr schnell | Halbwertszeit 16 Tage | FSRS, ein Drittel |
 |---|---|---|---|
-| Allgorithmus | **31,0 %** | 36,7 % | 48,3 % |
-| Leitner-Kasten (1, 2, 4, 8, 16 Tage) | 30,1 % | **37,5 %** | 37,6 % |
-| Zufällige Auswahl | 25,7 % | 37,1 % | 50,7 % |
-| Nur neue Fragen | 24,5 % | 36,2 % | **59,3 %** |
+| Allgorithmus | **31,2 %** | **36,5 %** | **47,5 %** |
+| Leitner-Kasten (1, 2, 4, 8, 16 Tage) | 28,1 % | 32,7 % | 32,9 % |
+| Zufällige Auswahl | 25,0 % | 32,4 % | 42,8 % |
+| Nur neue Fragen | 24,5 % | 31,4 % | 45,5 % |
 
 **Bis zum Prüfungstag üben**
 
 | Strategie | vergisst sehr schnell | Halbwertszeit 16 Tage | FSRS, ein Drittel |
 |---|---|---|---|
-| 43 Tage, Allgorithmus mit Termin | 35,8 % | **56,1 %** | **66,4 %** |
-| 43 Tage, Allgorithmus ohne Termin | **36,4 %** | 51,9 % | 61,9 % |
-| 43 Tage, Leitner-Kasten | 35,5 % | 43,9 % | 42,4 % |
-| 90 Tage, Allgorithmus mit Termin | 44,0 % | **64,0 %** | **81,7 %** |
-| 90 Tage, Allgorithmus ohne Termin | **45,2 %** | 54,9 % | 77,6 % |
-| 90 Tage, Leitner-Kasten | 42,4 % | 53,6 % | 51,5 % |
+| 43 Tage, Allgorithmus mit Termin | 35,9 % | **56,1 %** | **66,0 %** |
+| 43 Tage, Allgorithmus ohne Termin | **36,6 %** | 51,5 % | 60,8 % |
+| 43 Tage, Leitner-Kasten | 31,6 % | 36,9 % | 36,2 % |
+| 90 Tage, Allgorithmus mit Termin | 44,2 % | **61,1 %** | **80,9 %** |
+| 90 Tage, Allgorithmus ohne Termin | **45,0 %** | 51,3 % | 75,9 % |
+| 90 Tage, Leitner-Kasten | 36,2 % | 43,0 % | 42,0 % |
 
 Was die Simulation zeigt:
 
 - Bis zum Prüfungstag liegt die App bei jeder Art zu vergessen vor dem Leitner-Kasten, mit Termin bei zwei von drei Arten deutlich.
-- Der Prüfungstermin lohnt sich. Er bringt vier bis neun Punkte. Nur wer extrem schnell vergisst, verliert damit rund einen Punkt.
-- Wer in kurzer Zeit kaum etwas vergisst, fährt in den ersten 30 Tagen mit immer neuen Fragen besser. Das kann die App am Anfang nicht wissen und wiederholt vorsichtshalber.
+- Der Prüfungstermin lohnt sich. Er bringt rund fünf bis zehn Punkte. Nur wer extrem schnell vergisst, verliert damit rund einen Punkt.
+- Die einfachen Regeln verlieren Zeit mit reinen Lexikonbegriffen, die App stellt diese zurück. Als es sie noch nicht gab, fuhr in den ersten 30 Tagen besser, wer kaum etwas vergaß und nur neue Fragen übte.
 
 **Prognosegüte nach den ersten 100 Antworten (je 3.000 Antworten)**
 
 | Mischer bei … | LogLoss | Brier | AUC | Kalibrierfehler (ECE) |
 |---|---|---|---|---|
-| vergisst sehr schnell | 0,490 | 0,157 | 0,704 | 0,047 |
-| Halbwertszeit 16 Tage | 0,535 | 0,181 | 0,775 | 0,029 |
-| FSRS, ein Drittel | 0,566 | 0,191 | 0,733 | 0,043 |
+| vergisst sehr schnell | 0,495 | 0,160 | 0,714 | 0,035 |
+| Halbwertszeit 16 Tage | 0,517 | 0,174 | 0,795 | 0,035 |
+| FSRS, ein Drittel | 0,551 | 0,185 | 0,741 | 0,029 |
 
 Kleinere Werte sind bei LogLoss, Brier und ECE besser, größere bei AUC. Wenn der Mischer 70 Prozent meldet, stimmt es also auch ungefähr in 70 Prozent der Fälle. Ein kleines neuronales Netz lief bis Version 1.1.9.2 als Zweitmeinung mit. Es sagte schlechter voraus als die bloße bisherige Trefferquote und entschied nichts. Deshalb ist es weg.
 
