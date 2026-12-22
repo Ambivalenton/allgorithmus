@@ -11,15 +11,17 @@ import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,11 +39,14 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -49,14 +54,19 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.PI
@@ -80,16 +90,18 @@ import kotlinx.coroutines.launch
 
 /** The last score the drop showed per fight, so it grows from there when the table comes back after an answer. */
 private val shownScores=HashMap<String,Float>()
+/** The last points shown per fight, from which the number climbs. */
+private val shownPoints=HashMap<String,Double>()
 
 /** Moons are lit like the art of the figures, whatever the theme. */
 private val Moonlight=Color(0xfff5f2ff)
 
-private enum class Gesture { NONE, WAVE, CHEER, SLUMP, SHRUG, THINK, STRETCH, POINT }
+internal enum class Gesture { NONE, WAVE, CHEER, SLUMP, SHRUG, THINK, STRETCH, POINT, SALUTE, DANCE, BEAT, HOLD, FACEPALM, FLAP, SWIM, TUCK, TOSS }
 
 /** Everything the pilot is doing right now. Animations only; the game never reads it. */
-private class Actor {
+internal class Actor {
     /** Position on the surface: radians from the top of the planet, positive to the right. */
-    val walk=Animatable(-.06f)
+    val walk=Animatable(-.05f)
     /** Progress through one jump, 0 to 1. */
     val hop=Animatable(0f)
     var hopHeight=1f
@@ -97,18 +109,66 @@ private class Actor {
     val squash=Animatable(0f)
     /** Facing: 1 right, -1 left, passing through 0 for a quick turn. */
     val facing=Animatable(1f)
+    /** The facing as a width: a turning figure gets narrow but never vanishes. */
+    val width get()=facing.value.let { if(it<0f)min(it,-.16f) else max(it,.16f) }
     /** A somersault, in degrees. */
     val spin=Animatable(0f)
     val lookX=Animatable(0f)
     val lookY=Animatable(0f)
+    /** Sitting on the ground, 0 to 1. */
+    val sit=Animatable(0f)
+    /** Hovering above the ground, in heights of the figure. */
+    val rise=Animatable(0f)
+    /** Fading into the background, 0 to 1. */
+    val fade=Animatable(0f)
+    /** A nudge the rocket gets from a pat, dying away. */
+    val nudge=Animatable(0f)
+    /** What is in the picture besides the figure, and how far its little story has run, 0 to 1. */
+    var scene by mutableStateOf(Act.NONE)
+    val act=Animatable(0f)
+    /** Glow of the pilot's power when it takes effect, and the burst of a used shield. */
+    val power=Animatable(0f)
+    val burst=Animatable(0f)
+    /** A quick glance down at the hand when another card is chosen; independent of everything else. */
+    val glance=Animatable(0f)
     var gesture by mutableStateOf(Gesture.NONE)
     var expression by mutableStateOf<Mood?>(null)
     var gasp by mutableStateOf(false)
     var eyesShut by mutableStateOf(false)
     val mutex=MutatorMutex()
+    /** The last few idle turns, so none repeats too soon, and the number of taps. */
+    val recent=ArrayDeque<Int>()
+    var taps=0
     /** Where the figure was drawn last, for taps. */
     var hit=Rect.Zero
 
+    /** Drops every prop and gesture at once and glides back to a plain stance. Starts every new turn. */
+    suspend fun relax() {
+        clear()
+        coroutineScope {
+            for(a in listOf(sit,rise,fade,squash))if(a.value!=0f)launch { a.animateTo(0f,tween(180)) }
+            if(spin.value!=0f)launch { spin.animateTo(if(spin.value>180f)360f else 0f,tween(180));spin.snapTo(0f) }
+            if(hop.value!=0f)launch { hop.animateTo(if(hop.value>.5f)1f else 0f,tween(140));hop.snapTo(0f) }
+        }
+    }
+    /**
+     * Plays one turn from a plain stance. It tidies up before the next one may begin, so an interrupted or refused turn
+     * never wipes the props of the one that took over.
+     */
+    suspend fun turn(priority:MutatePriority,what:suspend Actor.()->Unit)=mutex.mutate(priority) {
+        try { relax();what() } finally { clear() }
+    }
+    fun clear() { scene=Act.NONE;gesture=Gesture.NONE;expression=null;gasp=false;eyesShut=false }
+    /** Runs the story of [what] in [millis] while [also] plays alongside. */
+    suspend fun play(what:Act,millis:Int,also:suspend ()->Unit={}) {
+        act.snapTo(0f)
+        scene=what
+        coroutineScope {
+            launch { also() }
+            act.animateTo(1f,tween(millis,easing=LinearEasing))
+        }
+        scene=Act.NONE
+    }
     suspend fun face(dir:Float) {
         if(dir*facing.value>0f)return
         facing.animateTo(dir,tween(170,easing=FastOutSlowInEasing))
@@ -168,8 +228,24 @@ private class Actor {
     return mood to react
 }
 
-/** The top of the table: name, score drop and moves on the left, the scene with the pilot on the right. */
-@Composable fun FightStage(v:Voyage,f:Fight,modifier:Modifier=Modifier) {
+/**
+ * Where everything on the stage goes. It depends on the size of the screen only, never on what the table below has to
+ * say: the planet, the pilot and the score stay put whichever card is chosen.
+ */
+internal class StageFrame(val width:Dp,viewport:Dp,fontScale:Float) {
+    val height=(viewport*.8f).coerceIn(206.dp,344.dp)
+    val compact=width<320.dp
+    /** Diameter of the target ring. */
+    val ring=minOf(width*.345f,height*.42f).coerceIn(84.dp,136.dp)
+    /** The middle of the ring, the numbers and the pilot. */
+    val middle=maxOf(height*.52f,48.dp*fontScale+ring/2+6.dp)
+    /** From here on the table may use the room; only the planet fades out below. */
+    val foot=middle+ring/2+10.dp
+}
+
+/** The top of the table: the name, the score in the middle, the scene with the pilot on the right. */
+@Composable internal fun FightStage(v:Voyage,f:Fight,frame:StageFrame,selected:Int=-1,modifier:Modifier=Modifier,
+    actor:Actor=remember { Actor() }) {
     val rival=rivalOf(f.rival)
     val arena=v.arena
     val starFight=f.rival==SINGULARITY_ID || rival!=null
@@ -182,39 +258,71 @@ private class Actor {
     }
     val (mood,react)=stageMood(v,f)
     val key="${v.id}/${v.system}/${v.stop}/${f.site}/${f.rival}"
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val w=maxWidth
-        val h=maxHeight
-        val compact=w<340.dp
+    val w=frame.width
+    Box(modifier.fillMaxWidth().height(frame.height)) {
         // The scene runs from edge to edge of the screen, behind the words.
         Box(Modifier.fillMaxSize().bleed(16.dp)) {
             if(starFight) {
-                val big=min(w.value*.48f,h.value*.78f).dp
-                Box(Modifier.align(Alignment.BottomEnd).offset(big*.24f,big*.04f).size(big)) {
+                val big=minOf(w*.385f,frame.height*.46f)
+                Box(Modifier.align(Alignment.TopEnd).offset(big*.02f,frame.middle-big*.47f).size(big)) {
                     if(f.rival==SINGULARITY_ID)HolePortrait(Modifier.fillMaxSize())
                     else Sun(f.rival,Modifier.fillMaxSize(),rival!!.name,v.star.takeIf { f.rival!=COMMISSION_ID })
                 }
             }
-            Scene(v,f,arena,kind,tone,floating,starFight,mood,react,Modifier.fillMaxSize())
+            Scene(v,f,arena,kind,tone,floating,starFight,mood,react,frame.middle,selected,actor,Modifier.fillMaxSize())
         }
-        Column(Modifier.width(w*(if(compact).6f else .56f)).padding(top=2.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.width(w*.62f).padding(top=2.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
             Label(if(rival!=null)rival.topic else f.subject,if(rival!=null)Haze else subjectTone(f.subject))
             if(rival==null && arena!=null)Lettered(arena.name,v.here.tongue,v.here.script,20) else Title(rival?.name ?: v.destination(),20)
-            Row(Modifier.padding(top=4.dp),verticalAlignment=Alignment.CenterVertically,
-                horizontalArrangement=Arrangement.spacedBy(if(compact)6.dp else 10.dp)) {
-                ScoreDrop(f,key,tone,Modifier.size(if(compact)76.dp else 92.dp).semantics {
-                    val fraction=(f.score/f.target.coerceAtLeast(1.0)).toFloat().coerceIn(0f,1f)
-                    contentDescription="Ziel ${number(f.score)} von ${number(f.target)}"
-                    progressBarRangeInfo=ProgressBarRangeInfo(fraction,0f..1f)
-                })
-                Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                    val done=f.score>=f.target
-                    Digit(number(f.score),if(compact)22 else 26,if(done)Honey else Milk)
-                    Text("von "+short(f.target),color=Haze,style=numerals,fontSize=12.sp)
-                    Turns(f.turns,f.turnsMax,compact)
-                }
-            }
         }
+        // The drawing keeps a margin around the ring for its glow and the spill: the ring takes 80 % of the canvas.
+        val canvas=frame.ring/.8f
+        ScoreDrop(f,key,tone,Modifier.offset(8.dp-(canvas-frame.ring)/2,frame.middle-canvas/2).size(canvas).semantics {
+            val fraction=(f.score/f.target.coerceAtLeast(1.0)).toFloat().coerceIn(0f,1f)
+            contentDescription="Ziel ${number(f.score)} von ${number(f.target)}"
+            progressBarRangeInfo=ProgressBarRangeInfo(fraction,0f..1f)
+        })
+        val left=8.dp+frame.ring+(if(frame.compact)10.dp else 16.dp)
+        Box(Modifier.offset(left,frame.middle-frame.ring/2).size(w*.665f-left,frame.ring),contentAlignment=Alignment.CenterStart) {
+            Score(f,key,frame)
+        }
+    }
+}
+
+/** The reached points large, the goal under them, then the moves left as liquid drops. */
+@Composable private fun Score(f:Fight,key:String,frame:StageFrame) {
+    val calm=LocalCalm.current
+    val done=f.score>=f.target
+    val honey=Honey
+    val from=remember(key) { shownPoints[key] ?: f.score }
+    val run=remember(key,f.score) { Animatable(if(calm || (shownPoints[key] ?: f.score)==f.score)1f else 0f) }
+    val base=remember(key,f.score) { shownPoints[key] ?: from }
+    // The number climbs together with the drop and gives a small hop when it arrives.
+    val hop=remember(key) { Animatable(0f) }
+    LaunchedEffect(key,f.score,calm) {
+        shownPoints[key]=f.score
+        if(calm) { run.snapTo(1f);return@LaunchedEffect }
+        if(run.value<1f) {
+            delay(320)
+            launch { hop.animateTo(1f,tween(420,easing=FastOutSlowInEasing));hop.animateTo(0f,spring(.38f,240f)) }
+            run.animateTo(1f,tween(760,easing=FastOutSlowInEasing))
+        }
+    }
+    // Very large system fonts grow a little less here, so the four lines never leave the height of the ring.
+    val tame=1.3f/max(1.3f,LocalDensity.current.fontScale)
+    val large=(frame.ring.value*.34f).coerceIn(26f,46f)*tame
+    Column(verticalArrangement=Arrangement.spacedBy(if(frame.compact)3.dp else 6.dp)) {
+        BasicText(number(base+(f.score-base)*run.value),Modifier.fillMaxWidth().graphicsLayer {
+                val k=1f+.12f*hop.value
+                scaleX=k;scaleY=k;transformOrigin=TransformOrigin(0f,.6f)
+            },numerals.merge(TextStyle(color=if(done)honey else Milk,fontWeight=FontWeight.Bold,lineHeight=1.05.em,letterSpacing=(-.03f).em)),
+            maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(12.sp,large.sp,.5.sp))
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            Glyph(G.TARGET,honey,Modifier.size(if(frame.compact)14.dp else 18.dp))
+            BasicText(short(f.target),Modifier.weight(1f,false),numerals.merge(TextStyle(color=honey,fontWeight=FontWeight.SemiBold)),
+                maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(9.sp,(large*.46f).sp,.5.sp))
+        }
+        Turns(f.turns,f.turnsMax,frame.compact,tame)
     }
 }
 
@@ -223,7 +331,7 @@ private val turnGold=Color(0xffffc15a)
 private val turnGreen=Color(0xff52edaa)
 
 /** Slots drain from the right. The last move always occupies the red drop on the left. */
-@Composable private fun Turns(left:Int,total:Int,compact:Boolean) {
+@Composable private fun Turns(left:Int,total:Int,compact:Boolean,tame:Float) {
     val clock=LocalNebula.current
     val haze=Haze
     val colors=remember(total) {
@@ -233,10 +341,11 @@ private val turnGreen=Color(0xff52edaa)
         }
     }
     val shape=remember { Path() }
-    val width=if(compact)10 else 12
-    Canvas(Modifier.size(((width+3)*total-3).coerceAtLeast(1).dp,10.dp)) {
+    // Many moves share the width that four of them take.
+    val width=min(if(compact)13f else 17f,(if(compact)78f else 98f)/total.coerceAtLeast(1)-4f)
+    Canvas(Modifier.size(((width+4f)*total-4f).coerceAtLeast(1f).dp,if(compact)11.dp else 14.dp)) {
         if(total<1 || size.minDimension<=0f)return@Canvas
-        val gap=min(3.dp.toPx(),size.width/(total*4))
+        val gap=min(4.dp.toPx(),size.width/(total*4))
         val cell=(size.width-gap*(total-1))/total
         val r=min(size.height*.39f,cell*.55f)
         for(i in colors.indices) {
@@ -259,43 +368,57 @@ private val turnGreen=Color(0xff52edaa)
         }
     }
     Text(if(left==1)"1 Zug" else "$left Züge",Modifier.testTag("turns-left"),color=Milk,
-        fontWeight=FontWeight.Bold,fontSize=13.sp,lineHeight=15.sp,maxLines=1)
+        fontWeight=FontWeight.Bold,fontSize=((if(compact)13 else 15)*tame).sp,lineHeight=((if(compact)15 else 18)*tame).sp,maxLines=1)
 }
 
 /** Seconds on the shared nebula clock; still with reduced motion. */
 @Composable private fun stageClock()=LocalNebula.current
 
 @Composable private fun Scene(v:Voyage,f:Fight,arena:Body?,kind:Stop,tone:Color,floating:Boolean,starFight:Boolean,
-    mood:Mood,react:Boolean,modifier:Modifier) {
+    mood:Mood,react:Boolean,middle:Dp,selected:Int,actor:Actor,modifier:Modifier) {
     val calm=LocalCalm.current
     val fx=LocalSound.current
     val clock=stageClock()
-    val actor=remember { Actor() }
     val scope=rememberCoroutineScope()
     val turn=f.played.size
-    // Idle life: walking, looking around, waving, jumping and stretching, with pauses in between.
+    // Idle life: small turns with pauses in between. A new fight starts with a hello.
     LaunchedEffect(actor,calm,floating) {
         if(calm)return@LaunchedEffect
         val rnd=Random(v.id.hashCode()+turn)
-        delay(900)
+        var hello=turn==0
+        delay(700)
         while(true) {
-            delay(1400L+rnd.nextLong(2600))
+            if(!hello)delay(900L+rnd.nextLong(1900))
             try {
-                actor.mutex.mutate(MutatePriority.Default) { idle(actor,rnd,floating) }
+                actor.turn(MutatePriority.Default) { if(hello)greet() else idle(rnd,floating,v.pilot) }
             } catch(e:CancellationException) {
+                // Refused or interrupted by a reaction or a tap; the next pause is due anyway.
                 ensureActive()
-                actor.gesture=Gesture.NONE;actor.expression=null;actor.gasp=false;actor.eyesShut=false
             }
+            hello=false
         }
     }
     // Reactions to an answer win over whatever the pilot was doing.
     LaunchedEffect(actor,turn,react,mood,calm) {
         if(calm || !react)return@LaunchedEffect
         try {
-            actor.mutex.mutate(MutatePriority.UserInput) { reaction(actor,mood,floating) }
+            actor.turn(MutatePriority.UserInput) { react(mood,floating,v.pilot,turn) }
         } catch(e:CancellationException) {
             ensureActive()
         }
+    }
+    // The pilot's power shows on the pilot: a shield that bursts, or a glow when it lifted the last answer.
+    LaunchedEffect(actor,turn,react,calm) {
+        val last=f.last
+        if(calm || !react || last==null)return@LaunchedEffect
+        if(last.shield)actor.burst.run { snapTo(0f);animateTo(1f,tween(900,easing=FastOutSlowInEasing));snapTo(0f) }
+        else if(last.correct && last.steps.any { it.label.startsWith(v.pilot.title+" ·") })
+            actor.power.run { snapTo(1f);animateTo(0f,tween(1700,easing=FastOutSlowInEasing)) }
+    }
+    val first=remember(turn) { selected }
+    LaunchedEffect(selected) {
+        if(calm || selected==first)return@LaunchedEffect
+        actor.glance.animateTo(1f,tween(150));delay(420);actor.glance.animateTo(0f,tween(260))
     }
     val pilot=v.pilot
     Canvas(modifier
@@ -311,78 +434,21 @@ private val turnGreen=Color(0xff52edaa)
                     fx.tick(.45f)
                     scope.launch {
                         try {
-                            actor.mutex.mutate(MutatePriority.UserInput) {
-                                actor.expression=Mood.DELIGHT
-                                if(floating)actor.somersault() else actor.jump(1.15f,true)
-                                actor.expression=null
-                            }
+                            actor.turn(MutatePriority.UserInput) { poke(floating,v.pilot) }
                         } catch(_:CancellationException) {}
                     }
                 }
             }
         }) {
         val t=clock.value
-        if(floating)hover(v,f,arena,kind,tone,starFight,actor,mood,t)
-        else surface(v,arena,kind,tone,actor,mood,t)
+        val shield=v.pilot.title in f.shields
+        if(floating)hover(v,arena,kind,tone,starFight,actor,mood,t,middle.toPx(),shield)
+        else surface(v,arena,kind,tone,actor,mood,t,middle.toPx(),shield)
     }
-}
-
-private suspend fun idle(a:Actor,rnd:Random,floating:Boolean) {
-    val roll=rnd.nextFloat()
-    when {
-        floating && roll<.3f->{ a.expression=Mood.DELIGHT;a.somersault();a.expression=null }
-        !floating && roll<.42f->{
-            val target=-.22f+rnd.nextFloat()*.22f
-            a.look(if(target>a.walk.value).7f else -.7f,0f,200)
-            a.walkTo(target,a.radius,a.unit)
-            a.look(0f,0f)
-        }
-        roll<.58f->{
-            a.look(-1f,-.2f,320);delay(700)
-            a.look(1f,-.3f,420);delay(800)
-            a.look(0f,0f,300)
-        }
-        roll<.7f->{ a.gesture=Gesture.WAVE;a.expression=Mood.HAPPY;a.look(0f,0f);delay(1700);a.gesture=Gesture.NONE;a.expression=null }
-        roll<.8f && !floating->{ a.expression=Mood.HAPPY;a.jump(.8f);delay(160);a.jump(.55f);a.expression=null }
-        roll<.9f->{ a.gesture=Gesture.STRETCH;a.eyesShut=true;delay(1300);a.eyesShut=false;a.gesture=Gesture.NONE }
-        else->{ a.gesture=Gesture.POINT;a.look(-1f,.6f);delay(1500);a.gesture=Gesture.NONE;a.look(0f,0f) }
-    }
-}
-
-private suspend fun reaction(a:Actor,mood:Mood,floating:Boolean) {
-    a.expression=null
-    when(mood) {
-        Mood.HAPPY,Mood.CHEER,Mood.DELIGHT->{
-            a.gesture=Gesture.CHEER
-            a.look(0f,-.4f)
-            if(floating)a.somersault() else {
-                a.jump(1.2f,true)
-                if(mood!=Mood.HAPPY) { delay(90);a.jump(.8f) }
-            }
-            delay(900)
-        }
-        Mood.SAD,Mood.WORRY->{
-            a.gesture=Gesture.SLUMP
-            a.look(0f,1f,420)
-            a.squash.animateTo(.28f,tween(380))
-            delay(2200)
-            a.squash.animateTo(0f,spring(.6f,300f))
-        }
-        Mood.FRUSTRATED->{
-            a.gesture=Gesture.SHRUG
-            if(!floating)a.jump(.35f)
-            a.look(-.8f,.3f,160);a.look(.8f,.3f,200);a.look(-.5f,.3f,200);a.look(0f,.4f,200)
-            delay(1800)
-        }
-        Mood.FOCUS->{ a.gesture=Gesture.THINK;a.look(.6f,-.6f);delay(2400) }
-        Mood.CALM->Unit
-    }
-    a.gesture=Gesture.NONE
-    a.look(0f,0f)
 }
 
 /** The pose for this frame from the gesture, the walk and the jump. */
-private fun Actor.pose(t:Float,moving:Float,phase:Float,air:Boolean,floating:Boolean):Pose {
+internal fun Actor.pose(t:Float,moving:Float,phase:Float,air:Boolean,floating:Boolean):Pose {
     val p=Pose()
     val breath=sin(t*2.1f)
     p.armL=158f+4f*breath
@@ -412,10 +478,30 @@ private fun Actor.pose(t:Float,moving:Float,phase:Float,air:Boolean,floating:Boo
         Gesture.THINK->{ p.armR=128f;p.armL=166f }
         Gesture.STRETCH->{ p.armL=8f;p.armR=8f }
         Gesture.POINT->{ p.armL=118f;p.armR=162f }
+        Gesture.SALUTE->{ p.armR=150f;p.armL=168f }
+        // Both arms swing to the same side, the hips follow.
+        Gesture.DANCE->{ val s=sin(t*6.5f);p.armL=80f+58f*s;p.armR=80f-58f*s;p.legL=13f*s;p.legR=13f*s }
+        // In steps, like a machine that counts along.
+        Gesture.BEAT->{
+            val k=(t*3.2f).toInt()%4
+            p.armL=floatArrayOf(90f,20f,90f,160f)[k];p.armR=floatArrayOf(90f,160f,90f,20f)[k]
+            p.legL=if(k%2==0)12f else 0f;p.legR=if(k%2==0)0f else -12f
+        }
+        Gesture.HOLD->{ p.armL=140f;p.armR=140f }
+        Gesture.FACEPALM->{ p.armR=150f;p.armL=170f }
+        Gesture.FLAP->{ val s=sin(t*7f);p.armL=86f+30f*s;p.armR=86f+30f*s;p.legL=6f;p.legR=-6f }
+        Gesture.SWIM->{ val s=sin(t*3.4f);p.armL=70f+62f*s;p.armR=70f+62f*s;p.legL=22f*sin(t*6.8f);p.legR=-22f*sin(t*6.8f) }
+        Gesture.TUCK->{ p.armL=172f;p.armR=172f;p.legL=0f;p.legR=0f }
+        Gesture.TOSS->{ p.armR=if(act.value<.12f || act.value>.86f)96f else 122f;p.armL=164f }
         Gesture.NONE->Unit
     }
-    p.lookX=lookX.value
-    p.lookY=lookY.value
+    if(sit.value>0f) {
+        // Legs forward and apart, feet dangling.
+        val k=sit.value
+        p.legL=p.legL*(1f-k)+k*(34f+7f*sin(t*2.6f));p.legR=p.legR*(1f-k)-k*(34f+7f*sin(t*2.6f+1.3f))
+    }
+    p.lookX=lookX.value-.55f*glance.value*facing.value
+    p.lookY=(lookY.value+glance.value).coerceIn(-1f,1f)
     if(moving>0f && abs(lookX.value)<.2f)p.lookX=.6f*facing.value
     p.gasp=gasp
     if(eyesShut)p.blink=1f
@@ -423,14 +509,15 @@ private fun Actor.pose(t:Float,moving:Float,phase:Float,air:Boolean,floating:Boo
 }
 
 /** Landed: the planet as a huge curve on the right, the rocket parked on it and the pilot beside it. */
-private fun DrawScope.surface(v:Voyage,arena:Body?,kind:Stop,tone:Color,a:Actor,mood:Mood,t:Float) {
+private fun DrawScope.surface(v:Voyage,arena:Body?,kind:Stop,tone:Color,a:Actor,mood:Mood,t:Float,middle:Float,shield:Boolean) {
     val w=size.width
     val h=size.height
     val u=1.dp.toPx()
-    val figure=(h*.4f).coerceIn(68*u,104*u)
-    val r=max(w*.64f,h*1.05f)
-    val top=max(h*.6f,figure*1.12f+10*u)
-    val c=Offset(w*.72f,top+r)
+    // Pilot and rocket stand level with the score, small enough to leave it the middle of the screen.
+    val figure=(h*.245f).coerceIn(52*u,82*u)
+    val r=max(w*.62f,h*.86f)
+    val top=middle+figure*.52f
+    val c=Offset(w*.8f,top+r)
     val light=Offset(-.62f,-.78f)
     a.radius=r
     a.unit=figure
@@ -440,22 +527,22 @@ private fun DrawScope.surface(v:Voyage,arena:Body?,kind:Stop,tone:Color,a:Actor,
     val moons=arena?.moonCount ?: 0
     for(k in 0 until min(moons,3)) {
         val drift=(t*.012f+k*.31f)%1f
-        val p=Offset(w*(.52f+.42f*drift),h*(.16f+.07f*k)-sin(drift*PI.toFloat())*h*.06f)
+        val p=Offset(w*(.6f+.36f*drift),h*(.12f+.06f*k)-sin(drift*PI.toFloat())*h*.05f)
         moon(p,(5.5f-k)*u,lerp(tone,Moonlight,.45f),light,.9f)
     }
     planet(c,r,kind,tone,light,false,0f,(arena?.index ?: 3)*7)
     groundDetail(c,r,kind,tone,arena?.index ?: 3)
     // The planet melts into space at the bottom and towards the words on the left.
     drawRect(Brush.verticalGradient(0f to Color.Black,.62f to Color.Black,1f to Color.Transparent),blendMode=BlendMode.DstIn)
-    drawRect(Brush.horizontalGradient(0f to Color.Transparent,.3f to Color.Transparent,.52f to Color.Black,1f to Color.Black),blendMode=BlendMode.DstIn)
+    drawRect(Brush.horizontalGradient(0f to Color.Transparent,.42f to Color.Transparent,.74f to Color.Black,1f to Color.Black),blendMode=BlendMode.DstIn)
 
     // The rocket stands on its legs to the right of the pilot.
-    val rocketAt=.2f
+    val rocketAt=(w*.905f-c.x)/r
     val rs=figure/(19f*u)*.92f
     val n=Offset(sin(rocketAt),-cos(rocketAt))
     val ground=c+n*r
     shadow(ground,rocketAt,figure*.34f)
-    rotate(Math.toDegrees(rocketAt.toDouble()).toFloat(),ground) {
+    rotate(Math.toDegrees(rocketAt.toDouble()).toFloat()+a.nudge.value*5f*sin(t*26f),ground) {
         // The pilot's own rocket stands on its fins (or feet).
         val o=ground-Offset(0f,(shipFoot(v.pilot)*.19f-3f)*u*rs)
         rocket(o,-PI.toFloat()/2,t,rs,0f,v.pilot)
@@ -463,25 +550,72 @@ private fun DrawScope.surface(v:Voyage,arena:Body?,kind:Stop,tone:Color,a:Actor,
 
     // The pilot on the surface.
     val walk=a.walk.value
-    val moving=if(a.walk.isRunning)1f else 0f
+    val rolling=a.scene==Act.ROLL
+    val moving=if(a.walk.isRunning && !rolling)1f else 0f
     val phase=walk*r/(figure*.16f)
     val hop=a.hop.value
     val air=hop>0f && hop<1f
-    val lift=4f*hop*(1f-hop)*figure*.55f*a.hopHeight+(if(moving>0f)abs(sin(phase))*figure*.03f else 0f)
+    val lift=4f*hop*(1f-hop)*figure*.55f*a.hopHeight+(if(moving>0f)abs(sin(phase))*figure*.03f else 0f)+
+        a.rise.value*figure*(1f+.08f*sin(t*3f))
     val pn=Offset(sin(walk),-cos(walk))
     val feet=c+pn*r
     shadow(feet,walk,figure*.3f*(1f-.5f*(lift/figure).coerceIn(0f,1f)))
+    groundProp(a,feet,figure,t)
     val pose=a.pose(t,moving,phase,air,false)
     val k=figure/100f
     val sq=a.squash.value
-    val sway=if(moving>0f)0f else 2.5f*sin(t*.9f)
+    val sway=if(moving>0f || rolling)0f else if(a.gesture==Gesture.DANCE)6f*sin(t*6.5f) else 2.5f*sin(t*.9f)
     withTransform({
         translate(feet.x+pn.x*lift,feet.y+pn.y*lift)
         rotate(Math.toDegrees(walk.toDouble()).toFloat()+sway,Offset.Zero)
-        scale(k*a.facing.value*(1f+.12f*sq),k*(1f-.16f*sq+.012f*sin(t*2.1f)),Offset.Zero)
-        translate(-50f,-94f)
-    }) { pilotFigure(v.pilot,a.expression?.takeIf { mood==Mood.CALM } ?: mood,(t/4.9f)%1f,pose) }
+        scale(k*a.width*(1f+.12f*sq),k*(1f-.16f*sq+.012f*sin(t*2.1f)),Offset.Zero)
+        translate(-50f,-94f+9f*a.sit.value)
+    }) { performer(v.pilot,a,mood,t,pose,shield) }
     a.hit=Rect(feet.x-figure*.45f,feet.y-lift-figure,feet.x+figure*.45f,feet.y-lift)
+}
+
+/** The figure in its 100-unit box with everything it holds, wears or conjures up. */
+internal fun DrawScope.performer(pilot:Pilot,a:Actor,mood:Mood,t:Float,pose:Pose,shield:Boolean) {
+    val tint=pilotTint[pilot.ordinal]
+    if(a.power.value>0f) {
+        val p=a.power.value
+        drawCircle(Brush.radialGradient(listOf(tint.copy(.55f*p),tint.copy(.2f*p),Color.Transparent),Offset(50f,52f),78f),78f,Offset(50f,52f))
+        for(i in 0 until 7) {
+            val ang=i*.9f+t*.6f
+            star(Offset(50f+cos(ang)*(40f+44f*(1f-p)),50f+sin(ang)*(40f+44f*(1f-p))),6.5f*p,lerp(tint,Color.White,.4f))
+        }
+    }
+    actBehind(a,t)
+    val face=a.expression?.takeIf { mood==Mood.CALM || a.scene!=Act.NONE } ?: mood
+    val draw:DrawScope.()->Unit={
+        // Rolled up, the figure is a ball that turns around its own middle.
+        val ball=a.scene==Act.ROLL
+        if(ball)withTransform({ translate(0f,14f);rotate(a.spin.value,Offset(50f,58f));scale(.82f,.74f,Offset(50f,58f)) }) { pilotFigure(pilot,face,(t/4.9f)%1f,pose) }
+        else rotate(a.spin.value,Offset(50f,56f)) { pilotFigure(pilot,face,(t/4.9f)%1f,pose) }
+    }
+    if(a.fade.value>0f)drawIntoCanvas { canvas->
+        canvas.saveLayer(Rect(-60f,-60f,160f,160f),Paint().apply { alpha=1f-.88f*a.fade.value })
+        draw()
+        canvas.restore()
+    } else draw()
+    handInFront(a,t)
+    actFront(a,pilot,t)
+    // Luna's shield: a thin bubble with a wandering highlight that bursts when it has caught a mistake.
+    val o=Offset(50f,52f)
+    if(shield) {
+        val rr=57f+1.2f*sin(t*1.7f)
+        drawCircle(Brush.radialGradient(.72f to Color.Transparent,1f to artSea.copy(.2f),center=o,radius=rr),rr,o)
+        drawCircle(artSea.copy(.4f),rr,o,style=Stroke(1.1f))
+        drawArc(Color.White.copy(.7f),200f+14f*sin(t*.8f),38f,false,o-Offset(rr-4f,rr-4f),Size(2*rr-8f,2*rr-8f),style=Stroke(2.2f,cap=StrokeCap.Round))
+    }
+    val b=a.burst.value
+    if(b>0f) {
+        drawCircle(artSea.copy(.7f*(1f-b)),57f+22f*b,o,style=Stroke(3f*(1f-b)+.4f))
+        for(i in 0 until 12) {
+            val ang=i*.5236f
+            drawCircle(lerp(artSea,Color.White,.4f).copy(1f-b),2.8f*(1f-b)+.4f,o+Offset(cos(ang),sin(ang))*(57f+40f*b)+Offset(0f,16f*b*b))
+        }
+    }
 }
 
 /** Small craters, pebbles and frost along the horizon, where the pilot walks. */
@@ -516,16 +650,16 @@ private fun DrawScope.shadow(at:Offset,angle:Float,width:Float) {
 }
 
 /** Over a gas giant or a star: the rocket hovers and the pilot floats on a cable outside it. */
-private fun DrawScope.hover(v:Voyage,f:Fight,arena:Body?,kind:Stop,tone:Color,starFight:Boolean,a:Actor,mood:Mood,t:Float) {
+private fun DrawScope.hover(v:Voyage,arena:Body?,kind:Stop,tone:Color,starFight:Boolean,a:Actor,mood:Mood,t:Float,middle:Float,shield:Boolean) {
     val w=size.width
     val h=size.height
     val u=1.dp.toPx()
     val light=Offset(-.62f,-.78f)
-    val figure=(h*.27f).coerceIn(48*u,74*u)
+    val figure=(h*.215f).coerceIn(44*u,64*u)
     val rocketAt:Offset
     if(!starFight) {
-        val pr=min(w*.15f,h*.2f)
-        val o=Offset(w*.75f,h-pr*1.6f)
+        val pr=min(w*.125f,h*.17f)
+        val o=Offset(w*.81f,middle+pr*1.15f)
         drawCircle(Brush.radialGradient(listOf(tone.copy(.3f),Color.Transparent),o,pr*1.8f),pr*1.8f,o)
         val moons=arena?.moonCount ?: 2
         val back=mutableListOf<Pair<Offset,Float>>()
@@ -540,8 +674,8 @@ private fun DrawScope.hover(v:Voyage,f:Fight,arena:Body?,kind:Stop,tone:Color,st
         planet(o,pr,kind,tone,light,arena?.rings ?: true,t/40f,(arena?.index ?: 5)*7)
         for((p,s) in front)moon(p,s,lerp(tone,Moonlight,.45f),light)
         drawRect(Brush.verticalGradient(0f to Color.Black,.8f to Color.Black,1f to Color.Transparent),blendMode=BlendMode.DstIn)
-        rocketAt=Offset(w*.66f,max(o.y-pr*1.4f-h*.26f,h*.22f))
-    } else rocketAt=Offset(w*.6f,h*.3f)
+        rocketAt=Offset(w*.72f,middle-h*.23f)
+    } else rocketAt=Offset(w*.67f,middle-h*.36f)
     // The rocket hovers on a calm flame, rocking gently.
     val bob=sin(t*1.3f)*3f*u
     val rs=figure/(19f*u)*1.15f
@@ -554,14 +688,15 @@ private fun DrawScope.hover(v:Voyage,f:Fight,arena:Body?,kind:Stop,tone:Color,st
 
     // The pilot drifts on the cable, slowly turning, and tumbles when happy.
     val k=figure/100f
-    val centre=Offset(w*.86f+sin(t*.37f)*w*.035f,ro.y+(if(starFight)-.02f else .08f)*h+sin(t*.53f+1f)*h*.05f)
-    val tilt=14f*sin(t*.29f)+a.spin.value
+    val centre=Offset(w*.875f+sin(t*.37f)*w*.02f,max(ro.y+(if(starFight)-.03f else .03f)*h,figure*.8f)+sin(t*.53f+1f)*h*.025f)
+    val tilt=14f*sin(t*.29f)
     val pose=a.pose(t,0f,0f,false,true)
-    val facing=a.facing.value
+    val facing=a.width
     // Waist of the figure in screen space, where the cable is clipped on.
     val rad=Math.toRadians(tilt.toDouble())
     val local=Offset(-14f*k*facing,8f*k)
     val waist=centre+Offset((local.x*cos(rad)-local.y*sin(rad)).toFloat(),(local.x*sin(rad)+local.y*cos(rad)).toFloat())
+    if(a.scene==Act.COMET)comet(a.act.value)
     tether(hatch,waist,t)
     val sq=a.squash.value
     withTransform({
@@ -569,7 +704,7 @@ private fun DrawScope.hover(v:Voyage,f:Fight,arena:Body?,kind:Stop,tone:Color,st
         rotate(tilt,Offset.Zero)
         scale(k*facing*(1f+.1f*sq),k*(1f-.12f*sq),Offset.Zero)
         translate(-50f,-60f)
-    }) { pilotFigure(v.pilot,a.expression?.takeIf { mood==Mood.CALM } ?: mood,(t/4.9f)%1f,pose) }
+    }) { performer(v.pilot,a,mood,t,pose,shield) }
     a.hit=Rect(centre-Offset(figure*.5f,figure*.6f),Size(figure,figure))
     a.radius=w
     a.unit=figure

@@ -6,15 +6,21 @@ import kotlin.random.Random
 
 /** Thrust = energy × focus. Knowledge provides the energy, decisions and modules provide the focus. */
 @Serializable enum class Pilot(val title:String,val species:String,val power:String,val unlock:Unlock?=null) {
-    LUNA("Luna","Raumkatze","Fängt pro Kampf den ersten Fehler ab: Deine Serie bleibt."),
-    BIT("Bit","Taktroboter","+1 Tausch in jedem Kampf."),
-    VEGA("Vega","Sternenrochen","+1 Handkarte."),
-    NOVA("Nova","Eule mit Lesebrille","Freitext: Multiplikator +2 und häufiger. Auswahlkarten geben nur halbe Energie.",
+    LUNA("Luna","Raumkatze","Fängt in jedem Kampf den ersten Fehler ab. Deine Serie bleibt."),
+    BIT("Bit","Taktroboter","+1 Tausch in jedem Kampf. Eingetauschte Karten: Multiplikator +3."),
+    VEGA("Vega","Sternenrochen","+1 Handkarte. Anderes Fach als zuvor: Multiplikator ×1,5."),
+    NOVA("Nova","Eule mit Lesebrille","Freitext kommt häufiger. Getippte Antworten: Multiplikator +3.",
         Unlock("30 Aufgaben ohne Optionen richtig getippt",typed=30)),
-    KERNEL("Kernel","Bärtierchen im Schutzanzug","Zwei Werkzeugplätze mehr und zwei Werkzeuge, aber kein Startmodul.",Unlock("System 3 erreicht",system=3)),
-    PIXEL("Pixel","Chamäleon","Startet mit Formatwandler. Ein Formatwechsel gibt Multiplikator +1.",Unlock("150 verschiedene Aufgaben gesehen",seen=150)),
-    OTTA("Otta","Otter mit Münze","Zinsdeckel 10, startet aber ohne Funken.",Unlock("An 5 Tagen gelernt",days=5))
+    KERNEL("Kernel","Bärtierchen im Schutzanzug","Findet nach jedem Sieg ein Werkzeug. Startet mit zwei und hat Platz für vier.",Unlock("System 3 erreicht",system=3)),
+    PIXEL("Pixel","Chamäleon","Andere Fragenart als zuvor: Multiplikator ×2. Startet mit einem Umwandler.",Unlock("150 verschiedene Aufgaben gesehen",seen=150)),
+    OTTA("Otta","Otter mit Münze","Jeder Sieg bringt 2 Funken extra. Bis zu 5 Funken mehr Zinsen.",Unlock("An 5 Tagen gelernt",days=5))
 }
+/** What the powers of the crew are worth. Measured in VoyageTest.pilotsFlyAboutEquallyFar. */
+internal const val BIT_TRADED=3
+internal const val VEGA_CHANGE=1.5
+internal const val NOVA_TYPED=3
+internal const val PIXEL_CHANGE=2.0
+internal const val OTTA_WIN=2
 /** Every flight is endless: systems keep coming until the last hull is gone. Only the start differs. */
 @Serializable enum class Tour(val title:String) {
     ENDLESS("Endlosreise"),
@@ -68,7 +74,9 @@ const val EXAM_EVERY=4
 @Serializable data class Card(val uid:Int,val id:String,val format:Format,val seal:Seal=Seal.NONE,val edition:Edition=Edition.NONE,
                               val aided:Boolean=false,val peek:Boolean=false,val case:Boolean=false,
                               /** Right answers of a played quick round, −1 before that. */
-                              val hits:Int=-1) {
+                              val hits:Int=-1,
+                              /** Drawn in exchange for another card; Bit gets more out of these. */
+                              val traded:Boolean=false) {
     val energy get()=if(format==Format.RUSH)format.energy*(if(hits>=0)hits else RUSH_PAR) else format.energy
 }
 @Serializable data class Owned(val uid:Int,val key:String,val edition:Edition=Edition.NONE,val counter:Int=0,
@@ -103,7 +111,9 @@ const val EXAM_EVERY=4
 @Serializable data class Item(val label:String,val value:Int)
 @Serializable data class Outcome(val won:Boolean,val stop:Stop,val items:List<Item>,val missing:Double,val hull:Boolean,val backup:Boolean,
                                  val retry:Boolean,val rival:Int,val turnsUsed:Int,val score:Double,val target:Double,
-                                 val exam:Boolean=false,val repaired:Boolean=false,val prize:PackKind?=null,val nova:Boolean=false)
+                                 val exam:Boolean=false,val repaired:Boolean=false,val prize:PackKind?=null,val nova:Boolean=false,
+                                 /** The tool Kernel brings back from a won fight. */
+                                 val tool:Tool?=null)
 @Serializable data class Finale(val victory:Boolean,val system:Int,val stop:Int)
 /** Answers of a run: right, wrong and "Weiß ich nicht", the longest series and the best single ignition. */
 @Serializable data class Stats(val right:Int=0,val miss:Int=0,val won:Int=0,val lost:Int=0,val typed:Int=0,val due:Int=0,val fresh:Int=0,
@@ -197,7 +207,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     val stars:Map<Format,Int> = emptyMap(),val signals:List<Signal> = emptyList(),val fight:Fight?=null,val shop:Shop?=null,
     val pack:PackOpen?=null,val moon:Moon?=null,val outcome:Outcome?=null,val finale:Finale?=null,
     val revenge:List<Revenge> = emptyList(),val order:List<Int> = emptyList(),val locked:Set<String> = emptySet(),
-    val nextUid:Int=1,val fights:Int=0,val mix:List<String> = emptyList(),val lastFormat:Format?=null,val streak:Int=0,
+    val nextUid:Int=1,val fights:Int=0,val mix:List<String> = emptyList(),val lastFormat:Format?=null,val lastSubject:String="",val streak:Int=0,
     val lastEnergy:Double=0.0,val cards:Int=0,val score:Double=0.0,val stats:Stats=Stats(),
     val nonce:Int=0,val started:Long=0,val tutorial:Boolean=false,val discovered:Set<String> = emptySet(),
     val site:Int=-1,val visited:List<Int> = emptyList(),val sun:Int=0,val moons:List<Moon> = emptyList(),val orbit:Orbit?=null,
@@ -242,7 +252,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     fun canRemove(m:Owned)=m.key!="cloudabo" || modules.size-1<=slots-2-(if(m.edition==Edition.ANTIMATTER)1 else 0)
     val freeSlots get()=(slots-modules.size).coerceAtLeast(0)
     val toolSlots get()=2+(if(pilot==Pilot.KERNEL)2 else 0)+(if(Voucher.TOOLBELT in vouchers)1 else 0)
-    val interestCap get()=(if(Voucher.INTEREST2 in vouchers)20 else if(Voucher.INTEREST in vouchers || pilot==Pilot.OTTA)10 else 5)+
+    val interestCap get()=(if(Voucher.INTEREST2 in vouchers)20 else if(Voucher.INTEREST in vouchers)10 else 5)+(if(pilot==Pilot.OTTA)5 else 0)+
         modules.filter { it.key=="zinseszins" }.sumOf { it.counter }
     val revengeDelay get()=if(comet>=3)3 else if(Voucher.REMATCH in vouchers)1 else 2
     val ping get()=has("ping")
@@ -342,14 +352,14 @@ fun voyage(seed:Int,pilot:Pilot,mode:Tour,comet:Int,locked:Set<String>,now:Long,
     val early=earlyRivals.shuffled(r)
     val later=rivals.indices.filter { it !in earlyRivals }.shuffled(r)
     val order=early.take(2)+(later+early.drop(2)).shuffled(r)
-    val start=if(pilot==Pilot.KERNEL)emptyList() else listOf(Owned(1,starters.filter { it !in locked }.random(r),paid=4))
+    val start=listOf(Owned(1,starters.filter { it !in locked }.random(r),paid=4))
     val tools=when(pilot) {
         Pilot.KERNEL->Tool.entries.filter { it!=Tool.CASEFILE }.shuffled(r).take(2)
         Pilot.PIXEL->listOf(Tool.CONVERTER)
         else->emptyList()
     }
     val hulls=if(comet>=8)1 else 2
-    return Voyage(id,seed,pilot,mode,comet.coerceIn(0,8),funds=if(pilot==Pilot.OTTA)0 else 4,hulls=hulls,hullsMax=hulls,
+    return Voyage(id,seed,pilot,mode,comet.coerceIn(0,8),funds=4,hulls=hulls,hullsMax=hulls,
         modules=start.map { if(comet>=7)it.copy(life=8) else it },tools=tools,order=order,locked=locked,nextUid=2,started=now,
         tutorial=mode==Tour.TRIAL,discovered=start.map { it.key }.toSet())
 }
@@ -551,7 +561,7 @@ fun Voyage.swap(uid:Int):Voyage {
     val hand=f.hand.toMutableList()
     hand.removeAt(i)
     val draw=f.draw.toMutableList()
-    if(draw.isNotEmpty())hand.add(i,draw.removeAt(0))
+    if(draw.isNotEmpty())hand.add(i,draw.removeAt(0).copy(traded=true))
     return copy(fight=f.copy(hand=hand,draw=draw,swaps=f.swaps-1))
 }
 
@@ -689,9 +699,8 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     if(lfStar>0){e+=5.0*lfStar;step("LF ${q.field} · "+"★".repeat(lfStar),StepKind.BASE)}
     if(card.edition==Edition.CHROME){e+=50;step("Chrom",StepKind.EDITION)}
     if(card.edition==Edition.NEBULA){x+=10;step("Nebel",StepKind.EDITION)}
-    if(pilot==Pilot.NOVA && fmt==Format.FREE){x+=2;step("Nova · Freitext",StepKind.BASE)}
-    if(pilot==Pilot.NOVA && fmt==Format.CHOICE){e/=2;step("Nova · halbe Energie",StepKind.BASE)}
-    if(pilot==Pilot.PIXEL && lastFormat!=null && lastFormat!=fmt){x+=1;step("Pixel · andere Fragenart",StepKind.BASE)}
+    if(pilot==Pilot.NOVA && fmt.typed){x+=NOVA_TYPED;step("Nova · getippt",StepKind.BASE)}
+    if(pilot==Pilot.BIT && card.traded){x+=BIT_TRADED;step("Bit · eingetauscht",StepKind.BASE)}
     if(card.aided){e/=2;step("Tipp · Energie halbiert",StepKind.BASE)}
     val base=e
     val correct=if(fmt==Format.FREE)points>=50 else points>=100
@@ -727,6 +736,8 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     }
     if(card.case){x*=2;step("Fallakte ×2",StepKind.SEAL,times=2.0)}
     if(Rule.NOVA in f.rules){x*=2;step("Supernova ×2",StepKind.SEAL,times=2.0)}
+    val crew=crewFactor(card,q)
+    if(crew>1.0){x*=crew;step((if(pilot==Pilot.VEGA)"Vega · anderes Fach ×" else "Pixel · andere Fragenart ×")+factorText(crew),StepKind.CHAIN,times=crew)}
     val series=streak+1
     if(series>=2){x*=streakFactor(series);step("Serie $series · ×"+factorText(streakFactor(series)),StepKind.STREAK,times=streakFactor(series))}
     var funds=if(card.seal==Seal.DUE)2 else 0
@@ -820,7 +831,7 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
     val returns=if(ok || q.kind==Kind.RUSH)revenge else revenge.filter { it.id!=q.id.task }+Revenge(q.id.task,fights+revengeDelay)
     var v=copy(fight=next,funds=funds+ig.funds,modules=grown,stats=s,revenge=returns,
         mix=if(ok)(mix+q.subject).takeLast(3) else if(kept)mix else emptyList(),
-        lastFormat=if(skipped)lastFormat else card.format,streak=ig.streak,
+        lastFormat=if(skipped)lastFormat else card.format,lastSubject=if(skipped)lastSubject else q.subject,streak=ig.streak,
         lastEnergy=if(ok)ig.base else lastEnergy,
         cards=cards+1,score=score+ig.gain)
     if(next.won)v=v.finish(true)
@@ -844,6 +855,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
             else->null
         }
         if(f.turns>0)items+=Item("Übrige Züge",f.turns)
+        if(pilot==Pilot.OTTA)items+=Item("Otta",OTTA_WIN)
         val interest=min(funds/5,interestCap)
         if(interest>0)items+=Item("Zinsen",interest)
     }
@@ -899,7 +911,9 @@ private fun Voyage.finish(won:Boolean):Voyage {
     if(repaired)hulls++
     val retry=!won && exam && hulls>0
     val nova=won && Rule.NOVA in f.rules
-    val outcome=Outcome(won,f.stop,items,max(0.0,f.target-f.score),lost,backup,retry,f.rival,f.turnsMax-f.turns,f.score,f.target,exam,repaired,prize,nova)
+    val found=if(won && pilot==Pilot.KERNEL && tools.size<toolSlots)
+        Tool.entries.filter { it!=Tool.CASEFILE }.random(rng(53)) else null
+    val outcome=Outcome(won,f.stop,items,max(0.0,f.target-f.score),lost,backup,retry,f.rival,f.turnsMax-f.turns,f.score,f.target,exam,repaired,prize,nova,found)
     // The prize waits until the shop: the singularity leaves a legendary module, a dwarf planet a pack.
     val reward=prize?.let { kind->
         val r2=rng(47)
@@ -910,6 +924,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
         } else packFor(kind,r2)
     }?.takeIf { it.choices.isNotEmpty() }
     return copy(phase=Phase.RESULT,funds=money,modules=leased,stars=starsNow,hulls=hulls,outcome=outcome,fights=fights+1,pack=reward ?: pack,
+        tools=if(found!=null)tools+found else tools,
         ease=adapt(ease,f.score,f.target,won,f.turnsMax-f.turns,f.turnsMax),
         stats=stats.copy(won=stats.won+(if(won)1 else 0),lost=stats.lost+(if(won)0 else 1),exams=stats.exams+(if(won && exam)1 else 0)),
         nonce=nonce+1)
@@ -1238,13 +1253,22 @@ fun Voyage.use(slot:Int,target:Int,mind:Mind,now:Long):Voyage {
 }
 fun Voyage.discard(slot:Int)=copy(tools=tools.filterIndexed { i,_->i!=slot })
 
+/** What Vega and Pixel make of a change of subject or format since the last card: the factor on the multiplier. */
+fun Voyage.crewFactor(card:Card,q:Exercise)=when {
+    pilot==Pilot.VEGA && lastSubject.isNotEmpty() && lastSubject!=q.subject->VEGA_CHANGE
+    pilot==Pilot.PIXEL && lastFormat!=null && lastFormat!=card.format->PIXEL_CHANGE
+    else->1.0
+}
+/** The power of the pilot raises the points of this very card. */
+fun Voyage.crewLifts(card:Card,q:Exercise)=crewFactor(card,q)>1.0 || pilot==Pilot.NOVA && card.format.typed || pilot==Pilot.BIT && card.traded
+
 /** Energy and focus of a card before certainty and modules, as printed on the card. */
 fun Voyage.printed(card:Card,q:Exercise,lfStar:Int):Pair<Int,Int> {
     val star=stars[card.format] ?: 0
     var e=card.energy+star*card.format.starEnergy+15*(q.level-1)+5*lfStar+(if(card.edition==Edition.CHROME)50 else 0)
     var x=card.format.focus+star*card.format.starFocus+(if(card.edition==Edition.NEBULA)10 else 0)
-    if(pilot==Pilot.NOVA && card.format==Format.FREE)x+=2
-    if(pilot==Pilot.NOVA && card.format==Format.CHOICE)e/=2
+    if(pilot==Pilot.NOVA && card.format.typed)x+=NOVA_TYPED
+    if(pilot==Pilot.BIT && card.traded)x+=BIT_TRADED
     if(card.aided)e/=2
     // The seals that are certain go on the card, so the printed points match a correct answer without a series.
     if(card.seal==Seal.NEW)x+=1

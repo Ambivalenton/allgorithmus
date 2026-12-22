@@ -1,0 +1,146 @@
+package de.ambivalenton.allgorithmus
+
+import android.graphics.Bitmap
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.*
+import androidx.compose.ui.unit.dp
+import java.io.File
+import org.junit.Rule as JRule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],qualifiers="w390dp-h844dp-port-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class StageTest {
+    @get:JRule val ui=createAndroidComposeRule<MainActivity>()
+
+    private fun show(name:String,body:@Composable ()->Unit) {
+        ui.runOnUiThread { ui.activity.setContent { SpaceTheme(Look.DARK,true) { Box(Modifier.fillMaxSize().background(Night)) { body() } } } }
+        ui.waitForIdle()
+        ui.runOnIdle {
+            val view=ui.activity.window.decorView
+            val bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
+            view.draw(android.graphics.Canvas(bitmap))
+            File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
+            bitmap.recycle()
+        }
+    }
+
+    /** Thirty rivals, thirty looks: no two share corona, surface, gaze, mouth and what they wear. */
+    @Test fun everyRivalLooksDifferent() {
+        check(bossLooks.size==rivals.size)
+        check(bossLooks.map { listOf(it.corona,it.skin,it.glare,it.sneer,it.wear,it.monocle) }.toSet().size==rivals.size)
+        // What they wear repeats at most once, so even a small star on the map is told apart by its outline.
+        check(bossLooks.groupingBy { it.wear }.eachCount().values.max()<=2 && bossLooks.none { it.wear==Wear.NONE })
+        show("Rivalen-Uebersicht") {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(8.dp)) {
+                for(id in 0..rivals.size)
+                    boss(Offset(size.width*(id%5+.5f)/5,size.height*(id/5+.5f)/7),size.width*.072f,id,spin=.13f)
+            }
+        }
+    }
+
+    /** Every pilot has a number of their own; the sheet shows each in the middle of it, and the shared turns below. */
+    @Test fun actsOfTheCrew() {
+        fun actor(act:Act,p:Float,g:Gesture,mood:Mood?=null,sit:Float=0f,fade:Float=0f,shut:Boolean=false,turn:Float=0f)=Actor().also { a->
+            kotlinx.coroutines.runBlocking { a.act.snapTo(p);a.sit.snapTo(sit);a.fade.snapTo(fade);a.spin.snapTo(turn) }
+            a.scene=act;a.gesture=g;a.expression=mood;a.eyesShut=shut
+        }
+        val own=listOf(actor(Act.CHASE,.3f,Gesture.NONE),actor(Act.BEAT,.4f,Gesture.BEAT,Mood.HAPPY),actor(Act.GLIDE,.5f,Gesture.FLAP,Mood.HAPPY),
+            actor(Act.READ,.45f,Gesture.HOLD),actor(Act.ROLL,.4f,Gesture.TUCK,shut=true,turn=130f),actor(Act.HIDE,.5f,Gesture.NONE,fade=.8f),actor(Act.COIN,.35f,Gesture.TOSS))
+        val shared=listOf(actor(Act.NONE,0f,Gesture.NONE,Mood.HAPPY,sit=1f),actor(Act.HUM,.4f,Gesture.DANCE,Mood.CHEER),actor(Act.SNOOZE,.5f,Gesture.NONE,shut=true),
+            actor(Act.NONE,0f,Gesture.SALUTE,Mood.HAPPY),actor(Act.NONE,0f,Gesture.FACEPALM,Mood.FRUSTRATED),actor(Act.NONE,0f,Gesture.SWIM,Mood.HAPPY),actor(Act.NONE,0f,Gesture.SLUMP,Mood.SAD,sit=1f))
+        show("Crew-Auftritte") {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                (own+shared).forEachIndexed { i,a->
+                    val k=size.width/3/170f
+                    withTransform({ translate(size.width*(i%3+.5f)/3-50*k,size.height*(i/3+.55f)/5-50*k);scale(k,k,Offset.Zero);translate(0f,9f*a.sit.value) }) {
+                        performer(Pilot.entries[i%7],a,a.expression ?: Mood.CALM,1.2f,a.pose(1.2f,0f,0f,false,false),i==7)
+                    }
+                }
+            }
+        }
+    }
+
+    /** The stage depends on the screen only, and pilot, score and planet stay clear of the hand on every phone. */
+    @Test fun stageKeepsItsPlace() {
+        for((w,h,scale) in listOf(Triple(358,436,1f),Triple(379,440,1.3f),Triple(288,232,1f),Triple(288,232,1.3f),Triple(358,300,1.6f))) {
+            val f=StageFrame(w.dp,h.dp,scale)
+            check(f.foot<=f.height+2.dp && f.middle-f.ring/2>=48.dp*scale) { "$w x $h bei $scale: ${f.middle} ${f.ring} ${f.height}" }
+            check(f.ring>=84.dp)
+        }
+    }
+
+    private val numbers=mapOf(Pilot.LUNA to Act.CHASE,Pilot.BIT to Act.BEAT,Pilot.VEGA to Act.GLIDE,Pilot.NOVA to Act.READ,
+        Pilot.KERNEL to Act.ROLL,Pilot.PIXEL to Act.HIDE,Pilot.OTTA to Act.COIN)
+
+    /** Idle life, right and wrong answers and taps for every pilot, on the ground and on the cable. */
+    @Test fun crewPlaysWithoutAPause() {
+        val pilot=mutableStateOf(Pilot.LUNA)
+        val fight=mutableStateOf(Fight(Stop.SMALL,180.0,4,4,3,emptyList(),emptyList(),shields=listOf("Luna"),subject=Subject.BWL.title,site=0))
+        lateinit var actor:Actor
+        ui.mainClock.autoAdvance=false
+        ui.runOnUiThread { ui.activity.setContent {
+            val deck=androidx.compose.ui.platform.LocalView.current.let { v->remember { SoundDeck(v) } }
+            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Box(Modifier.fillMaxSize().background(Night).padding(16.dp)) {
+                key(pilot.value,fight.value.site) {
+                    FightStage(voyage(5,pilot.value,Tour.ENDLESS,0,emptySet(),0L,"t${pilot.value}").copy(fight=fight.value,phase=Phase.FIGHT),fight.value,StageFrame(358.dp,436.dp,1f),
+                        actor=remember { Actor() }.also { actor=it })
+                }
+            } } }
+        } }
+        val folder=File("build/film").also { it.deleteRecursively();it.mkdirs() }
+        val film=System.getenv("STAGE_FILM")!=null
+        fun run(name:String,millis:Int) {
+            for(i in 0 until millis/100) {
+                ui.mainClock.advanceTimeBy(100)
+                if(film && "-t3" in name && "Kabel" !in name)ui.runOnUiThread {
+                    val view=ui.activity.window.decorView
+                    val b=Bitmap.createBitmap(view.width,720,Bitmap.Config.ARGB_8888)
+                    view.draw(android.graphics.Canvas(b))
+                    File(folder,"$name-%04d.jpg".format(i)).outputStream().use { b.compress(Bitmap.CompressFormat.JPEG,85,it) }
+                    b.recycle()
+                }
+            }
+        }
+        fun set(block:()->Unit) { ui.runOnUiThread { block();androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications() } }
+        val rock=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).here.bodies.first { it.kind!=Stop.BIG }.index
+        for(p in Pilot.entries)for(floating in listOf(false,true)) {
+            val f=Fight(if(floating)Stop.SUN else Stop.SMALL,180.0,4,4,3,emptyList(),emptyList(),rival=if(floating)p.ordinal else -1,
+                shields=if(p==Pilot.LUNA)listOf("Luna") else emptyList(),subject=Subject.BWL.title,site=if(floating)-1 else rock)
+            set { pilot.value=p;fight.value=f }
+            val name=p.title+if(floating)"-Kabel" else ""
+            run("$name-a",if(film)2500 else 30000)
+            val card=Card(1,"x",Format.CHOICE)
+            fun played(ok:Boolean)=Played("x",1,Format.CHOICE,ok,false,60.0,Seal.NONE,"IT")
+            fun result(ok:Boolean,shield:Boolean=false)=Ignition(listOf(Step(p.title+" · Test",1.0,1.0,StepKind.BASE)),60.0,0.0,60.0,ok,0,card,false,if(ok)100 else 0,shield=shield)
+            set { fight.value=f.copy(turns=3,score=60.0,played=listOf(played(true)),last=result(true)) }
+            run("$name-b",5000)
+            set { fight.value=f.copy(turns=2,score=60.0,played=listOf(played(true),played(false)),last=result(false,p==Pilot.LUNA),shields=emptyList()) }
+            run("$name-c",5000)
+            repeat(4) {
+                ui.onNodeWithTag("table-pilot").performTouchInput { click(actor.hit.center) }
+                if(it<3)run("$name-t$it",900) else {
+                    // The fourth tap brings the pilot's own number, and nothing cuts it short.
+                    run("$name-t3",1500)
+                    check(actor.scene==numbers.getValue(p)) { "$name spielt ${actor.scene}" }
+                    run("$name-t3x",4100)
+                }
+            }
+            check(actor.taps==4) { "$name: ${actor.taps} von 4 Tipps angekommen" }
+            check(actor.hit.top>=-20f) { "$name ragt oben hinaus: ${actor.hit}" }
+        }
+        ui.onNodeWithTag("table-pilot").assertExists()
+    }
+}
