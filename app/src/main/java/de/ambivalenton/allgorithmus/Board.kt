@@ -204,6 +204,29 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
     }
 }
 
+/** Erik's own logo: the ribbon A is the first letter of the name. A tap opens the website. */
+@Composable private fun Wordmark() {
+    val sound=LocalSound.current
+    val browser=androidx.compose.ui.platform.LocalUriHandler.current
+    // Small corners: larger ones would cut the foot of the A.
+    Row(Modifier.clip(RoundedCornerShape(8.dp))
+        .clickable(onClickLabel="Website öffnen",role=Role.Button) {
+            sound.cue(Cue.TAP)
+            // A device without a browser throws; the imprint simply stays open then.
+            runCatching { browser.openUri("https://ambivalenton.github.io/") }
+        }
+        .semantics(mergeDescendants=true) { contentDescription="Ambivalenton" }
+        .testTag("ambivalenton").heightIn(min=56.dp).padding(end=8.dp),
+        verticalAlignment=Alignment.CenterVertically) {
+        // Both share a base line: the name's lies 0.5 dp above the lower edge of its picture.
+        Row(verticalAlignment=Alignment.Bottom) {
+            Image(androidx.compose.ui.res.painterResource(R.drawable.ambivalenton),null,Modifier.size(50.dp,42.dp))
+            Image(androidx.compose.ui.res.painterResource(R.drawable.ambivalenton_name),null,
+                Modifier.size(164.dp,21.6.dp),colorFilter=ColorFilter.tint(Milk))
+        }
+    }
+}
+
 @Composable fun AboutAllgorithmus() {
     var visible by rememberSaveable { mutableStateOf(false) }
     val sound=LocalSound.current
@@ -225,9 +248,10 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
                         Mascot(Pilot.LUNA,Modifier.size(50.dp))
                         Column(Modifier.weight(1f)) {
                             Label("Allgorithmus ${androidx.compose.ui.res.stringResource(R.string.release_name)}",Sea)
-                            Copy("Ein Projekt von Erik ambivalenton",Milk)
+                            Copy("Ein Projekt von Erik",Milk)
                         }
                     }
+                    Wordmark()
                     Copy("Allgorithmus wurde vollständig mit künstlicher Intelligenz (KI) erstellt und dient ausschließlich als Lernhilfe.",Milk)
                     Copy("Aufgaben, Lösungen und Erklärungen können Fehler enthalten. Für die Richtigkeit und Vollständigkeit der Inhalte gibt es keine Garantie.")
                     Tile(tint=Sea.copy(.08f),pad=14) {
