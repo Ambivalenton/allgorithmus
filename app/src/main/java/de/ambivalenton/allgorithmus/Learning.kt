@@ -61,6 +61,8 @@ data class Exercise(
         Kind.NUMBER->65; Kind.TEXT->105; Kind.MULTI->40; Kind.TERM->28; Kind.SINGLE->22; Kind.TRUTH->14; Kind.RUSH->RUSH_SECONDS
     }+prompt.length/6+4*(level-1)+(if(dossier!=null)40 else if(exhibit!=null)18 else 0)
     val calculation=kind==Kind.NUMBER || skill.startsWith("fall.") || (choice && decimal(solution)!=null)
+    /** A term of the glossary beyond the twelve core terms of its module: worth knowing, but one plain question only. */
+    val lookup="-G" in id && (family.substringAfterLast('.').toIntOrNull() ?: 0)>=12
     val focus get()=if(field==0)exam else "$exam · LF $field"
     val levelName get()=LevelNames[level-1]
 }
@@ -367,7 +369,7 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         if(pool.isEmpty() || count<=0)return emptyList()
         val today=Math.floorDiv(now,DAY)
         val share=REVIEW_SHARE
-        val weight:(Exercise)->Double={ q->goals.weight(q,today)*(if(abs(q.level-level)>1).6 else 1.0) }
+        val weight:(Exercise)->Double={ q->goals.weight(q,today)*(if(abs(q.level-level)>1).6 else 1.0)*(if(q.lookup).5 else 1.0) }
         // Exams are written in the morning. Memories must still hold then.
         val exam:(Exercise)->Long?={ q->goals.examDay(q,today)?.let { it*DAY+DAY/3 } }
         if(course && goals.next(today)==null) {
