@@ -1,7 +1,7 @@
 """Validate the full shipped bank, release progression and detachable APK."""
 import argparse
 import json
-from math import ceil, isclose, isfinite, log2
+from math import ceil, isclose, isfinite, log2, sqrt
 import re
 from collections import Counter
 from pathlib import Path
@@ -65,14 +65,14 @@ def tripled_until(limit):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 3890
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 4069
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
     # Levels 4 and 5 exist so that deep endless runs and the level filter find analysis and evaluation tasks.
     levels = Counter(r[9] for r in rows)
     assert set(levels) == {1, 2, 3, 4, 5} and levels[4] >= 40 and levels[5] >= 10, levels
-    assert Counter(row[10] for row in rows) == dict(single=1615, multi=636, term=422, number=344, text=573, truth=300)
+    assert Counter(row[10] for row in rows) == dict(single=1695, multi=640, term=423, number=416, text=595, truth=300)
     # A lean catalog: retired duplicates stay out, and no code shares a family with a calculation case.
     retired = dict(line.split('|', 1) for line in (root/'tools/retired.txt').read_text(encoding='utf8').splitlines()
                    if line.strip() and not line.startswith('#'))
@@ -144,7 +144,8 @@ def check(rows):
             for alias in data['aliases'] + [name for group in groups for name in group]:
                 if len(alias) >= 2:
                     assert not re.search(r'(?<!\w)'+re.escape(alias)+r'(?!\w)',prompt,re.I),(code,alias)
-        assert why.strip() and data['features'][0] in ('IT-Arbeitsplatz','Digitales Geschäftsmodell',
+        # Written tasks without a note of their own show the keywords that are missing.
+        assert (why.strip() or kind=='text') and data['features'][0] in ('IT-Arbeitsplatz','Digitales Geschäftsmodell',
             'Kaufmännische Unterstützung','Digitale Prozesse','Wirtschaft und Soziales'), code
         if exam=='AP1':
             assert not re.search(r'\b(SQL|RAID|Struktogramm|PAP|Programmablaufplan)\b',prompt+solution+details+why,re.I),code
@@ -172,6 +173,28 @@ def check(rows):
     for area in {row[1] for row in rows}:
         for kind in ('single','multi','term','number'):
             assert counts[area,kind]>=5,(area,kind)
+    # The further number sets: the worked steps are evaluated here again and have to lead to the stored result.
+    def worked(steps, prompt):
+        line = steps.rsplit(' = ', 1)[0].replace('/', '')
+        if line.endswith('Median'):
+            days = [int(n) for n in re.findall(r'\d+', prompt.split('Tage')[0])]
+            return sorted(days[-5:])[2]
+        line = re.sub(r'(?<=\d)\.(?=\d{3})', '', re.split(r'\. ', line)[-1])
+        line = re.sub(r'Maximum aus ([\d,]+) und ([\d,]+)', r'max(\1;\2)', line).replace(',', '.').replace(';', ',')
+        line = line.replace('Wurzel aus ', 'sqrt').replace(' hoch ', '**').replace('×', '*').replace('÷', '/').replace('−', '-')
+        line = re.search(r'(?:max\(|sqrt\(|[\d(])[^A-Za-zÄÖÜäöüß=]*$', line)[0]
+        return eval(line, {'__builtins__': {}, 'max': max, 'sqrt': sqrt})
+    dealt = 0
+    for row in rows:
+        takes = json.loads(row[14]).get('takes', ())
+        assert row[10] == 'number' or not takes, row[0]
+        if takes:
+            assert len({take[0] for take in takes} | {row[11]}) == len(takes)+1, row[0]
+        for prompt, result, steps in takes:
+            assert isclose(round(worked(steps, prompt), 2), float(result), abs_tol=.006), (row[0], prompt, steps)
+            assert len(prompt) <= 400 and float(result) > 0, (row[0], prompt)
+            dealt += 1
+    assert dealt >= 900, dealt
     # Independent reference calculations for the new cases, kept apart from their authoring file.
     values=[117/180*100,36*8000/80/60,12*25*1600/1000*.32,4*240/60*30-150,
             (125000-113750)/125000*100,82+51-120]
@@ -220,7 +243,7 @@ def check(rows):
     # Tasks that close gaps against the training regulations: every option explains itself,
     # and each number is recomputed here from the premises in the prompt.
     syllabus=[r for r in rows if re.fullmatch(r'L\d{3}', r[0])]
-    assert len(syllabus)==425 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
+    assert len(syllabus)==520 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
     for row in syllabus:
         meta=json.loads(row[14])
         if row[10] in ('single','multi'):
@@ -238,7 +261,8 @@ def check(rows):
         'L359':(6*450-2*600)/1000*8760*.30,'L360':max(3+5,3+2+4)+4-(3+5+4),'L361':(6+4*9+18)/6,
         'L362':max(.3*20000,.05*150000,.6*4000),'L373':8*300*4*300,'L374':round(1920*1080*24/8/1e6,2),
         'L375':(460+230)/230,'L379':[4,7,9,12][2],'L395':200*1.25,'L397':480000-415000,'L399':18000/(50-20),
-        'L403':6,'L406':60,'L409':5,
+        'L403':6,'L406':60,'L409':5,'L468':0b1011,'L469':0xFF,'L470':log2(64),'L503':15000*.2,
+        'L515':round(400*1.25*1.1/.98,2),'L516':next(m for m in range(1,100) if 3600+20*m<130*m),
     }
     found={r[0]:float(r[12]) for r in syllabus if r[10]=='number'}
     assert found.keys()==syllabus_numbers.keys()
@@ -277,13 +301,13 @@ def check(rows):
             width=len(attachment.get('columns', ())) if attachment['style']=='table' else 2
             assert width>=2 and len(attachment['rows'])>=2, (family, letter)
             assert all(len(cells)==width and all(cells) for cells in attachment['rows']), (family, letter)
-    assert set(dossiers)=={f'F{i:02}' for i in range(1,7)}
+    assert set(dossiers)=={f'F{i:02}' for i in range(1,13)}
     for family, tasks in dossiers.items():
         assert [code for code,_,_ in tasks]==[family+str(i) for i in range(1,7)]
         assert all((case,paper)==tasks[0][1:] for _,case,paper in tasks)
-    assert sum(len(tasks[0][1]['attachments']) for tasks in dossiers.values())==20
+    assert sum(len(tasks[0][1]['attachments']) for tasks in dossiers.values())==39
     assert Counter(tasks[0][2] for tasks in dossiers.values()) == {
-        'IT-Arbeitsplatz':2, 'Digitales Geschäftsmodell':2, 'Kaufmännische Unterstützung':2,
+        'IT-Arbeitsplatz':4, 'Digitales Geschäftsmodell':4, 'Kaufmännische Unterstützung':4,
     }
     reference_dossier_numbers = {
         'F012': 2**5-2-(4+4+4)-8, 'F013':16-(3+4+8),
@@ -293,6 +317,13 @@ def check(rows):
         'F052':round(12*220*.95*.98+48,2), 'F053':round(12*215*.96*.99+24,2), 'F055':12-2,
         'F061':47-25, 'F062':1760/(47-25), 'F064':90*(47-27)-1760,
         'F065':100*(47-25)-90*(47-27),
+        'F071':1200+6*60, 'F072':12000//(1200+6*60), 'F074':1.2e6/100/60,
+        'F081':sum(w*x for w,x in zip((.3,.4,.2,.1),(6,9,8,7))), 'F082':20*(90-60)/1000*8*220*.3,
+        'F091':480/8000*100, 'F092':12*39-.04*10800, 'F093':12+9,
+        'F101':(900*.8*4+600*.5*6)/60, 'F102':(900*.8*4+600*.5*6)/60*36-650, 'F104':(900*.8+600*.5)*5/100,
+        'F111':(18000-1800)/3, 'F112':120/(120+180)*100, 'F113':18000*(1+.04*3)+36*50-1800,
+        'F114':18000*(1+.04*3)+36*50-1800-36*540,
+        'F121':25*8+75, 'F122':360/(6000/((500+300)/2)), 'F124':7140*.98,
     }
     assert dossier_numbers.keys()==reference_dossier_numbers.keys()
     for code,value in dossier_numbers.items():

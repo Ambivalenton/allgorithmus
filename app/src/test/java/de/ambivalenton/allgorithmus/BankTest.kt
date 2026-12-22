@@ -138,7 +138,7 @@ class BankTest {
         val bank=bundled(RuntimeEnvironment.getApplication())
         if(bank.isEmpty())return
         val history=bank.shuffled(kotlin.random.Random(42)).take(256).mapIndexed { i,q->
-            Attempt(q.id,i*DAY,if(i%3==0)0 else 100,15000,!q.choice,false,.65,(i+2)*DAY,"Quiz")
+            Attempt(q.id,i*DAY,if(i%3==0)0 else 100,15000,!q.choice,false,(i+2)*DAY,"Quiz")
         }
         val model=Mind(bank,history)
         val now=258*DAY

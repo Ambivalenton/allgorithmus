@@ -26,7 +26,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.geometry.*
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.ui.input.pointer.pointerInput
@@ -293,12 +292,17 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
 /** Round liquid key for secondary actions: a small, quieter drop of nebula that lights up when it is on. */
 @Composable fun Knob(i:Int,desc:String,tint:Color=Milk,on:Boolean=false,click:()->Unit) {
     val sound=LocalSound.current
+    // Switching on makes the sign hop out of its drop once.
+    val calm=LocalCalm.current
+    val hop=remember { Animatable(0f) }
+    var was by remember { mutableStateOf(on) }
+    LaunchedEffect(on) { if(on && !was && !calm) { hop.animateTo(1f,tween(130,easing=FastOutSlowInEasing));hop.animateTo(0f,spring(.32f,520f)) };was=on }
     val colors=remember(tint) { nebulaOf(tint) }
     NebulaKey(true,colors,Modifier.size(48.dp),energy=if(on)1f else .5f,veil=if(on).05f else .16f,corner=24.dp,amp=1.6.dp,glow=on,
         seed=seedOf(desc),minHeight=48.dp,pad=PaddingValues(0.dp),
         semantics={ contentDescription=desc;role=Role.Button;if(on)selected=true },
         onClick={ sound.cue(Cue.TAP);click() }) { ink->
-        Glyph(i,ink)
+        Glyph(i,ink,Modifier.size(22.dp).graphicsLayer { translationY=-9.dp.toPx()*hop.value;rotationZ=-14f*hop.value;scaleX=1f+.18f*hop.value;scaleY=scaleX })
     }
 }
 /** Glass panel. A tint colours the glass; the border picks up the tint. */
@@ -347,9 +351,9 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
 @Composable fun Toggle(label:String,checked:Boolean,info:String="",update:(Boolean)->Unit) {
     val fx=LocalSound.current
     val flip={ on:Boolean-> fx.flip(on);update(on) }
-    Line(Modifier.clickable { flip(!checked) }.heightIn(min=48.dp)) {
+    Line(Modifier.clickable(remember { MutableInteractionSource() },null) { flip(!checked) }.heightIn(min=48.dp)) {
         Column(Modifier.weight(1f)) { Copy(label,Milk,16);if(info.isNotBlank())Copy(info,size=13) }
-        Switch(checked,flip)
+        DropSwitch(checked,label,change=flip)
     }
 }
 
@@ -376,7 +380,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
           BubbleLayer {
             Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
-                    !vm.ready->"load";lab->"lab"
+                    !vm.ready->"load";vm.glossary->"glossary";lab->"lab"
                     r!=null->"${r.seed}-${r.index}-${r.played}"
                     else->"main"
                 }
@@ -388,8 +392,9 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
                             (scaleOut(tween(190),targetScale=.96f)+fadeOut(tween(140)))
                     }) { (saved,dest)->
                     when(dest) {
-                        "load"->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ CircularProgressIndicator() }
+                        "load"->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ Orbiting() }
                         "lab"->Lab(vm){lab=false;vm.profilePage=0}
+                        "glossary"->Glossary(vm) { vm.glossary=false }
                         "main"->MainPages(vm,saved){lab=true}
                         else->ExercisePage(vm,saved,dossierView){leave=true}
                     }
@@ -405,10 +410,10 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
           }
         }
         if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},
-            title={Title(if(r.game)"Reise aufgeben?" else if(r.exam.isNotBlank())"Probe abbrechen?" else "Quiz beenden?",23)},
+            title={Title(if(r.game)"Reise aufgeben?" else if(r.paper && !r.done)"Probe abbrechen?" else "Quiz beenden?",23)},
             text={Copy(if(r.game)"Diese Reise ist dann vorbei. Dein Rekord bleibt."
-                else "Deine Antworten bleiben gespeichert.")},
-            dismissButton={TextButton({leave=false}){Text("Weiterlernen")}},
+                else if(r.paper && !r.handed)"Ohne Abgabe gibt es keine Note." else "Deine Antworten bleiben gespeichert.")},
+            dismissButton={TextButton({leave=false}){Text(if(r.game)"Weiterfliegen" else "Weiter")}},
             confirmButton={TextButton({leave=false;if(r.game)vm.retire() else vm.endQuiz()}){Text(if(r.game)"Aufgeben" else "Beenden",color=Rose)}})
         vm.issue?.let { message->
             AlertDialog(onDismissRequest={vm.issue=null},title={Title("Hinweis",22)},text={Copy(message)},
@@ -453,7 +458,7 @@ val LocalLoot=staticCompositionLocalOf<(Int,Color)->Unit> { { _,_->} }
     var seen by remember { mutableStateOf(leg) }
     var banner by remember { mutableStateOf<Voyage?>(null) }
     LaunchedEffect(leg) {
-        if(leg!=null && leg!=seen && v!=null)banner=v
+        if(leg!=null && leg!=seen)banner=v
         seen=leg
     }
     Box(Modifier.fillMaxSize()) {

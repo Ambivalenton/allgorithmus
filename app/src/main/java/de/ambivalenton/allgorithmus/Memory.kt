@@ -25,7 +25,12 @@ object Fsrs {
         1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542)
     const val S_MIN=0.0001
     const val S_MAX=36500.0
-    const val RETENTION=0.9
+    /**
+     * Chance of recall at which a memory comes up again. The syllabus is larger than the time before an exam, so the
+     * last points of certainty cost more reviews than they are worth: with 90 % a learner met only two thirds of the
+     * material in 90 days, with 80 % nearly all of it (LearningOutcomeTest, docs/lernen.md).
+     */
+    const val RETENTION=0.8
     private val decay=-w[20]
     private val factor=0.9.pow(1/decay)-1
     fun retrievability(days:Double,stability:Double)=(1+factor*max(0.0,days)/max(S_MIN,stability)).pow(decay)
@@ -78,14 +83,55 @@ fun rating(points:Int,aided:Boolean,written:Boolean,certainty:Int,open:Boolean,m
 /** Seconds a learner may take for an exercise in the given answer form. Typing an answer to a choice task takes longer. */
 fun expectedSeconds(q:Exercise,written:Boolean)=q.seconds+(if(written && q.choice)12 else 0)
 
-/** Memory of one exercise family. Variants of the same concept share it. */
+/** Memory of one exercise family. Variants of the same concept share it. [soon] marks a short wait after a mistake. */
 data class Trace(val stability:Double,val difficulty:Double,val last:Long,val due:Long,
-                 val reviews:Int,val lapses:Int,val rating:Int) {
+                 val reviews:Int,val lapses:Int,val rating:Int,val soon:Boolean=false) {
     fun recall(now:Long)=Fsrs.retrievability((now-last)/DAY.toDouble(),stability)
+    /** The same memory in a learner who keeps things [hold] times as long as the average. */
+    internal fun held(hold:Double):Trace {
+        val s=(stability*hold).coerceIn(Fsrs.S_MIN,Fsrs.S_MAX)
+        return copy(stability=s,due=if(soon)due else last+pause(s))
+    }
+    companion object {
+        internal fun pause(stability:Double)=(Fsrs.interval(stability)*DAY).toLong().coerceIn(DAY/2,365*DAY)
+    }
+}
+
+/**
+ * How long this learner keeps things compared with the average the FSRS parameters stand for. A grid of factors
+ * from 1/16 to 16 collects the likelihood of every spaced answer; the estimate is the mean of the posterior, held near 1
+ * until the answers say otherwise. One number needs far fewer answers than fitting all 21 parameters.
+ */
+internal class Hold(private val odds:DoubleArray=DoubleArray(SIZE) { -(ln(grid(it))/1.2).pow(2)/2 },var n:Int=0) {
+    fun copy()=Hold(odds.copyOf(),n)
+    val factor:Double by lazy {
+        val top=odds.max()
+        val w=odds.map { exp(it-top) }
+        exp(w.indices.sumOf { w[it]*ln(grid(it)) }/w.sum())
+    }
+    /** The learner after one more spaced answer, [days] after the last one of a memory with average [stability]. */
+    fun after(days:Double,stability:Double,guess:Double,correct:Boolean)=Hold(DoubleArray(SIZE) { i->
+        // Even fresh memories slip now and then, and faded ones can still be worked out.
+        val known=.15+.83*Fsrs.retrievability(days,stability*grid(i))
+        val p=(guess+(1-guess)*known).coerceIn(.01,.99)
+        odds[i]+if(correct)ln(p) else ln(1-p)
+    },n+1)
+    private companion object {
+        const val SIZE=17
+        fun grid(i:Int)=2.0.pow((i-SIZE/2)*.5)
+    }
+}
+
+/** Chance to hit the right answer without knowing it. */
+internal fun luck(q:Exercise,written:Boolean)=when {
+    written || !q.choice->.02
+    q.kind==Kind.MULTI->1/6.0
+    q.kind==Kind.TRUTH->.5
+    else->.25
 }
 
 /** Independent estimates before an answer. Values below zero mean "not available". */
-data class Forecast(val mix:Double,val fsrs:Double,val elo:Double,val net:Double=-1.0)
+data class Forecast(val mix:Double,val fsrs:Double,val elo:Double)
 
 private class Rating(var value:Double=0.0,var n:Int=0) { fun copy()=Rating(value,n) }
 private fun sigmoid(z:Double)=1/(1+exp(-z))
@@ -117,18 +163,22 @@ class Brain private constructor(
     private val families:HashMap<String,Rating>,
     private val forms:DoubleArray,
     private val mixer:DoubleArray,
-    private var updates:Int
+    private var updates:Int,
+    private var keep:Hold
 ) {
-    constructor():this(hashMapOf(),hashMapOf(),Rating(),hashMapOf(),hashMapOf(),hashMapOf(),formPrior.copyOf(),mixPrior.copyOf(),0)
+    constructor():this(hashMapOf(),hashMapOf(),Rating(),hashMapOf(),hashMapOf(),hashMapOf(),formPrior.copyOf(),mixPrior.copyOf(),0,Hold())
     fun copy()=Brain(HashMap(traces),HashMap(seen),global.copy(),modules.mapValuesTo(hashMapOf()){it.value.copy()},
         skills.mapValuesTo(hashMapOf()){it.value.copy()},families.mapValuesTo(hashMapOf()){it.value.copy()},
-        forms.copyOf(),mixer.copyOf(),updates)
+        forms.copyOf(),mixer.copyOf(),updates,keep.copy())
 
     val familyCount get()=traces.size
     val observations get()=updates
-    fun trace(family:String)=traces[family]
+    /** How long this learner keeps things compared with the average, and the number of answers behind it. */
+    val hold get()=keep.factor
+    val holdEvidence get()=keep.n
+    fun trace(family:String)=traces[family]?.held(keep.factor)
     fun lastSeen(id:String)=seen[id]
-    fun traces():Map<String,Trace> =traces
+    fun traces():Map<String,Trace> =traces.mapValues { it.value.held(keep.factor) }
 
     private fun prior(q:Exercise)=-.9+.55*(q.level-1)+(if(q.dossier!=null || "mehrstufig" in q.tags).35 else 0.0)
     private fun eloLogit(q:Exercise,written:Boolean)=(global.value+(modules[q.module]?.value ?: 0.0)+
@@ -136,35 +186,33 @@ class Brain private constructor(
     /** Recall from memory or solve it from general competence: p = 1 − (1 − ability) · (1 − 0.9 · R). */
     private fun structural(q:Exercise,now:Long,written:Boolean):Triple<Double,Double,Double> {
         val ability=sigmoid(eloLogit(q,written))
-        val memory=traces[q.family]?.recall(now) ?: 0.0
+        val memory=trace(q.family)?.recall(now) ?: 0.0
         return Triple(1-(1-ability)*(1-.9*memory),ability,memory)
     }
     private fun features(q:Exercise,now:Long,written:Boolean):DoubleArray {
         val p=structural(q,now,written).first.coerceIn(.01,.99)
         return doubleArrayOf(1.0,logit(p),if(traces[q.family]==null)0.0 else 1.0,if(written)1.0 else 0.0)
     }
-    fun forecast(q:Exercise,now:Long,written:Boolean,net:Double=-1.0):Forecast {
+    fun forecast(q:Exercise,now:Long,written:Boolean):Forecast {
         val x=features(q,now,written)
         var z=0.0
         for(i in x.indices)z+=mixer[i]*x[i]
         val (_,ability,_)=structural(q,now,written)
-        return Forecast(sigmoid(z),traces[q.family]?.recall(now) ?: -1.0,ability,net)
+        return Forecast(sigmoid(z),trace(q.family)?.recall(now) ?: -1.0,ability)
     }
     /** Ability of a module relative to the population prior, with evidence count. */
     fun ability(module:String)=modules[module]?.let { it.value to it.n } ?: (0.0 to 0)
 
-    /** Simulates the memory after this answer without changing the model. */
-    fun schedule(q:Exercise,now:Long,grade:Int,points:Int):Pair<Trace,Long> {
+    /** The memory after an answer, for an average learner. */
+    private fun next(q:Exercise,now:Long,grade:Int,points:Int):Trace {
         val old=traces[q.family]
         val (s,d)=if(old==null)Fsrs.first(grade) else Fsrs.next(old.stability,old.difficulty,(now-old.last)/DAY.toDouble(),grade)
-        val gap=when {
-            grade==1->600_000L
-            q.open && points<100->3_600_000L
-            else->(Fsrs.interval(s)*DAY).toLong().coerceIn(DAY/2,365*DAY)
-        }
-        val trace=Trace(s,d,now,now+gap,(old?.reviews ?: 0)+1,(old?.lapses ?: 0)+(if(grade==1 && old!=null)1 else 0),grade)
-        return trace to now+gap
+        val short=when { grade==1->600_000L; q.open && points<100->3_600_000L; else->0L }
+        return Trace(s,d,now,now+if(short>0)short else Trace.pause(s),(old?.reviews ?: 0)+1,
+            (old?.lapses ?: 0)+(if(grade==1 && old!=null)1 else 0),grade,short>0)
     }
+    /** Simulates the memory after this answer without changing the model. */
+    fun schedule(q:Exercise,now:Long,grade:Int,points:Int)=next(q,now,grade,points).held(keep.factor)
 
     fun observe(q:Exercise,a:Attempt) {
         val grade=if(a.grade in 1..4)a.grade else rating(a.points,a.aided,a.written,a.certainty,q.open)
@@ -190,51 +238,84 @@ class Brain private constructor(
             forms[form(q,a.written)]+=.02*e
             updates++
         }
+        val old=traces[q.family]
+        val days=if(old==null)0.0 else (a.at-old.last)/DAY.toDouble()
+        if(old!=null && days>=.25 && !a.retry && !a.aided && !q.open)
+            keep=keep.after(days,old.stability,luck(q,a.written),a.points>=100)
         // A repeat within minutes after the solution was shown is relearning, not a spaced review.
-        if(!a.retry || traces[q.family]==null)traces[q.family]=schedule(q,a.at,grade,a.points).first
-        seen[q.id]=a.at
+        if(!a.retry || old==null)traces[q.family]=next(q,a.at,grade,a.points)
+        seen[q.id.task]=a.at
+    }
+
+    /** The chance to know the answer at [at] without guessing, if nothing more is studied until then. */
+    fun knows(q:Exercise,at:Long):Double {
+        // Without evidence most of the syllabus is still unknown, so the prior ability counts only in part.
+        val ability=sigmoid(eloLogit(q,true))
+        val met=trace(q.family) ?: return UNSEEN*ability
+        return 1-(1-UNSEEN*ability)*(1-met.recall(at))
+    }
+    /** What one more answer [now] adds to the knowledge on exam day [at]. */
+    internal fun gain(q:Exercise,now:Long,at:Long):Double {
+        val days=(at-now)/DAY.toDouble()
+        val hold=keep.factor
+        val raw=traces[q.family]
+        if(raw==null) {
+            val p=forecast(q,now,!q.choice).mix
+            return UNSEEN*(p*Fsrs.retrievability(days,Fsrs.first(3).first*hold)+(1-p)*Fsrs.retrievability(days,Fsrs.first(1).first*hold))
+        }
+        val gone=(now-raw.last)/DAY.toDouble()
+        val r=Fsrs.retrievability(gone,raw.stability*hold)
+        val hit=Fsrs.next(raw.stability,raw.difficulty,gone,3).first*hold
+        val miss=Fsrs.next(raw.stability,raw.difficulty,gone,1).first*hold
+        return r*Fsrs.retrievability(days,hit)+(1-r)*Fsrs.retrievability(days,miss)-Fsrs.retrievability(gone+days,raw.stability*hold)
     }
 
     /**
-     * Picks a session: due families first (below the target retention), then new material in the
-     * productive zone of roughly 60 to 90 percent predicted success. Every family appears once.
-     * With an exam date [exam] less than [EXAM_WINDOW] days away, a memory that would fade below 95 % by exam day
-     * is pulled forward, but only after at least 15 % of the time between its last review and the exam
-     * has passed (spacing ridgeline after Cepeda et al. 2008), and never ahead of a review that is due. New material is interleaved across
-     * topics and subjects instead of being blocked (Rohrer & Taylor 2007, Brunmair & Richter 2019).
+     * Picks a session. Far from an exam, memories that faded to the target retention come first, the most
+     * promising ones ahead; the rest is new material in the productive zone of roughly 60 to 90 percent predicted
+     * success. In the last [EXAM_WINDOW] days before [exam] every question competes by what it adds to the
+     * knowledge on exam day. Every family appears once, and topics are interleaved instead of blocked
+     * (Rohrer & Taylor 2007, Brunmair & Richter 2019).
      */
     fun plan(pool:List<Exercise>,count:Int,seed:Int,now:Long,recall:Boolean=false,
-             weight:(Exercise)->Double={1.0},reviewShare:Double=.6,exam:(Exercise)->Long?={null}):List<Exercise> {
+             weight:(Exercise)->Double={1.0},reviewShare:Double=REVIEW_SHARE,exam:(Exercise)->Long?={null}):List<Exercise> {
         if(pool.isEmpty() || count<=0)return emptyList()
         val rng=Random(seed)
         val due=ArrayList<Pair<Exercise,Double>>()
         val fresh=ArrayList<Pair<Exercise,Double>>()
         val waiting=ArrayList<Pair<Exercise,Double>>()
+        val final=ArrayList<Pair<Exercise,Double>>()
         for((family,items) in pool.groupBy { it.family }) {
-            val t=traces[family]
-            if(t==null) {
-                val best=items.map { q->
-                    val p=forecast(q,now,recall || !q.choice).mix
-                    q to weight(q)*(.15+exp(-((p-.78)/.14).pow(2)))*(1+.08*rng.nextDouble())
-                }.maxBy { it.second }
-                fresh+=best
-            } else {
-                val q=items.minBy { (seen[it.id] ?: Long.MIN_VALUE/2)+rng.nextInt(1000) }
-                val r=t.recall(now)
-                val urgency=if(now>=t.due)1.15-r else examUrgency(t,now,exam(q))
-                if(urgency>0)due+=q to weight(q)*urgency*(1+.35*min(t.lapses,5))*(1+.05*rng.nextDouble())
-                else waiting+=q to r+rng.nextDouble()*.01
+            val t=trace(family)
+            val q=if(t==null)items.map { q->
+                val p=forecast(q,now,recall || !q.choice).mix
+                q to weight(q)*(.15+exp(-((p-.78)/.14).pow(2)))*(1+.08*rng.nextDouble())
+            }.maxBy { it.second } else items.minBy { (seen[it.id] ?: (Long.MIN_VALUE/2))+rng.nextInt(1000) } to t.recall(now)
+            val at=exam(q.first)
+            val rested=t==null || now>=t.due || now-t.last>=DAY/3
+            when {
+                at!=null && at>now && at-now<=EXAM_WINDOW*DAY && rested->final+=q.first to weight(q.first)*gain(q.first,now,at)*(1+.05*rng.nextDouble())
+                t==null->fresh+=q
+                now>=t.due->due+=q.first to weight(q.first)*(.2+q.second)*(1+.05*rng.nextDouble())
+                else->waiting+=q.first to q.second+rng.nextDouble()*.01
             }
         }
         due.sortByDescending { it.second }
         fresh.sortByDescending { it.second }
         waiting.sortBy { it.second }
+        final.sortByDescending { it.second }
         val n=min(count,pool.size)
-        val reviews=min(due.size,max((n*reviewShare+rng.nextDouble()).toInt(),n-fresh.size))
-        val news=min(fresh.size,n-reviews)
+        val urgent=interleaved(final,min(final.size,n))
+        val rest=n-urgent.size
+        // Who keeps things longer needs fewer reviews, which leaves more room for new material.
+        // Without spaced answers there is nothing to go by yet, so reviews keep their full share.
+        val share=reviewShare-FREED*((ln(keep.factor/HOLD_SHORT)/ln(HOLD_LONG/HOLD_SHORT)).coerceIn(0.0,1.0))*keep.n/(keep.n+30)
+        val reviews=min(due.size,max((rest*share+rng.nextDouble()).toInt(),rest-fresh.size)).coerceAtMost(rest)
+        val news=min(fresh.size,rest-reviews)
         val reviewLane=due.take(reviews).map { it.first }
         val newLane=interleaved(fresh,news)
         val chosen=ArrayList<Exercise>(n)
+        chosen+=urgent
         val total=reviewLane.size+newLane.size
         var a=0
         var b=0
@@ -258,20 +339,14 @@ class Brain private constructor(
 
     companion object {
         private val mixPrior=doubleArrayOf(0.0,1.0,0.0,0.0)
-        /** Retention aimed for on exam day: higher than the everyday target of 90 %. */
-        const val EXAM_RETENTION=.95
-        /**
-         * Days before an exam in which fading memories are pulled forward. Over 30 simulated learners a window of
-         * 30 days crowded out due reviews and new material and cost half a point of exam knowledge.
-         */
-        const val EXAM_WINDOW=7
-        /** Above zero when a memory would fall below [EXAM_RETENTION] on exam day and enough time has passed since its last review. */
-        internal fun examUrgency(t:Trace,now:Long,examAt:Long?):Double {
-            if(examAt==null || examAt<=now || examAt-now>EXAM_WINDOW*DAY)return 0.0
-            val atExam=t.recall(examAt)
-            if(atExam>=EXAM_RETENTION || now-t.last<.15*(examAt-t.last))return 0.0
-            return .1*(1.0-atExam)
-        }
+        /** Share of the estimated ability that counts as knowledge before a concept was ever practised. */
+        private const val UNSEEN=.7
+        /** Share of the reviews that turns into new material as the personal memory factor goes from short to long. */
+        private const val FREED=.5
+        private const val HOLD_SHORT=.12
+        private const val HOLD_LONG=.35
+        /** Days before an exam in which every question is chosen for exam day alone. */
+        const val EXAM_WINDOW=10
         /**
          * Greedy selection with diminishing returns per topic and subject: the best candidates come
          * first, but a second card of the same topic has to be clearly better than a fresh topic.

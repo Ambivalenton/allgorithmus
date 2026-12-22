@@ -16,10 +16,10 @@ import kotlin.random.Random
 
 private val artInk=Color(0xff1e1937)
 private val artLoft=Color(0xff292e4b)
-private val artMilk=Color(0xfff5f2ff)
-private val artIris=Color(0xffc7b5ff)
+internal val artMilk=Color(0xfff5f2ff)
+internal val artIris=Color(0xffc7b5ff)
 private val artSea=Color(0xff87f1d2)
-private val artHoney=Color(0xffffdc86)
+internal val artHoney=Color(0xffffdc86)
 private val artRose=Color(0xffffacb0)
 private val artSky=Color(0xff94ceff)
 private val artPeach=Color(0xffffaf82)
@@ -79,11 +79,12 @@ private val icons=listOf(
     "M12 21A9 9 0 1 1 12 3A9 9 0 1 1 12 21M12 16A4 4 0 1 1 12 8A4 4 0 1 1 12 16M12 12H12.1",
     "M2 12Q12 3 22 12Q12 21 2 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12",
     "M5 12H19",
-    "M19 12H4M10 6L4 12L10 18"
+    "M19 12H4M10 6L4 12L10 18",
+    "M17 10.5A6.5 6.5 0 1 1 4 10.5A6.5 6.5 0 1 1 17 10.5M15.3 15.3L21 21"
 ).map { it.shape() }
 object G {
     const val SWAP=29; const val SHIELD=30; const val COIN=31; const val CARDS=32; const val TIME=33; const val FLAG=34
-    const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; const val TARGET=40; const val EYE=41; const val MINUS=42; const val BACK=43
+    const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; const val TARGET=40; const val EYE=41; const val MINUS=42; const val BACK=43; const val SEARCH=44
 }
 @Composable fun Glyph(i:Int,color:Color=Milk,modifier:Modifier=Modifier.size(22.dp)) {
     // Funken are a golden spark everywhere in the app.

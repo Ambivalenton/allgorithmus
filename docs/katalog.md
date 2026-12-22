@@ -1,27 +1,28 @@
 # Übungskatalog für Digitalisierungsmanagement
 
-Allgorithmus enthält 3.890 einzeln gespeicherte Übungsaufgaben in 2.159 Aufgabenfamilien mit 1.584 feineren Kompetenzkennungen. Eine Familie fasst die Varianten zusammen, die dieselbe Fähigkeit abfragen. Der Lernkern behandelt sie als eine Lerneinheit und zeigt höchstens eine Variante pro Runde. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
+Allgorithmus enthält 4.069 einzeln gespeicherte Übungsaufgaben in 2.284 Aufgabenfamilien mit 1.702 feineren Kompetenzkennungen. Eine Familie fasst die Varianten zusammen, die dieselbe Fähigkeit abfragen. Der Lernkern behandelt sie als eine Lerneinheit und zeigt höchstens eine Variante pro Runde. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
 
 | Aufgabenformat | Anzahl | Anteil |
 | --- | ---: | ---: |
-| Einzelwahl | 1.615 | 41,52 % |
-| Mehrfachwahl | 636 | 16,35 % |
-| Lückentext | 422 | 10,85 % |
-| Zahlenwert | 344 | 8,84 % |
-| Offener Fall | 573 | 14,73 % |
-| Wahr oder falsch | 300 | 7,71 % |
+| Einzelwahl | 1.695 | 41,66 % |
+| Mehrfachwahl | 640 | 15,73 % |
+| Lückentext | 423 | 10,40 % |
+| Zahlenwert | 416 | 10,22 % |
+| Offener Fall | 595 | 14,62 % |
+| Wahr oder falsch | 300 | 7,37 % |
 
 Dazu kommen 2.748 kurze Fragen für den **Fragenhagel**, mindestens 205 je Fach, in [blitz.txt](../tools/blitz.txt). Sie haben zwei Antworten und stehen in einer eigenen Tabelle. Ihr Ergebnis fließt nicht in den Lernstand ein, weil man bei zwei Antworten zu oft richtig rät. Die Aussagen für **Wahr oder falsch** stehen in [truth.txt](../tools/truth.txt), je Thema drei wahre und drei falsche.
 
-Die 2.251 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Zu jeder Antwortoption gibt es eine eigene Erklärung: Wer daneben liegt, liest, warum genau die gewählte Option nicht passt. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+Die 2.335 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Zu jeder Antwortoption gibt es eine eigene Erklärung: Wer daneben liegt, liest, warum genau die gewählte Option nicht passt. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
 
 ## Schlank, aber mit Abwechslung
 
-Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet und danach gezielt um 84 Fallaufgaben auf 3.456 erweitert. Danach kamen 434 Aufgaben dazu: 76 Umkehrungen in [variants.py](../tools/variants.py), 58 aus dem zweiten Rahmenplanabgleich und 300 Aussagen. Weggefallen sind Aufgaben, die denselben Begriff mit demselben Hinweis nur anders formuliert noch einmal abfragen, und Zahlenklone derselben Formel. Abwechslung bleibt dort, wo sie beim Verstehen hilft:
+Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet und danach gezielt um 84 Fallaufgaben auf 3.456 erweitert. Danach kamen 434 Aufgaben dazu: 76 Umkehrungen in [variants.py](../tools/variants.py), 58 aus dem zweiten Rahmenplanabgleich und 300 Aussagen. In Version 1.1.9.3 folgten 179 weitere: 95 zu Themen aus den Prüfungen seit 2021, 48 Rechenaufgaben und 36 Teilaufgaben in sechs neuen Fallakten. Bei 77 Aufgaben war die richtige Antwort auffällig länger als die falschen. Sie ist jetzt kürzer. Weggefallen sind Aufgaben, die denselben Begriff mit demselben Hinweis nur anders formuliert noch einmal abfragen, und Zahlenklone derselben Formel. Abwechslung bleibt dort, wo sie beim Verstehen hilft:
 
 - Jeder der 600 Fachbegriffe hat drei Zugänge. Eine kurze Frage oder ein Beispiel führt zum Begriff (G). Bei der Mehrfachwahl (X) hat jeder der beiden gesuchten Begriffe einen eigenen Hinweis. In den Lücken (H, L) ergänzt man den Begriff im Kontext, im offenen Fall (U) erklärt man die Rolle zweier Begriffe in der Praxis. Für 166 Begriffe kommt ein eigens geschriebener Transferfall (Y) dazu.
 - Jedes der 30 betrieblichen Rechenmodelle hat vier Aufgaben: zwei Rechnungen mit verschiedenen Zahlen, einen Soll-Ist-Vergleich und eine Planfortschreibung.
-- Die 41 Grundrechnungen erscheinen mit je zwei Zahlensätzen, einem zum Lernen und einem zur Kontrolle. Grundrechnungen, die ein Rechenmodell schon abdeckt, entfallen.
+- 130 Rechenaufgaben haben bis zu acht weitere Zahlensätze. Die App teilt jedes Mal einen anderen aus, mit eigener Lösung und eigenem Rechenweg.
+- Die 65 Grundrechnungen erscheinen mit je zwei Aufgaben, einer zum Lernen und einer zur Kontrolle. Grundrechnungen, die ein Rechenmodell schon abdeckt, entfallen.
 - Doppelungen zwischen Grundlagen, Berufspraxis, Rivalenfällen und Fachbegriffen stehen in [retired.txt](../tools/retired.txt), jeweils mit der Aufgabe, die den Inhalt weiter abdeckt. Die Prüfung in [verify.py](../tools/verify.py) stellt sicher, dass diese Aufgabe existiert.
 
 Bei einer Wiederholung wählt der Lernkern die Variante, die am längsten nicht dran war. Bei einer neuen Familie nimmt er die Variante, deren vorhergesagte Erfolgschance am nächsten bei 78 % liegt. So begegnet einem derselbe Begriff in wechselnder Form. Man lernt die Bedeutung und nicht, welche Antwort zu welcher Frage gehört.
@@ -42,10 +43,10 @@ Jede Aufgabe trägt eine Stufe. Im Quiz lässt sie sich unter **Prüfung & Nivea
 
 | Stufe | Name | Was verlangt wird | Aufgaben |
 | ---: | --- | --- | ---: |
-| 1 | Einstieg | Begriff oder Regel erkennen | 1.123 |
-| 2 | Grundlagen | an einem einfachen Beispiel verstehen | 1.263 |
-| 3 | Anwendung | in einer Prüfungssituation anwenden | 1.453 |
-| 4 | Analyse | mehrere Angaben eines Falls verknüpfen, Fehler finden, mehrstufig rechnen | 40 |
+| 1 | Einstieg | Begriff oder Regel erkennen | 1.134 |
+| 2 | Grundlagen | an einem einfachen Beispiel verstehen | 1.344 |
+| 3 | Anwendung | in einer Prüfungssituation anwenden | 1.527 |
+| 4 | Analyse | mehrere Angaben eines Falls verknüpfen, Fehler finden, mehrstufig rechnen | 53 |
 | 5 | Bewertung | Alternativen abwägen und eine begründete Empfehlung geben | 11 |
 
 Die Stufen 4 und 5 sind bewusst schmal gehalten. Hier steht ein ganzer Fall mit mehreren Zahlen oder Anforderungen im Mittelpunkt, nicht ein einzelner Begriff. Beispiele sind eine Engpassrechnung mit Kapazitätsgrenze (L345), die Gesamtkosten einer Anschaffung über drei Jahre (L333), eine Datenpanne mit Meldefrist (L337) und die Wahl zwischen Wasserfall und Scrum für einen konkreten Auftrag (L363). Jede Fallakte endet mit einer Teilaufgabe der Stufe 4. Der Lernkern zieht die höheren Stufen erst heran, wenn ein Sonnensystem weit genug fortgeschritten ist: Die Zielstufe steigt alle drei Systeme um eins.
@@ -58,13 +59,13 @@ Zwei Aufgaben hängen an Regeln, die sich ändern können. Die GWG-Grenze liegt 
 
 | Prüfungsbereich | Anteil an der Abschlussprüfung | Übungen | Aus dem Rahmenplanabgleich |
 | --- | ---: | ---: | ---: |
-| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 1.128 | 90 |
-| AP2 · Digitale Entwicklung von Prozessen | 50 % | 362 | 23 |
-| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 1.167 | 116 |
-| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 810 | 74 |
-| AP2 · Wirtschafts- und Sozialkunde | 10 % | 423 | 122 |
+| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 1.190 | 132 |
+| AP2 · Digitale Entwicklung von Prozessen | 50 % | 373 | 30 |
+| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 1.212 | 141 |
+| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 859 | 85 |
+| AP2 · Wirtschafts- und Sozialkunde | 10 % | 435 | 132 |
 
-Die letzte Spalte zählt die Aufgaben L001 bis L425, die beim Abgleich mit Ausbildungsrahmenplan, Rahmenlehrplan und Prüfungsanforderungen für bis dahin fehlende Inhalte entstanden sind. Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Allgorithmus übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
+Die letzte Spalte zählt die Aufgaben L001 bis L520, die beim Abgleich mit Ausbildungsrahmenplan, Rahmenlehrplan und Prüfungsanforderungen für bis dahin fehlende Inhalte entstanden sind. Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Allgorithmus übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
 
 Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilung auf alle zwölf Lernfelder. Für eine schriftliche Übungsrunde kannst du im Quiz Prüfungsschwerpunkt und Lernfeld wählen und anschließend beim Format Rechnen oder Offener Fall einstellen. Mit der Freitext-Option entfallen die Antwortvorgaben bei Auswahlaufgaben. [AkA-Prüfungsübersicht](https://www.ihk-aka.de/pruefungen/ap/berufe/detail/b6480)
 
@@ -77,29 +78,29 @@ Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilu
 | 200 | Vier offene Arbeitsaufträge je Modul: drei betriebliche Entscheidungen und eine Erklärung für neue Kolleginnen |
 | 94 | 30 Rivalenfälle mit bis zu drei Schritten und Aufgaben zur digitalen Entsorgung |
 | 120 | 30 betriebliche Rechenmodelle mit je vier Arbeitsaufträgen |
-| 82 | [41 Grundrechnungen](../tools/calculations.py) mit je zwei Zahlensätzen |
+| 130 | [65 Grundrechnungen](../tools/calculations.py) mit je zwei Aufgaben und bis zu acht weiteren Zahlensätzen |
 | 180 | 18 Fallakten zu Ausschlusskriterien, Kosten, Nutzwert, Budget und fachlichen Entscheidungen |
 | 126 | [Berufspraxis](../tools/fieldwork.txt) für AP1, AP2, Projekt und WiSo |
 | 42 | [Grafische Fälle](../tools/figures.py) mit einer gemeinsamen Datenquelle für Beschriftungen, Werte und Darstellung |
 | 49 | [Weitere Praxisaufgaben](../tools/practice_101.txt) zu Service, Betrieb, Arbeitsplatz, Daten, Geschäftsmodellen, Projektentscheidungen und WiSo |
 | 86 | [Prüfungsübungen](../tools/exam_cases.txt) zu Arbeitsplatz, Service, vernetztem Betrieb, Datenanalyse, Geschäftsmodellen, Rechnungswesen, Projektarbeit und WiSo |
 | 41 | [21 Anlagen](../tools/exam_practice.py) mit Tabellen, Liniengrafiken, Abläufen und parallelen Arbeitspaketen |
-| 36 | [Sechs Prüfungsfälle](../tools/dossiers.py) mit 20 gemeinsamen Anlagen und 16 nachgerechneten Zahlenaufgaben |
+| 72 | [Zwölf Prüfungsfälle](../tools/dossiers.py) mit 39 gemeinsamen Anlagen und 34 nachgerechneten Zahlenaufgaben |
 | 300 | [Aussagen](../tools/truth.txt) für Wahr oder falsch |
 | 76 | [Umkehraufgaben](../tools/variants.py): dieselbe Regel aus anderer Richtung |
-| 425 | [Rahmenplanabgleich](../tools/syllabus.txt) für Inhalte, die vorher fehlten, mit einer Erklärung zu jeder Option, darunter LF 9, englische Kundensituationen und Fallaufgaben der Stufen 4 und 5 |
+| 520 | [Rahmenplanabgleich](../tools/syllabus.txt) für Inhalte, die vorher fehlten, mit einer Erklärung zu jeder Option, darunter LF 9, englische Kundensituationen und Fallaufgaben der Stufen 4 und 5 |
 
 Die Fallakte „Sperrmüllportal“ beginnt mit vier Angeboten. Einzelne Angebote kommen wegen fehlender Pflichtfunktionen nicht infrage. Die Monatsrate und der Gesamtpreis können zu unterschiedlichen Entscheidungen führen. Im nächsten Schritt ändert die Gewichtung von Anmeldung und Disposition den Vergleich. Die letzte Frage behandelt die Wirksamkeit des digitalisierten Ablaufs.
 
 ## Vernetzte Prüfungsfälle
 
-Öffne **Quiz → Fallakte** und wähle einen Prüfungsfall. Jede der sechs Akten enthält sechs offene oder numerische Teilaufgaben und drei bis vier gemeinsame Anlagen. Unter **Unterlagen** wechselst du zwischen Kundenanforderungen, Tabellen und betrieblichen Notizen. Dieselben Daten bleiben während der Bearbeitung verfügbar. Die Aufgabenfolge führt von der Auswertung über Rechenwege und Tests bis zur begründeten Entscheidung.
+Öffne **Quiz → Fallakte** und wähle einen Prüfungsfall. Auch jede Prüfungsprobe beginnt mit einer Akte. Jede der zwölf Akten enthält sechs offene oder numerische Teilaufgaben und drei bis vier gemeinsame Anlagen. Unter **Unterlagen** wechselst du zwischen Kundenanforderungen, Tabellen und betrieblichen Notizen. Dieselben Daten bleiben während der Bearbeitung verfügbar. Die Aufgabenfolge führt von der Auswertung über Rechenwege und Tests bis zur begründeten Entscheidung.
 
 | Schwerpunkt | Prüfungsfälle |
 | --- | --- |
-| AP1 · IT-Arbeitsplatz | Netz für die Lernwerkstatt, Arbeitsplätze im Werkstofflabor |
-| AP2 · Digitales Geschäftsmodell | Terminportal für den Reparaturdienst, Bestandsmeldungen im Ersatzteillager |
-| AP2 · Kaufmännische Unterstützung | Scanner für die Mehrweglogistik, Servicepauschale im Medienzentrum |
+| AP1 · IT-Arbeitsplatz | Netz für die Lernwerkstatt, Arbeitsplätze im Werkstofflabor, Datenverlust im Architekturbüro, Bildschirmplätze im Kundencenter |
+| AP2 · Digitales Geschäftsmodell | Terminportal für den Reparaturdienst, Bestandsmeldungen im Ersatzteillager, Vorbestellen am Food-Truck, Chatbot bei den Stadtwerken |
+| AP2 · Kaufmännische Unterstützung | Scanner für die Mehrweglogistik, Servicepauschale im Medienzentrum, Notebooks kaufen oder leasen, Ersatzakkus im Zentrallager |
 
 Filter helfen, eine passende Akte zu finden. Ein neuer Prüfungsfall wird mit allen Teilaufgaben geöffnet. Ein falsch berechnetes Zwischenergebnis hindert dich nicht daran, die nächste Frage anhand der Anlagen zu bearbeiten.
 

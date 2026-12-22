@@ -13,12 +13,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -55,10 +53,10 @@ private val RocketSpill=88.dp
             AllgorithmusMark()
             Column(Modifier.weight(1f)) {
                 Title("Allgorithmus",18)
-                Copy("Lern-App für KDM-Azubis",size=12)
+                Copy(countdown(meta,today)?.let { (name,days)->when(days) { 0L->"$name heute. Viel Erfolg!";1L->"$name morgen";else->"$name in $days Tagen" } } ?: "Lern-App für KDM",size=12)
             }
             Knob(G.FLAG,"Logbuch: Rekorde, Rangliste und Anleitung"){log=true}
-            Knob(2,"Lernprofil und Pakete",Iris){vm.profilePage=0;lab()}
+            Knob(2,"Bordcomputer",Iris){vm.profilePage=0;lab()}
             Knob(17,"Design und Bewegung"){vm.profilePage=3;lab()}
         }
         if(meta.notice.isNotBlank())Tile(tint=Honey.copy(.12f)) {

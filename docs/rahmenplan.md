@@ -2,14 +2,14 @@
 
 ## Befund am 21. Dezember 2026
 
-Die Übungsbank umfasst 3.890 Aufgaben in 2.159 Aufgabenfamilien. Der Katalog enthält 83 Einzelaufgaben mit 42 Schaubildern. Dazu kommen 36 Teilaufgaben in sechs vollständigen Prüfungsfällen mit 20 gemeinsamen Anlagen. Die Prüfungsfälle stehen im Quiz unter **Fallakte**.
+Die Übungsbank umfasst 4.069 Aufgaben in 2.284 Aufgabenfamilien. Der Katalog enthält 83 Einzelaufgaben mit 42 Schaubildern. Dazu kommen 72 Teilaufgaben in zwölf vollständigen Prüfungsfällen mit 39 gemeinsamen Anlagen. Die Prüfungsfälle stehen im Quiz unter **Fallakte**.
 
 | Prüfungsschwerpunkt | Aufgaben | Auswahl einer Antwort | Auswahl zweier Antworten | Lücke | Rechnen | Offene Antwort | Wahr oder falsch |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| AP1 | 1.128 | 449 | 192 | 139 | 93 | 165 | 90 |
-| AP2 schriftliche Fachaufgaben | 1.977 | 819 | 316 | 202 | 204 | 286 | 150 |
-| Projekt | 362 | 137 | 62 | 42 | 22 | 69 | 30 |
-| WiSo | 423 | 210 | 66 | 39 | 25 | 53 | 30 |
+| AP1 | 1.190 | 484 | 195 | 140 | 109 | 172 | 90 |
+| AP2 schriftliche Fachaufgaben | 2.071 | 848 | 317 | 202 | 253 | 301 | 150 |
+| Projekt | 373 | 143 | 62 | 42 | 27 | 69 | 30 |
+| WiSo | 435 | 220 | 66 | 39 | 27 | 53 | 30 |
 
 Die Bank trennt Projekt und WiSo als eigene Filter vom übrigen zweiten Prüfungsteil. Bei AP1 richtet sich die Zuordnung nach den Kompetenzen der ersten 18 Monate aus den Berufsbildpositionen A1 bis A7 und dem entsprechenden Schulstoff. Die Nummer des Lernfelds allein entscheidet nicht über den Prüfungsteil. Ein Beispiel ist die Planung von Tätigkeiten für einen neuen Arbeitsplatz. Sie kann trotz des späteren Projektschwerpunkts bereits in AP1 relevant sein.
 
@@ -20,6 +20,8 @@ Alle Berufsbildpositionen des Ausbildungsrahmenplans (A1 bis A15, B1 bis B5), di
 Ein zweiter Durchgang hat die Tiefe geprüft, nicht nur die Abdeckung. LF 9 war mit 85 Aufgaben das dünnste Lernfeld, obwohl der Rahmenlehrplan dort einen vollständigen Kundenauftrag beschreibt: Anforderungen aus Gespräch und Prozessmodell, Ist-Aufnahme, Netzdienste, ein Benutzer- und Zugriffskonzept unter Datenschutz und Datensicherheit, Beratung zu Lizenzen und Dienstleistungen, Umsetzung und Kontrolle, Dokumentation des neuen Ist-Zustands sowie Planung, Durchführung und Reflexion einer Mitarbeiterschulung. Jeder dieser Schritte hat jetzt eigene Aufgaben (L284 bis L316). Für die Fremdsprache aus LF 6 und den Positionen A2 c und e kamen englische Kundensituationen dazu (L317 bis L332). Bis dahin gab es außerdem nur Aufgaben der Stufen 1 bis 3. Die Fallaufgaben L333 bis L367 und die Schlussaufgaben der Fallakten verlangen Analyse und Bewertung über alle Prüfungsbereiche. Alle Rechenaufgaben darunter rechnet [verify.py](../tools/verify.py) unabhängig nach, bei der Engpassrechnung durch vollständiges Durchprobieren aller Kombinationen.
 
 Ein dritter Durchgang hat den ganzen Katalog nach rund 200 Fachbegriffen des Rahmenplans und der Prüfungskataloge durchsucht. Was fehlte oder nur ein- bis dreimal vorkam, bekam eigene Aufgaben (L368 bis L425): WPA3 und Gast-WLAN, Black- und White-Box-Test, Lewin, Data-Mining und Data-Warehouse, digitaler Zwilling, Bestellschaltfläche und Widerruf im Onlinehandel, Factoring, Crowdfunding, Buchungssatz und GuV, Bezugsquellen, Ausschreibung und Incoterms, Mutterschutz, Elternzeit und AGG, Leitungsspanne, Löschkonzept, Folgenabschätzung, Passkey, IT-Grundschutz, ISO-Normen, Barrierefreiheitsstärkungsgesetz, Normalformen und EPK.
+
+Ein vierter Durchgang hat die öffentlichen Themenrückblicke zur AP1 von 2021 bis 2026 und die Prüfungsinhalte der Ausbildungsordnung Thema für Thema gegen den Katalog gehalten (L426 bis L520). Neu sind unter anderem Dual Channel und ECC, USB-C und Thunderbolt, Gruppenrichtlinien und PowerShell, Thin Clients, Kabelwahl, NAT und DMZ, Single Sign-on, Härtung, Betroffenenrechte, V-Modell, REST-API, Data Lake, maschinelles Lernen, Balanced Scorecard, Six Sigma, Outsourcing, optimale Bestellmenge, Vollmachten, Marke und Patent, Teamphasen, Führungsstile und Konfliktgespräche. Dazu kommen 48 Rechenaufgaben und sechs Fallakten, damit jeder schriftliche Bereich vier vollständige Fälle hat.
 
 Danach wurden Fragen, Antworten und Erklärungen auf IHK-Niveau überarbeitet. Ablenker, die fachlich ebenfalls zutreffen könnten, sind in [overlaps.txt](../tools/overlaps.txt) als Konfliktpaare hinterlegt und erscheinen nie zusammen mit der Lösung. Jede Antwortoption einer Auswahlaufgabe hat eine eigene Erklärung. Doppelte Aufgaben wurden ausgemustert, wie im [Katalog](katalog.md#schlank-aber-mit-abwechslung) beschrieben. Auch nach dieser Verdichtung ist jede Position mit Aufgaben belegt.
 
@@ -54,20 +56,20 @@ Die Kennungen entsprechen Abschnitt A und B der [Anlage zur Ausbildungsordnung](
 
 | LF | Gesamt | Ergänzt | Geprüfte und ergänzte Schwerpunkte |
 | --- | ---: | ---: | --- |
-| 1 | 423 | 122 | Organisation, Ausbildung, Entgelt, Arbeitsschutz und digitale Zusammenarbeit |
-| 2 | 366 | 25 | Bedarf, Komponenten, Lizenzen, Barrierefreiheit und Angebote |
-| 3 | 233 | 7 | Übertragungsrate, IPv4, IPv6 und Topologien |
-| 4 | 230 | 41 | Schutzbedarf, Rücksicherung und personenbezogene Daten |
-| 5 | 205 | 16 | Datenmodelle, Klassen, Kontrollfluss und Tests |
-| 6 | 107 | 14 | Servicezeiten, Einweisung, Deeskalation, englische Tickets, Kundenmails und Datenblätter |
-| 7 | 349 | 10 | Vorgehensmodelle, Softwareergonomie, Abnahme und Projektbegründung |
-| 8 | 408 | 38 | Beschaffung, Vertragsgestaltung, Bezugspreis, Mängel und Lieferverzug |
-| 9 | 130 | 41 | Ist-Aufnahme, Netzdienste, Zugriffskonzept, Lizenzmodelle, Dienstleistungen, Dokumentation und Mitarbeiterschulung |
-| 10 DM | 454 | 38 | Prozesskosten, Grenzkosten, Preisuntergrenze, Kalkulation und Bilanz |
-| 11 DM | 363 | 25 | Messqualität, Herkunft, Datenmigration, SQL und Visualisierung |
-| 12 DM | 622 | 48 | Geschäftsmodelle, Kundennutzen, Prozessintegration und KI |
+| 1 | 435 | 132 | Organisation, Ausbildung, Entgelt, Arbeitsschutz und digitale Zusammenarbeit |
+| 2 | 389 | 39 | Bedarf, Komponenten, Lizenzen, Barrierefreiheit und Angebote |
+| 3 | 241 | 15 | Übertragungsrate, IPv4, IPv6 und Topologien |
+| 4 | 253 | 53 | Schutzbedarf, Rücksicherung und personenbezogene Daten |
+| 5 | 211 | 22 | Datenmodelle, Klassen, Kontrollfluss und Tests |
+| 6 | 109 | 16 | Servicezeiten, Einweisung, Deeskalation, englische Tickets, Kundenmails und Datenblätter |
+| 7 | 360 | 17 | Vorgehensmodelle, Softwareergonomie, Abnahme und Projektbegründung |
+| 8 | 425 | 42 | Beschaffung, Vertragsgestaltung, Bezugspreis, Mängel und Lieferverzug |
+| 9 | 136 | 47 | Ist-Aufnahme, Netzdienste, Zugriffskonzept, Lizenzmodelle, Dienstleistungen, Dokumentation und Mitarbeiterschulung |
+| 10 DM | 487 | 46 | Prozesskosten, Grenzkosten, Preisuntergrenze, Kalkulation und Bilanz |
+| 11 DM | 370 | 29 | Messqualität, Herkunft, Datenmigration, SQL und Visualisierung |
+| 12 DM | 653 | 62 | Geschäftsmodelle, Kundennutzen, Prozessintegration und KI |
 
-„Ergänzt“ zählt die Aufgaben L001 bis L425 aus dem Abgleich im Dezember 2026.
+„Ergänzt“ zählt die Aufgaben L001 bis L520 aus dem Abgleich im Dezember 2026.
 
 ## Quellen und Grenzen
 

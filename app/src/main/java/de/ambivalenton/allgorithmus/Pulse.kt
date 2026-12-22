@@ -30,7 +30,7 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
  * With [slots] it also carries one bead per question, coloured by its result. Only drawing reads the idle clock.
  */
 @Composable fun WaveTrack(fraction:Float,modifier:Modifier=Modifier,signal:Int=0,beat:Float=0f,slots:Int=0,marks:List<Int> = emptyList(),
-                          height:Dp=24.dp) {
+                          height:Dp=24.dp,rider:Pilot?=null) {
     val t by (LocalWave.current ?: drift(2850))
     val calm=LocalCalm.current
     val high by animateColorAsState(when {signal<0->Rose;signal>0->Honey;else->Sea},tween(if(calm)0 else 240),label="Sternenspur")
@@ -121,7 +121,12 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
         }
         val glow=h*(.84f+.15f*sin(time)+strength*.6f)
         drawCircle(Brush.radialGradient(listOf(high.copy(.54f),Color.Transparent),end,glow),glow,end)
-        rotate(11f*sin(time)+120*strength,end){ star(end,h*(.6f+strength*.3f),high) }
+        // The rider surfs on the crest: it hops after a hit and dips its nose after a miss.
+        if(rider!=null) {
+            val leap=if(calm)0f else sin(PI.toFloat()*burst.value.coerceIn(0f,1f))
+            val ride=end+Offset(0f,-h*.25f+(if(calm)0f else sin(time)*h*.14f)-leap*h*.7f)
+            rocket(ride,-.1f+(if(calm)0f else cos(time)*.12f)-leap*.5f+(1f-calmWave)*.9f,time,(h/13.dp.toPx())*.82f,.35f+.65f*leap,rider)
+        } else rotate(11f*sin(time)+120*strength,end){ star(end,h*(.6f+strength*.3f),high) }
         if(strength>0f)for(i in 0..6) {
             val a=i*2.39f+time*.2f
             val point=end+Offset(cos(a),sin(a))*h*(2.4f-1.6f*strength)
@@ -225,6 +230,17 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
         Glyph(19,lerp(tone,Color.White,.3f),Modifier.size(14.dp))
         Digit("$streak",15,NebulaInk)
         Text("×"+factorText(next),color=NebulaInk.copy(.8f),style=digits,fontSize=11.sp,maxLines=1)
+    }
+}
+
+/** Right answers in a row in the quiz. It only cheers, there are no points to win. */
+@Composable internal fun RunBadge(run:Int) {
+    val calm=LocalCalm.current
+    val pop=remember { Animatable(if(calm)1f else .4f) }
+    LaunchedEffect(run) { if(!calm) { if(pop.value>.9f)pop.snapTo(1.3f);pop.animateTo(1f,spring(.34f,420f)) } }
+    FluidBadge(if(run>=5)Flare else Honey,"$run richtige Antworten in Folge",Modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value }) {
+        Glyph(19,lerp(Honey,Color.White,.3f),Modifier.size(14.dp))
+        Digit("$run",15,NebulaInk)
     }
 }
 
