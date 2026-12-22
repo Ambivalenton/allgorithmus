@@ -96,9 +96,21 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var profilePage by mutableIntStateOf(0)
     /** Set to open the settings page from anywhere, for example from the on-board computer during a flight. */
     var settingsWanted by mutableStateOf(false)
-    /** The glossary covers the screen, above the quiz and the profile. */
+    /** The glossary covers the screen, above the results. */
     var glossary by mutableStateOf(false)
-    fun openSettings() { profilePage=3;settingsWanted=true }
+    /** Set together with [glossary] to start with the search. */
+    var seek=false
+    fun openSettings() { profilePage=0;settingsWanted=true }
+    /** What the results show. Counting takes a moment with a long history, so it never holds up a frame. */
+    var report by mutableStateOf<Report?>(null)
+        private set
+    suspend fun takeStock() {
+        val m=mind
+        val g=goals
+        val now=System.currentTimeMillis()
+        report?.let { if(it.mind===m && it.goals==g && now-it.at<5*60_000L)return }
+        report=withContext(Dispatchers.Default) { m.report(now,g) }
+    }
     private var base=listOf<Exercise>()
     /** The questions of the quick rounds, per subject. */
     internal var rapid=emptyMap<String,List<Rapid>>()

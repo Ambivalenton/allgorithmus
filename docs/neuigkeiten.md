@@ -2,6 +2,13 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.4
+
+- **Ergebnisse:** Der neue Reiter neben „Quiz“ sammelt alles, was du erreicht hast: Prüfungsvorbereitung, Gedächtnis und Reisen. Ganz oben liegt das Lexikon. Der Bordcomputer enthält nur noch Einstellungen und Fragenpakete.
+- **Lexikon als Himmel:** Du scrollst durch frei verteilte Galaxien. Was in der Mitte liegt, kommt näher, neue tauchen unten auf, alte verblassen oben. Vorn liegt, was du am dringendsten üben solltest, danach alles Unberührte von A bis Z.
+- **Flüssiger:** Blasen kehren ohne Zwischenbild in ihr Element zurück. Seiten, Reiter und Menüs bewegen sich mit denselben weichen Federn, die Navigation folgt deinem Finger, und an vielen Stellen kommt ein feiner Tick dazu.
+- **Weniger Text:** Die Bestehensgrenze steht nicht mehr bei der Prognose.
+
 ## 1.1.9.3
 
 - **Prüfungsprobe wie bei der IHK:** 40 Aufgaben in 90 Minuten (WiSo 60), 100 Punkte, eine Fallakte mit Unterlagen. Du kannst blättern und Antworten ändern. Lösungen und Note gibt es erst nach der Abgabe, danach übst du gezielt deine Fehler.

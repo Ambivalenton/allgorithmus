@@ -74,7 +74,7 @@ Damit erreicht jede gemessene Beschriftung auch an der ungünstigsten Stelle min
 
 Kein Bildschirm soll scrollen müssen. Jede Ansicht ist für 390 × 844 dp gebaut und bleibt bis 320 × 640 dp vollständig:
 - **Aufgabe:** Die Frage steht in einem Rahmen mit Fach, Niveau und Lernfeld. Nach dem Prüfen zeigt die untere Leiste Urteil, Erklärung und Weiter zusammen, die Antworten schrumpfen zu schmalen Zeilen.
-- **Seltenes und Ausführliches** liegt in Blättern mit Reitern (Bordcomputer, Logbuch, Filter im Quiz, Lösung einer einzelnen Aufgabe in der Auswertung) statt in langen Listen.
+- **Seltenes und Ausführliches** liegt in Blättern mit Reitern (Bordcomputer, Filter im Quiz, Lösung einer einzelnen Aufgabe in der Auswertung) statt in langen Listen.
 - **Blätter rutschen nicht nach:** `SheetGuard` verbraucht den Rest eines Wischs am Listenende, damit das Blatt nicht eine halbe Sekunde später mitzieht.
 - Nur wenn ein Inhalt wirklich nicht passt (sehr lange Fragen mit großer Grafik), scrollt der Mittelteil, nie Kopf und Knöpfe.
 
@@ -121,7 +121,7 @@ Jede Figur hat ihre eigene Rakete (`Rockets.kt`), mit eigener Form, eigenen Flos
 
 ## Blasen
 
-Details öffnen sich nicht als Blatt von unten, sondern als Blase, die aus dem angetippten Element wächst (`Fluid.kt`). Die Umrisslinie des Elements, etwa die SD-Karte eines Moduls oder ein runder Knopf, wird an gleich vielen Punkten abgetastet wie das Ziel, ein abgerundetes Fenster. Beim Öffnen gleiten die Punkte von der einen Form zur anderen, die Haut schlägt dabei große, langsame Wellen und das Element selbst blendet aus. Eine leicht unterdämpfte Feder lässt die Blase etwas über ihre Größe hinausschwingen. Text und Knöpfe erscheinen erst, wenn sie fast ausgewachsen ist. Ein Tipp daneben, das × oder die Zurück-Geste lassen sie zur Ausgangsform zurückschrumpfen, mit einem kleinen Nachfedern. Solange die Blase offen ist, ist das Element verborgen: Es sieht aus, als verwandle es sich selbst. Mit **Bewegung reduzieren** öffnet und schließt sie ohne Übergang.
+Details öffnen sich nicht als Blatt von unten, sondern als Blase, die aus dem angetippten Element wächst (`Fluid.kt`). Die Umrisslinie des Elements, etwa die SD-Karte eines Moduls oder ein runder Knopf, wird an gleich vielen Punkten abgetastet wie das Ziel, ein abgerundetes Fenster. Beim Öffnen gleiten die Punkte von der einen Form zur anderen, die Haut schlägt dabei große, langsame Wellen und das Element selbst blendet aus. Eine leicht unterdämpfte Feder lässt die Blase etwas über ihre Größe hinausschwingen. Text und Knöpfe erscheinen erst, wenn sie fast ausgewachsen ist. Ein Tipp daneben, das × oder die Zurück-Geste lassen sie zur Ausgangsform zurückschrumpfen, mit einem kleinen Nachfedern. Solange die Blase offen ist, ist das Element verborgen: Es sieht aus, als verwandle es sich selbst. Beim Schließen reitet eine Kopie des Elements (`ghost`) auf der schrumpfenden Blase mit und steht beim Aufsetzen genau an seinem Platz. Fehlt sie, blendet das Element selbst wieder ein. Es darf nie eine leere Blase stehen bleiben, die dann umspringt. Mit **Bewegung reduzieren** öffnet und schließt sie ohne Übergang.
 
 Blasen gibt es für Module im Shop und an Bord, für die kleineren Waren im Shop, für Leben, Serie und Funken in der Kopfleiste, für „Reise aufgeben“ und für die Regeln eines Sterns. Im Bordcomputer, der selbst ein Blatt ist, bleibt das Detailblatt.
 
@@ -129,14 +129,24 @@ Pfeile zum Blättern sind selbst flüssig: ein dicker Pfeil aus Nebel ohne Kreis
 
 ## Wassergläser
 
-Punkte und Prozente stehen in runden Gläsern (`Tank.kt`): Auswertung, Prüfungsreife, Minispiele. Die Flüssigkeit steigt beim Erscheinen federnd auf ihren Stand, schwappt beim Antippen, und kleine Blasen steigen auf. Sie entstehen und vergehen mit der Größe null, damit nichts aufploppt. Eine gestrichelte Linie markiert die Bestehensgrenze.
+Punkte und Prozente stehen in runden Gläsern (`Tank.kt`): Auswertung, Prüfungsreife, Minispiele. Die Flüssigkeit steigt beim Erscheinen federnd auf ihren Stand, schwappt beim Antippen, und kleine Blasen steigen auf. Sie entstehen und vergehen mit der Größe null, damit nichts aufploppt. Im Ergebnis einer Prüfungsprobe markiert eine gestrichelte Linie die Bestehensgrenze. Bei der Prognose steht sie bewusst nicht: Die App soll nie den Eindruck erwecken, die Prüfung sei schon geschafft.
 
 ## Lexikon als Galaxien
 
-Jedes Fach ist eine Spiralgalaxie (`Concepts.kt`), jeder Begriff ein Stern darin. Ein Begriff, der sitzt, leuchtet als Stern, ein verblasster glimmt, ein neuer ist Staub. Antippen öffnet die Module, ein Begriff wächst zur Blase mit Bedeutung und Beispiel.
+Jedes Fach ist eine Spiralgalaxie (`Galaxies.kt`), jeder Begriff ein Stern darin. Ein Begriff, der sitzt, leuchtet als Stern, ein verblasster glimmt, ein neuer ist Staub. Antippen fliegt in die Galaxie hinein zu den Modulen, ein Begriff wächst zur Blase mit Bedeutung und Beispiel.
+
+- **Karte:** Die Galaxien liegen verstreut auf einem Himmel von knapp drei Bildschirmhöhen, etwa fünf sind zugleich zu sehen. Zuerst kommt der größte Lernbedarf, Fächer ohne Antworten folgen alphabetisch.
+- **Flug:** Was die Mitte erreicht, wird größer. Jede Galaxie hat eine eigene Tiefe, nahe überholen ferne. Oben und unten löst sich die Karte weich auf. Drei Lagen kleiner Sterne laufen langsamer mit und ziehen sich bei schnellem Wischen leicht in die Länge.
+- **Leistung:** Das Gas ist ein kleines, einmal gemaltes Bild, das nur gedreht wird. Alle Sterne einer Galaxie gehen in wenigen Stapeln an den Bildschirm, darum darf der Katalog beliebig wachsen. Galaxien außer Sicht zeichnen nichts. In langen Listen ruht die Nebeluhr, solange der Finger scrollt.
+
+## Drei Reiter
+
+Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen das Lexikon als große Kachel und darunter Prüfung, Gedächtnis und Reisen. Der Bordcomputer enthält nur Einstellungen und Fragenpakete. Gezählt wird abseits des Hauptfadens (`Report`), damit das Wischen nie stockt.
 
 ## Bewegung
 
+- **Eine Handschrift (`Motion.kt`):** Reiter nebeneinander gleiten zur Seite (`sideways`), der Weg in eine Ebene kommt auf dich zu und zurück fällt er nach hinten (`inwards`), Blöcke einer Seite schwingen nacheinander ein (`rise`). Was ankommt, federt leicht nach. Was geht, weicht schnell und ohne Schwingen.
+- **Haptik:** ein feiner Tick, wenn eine Blase wieder aufsetzt, eine Galaxie die Mitte kreuzt oder beim Wischen die Seite wechselt.
 - **Federn statt fester Kurven:** Antippen staucht ein Element leicht, dann federt es mit kleinem Überschwingen zurück (`springy`).
 - **Übergänge:** Landen ist eine Kamerafahrt in den Planeten. Beute fliegt im Bogen zur Funkenanzeige.
 - **Jubel im Quiz (`Cheers.kt`):** Nach einer richtigen Antwort platzen Sterne, steigen Blasen auf oder die Rakete dreht einen Looping, im Wechsel. Jede fünfte richtige Antwort in Folge bringt Sterne und Rakete zusammen. Alles spielt genau einmal, dauert höchstens 1,5 Sekunden und fängt keine Berührung ab.

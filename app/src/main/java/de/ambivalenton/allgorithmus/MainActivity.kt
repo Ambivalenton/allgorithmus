@@ -333,7 +333,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
 }
 @Composable internal fun Fold(label:String,hint:String,open:Boolean,onToggle:()->Unit,children:@Composable ColumnScope.()->Unit) {
     val shape by animateDpAsState(if(open)24.dp else 30.dp,spring(.7f,440f),label="Menü")
-    val turn by animateFloatAsState(if(open)180f else 0f,label="Pfeil")
+    val turn by animateFloatAsState(if(open)180f else 0f,spring(.58f,380f),label="Pfeil")
     val fx=LocalSound.current
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(shape)).background(GlassFill).border(1.dp,Hairline,RoundedCornerShape(shape))) {
         Line(Modifier.clickable { fx.flip(!open);onToggle() }.heightIn(min=58.dp).padding(horizontal=18.dp,vertical=10.dp)) {
@@ -343,7 +343,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
             }
             Glyph(4,Iris,Modifier.size(22.dp).rotate(turn))
         }
-        AnimatedVisibility(open,enter=expandVertically(spring(.73f,460f))+fadeIn(),exit=shrinkVertically()+fadeOut()) {
+        AnimatedVisibility(open,enter=expandVertically(spring(.73f,460f))+fadeIn(tween(200,delayMillis=40)),exit=shrinkVertically(spring(.9f,520f))+fadeOut(tween(110))) {
             Column(Modifier.padding(start=16.dp,end=16.dp,bottom=16.dp),verticalArrangement=Arrangement.spacedBy(9.dp),content=children)
         }
     }
@@ -369,7 +369,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     val v=s.voyage
     val theme=v?.fight?.takeIf { v.phase==Phase.FIGHT && it.rival>=0 }?.rival ?: -1
     LaunchedEffect(deck,theme){deck.selectTheme(theme)}
-    BackHandler(lab || r!=null || vm.page==1) {
+    BackHandler(lab || r!=null || vm.page>0) {
         when { lab->{lab=false;vm.profilePage=0};r!=null->leave=true;else->vm.resumeTrip() }
     }
     // On a flight the sky takes the light of the current system; elsewhere it rests.
@@ -386,10 +386,11 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
                 }
                 AnimatedContent(targetState=s to route,contentKey={it.second},
                     modifier=Modifier.widthIn(max=640.dp).fillMaxSize(),label="Faltung",transitionSpec={
-                        if(s.calm)fadeIn(tween(100)) togetherWith fadeOut(tween(80))
-                        else (scaleIn(spring(.72f,360f),initialScale=.9f)+fadeIn(tween(230))+
-                            slideInVertically(spring(.78f,410f)){ it/12 }) togetherWith
-                            (scaleOut(tween(190),targetScale=.96f)+fadeOut(tween(140)))
+                        // Into a task, the settings or the glossary the way leads forwards, back to the pages it falls back.
+                        fun depth(place:String)=when(place) { "load"->0;"main"->1;else->2 }
+                        val from=depth(initialState.second)
+                        val to=depth(targetState.second)
+                        if(from==2 && to==2)sideways(1,s.calm) else inwards(to>from,s.calm)
                     }) { (saved,dest)->
                     when(dest) {
                         "load"->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ Orbiting() }
@@ -422,21 +423,29 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     }
 }
 @Composable private fun MainPages(vm:Cabin,s:Save,lab:()->Unit) {
-    val pager=rememberPagerState(vm.page){2}
+    val pager=rememberPagerState(vm.page){3}
     val scope=rememberCoroutineScope()
     val fighting=s.voyage?.phase==Phase.FIGHT && vm.page==0
+    val fx=LocalSound.current
+    // The page leans in with a soft spring; swiping by hand gives the same short tick as a tap on the dock.
+    val glide=remember { spring<Float>(.86f,260f) }
+    var near by remember { mutableIntStateOf(vm.page) }
+    val held by pager.interactionSource.collectIsDraggedAsState()
+    LaunchedEffect(pager) { snapshotFlow { pager.targetPage to held }.collect { (page,byHand)-> if(byHand && page!=near)fx.notch(.35f);near=page } }
     val dock by animateDpAsState(if(fighting)0.dp else 78.dp,if(s.calm)snap() else spring(.8f,420f),label="Dock")
-    LaunchedEffect(vm.page) { if(vm.page!=pager.currentPage)pager.scrollToPage(vm.page) }
-    LaunchedEffect(pager.settledPage){if(!pager.isScrollInProgress)vm.page=pager.settledPage}
+    LaunchedEffect(vm.page) {
+        if(vm.page!=pager.currentPage) { if(s.calm)pager.scrollToPage(vm.page) else pager.animateScrollToPage(vm.page,animationSpec=glide) }
+    }
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage to pager.isScrollInProgress }.collect { (page,moving)-> if(!moving)vm.page=page } }
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(pager,userScrollEnabled=!fighting,modifier=Modifier.fillMaxSize().padding(bottom=dock.coerceAtLeast(0.dp)),verticalAlignment=Alignment.Top) { page->
-            if(page==0)Journey(vm,s,lab) else Quiz(vm,lab)
+            when(page) { 0->Journey(vm,s,lab);1->Quiz(vm,lab);else->Results(vm,lab) }
         }
         AnimatedVisibility(!fighting,Modifier.align(Alignment.BottomCenter),
             enter=slideInVertically(spring(.8f,420f)){ it }+fadeIn(),exit=slideOutVertically(tween(180)){ it }+fadeOut(tween(140))) {
-            NavigationPill(pager.currentPage) { index->
+            NavigationPill({ pager.currentPage+pager.currentPageOffsetFraction },pager.targetPage) { index->
                 if(index==0 && s.parked!=null)vm.resumeTrip()
-                else scope.launch {pager.animateScrollToPage(index)}
+                else scope.launch { if(s.calm)pager.scrollToPage(index) else pager.animateScrollToPage(index,animationSpec=glide) }
             }
         }
     }
