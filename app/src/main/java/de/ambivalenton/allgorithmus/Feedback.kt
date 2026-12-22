@@ -249,7 +249,7 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
             if(q.open) {
                 val missing=remember(q,r.answer){ evaluate(q,r.answer).missing }
                 if(missing.isNotEmpty()) {
-                    Label("Noch nicht erkannt",Honey)
+                    Label("Diese Stichworte fehlen",Honey)
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
                         for(word in missing)Label(word,Honey,Modifier.background(Honey.copy(.12f),CircleShape)
                             .padding(horizontal=11.dp,vertical=5.dp))

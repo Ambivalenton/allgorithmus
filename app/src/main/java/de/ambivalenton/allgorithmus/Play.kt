@@ -162,6 +162,9 @@ private fun shapeOf(level:Int)=when(level) {
         r.answer.isBlank()->"Nicht beantwortet"
         else->"Antwort falsch"
     }
+    // A crew member rides along on the progress wave, another one in every round.
+    val rider=v?.pilot ?: remember(r.seed) { Pilot.entries.filter(vm::pilotOpen).let { it[r.seed.mod(it.size)] } }
+    val run=r.results.asReversed().takeWhile { it==100 }.size
     var ignitions by remember(id) { mutableIntStateOf(0) }
     val listed=picked && !r.expired && r.answer.isNotBlank()
     Box(Modifier.fillMaxSize()) {
@@ -175,7 +178,7 @@ private fun shapeOf(level:Int)=when(level) {
                 Label(when {
                     r.moon->"Mond · "+r.place
                     r.game->r.place
-                    r.index>=r.planned->r.label.ifBlank { "Quiz" }+" · Zweiter Anlauf"
+                    r.index>=r.planned->r.label.ifBlank { "Quiz" }+" · Zweiter Versuch"
                     else->r.label.ifBlank { "Quiz" }
                 },Haze)
                 // Shrinks instead of cutting off when the badges on the right need room.
@@ -189,6 +192,7 @@ private fun shapeOf(level:Int)=when(level) {
             }
             if(v!=null && !r.moon && v.streak>0)StreakBadge(v.streak)
             if(v!=null)Funds(v.funds,v)
+            if(!r.game && run>1)RunBadge(run)
             if(r.clock>0 && !r.feedback)ClockRing(left,r.clock)
             Knob(9,if(mark)"Markierung entfernen" else "Frage merken",on=mark){vm.mark(q.id.task)}
         }
@@ -197,7 +201,7 @@ private fun shapeOf(level:Int)=when(level) {
             last!=null->IgnitionCascade(last,fight.target,s.meta.speed)
             fight!=null->TargetGauge(fight.score,fight.target)
             else->WaveTrack(progress,signal=if(answered)1 else if(r.feedback)-1 else 0,slots=r.planned,
-                marks=r.results.take(r.planned),height=26.dp)
+                marks=r.results.take(r.planned),height=28.dp,rider=rider)
         }
         // The middle holds the question and the answers. It is laid out to fit; only a very long case scrolls.
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -282,7 +286,7 @@ private fun shapeOf(level:Int)=when(level) {
             val tone=if(q.open)Iris else if(answered)Sea else Rose
             val skipped=last?.skipped ?: (!r.expired && r.answer.isBlank())
             val correct=last?.correct ?: answered
-            val count=if(last!=null && v!=null){if(correct)v.stats.right else v.stats.miss} else r.results.size
+            val count=if(last!=null){if(correct)v.stats.right else v.stats.miss} else r.results.size
             val reaction=answerMood(correct,skipped,count)
             FeedbackDock(message,tone,answered,q.open,r,q,v?.pilot?.takeIf { r.game },reaction,if(r.newDay)s else null) {
                 Action(when {
@@ -296,7 +300,7 @@ private fun shapeOf(level:Int)=when(level) {
             }
         }
         }
-        if(answered && !q.open && fight==null)Constellation(variant,Modifier.matchParentSize())
+        if(answered && !q.open && fight==null)Cheer(variant,run,rider,Modifier.matchParentSize())
     }
 }
 
@@ -308,7 +312,7 @@ private fun shapeOf(level:Int)=when(level) {
             else Glyph(q.kind.symbol(),Deep,Modifier.size(16.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=18.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+            Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
             Text(listOf(q.subject.takeUnless { it==q.topic },q.levelName).filterNotNull().joinToString(" · "),
                 color=Haze,fontSize=12.sp,lineHeight=15.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
         }
@@ -595,10 +599,9 @@ private val Cool=listOf(Color(0xff5d7bd8),Color(0xff8a6ee0),Color(0xff3fb3c4),Co
                 Glyph(if(open)18 else if(ok)5 else 6,Ink,Modifier.size(16.dp))
             }
             Text(message,Modifier.weight(1f),color=tone,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=18.sp,maxLines=1)
-            val points=Certainty.of(r.certainty)?.points(ok)
             Text(listOfNotNull(
                 "${r.spent/1000} s",
-                points?.takeIf { r.certainty>0 && !open }?.let { (if(it>0)"+$it" else "$it")+" Lernpunkte" },
+                Certainty.of(r.certainty)?.takeIf { !open }?.points(ok)?.let { "Gewissheit "+if(it>0)"+$it" else "$it" },
                 if(r.aid)"mit Tipp" else null,
                 day?.let { "+1 Lerntag" }).joinToString(" · "),color=Haze,fontSize=12.sp,maxLines=1)
         }

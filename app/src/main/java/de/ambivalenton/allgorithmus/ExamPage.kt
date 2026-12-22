@@ -16,7 +16,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
@@ -73,6 +72,13 @@ import kotlin.math.*
     val sea=Sea
     val haze=Haze
     val iris=Iris
+    val curtain=LocalCurtain.current
+    val calm=LocalCalm.current
+    val pilot=remember(r.seed) { Pilot.entries.filter(vm::pilotOpen).let { it[r.seed.mod(it.size)] } }
+    fun submit() {
+        if(!calm)curtain.content={ Liftoff(pilot) { curtain.content=null } }
+        vm.handIn(live,answer(),spent())
+    }
     fun go(to:Int) { manager.clearFocus();vm.turn(r,answer(),spent(),to) }
     fun overview(key:String,from:Anchor) {
         manager.clearFocus()
@@ -80,8 +86,8 @@ import kotlin.math.*
         bubbles?.fromRounded(key,from,mediumColors(iris),18.dp,"Übersicht",null) { close->
             val open=done.count { !it }
             BubbleText(if(open==0)"Alles beantwortet." else "Noch offen: $open")
-            Numbers(done.size,{ i->if(done[i])sea else haze },{ i->"Aufgabe ${i+1}, "+if(done[i])"beantwortet" else "offen" },r.index) { i->close();go(i) }
-            Action("Abgeben",!vm.busy,Sea,5,Modifier.testTag("hand-in")) { close();vm.handIn(live,answer(),spent()) }
+            Numbers(done.size,{ i->if(done[i])sea else haze },{ i->"Aufgabe ${i+1}, "+if(done[i])"beantwortet" else "offen" },r.index,NebulaInk) { i->close();go(i) }
+            Action("Abgeben",!vm.busy,Sea,5,Modifier.testTag("hand-in")) { close();submit() }
         }
     }
     val variant=r.seed xor q.id.hashCode() xor r.index
@@ -146,7 +152,7 @@ import kotlin.math.*
 }
 /** Numbered drops, one per task. */
 @OptIn(ExperimentalLayoutApi::class)
-@Composable internal fun Numbers(count:Int,tone:@Composable (Int)->Color,desc:(Int)->String,at:Int=-1,enabled:(Int)->Boolean={ true },click:(Int)->Unit) {
+@Composable internal fun Numbers(count:Int,tone:@Composable (Int)->Color,desc:(Int)->String,at:Int=-1,ink:Color=Milk,enabled:(Int)->Boolean={ true },click:(Int)->Unit) {
     val calm=LocalCalm.current
     val size=if(count>32)30.dp else 34.dp
     FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -155,9 +161,9 @@ import kotlin.math.*
             LaunchedEffect(Unit) { if(!calm) { delay(120L+i*14L);pop.animateTo(1f,spring(.5f,420f)) } }
             val c=tone(i)
             Box(Modifier.size(size).graphicsLayer { scaleX=pop.value;scaleY=pop.value;alpha=pop.value.coerceIn(0f,1f) }.clip(CircleShape).background(c.copy(.2f))
-                .border(if(i==at)2.dp else 1.dp,if(i==at)NebulaInk else c.copy(.65f),CircleShape)
+                .border(if(i==at)2.dp else 1.dp,if(i==at)ink else c.copy(.65f),CircleShape)
                 .clickable(enabled=enabled(i),role=Role.Button) { click(i) }.semantics { contentDescription=desc(i) },contentAlignment=Alignment.Center) {
-                Text("${i+1}",color=NebulaInk,style=numerals,fontWeight=FontWeight.Bold,fontSize=12.sp,maxLines=1)
+                Text("${i+1}",color=ink,style=numerals,fontWeight=FontWeight.Bold,fontSize=12.sp,maxLines=1)
             }
         }
     }

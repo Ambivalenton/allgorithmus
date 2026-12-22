@@ -183,7 +183,7 @@ data class Attempt(val id:String,val at:Long,val points:Int,val ms:Long,val writ
     val outcome get()=if(points>=100 && !aided)1.0 else 0.0
 }
 /** Why the quick round picked an exercise. */
-enum class Motive(val title:String) { SLIP("Fehler von zuletzt"), MIXUP("Verwechslung"), GAP("Schwachstelle"), DUE("Wiederholung"), FRESH("Neu") }
+enum class Motive(val title:String) { SLIP("Fehler von zuletzt"), MIXUP("Verwechslung"), GAP("Schwachpunkt"), DUE("Wiederholung"), FRESH("Neu") }
 /** Memory of a group of task families: sure (at least 90 % recall), fading, and all of them. */
 data class Mastery(val families:Int=0,val sure:Int=0,val fading:Int=0) {
     val share get()=if(families==0)0f else sure.toFloat()/families
