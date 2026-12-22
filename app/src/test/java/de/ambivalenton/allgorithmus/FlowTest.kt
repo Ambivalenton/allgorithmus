@@ -662,9 +662,9 @@ class FlowTest {
         val visits=(1..12).flatMap { seed->(1..9).flatMap { s->(0..40).map { base.copy(seed=seed,system=s,stop=it,phase=Phase.MOON,moon=Moon.FOUND,moons=listOf(Moon.FOUND),orbit=null) } } }.groupBy { it.moonHere }
         for(game in MoonGame.entries.filter { kinds(it,1).isNotEmpty() })for(level in 1..3) {
             // The first task of the harder levels comes from an easier one, so the second one counts.
-            val v=visits.getValue(MoonSpec(game,level)).maxBy { x->(x.moonPlay(emptyList()) as? SeriesPlay)?.asks?.get(1)?.let { it.prompt.length+it.shown.length+it.solution.length/2 } ?: 0 }
+            val v=visits.getValue(MoonSpec(game,level)).maxBy { x->(x.moonPlay(emptyList(),vm.words) as? SeriesPlay)?.asks?.get(1)?.let { it.prompt.length+it.shown.length+it.solution.length/2 } ?: 0 }
             step { travel(v) }
-            val play=vm.state.voyage!!.moonPlay(emptyList()) as SeriesPlay
+            val play=vm.state.voyage!!.moonPlay(emptyList(),vm.words) as SeriesPlay
             answer(play.asks[0])
             tag("next")
             val ask=play.asks[1]
