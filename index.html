@@ -7,16 +7,16 @@
   <meta name="description" content="Android-Apps von Ambivalenton: Allgorithmus, das Prüfungstraining als Sternenreise, und Öpen‑V für Bus und Bahn. Kostenlos, ohne Werbung, ohne Konto.">
   <title>Ambivalenton · Apps für Android</title>
   <link rel="canonical" href="https://ambivalenton.github.io/allgorithmus/">
-  <link rel="icon" href="assets/allgorithmus.svg" type="image/svg+xml">
-  <link rel="icon" href="assets/allgorithmus.png" type="image/png">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta property="og:title" content="Ambivalenton · Apps für Android">
   <meta property="og:description" content="Allgorithmus bringt dich durch die Prüfung. Öpen‑V zur Berufsschule.">
   <meta property="og:image" content="https://ambivalenton.github.io/allgorithmus/assets/app/sternenkarte.webp">
+  <link rel="icon" href="assets/ambivalenton-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/ambivalenton-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="assets/ambivalenton-touch.png">
   <link rel="preload" href="assets/fonts/fraunces-soft.woff2" as="font" type="font/woff2" crossorigin>
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="site.css?v=997a7e58e9">
-  <script src="site.js?v=3131f2604a" defer></script>
+  <link rel="stylesheet" href="site.css?v=a57b8216c6">
+  <script src="site.js?v=50b86c5d81" defer></script>
 </head>
 <body data-page="home">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -40,9 +40,8 @@
   </div>
 
   <header class="wrap top">
-    <a class="brand" href="./" aria-current="page">
-      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="13" cy="13" rx="11.5" ry="5" fill="none" stroke="#ffc95a" stroke-width="1.6" transform="rotate(-18 13 13)"/><circle cx="13" cy="13" r="5.2" fill="#f3eee5"/></svg>
-      Ambivalenton
+    <a class="brand" href="./" aria-current="page" aria-label="Ambivalenton, zur Übersicht">
+      <img class="brand-a" src="assets/brand-a.png" width="114" height="96" alt="">mbivalenton
     </a>
     <nav class="nav" aria-label="Apps">
       <a class="app-link allgo" href="apps/allgorithmus/">
@@ -67,6 +66,14 @@
         </h1>
         <p class="lede reveal" style="--i:2">Allgorithmus ist Prüfungstraining als Sternenreise. Öpen‑V plant deine Wege mit Bus und Bahn. Beide sind kostenlos, ohne Werbung und ohne Konto.</p>
       </div>
+      <div class="home-scene" aria-hidden="true" data-depth="-80">
+        <div class="scene-tilt">
+          <span class="scene-orbit"></span>
+          <div class="scene-disk"><span class="scene-galaxy"></span><span class="scene-glow"></span></div>
+          <span class="scene-body" data-phase="0.1"><img src="assets/allgorithmus.png" width="66" height="66" alt=""><small>Allgorithmus</small></span>
+          <span class="scene-body" data-phase="0.6"><img src="assets/oepen-v/logo.png" width="66" height="66" alt=""><small>Öpen‑V</small></span>
+        </div>
+      </div>
     </section>
 
     <div class="worlds">
@@ -88,7 +95,7 @@
         </div>
         <div class="world-stage" aria-hidden="true">
           <div class="phone-slot front" data-depth="-70">
-            <div class="reveal" style="--i:1"><figure class="phone tilt" data-tilt><img src="assets/app/sternenkarte.webp" width="540" height="1169" alt="" loading="lazy"><span class="glare"></span></figure></div>
+            <div class="reveal" style="--i:1"><figure class="phone tilt" data-tilt><div class="live-shot" data-live="sternenkarte"><img src="assets/app/sternenkarte.webp" width="540" height="1169" alt="" loading="lazy"></div><span class="glare"></span></figure></div>
           </div>
         </div>
       </section>
@@ -111,7 +118,7 @@
         </div>
         <div class="world-stage" aria-hidden="true">
           <div class="phone-slot front" data-depth="-70">
-            <div class="reveal" style="--i:1"><figure class="phone tilt" data-tilt><img src="assets/oepen-v/netzplan.webp" width="600" height="1244" alt="" loading="lazy"><span class="glare"></span></figure></div>
+            <div class="reveal" style="--i:1"><figure class="phone tilt" data-tilt><div class="live-shot" data-live="netzplan"><img src="assets/oepen-v/netzplan.webp" width="600" height="1299" alt="" loading="lazy"></div><span class="glare"></span></figure></div>
           </div>
         </div>
       </section>
@@ -124,6 +131,8 @@
       <a href="apps/allgorithmus/">Allgorithmus</a>
       <a href="apps/oepen-v/">Öpen‑V</a>
       <a href="https://github.com/Ambivalenton">GitHub</a>
+      <a href="impressum/">Impressum</a>
+      <a href="datenschutz/">Datenschutz</a>
     </nav>
   </footer>
 </body>
