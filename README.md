@@ -2,7 +2,7 @@
 
 # Allgorithmus
 
-Prüfungstraining für **Kaufleute für Digitalisierungsmanagement**, gebaut als endloses Kartenspiel durch Sternsysteme. Jede Karte ist eine Prüfungsaufgabe, jede richtige Antwort bringt Energie. Dazu gibt es ein Quiz für fünf Minuten zwischendurch. 4.069 eigene Aufgaben für AP1 und AP2, jede mit Begründung.
+Prüfungstraining für **Kaufleute für Digitalisierungsmanagement**, gebaut als endloses Kartenspiel durch Sternsysteme. Jede Karte ist eine Prüfungsaufgabe, jede richtige Antwort bringt Energie. Dazu gibt es ein Quiz für fünf Minuten zwischendurch. 5.592 eigene Aufgaben für AP1 und AP2, jede mit Begründung.
 
 **[Aktuelle APK herunterladen](https://github.com/Ambivalenton/allgorithmus/releases/latest)** (Datei `Allgorithmus-<Version>.apk`, mit Release-Notes und SHA-256-Prüfsumme) · [Website ansehen](https://ambivalenton.github.io/allgorithmus/)
 
@@ -25,7 +25,7 @@ Du setzt Kurs auf einen Planeten. Seine Farbe verrät das Fach, seine Art die Sc
 - **Lernkern:** Jede Antwort im Spiel und im Quiz zählt. Der Lernkern plant Wiederholungen mit FSRS-6 auf 80 Prozent Erinnerung, lernt dabei, wie schnell du persönlich vergisst, schätzt die Schwierigkeit jeder Aufgabe mit einem Elo-Modell und mischt Fächer, statt Blöcke abzuarbeiten. In den letzten zehn Tagen vor deinem Prüfungstermin zählt nur, was am Prüfungstag am meisten bringt. Alles bleibt auf dem Gerät.
 - **Quiz:** Die **Blitzrunde** stellt sieben Fragen genau dort, wo du zuletzt danebenlagst. Eigene Runden stellst du nach Modus (Lernbedarf, Zufall, Gemerkt, Fehler, Import, Fallakte), Fach, Modul, Stufe, Zeit und Anzahl zusammen. Auf der Welle oben fliegt deine Crew mit.
 - **Prüfungsprobe:** 40 Aufgaben in 90 Minuten (WiSo 60) für jeden der vier schriftlichen Bereiche, mit Fallakte, 100 Punkten und Note. Lösungen gibt es erst nach der Abgabe. Unter **Ergebnisse** steht, mit wie vielen Punkten du am Prüfungstag rechnen kannst.
-- **Lexikon:** 600 Fachbegriffe mit Bedeutung und Beispiel. Du fliegst durch einen Himmel aus Galaxien, eine je Fach. Vorn liegt, was du am dringendsten üben solltest, und jeder Begriff, der sitzt, leuchtet als Stern.
+- **Lexikon:** 2.003 Fachbegriffe mit Bedeutung und Beispiel. Du fliegst durch einen Himmel aus Galaxien, eine je Fach. Vorn liegt, was du am dringendsten üben solltest, und jeder Begriff, der sitzt, leuchtet als Stern.
 - **Wechselnde Zahlen:** 130 Rechenaufgaben kommen jedes Mal mit anderen Werten.
 - **Fallakte:** Zwölf Prüfungsfälle mit 72 Teilaufgaben und 39 gemeinsamen Anlagen verbinden Auswertung, Rechenwege und fachliche Begründungen. Die Anlagen findest du unter **Unterlagen**.
 - **Feedback zu jeder Option:** Nach der Antwort erklärt die App, warum die richtige Lösung stimmt und warum deine Wahl nicht passt, mit Rechenweg, Schaubild oder Musterlösung.

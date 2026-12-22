@@ -262,7 +262,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)4069 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)5592 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.voyage==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -991,7 +991,7 @@ class FlowTest {
     @Test fun quizDeckQuickRoundAndSummary() {
         settle()
         // A little history gives the quick round mistakes and gaps to aim at.
-        val bank=vm.mind.bank.filter { it.dossier==null && !it.open && !it.id.startsWith("local-") }
+        val bank=vm.mind.bank.filter { it.dossier==null && !it.open && !it.lookup && !it.id.startsWith("local-") }
         step {
             val now=System.currentTimeMillis()
             var m=mind
@@ -1448,7 +1448,7 @@ class FlowTest {
     @Test fun glossaryFindsEveryTerm() {
         settle()
         val terms=concepts(vm.mind.bank)
-        check(terms.size==600 && terms.all { it.meaning.length in 8..120 && it.term !in it.meaning.take(it.term.length+3) })
+        check(terms.size==2003 && terms.all { it.meaning.length in 8..120 && it.term !in it.meaning.take(it.term.length+3) })
         check(terms.map { it.subject }.distinct().size==Subject.entries.size)
         // A few answers: these subjects come first, the ones without any answer follow from A to Z.
         step {

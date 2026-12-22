@@ -12,6 +12,9 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Neue Fähigkeiten:** Alle Figuren außer Luna sind stärker und klarer. Bits eingetauschte Karten geben Multiplikator +3, Vega bekommt ×1,5 für ein anderes Fach, Nova +3 für getippte Antworten, Pixel ×2 für eine andere Fragenart. Kernel findet nach jedem Sieg ein Werkzeug, Otta bekommt nach jedem Sieg 2 Funken extra und mehr Zinsen. Karten, die davon profitieren, zeigen ihre Punkte in der Farbe der Figur.
 - **Mehr Leben auf der Bühne:** Jede Figur hat eine eigene Nummer und viele neue Bewegungen. Tippe sie ruhig mehrmals an.
 - **30 eigene Rivalen:** Jeder Stern hat jetzt sein eigenes Aussehen, vom Zylinder bis zu den Fangarmen.
+- **Lexikon mit 2.003 Begriffen:** 1.403 sind neu, von A wie Abfallhierarchie bis Z wie Zweite Normalform. Jeder hat eine Bedeutung, ein Beispiel und eine eigene Frage.
+- **120 neue Prüfungsaufgaben** zu Themen, die noch fehlten: Kalkulation rückwärts, Liquiditätsgrade, Darlehen, Abschreibungen, Buchungssätze, Werbekennzahlen, Kündigung und Aufhebungsvertrag, Beiträge, Rechtsformen und Arbeitsschutz.
+- **Aktuelles Recht:** Widerruf per Schaltfläche, längere Gewährleistung nach einer Reparatur, Kennzeichnung von KI-Videos und die Werte für 2027.
 
 ## 1.1.9.3
 
