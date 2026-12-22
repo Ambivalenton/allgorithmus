@@ -394,85 +394,334 @@
     });
   });
 
-  // ---------- Anzeigetafel: Fallblätter im Zeitraffer ----------
-  // Alle zweieinhalb Sekunden vergeht eine Minute. Wer abfährt, verschwindet oben, alle anderen rücken auf.
-  // Geänderte Zeichen klappen einzeln um. Das Design lässt sich wechseln; dann klappt die ganze Tafel.
-  document.querySelectorAll('[data-board]').forEach((board) => {
+  // ---------- Lebendige Screenshots ----------
+  // Echte App-Bilder bekommen eine eigene Bewegungsebene: Planeten kreisen, Züge pendeln, die Tafel klappt.
+  // Ohne JavaScript oder bei „Bewegung reduzieren“ bleibt das unveränderte Original stehen.
+  const SVG = 'http://www.w3.org/2000/svg';
+  const ellipsePath = (cx, cy, rx, ry, deg) => {
+    const t = (deg * Math.PI) / 180;
+    const x = cx + rx * Math.cos(t), y = cy + ry * Math.sin(t);
+    const ox = 2 * cx - x, oy = 2 * cy - y;
+    return `M${x.toFixed(1)} ${y.toFixed(1)}A${rx} ${ry} 0 1 1 ${ox.toFixed(1)} ${oy.toFixed(1)}A${rx} ${ry} 0 1 1 ${x.toFixed(1)} ${y.toFixed(1)}`;
+  };
+  // Umfang einer Ellipse nach Ramanujan, für die Spur hinter dem Planeten
+  const ellipseLength = (rx, ry) => Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+  const glint = (x, y, size, dur, delay) => `
+    <g transform="translate(${x} ${y})"><path d="M0 -${size}Q.9 -.9 ${size} 0Q.9 .9 0 ${size}Q-.9 .9 -${size} 0Q-.9 -.9 0 -${size}Z" fill="#fff8e6" opacity="0">
+      <animate attributeName="opacity" values="0;0;.95;0;0" keyTimes="0;.42;.5;.6;1" dur="${dur}s" begin="-${delay}s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" values="0;45" dur="${dur}s" begin="-${delay}s" repeatCount="indefinite"/></path></g>`;
+
+  const scenes = {
+    // Sternenkarte aus Allgorithmus: zwei Planeten ziehen ihre Bahn, Funkeln, Kurs zum Ziel
+    sternenkarte: (root) => {
+      const orbit = (id, cx, cy, rx, ry, deg, dur, sprite, size, trail) => {
+        const len = ellipseLength(rx, ry);
+        const d = ellipsePath(cx, cy, rx, ry, deg);
+        const dash = (part, opacity, width) => `<path d="${d}" fill="none" stroke="${trail}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}" stroke-dasharray="${part} ${(len - part).toFixed(1)}" stroke-dashoffset="${part}">
+          <animate attributeName="stroke-dashoffset" from="${part}" to="${(part - len).toFixed(1)}" dur="${dur}s" repeatCount="indefinite"/></path>`;
+        return `<path id="${id}" d="${d}" fill="none"/>
+          ${dash(150, 0.16, 3)}${dash(70, 0.28, 2.4)}
+          <image href="${root}assets/live/${sprite}" width="${size}" height="${size}" x="${-size / 2}" y="${-size / 2}">
+            <animateMotion dur="${dur}s" repeatCount="indefinite"><mpath href="#${id}"/></animateMotion></image>`;
+      };
+      return `
+        <defs>
+          <clipPath id="sk-gaps"><circle cx="566" cy="627" r="72"/><circle cx="657" cy="664" r="46"/></clipPath>
+          <radialGradient id="sk-halo"><stop offset="0" stop-color="#ffe2a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g clip-path="url(#sk-gaps)" fill="none" stroke="rgb(200,215,212)" stroke-opacity=".15" stroke-width="2">
+          <ellipse cx="397.5" cy="714.5" rx="238.5" ry="124.5"/><ellipse cx="389.5" cy="739" rx="341.5" ry="122"/>
+        </g>
+        <circle cx="371" cy="712" r="70" fill="url(#sk-halo)">
+          <animate attributeName="opacity" values=".35;.9;.35" dur="5s" repeatCount="indefinite"/>
+          <animate attributeName="r" values="62;76;62" dur="5s" repeatCount="indefinite"/></circle>
+        <circle cx="405" cy="793" r="30" fill="none" stroke="#ffd65a" stroke-width="2">
+          <animate attributeName="r" values="30;52" dur="2.8s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values=".7;0" dur="2.8s" repeatCount="indefinite"/></circle>
+        <path id="sk-course" d="M50 430C88 540 150 630 226 662S350 765 398 789" fill="none"/>
+        <circle r="5" fill="#ffe9a8"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".5 0 .5 1"><mpath href="#sk-course"/></animateMotion>
+          <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.8;1" dur="3.6s" repeatCount="indefinite"/></circle>
+        <circle cx="51" cy="442" r="5" fill="#ffb15a"><animate attributeName="opacity" values=".9;.3;.8;.4;.9" dur=".9s" repeatCount="indefinite"/>
+          <animate attributeName="r" values="5;3.5;5.5;4;5" dur=".9s" repeatCount="indefinite"/></circle>
+        ${orbit('sk-mid', 397.5, 714.5, 238.5, 124.5, -44.9, 46, 'planet-teal.png', 120, '#7fe3d8')}
+        ${orbit('sk-out', 389.5, 739, 341.5, 122, -38, 78, 'planet-violet.png', 76, '#c9a6ff')}
+        <image href="${root}assets/live/ziel-schild.png" x="310" y="839" width="192" height="44"/>
+        ${[[400, 132, 7, 6.5, 0], [455, 399, 9, 8, 2.4], [674, 447, 8, 7.2, 4.1], [179, 485, 8, 9.4, 1.2], [560, 997, 7, 6.8, 3.3], [717, 738, 7, 8.6, 5.5], [500, 358, 6, 7.7, 6.1], [100, 1077, 6, 9, 2.9]]
+          .map(([x, y, s, d, o]) => glint(x, y, s, d, o)).join('')}`;
+    },
+    // Netzplan aus Öpen-V: Züge pendeln zwischen den Lieblingsorten, Signale laufen über die Linien
+    netzplan: () => {
+      const lines = [
+        ['np-g', 'M176 1072.5L228 1020.5C246 1002.5 262 990.5 300 990.5L626 990.5', 480, '#e2ff9c', '#a6d84a', 10.5, 0],
+        ['np-y', 'M184 1200.5L354 1370.5', 240, '#fff3a0', '#e8d23c', 8, 3.1],
+        ['np-t', 'M458 1415L626 1415', 168, '#c9fff4', '#5fd0bd', 7, 1.7]
+      ];
+      const flow = ([id, , len, light], i) => `
+        <use href="#${id}" fill="none" stroke="${light}" stroke-width="7" stroke-linecap="round" opacity=".5" stroke-dasharray="34 ${len + 40}">
+          <animate attributeName="stroke-dashoffset" from="34" to="${-len - 6}" dur="${2.4 + i * 0.5}s" begin="-${i * 0.9}s" repeatCount="indefinite"/></use>`;
+      const train = ([id, , , , color, dur, delay]) => `
+        <g color="${color}"><use href="#np-train"/>
+          <animateMotion dur="${dur}s" begin="-${delay}s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1;0;0" keyTimes="0;.4;.5;.9;1"
+            calcMode="spline" keySplines=".55 0 .45 1;0 0 1 1;.55 0 .45 1;0 0 1 1"><mpath href="#${id}"/></animateMotion></g>`;
+      return `
+        <defs>
+          ${lines.map(([id, d]) => `<path id="${id}" d="${d}"/>`).join('')}
+          <g id="np-train"><rect x="-19" y="-10" width="38" height="20" rx="10" fill="#1d1f2e" stroke="#f6f2ff" stroke-width="2.6"/>
+            <rect x="-11" y="-3.6" width="22" height="7.2" rx="3.6" fill="currentColor"/></g>
+        </defs>
+        ${lines.map(flow).join('')}
+        <g transform="translate(117 1132)"><rect x="-68" y="-68" width="136" height="136" rx="34" fill="none" stroke="#f0a8ff" stroke-width="3">
+          <animateTransform attributeName="transform" type="scale" values="1;1.22" dur="2.6s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values=".8;0" dur="2.6s" repeatCount="indefinite"/></rect></g>
+        ${lines.map(train).join('')}`;
+    }
+  };
+
+  // Fallblatt-Tafel aus Öpen-V als echte HTML-Ebene über dem Screenshot
+  const tafel = (shot) => {
+    const layer = document.createElement('div');
+    layer.className = 'live-board';
+    layer.setAttribute('aria-hidden', 'true');
+    const widths = [4, 18, 5, 16];
     const pool = [
-      ['RB46', 'Gelsenkirchen', '2'], ['RB40', 'Essen Hbf', '8'], ['350', 'Hattingen Mitte', 'B1'], ['RE6', 'Minden (Westf)', '7'],
-      ['U35', 'Bochum Hustadt', 'U1'], ['365', 'Freiheitstraße', 'B4'], ['S1', 'Solingen Hbf', '3'], ['RE16', 'Iserlohn', '9'],
-      ['ICE', 'Berlin Hbf', '5'], ['RE1', 'Hamm (Westf)', '5'], ['U35', 'Herne Schloß', 'U2'], ['SB37', 'Ennepetal', 'B3']
+      ['RE3', 'Hamm (Westf)', 'Gleis 3'], ['U35', 'Schloss Strünkede', 'Gleis 2'], ['S2', 'Essen Hbf', 'Gleis 1'],
+      ['323', 'Wanne-Eickel Hbf', 'Bussteig D'], ['RB43', 'Dortmund Hbf', 'Gleis 6'], ['311', 'Herten Mitte', 'Bussteig B'],
+      ['RE3', 'Düsseldorf Hbf', 'Gleis 4'], ['U35', 'Bochum Hustadt', 'Gleis 1'], ['SB20', 'Recklinghausen Hbf', 'Bussteig A']
     ];
-    const widths = [4, 15, 2, 3];
-    const rows = [...board.querySelectorAll('.board-rows li')];
-    const clock = board.querySelector('.board-clock');
-    const pad = (text, width, right) => (right ? text.padStart(width) : text.padEnd(width)).slice(0, width);
-    const state = rows.map((row) => [...row.children].map((cell) => cell.textContent.trim()));
-    let next = 0;
-    let time = 10 * 60 + 42; // Tafeluhr in Minuten
-    const cells = rows.map((row) => [...row.children].map((cell, c) => {
-      const text = pad(cell.textContent.trim(), widths[c], c > 1);
-      cell.textContent = '';
-      return [...text].map((char) => {
-        const ch = document.createElement('span');
-        ch.className = 'ch';
-        ch.textContent = char;
-        cell.append(ch);
-        return ch;
+    let time = 23 * 60 + 25;
+    const hhmm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const rows = [
+      ['U35', 'Bochum Hustadt', 'Gleis 1', 2], ['311', 'Recklinghausen Hbf', 'Bussteig C', 7], ['RE3', 'Düsseldorf Hbf', 'Gleis 4 · +3 min', 8],
+      ['S2', 'Dortmund Hbf', 'Gleis 2', 9], ['SB20', 'Herten Mitte', 'Bussteig A', 12], ['RB43', 'Dorsten', 'Gleis 5', 15]
+    ].map(([a, b, c, m]) => [a, b, c, time + m]);
+    const text = (row) => [row[0], row[1], hhmm(row[3]), row[2]].map((value, c) => {
+      const up = String(value).toUpperCase();
+      return (c === 2 ? up.padStart(widths[c]) : up.padEnd(widths[c])).slice(0, widths[c]);
+    });
+    const cells = rows.map((row, r) => {
+      const li = document.createElement('div');
+      li.className = 'lb-row';
+      li.style.setProperty('--r', r);
+      layer.append(li);
+      return text(row).map((value, c) => {
+        const cell = document.createElement('span');
+        cell.className = `lb-c${c}`;
+        li.append(cell);
+        return [...value].map((char) => {
+          const ch = document.createElement('i');
+          ch.textContent = char;
+          cell.append(ch);
+          return ch;
+        });
       });
-    }));
-    const flip = (ch, char, delay, force) => {
-      if (!force && ch.textContent === char) return;
-      if (still() || !ch.animate) { ch.textContent = char; return; }
-      const fold = ch.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)' }], { duration: 110, delay, easing: 'ease-in', fill: 'forwards' });
+    });
+    const clock = document.createElement('b');
+    clock.className = 'lb-clock';
+    clock.textContent = `Stand ${hhmm(time)}`;
+    layer.append(clock);
+    const flip = (ch, char, delay) => {
+      if (ch.textContent === char) return;
+      if (!ch.animate) { ch.textContent = char; return; }
+      const fold = ch.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-90deg)' }], { duration: 120, delay, easing: 'ease-in', fill: 'forwards' });
       fold.onfinish = () => {
         ch.textContent = char;
         fold.cancel();
-        ch.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }], { duration: 190, easing: 'cubic-bezier(.2, 1.5, .4, 1)' });
+        ch.animate([{ transform: 'rotateX(90deg)' }, { transform: 'rotateX(0deg)' }], { duration: 200, easing: 'cubic-bezier(.2, 1.5, .4, 1)' });
       };
     };
-    const render = (force) => {
-      state.forEach((values, r) => values.forEach((value, c) => {
-        const text = pad(String(value), widths[c], c > 1);
-        cells[r][c].forEach((ch, k) => flip(ch, text[k], r * 70 + c * 40 + k * 24, force));
-      }));
-    };
+    const render = () => rows.forEach((row, r) => text(row).forEach((value, c) => cells[r][c].forEach((ch, k) => flip(ch, value[k], r * 90 + c * 50 + k * 22))));
+    let next = 0;
     const tick = () => {
-      time = (time + 1) % (24 * 60);
-      if (clock) clock.textContent = `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(time % 60).padStart(2, '0')}`;
-      state.forEach((values) => { values[3] = Math.max(0, Number(values[3]) - 1); });
-      if (state[0][3] === 0 && state[0].gone) {
-        state.shift();
-        const last = Number(state[state.length - 1][3]);
-        const [line, to, platform] = pool[next++ % pool.length];
-        state.push([line, to, platform, last + 1 + Math.floor(Math.random() * 3)]);
-      } else if (state[0][3] === 0) {
-        state[0].gone = true;
+      time += 1;
+      clock.textContent = `Stand ${hhmm(time)}`;
+      if (rows[0][3] <= time) {
+        rows.shift();
+        const [line, to, where] = pool[next++ % pool.length];
+        rows.push([line, to, where, rows[rows.length - 1][3] + 1 + Math.floor(Math.random() * 4)]);
+      } else if (Math.random() < 0.3) {
+        // Ab und zu ändert sich eine Prognose: Verspätung kommt dazu oder wird aufgeholt.
+        const row = rows[1 + Math.floor(Math.random() * 4)];
+        const late = Number((row[2].match(/\+(\d+)/) || [])[1] || 0);
+        const shift = late && Math.random() < 0.5 ? -1 : 1;
+        const now = Math.max(0, late + shift);
+        row[2] = row[2].replace(/ · \+\d+ min$/, '') + (now ? ` · +${now} min` : '');
+        row[3] += shift;
       }
-      render(false);
+      render();
     };
+    shot.append(layer);
+    return { start: () => setInterval(tick, 2600) };
+  };
+
+  document.querySelectorAll('[data-live]').forEach((shot) => {
+    if (still()) return;
+    const img = shot.querySelector('img');
+    const kind = shot.dataset.live;
+    const root = img.getAttribute('src').replace(/assets\/.*$/, '');
+    const base = { sternenkarte: 'sternenkarte-live.webp', netzplan: 'netzplan-live.webp' }[kind];
     let timer = 0;
+    let svg = null;
+    let board = null;
     let visible = false;
+    let built = false;
     const run = () => {
-      clearInterval(timer);
-      timer = 0;
-      if (visible && !still() && !document.hidden) timer = setInterval(tick, 2500);
+      const go = visible && !still() && !document.hidden;
+      if (svg) go ? svg.unpauseAnimations() : svg.pauseAnimations();
+      if (board) {
+        clearInterval(timer);
+        timer = go ? board.start() : 0;
+      }
     };
-    new IntersectionObserver((entries) => { visible = entries.some((entry) => entry.isIntersecting); run(); }).observe(board);
+    const build = () => {
+      built = true;
+      if (kind === 'tafel') {
+        board = tafel(shot);
+        shot.classList.add('is-live');
+        run();
+        return;
+      }
+      const view = kind === 'sternenkarte' ? '0 0 780 1688' : '0 0 800 1732';
+      const next = new Image();
+      next.src = `${root}assets/live/${base}`;
+      next.decode().then(() => {
+        svg = document.createElementNS(SVG, 'svg');
+        svg.setAttribute('viewBox', view);
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('class', 'live-layer');
+        svg.innerHTML = scenes[kind](root);
+        img.src = next.src;
+        shot.append(svg);
+        shot.classList.add('is-live');
+        run();
+      }).catch(() => {});
+    };
+    new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
+      if (visible && !built) build();
+      run();
+    }, { rootMargin: '200px 0px' }).observe(shot);
     document.addEventListener('visibilitychange', run);
     reduce.addEventListener('change', run);
+  });
 
-    const buttons = [...document.querySelectorAll('.board-pick button')];
-    buttons.forEach((button) => button.addEventListener('click', () => {
-      buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-      const swap = () => {
-        board.classList.remove('design-flap', 'design-dots', 'design-ink');
-        board.classList.add(`design-${button.dataset.design}`);
-      };
-      if (still()) { swap(); return; }
-      render(true);
-      setTimeout(swap, 120);
+  // Tafel-Designs: echte App-Ansichten klappen im Screenshot wie ein Blatt herunter.
+  const tafelShot = document.querySelector('[data-live="tafel"]');
+  const tafelButtons = [...document.querySelectorAll('.board-pick button[data-tafel]')];
+  if (tafelShot && tafelButtons.length) {
+    const shotImg = tafelShot.querySelector('img');
+    const root = shotImg.getAttribute('src').replace(/assets\/.*$/, '');
+    const face = document.createElement('div');
+    face.className = 'lb-face';
+    face.hidden = true;
+    const pic = document.createElement('img');
+    pic.alt = '';
+    face.append(pic);
+    tafelShot.append(face);
+    let turn = 0;
+    tafelButtons.forEach((button) => button.addEventListener('click', () => {
+      tafelButtons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+      shotImg.alt = `Anzeigetafel in der App für Herne Bf im Design ${button.textContent}, sechs Abfahrten mit Gleisen`;
+      const name = button.dataset.tafel;
+      const src = name ? `${root}assets/oepen-v/tafeln/${name}.webp` : '';
+      const mine = ++turn;
+      const loaded = src ? new Promise((done) => { const probe = new Image(); probe.onload = probe.onerror = done; probe.src = src; }) : Promise.resolve();
+      loaded.then(() => {
+        if (mine !== turn) return; // Ein neuerer Klick hat übernommen.
+        const show = () => { face.hidden = !src; if (src) pic.src = src; };
+        if (still() || !face.animate) { show(); return; }
+        const fold = face.hidden ? Promise.resolve() : face.animate([{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(90deg)' }], { duration: 200, easing: 'ease-in' }).finished;
+        fold.then(() => {
+          if (mine !== turn) return;
+          show();
+          if (src) face.animate([{ transform: 'rotateX(-100deg)' }, { transform: 'rotateX(8deg)', offset: .7 }, { transform: 'rotateX(0deg)' }], { duration: 520, easing: 'cubic-bezier(.3, .7, .4, 1)' });
+        }).catch(() => {});
+      });
     }));
+  }
+
+  // ---------- Bis ins Detail: Einstellungsseiten als Stapel ----------
+  // Die gewählte Seite rückt nach vorn, die übrigen fächern sich dahinter auf. Ohne Eingriff blättert der Stapel langsam weiter.
+  document.querySelectorAll('.tune-grid').forEach((grid) => {
+    const buttons = [...grid.querySelectorAll('[data-tune]')];
+    const shots = [...grid.querySelectorAll('[data-shot]')];
+    const keys = buttons.map((button) => button.dataset.tune);
+    let current = 0;
+    let auto = 0;
+    let touched = false;
+    let visible = false;
+    const pick = (index) => {
+      current = index;
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+      shots.forEach((shot) => {
+        const k = (keys.indexOf(shot.dataset.shot) - index + keys.length) % keys.length;
+        shot.style.setProperty('--k', k);
+        shot.setAttribute('aria-hidden', String(k !== 0));
+      });
+    };
+    const loop = () => {
+      clearInterval(auto);
+      auto = visible && !touched && !still() && !document.hidden ? setInterval(() => pick((current + 1) % keys.length), 4200) : 0;
+    };
+    buttons.forEach((button, i) => {
+      button.addEventListener('click', () => { touched = true; loop(); pick(i); });
+      button.addEventListener('mouseenter', () => { if (finePointer.matches) { touched = true; loop(); pick(i); } });
+    });
+    new IntersectionObserver((entries) => { visible = entries.some((entry) => entry.isIntersecting); loop(); }).observe(grid);
+    document.addEventListener('visibilitychange', loop);
+    pick(0);
+  });
+
+  // ---------- Bühne der Übersicht ----------
+  // Beide App-Symbole kreisen auf einer geneigten Ellipse um die Galaxie. Vorn liegen sie über der Scheibe,
+  // hinten verschwinden sie halb dahinter. Mit der Maus neigt sich die ganze Szene ein wenig.
+  document.querySelectorAll('.home-scene').forEach((scene) => {
+    const tilt = scene.querySelector('.scene-tilt');
+    const orbit = scene.querySelector('.scene-orbit');
+    const bodies = [...scene.querySelectorAll('.scene-body')].map((el) => ({ el, phase: Number(el.dataset.phase) || 0 }));
+    const period = 60000;
+    let visible = false;
+    let raf = 0;
+    let start = performance.now();
+    let offset = 0;
+    const place = (now) => {
+      const w = orbit.offsetWidth, h = orbit.offsetHeight;
+      const cx = orbit.offsetLeft + w / 2, cy = orbit.offsetTop;
+      for (const body of bodies) {
+        const angle = (body.phase + (now - start + offset) / period) * Math.PI * 2;
+        const depth = Math.sin(angle); // -1 hinten, 1 vorn
+        const scale = 0.68 + 0.32 * (depth + 1) / 2;
+        body.el.style.transform = `translate(${(cx + Math.cos(angle) * w / 2).toFixed(1)}px, ${(cy + depth * h / 2).toFixed(1)}px) scale(${scale.toFixed(3)})`;
+        body.el.style.zIndex = depth > 0 ? 2 : 0;
+        body.el.style.opacity = (0.55 + 0.45 * (depth + 1) / 2).toFixed(2);
+      }
+    };
+    const loop = (now) => { place(now); raf = requestAnimationFrame(loop); };
+    const run = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (visible && !still() && !document.hidden) raf = requestAnimationFrame(loop);
+      else place(performance.now());
+    };
+    // Beim Pausieren bleibt die Stellung erhalten, statt beim Fortsetzen zu springen.
+    const pauseClock = () => { offset += performance.now() - start; start = performance.now(); };
+    new IntersectionObserver((entries) => {
+      const was = visible;
+      visible = entries.some((entry) => entry.isIntersecting);
+      if (was && !visible) pauseClock();
+      if (!was && visible) start = performance.now();
+      run();
+    }).observe(scene);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pauseClock(); else start = performance.now(); run(); });
+    reduce.addEventListener('change', run);
+    addEventListener('resize', () => place(performance.now()));
+    if (finePointer.matches) {
+      addEventListener('pointermove', (event) => {
+        if (still() || !visible) return;
+        const x = event.clientX / innerWidth - 0.5, y = event.clientY / innerHeight - 0.5;
+        tilt.style.transform = `rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 14).toFixed(2)}deg)`;
+      }, { passive: true });
+    }
+    place(performance.now());
   });
 
   // ---------- Vergrößerte Screenshots ----------

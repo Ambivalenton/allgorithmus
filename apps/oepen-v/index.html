@@ -13,8 +13,8 @@
   <meta property="og:image" content="https://ambivalenton.github.io/allgorithmus/assets/oepen-v/netzplan.webp">
   <link rel="preload" href="../../assets/fonts/fraunces-soft.woff2" as="font" type="font/woff2" crossorigin>
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="../../site.css?v=997a7e58e9">
-  <script src="../../site.js?v=3131f2604a" defer></script>
+  <link rel="stylesheet" href="../../site.css?v=a57b8216c6">
+  <script src="../../site.js?v=50b86c5d81" defer></script>
 </head>
 <body class="transit">
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -37,9 +37,8 @@
   </div>
 
   <header class="wrap top">
-    <a class="brand" href="../../">
-      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><ellipse cx="13" cy="13" rx="11.5" ry="5" fill="none" stroke="#ffc95a" stroke-width="1.6" transform="rotate(-18 13 13)"/><circle cx="13" cy="13" r="5.2" fill="#f3eee5"/></svg>
-      Ambivalenton
+    <a class="brand" href="../../" aria-label="Ambivalenton, zur Übersicht">
+      <img class="brand-a" src="../../assets/brand-a.png" width="114" height="96" alt="">mbivalenton
     </a>
     <nav class="nav" aria-label="Apps">
       <a class="app-link allgo" href="../allgorithmus/">
@@ -65,7 +64,7 @@
           </h1>
           <p class="lede reveal" style="--i:2">Verbinde deine Lieblingsorte zu einem eigenen Netzplan. Tippe auf eine Strecke, wenn du loswillst, und Öpen‑V zeigt dir, welche Fahrten infrage kommen und wo du umsteigst.</p>
           <div class="actions reveal" style="--i:3">
-            <a class="nebula-btn transit" href="https://github.com/Ambivalenton/openv-release/releases/tag/vorschau">
+            <a class="nebula-btn transit" href="https://github.com/Ambivalenton/open-v/releases/tag/vorschau">
               <span class="cloud" aria-hidden="true"><i></i><i></i><i></i></span>
               Zur Vorschau-APK <span class="arrow" aria-hidden="true">↗</span>
             </a>
@@ -91,7 +90,7 @@
             <div class="reveal" style="--i:1"><figure class="phone tilt" data-tilt><img src="../../assets/oepen-v/details.webp" width="600" height="1244" alt=""><span class="glare"></span></figure></div>
           </div>
           <div class="phone-slot" data-depth="-60">
-            <div class="reveal" style="--i:2"><figure class="phone tilt" data-tilt><img src="../../assets/oepen-v/netzplan.webp" width="600" height="1244" alt="" fetchpriority="high"><span class="glare"></span></figure></div>
+            <div class="reveal" style="--i:2"><figure class="phone tilt" data-tilt><div class="live-shot" data-live="netzplan"><img src="../../assets/oepen-v/netzplan.webp" width="600" height="1299" alt="" fetchpriority="high"></div><span class="glare"></span></figure></div>
           </div>
           <div class="sign one" data-depth="-120"><div class="reveal" style="--i:4"><b style="--line:#d9667f">RE6</b><span>Minden (Westf)</span><em>Gl. 7</em><strong>+1</strong></div></div>
           <div class="sign two" data-depth="-170"><div class="reveal" style="--i:5"><b style="--line:#368184">S1</b><span>Dortmund Hbf</span><em>4 Min.</em></div></div>
@@ -154,29 +153,25 @@
             <span class="line"><span>Deine Haltestelle,</span></span>
             <span class="line"><span class="soft">dein Stil.</span></span>
           </h2>
-          <p class="reveal">Wähle gespeicherte Haltestellen und sieh ihre nächsten Abfahrten mit Linie, Ziel, Gleis und Verspätung. Dutzende Designs stehen bereit: klappernde Fallblätter, gelbe Klapppunkte, Nixie-Röhren oder ruhige E-Ink. Als Widget liegt die Tafel direkt auf deinem Startbildschirm.</p>
-          <div class="board-pick reveal" style="--i:1" role="group" aria-label="Design der Beispieltafel">
-            <button type="button" data-design="flap" aria-pressed="true">Fallblatt</button>
-            <button type="button" data-design="dots" aria-pressed="false">Klapppunkte</button>
-            <button type="button" data-design="ink" aria-pressed="false">E-Ink</button>
+          <p class="reveal">Wähle gespeicherte Haltestellen und sieh ihre nächsten Abfahrten mit Linie, Ziel, Gleis und Verspätung. Über 50 Tafel-Designs stehen bereit, vom klappernden Fallblatt bis zur ruhigen E-Ink. Als Widget liegt die Tafel direkt auf deinem Startbildschirm.</p>
+          <div class="board-pick reveal" style="--i:1" role="group" aria-label="Design der Tafel im Screenshot">
+            <button type="button" data-tafel="" aria-pressed="true">Fallblatt</button>
+            <button type="button" data-tafel="dot-matrix" aria-pressed="false">Punktmatrix</button>
+            <button type="button" data-tafel="nixie" aria-pressed="false">Nixie-Röhren</button>
+            <button type="button" data-tafel="e-paper" aria-pressed="false">E-Ink</button>
+            <button type="button" data-tafel="teletext" aria-pressed="false">Teletext</button>
+            <button type="button" data-tafel="seven-segment" aria-pressed="false">Siebensegment</button>
+            <button type="button" data-tafel="retro-crt" aria-pressed="false">Röhrenmonitor</button>
+            <button type="button" data-tafel="tram-rollsign" aria-pressed="false">Rollband</button>
           </div>
+          <p class="board-note reveal" style="--i:2">Echte Ansichten aus der App mit Beispieldaten. Das Fallblatt läuft im Zeitraffer.</p>
         </div>
         <div class="board-stage">
-          <div class="board-slot" data-depth="-30">
-            <figure class="board design-flap reveal" data-board>
-              <div class="board-head" aria-hidden="true"><span>Bochum Hbf</span><span class="board-clock">10:42</span></div>
-              <ol class="board-rows" aria-hidden="true">
-                <li><span class="b-line">S1</span><span class="b-to">Dortmund Hbf</span><span class="b-pl">4</span><span class="b-min">2</span></li>
-                <li><span class="b-line">RE1</span><span class="b-to">Aachen Hbf</span><span class="b-pl">6</span><span class="b-min">5</span></li>
-                <li><span class="b-line">U35</span><span class="b-to">Herne Schloß</span><span class="b-pl">U2</span><span class="b-min">7</span></li>
-                <li><span class="b-line">RE11</span><span class="b-to">Kassel</span><span class="b-pl">5</span><span class="b-min">9</span></li>
-                <li><span class="b-line">302</span><span class="b-to">Gelsenkirchen</span><span class="b-pl">B3</span><span class="b-min">12</span></li>
-              </ol>
-              <figcaption>Beispieldaten im Zeitraffer, keine echten Abfahrten</figcaption>
-            </figure>
-          </div>
-          <div class="board-phone" data-depth="-90">
-            <div class="reveal" style="--i:2"><figure class="phone tilt" data-tilt><img src="../../assets/oepen-v/anzeigetafel.webp" width="600" height="1244" alt="Anzeigetafel in der App für Bochum Hbf im Punktmatrix-Design mit neun Abfahrten" loading="lazy"><span class="glare"></span></figure></div>
+          <figure class="board-float f1" data-depth="40" aria-hidden="true"><img src="../../assets/oepen-v/tafeln/nixie.webp" width="364" height="317" alt="" loading="lazy"></figure>
+          <figure class="board-float f2" data-depth="-60" aria-hidden="true"><img src="../../assets/oepen-v/tafeln/e-paper.webp" width="364" height="317" alt="" loading="lazy"></figure>
+          <figure class="board-float f3" data-depth="70" aria-hidden="true"><img src="../../assets/oepen-v/tafeln/teletext.webp" width="364" height="317" alt="" loading="lazy"></figure>
+          <div class="board-phone" data-depth="-24">
+            <div class="reveal" style="--i:2"><figure class="phone tilt" data-tilt><div class="live-shot" data-live="tafel"><img src="../../assets/oepen-v/anzeigetafel.webp" width="600" height="1299" alt="Anzeigetafel in der App für Herne Bf im Fallblatt-Design mit sechs Abfahrten, Gleisen und einer Verspätung" loading="lazy"></div><span class="glare"></span></figure></div>
           </div>
         </div>
       </div>
@@ -189,19 +184,61 @@
       <div class="drift-row alt" data-drift="220" aria-hidden="true">
         <span>Nachtzug</span><span>Seeglas</span><b>Art Déco</b><span>Blaupause</span><span>Pergament</span><b>AMOLED</b><span>Kirschbrause</span><span>Swiss Metro</span>
       </div>
-      <div class="wrap style-grid">
-        <div class="style-copy">
-          <p class="kicker reveal">Dein Stil</p>
-          <h2 id="stil-titel" class="chapter-title lines">
-            <span class="line"><span>Dieselbe Fahrt,</span></span>
-            <span class="line"><span class="soft">drei Gesichter.</span></span>
-          </h2>
-          <p class="reveal">Farben, Schriften und Formen stellst du nach deinem Geschmack ein: viele App-Designs, helle und dunkle Darstellung, AMOLED-Schwarz und eigene Farben. Das Balkendiagramm folgt auf Wunsch dem App-Design.</p>
+      <div class="wrap style-head">
+        <p class="kicker reveal">Anpassen</p>
+        <h2 id="stil-titel" class="chapter-title lines">
+          <span class="line"><span>Dieselbe Fahrt,</span></span>
+          <span class="line"><span class="soft">hundert Gesichter.</span></span>
+        </h2>
+        <p class="reveal">Rund 270 App-Designs in 38 Sammlungen, über 50 Anzeigetafeln und 30 App-Logos. Dazu eigene Hintergründe, Schriften und Farben, helle und dunkle Darstellung. Alles bleibt auf deinem Gerät.</p>
+      </div>
+      <div class="theme-rail" aria-label="Zwölf echte App-Designs von Öpen-V" role="group">
+      <div class="theme-row" data-drift="-180">
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/neon.webp" width="400" height="866" alt="Öpen-V im App-Design Neonregen" loading="lazy"></div><figcaption>Neonregen</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/pergament.webp" width="400" height="866" alt="Öpen-V im App-Design Pergament" loading="lazy"></div><figcaption>Pergament</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/plakat.webp" width="400" height="866" alt="Öpen-V im App-Design Plakatwand" loading="lazy"></div><figcaption>Plakatwand</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/knete.webp" width="400" height="866" alt="Öpen-V im App-Design Kaugummiblase" loading="lazy"></div><figcaption>Kaugummiblase</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/nachtadel.webp" width="400" height="866" alt="Öpen-V im App-Design Rose auf Marmor" loading="lazy"></div><figcaption>Rose auf Marmor</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/achtziger.webp" width="400" height="866" alt="Öpen-V im App-Design 80er · Mixtape" loading="lazy"></div><figcaption>80er · Mixtape</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/kacheln.webp" width="400" height="866" alt="Öpen-V im App-Design Magentawand" loading="lazy"></div><figcaption>Magentawand</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/eisglas.webp" width="400" height="866" alt="Öpen-V im App-Design Nordic Ice" loading="lazy"></div><figcaption>Nordic Ice</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/sternkarte.webp" width="400" height="866" alt="Öpen-V im App-Design Sternatlas" loading="lazy"></div><figcaption>Sternatlas</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/citrin.webp" width="400" height="866" alt="Öpen-V im App-Design Citrinlicht" loading="lazy"></div><figcaption>Citrinlicht</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/lichtspur.webp" width="400" height="866" alt="Öpen-V im App-Design Nachtverkehr" loading="lazy"></div><figcaption>Nachtverkehr</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/morgenrot.webp" width="400" height="866" alt="Öpen-V im App-Design Morgenschimmer" loading="lazy"></div><figcaption>Morgenschimmer</figcaption></figure>
+      </div>
+      <div class="theme-row alt" data-drift="180" aria-hidden="true">
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/citrin.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Citrinlicht</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/lichtspur.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Nachtverkehr</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/morgenrot.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Morgenschimmer</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/neon.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Neonregen</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/pergament.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Pergament</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/plakat.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Plakatwand</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/knete.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Kaugummiblase</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/nachtadel.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Rose auf Marmor</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/achtziger.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>80er · Mixtape</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/kacheln.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Magentawand</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/eisglas.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Nordic Ice</figcaption></figure>
+        <figure class="theme-card"><div class="phone"><img src="../../assets/oepen-v/designs/sternkarte.webp" width="400" height="866" alt="" loading="lazy"></div><figcaption>Sternatlas</figcaption></figure>
+      </div>
+      </div>
+      <div class="wrap tune-grid">
+        <div class="tune-copy">
+          <h3 class="tune-title reveal">Bis ins Detail</h3>
+          <ul class="tune-list" role="list" data-stagger>
+            <li class="reveal"><button type="button" data-tune="baukasten" aria-pressed="true"><b>App-Baukasten</b><span>Blende Seiten und Bausteine ein oder aus und ordne sie neu: gedrückt halten und ziehen.</span></button></li>
+            <li class="reveal"><button type="button" data-tune="modi" aria-pressed="false"><b>Bedienung und Modi</b><span>Planermodus ohne Standort, Minimalismus, Stromsparen, Ruhemodus und Schwarz/Weiß.</span></button></li>
+            <li class="reveal"><button type="button" data-tune="schrift" aria-pressed="false"><b>Schrift und Lesbarkeit</b><span>Schriftart, Schriftgröße, Eckradien und hoher Textkontrast, mit Vorschau.</span></button></li>
+            <li class="reveal"><button type="button" data-tune="logo" aria-pressed="false"><b>App-Logo</b><span>30 Varianten für dein Symbol auf dem Startbildschirm, unabhängig vom App-Design.</span></button></li>
+            <li class="reveal"><button type="button" data-tune="design" aria-pressed="false"><b>Design und Darstellung</b><span>App-Design, Anzeigetafel, Balkendiagramm und eigene, gespeicherte Themes.</span></button></li>
+          </ul>
         </div>
-        <div class="designs-slot" data-depth="-40">
-          <figure class="designs reveal" style="--i:1">
-            <img src="../../assets/oepen-v/designs.webp" width="1140" height="700" alt="Drei Ausschnitte desselben Balkendiagramms in den Stilen System hell, Plakatwand und Violettes Leuchten" loading="lazy">
-          </figure>
+        <div class="tune-stage" data-depth="-30">
+          <figure class="phone tune-shot" data-shot="baukasten" style="--k:0"><img src="../../assets/oepen-v/einstellungen-baukasten.webp" width="500" height="1082" alt="App-Baukasten mit den Seiten Übersicht, Suchen und Abfahrten und den Bausteinen der Übersicht" loading="lazy"></figure>
+          <figure class="phone tune-shot" data-shot="modi" style="--k:1"><img src="../../assets/oepen-v/einstellungen-modi.webp" width="500" height="1082" alt="Einstellungen Bedienung und Modi mit Planermodus, Minimalismus, Stromsparmodus, Ruhemodus und Schwarz/Weiß" loading="lazy"></figure>
+          <figure class="phone tune-shot" data-shot="schrift" style="--k:2"><img src="../../assets/oepen-v/einstellungen-schrift.webp" width="500" height="1082" alt="Einstellungen Schrift und Lesbarkeit mit Schriftart, Schriftgröße, Eckradien und Kontrast" loading="lazy"></figure>
+          <figure class="phone tune-shot" data-shot="logo" style="--k:3"><img src="../../assets/oepen-v/einstellungen-logo.webp" width="500" height="1082" alt="Auswahl des App-Logos mit Original, Metro modern, Minimal, Glaslicht und weiteren Varianten" loading="lazy"></figure>
+          <figure class="phone tune-shot" data-shot="design" style="--k:4"><img src="../../assets/oepen-v/einstellungen-design.webp" width="500" height="1082" alt="Einstellungen Design und Darstellung mit App-Design, Anzeigetafel-Design und Balkendiagramm-Design" loading="lazy"></figure>
         </div>
       </div>
     </section>
@@ -281,14 +318,14 @@
       </h2>
       <p class="lede reveal">Die aktuelle Android-Vorschau liegt auf GitHub. Öffne das Vorschau-Release und lade die APK unter den angehängten Dateien herunter.</p>
       <div class="actions reveal" style="--i:1">
-        <a class="nebula-btn transit" href="https://github.com/Ambivalenton/openv-release/releases/tag/vorschau">
+        <a class="nebula-btn transit" href="https://github.com/Ambivalenton/open-v/releases/tag/vorschau">
           <span class="cloud" aria-hidden="true"><i></i><i></i><i></i></span>
           Zur Vorschau-APK <span class="arrow" aria-hidden="true">↗</span>
         </a>
       </div>
       <div class="links reveal" style="--i:2">
-        <a href="https://github.com/Ambivalenton/openv-release">Quellcode</a>
-        <a href="https://ambivalenton.github.io/openv-release/privacy/">Datenschutz</a>
+        <a href="https://github.com/Ambivalenton/open-v">Quellcode</a>
+        <a href="https://ambivalenton.github.io/open-v/privacy/">Datenschutz</a>
       </div>
     </section>
   </main>
@@ -299,6 +336,8 @@
       <a href="../../">Übersicht</a>
       <a href="../allgorithmus/">Allgorithmus</a>
       <a href="https://github.com/Ambivalenton">GitHub</a>
+      <a href="../../impressum/">Impressum</a>
+      <a href="../../datenschutz/">Datenschutz</a>
     </nav>
   </footer>
 </body>
