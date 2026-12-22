@@ -63,7 +63,7 @@ def build(target):
                       Prozesse='B02', Planung='D01', Agilität='D03')
 
         def add(code, module, fmt, level, prompt, answer, why='', unit='', tol=0,
-                choices=(), groups=(), aliases=(), version=1, ref=None, figure=None,
+                choices=(), groups=(), aliases=(), version=1, ref=None, figure=None, takes=(),
                 pattern="", option_feedback=(), family_override=None, dossier=None):
             if code in retired:
                 dropped.add(code)
@@ -116,8 +116,6 @@ def build(target):
                 assert len(choices)==4 and len(set(choices))==4
                 assert len(groups)==(1 if fmt=='single' else 2)
                 assert [v for v in choices if v in [g[0] for g in groups]]==[g[0] for g in groups]
-            if fmt=='text' and not why:
-                why='Achte beim Vergleich besonders auf diese Begriffe oder passende Umschreibungen: '+', '.join(group[0] for group in groups)+'.'
             if exam=='AP2':
                 paper='Kaufmännische Unterstützung' if module_id.startswith('C') and module_id not in ('C10',) else 'Digitales Geschäftsmodell'
             else:
@@ -129,6 +127,9 @@ def build(target):
                     'Prozent':code in tags['Prozent'], 'Belegauswahl':code in ('K000','K300','K301','K312')}.items() if yes])
             if pattern:
                 details['pattern'] = pattern
+            if takes:
+                assert fmt == 'number'
+                details['takes'] = takes
             if option_feedback:
                 assert len(option_feedback) == len(choices)
                 details['optionFeedback'] = option_feedback
@@ -246,9 +247,10 @@ def build(target):
                     add(tag+f'-T{idx}',module,'text',3,prompt,answer,groups=[[v,v] for v in targets])
         assert not briefs and not blanks and not transfer_cases and not scenarios
         # Two number sets per formula: one to learn, one to check. Each formula is its own family.
-        for i,(tag,unit,prompt,result,steps,level,variant,first) in enumerate(practice()):
+        # Every task also carries further sets, so the numbers change each time it comes up.
+        for i,(tag,unit,prompt,result,steps,level,variant,first,takes) in enumerate(practice()):
             if variant<2:
-                add(f'R{i+1:03}',units[tag],'number',level,prompt,result,steps,unit,family_override=f'R{first+1:03}')
+                add(f'R{i+1:03}',units[tag],'number',level,prompt,result,steps,unit,family_override=f'R{first+1:03}',takes=takes)
         # Versioned, ordered three-stage encounters and independent transfer exercises.
         group = -1
         for line in lines("offices.txt"):
@@ -304,7 +306,7 @@ def build(target):
         added = add_exam_practice(add, units) + add_dossiers(add, units) + add_syllabus(add, units)
         assert dropped == retired.keys(), retired.keys() - dropped
         assert not feedback, sorted(feedback)
-        assert len(units)==50 and formats == Counter(single=1211, multi=611, text=512, term=412, number=251, truth=300) + added, formats
+        assert len(units)==50 and formats == Counter(single=1211, multi=611, text=512, term=412, number=299, truth=300) + added, formats
         shipped = {r[0] for r in db.execute('SELECT id FROM exercise')}
         for label, ids in tags.items():
             assert ids <= shipped, (label, ids - shipped)

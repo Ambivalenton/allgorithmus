@@ -252,7 +252,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)3890 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)4069 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.voyage==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -368,7 +368,8 @@ class FlowTest {
         ui.onNodeWithTag("table-pilot").assertIsDisplayed()
 
         fun playShortCard():Pair<Round,Exercise> {
-            val card=vm.state.voyage!!.fight!!.hand.first { !vm.mind.byId.getValue(it.id).open }
+            // A quick round has a page of its own without the pilot.
+            val card=vm.state.voyage!!.fight!!.hand.first { c->vm.mind.byId.getValue(c.id).let { !it.open && it.kind!=Kind.RUSH } }
             step { play(card.uid) }
             val round=vm.state.round!!
             return round to vm.mind.byId.getValue(round.current!!)
@@ -987,7 +988,7 @@ class FlowTest {
             for(i in 0 until 24) {
                 val q=bank[i*37]
                 val a=m.record(q,Grade(if(i%3==0)0 else 100),9000,!q.choice,false,"Quiz",now-(24-i)*60_000L,2)
-                ledger.write(state,a)
+                ledger.write(state,listOf(a))
                 m=m.after(a)
             }
             tune(filter.copy(count=10))
@@ -1147,13 +1148,13 @@ class FlowTest {
         render("GapHit")
         check(vm.ledger.read()==vm.state)
         tap("Weiter")
-        ui.onNodeWithText("Zweiter Anlauf",substring=true).assertExists()
+        ui.onNodeWithText("Zweiter Versuch",substring=true).assertExists()
         ui.onNodeWithTag("answer").performTextInput(long.solution)
         tap("Prüfen")
         check(vm.mind.history.last().retry && vm.state.round!!.results==listOf(0,0,100,100))
         tap("Auswertung")
         ui.onNodeWithText("1 von 3 richtig").assertExists()
-        ui.onNodeWithText("Zweiter Anlauf").assertExists()
+        ui.onNodeWithText("Zweiter Versuch").assertExists()
         render("Auswertung-Quiz")
         tap("Zum Quiz")
     }
@@ -1296,31 +1297,133 @@ class FlowTest {
         render("HangarNachSieg")
     }
 
-    @Test fun rehearsalAndDiagnosis() {
+    @Test fun rehearsalWorksLikeTheRealExam() {
         settle()
         ui.onNodeWithText("Quiz").performClick()
         settle()
         ui.onNodeWithContentDescription("Probe").performClick()
         settle()
+        renderSheet("Probe-Auswahl")
         tag("rehearsal-AP1")
         val r=vm.state.round!!
-        check(r.budget==90*60_000L && r.exam.isNotBlank() && r.ids.size==30)
+        check(r.budget==90*60_000L && r.paper && r.ids.size==40 && !r.handed)
         ui.onNodeWithText("Prüfungsprobe").assertExists()
-        ui.onNodeWithTag("certainty-1").assertDoesNotExist()
         render("Pruefungsprobe")
+        // Answers stay open: go on, come back and change them. Nothing is checked yet.
+        tap("Weiter")
+        check(vm.state.round!!.at==1)
+        ui.onNodeWithContentDescription("Vorige Aufgabe").performClick()
+        settle()
+        check(vm.state.round!!.at==0 && vm.mind.history.isEmpty())
+        val own="Netz 192.0.2.65 und Drucker, Tastatur, zwei Monitore"
+        step { turn(state.round!!,own,60_000,1) }
+        check(vm.state.round!!.given[0]==own && vm.state.round!!.elapsed>=60_000)
+        // Answer everything but the last task: tapped, typed and written.
+        for(i in 1..38) {
+            val q=vm.mind.byId.getValue(vm.state.round!!.ids[i])
+            val text=when { q.choice->tapped(if(i%4==0)q.options.indices.filter { it !in q.right }.take(q.right.size) else q.right);q.kind==Kind.TEXT->"Stichworte";else->q.solution.replace('.',',') }
+            step { turn(state.round!!,text,20_000,i+1) }
+        }
+        ui.onNodeWithTag("exam-map").performClick()
+        settle()
+        ui.onNodeWithText("Noch offen: 1").assertExists()
+        render("Pruefungsprobe-Uebersicht")
+        ui.onNodeWithTag("hand-in").performClick()
+        settle()
+        val handed=vm.state.round!!
+        check(handed.handed && !handed.done && vm.state.meta.sheets.isEmpty())
+        ui.onNodeWithText("Freitext 1 von",substring=true).assertExists()
+        render("Pruefungsprobe-Freitext")
+        val open=handed.results.count { it<0 }
+        repeat(open) { step { rate(if(it%3==0)50 else 100) } }
+        val done=vm.state.round!!
+        val points=mark(done.ids.map { vm.mind.byId.getValue(it) },done.results)
+        check(done.done && vm.state.meta.sheets.single().points==points && points in 60..95){"$points"}
+        // The last task was never looked at, so it does not count as forgotten.
+        check(vm.mind.history.size==39 && vm.mind.history.all { it.origin=="Probe" }){"${vm.mind.history.size}"}
+        ui.onNodeWithText("Bestanden").assertExists()
+        render("Pruefungsprobe-Ergebnis")
+        ui.onNodeWithContentDescription("Aufgabe 1:",substring=true).performClick()
+        settle()
+        renderSheet("Pruefungsprobe-Loesung")
         step { endQuiz() }
-        ui.onNodeWithContentDescription("Lernprofil und Pakete").performClick()
+        step { meta { it.copy(ap1=java.time.LocalDate.now().toEpochDay()+43) } }
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
         render("Profil")
-        ui.onNodeWithText("Diagnose").performClick()
+        ui.onAllNodesWithText("Prüfung").onFirst().performClick()
         settle()
-        ui.onNodeWithText("Vorhersagegüte").assertExists()
-        render("Diagnose")
+        render("Pruefungsreife")
+        tag("outlook-AP1")
+        ui.onNodeWithText("Hier holst du am meisten").assertExists()
+        render("Pruefungsreife-Blase")
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        settle()
         ui.onNodeWithText("Pakete").performClick()
         settle()
         ui.onNodeWithText("Neue Aufgaben von einer KI").assertExists()
         ui.onNodeWithTag("prompt-amount").assertExists()
         render("Pakete")
+    }
+
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f)
+    fun examPagesFitNarrowScreensAndLargeType() {
+        settle()
+        step { page=1;rehearse(Rehearsal.MODEL) }
+        ui.onNodeWithTag("exam-map").assertIsDisplayed()
+        ui.onNodeWithText("Weiter").assertIsDisplayed()
+        render("Schmal-Probe")
+        ui.onNodeWithTag("exam-map").performClick()
+        settle()
+        ui.onNodeWithTag("hand-in").assertIsDisplayed()
+        render("Schmal-Uebersicht")
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        settle()
+        step { for(i in 0 until 40)turn(state.round!!,if(mind.byId.getValue(state.round!!.ids[i]).kind==Kind.TEXT)"" else "1",3000,minOf(i+1,39)) }
+        step { handIn(state.round!!,"",3000) }
+        check(vm.state.round!!.done)
+        ui.onNodeWithText("Noch nicht bestanden").assertIsDisplayed()
+        ui.onNodeWithText("Zum Quiz").assertIsDisplayed()
+        render("Schmal-Ergebnis")
+        step { endQuiz() }
+        ui.onNodeWithContentDescription("Lexikon").performClick()
+        settle()
+        render("Schmal-Lexikon")
+        ui.onNodeWithContentDescription("Lexikon schließen").performClick()
+        settle()
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
+        settle()
+        render("Schmal-Profil")
+        ui.onAllNodesWithText("Prüfung").onFirst().performClick()
+        settle()
+        render("Schmal-Pruefungsreife")
+    }
+
+    @Test fun glossaryFindsEveryTerm() {
+        settle()
+        val terms=concepts(vm.mind.bank)
+        check(terms.size==600 && terms.all { it.meaning.length in 8..120 && it.term !in it.meaning.take(it.term.length+3) })
+        check(terms.map { it.subject }.distinct().size==Subject.entries.size)
+        ui.onNodeWithText("Quiz").performClick()
+        settle()
+        ui.onNodeWithContentDescription("Lexikon").performClick()
+        settle()
+        render("Lexikon")
+        tag("galaxy-Netzwerke")
+        render("Lexikon-Fach")
+        ui.onNodeWithText("Switch").performClick()
+        settle()
+        render("Lexikon-Begriff")
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        settle()
+        ui.onNodeWithTag("search").performTextInput("ram")
+        settle()
+        ui.onNodeWithText("RAM").assertExists()
+        render("Lexikon-Suche")
+        ui.onNodeWithText("RAM").performClick()
+        settle()
+        tag("practise")
+        check(!vm.glossary && vm.state.round!!.ids.size in 3..4)
     }
 
     @Test fun dossierShowsAttachmentAndKeepsOrder() {
@@ -1335,7 +1438,7 @@ class FlowTest {
     fun examDossierKeepsItsAttachmentsAndAllPartsAfterFiltering() {
         settle()
         val files=vm.mind.bank.mapNotNull { it.dossier }.distinctBy { it.id }
-        check(files.size==6 && files.sumOf { it.attachments.size }==20)
+        check(files.size==12 && files.sumOf { it.attachments.size }==39)
         check(Filter().pool(vm.mind,emptySet()).none { it.dossier!=null })
         step {
             filter=Filter(Mode.CASE,file="F01",count=5,kinds=setOf(Kind.NUMBER),fields=setOf(3))

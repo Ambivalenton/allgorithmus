@@ -2,6 +2,17 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.3
+
+- **Prüfungsprobe wie bei der IHK:** 40 Aufgaben in 90 Minuten (WiSo 60), 100 Punkte, eine Fallakte mit Unterlagen. Du kannst blättern und Antworten ändern. Lösungen und Note gibt es erst nach der Abgabe, danach übst du gezielt deine Fehler.
+- **Prüfungsreife:** Im Bordcomputer unter „Prüfung“ zeigen vier Wassergläser, mit wie vielen Punkten du am Prüfungstag rechnen kannst. Antippen zeigt, wo du am meisten holst.
+- **Lexikon:** 600 Fachbegriffe mit Bedeutung und Beispiel. Jedes Fach ist eine Galaxie, die heller wird, je mehr sitzt. Du findest es über die Lupe im Quiz.
+- **179 neue Aufgaben** zu Themen aus den Prüfungen seit 2021, darunter sechs große Fallakten. 77 Aufgaben verraten ihre Lösung nicht mehr durch die Länge.
+- **Andere Zahlen bei jedem Mal:** 130 Rechenaufgaben kommen mit wechselnden Werten und passendem Rechenweg.
+- **Der Lernplan lernt dich kennen:** Er merkt, wie schnell du vergisst, und plant danach. In den letzten zehn Tagen vor deinem Prüfungstermin zählt nur, was am Prüfungstag am meisten bringt. Verwechselte Begriffe kommen bald wieder.
+- **Mehr Bewegung:** Nach richtigen Antworten platzen Sterne, steigen Blasen auf oder eine Rakete dreht einen Looping. Im Quiz fliegt deine Crew auf der Welle mit, bei der Abgabe startet eine Rakete. Mit „Bewegung reduzieren“ bleibt alles ruhig.
+- **Aufgeräumt:** kürzere Texte, neue Schalter, das Profil zeigt auf einen Blick, was sitzt und was verblasst.
+
 ## 1.1.9.2
 
 - Zwei neue Fragenarten. Beim **Fragenhagel** beantwortest du 10 Sekunden lang so viele Fragen wie möglich, und jede richtige Antwort erhöht die Energie. Dafür gibt es mehr als 2.700 kurze Fragen, mindestens 205 je Fach. Bei **Wahr oder falsch** beurteilst du ohne Zeitdruck eine von 300 Aussagen aus dem Betriebsalltag.

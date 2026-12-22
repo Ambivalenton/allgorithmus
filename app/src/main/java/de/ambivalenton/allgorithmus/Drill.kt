@@ -27,7 +27,6 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.*
 import kotlin.math.*
@@ -73,9 +72,9 @@ private val modeGlyphs=mapOf(Mode.ADAPT to 21,Mode.RANDOM to G.DICE,Mode.MARKS t
 @Composable private fun modeTone(m:Mode)=when(m) {
     Mode.ADAPT->Iris; Mode.RANDOM->Volt; Mode.MARKS->Honey; Mode.ERRORS->Rose; Mode.OWN->Lime; Mode.CASE->Flare
 }
+private val weakMotives=setOf(Motive.SLIP,Motive.MIXUP,Motive.GAP)
 /** The colours of the game's seals: a mistake returns as a rematch, a gap is the learning focus. */
-@Composable internal fun motiveTone(m:Motive)=when(m) { Motive.SLIP->Rose; Motive.GAP->Flare; Motive.DUE->Honey; Motive.FRESH->Sea }
-private val motiveGlyphs=mapOf(Motive.SLIP to 20,Motive.GAP to G.TARGET,Motive.DUE to G.TIME,Motive.FRESH to 8)
+@Composable internal fun motiveTone(m:Motive)=when(m) { Motive.SLIP->Rose; Motive.MIXUP->Iris; Motive.GAP->Flare; Motive.DUE->Honey; Motive.FRESH->Sea }
 private val light @Composable get()=Night.luminance()>.5f
 
 @Composable fun Quiz(vm:Cabin,lab:()->Unit) {
@@ -109,9 +108,12 @@ private val light @Composable get()=Night.luminance()>.5f
     val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
     Column(Modifier.fillMaxSize().padding(horizontal=18.dp).padding(top=8.dp,bottom=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line {
-            Title("Was trainierst du heute?",if(tight)20 else 24,modifier=Modifier.weight(1f))
-            Knob(20,"Auswahl zurücksetzen") { vm.tune(f.reset()) }
-            Knob(2,"Lernprofil und Pakete",Iris) { vm.profilePage=0;lab() }
+            Title("Was übst du heute?",if(tight)20 else 24,modifier=Modifier.weight(1f))
+            AnimatedVisibility(f!=f.reset(),enter=scaleIn(spring(.5f,400f))+fadeIn()+expandHorizontally(),exit=scaleOut()+fadeOut()+shrinkHorizontally()) {
+                Knob(20,"Auswahl zurücksetzen") { vm.tune(f.reset()) }
+            }
+            Knob(G.SEARCH,"Lexikon",Sea) { vm.glossary=true }
+            Knob(2,"Bordcomputer",Iris) { vm.profilePage=0;lab() }
         }
         // The middle gives way first when the text is large: descriptions, then the details of the quick round, then
         // the height of the rows. The filter keys and the start key always keep their full size.
@@ -183,7 +185,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
 @Composable private fun QuickCard(plan:List<Pair<Exercise,Motive>>,due:Int,pace:Pace,ready:Boolean,compact:Boolean=false,minimal:Boolean=false,start:()->Unit) {
     val shape=RoundedCornerShape(28.dp)
     val calm=LocalCalm.current
-    val weak=plan.count { it.second==Motive.SLIP || it.second==Motive.GAP }
+    val weak=plan.count { it.second in weakMotives }
     val title=when {
         plan.isEmpty()->"Noch keine Aufgaben"
         weak>0->"Deine Schwachpunkte"
@@ -193,7 +195,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
     // The clock budget is generous; a typical answer takes about 60 % of it, and never more than the clock allows.
     val seconds=plan.sumOf { (q,_)->if(pace==Pace.OFF)q.seconds*.6 else min(q.seconds*.6,q.seconds*pace.factor) }
     val minutes=ceil(seconds/60).toInt().coerceAtLeast(1)
-    val focus=plan.filter { it.second==Motive.SLIP || it.second==Motive.GAP }.map { it.first.topic }.distinct().take(3)
+    val focus=plan.filter { it.second in weakMotives }.map { it.first.topic }.distinct().take(3)
     // On short screens the bar alone tells the mix, so the quiz settings and the start button keep their room.
     val tight=compact || androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
     Column(Modifier.fillMaxWidth().clip(shape).background(Panel.copy(.82f)).border(1.dp,Milk.copy(.1f),shape)
@@ -529,18 +531,21 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
                         Atlas(tree,counts,f,order,opened,setOrder,open,vm::tune)
                     }
                     4->{
-                        Copy("Wie in der echten Prüfung: mit Zeitlimit und Note, ohne Tipps.",size=13)
+                        Copy("Wie bei der IHK: ein Fall, dann alle Themen. Die Lösungen kommen erst nach der Abgabe.",size=13)
+                        val outlook=remember(vm.mind) { vm.mind.outlook(System.currentTimeMillis(),vm.goals) }
                         for(area in Rehearsal.entries) {
                             val shape=RoundedCornerShape(18.dp)
                             Line(Modifier.clip(shape).background(Panel.copy(.6f)).border(1.dp,Milk.copy(.08f),shape)
                                 .clickable(enabled=!vm.busy,role=Role.Button) { close();vm.rehearse(area) }
                                 .testTag("rehearsal-${area.name}").padding(12.dp)) {
-                                Glyph(G.TIME,Volt)
+                                val o=outlook.first { it.area==area }
+                                Tank(if(o.known)o.points/100f else .06f,area.tone,Modifier.size(42.dp),line=PASS/100f,seed=area.ordinal,delay=120*area.ordinal)
                                 Column(Modifier.weight(1f)) {
                                     Title(area.title,15)
-                                    Copy("${area.minutes} Minuten · ${area.count} Aufgaben · ${area.text}",size=12)
+                                    Copy("${area.minutes} Minuten · ${area.text}",size=12)
                                 }
-                                Glyph(3,Haze)
+                                val last=vm.state.meta.sheets.lastOrNull { it.area==area.name }
+                                if(last!=null)Digit("${last.points}",18,if(last.points>=PASS)Sea else Rose) else Glyph(3,Haze)
                             }
                         }
                     }
@@ -576,7 +581,7 @@ private fun soon(due:Long,now:Long):String {
     val minutes=(due-now)/60_000
     val days=Math.floorDiv(due,DAY)-Math.floorDiv(now,DAY)
     return when {
-        minutes<=60->"gleich noch einmal"
+        minutes<=60->"gleich"
         days<=0->"heute"
         days==1L->"morgen"
         days<=13->"in $days Tagen"
@@ -587,7 +592,13 @@ private fun soon(due:Long,now:Long):String {
 
 /** The end of a round: score, stars, the beads of every answer and when each task comes back. */
 @Composable fun Summary(vm:Cabin,r:Round) {
-    if(r.ids.isEmpty()) { GameSummary(vm,r);return }
+    Box(Modifier.fillMaxSize()) {
+        if(r.ids.isEmpty())GameSummary(vm,r) else QuizSummary(vm,r)
+        val all=if(r.ids.isEmpty())r.won==r.breaks.size && r.won>0 else r.planned>0 && r.results.take(r.planned).all { it==100 }
+        if(all)Constellation(r.seed,Modifier.matchParentSize())
+    }
+}
+@Composable private fun QuizSummary(vm:Cabin,r:Round) {
     // Scores count the first attempt. Repeats at the end of the round are shown separately.
     // Everything fits one screen: verdict, a few figures, one dot per question and the next step. Details open in a sheet.
     val total=r.planned
@@ -597,8 +608,7 @@ private fun soon(due:Long,now:Long):String {
     val repeats=r.results.drop(total)
     val mind=vm.mind
     val wrong=r.ids.take(total).filterIndexed { i,id->mind.byId[id]?.kind!=Kind.RUSH && (first.getOrNull(i) ?: 100)<100 &&
-        r.ids.drop(total).indexOf(id).let { k->k<0 || (repeats.getOrNull(k) ?: 0)<100 } }.distinct()
-    val exam=r.exam.isNotBlank()
+        r.ids.drop(total).indexOfFirst { it.task==id.task }.let { k->k<0 || (repeats.getOrNull(k) ?: 0)<100 } }.map { it.task }.distinct()
     val quick=r.label.equals("Blitzrunde",ignoreCase=true) || r.label.equals("Schnellrunde",ignoreCase=true)
     val calm=LocalCalm.current
     val now=remember(mind) { System.currentTimeMillis() }
@@ -610,28 +620,18 @@ private fun soon(due:Long,now:Long):String {
         r.ids.take(total).mapNotNull { id->mind.byId[id]?.let { q->mind.brain.trace(q.family)?.due } }.groupingBy { soon(it,now) }.eachCount()
     }
     val streak=remember(first) { var best=0;var run=0;for(x in first){run=if(x==100)run+1 else 0;best=max(best,run)};best }
-    val tone=if(exam)(if(percent>=50)Sea else Rose) else if(percent>=75)Sea else if(percent>=50)Honey else Rose
+    val tone=if(percent>=75)Sea else if(percent>=50)Honey else Rose
     var shown by remember { mutableStateOf(-1) }
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=22.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Label(if(exam)"Prüfungsprobe · ${r.exam}" else (r.label.ifBlank { "Quiz" })+" · Auswertung")
+        Label(r.label.ifBlank { "Quiz" }+" · Auswertung")
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
-            Box(Modifier.size(96.dp),contentAlignment=Alignment.Center) {
-                val track=Haze.copy(.18f)
-                Canvas(Modifier.fillMaxSize()) {
-                    val stroke=8.dp.toPx()
-                    val box=Size(size.width-stroke,size.height-stroke)
-                    val corner=Offset(stroke/2,stroke/2)
-                    drawArc(track,0f,360f,false,corner,box,style=Stroke(stroke))
-                    drawArc(tone,-90f,360f*count.value/100f,false,corner,box,style=Stroke(stroke,cap=StrokeCap.Round))
-                }
-                Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                    Text("${count.value.roundToInt()}",color=Milk,style=numerals,fontWeight=FontWeight.Black,fontSize=28.sp,lineHeight=30.sp)
-                    Text(if(exam)"Punkte" else "Prozent",color=Haze,fontWeight=FontWeight.SemiBold,fontSize=11.sp)
-                }
+            Tank(percent/100f,tone,Modifier.size(104.dp).semantics { contentDescription="$percent Prozent" },seed=r.seed) {
+                Text("${count.value.roundToInt()} %",Modifier.clearAndSetSemantics {},color=NebulaInk,
+                    style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Black,fontSize=26.sp)
             }
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                Title(if(exam)"$percent von 100 Punkten" else "$right von ${first.size} richtig",24)
-                if(!exam)Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                Title("$right von ${first.size} richtig",24)
+                Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     for(i in 0 until 3) {
                         val pop=remember { Animatable(if(calm || i>=stars)1f else 0f) }
                         LaunchedEffect(stars) { if(!calm && i<stars)pop.animateTo(1f,tween(480,delayMillis=700+i*220,easing=EaseOutBack)) }
@@ -641,7 +641,7 @@ private fun soon(due:Long,now:Long):String {
                         }
                     }
                 }
-                Copy(if(exam)"Note: ${grade(percent)}. Bestanden ab 50 Punkten." else when(stars) {
+                Copy(when(stars) {
                     3->"Alles richtig!"
                     2->"Stark!"
                     1->"Gute Basis."
@@ -649,53 +649,40 @@ private fun soon(due:Long,now:Long):String {
                 },Milk,13)
             }
         }
-        if(exam)Copy("${r.results.size} von $total Aufgaben bearbeitet. Offene zählen als falsch.",size=12)
-        else Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Stat("${(r.elapsed/1000/total.coerceAtLeast(1))} s","pro Frage",Modifier.weight(1f))
             Stat("$streak","beste Serie",Modifier.weight(1f))
-            Stat("$percent %","Gesamtpunkte",Modifier.weight(1f))
         }
         // One dot per question, coloured by the first attempt. A tap opens the question with its solution.
         Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text("Aufgaben · antippen für die Lösung",color=Haze,fontFamily=Prose,fontSize=12.sp)
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                r.ids.take(total).forEachIndexed { i,id->
-                    val result=r.results.getOrNull(i)
-                    val c=when { result==null->Haze.copy(.5f); result==100->Sea; result>=50->Honey; else->Rose }
-                    val q=mind.byId[id]
-                    Box(Modifier.size(32.dp).clip(CircleShape).background(c.copy(.16f)).border(1.dp,c.copy(.6f),CircleShape)
-                        .clickable(enabled=q!=null && q.kind!=Kind.RUSH) { shown=i }
-                        .semantics { contentDescription="Aufgabe ${i+1}: "+(if(result==null)"nicht bearbeitet" else "$result Prozent") },
-                        contentAlignment=Alignment.Center) {
-                        Text("${i+1}",color=Milk,style=numerals,fontWeight=FontWeight.Bold,fontSize=12.sp)
-                    }
-                }
-            }
+            Label("Antippen zeigt die Lösung",Haze)
+            Numbers(total,{ i->when(val x=r.results.getOrNull(i)) { null->Haze;100->Sea;else->if(x>=50)Honey else Rose } },
+                { i->"Aufgabe ${i+1}: "+(r.results.getOrNull(i)?.let { "$it Prozent" } ?: "nicht bearbeitet") },
+                enabled={ i->mind.byId[r.ids[i]]?.let { it.kind!=Kind.RUSH }==true }) { shown=it }
         }
-        if(returns.isNotEmpty())Copy("Kommt wieder: "+returns.entries
-            .sortedBy { e->listOf("gleich noch einmal","heute","morgen").indexOf(e.key).let { if(it<0)9 else it } }
+        if(returns.isNotEmpty())Copy("Du siehst sie wieder: "+returns.entries
+            .sortedBy { e->listOf("gleich","heute","morgen").indexOf(e.key).let { if(it<0)9 else it } }
             .joinToString(" · ") { (label,n)->"$n × $label" },size=13)
         if(repeats.isNotEmpty())Line {
-            Text("Zweiter Anlauf",color=Iris,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
-            Copy("${repeats.count { it==100 }} von ${repeats.size} nach der Erklärung gelöst",size=13,modifier=Modifier.weight(1f))
+            Text("Zweiter Versuch",color=Iris,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+            Copy("${repeats.count { it==100 }} von ${repeats.size} richtig",size=13,modifier=Modifier.weight(1f))
         }
         if(r.breaks.isNotEmpty())Line {
-            Text("Zwischenspiele",color=Flare,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+            Text("Minispiele",color=Flare,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
             Copy("${r.won} von ${r.breaks.size} geschafft",size=13,modifier=Modifier.weight(1f))
         }
         Spacer(Modifier.weight(1f))
-        mind.target?.let { Copy("Als Nächstes üben · ${it.topic}",Honey,13) }
-        if(wrong.isNotEmpty())Action("Unsichere wiederholen · ${wrong.size}",!vm.busy,Sea) { vm.quiz(wrong) }
+        mind.target?.let { Copy("Schwachpunkt: ${it.topic}",Honey,13) }
+        if(wrong.isNotEmpty())Action("Fehler üben · ${wrong.size}",!vm.busy,Sea) { vm.quiz(wrong) }
         if(quick)Action("Noch eine Blitzrunde",!vm.busy,Iris,23) {
             val plan=vm.quickPlan(System.currentTimeMillis())
             if(plan.isNotEmpty())vm.quick(plan.map { it.first.id })
         }
-        val back=if(exam)"Zurück zum Quiz" else "Zum Quiz"
-        if(wrong.isEmpty() && !quick)Action(back,!vm.busy,Sea) { vm.endQuiz() } else Ghost(back,G.BACK,ready=!vm.busy) { vm.endQuiz() }
+        if(wrong.isEmpty() && !quick)Action("Zum Quiz",!vm.busy,Sea) { vm.endQuiz() } else Ghost("Zum Quiz",G.BACK,ready=!vm.busy) { vm.endQuiz() }
     }
     if(shown>=0)r.ids.getOrNull(shown)?.let { mind.byId[it] }?.let { q->
         val result=r.results.getOrNull(shown)
-        val second=r.ids.drop(total).indexOf(q.id).takeIf { it>=0 }?.let { repeats.getOrNull(it) }
+        val second=r.ids.drop(total).indexOfFirst { it.task==q.id.task }.takeIf { it>=0 }?.let { repeats.getOrNull(it) }
         ModalBottomSheet(onDismissRequest={ shown=-1 },containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             Column(Modifier.fillMaxWidth().nestedScroll(SheetGuard).verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=22.dp),
                 verticalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -713,12 +700,17 @@ private fun soon(due:Long,now:Long):String {
     val tone=if(r.won*4>=n*3)Sea else if(r.won*2>=n)Honey else Rose
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=22.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Label("Minispiele · Auswertung")
-        Title("${r.won} von $n geschafft",28,tone)
-        Copy(when {
-            r.won==n->"Alles gelöst!"
-            r.won*2>=n->"Gut gemacht!"
-            else->"Beim nächsten Mal klappt mehr."
-        },Milk,14)
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+            Tank(if(n==0)0f else r.won.toFloat()/n,tone,Modifier.size(104.dp),seed=r.seed) { Glyph(if(r.won==n)19 else G.TARGET,NebulaInk,Modifier.size(38.dp)) }
+            Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                Title("${r.won} von $n geschafft",24)
+                Copy(when {
+                    r.won==n->"Alles gelöst!"
+                    r.won*2>=n->"Gut gemacht!"
+                    else->"Beim nächsten Mal klappt mehr."
+                },Milk,14)
+            }
+        }
         FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             r.games.take(n).forEachIndexed { i,code->
                 val game=MoonGame.entries.firstOrNull { it.name==code.substringBefore(':') }

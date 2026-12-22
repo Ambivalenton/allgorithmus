@@ -782,7 +782,7 @@ fun factorText(x:Double):String {
 fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-1.0,lfStar:Int=0):Voyage {
     val f=fight!!
     val card=f.activeCard ?: error("Keine Karte gespielt")
-    require(phase==Phase.FIGHT && card.id==q.id)
+    require(phase==Phase.FIGHT && card.id==q.id.task)
     val ig=ignite(f,card,q,points,skipped,forecast,lfStar)
     val hand=f.hand.toMutableList()
     val index=hand.indexOfFirst { it.uid==card.uid }
@@ -794,7 +794,7 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
     var disabled=f.disabled
     if(!ok && !skipped)for((i,m) in modules.withIndex())if(m.key=="raid0" && isActive(m,f))
         disabled=disabled+listOf(i-1,i+1).filter { it in modules.indices }.map { modules[it].uid }
-    val played=Played(q.id,q.field,card.format,ok,skipped,ig.gain,card.seal,q.subject)
+    val played=Played(q.id.task,q.field,card.format,ok,skipped,ig.gain,card.seal,q.subject)
     val next=f.copy(hand=hand,draw=draw,turns=f.turns-1,score=ig.after,active=-1,played=f.played+played,last=ig,
         shields=shields,disabled=disabled,perfect=f.perfect && ok && points==100 && !card.aided)
     val note=ig.modules.take(3).joinToString(" + ")
@@ -803,8 +803,8 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
         unknown=stats.unknown+(if(skipped)1 else 0),caught=stats.caught+(if(ig.shield)1 else 0),typed=stats.typed+(if(ok && card.format.typed)1 else 0),
         due=stats.due+(if(ok && card.seal==Seal.DUE)1 else 0),fresh=stats.fresh+(if(card.seal==Seal.NEW)1 else 0),
         rematch=stats.rematch+(if(ok && card.seal==Seal.REMATCH)1 else 0),
-        wrong=if(!ok && q.kind!=Kind.RUSH)(stats.wrong+q.id).distinct().takeLast(40) else stats.wrong,
-        solid=if(ok && (card.seal==Seal.DUE || card.seal==Seal.REMATCH))(stats.solid+q.id).distinct().takeLast(40) else stats.solid)
+        wrong=if(!ok && q.kind!=Kind.RUSH)(stats.wrong+q.id.task).distinct().takeLast(40) else stats.wrong,
+        solid=if(ok && (card.seal==Seal.DUE || card.seal==Seal.REMATCH))(stats.solid+q.id.task).distinct().takeLast(40) else stats.solid)
     if(ig.streak>s.bestStreak)s=s.copy(bestStreak=ig.streak)
     if(ig.gain>s.bestGain)s=s.copy(bestGain=ig.gain,bestNote=if(note.isBlank())card.format.title else note)
     val grown=modules.map { m->
@@ -817,7 +817,7 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
             else->m
         }
     }
-    val returns=if(ok || q.kind==Kind.RUSH)revenge else revenge.filter { it.id!=q.id }+Revenge(q.id,fights+revengeDelay)
+    val returns=if(ok || q.kind==Kind.RUSH)revenge else revenge.filter { it.id!=q.id.task }+Revenge(q.id.task,fights+revengeDelay)
     var v=copy(fight=next,funds=funds+ig.funds,modules=grown,stats=s,revenge=returns,
         mix=if(ok)(mix+q.subject).takeLast(3) else if(kept)mix else emptyList(),
         lastFormat=if(skipped)lastFormat else card.format,streak=ig.streak,

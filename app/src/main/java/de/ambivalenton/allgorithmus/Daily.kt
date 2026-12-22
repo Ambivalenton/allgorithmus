@@ -177,8 +177,14 @@ class LearningReminder:BroadcastReceiver() {
             Column(Modifier.semantics {contentDescription="$date · "+if(filled)"gelernt" else "offen"},
                 horizontalAlignment=Alignment.CenterHorizontally) {
                 Label(date.dayOfWeek.getDisplayName(TextStyle.SHORT,Locale.GERMANY).take(2),if(i==0)Iris else Haze)
+                val calm=LocalCalm.current
+                val pop=remember { androidx.compose.animation.core.Animatable(if(calm || !filled)1f else 0f) }
+                LaunchedEffect(filled) {
+                    if(filled && !calm) { kotlinx.coroutines.delay(60L*(6-i));pop.animateTo(1f,androidx.compose.animation.core.spring(.42f,300f)) }
+                }
                 Box(Modifier.size(32.dp).background(if(filled)Honey else Panel,CircleShape),contentAlignment=Alignment.Center){
-                    Glyph(if(filled)19 else 12,if(filled)Ink else Haze,Modifier.size(17.dp))
+                    if(filled)Glyph(19,Ink,Modifier.size(17.dp).graphicsLayer { scaleX=pop.value;scaleY=pop.value;rotationZ=(1f-pop.value)*-140f })
+                    else Box(Modifier.size(5.dp).background(Haze.copy(.6f),CircleShape))
                 }
             }
         }
