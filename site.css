@@ -198,10 +198,10 @@ em { font-style: normal; }
 .brand-a {
   flex: none; width: auto; height: 1.5em; margin: 0 -.03em 0 0;
   translate: 0 .1em; transform-origin: 50% 90%;
-  filter: drop-shadow(0 0 10px rgba(63, 211, 220, .18));
+  filter: drop-shadow(0 0 10px rgba(120, 190, 255, .22));
   transition: transform .8s var(--spring), filter .8s ease;
 }
-.brand:hover .brand-a { transform: rotate(-6deg) scale(1.08); filter: drop-shadow(0 0 14px rgba(255, 161, 85, .35)); }
+.brand:hover .brand-a { transform: rotate(-6deg) scale(1.08); filter: drop-shadow(0 0 14px rgba(255, 166, 201, .45)); }
 .nav { display: flex; align-items: center; gap: clamp(8px, 1.4vw, 14px); }
 /* Zwei App-Knöpfe aus dunklem Glas, leicht getönt in den Farben der App. Oben fängt eine
    helle Kante Licht, unten gibt eine dunkle Kante dem Knopf Tiefe. Beim Darüberfahren und
