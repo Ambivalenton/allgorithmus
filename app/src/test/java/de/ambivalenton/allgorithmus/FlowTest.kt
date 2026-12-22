@@ -654,6 +654,29 @@ class FlowTest {
         check(vm.state.voyage!!.phase==Phase.ORBIT)
     }
 
+    /** The wordiest calculation of every game and level still fits a small phone, before and after the answer. */
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    fun longestTasksFitNarrowScreens() {
+        settle()
+        val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(funds=3,hulls=1,modules=listOf(Owned(1,"taschenrechner")))
+        val visits=(1..12).flatMap { seed->(1..9).flatMap { s->(0..40).map { base.copy(seed=seed,system=s,stop=it,phase=Phase.MOON,moon=Moon.FOUND,moons=listOf(Moon.FOUND),orbit=null) } } }.groupBy { it.moonHere }
+        for(game in MoonGame.entries.filter { kinds(it,1).isNotEmpty() })for(level in 1..3) {
+            // The first task of the harder levels comes from an easier one, so the second one counts.
+            val v=visits.getValue(MoonSpec(game,level)).maxBy { x->(x.moonPlay(emptyList()) as? SeriesPlay)?.asks?.get(1)?.let { it.prompt.length+it.shown.length+it.solution.length/2 } ?: 0 }
+            step { travel(v) }
+            val play=vm.state.voyage!!.moonPlay(emptyList()) as SeriesPlay
+            answer(play.asks[0])
+            tag("next")
+            val ask=play.asks[1]
+            ui.onNodeWithTag(if(ask is PickAsk)"option-${ask.options.lastIndex}" else "check").assertIsDisplayed()
+            render("AufgabeSchmal-${game.name}-$level")
+            answer(ask)
+            ui.onNodeWithTag("next").assertIsDisplayed()
+            ui.onNodeWithText("Ohne Belohnung weiter").assertIsDisplayed()
+            render("AufgabeSchmal-${game.name}-$level-Loesung")
+        }
+    }
+
     @Test fun everyKindOfSystemHasItsMapAndCentre() {
         settle()
         step { hint("map") }

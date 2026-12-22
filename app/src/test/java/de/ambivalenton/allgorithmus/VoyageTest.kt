@@ -207,11 +207,16 @@ class VoyageTest {
             is DialAsk->{
                 val limit=Math.pow(ask.input.base.toDouble(),ask.input.digits.toDouble()).toInt()
                 check(ask.answer in 0 until limit) { info }
-                val shown=ask.shown
-                val value=when {
-                    shown.startsWith("0x")->shown.drop(2).toInt(16)
-                    ' ' in shown->shown.replace(" ","").toInt(2)
-                    else->shown.toInt()
+                fun read(text:String)=when {
+                    text.startsWith("0x")->text.drop(2).toInt(16)
+                    ' ' in text->text.replace(" ","").toInt(2)
+                    else->text.toInt()
+                }
+                // Two numbers joined by a sign or a gate, or one to convert.
+                val sign=Regex(""" (\+|−|UND|ODER|XOR) """).find(ask.shown)
+                val value=if(sign==null)read(ask.shown) else {
+                    val x=read(ask.shown.substring(0,sign.range.first)); val y=read(ask.shown.substring(sign.range.last+1))
+                    when(sign.groupValues[1]) { "+"->x+y; "−"->x-y; "UND"->x and y; "ODER"->x or y; else->x xor y }
                 }
                 check(value==ask.answer) { info }
             }
@@ -220,7 +225,7 @@ class VoyageTest {
                 val keys=ask.formula.filterNot { it.isWhitespace() || it=='.' }
                 val typed=keys.fold("") { text,key->enterFigure(text,key.toString()) }
                 check(typed==keys && ask.accepts(typed)) { "Tastatur: $typed, $info" }
-                check(ask.answer>=0 && ask.answer.isFinite() && ask.accepts(num(ask.answer,4)) && !ask.accepts(num(ask.answer*1.2+1,4))) { info }
+                check(ask.answer>=0 && ask.answer.isFinite() && ask.accepts(num(ask.answer,ask.decimals)) && !ask.accepts(num(ask.answer*1.2+1,4))) { info }
                 if(ask.prompt.startsWith("Welche Dezimalzahl"))
                     check(ask.answer.toInt()==(if(ask.shown.startsWith("0x"))ask.shown.drop(2).toInt(16) else ask.shown.replace(" ","").toInt(2))) { info }
                 if(ask.prompt.contains("Hosts sind in diesem Netz"))
