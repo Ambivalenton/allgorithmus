@@ -54,6 +54,10 @@ def snapshot(path):
         assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
         hail = Counter(row[0] for row in db.execute('SELECT subject FROM rush'))
         assert len(hail) == 13 and min(hail.values()) >= 200, hail
+        codes = Counter(row[0] for row in db.execute('SELECT subject FROM code'))
+        assert len(codes) == 13 and min(codes.values()) >= 30, codes
+        assert not db.execute("SELECT word FROM code WHERE length(word)<>5 OR word GLOB '*[^A-Z]*'").fetchall()
+        assert db.execute('SELECT count(*) FROM term WHERE length(word) BETWEEN 3 AND 9').fetchone()[0] >= 2900
         return db.execute('SELECT * FROM exercise ORDER BY id').fetchall()
 
 

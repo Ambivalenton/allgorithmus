@@ -997,6 +997,7 @@ fun Voyage.chooseRoute(viaMoon:Boolean,index:Int=0):Voyage {
 internal fun Voyage.withMoonReward(score:Int):Voyage {
     val r=rng(61)
     val l=moonHere.level.coerceIn(1,3)-1
+    if(moonHere.game.scored && moon!=Moon.ECHO)return copy(funds=funds+(if(score<0)WORD_USUAL else score.coerceIn(1,WORD_TOP)))
     return when(moon!!) {
         Moon.STATION->if(hulls<hullsMax)copy(hulls=hulls+1,funds=funds+listOf(0,3,6)[l]) else copy(funds=funds+listOf(4,7,10)[l])
         Moon.FOUND->copy(funds=funds+foundSparks[l])

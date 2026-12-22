@@ -1,0 +1,121 @@
+# Wortwerft: weitere Wörter mit drei bis neun Buchstaben, durch Leerzeichen getrennt, nach Fach sortiert.
+# Dazu kommen beim Bauen alle passenden Begriffe aus kdm.txt, lexikon.txt, blitz.txt und codewort.txt.
+# Erlaubt sind Fachwörter, gebräuchliche Abkürzungen und Mehrzahlen. Das ß zählt im Spiel als SS.
+@IT-Arbeitsplatz
+Rechner Desktop Laptop Laptops Notebook Notebooks Tablets Monitor Monitore Tastatur Maus Mäuse Drucker Scanner Plotter Kopierer Toner Tinte
+Laser Platine Platinen Sockel Chipsatz Taktrate Takt Takte Kerne Prozessor Speicher Laufwerk Laufwerke Diskette Disketten Kabel Stecker Buchse Buchsen Adapter
+Netzteile Akku Akkus Batterie Batterien Lüfter Kühler Kühlung Wärme Strom Spannung Leistung Watt Volt Ampere Ohm Hertz Lumen Pixel Auflösung Kontrast
+Grafik Webcams Mikrofon Kamera Kameras Headsets Kopfhörer Beamer Dockings Docking Steckdose Tower Gerät Geräte Endgerät Zubehör
+Hardware Firmware Treiber Setup Installer Lizenzen Handbuch Anleitung Benutzer Nutzer Konto Konten Desktops Ordner Datei Dateien Dateiname Pfad Pfade Endung Symbol Symbole
+Fenster Menü Menüs Cursor Kopie Kopien Sicherung Backups Archiv Archive Update Updates Upgrades Patch Patches Version Versionen
+Windows Linux Unix Ubuntu Debian Android macOS iOS Kernel Shell Konsole Terminal Terminals Bash Prozesse Dienste Autostart Neustarts Absturz Fehler Defekt Defekte
+Reparatur Wartung Support Hotline Tickets Anwender Inventur Ergonomie Stuhl Tisch Büros Arbeit Arbeiten Raster Drehstuhl Smartcard Token Stick Sticks USV RAID RAM ROM EPROM BIOS SSDs CPUs PCs
+Kilobyte Megabyte Gigabyte Terabyte Petabyte Bytes Bits Nibble Mebibyte Gibibyte Tebibyte Megabit Gigabit Kilobit Kelvin Kilowatt Joule Energie Verbrauch Nennlast Last Lasten
+Server Schrank Rack Racks Blade Blades Client Clients Host Hosts Kiosk Druckerei Patrone Patronen Trommel Einzug Duplex Farbe Farben Format Formate Vorlage Vorlagen
+Tabellen Textfeld Fußnote Kopfzeile Fußzeile Absätze Schrift Schriften Seite Seiten Kalender Termin Termine Kontakt Kontakte Postfach Signatur Anhang Anhänge Mail Mails
+Leertaste Eingabe Eingaben Ausgabe Ausgaben Anzeige Anzeigen Sensoren Kabelbaum Bauteil Bauteile Baugruppe Gehäuse Schraube Schrauben Montage Einbau Umbau Ausbau Austausch
+Emulator Emulation Partition Speichern Laden Löschen Drucken Scannen Tippen Klicken Klick Klicks Suchen Suche Öffnen Kopieren Einfügen Starten Start Beenden Testen
+@Netzwerke
+Netz Netze Netzwerk Netzwerke Knoten Leitung Leitungen Antenne Antennen Funknetz Funkkanal Frequenz Sender Empfänger Signal Signale Dämpfung Durchsatz Latenzen Paket Pakete Rahmen Datagramm
+Header Payload Adresse Adressen Subnetz Subnetze Maske Masken Präfix Präfixe Oktett Oktette Route Routen Routing Router Switches Hubs Bridge Bridges Gateways Repeater Splitter
+Schicht Schichten Transport Sitzung Topologie Sternnetz Ringnetz Busnetz Mesh Kupfer Koaxial Faser Fasern Twisted Dose Dosen
+Internet Provider Anschluss Zugang Hotspots Roaming Uplink Downlink Trunk Trunks Trunking Port Ports Socket Sockets Handshake Segment Segmente Session Sessions Timeout Timeouts Broadcast Anycast
+Domains Hostname Resolver Zone Zonen Namen Name Alias Lease Leases Proxys Tunnel Tunneln Kollision Pings Netstat Sniffer
+Ethernet WLANs VLANs SSIDs Kanal Kanäle Mobilfunk Satellit Richtfunk Festnetz Telefon Telefonie Telefonat ISDN DSL VDSL ADSL SDSL FTTH FTTB FTTC LTE GSM UMTS SIM ESIM LoRa Zigbee
+IPv POP MAC ACK SYN FIN RST TTL MTU QoS SIP RTP RTSP SSL VRRP HSRP STP RSTP LACP BGP OSPF RIP EIGRP IGMP DoT DoH PPP PPPoE IPsec WEP WPA PSK EAP RADIUS CDN ISP NIC NOC DIN ISO IEEE RFC ICANN DENIC IANA RIPE
+Peer Peers Cloud Clouds Lastkanal Netzkarte Netzdose Netzlast Funkzelle Sendemast Mast Verteiler Etagen Etage Gebäude Campus Backbone Struktur Ader Adern Litze
+Nachricht Quittung Prüfbit Parität Bitfolge Bitrate Baudrate Codierung Kodierung Simplex Synchron Asynchron Seriell Parallel
+@IT-Sicherheit
+Schutz Schaden Schäden Risiken Bedrohung Lücke Lücken Angriff Angriffe Angreifer Hacker Cracker Täter Opfer Vorfall Vorfälle Notfall Notfälle Krise Krisen
+Passwort Kennwort Pin TAN Faktor Faktoren Login Logins Logout Zugriff Zugriffe Zutritt Rolle Rollen Rechte Recht Gruppe Gruppen Admin Admins Root Sperre Sperren
+Viren Virus Virenscan Würmer Trojaner Rootkits Botnetze Bots Bot Exploit Exploits Backdoor Backdoors Scareware Lösegeld Phishing Pharming Whaling Köder Betrug Spam Hoax Dropper
+Schlüssel Hash Hashes Hashwerte Salz Salts Chiffre Chiffren Krypto Klartext Geheimnis AES DES RSA ECDSA ECDH SHA Blowfish Twofish Cipher Vigenere Caesar
+Firewalls Regel Regeln Filter Protokoll Logs Alarm Alarme Sensor Honeynet Härten Patchen Backup Restore Tresor Safe Schleuse Ausweis Ausweise
+Daten Löschung Auskünfte Widerruf Anonym Pseudonym Gesetz Gesetze Vorgabe Vorgaben Norm Normen Audits Auditor
+Kontrolle Prüfung Prüfungen Prüfer Verlagern Schadcode Injektion Injection Einbruch Diebstahl Sabotage Spionage Spion Leck Lecks Datenleck Abhören
+Brand Feuer Rauch Löscher Löschgas Wasser Blitz Ausfall Ausfälle Notstrom Übung Übungen Meldung Meldungen Behörde Behörden Awareness
+SIEM EDR WAF ACL OTP TOTP FIDO PGP GPG PKI CVE CVSS CERT CSIRT APT XSS CSRF DoS BCM BIA ISB DSB TOMs DLP MFA SSO IAM PAM HSM NIS KRITIS TISAX
+@Software
+Programm Programme Code Codes Quellen Klasse Klassen Objekt Objekte Methoden Attribute Vererben Interface Module Modul Libraries Prozedur Argument Argumente Rückgabe Wert Werte
+Variablen Typ Typen Zahl Zahlen String Strings Zeichen Array Arrays Liste Listen Stapel Stack Heap Queue Schlange Baum Bäume Blatt Blätter Wurzel Graph Graphen Kante Kanten Zeiger Pointer
+Schleifen Bedingung Anweisung Ausdruck Ausdrücke Operand Operanden Zuweisen Abbruch Ausnahme Ausnahmen Exception Rekursiv Iterieren Zähler Index Indizes Bubble Merge Quicksort
+Syntax Semantik Logik Regex Tokens Lexer Parser Compiler Linker Loader Runtime Bytecode Assembler Skript Skripte Editor Editoren Plugin Plugins Addon Makros
+Java Python Kotlin Ruby Rust Scala Swift Perl PHP Pascal Cobol Fortran Basic Lisp Haskell Prolog Delphi React Angular Vue Spring Django Flask Node Maven Gradle NumPy Pandas
+Git GitHub GitLab Commits Branches Merges Rebase Fork Forks Pull Push Tag Tags Releases Pipeline Pipelines Build Builds Deploy Staging Rollbacks Docker Pod Pods Helm Ansible Terraform Jenkins
+Test Tests Testfälle Testdaten Unittest Mock Mocks Stub Stubs Assert Bug Bugs Bugfix Bugfixes Hotfix Hotfixes Debuggen Wartbar Lesbar Modular Diagramm Diagramme
+Entwurf Entwürfe Muster Singleton Fabrik Observer Fassade Endpunkt Endpunkte Request Requests Response Status Webseite Webseiten Website Websites Webshop Webshops Formular Formulare Button Buttons
+Layout Layouts Dialog Dialoge Design Mockups Skizze Skizzen Icon Icons Theme Themes Usability Barriere Barrieren Kontraste
+AJAX DOM SDK API APIs JAR WAR EXE DLL OOP UML MVC MVVM TDD BDD DDD IDE IDEs XML JSON YAML HTML CSS SVG PNG GIF JPEG CSV ZIP TAR ASCII UTF ANSI JVM JDK JRE JSP PWA SPA SaaS EVA KISS DRY SOLID CRUD REST gRPC
+True False Null Void Int Long Short Double Bool Byte Char Public Private Protected Static Final Class Return While For Else Case Switch Break Try Catch Throw Import Print Lambda Closure Callback Event Events Thread Threads
+Lizenz Anpassung Anpassen Modell Modelle Sequenzen Aktor Akteure Zustand Zustände Übergang Übergänge
+@Datenbanken
+Tabelle Spalten Zeilen Zelle Zellen Feld Felder Entitäten Kardinal Primär Sekundär Schema Schemata Tupel
+Abfragen Query Queries Select Insert Delete Create Alter Drop Truncate Where Order Group Having Join Joins Left Right Inner Outer Full Cross Union Limit Count Average Minimum Maximum Summe Summen
+Sicht Sichten View Views Trigger Commit Rollback Lock Locks Deadlock Isolation Atomar Dauerhaft Redundant Anomalien
+MySQL MariaDB Postgres Oracle SQLite MongoDB Redis Cassandra Access DBMS RDBMS OLTP NoSQL ERD ERM VARCHAR DATE TIME BLOB TEXT DECIMAL BOOLEAN UNIQUE CHECK DEFAULT FOREIGN PRIMARY VALUES INTO FROM AND NOT LIKE
+Replikat Replikate Sharding Shard Shards Cluster Dump Dumps Importe Export Exporte Eintrag Einträge Duplikate Dubletten Metadaten Nutzdaten Rohdaten Bestand Bestände
+Dokument Dokumente Domänen Raute Rauten
+@Datenanalyse
+Analyse Analysen Statistik Bericht Berichte Balken Säule Säulen Linie Linien Kreis Kreise Torte Achse Achsen Skala Skalen Legende Titel Punkt Punkte Kurve Kurven Blase Blasen
+Mittel Mediane Modus Streuung Standard Prozent Prozente Grundwert Anteil Anteile Quote Quoten Rate Raten Indikator Trend Trends Prognosen
+Umfragen Quelle Portfolio Report Reports Reporting Pivot
+Excel Formel Formeln Funktion Bezug Bezüge Mappe Mappen Zeile Summewenn Wenn Runden Rundung Zählen Rang Rangfolge Ranking Würfel Cube Cubes Slice Dice Drilldown Aggregat Granular
+Bigdata Mining Warehouse Datalake Lake Lakes ETL ELT OLAP Qualität Bias Training Merkmal Merkmale Label Labels
+Vergleich Wachstum Zuwachs Abnahme Zunahme Quotient Produkt Bruch Brüche Dezimal Dezimale Basisjahr Vorjahr Quartal Quartale Halbjahr Monat Monate Jahr Jahre Woche Wochen Tage Stunde Stunden Minute Minuten Sekunde
+@BWL
+Betriebe Firma Firmen Kaufmann Kaufleute Kauffrau Handel Handwerk Industrie Dienst Standort Standorte Filiale Filialen Zentrale Konzerne Holding Fusionen Kartelle Gründung Gründer Inhaber Geschäft Geschäfte
+Verein Vereine Stiftung Aktie Aktien Aktionäre Haftung Prokuren Vorstände Register Satzungen
+Bilanzen Anlage Anlagen Umlauf Vermögen Kapital Schulden Schuld Kredit Kredite Darlehen Zins Zinssatz Zinssätze Tilgungen Laufzeit Bürge Pfand
+Buchungen Buchen Soll Saldo Salden Beleg Belege Inventar Restwerte Rücklagen Aufwände Erträge Ertrag Verluste Gewinne Umsätze Steuer Steuern
+Kosten Zuschläge Zuschlag Barpreis Zielpreis Preis Preise Rabatte Skonti Boni Bonus Nachlass Aufpreis Marge Margen Spanne
+Deckung Beitrag Schwelle Stück Menge Mengen Kapazität Rendite Renditen Effizienz Effizient Effektiv
+Finanzen Budgets Etat Etats Planung Haushalt Zahlung Zahlungen Mahnungen Verzug Inkasso Debitoren Schuldner Gläubiger
+Kasse Kassen Bank Banken Girokonto Bargeld Scheck Schecks Wechsel Devisen Währung Währungen Euro Euros Cent Cents Geld Gelder Sparen Börse Kurs Kurse Depot Fonds Anleihe Anleihen
+Lohn Löhne Gehalt Gehälter Spesen Porto Miete Mieten Pacht Fuhrpark Maschine Maschinen Waren Ware Warenwert Lager Lagerung Lagerwert Umschlag Rohstoff Rohstoffe Material Fertigung
+Einnahme Einnahmen Einkauf Verkauf Verkäufe Verkäufer Käufer Kunden Kundin Partner Kennzahl Ziel Ziele Zielwert Strategie Vision Visionen Chancen Stärken Schwächen
+OHG GmbH KGaA GuV HGB EStG BGB AktG GmbHG AfA GWG ROI EBIT EBITDA EBT KLR BAB BEP SWOT BCG IFRS SKR DATEV IBAN BIC SEPA EUR USD MwSt USt USA
+@Beschaffung
+Bedarfe Bestellen Besteller Lieferung Liefern Lieferant Lieferort Spedition Spediteur Fracht Frachten Versand Kurier Kuriere Bote Boten
+Anbieter Angebote Anfragen Nutzwert Kriterium Kriterien Punktwert Auswahl Vertrag Verträge Klausel Klauseln
+Einigung Annahme Antrag Anträge Abnahmen Übergabe Mangel Mängel Rüge Rügen Umtausch Ersatz Fristen Frist Garantien Haftungen
+Eingang Ausgang Palette Paletten Karton Kartons Kiste Kisten Container Etikett Etiketten Barcodes Regal Regale Losgröße Los Lose
+Zölle Hafen Häfen Schiff Schiffe Bahn Flugzeug Lkw Rampe Stapler Logistik Nachnahme Anzahlung Auftrag Aufträge Abruf
+Eigenbau Vergabe Vergaben Bieter Gebote Katalog Kataloge Probe Proben Wartungen Umwelt Siegel
+VOL VOB VgV GWB UStG CIF FOB DAP FCA DPU EAN GTIN SCM RFI RFP RFQ TCO LkSG
+@Prozesse
+Abläufe Ablauf Vorgänge Schritte Schritt Bahnen Durchlauf Rückfrage Freigabe Freigaben
+Engpässe Stau Staus Standards Automat Automaten Workflows Übergaben Kreislauf
+Aufbau Stelle Stellen Stab Stäbe Instanzen Team Teams Leiter Zuständig Aufgaben Kompetenz Vertreter
+Prüfplan Messung Messungen Messwert Messwerte Regelwerk Akte Akten Ablage Leitfaden Lean Muri Mura Gemba Poka Yoke Andon Sigma Silo Silos
+Service Services Change Changes Problem Probleme Lösung Lösungen Ursachen Kategorie Erfassen Erfassung
+EPK BPMN KVP PDCA TQM EFQM ERP CRM DMS RPA SLA SLAs OLA ITSM ITIL KPI KPIs FMEA QMS SOP RACI WfMS BPM BPR IPO
+@Projekte
+Projekte Phase Phasen Zeitplan Zeitpläne Dauer Netzpläne Gantt Kritisch Vorlauf Nachlauf
+Ressource Schätzung Schätzen Magisches Dreieck Umfang Machbar Studie Studien Konzept Konzepte
+Gremium Gremien Sponsor Sponsoren Kunde Maßnahme Ampel Ampeln Kickoff Testphase Schulen Umsetzung Umsetzen
+Agil Agile Scrum Sprints Backlog Backlogs Story Stories Epics Board Boards Task Tasks Karte Karten Spalte Retro Reviews Demo Demos Daily Owner Master Scrumteam Velocity Burndown Spirale Vorgehen
+Moderator Vortrag Vorträge Folie Folien Flipchart Pinnwand Metaplan Meeting Meetings Agenden Einladung Notiz Notizen Ideen Idee Kreativ Methode Feedbacks Konflikte Konsens
+PMI IPMA PMBOK WBS PSP MVP DoD DoR WIP
+@Digitalisierung
+Digitale Wandel Wende Startup Startups Technik Roboter Robotik Drohne Drohnen Sensorik Aktorik Vernetzt Smart Apps App
+Neuron Neuronen Prompts Prompting Agent Agenten Chatbots Assistent Lernen Avatar Avatare Zwilling Bitcoin Miner Wallet Ledger
+Virtuell Skalieren Elastisch Abos Mandant Mandanten Hybrid Altsystem Legacy Streaming Stream Streams Podcast Podcasts
+Remote Konferenz Chat Chats Intranets Portal Portale Scan Scans Signieren Eakte Papierlos Online Offline Ecommerce Bezahlen Medien
+Echtzeit Wearables Teilen Sharing Disruptiv Akzeptanz Wandeln Kultur Rebound Klima Ökologie Recycling
+NLP GPT LLM LLMs IoT IIoT PaaS IaaS XaaS FaaS IaC VMs GenAI OZG BIM CAD CAM EDI ZUGFeRD NFT
+@Marketing
+Marke Marken Markt Märkte Kampagne Kampagnen Werbespot Spot Spots Plakat Plakate Flyer Prospekt Prospekte Broschüre Inserat Inserate Banner Slogans Claim Claims Logo Logos Motto Jingle
+Bindung Neukunden Anreiz Anreize Wünsche Nutzen Vorteil Vorteile Produkte Sortiment Nischen Position Skimming
+Vertrieb Händlerin Messen Stand Presse Medium Radio Kino Zeitung Zeitungen Magazin Magazine Brief Briefe Mailing Mailings Blog Blogs Blogger
+Bounce Leads Lead Likes Post Posts Reel Reels Follower Hashtag Hashtags Keyword Keywords Suchwort Shop Shops Checkout Retoure Retouren Bewertung
+Gutschein Coupon Coupons Treue Aktion Aktionen Beratung Berater Beraten Verkaufen Gespräch Gespräche Einwände Zusatz Upsell Bedarf Panel Panels Testkauf Monopole Oligopole
+AIDA USP SEO SEA SEM SMM CPC CPM CTR CPO CPA ROAS CLV NPS CTA TKP DSGVO UWG POS
+@WiSo
+Azubi Azubis Lehrling Lehre Berufe Beruf Prüfling Zeugnis Zeugnisse Note Noten Kammer Kammern Innung Meister Geselle Bewerbung Bewerber
+Pause Pausen Ruhezeit Urlaub Krankheit Attest Atteste Fristlos Kündigen Tarif Tarife Tariflohn Streiks
+Rente Renten Pflege Rentner Unfall Unfälle Beiträge Teilhabe
+Volkswirt Boom Tief Hoch Staat Bund Land Länder Gemeinde Bürger Haushalte Konsum Konsument Einkommen Kaufkraft Teuerung Angebot Güter Gut Zoll
+Gericht Gerichte Richter Klage Klagen Kläger Urteil Urteile Anwalt Anwälte Notar Notare Paragraf Europa Parlament Pflicht Pflichten Person Personen
+Abfall Abfälle Müll Trennung Emission Energien Solar Ethik Fairness Vielfalt Toleranz Respekt Personal Führung Lob Kritik Kollege Kollegen Kollegin
+Helme Verband Belastung Stress Brandfall Gefahren Verbote Teamfähig Pünktlich Freizeit Gleittag Sonntag
+IHK HWK BIP BBiG JAV AGG ArbSchG ArbZG BEEG EFZG SGB StGB TVG EZB DGB ILO WTO BUrlG BetrVG MuSchG GKV PKV DRV

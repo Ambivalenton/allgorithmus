@@ -2,6 +2,17 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.7
+
+- **Codewort:** Errate ein Fachwort mit fünf Buchstaben in höchstens sechs Versuchen. Je weniger du brauchst, desto mehr Punkte gibt es. 500 Wörter aus allen Fächern, jedes mit Hinweis und Auflösung.
+- **Wortwerft:** Baue aus neun Buchstaben das beste Fachwort. Länge und seltene Buchstaben bringen 1 bis 20 Punkte. Fast 3.000 Wörter und Abkürzungen zählen, und am Ende siehst du, was möglich gewesen wäre.
+- Beide Spiele warten auf den Monden, wo jeder Punkt ein Funken ist, und im Quiz unter „Spiele“, gemischt oder einzeln.
+- **Minispiele mit immer neuen Zahlen:** Rechnungen, IP-Adressen, Zahlensysteme, RAID, Strom und Logik werden jedes Mal neu gestellt. Jede Stufe hat mindestens 1.000 verschiedene Aufgaben, merken kannst du dir nur den Rechenweg.
+- **Rechnen wie in der Prüfung:** Neu sind unter anderem Break-even, Angebotsvergleich, Rückwärtskalkulation, Handelsspanne, Meldebestand, Lagerdauer, Nutzwertanalyse, Verfügbarkeit laut SLA, Rentabilität, Amortisation, Skonto gegen Kredit und Leasing gegen Kauf.
+- **Mehr Stoff in den übrigen Spielen:** 27 Ports, 34 Beispiele zum OSI-Modell, 27 Abläufe, 22 Einordnungen und 42 Formeln.
+- **Falsche Antworten in Minispielen:** In der Begriffsschmiede und im Formel-Baukasten bleibt nach dem letzten Versuch stehen, was du eingegeben hast. Falsches ist rot, die richtige Lösung steht grün darunter. Vorher stand die Lösung in Rot in deinen Feldern und sah aus wie deine falsche Antwort.
+- **Serie:** Die Serie hat jetzt ein Häkchen in Nebelgrün.
+
 ## 1.1.9.6
 
 - **Serie und Ziel:** Die Serie hat jetzt einen violetten Ring und ist nicht mehr mit den Funken zu verwechseln. Das Ziel erkennst du überall an der karierten Zielflagge.

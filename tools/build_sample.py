@@ -17,6 +17,7 @@ from syllabus import add_syllabus
 from wording import load_scenarios, term_feedback
 from variants import add_variants
 from quickfire import add_truths, add_rush
+from words import add_words
 from overlaps import load as load_overlaps, clean
 
 root = pathlib.Path(__file__).resolve().parents[1]
@@ -304,6 +305,7 @@ def build(target):
         add_variants(add, units)
         add_truths(add, units)
         add_rush(db, units)
+        add_words(db, units)
         added = (add_exam_practice(add, units) + add_dossiers(add, units) + add_syllabus(add, units)
                  + add_glossary(add, units, labels))
         assert dropped == retired.keys(), retired.keys() - dropped

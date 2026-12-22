@@ -275,7 +275,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
                     Row(horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=Alignment.Bottom) {
                         Fact("Spiel",spec.game.title,Milk,Modifier.weight(1.3f))
                         Column(Modifier.weight(.6f)) { Text("Stufe",color=Haze,fontSize=12.sp,fontWeight=FontWeight.Medium);Box(Modifier.padding(vertical=6.dp)) { Level(spec.level) } }
-                        Fact("Belohnung",m.reward(spec.level),Sea,Modifier.weight(1.3f))
+                        Fact("Belohnung",spec.reward(m),Sea,Modifier.weight(1.3f))
                     }
                     if(!tight)Text(spec.game.text,color=Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                     when {
@@ -339,10 +339,10 @@ internal fun forgeable(e:Entry)=e.term.length in 4..11 && e.term.all { it.isLett
 /** The seed of the moon game at this stop: the same moon always deals the same tasks. */
 internal val Voyage.moonSeed get()=seed*31+system*977+stop*61+fights*13+(orbit?.planet ?: -1)*101+(orbit?.moon ?: 0)*7
 /** What the visited moon deals. Term games need the catalog; null when it is missing. */
-internal fun Voyage.moonPlay(lex:List<Entry>):Play? {
+internal fun Voyage.moonPlay(lex:List<Entry>,book:Wordbook):Play? {
     val spec=moonHere
-    if(spec.game.words && lex.size<16)return null
-    return deal(spec,lex,orbiting?.subject,moonSeed)
+    if(!spec.game.ready(lex,book))return null
+    return deal(spec,lex,orbiting?.subject,moonSeed,book)
 }
 /** The order of the meanings on the right side of the docking game. */
 internal fun dockOrder(items:List<Entry>)=items.indices.shuffled(Random(items.hashCode()))
@@ -384,7 +384,7 @@ private fun Voyage.rewardChips(score:Int):List<String> {
     val b=v.orbiting
     val spec=v.moonHere
     val lex=remember(vm.hasGame,vm.mind.bank.size) { lexicon(vm.mind.bank) }
-    val play=remember(lex,v.moonSeed,spec) { v.moonPlay(lex) }
+    val play=remember(lex,v.moonSeed,spec) { v.moonPlay(lex,vm.words) }
     val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
         Line {
@@ -395,11 +395,12 @@ private fun Voyage.rewardChips(score:Int):List<String> {
                 }
                 Title("Mond · ${m.title}",if(tight)20 else 24)
             }
-            FluidBadge(Sea,"Belohnung: "+m.reward(spec.level)) {
-                Text(m.reward(spec.level),color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1,style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow))
+            FluidBadge(Sea,"Belohnung: "+spec.reward(m)) {
+                Text(spec.reward(m),color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=13.sp,maxLines=1,style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow))
             }
         }
-        MoonSurface(b,v.pilot,Modifier.fillMaxWidth().height(if(tight)44.dp else 64.dp).bleed(20.dp))
+        // On short screens the letters need the room of the horizon.
+        if(!tight || !spec.game.scored)MoonSurface(b,v.pilot,Modifier.fillMaxWidth().height(if(tight)44.dp else 64.dp).bleed(20.dp))
         GameBoard(play,v.moonSeed,v.pilot,"moon",v.afterMoon,"Ohne Belohnung weiter",!vm.busy,v::rewardChips) { ok,score->
             if(vm.state.voyage==v)vm.moonResult(ok,score)
         }

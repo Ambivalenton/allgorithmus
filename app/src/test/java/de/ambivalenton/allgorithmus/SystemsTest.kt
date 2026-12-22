@@ -168,7 +168,7 @@ class SystemsTest {
     @Test fun moonRewardsGrowWithTheLevel() {
         val base=run(3).copy(hulls=1,hullsMax=2,funds=4,phase=Phase.MOON,orbit=null,modules=listOf(Owned(1,"taschenrechner")))
         fun at(level:Int,moon:Moon):Voyage {
-            val v=(1..9).flatMap { s->(0..30).map { base.copy(system=s,stop=it) } }.first { it.moonHere.level==level }
+            val v=(1..9).flatMap { s->(0..30).map { base.copy(system=s,stop=it) } }.first { it.moonHere.level==level && !it.moonHere.game.scored }
             return v.copy(moon=moon)
         }
         for(l in 1..3) {

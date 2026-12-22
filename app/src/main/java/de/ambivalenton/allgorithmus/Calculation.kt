@@ -96,12 +96,15 @@ private class Calculation(private val input:String) {
     }
 }
 
+/** Whether [value] needs no rounding. A division like 400 ÷ 600 × 60 leaves a remainder beyond any visible digit. */
+internal fun isExact(value:BigDecimal,decimals:Int)=(value.setScale(decimals,RoundingMode.HALF_UP)-value).abs()<=BigDecimal("1E-20")
+
 /** Never show an equality sign next to an approximation. Keep extra digits for a wrong answer. */
 internal fun calculationResult(value:BigDecimal,decimals:Int):String {
     val rounded=value.setScale(decimals,RoundingMode.HALF_UP)
     val raw=String.format(java.util.Locale.GERMANY,"%,.${decimals}f",rounded)
     val shown=if(decimals==0)raw else raw.trimEnd('0').trimEnd(',')
-    return (if(rounded.compareTo(value)==0)" = " else " ≈ ")+shown
+    return (if(isExact(value,decimals))" = " else " ≈ ")+shown
 }
 
 /** The model calculation supplies the displayed solution and the reference value for every numeric exercise. */
@@ -118,7 +121,10 @@ data class FigureAsk(
     override val solution:String=buildString {
         if(explanation.isNotBlank())append("$explanation\n")
         append(formula)
-        append(calculationResult(reference,decimals))
+        val result=calculationResult(reference,decimals)
+        append(result)
+        // Amounts end with cents: 12,50 €, not 12,5 €.
+        if(unit=="€" && result.substringAfter(',',"").length==1)append("0")
         if(unit.isNotBlank())append(" $unit")
     }
 
