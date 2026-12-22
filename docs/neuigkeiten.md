@@ -2,6 +2,10 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.5
+
+- **Navigation:** Die Kapsel ist sofort da, wo du hintippst. Sie bewegt sich wie eine Flüssigkeit: Unterwegs zieht sie sich in die Länge und wölbt die Pille, beim Ankommen staucht sie sich und federt zurück.
+
 ## 1.1.9.4
 
 - **Ergebnisse:** Der neue Reiter neben „Quiz“ sammelt alles, was du erreicht hast: Prüfungsvorbereitung, Gedächtnis und Reisen. Ganz oben liegt das Lexikon. Der Bordcomputer enthält nur noch Einstellungen und Fragenpakete.

@@ -1445,6 +1445,24 @@ class FlowTest {
         render("Schmal-Gedaechtnis")
     }
 
+    /** The drop in the dock swells the pill around it and has arrived after a third of a second. */
+    @Test fun dockFlowsLikeALiquid() {
+        settle()
+        val tab=ui.onNode(hasText("Ergebnisse") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
+        val box=tab.fetchSemanticsNode().boundsInRoot
+        ui.mainClock.autoAdvance=false
+        tab.performClick()
+        for(i in 0..13) {
+            ui.mainClock.advanceTimeBy(32)
+            render("Dock-%02d".format(i))
+        }
+        ui.mainClock.autoAdvance=true
+        settle()
+        tab.assertIsSelected()
+        render("Dock-ruhig")
+        check(box==tab.fetchSemanticsNode().boundsInRoot)
+    }
+
     @Test fun glossaryFindsEveryTerm() {
         settle()
         val terms=concepts(vm.mind.bank)
