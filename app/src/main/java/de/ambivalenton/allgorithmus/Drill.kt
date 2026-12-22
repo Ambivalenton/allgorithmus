@@ -112,8 +112,7 @@ private val light @Composable get()=Night.luminance()>.5f
             AnimatedVisibility(f!=f.reset(),enter=scaleIn(spring(.5f,400f))+fadeIn()+expandHorizontally(),exit=scaleOut()+fadeOut()+shrinkHorizontally()) {
                 Knob(20,"Auswahl zurücksetzen") { vm.tune(f.reset()) }
             }
-            Knob(G.SEARCH,"Lexikon",Sea) { vm.glossary=true }
-            Knob(2,"Bordcomputer",Iris) { vm.profilePage=0;lab() }
+            Knob(17,"Bordcomputer") { vm.profilePage=0;lab() }
         }
         // The middle gives way first when the text is large: descriptions, then the details of the quick round, then
         // the height of the rows. The filter keys and the start key always keep their full size.
@@ -539,7 +538,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
                                 .clickable(enabled=!vm.busy,role=Role.Button) { close();vm.rehearse(area) }
                                 .testTag("rehearsal-${area.name}").padding(12.dp)) {
                                 val o=outlook.first { it.area==area }
-                                Tank(if(o.known)o.points/100f else .06f,area.tone,Modifier.size(42.dp),line=PASS/100f,seed=area.ordinal,delay=120*area.ordinal)
+                                Tank(if(o.known)o.points/100f else .06f,area.tone,Modifier.size(42.dp),seed=area.ordinal,delay=120*area.ordinal)
                                 Column(Modifier.weight(1f)) {
                                     Title(area.title,15)
                                     Copy("${area.minutes} Minuten · ${area.text}",size=12)

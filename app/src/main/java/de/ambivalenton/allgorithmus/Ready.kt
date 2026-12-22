@@ -31,55 +31,57 @@ internal val Rehearsal.tone get()=Color(when(this) {
 })
 
 /** Readiness for the final exam: four glasses with the points to expect, the dates and the project talk. */
-@Composable internal fun Readiness(vm:Cabin,close:()->Unit) {
-    val mind=vm.mind
+@Composable internal fun Readiness(vm:Cabin,report:Report?) {
     val meta=vm.state.meta
-    val outlook=remember(mind,meta.ap1,meta.ap2) { mind.outlook(System.currentTimeMillis(),vm.goals) }
     val day=countdown(meta,rememberToday())
-    Title(if(outlook.none { it.known })"Wie bereit bist du?" else "So bereit bist du",24)
-    Copy(if(day!=null)"Punkte, die du am Prüfungstag erwarten kannst. Ab $PASS bestanden." else "Punkte, die du heute erwarten kannst. Ab $PASS bestanden.",size=14)
-    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { outlook.forEachIndexed { i,o-> Forecast(vm,o,i,Modifier.weight(1f),close) } }
+    Label(if(day!=null)"Erwartete Punkte am Prüfungstag" else "Erwartete Punkte heute",Haze)
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { Rehearsal.entries.forEachIndexed { i,area->
+        Forecast(vm,area,report?.outlook?.firstOrNull { it.area==area },i,Modifier.weight(1f))
+    } }
     Tile {
         ExamDate("AP1",meta.ap1){d->vm.meta { it.copy(ap1=d) }}
         ExamDate("AP2",meta.ap2){d->vm.meta { it.copy(ap2=d) }}
-        Copy("Mit Termin plant die App jede Wiederholung auf diesen Tag.",size=12)
     }
     Tile {
         Label("So zählt die Abschlussprüfung",Haze)
         Weights()
     }
-    Trainer(vm,close)
+    Trainer(vm)
 }
 
 /** One glass. A tap lets it grow into a bubble with the weakest topics and the rehearsal. */
-@Composable private fun Forecast(vm:Cabin,o:Outlook,index:Int,modifier:Modifier,close:()->Unit) {
+@Composable private fun Forecast(vm:Cabin,area:Rehearsal,o:Outlook?,index:Int,modifier:Modifier) {
     val bubbles=LocalBubbles.current
     val anchor=rememberAnchor()
-    val key="outlook-${o.area.name}"
-    val colors=remember(o.area) { mediumColors(o.area.tone) }
-    val sheets=vm.state.meta.sheets.filter { it.area==o.area.name }.takeLast(5)
+    val key="outlook-${area.name}"
+    val colors=remember(area) { mediumColors(area.tone) }
+    val sheets=vm.state.meta.sheets.filter { it.area==area.name }.takeLast(5)
     val fx=LocalSound.current
-    val points=if(o.known)"${o.points}" else "?"
+    val known=o?.known==true
+    val level=if(known)o!!.points/100f else .06f
+    val label:@Composable ()->Unit={
+        Text(if(known)"${o!!.points}" else if(o==null)"" else "?",color=NebulaInk,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Black,fontSize=24.sp)
+    }
+    // The glass itself rides along with its bubble, so it is the glass that opens and the glass that comes back.
+    val glass:@Composable ()->Unit={ Tank(level,area.tone,Modifier.fillMaxSize(),seed=index,filled=true) { label() } }
     Column(modifier,horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        Tank(if(o.known)o.points/100f else .06f,o.area.tone,Modifier.fillMaxWidth().aspectRatio(1f).anchor(anchor,key).testTag(key)
-            .semantics(mergeDescendants=true) { role=Role.Button;contentDescription=o.area.title+": "+if(o.known)"${o.points} Punkte erwartet" else "noch zu wenig Antworten" },
-            line=PASS/100f,seed=index,delay=index*110,click={
+        Tank(level,area.tone,Modifier.fillMaxWidth().aspectRatio(1f).anchor(anchor,key).testTag(key)
+            .semantics(mergeDescendants=true) { role=Role.Button;contentDescription=area.title+": "+if(known)"${o!!.points} Punkte erwartet" else "noch zu wenig Antworten" },
+            seed=index,delay=index*110,click={
                 fx.cue(Cue.TAP)
-                bubbles?.fromRounded(key,anchor,colors,40.dp,o.area.title,null) { shut->
+                if(o!=null)bubbles?.fromRounded(key,anchor,colors,200.dp,area.title,glass) { shut->
                     if(o.known) {
                         BubbleText("${o.seen} von ${o.total} Themen kennst du schon.")
                         BubbleText("Hier holst du am meisten",13,NebulaInk.copy(.8f),FontWeight.SemiBold)
                         for(t in o.weak.take(3))TopicBar(t.title,t.share) {
-                            shut();vm.tune(vm.filter.reset().copy(modules=setOf(t.module)));vm.page=1;close()
+                            shut();vm.tune(vm.filter.reset().copy(modules=setOf(t.module)));vm.page=1
                         }
                     } else BubbleText("Noch ${Outlook.EVIDENCE-o.answers} Antworten aus diesem Bereich, dann steht hier deine Prognose.")
                     if(sheets.isNotEmpty())BubbleText("Letzte Proben: "+sheets.joinToString(" · ") { "${it.points}" },14)
-                    Action("Probe · ${o.area.minutes} Min",!vm.busy,o.area.tone,23,Modifier.testTag("start-${o.area.name}")) { shut();vm.page=1;close();vm.rehearse(o.area) }
+                    Action("Probe · ${area.minutes} Min",!vm.busy,area.tone,23,Modifier.testTag("start-${area.name}")) { shut();vm.rehearse(area) }
                 }
-            }) {
-            Text(points,color=NebulaInk,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Black,fontSize=24.sp)
-        }
-        androidx.compose.foundation.text.BasicText(o.area.short,style=TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp,textAlign=TextAlign.Center),
+            }) { label() }
+        androidx.compose.foundation.text.BasicText(area.short,style=TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp,textAlign=TextAlign.Center),
             maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(5.sp,13.sp,.25.sp))
     }
 }
@@ -107,7 +109,8 @@ internal val Rehearsal.tone get()=Color(when(this) {
         parts.forEachIndexed { i,(_,share,tone)->
             Box(Modifier.weight(share.toFloat()).fillMaxHeight().nebula(remember(tone) { mediumColors(tone) },true,.85f,veil=.12f,amp=.8.dp,corner=9.dp,glow=false,seed=i*13+3),
                 contentAlignment=Alignment.Center) {
-                Text("$share %",color=NebulaInk,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Bold,fontSize=10.sp,lineHeight=12.sp,maxLines=1,softWrap=false)
+                androidx.compose.foundation.text.BasicText("$share %",Modifier.padding(horizontal=3.dp),style=numerals.copy(color=NebulaInk,shadow=NebulaShadow,fontWeight=FontWeight.Bold,fontSize=10.sp,lineHeight=12.sp),
+                    maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(5.sp,10.sp,.25.sp))
             }
         }
     }
@@ -146,7 +149,7 @@ private val trainerQuestions=listOf(
     "Wie haben Sie das Ergebnis „%4\$s“ übergeben: Schulung, Dokumentation, Abnahme?",
     "Was würden Sie heute anders machen, und was haben Sie dabei gelernt?")
 /** Preparation for the oral exam on the company project. */
-@Composable private fun Trainer(vm:Cabin,close:()->Unit) {
+@Composable private fun Trainer(vm:Cabin) {
     val project=vm.state.meta.project
     var title by rememberSaveable { mutableStateOf(project.title) }
     var goal by rememberSaveable { mutableStateOf(project.goal) }
@@ -172,6 +175,6 @@ private val trainerQuestions=listOf(
             Copy("Antworte laut und begründe deine Entscheidungen.",size=12)
         }
         val talk=remember(vm.mind) { vm.mind.bank.filter { it.module=="D05" }.map { it.topic }.toSet() }
-        if(talk.isNotEmpty())OutlinedButton({vm.filter=Filter(topics=talk);vm.page=1;close()},Modifier.fillMaxWidth()){Text("Kommissionsfragen im Quiz üben")}
+        if(talk.isNotEmpty())OutlinedButton({vm.filter=Filter(topics=talk);vm.page=1},Modifier.fillMaxWidth()){Text("Kommissionsfragen im Quiz üben")}
     }
 }

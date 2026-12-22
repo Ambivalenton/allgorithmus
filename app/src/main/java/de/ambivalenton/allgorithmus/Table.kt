@@ -115,12 +115,14 @@ fun fieldTitle(f:Int)=when(f) {
         Funds(v.funds,v)
     }
 }
+/** Whether the tip [key] is still to be shown. */
+private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tutorial==true || s.meta.runs<=2)
 /**
  * Ada's short tip during the first flights: her face, one sentence and a close key on a quiet, evenly rounded panel.
  * It disappears for good once dismissed.
  */
 @Composable fun AdaHint(s:Save,v:Voyage?,key:String,text:String,vm:Cabin) {
-    val show=key !in s.meta.hints && (v?.tutorial==true || s.meta.runs<=2)
+    val show=hinting(s,v,key)
     AnimatedVisibility(show,enter=expandVertically(spring(.8f,400f))+fadeIn(),exit=shrinkVertically()+fadeOut()) {
         val shape=RoundedCornerShape(16.dp)
         Row(Modifier.fillMaxWidth().clip(shape).background(Panel.copy(.72f)).border(1.dp,Milk.copy(.08f),shape)
@@ -305,7 +307,8 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
  * One card of the hand. [room] is the part of the card that stays visible in the fan; the face lays out its text
  * only there, so no word ever disappears under the neighbouring card.
  */
-@Composable fun GameCard(card:Card,q:Exercise?,printed:Pair<Int,Int>,selected:Boolean,locked:Boolean,modifier:Modifier,room:Dp=Dp.Unspecified,strip:Boolean=false) {
+@Composable fun GameCard(card:Card,q:Exercise?,printed:Pair<Int,Int>,selected:Boolean,locked:Boolean,modifier:Modifier,room:Dp=Dp.Unspecified,strip:Boolean=false,
+    gain:Double=1.0,lifted:Color?=null) {
     val color=formatTint(card.format)
     val shape=RoundedCornerShape(14.dp)
     val ring=editionBrush(card.edition)
@@ -351,10 +354,10 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             Box(Modifier.fillMaxWidth()) {
                 // Only the points the card is worth, energy times multiplier already worked out. The raised card names the unit.
                 val rush=card.format==Format.RUSH
-                val points=(if(rush)printed.first-card.energy+Format.RUSH.energy else printed.first)*printed.second
+                val points=(if(rush)printed.first-card.energy+Format.RUSH.energy else printed.first)*printed.second*gain
                 // One line that shrinks to fit: with a large system font "60 Punkte" must not wrap and lose its unit.
-                BasicText((if(rush && selected)"ab " else "")+number(points.toDouble())+(if(selected)" Punkte" else if(rush)"+" else ""),Modifier.align(Alignment.Center).testTag("points"),
-                    numerals.merge(TextStyle(color=Milk,fontSize=if(selected)13.sp else 12.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)),
+                BasicText((if(rush && selected)"ab " else "")+number(kotlin.math.floor(points))+(if(selected)" Punkte" else if(rush)"+" else ""),Modifier.align(Alignment.Center).testTag("points"),
+                    numerals.merge(TextStyle(color=lifted?.let { if(Night.luminance()>.5f)lerp(it,Color.Black,.5f) else lerp(it,Color.White,.25f) } ?: Milk,fontSize=if(selected)13.sp else 12.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center)),
                     maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(7.sp,if(selected)13.sp else 12.sp,.5.sp))
                 Row(Modifier.align(Alignment.CenterEnd)) {
                     if(card.peek)Glyph(G.EYE,Sea,Modifier.size(13.dp))
@@ -393,10 +396,13 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 val lift by animateDpAsState(if(active)0.dp else 28.dp+(abs(centre)*abs(centre)*3).dp,spring(.55f,320f),label="Anheben")
                 val x by animateDpAsState(start+step*i,spring(.8f,380f),label="Lage")
                 val printed=remember(card,v.stars,q) { if(q==null)0 to 0 else v.printed(card,q,vm.stars[q.field] ?: 0) }
+                // Points the pilot's power lifts are printed in the pilot's colour.
+                val gain=if(q==null)1.0 else v.crewFactor(card,q)
+                val lifted=if(q!=null && v.crewLifts(card,q))pilotTint[v.pilot.ordinal] else null
                 val locked=project && i>0
                 // A card lies under its right neighbour; only its left strip shows. The chosen and the last card are whole.
                 val room=if(active || i==n-1)width else min(width,step)
-                GameCard(card,q,printed,active,locked,room=room,strip=room<width,modifier=Modifier.zIndex(if(active)10f else i.toFloat()).offset { IntOffset(x.roundToPx(),lift.roundToPx()) }
+                GameCard(card,q,printed,active,locked,room=room,strip=room<width,gain=gain,lifted=lifted,modifier=Modifier.zIndex(if(active)10f else i.toFloat()).offset { IntOffset(x.roundToPx(),lift.roundToPx()) }
                     .size(width,height).graphicsLayer {
                         val d=deal.value
                         translationY=(1-d)*320.dp.toPx()
@@ -410,7 +416,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                     .testTag("card-$i")
                     .semantics {
                         this.selected=active
-                        contentDescription="${card.format.title}, ${q?.subject}, Lernfeld ${q?.field}, ${q?.topic}, ${printed.first*printed.second} Punkte"+
+                        contentDescription="${card.format.title}, ${q?.subject}, Lernfeld ${q?.field}, ${q?.topic}, ${(printed.first*printed.second*gain).toInt()} Punkte"+
                             (if(card.seal!=Seal.NONE)", Siegel ${card.seal.title}" else "")+(if(locked)", gesperrt" else "")
                     }
                     .clickable(enabled=!locked) { fx.cue(Cue.TAP);select(card.uid) })
@@ -648,6 +654,31 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     }
 }
 
+/** The mistakes that are still caught, as a badge like lives and Funken. A tap says who catches them. */
+@Composable private fun ShieldBadge(shields:List<String>) {
+    InfoBadge("shields",Sea,"Fängt ${counted(shields.size,"Fehler","Fehler")} ab: ${shields.joinToString()}","Schild",info={
+        BubbleText(shields.joinToString(),17,weight=FontWeight.SemiBold)
+        BubbleText(if(shields.size==1)"Fängt den nächsten Fehler ab. Deine Serie bleibt." else "Fangen die nächsten ${shields.size} Fehler ab. Deine Serie bleibt.")
+    }) {
+        Glyph(G.SHIELD,NebulaInk,Modifier.size(18.dp))
+        if(shields.size>1)Text("${shields.size}",color=NebulaInk,style=numerals,fontWeight=FontWeight.Bold,fontSize=14.sp)
+    }
+}
+
+/**
+ * The [stage] at the top, always in the same place, and [below] along the lower edge of the viewport. The lower part
+ * may cover the stage down to [foot], where only the planet fades out; if that is not enough, the page scrolls.
+ */
+@Composable private fun StageColumn(viewport:Dp,foot:Dp,stage:@Composable ()->Unit,below:@Composable ColumnScope.()->Unit) {
+    Layout(contents=listOf(stage,{ Column(verticalArrangement=Arrangement.spacedBy(10.dp),content=below) })) { (scene,rest),constraints->
+        val free=constraints.copy(minHeight=0,maxHeight=Constraints.Infinity)
+        val top=scene.first().measure(free)
+        val low=rest.first().measure(free)
+        val y=maxOf(viewport.roundToPx()-low.height,foot.roundToPx())
+        layout(constraints.maxWidth,maxOf(viewport.roundToPx(),y+low.height)) { top.place(0,0);low.place(0,y) }
+    }
+}
+
 @Composable fun Table(vm:Cabin,s:Save,v:Voyage,lab:()->Unit) {
     val f=v.fight ?: return
     var board by remember { mutableStateOf(false) }
@@ -662,21 +693,21 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val rival=rivalOf(f.rival)
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         VoyageBar(v){board=true}
-        // The stage with the pilot on the planet takes the room the rest of the table leaves.
+        // The stage stands still at the top; what the table has to say gathers at the bottom, over the fading planet.
         BoxWithConstraints(Modifier.weight(1f)) {
+        val frame=StageFrame(maxWidth,maxHeight,LocalDensity.current.fontScale)
         val viewport=maxHeight
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-          SkyColumn(viewport,10.dp,196.dp,320.dp,above={},sky={ FightStage(v,f,Modifier.fillMaxSize()) },below={
-            if(rival!=null && f.played.isEmpty())Copy("„${rival.quote}“",Haze,14)
+          StageColumn(viewport,frame.foot,{ FightStage(v,f,frame,selected) }) {
+            if(rival!=null && f.played.isEmpty() && !hinting(s,v,"table"))Copy("„${rival.quote}“",Haze,14)
             AdaHint(s,v,"table","Spiele Karten, bis du das Ziel erreichst.",vm)
             // In a fight only the modules that act are shown; free slots matter in the shop.
-            if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false)
-            ToolShelf(vm,v,selected,true)
-            if(f.shields.isNotEmpty())Line {
-                Glyph(G.SHIELD,Sea,Modifier.size(18.dp))
-                Copy("Fängt einen Fehler ab: "+f.shields.joinToString(),Sea,13)
+            if(v.modules.isNotEmpty() || f.shields.isNotEmpty())Line {
+                Box(Modifier.weight(1f)) { if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false) }
+                if(f.shields.isNotEmpty())ShieldBadge(f.shields)
             }
-          })
+            ToolShelf(vm,v,selected,true)
+          }
         }
         }
         if(f.active>=0) {
@@ -692,8 +723,10 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Line {
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
                         Label(card.format.title+(if(q.kind==Kind.RUSH)"" else " · "+q.levelName),formatTint(card.format))
-                        Text(if(q.kind==Kind.RUSH)q.subject else q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,lineHeight=19.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
-                        Text(if(card.seal!=Seal.NONE)card.seal.hint else if(q.kind==Kind.RUSH)q.prompt else q.subject,color=Haze,fontSize=12.5.sp,lineHeight=16.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        // Always one line for the topic and two for the hint: the table must not jump from card to card.
+                        BasicText(if(q.kind==Kind.RUSH)q.subject else q.topic,style=TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,lineHeight=19.sp),
+                            maxLines=1,overflow=TextOverflow.Ellipsis,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(10.sp,15.sp,.5.sp))
+                        Text(if(card.seal!=Seal.NONE)card.seal.hint else if(q.kind==Kind.RUSH)q.prompt else q.subject,color=Haze,fontSize=12.5.sp,lineHeight=16.sp,minLines=2,maxLines=2,overflow=TextOverflow.Ellipsis)
                     }
                     if(v.ping && q.kind!=Kind.RUSH) {
                         val p=remember(card.uid,vm.mind) { vm.mind.forecast(q,System.currentTimeMillis(),card.format.typed).mix }
@@ -741,6 +774,9 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                     Copy(prize.title+(if(o.rival==SINGULARITY_ID)" mit legendären Modulen" else "")+" · im Shop",Milk,14)
                 }
             }
+        }
+        o.tool?.let { tool->
+            Line { Glyph(tool.glyph,Sea); Copy("Kernel hat etwas gefunden: ${tool.title}",Milk,modifier=Modifier.weight(1f)) }
         }
         if(o.items.isNotEmpty())Tile {
             Label("Abrechnung",Haze)

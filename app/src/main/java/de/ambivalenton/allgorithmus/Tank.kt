@@ -23,17 +23,18 @@ import kotlin.math.*
 /**
  * A round glass filled with living liquid up to [level]. It fills up when it appears, sloshes when its level changes
  * or a finger touches it, and small bubbles rise in it. [line] marks a level to reach, such as the points to pass.
+ * [filled] starts at the level at once, for a picture of a glass that is already standing there.
  */
-@Composable internal fun Tank(level:Float,tone:Color,modifier:Modifier=Modifier,line:Float=-1f,seed:Int=0,delay:Int=0,
+@Composable internal fun Tank(level:Float,tone:Color,modifier:Modifier=Modifier,line:Float=-1f,seed:Int=0,delay:Int=0,filled:Boolean=false,
                                click:(()->Unit)?=null,content:@Composable BoxScope.()->Unit={}) {
     val calm=LocalCalm.current
     val clock=LocalNebula.current
     val scope=rememberCoroutineScope()
-    val fill=remember { Animatable(if(calm)level else 0f) }
+    val fill=remember { Animatable(if(calm || filled)level else 0f) }
     val kick=remember { Animatable(0f) }
     LaunchedEffect(level,calm) {
         if(calm){ fill.snapTo(level);return@LaunchedEffect }
-        kotlinx.coroutines.delay(delay.toLong())
+        if(!filled)kotlinx.coroutines.delay(delay.toLong())
         fill.animateTo(level,spring(.55f,38f,visibilityThreshold=.001f))
     }
     val source=remember { MutableInteractionSource() }

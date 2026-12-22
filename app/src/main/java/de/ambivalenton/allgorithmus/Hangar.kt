@@ -44,10 +44,9 @@ private val RocketSpill=88.dp
     val accent=pilotTint[current]
     val back=(current-1).mod(Pilot.entries.size)
     val next=(current+1)%Pilot.entries.size
-    var log by rememberSaveable { mutableStateOf(false) }
-    if(log)Logbook(vm,s,today,lab) { log=false }
-    // One screen: crew on the stage, choice of crew and flight below, the start key at the bottom. Records, ranking
-    // and the guide live in the logbook.
+    var guide by rememberSaveable { mutableStateOf(false) }
+    if(guide)Guide { guide=false }
+    // One screen: crew on the stage, choice of crew and flight below, the start key at the bottom.
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Line {
             AllgorithmusMark()
@@ -55,9 +54,8 @@ private val RocketSpill=88.dp
                 Title("Allgorithmus",18)
                 Copy(countdown(meta,today)?.let { (name,days)->when(days) { 0L->"$name heute. Viel Erfolg!";1L->"$name morgen";else->"$name in $days Tagen" } } ?: "Lern-App für KDM",size=12)
             }
-            Knob(G.FLAG,"Logbuch: Rekorde, Rangliste und Anleitung"){log=true}
-            Knob(2,"Bordcomputer",Iris){vm.profilePage=0;lab()}
-            Knob(17,"Design und Bewegung"){vm.profilePage=3;lab()}
+            Knob(22,"So geht's"){guide=true}
+            Knob(17,"Bordcomputer"){vm.profilePage=0;lab()}
         }
         if(meta.notice.isNotBlank())Tile(tint=Honey.copy(.12f)) {
             Copy(meta.notice,Milk)
@@ -129,51 +127,33 @@ private val RocketSpill=88.dp
             }
         }
         Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy && open,accent,23){vm.launch(pilot,tour)}
-        if(!vm.hasGame)Copy("In diesem Build kannst du über das Lernprofil eigene Pakete ins Quiz laden.",size=12)
+        if(!vm.hasGame)Copy("In diesem Build kannst du über den Bordcomputer eigene Pakete ins Quiz laden.",size=12)
     }
 }
 
-/** Records, exam countdown, learning days, the local ranking and the guide to the journey, in one sheet. */
+/** The guide to the journey. */
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun Logbook(vm:Cabin,s:Save,today:Long,lab:()->Unit,close:()->Unit) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+@Composable private fun Guide(close:()->Unit) {
     ModalBottomSheet(onDismissRequest=close,containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).padding(bottom=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Title("Logbuch",22)
-            Segments(listOf(0,1),tab,{ if(it==0)"Rekorde" else "So geht's" },Iris) { tab=it }
-            Column(Modifier.fillMaxWidth().weight(1f,false).nestedScroll(SheetGuard).verticalScroll(rememberScrollState()),
-                verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                if(tab==0) {
-                    Records(s)
-                    countdown(s.meta,today)?.let { (name,days)->
-                        Line(Modifier.clickable { close();vm.profilePage=0;lab() }) {
-                            Glyph(G.CALENDAR,Volt)
-                            Column(Modifier.weight(1f)) {
-                                Text(if(days==0L)"$name ist heute" else "$name in $days Tagen",color=Volt,fontWeight=FontWeight.Bold,fontSize=16.sp)
-                            }
-                        }
-                    }
-                    DailyBadge(s){ close();vm.profilePage=0;lab() }
-                    Standings(s)
-                } else {
-                    HowTo()
-                }
-            }
+            Title("So geht's",22)
+            Column(Modifier.fillMaxWidth().weight(1f,false).nestedScroll(SheetGuard).verticalScroll(rememberScrollState())) { HowTo() }
         }
     }
 }
 
-/** Three records of all flights in one row. */
-@Composable private fun Records(s:Save) {
+/** Four records of all flights in one row. */
+@Composable internal fun Records(s:Save) {
     val m=s.meta
     Tile(pad=14) {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
             for((label,value,tone) in listOf(Triple("Weitestes System",if(m.endless>0)"${m.endless}" else "–",Iris),
                 Triple("Beste Karte",if(m.bestIgnition>0)short(m.bestIgnition) else "–",Honey),
-                Triple("Reisen","${m.runs}",Sea))) {
+                Triple("Längste Serie",if(m.bestStreak>0)"${m.bestStreak}" else "–",Flare),Triple("Reisen","${m.runs}",Sea))) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants=true){},horizontalAlignment=Alignment.CenterHorizontally) {
                     Digit(value,22,tone)
-                    Text(label,color=Haze,fontWeight=FontWeight.Medium,fontSize=12.sp,maxLines=1)
+                    BasicText(label,Modifier.padding(horizontal=3.dp),androidx.compose.ui.text.TextStyle(color=Haze,fontFamily=Prose,fontWeight=FontWeight.Medium,fontSize=12.sp),
+                        maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(6.sp,12.sp,.25.sp))
                 }
             }
         }

@@ -2,6 +2,20 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.4
+
+- **Ergebnisse:** Der neue Reiter neben „Quiz“ sammelt alles, was du erreicht hast: Prüfungsvorbereitung, Gedächtnis und Reisen. Ganz oben liegt das Lexikon. Der Bordcomputer enthält nur noch Einstellungen und Fragenpakete.
+- **Lexikon als Himmel:** Du scrollst durch frei verteilte Galaxien. Was in der Mitte liegt, kommt näher, neue tauchen unten auf, alte verblassen oben. Vorn liegt, was du am dringendsten üben solltest, danach alles Unberührte von A bis Z.
+- **Flüssiger:** Blasen kehren ohne Zwischenbild in ihr Element zurück. Seiten, Reiter und Menüs bewegen sich mit denselben weichen Federn, die Navigation folgt deinem Finger, und an vielen Stellen kommt ein feiner Tick dazu.
+- **Weniger Text:** Die Bestehensgrenze steht nicht mehr bei der Prognose.
+- **Kampfbildschirm:** Der Punktestand steht größer in der Mitte: Punkte, Ziel und Züge auf einen Blick. Figur und Rakete sind etwas kleiner, und nichts springt mehr, wenn du eine andere Karte wählst.
+- **Neue Fähigkeiten:** Alle Figuren außer Luna sind stärker und klarer. Bits eingetauschte Karten geben Multiplikator +3, Vega bekommt ×1,5 für ein anderes Fach, Nova +3 für getippte Antworten, Pixel ×2 für eine andere Fragenart. Kernel findet nach jedem Sieg ein Werkzeug, Otta bekommt nach jedem Sieg 2 Funken extra und mehr Zinsen. Karten, die davon profitieren, zeigen ihre Punkte in der Farbe der Figur.
+- **Mehr Leben auf der Bühne:** Jede Figur hat eine eigene Nummer und viele neue Bewegungen. Tippe sie ruhig mehrmals an.
+- **30 eigene Rivalen:** Jeder Stern hat jetzt sein eigenes Aussehen, vom Zylinder bis zu den Fangarmen.
+- **Lexikon mit 2.003 Begriffen:** 1.403 sind neu, von A wie Abfallhierarchie bis Z wie Zweite Normalform. Jeder hat eine Bedeutung, ein Beispiel und eine eigene Frage.
+- **120 neue Prüfungsaufgaben** zu Themen, die noch fehlten: Kalkulation rückwärts, Liquiditätsgrade, Darlehen, Abschreibungen, Buchungssätze, Werbekennzahlen, Kündigung und Aufhebungsvertrag, Beiträge, Rechtsformen und Arbeitsschutz.
+- **Aktuelles Recht:** Widerruf per Schaltfläche, längere Gewährleistung nach einer Reparatur, Kennzeichnung von KI-Videos und die Werte für 2027.
+
 ## 1.1.9.3
 
 - **Prüfungsprobe wie bei der IHK:** 40 Aufgaben in 90 Minuten (WiSo 60), 100 Punkte, eine Fallakte mit Unterlagen. Du kannst blättern und Antworten ändern. Lösungen und Note gibt es erst nach der Abgabe, danach übst du gezielt deine Fehler.
