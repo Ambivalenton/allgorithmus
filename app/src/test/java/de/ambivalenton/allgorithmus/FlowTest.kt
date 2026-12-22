@@ -368,7 +368,8 @@ class FlowTest {
         ui.onNodeWithTag("table-pilot").assertIsDisplayed()
 
         fun playShortCard():Pair<Round,Exercise> {
-            val card=vm.state.voyage!!.fight!!.hand.first { !vm.mind.byId.getValue(it.id).open }
+            // A quick round has a page of its own without the pilot.
+            val card=vm.state.voyage!!.fight!!.hand.first { c->vm.mind.byId.getValue(c.id).let { !it.open && it.kind!=Kind.RUSH } }
             step { play(card.uid) }
             val round=vm.state.round!!
             return round to vm.mind.byId.getValue(round.current!!)
