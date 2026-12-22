@@ -2,6 +2,13 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.4
+
+- **Kampfbildschirm:** Der Punktestand steht größer in der Mitte: Punkte, Ziel und Züge auf einen Blick. Figur und Rakete sind etwas kleiner, und nichts springt mehr, wenn du eine andere Karte wählst.
+- **Neue Fähigkeiten:** Alle Figuren außer Luna sind stärker und klarer. Bits eingetauschte Karten geben Multiplikator +3, Vega bekommt ×1,5 für ein anderes Fach, Nova +3 für getippte Antworten, Pixel ×2 für eine andere Fragenart. Kernel findet nach jedem Sieg ein Werkzeug, Otta bekommt nach jedem Sieg 2 Funken extra und mehr Zinsen. Karten, die davon profitieren, zeigen ihre Punkte in der Farbe der Figur.
+- **Mehr Leben auf der Bühne:** Jede Figur hat eine eigene Nummer und viele neue Bewegungen. Tippe sie ruhig mehrmals an.
+- **30 eigene Rivalen:** Jeder Stern hat jetzt sein eigenes Aussehen, vom Zylinder bis zu den Fangarmen.
+
 ## 1.1.9.3
 
 - **Prüfungsprobe wie bei der IHK:** 40 Aufgaben in 90 Minuten (WiSo 60), 100 Punkte, eine Fallakte mit Unterlagen. Du kannst blättern und Antworten ändern. Lösungen und Note gibt es erst nach der Abgabe, danach übst du gezielt deine Fehler.

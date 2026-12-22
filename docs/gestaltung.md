@@ -109,11 +109,19 @@ Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen unte
 ## Kampfbühne
 
 Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem die Rakete gelandet ist (`Stage.kt`):
-- **Gelandet:** Der Planet liegt stark vergrößert rechts als Horizont, die Rakete der Figur steht auf ihren Flossen daneben. Nach unten und zu den Texten links löst sich der Planet in den Himmel auf. Die Figur atmet, blinzelt, schaut sich um, läuft auf der Krümmung hin und her, springt, winkt und streckt sich. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
-- **Gasriese und Stern:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme über dem Gasriesen oder vor dem Stern, die Figur treibt an einem Kabel außerhalb der Rakete und schlägt vor Freude einen Salto.
-- **Reaktionen:** Nach einer richtigen Antwort jubelt sie mit beiden Armen und springt (bei Serien zweimal), nach einer falschen sackt sie zusammen und schaut zu Boden, verärgert zuckt sie mit den Schultern. Antippen lässt sie hüpfen, mit einem leichten Tick.
-- **Punkte als Tropfen:** Links neben dem Ziel wächst ein bunter, flüssiger Tropfen in einem dünnen, leicht atmenden Zielkreis. Jeder Gewinn füllt ihn federnd über die neue Größe hinaus und lässt ihn zurückschwingen; dabei leuchtet er auf und der Rand wackelt. Erst wenn er über den Kreis schwappt, ist das Ziel erreicht: Der Kreis wird honigfarben und bleibt als feine Linie im Tropfen sichtbar. Wachsen gibt einen leichten Tick, das Überschwappen einen kräftigen.
+- **Fester Platz:** Planet, Figur, Kreis und Zahlen hängen nur von der Bildschirmgröße ab (`StageFrame`), nie von der gewählten Karte. Die Beschreibung unter der Hand hat immer eine Zeile für das Thema und zwei für den Hinweis. Module, Zitat und Tipps sammeln sich am unteren Rand und dürfen nur den auslaufenden Planeten verdecken.
+- **Die Mitte gehört dem Punktestand:** links der Kreis, daneben groß die erreichten Punkte, darunter in Honig das Ziel mit Zielscheibe, dann die Züge als Tropfen. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
+- **Gelandet:** Der Planet liegt stark vergrößert rechts als Horizont, die Rakete der Figur steht auf ihren Flossen daneben. Nach unten und zu den Zahlen links löst sich der Planet in den Himmel auf. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
+- **Gasriese und Stern:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme, die Figur treibt an einem Kabel außerhalb der Rakete.
+- **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
+- **Reaktionen:** Freude und Enttäuschung haben je mehrere Varianten, die sich abwechseln. Antippen bringt jedes Mal etwas anderes, beim vierten Mal die eigene Nummer. Wird eine andere Karte gewählt, schaut die Figur kurz zur Hand.
+- **Die Fähigkeit ist zu sehen:** Lunas Schild ist eine dünne Blase, die beim abgefangenen Fehler platzt. Bei den anderen leuchtet die Figur in ihrer Farbe auf, wenn ihre Fähigkeit gewirkt hat, und Karten, die davon profitieren, zeigen ihre Punkte in dieser Farbe.
+- **Punkte als Tropfen:** Im dünnen, leicht atmenden Zielkreis wächst ein bunter, flüssiger Tropfen. Jeder Gewinn füllt ihn federnd über die neue Größe hinaus und lässt ihn zurückschwingen; dabei leuchtet er auf und der Rand wackelt. Erst wenn er über den Kreis schwappt, ist das Ziel erreicht: Der Kreis wird honigfarben und bleibt als feine Linie im Tropfen sichtbar. Wachsen gibt einen leichten Tick, das Überschwappen einen kräftigen.
 - Mit **Bewegung reduzieren** steht alles still: Figur in Ruhe, Tropfen sofort in seiner Größe.
+
+## Rivalen
+
+Alle Rivalen sind dieselbe Art Wesen: ein Stern in der Farbe seines Fachs mit Visier, grimmigem Blick und dem Zeichen seines Berufs auf der Stirn. Unterschieden werden sie in `Bosses.kt` durch fünf Dinge: Strahlenkranz (acht Formen), Oberfläche, Blick, Mund und ein Stück, das zum Namen passt, etwa Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake oder Bärenohren für den Abschreibär. Keine zwei haben dieselbe Mischung. Das Zeichen auf der Stirn bleibt immer frei. Die Prüfungskommission behält ihr Gesicht mit Ring.
 
 ## Raketen
 
