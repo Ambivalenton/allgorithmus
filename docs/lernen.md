@@ -31,7 +31,7 @@ Eine Probe besteht wie die echte Prüfung aus 100 Punkten in 90 Minuten (WiSo: 6
 
 ## Prognose der Prüfungspunkte
 
-Im Bordcomputer unter **Prüfung** steht für jeden der vier schriftlichen Bereiche, wie viele Punkte am Prüfungstag zu erwarten sind (ohne Termin: heute). Ab 25 Antworten aus dem Bereich rechnet die App so:
+Unter **Ergebnisse** → **Prüfung** steht für jeden der vier schriftlichen Bereiche, wie viele Punkte am Prüfungstag zu erwarten sind (ohne Termin: heute). Ab 25 Antworten aus dem Bereich rechnet die App so:
 
 - Aus den Antworten im Bereich schätzt sie ein Niveau, die letzten Antworten zählen am meisten. Viele Antworten im selben Modul sagen wenig über die anderen und zählen deshalb für den Bereich weniger.
 - Jedes Lernmodul bekommt ein eigenes Niveau. Mit wenigen Antworten lehnt es sich an das des Bereichs an.
@@ -103,7 +103,7 @@ Grenzen: Das ist der Beleg aus einem Modell, keine Studie mit Menschen. Die Ante
 
 ## Fragenpakete
 
-1. Im Bordcomputer unter **Pakete** Fächer und Anzahl wählen. Der Text für die KI verbindet den Fachkontext mit den Schwachpunkten und einer Formatvorgabe.
+1. Im Bordcomputer unter **Fragenpakete** Fächer und Anzahl wählen. Der Text für die KI verbindet den Fachkontext mit den Schwachpunkten und einer Formatvorgabe.
 2. Den Text kopieren und in der gewählten KI verwenden. Der Nutzer entscheidet über die externe Weitergabe. Das Gerät lädt kein Sprachmodell und versendet keine Daten.
 3. Die Antwort als UTF-8-Markdown öffnen oder als Text einfügen. [beispiel.md](beispiel.md) ist eine vollständige Testdatei.
 4. Die App akzeptiert maximal 512 KiB und 100 Aufgaben pro Paket. Sie prüft Felder, Musterlösung, Optionsbezug und Dubletten. Bei Formatfehlern bleibt der Import gesperrt. Doppelte Aufgaben werden ausgefiltert. Das Dateiformat erlaubt keine Ausführung von Skripten.

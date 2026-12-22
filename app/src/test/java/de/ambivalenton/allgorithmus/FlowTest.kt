@@ -39,6 +39,16 @@ class FlowTest {
         }
         ui.waitForIdle()
     }
+    /** Opens the results from the dock and waits until they are counted. */
+    private fun results() {
+        ui.onNode(hasText("Ergebnisse") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performClick()
+        settle()
+        counted()
+    }
+    private fun counted() {
+        ui.waitUntil(20000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();vm.report?.mind===vm.mind }
+        settle()
+    }
     private fun step(block:Cabin.()->Unit) {
         val m=vm
         ui.runOnIdle { m.block() }
@@ -1061,11 +1071,11 @@ class FlowTest {
         val old=org.json.JSONObject(Save(voyage(4,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)).json()).apply { remove("look") }
         val fallback=decode(old.toString())
         check(fallback.look==Look.DARK && fallback.voyage?.seed==4)
-        ui.onNodeWithContentDescription("Design und Bewegung").performClick()
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
         ui.onNodeWithText("AMOLED").assertIsDisplayed()
         render("Design")
-        ui.onNodeWithContentDescription("Profil schließen").performClick()
+        ui.onNodeWithContentDescription("Bordcomputer schließen").performClick()
         settle()
         ui.onNodeWithText("Quiz").performClick()
         settle()
@@ -1087,7 +1097,7 @@ class FlowTest {
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
     fun helpIsAvailableInSettingsAndDuringTravel() {
         settle()
-        ui.onNodeWithContentDescription("Design und Bewegung").performClick()
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
         tap("Impressum & Hilfe")
         ui.onNodeWithText("Ein Projekt von Erik ambivalenton").assertIsDisplayed()
@@ -1095,7 +1105,7 @@ class FlowTest {
         ui.onNodeWithText("keine Garantie",substring=true).assertExists()
         ui.onNodeWithText("Unter „Quiz“",substring=true).performScrollTo().assertIsDisplayed()
         tap("Verstanden")
-        ui.onNodeWithContentDescription("Profil schließen").performClick()
+        ui.onNodeWithContentDescription("Bordcomputer schließen").performClick()
         settle()
         step { launch(Pilot.LUNA,Tour.ENDLESS) }
         val runId=vm.state.voyage!!.id
@@ -1112,7 +1122,7 @@ class FlowTest {
         tap("Impressum & Hilfe")
         ui.onNodeWithText("Ein Projekt von Erik ambivalenton").assertIsDisplayed()
         tap("Verstanden")
-        ui.onNodeWithContentDescription("Profil schließen").performClick()
+        ui.onNodeWithContentDescription("Bordcomputer schließen").performClick()
         settle()
         check(vm.state.voyage!!.id==runId)
     }
@@ -1215,7 +1225,7 @@ class FlowTest {
             LearningReminder.set(ctx,false,1200)
             check(alarm.scheduledAlarms.size==first-1)
         } finally {LearningReminder.set(ctx,false,1200)}
-        ui.onNodeWithContentDescription("Design und Bewegung").performClick()
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
         tap("Haptik")
         tap("Effekttöne")
@@ -1348,22 +1358,61 @@ class FlowTest {
         renderSheet("Pruefungsprobe-Loesung")
         step { endQuiz() }
         step { meta { it.copy(ap1=java.time.LocalDate.now().toEpochDay()+43) } }
-        ui.onNodeWithContentDescription("Bordcomputer").performClick()
-        settle()
-        render("Profil")
-        ui.onAllNodesWithText("Prüfung").onFirst().performClick()
-        settle()
+        results()
+        // The pass mark says nothing about the real exam, so it stays out of the forecast.
+        ui.onNodeWithText("bestanden",substring=true).assertDoesNotExist()
         render("Pruefungsreife")
         tag("outlook-AP1")
         ui.onNodeWithText("Hier holst du am meisten").assertExists()
         render("Pruefungsreife-Blase")
-        ui.onNodeWithContentDescription("Schließen").performClick()
+        glassComesBack()
+        tap("Gedächtnis")
+        render("Gedaechtnis")
+        tap("Reisen")
+        render("Reisen")
+        // The quiz page next door keeps its own knob just off the screen.
+        val knobs=ui.onAllNodesWithContentDescription("Bordcomputer")
+        knobs[knobs.fetchSemanticsNodes().indexOfFirst { it.positionInRoot.x>=0f }].performClick()
         settle()
-        ui.onNodeWithText("Pakete").performClick()
+        render("Einstellungen")
+        ui.onNodeWithText("Fragenpakete").performClick()
         settle()
         ui.onNodeWithText("Neue Aufgaben von einer KI").assertExists()
         ui.onNodeWithTag("prompt-amount").assertExists()
         render("Pakete")
+    }
+
+    /**
+     * Closes the bubble of the first glass frame by frame. The glass has to be back in its place well before the bubble
+     * has come to rest: no other shape may stand there in between.
+     */
+    private fun glassComesBack() {
+        val box=ui.onNodeWithTag("outlook-AP1").fetchSemanticsNode().boundsInWindow
+        fun shot(name:String):Bitmap {
+            var out:Bitmap?=null
+            ui.runOnUiThread {
+                val view=ui.activity.window.decorView
+                out=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+            }
+            val folder=File("build/screens").also { it.mkdirs() }
+            File(folder,"$name.png").outputStream().use { out!!.compress(Bitmap.CompressFormat.PNG,100,it) }
+            return out!!
+        }
+        /** Bright pixels in the middle of the glass: the numeral. */
+        fun numeral(b:Bitmap)=(-24..24).sumOf { dx->(-16..16).count { dy->
+            val c=b.getPixel((box.center.x+dx).toInt(),(box.center.y+dy).toInt())
+            android.graphics.Color.red(c)>225 && android.graphics.Color.green(c)>225 && android.graphics.Color.blue(c)>215
+        } }
+        ui.mainClock.autoAdvance=false
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        val seen=ArrayList<Int>()
+        for(i in 0 until 14) { ui.mainClock.advanceTimeBy(48);seen+=numeral(shot("Glas-schliesst-${i.toString().padStart(2,'0')}")) }
+        ui.mainClock.autoAdvance=true
+        settle()
+        val rest=numeral(shot("Glas-geschlossen"))
+        check(rest>60){"$rest"}
+        val back=seen.indexOfFirst { it>rest/2 }
+        check(back in 0..8 && seen.drop(back+1).all { it>rest/2 }){"$seen / $rest"}
     }
 
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f)
@@ -1386,17 +1435,14 @@ class FlowTest {
         ui.onNodeWithText("Zum Quiz").assertIsDisplayed()
         render("Schmal-Ergebnis")
         step { endQuiz() }
-        ui.onNodeWithContentDescription("Lexikon").performClick()
-        settle()
+        results()
+        render("Schmal-Ergebnisse")
+        tag("glossary")
         render("Schmal-Lexikon")
         ui.onNodeWithContentDescription("Lexikon schließen").performClick()
         settle()
-        ui.onNodeWithContentDescription("Bordcomputer").performClick()
-        settle()
-        render("Schmal-Profil")
-        ui.onAllNodesWithText("Prüfung").onFirst().performClick()
-        settle()
-        render("Schmal-Pruefungsreife")
+        tap("Gedächtnis")
+        render("Schmal-Gedaechtnis")
     }
 
     @Test fun glossaryFindsEveryTerm() {
@@ -1404,11 +1450,40 @@ class FlowTest {
         val terms=concepts(vm.mind.bank)
         check(terms.size==600 && terms.all { it.meaning.length in 8..120 && it.term !in it.meaning.take(it.term.length+3) })
         check(terms.map { it.subject }.distinct().size==Subject.entries.size)
-        ui.onNodeWithText("Quiz").performClick()
-        settle()
-        ui.onNodeWithContentDescription("Lexikon").performClick()
-        settle()
+        // A few answers: these subjects come first, the ones without any answer follow from A to Z.
+        step {
+            val now=System.currentTimeMillis()
+            var m=mind
+            for((i,c) in terms.withIndex()) {
+                val some=when(c.subject) { "Software"->true;"Netzwerke"->i%2==0;"BWL"->i%7==0;else->false }
+                if(!some)continue
+                val q=m.bank.first { it.family==c.family }
+                for(k in 2 downTo 1) {
+                    val a=m.record(q,Grade(100),6000,!q.choice,false,"Quiz",now-k*2*DAY+i*1000L,3)
+                    ledger.write(state,listOf(a))
+                    m=m.after(a)
+                }
+            }
+        }
+        step { load() }
+        results()
+        render("Ergebnisse")
+        val order=vm.report!!.clusters
+        check(order.first().studied && order.map { it.studied }==order.map { it.studied }.sortedDescending())
+        check(order.filter { it.studied }.map { it.mastery.share }.let { it==it.sorted() })
+        check(order.filter { !it.studied }.map { it.subject.lowercase() }.let { it==it.sorted() } && order.count { !it.studied }==10)
+        tag("glossary")
         render("Lexikon")
+        // About five galaxies share the screen, wherever the map stands.
+        val names=order.map { it.subject }
+        fun visible()=names.count { ui.onNodeWithTag("galaxy-$it").isDisplayed() }
+        check(visible() in 4..7){"${visible()}"}
+        for((i,name) in listOf(names[4],names[8],names.last()).withIndex()) {
+            ui.onNodeWithTag("galaxy-$name").performScrollTo()
+            settle()
+            render("Lexikon-Flug-${i+1}")
+            check(visible() in 4..7){"$name ${visible()}"}
+        }
         tag("galaxy-Netzwerke")
         render("Lexikon-Fach")
         ui.onNodeWithText("Switch").performClick()

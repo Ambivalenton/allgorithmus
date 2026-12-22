@@ -162,16 +162,17 @@ private fun Typography.prose():Typography {
 
 @Composable fun ThemeChooser(vm:Cabin) {
     val current=vm.state.look
+    val fx=LocalSound.current
     Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
         for(pair in Look.entries.chunked(2))Line {
             for(style in pair) {
                 val demo=scheme(style)
                 val active=style==current
-                val radius by androidx.compose.animation.core.animateDpAsState(if(active)30.dp else 15.dp,label="Farbwahl")
+                val radius by androidx.compose.animation.core.animateDpAsState(if(active)30.dp else 15.dp,if(vm.state.calm)androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(.55f,420f),label="Farbwahl")
                 val shape=RoundedCornerShape(radius)
                 Column(Modifier.weight(1f).clip(shape).background(demo.background)
                     .border(if(active)2.dp else 1.dp,if(active)Iris else Haze.copy(.35f),shape)
-                    .semantics {selected=active}.clickable {vm.opt(look=style)}.padding(14.dp),
+                    .semantics {selected=active}.clickable { fx.cue(Cue.TAP);vm.opt(look=style) }.padding(14.dp),
                     verticalArrangement=Arrangement.spacedBy(9.dp)) {
                     Line {
                         Row(Modifier.weight(1f)) {
