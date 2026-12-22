@@ -52,6 +52,8 @@ private const val HUB=.13f
 internal class GalaxyArt(stars:FloatArray,tone:Color,val seed:Int) {
     val way=if(seed%2==0)1f else -1f
     val share=if(stars.isEmpty())0f else stars.sum()/stars.size
+    /** Many stars are drawn finer than few, so a full galaxy stays a galaxy and does not turn into a white patch. */
+    val grain=sqrt(70f/stars.size.coerceAtLeast(1)).coerceIn(.5f,1f)
     /** Places on the disc before turning, as x, y. New terms, fading ones and those that sit lie apart. */
     val dust:FloatArray
     val faint:FloatArray
@@ -150,7 +152,7 @@ internal fun DrawScope.galaxy(art:GalaxyArt,pen:StarPen,o:Offset,reach:Float,t:F
     val a=angle*PI.toFloat()/180f
     val m=floatArrayOf(reach*(cos(a)*cos(spin)-sin(a)*flat*sin(spin)),reach*(-cos(a)*sin(spin)-sin(a)*flat*cos(spin)),
         reach*(sin(a)*cos(spin)+cos(a)*flat*sin(spin)),reach*(-sin(a)*sin(spin)+cos(a)*flat*cos(spin)))
-    val unit=1.dp.toPx()
+    val unit=1.dp.toPx()*art.grain
     pen.dots(this,art.dust,o,m,dust.copy(.5f*power),1.7f*unit)
     pen.dots(this,art.faint,o,m,Color.White.copy(.62f*power),2.2f*unit)
     if(art.bright.isNotEmpty()) {

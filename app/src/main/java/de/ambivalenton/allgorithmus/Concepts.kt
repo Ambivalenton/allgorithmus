@@ -43,11 +43,10 @@ class Concept(val family:String,val term:String,val meaning:String,val example:S
     private val key=fold(term)
     private val words=fold("$meaning $example")
     /** Smaller fits better, null does not fit. */
-    fun rank(query:String):Int? {
-        val q=fold(query)
-        return when { q.isEmpty()->null;key==q->0;key.startsWith(q)->1;key.split(' ').any { it.startsWith(q) }->2;q in key->3;q.length>2 && q in words->4;else->null }
-    }
-    private companion object {
+    fun rank(query:String):Int?=match(fold(query))
+    /** The same for a query that is folded already, so a search through all terms folds it only once. */
+    internal fun match(q:String):Int?=when { q.isEmpty()->null;key==q->0;key.startsWith(q)->1;key.split(' ').any { it.startsWith(q) }->2;q in key->3;q.length>2 && q in words->4;else->null }
+    internal companion object {
         fun fold(s:String)=s.lowercase().replace("ä","ae").replace("ö","oe").replace("ü","ue").replace("ß","ss").trim()
     }
 }
@@ -98,7 +97,7 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
             when(place) {
                 ""->GalaxyField(report?.clusters.orEmpty(),scroll) { s,at-> fx.cue(Cue.OPEN);entry=at;subject=s }
                 "?"->{
-                    val hits=remember(query,all) { all.mapNotNull { c->c.rank(query)?.let { c to it } }.sortedWith(compareBy({ it.second },{ it.first.term })).take(40).map { it.first } }
+                    val hits=remember(query,all) { val q=Concept.fold(query);all.mapNotNull { c->c.match(q)?.let { c to it } }.sortedWith(compareBy({ it.second },{ it.first.term })).take(40).map { it.first } }
                     if(hits.isEmpty() && query.isNotBlank())Copy("Nichts gefunden.",Haze,15,Modifier.padding(horizontal=18.dp)) else Terms(vm,hits,light)
                 }
                 else->{
