@@ -14,16 +14,16 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.*
 import kotlin.random.Random
 
-private val artInk=Color(0xff1e1937)
-private val artLoft=Color(0xff292e4b)
+internal val artInk=Color(0xff1e1937)
+internal val artLoft=Color(0xff292e4b)
 internal val artMilk=Color(0xfff5f2ff)
 internal val artIris=Color(0xffc7b5ff)
-private val artSea=Color(0xff87f1d2)
+internal val artSea=Color(0xff87f1d2)
 internal val artHoney=Color(0xffffdc86)
-private val artRose=Color(0xffffacb0)
-private val artSky=Color(0xff94ceff)
-private val artPeach=Color(0xffffaf82)
-private val artLime=Color(0xffb9ec85)
+internal val artRose=Color(0xffffacb0)
+internal val artSky=Color(0xff94ceff)
+internal val artPeach=Color(0xffffaf82)
+internal val artLime=Color(0xffb9ec85)
 private val artpalette=listOf(artIris,artSea,artHoney,artSky,artRose,artPeach)
 internal val pilotTint=listOf(artIris,artSea,artHoney,artSky,artRose,artLime,artPeach)
 val LocalWave=staticCompositionLocalOf<State<Float>?> { null }
@@ -188,7 +188,6 @@ private val bitMouth="M43 52H46V54H54V52H57".shape()
 private val kernelMouth="M46 51Q50 56 54 52".shape()
 private val pixelMouth="M44 53Q51 56 57 50".shape()
 private val softSmile="M44 51Q50 57 56 51".shape()
-private val grimace="M45 54Q50 52 55 54".shape()
 private val happyBrow="M-4 1Q0 -6 4 1".shape()
 private val crescentWink="M-4 0Q0 3 4 0".shape()
 private val tailPath="M66 79Q91 86 87 69".shape()
@@ -797,21 +796,6 @@ private val crests=listOf(
     "M3 19V5L8 10L12 3L16 10L21 5V19ZM5 15H19",
     "M4 21H14M9 21V17M5 17H13M14 3L21 10M11 6L18 13M14.5 9.5L6 18"
 ).map { it.shape() }
-/** Unit outline of a rival's corona in a 100 × 100 box: a wobbly ring, a little different for every rival. */
-private val coronas=HashMap<Int,Path>()
-private fun corona(id:Int)=coronas.getOrPut(id) {
-    Path().apply {
-        for(i in 0..180) {
-            val theta=i*PI/90
-            val radius=40+(4+id%4)*cos(theta*(5+id%7))
-            val x=(50+radius*cos(theta)).toFloat()
-            val y=(50+radius*sin(theta)).toFloat()
-            if(i==0)moveTo(x,y) else lineTo(x,y)
-        }
-        close()
-    }
-}
-
 /** The colour of a rival: the colour of its subject. The examination board keeps its violet, unknown rivals a pastel. */
 fun rivalColor(id:Int):Color=when(id) {
     COMMISSION_ID->artIris
@@ -819,8 +803,8 @@ fun rivalColor(id:Int):Color=when(id) {
 }
 
 /**
- * A rival as a star with a face: wobbly corona in its subject colour, visor, expressive eyes and
- * its crest on the forehead. The examination board sits inside a dark ring. [r] is the radius of the corona,
+ * A rival as a star with a face: corona in its subject colour, visor, grim eyes and its crest on the forehead. What
+ * tells the rivals apart (corona, surface, gaze, mouth and what they wear) is in Bosses.kt. The examination board sits inside a dark ring. [r] is the radius of the corona,
  * [spin] turns it (one unit is a full turn), [blink] closes the eyes for a moment, [glow] lights the sky behind it.
  */
 fun DrawScope.boss(o:Offset,r:Float,id:Int,color:Color=rivalColor(id),spin:Float=0f,blink:Boolean=false,glow:Color?=null) {
@@ -833,31 +817,21 @@ fun DrawScope.boss(o:Offset,r:Float,id:Int,color:Color=rivalColor(id),spin:Float
                 drawCircle(Color.Black,55f,c)
                 rotate(-25f,c){drawOval(artHoney,Offset(-16f,41f),Size(132f,18f),style=Stroke(4f))}
             }
-            rotate(spin*360,c){drawPath(corona(id),color)}
+            val look=lookOf(id)
+            bossBack(look,color,spin)
+            if(look.corona==Corona.DOUBLE)rotate(-spin*360+18f,c) { scale(1.09f,c) { drawPath(coronaOf(id),color.copy(.42f)) } }
+            rotate(spin*360,c){drawPath(coronaOf(id),color)}
             drawCircle(lerp(color,artMilk,.32f),34f,c)
+            bossSkin(look.skin,color)
             ellipse(19f,42f,62f,32f,artMilk)
             ellipse(22f,45f,56f,26f,artInk)
             ellipse(27f,47f,46f,17f,artLoft)
             drawArc(artMilk.copy(.55f),205f,45f,false,Offset(27f,47f),Size(46f,17f),style=roundStroke(1.7f))
-            val eye=lerp(color,artMilk,.32f)
-            val eyeHeight=if(blink)2f else 9f
-            // Rivals look grim: the top of each eye is cut off towards the nose, with a heavy brow above it.
-            for(i in 0..1) {
-                val x=36f+22*i
-                block(x,56f-eyeHeight/2,6f,eyeHeight,3f,eye)
-                val outer=if(i==0)x-1.5f else x+7.5f
-                val inner=if(i==0)x+7.5f else x-1.5f
-                clipPath(Path().apply { addOval(Rect(27f,47f,73f,64f)) }) {
-                    drawPath(Path().apply { moveTo(outer,46f);lineTo(inner,46f);lineTo(inner,56f);lineTo(outer,51.2f);close() },artLoft)
-                }
-                drawLine(eye,Offset(outer-(if(i==0)1f else -1f),49.4f),Offset(inner,54.2f),2.8f,StrokeCap.Round)
-            }
+            // Rivals look grim and keep an eye on the pilot, first to one side, then to the other.
+            bossEyes(look.glare,lerp(color,artMilk,.32f),blink,1.6f*sin(spin*4*PI.toFloat()))
             translate(38f,18f) { drawPath(crests[id.coerceIn(0,crests.lastIndex)],artInk,style=Stroke(2.6f,cap=StrokeCap.Round,join=StrokeJoin.Round)) }
-            when(id%3) {
-                0->translate(0f,13f){drawPath(grimace,artMilk,style=roundStroke(1.75f))}
-                1->drawArc(artMilk,200f,140f,false,Offset(44.5f,64f),Size(11f,7f),style=roundStroke(1.7f))
-                else->drawPath(Path().apply { moveTo(44.5f,67.5f);lineTo(47.5f,65f);lineTo(52.5f,65f);lineTo(55.5f,67.5f) },artMilk,style=roundStroke(1.6f))
-            }
+            bossMouth(look.sneer)
+            bossProp(look,color,spin)
         }
     }
 }
