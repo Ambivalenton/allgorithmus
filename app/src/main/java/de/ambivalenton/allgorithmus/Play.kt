@@ -183,7 +183,7 @@ private fun shapeOf(level:Int)=when(level) {
                 },Haze)
                 // Shrinks instead of cutting off when the badges on the right need room.
                 BasicText(when {
-                    fight!=null->"Zug ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
+                    fight!=null->"Versuch ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
                     r.moon->"Mondaufgabe"
                     r.index>=r.planned->"Fehler ${r.index-r.planned+1} von ${r.extra}"
                     else->"Frage ${r.index+1} von ${r.planned}"

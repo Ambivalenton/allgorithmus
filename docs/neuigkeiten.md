@@ -2,6 +2,13 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.6
+
+- **Serie und Ziel:** Die Serie hat jetzt einen violetten Ring und ist nicht mehr mit den Funken zu verwechseln. Das Ziel erkennst du überall an der karierten Zielflagge.
+- **Kampfbildschirm:** Punkte, Ziel und übrige Versuche stehen genau in der Mitte. Auch bei großer Schrift wird nichts mehr abgeschnitten. Aus „Züge“ wurde überall „Versuche“.
+- **Mehrfachwahl:** Hinweise, Frage und Erklärung nennen die beiden Begriffe jetzt immer in derselben Reihenfolge.
+- **Fragenhagel zu Projekten:** Fragen, bei denen man rechnen oder Formeln kennen musste, sind durch leichtere ersetzt.
+
 ## 1.1.9.5
 
 - **Navigation:** Die Kapsel ist sofort da, wo du hintippst. Sie bewegt sich wie eine Flüssigkeit: Unterwegs zieht sie sich in die Länge und wölbt die Pille, beim Ankommen staucht sie sich und federt zurück.
