@@ -154,6 +154,7 @@ Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen das Lexik
 ## Bewegung
 
 - **Eine Handschrift (`Motion.kt`):** Reiter nebeneinander gleiten zur Seite (`sideways`), der Weg in eine Ebene kommt auf dich zu und zurück fällt er nach hinten (`inwards`), Blöcke einer Seite schwingen nacheinander ein (`rise`). Was ankommt, federt leicht nach. Was geht, weicht schnell und ohne Schwingen.
+- **Navigationspille (`Dock.kt`):** Kapsel und Pille sind ein simulierter Körper nach dem Vorbild von Öpen-V. Tempo streckt die Kapsel, Bremsen staucht sie, die Pille wölbt sich einen Augenblick später mit. Ein neues Ziel darf den Körper nie anhalten, darum läuft er nicht über neu gestartete Federn. Nur das Zeichnen liest die Bewegung, nichts wird dabei neu gemessen.
 - **Haptik:** ein feiner Tick, wenn eine Blase wieder aufsetzt, eine Galaxie die Mitte kreuzt oder beim Wischen die Seite wechselt.
 - **Federn statt fester Kurven:** Antippen staucht ein Element leicht, dann federt es mit kleinem Überschwingen zurück (`springy`).
 - **Übergänge:** Landen ist eine Kamerafahrt in den Planeten. Beute fliegt im Bogen zur Funkenanzeige.
