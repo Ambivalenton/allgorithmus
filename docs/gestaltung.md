@@ -110,7 +110,7 @@ Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen unte
 
 Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem die Rakete gelandet ist (`Stage.kt`):
 - **Fester Platz:** Planet, Figur, Kreis und Zahlen hängen nur von der Bildschirmgröße ab (`StageFrame`), nie von der gewählten Karte. Die Beschreibung unter der Hand hat immer eine Zeile für das Thema und zwei für den Hinweis. Module, Zitat und Tipps sammeln sich am unteren Rand und dürfen nur den auslaufenden Planeten verdecken.
-- **Die Mitte gehört dem Punktestand:** links der Kreis, daneben groß die erreichten Punkte, darunter in Honig das Ziel mit Zielscheibe, dann die Züge als Tropfen. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
+- **Die Mitte gehört dem Punktestand:** links der Kreis, genau in der Bildschirmmitte groß die erreichten Punkte, darunter in Honig das Ziel mit der karierten Zielflagge, dann die übrigen Versuche als Tropfen. Die Zeilen sind in dp bemessen, damit bei großer Schrift nichts abgeschnitten wird. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
 - **Gelandet:** Der Planet liegt stark vergrößert rechts als Horizont, die Rakete der Figur steht auf ihren Flossen daneben. Nach unten und zu den Zahlen links löst sich der Planet in den Himmel auf. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
 - **Gasriese und Stern:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme, die Figur treibt an einem Kabel außerhalb der Rakete.
 - **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
@@ -182,8 +182,9 @@ Ein Ding hat überall denselben Namen. Neue Texte verwenden nur diese Wörter:
 | Energie × Multiplikator = Punkte | die einzige Rechnung im Spiel |
 | richtige Antwort, Fehler | nie „Treffer“ |
 | Fragenart, Schwierigkeit | Art und Stufe einer Aufgabe |
-| Reise, Kampf, Zug, Tausch | Ablauf vom Großen zum Kleinen |
-| Serie | richtige Antworten in Folge |
+| Reise, Kampf, Versuch, Tausch | Ablauf vom Großen zum Kleinen („Versuch“, nicht „Zug“) |
+| Serie | richtige Antworten in Folge. Zeichen: Ring in Violett (`G.SERIES`), nie der Stern der Funken |
+| Ziel | nötige Punkte. Zeichen: karierte Zielflagge (`G.TARGET`), nur hierfür |
 | Neu, Fällig, Schwachpunkt, Revanche | Siegel auf einer Karte |
 | Leben | nie „Hüllen“ |
 | Aufwertung, Stufe | ein Modul verbessern |

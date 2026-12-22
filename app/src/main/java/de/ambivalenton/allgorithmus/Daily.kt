@@ -100,7 +100,7 @@ class LearningReminder:BroadcastReceiver() {
                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE)
                 val note=Notification.Builder(context,DAILY).setSmallIcon(R.drawable.allgorithmus_note)
                     .setContentTitle("Zeit für eine kurze Lernrunde?")
-                    .setContentText("Eine Frage reicht für deinen Tagesstern.")
+                    .setContentText("Eine Frage reicht für heute.")
                     .setAutoCancel(true).setOnlyAlertOnce(true).setTimeoutAfter(90*60_000L).setContentIntent(launch).build()
                 if(Build.VERSION.SDK_INT>=33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)return@Thread
                 manager.notify(NOTICE,note)
@@ -130,21 +130,21 @@ class LearningReminder:BroadcastReceiver() {
 @Composable fun DailyBadge(s:Save,celebrate:Boolean=false,open:(()->Unit)?=null) {
     val today=rememberToday()
     val run=remember(s.days,today){streak(s.days,today)}
-    val color=if(run.today)Honey else Iris
+    val color=Chain
     val phase by drift(3900)
     val calm=LocalCalm.current
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(color.copy(.105f))
         .then(if(open!=null)Modifier.clickable {open()} else Modifier).padding(horizontal=13.dp,vertical=10.dp),
         horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-        Glyph(19,color,Modifier.size(28.dp).graphicsLayer {
+        Glyph(G.SERIES,color,Modifier.size(28.dp).graphicsLayer {
             if(!calm){rotationZ=12f*kotlin.math.sin(phase*6.28f);scaleX=1f+.09f*kotlin.math.cos(phase*6.28f);scaleY=scaleX}
         })
         Column(Modifier.weight(1f)) {
-            Title(when {run.current==0->"Dein erster Stern";run.current==1->"1 Lerntag";else->"${run.current} Tage in Folge"},17,color)
-            Copy(when {celebrate->"Tagesstern erhalten!";run.today->"Heute geschafft";else->"Heute eine Aufgabe lösen"},size=12)
+            Title(when {run.current==0->"Dein erster Lerntag";run.current==1->"1 Lerntag";else->"${run.current} Tage in Folge"},17,color)
+            Copy(when {celebrate->"Heute geschafft!";run.today->"Heute geschafft";else->"Heute eine Aufgabe lösen"},size=12)
         }
         if(open!=null)Glyph(3,color)
-        else if(celebrate)Label("+1",Honey)
+        else if(celebrate)Label("+1",color)
         else Label("Bestwert ${run.best}",Haze)
     }
 }
@@ -159,14 +159,14 @@ class LearningReminder:BroadcastReceiver() {
             val filled=today-i in s.days
             Column(Modifier.semantics {contentDescription="$date · "+if(filled)"gelernt" else "offen"},
                 horizontalAlignment=Alignment.CenterHorizontally) {
-                Label(date.dayOfWeek.getDisplayName(TextStyle.SHORT,Locale.GERMANY).take(2),if(i==0)Iris else Haze)
+                Label(date.dayOfWeek.getDisplayName(TextStyle.SHORT,Locale.GERMANY).take(2),if(i==0)Chain else Haze)
                 val calm=LocalCalm.current
                 val pop=remember { androidx.compose.animation.core.Animatable(if(calm || !filled)1f else 0f) }
                 LaunchedEffect(filled) {
                     if(filled && !calm) { kotlinx.coroutines.delay(60L*(6-i));pop.animateTo(1f,androidx.compose.animation.core.spring(.42f,300f)) }
                 }
-                Box(Modifier.size(32.dp).background(if(filled)Honey else Panel,CircleShape),contentAlignment=Alignment.Center){
-                    if(filled)Glyph(19,Ink,Modifier.size(17.dp).graphicsLayer { scaleX=pop.value;scaleY=pop.value;rotationZ=(1f-pop.value)*-140f })
+                Box(Modifier.size(32.dp).background(if(filled)Chain else Panel,CircleShape),contentAlignment=Alignment.Center){
+                    if(filled)Glyph(G.SERIES,Ink,Modifier.size(17.dp).graphicsLayer { scaleX=pop.value;scaleY=pop.value;rotationZ=(1f-pop.value)*-140f })
                     else Box(Modifier.size(5.dp).background(Haze.copy(.6f),CircleShape))
                 }
             }
@@ -194,7 +194,7 @@ class LearningReminder:BroadcastReceiver() {
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {grant->
         update(grant); denied=!enabled
     }
-    Toggle("Lernerinnerung",enabled,"Nur wenn der Tagesstern noch fehlt.") { on->
+    Toggle("Lernerinnerung",enabled,"Nur wenn du heute noch nicht gelernt hast.") { on->
         if(on && Build.VERSION.SDK_INT>=33 && ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
         else update(on)

@@ -174,8 +174,8 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
             Token("Energie",volt,15);Sign("×");Token("Multiplikator",flare);Sign("=");Token("Punkte",Honey)
         }
         FluidDivider(seed=1)
-        HowRule(19,flare,"Serie","Richtige Antworten in Folge zählen mehr.") {
-            Token("1.  ×1",Haze);Sign("→");Token("2.  ×1,5",Honey);Sign("→");Token("3.  ×2",flare)
+        HowRule(G.SERIES,Chain,"Serie","Richtige Antworten in Folge zählen mehr.") {
+            Token("1.  ×1",Haze);Sign("→");Token("2.  ×1,5",Chain);Sign("→");Token("3.  ×2",Chain)
         }
         FluidDivider(seed=2)
         HowRule(32,Sea,"Drei Fächer","Drei verschiedene Fächer in Folge richtig: Multiplikator +3.") {
@@ -184,7 +184,7 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
             Sign("=");Token("+3",flare)
         }
         FluidDivider(seed=3)
-        HowRule(40,Honey,"Ziel","Erreiche das Ziel, bevor deine Züge aufgebraucht sind. Sonst verlierst du ein Leben.") {}
+        HowRule(G.TARGET,Honey,"Ziel","Erreiche das Ziel, bevor deine Versuche aufgebraucht sind. Sonst verlierst du ein Leben.") {}
         FluidDivider(seed=4)
         HowRule(26,Iris,"Module","Sie wirken von links nach rechts. Form = Wirkung, Farbe = Seltenheit.") {
             for(r in Rarity.entries)Token(r.title,rarityColor(r))

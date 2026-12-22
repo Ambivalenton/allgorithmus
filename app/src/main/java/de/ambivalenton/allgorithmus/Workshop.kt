@@ -48,10 +48,10 @@ internal fun Owned.upgradeValue(level:Long=upgrades):String {
         Boost.ENERGY->"+$n Energie"
         Boost.FOCUS->"Multiplikator +$n"
         Boost.PER_MODULE->"+$n Energie je Modul"
-        Boost.PER_TURN->"+$n Energie je übrigem Zug"
+        Boost.PER_TURN->"+$n Energie je übrigem Versuch"
         Boost.PER_STACK->"+"+factorText(12+bonus)+" Energie je Antwort"
         Boost.GROWTH->"Bonus ×"+factorText(1+bonus)
-        Boost.PER_PLAY->"Multiplikator +$n je Zug"
+        Boost.PER_PLAY->"Multiplikator +$n je Versuch"
         Boost.PER_SWAP->"+$n Energie je übrigem Tausch"
         Boost.PER_CARD->"Multiplikator +$n"
         Boost.INCOME->"+$n Funken je Kampf"

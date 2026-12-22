@@ -854,7 +854,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
             f.stop==Stop.DWARF->listOf(PackKind.STARS,PackKind.STARS,PackKind.TOOLS,PackKind.TOOLS,PackKind.MODULES)[rng(43).nextInt(5)]
             else->null
         }
-        if(f.turns>0)items+=Item("Übrige Züge",f.turns)
+        if(f.turns>0)items+=Item("Übrige Versuche",f.turns)
         if(pilot==Pilot.OTTA)items+=Item("Otta",OTTA_WIN)
         val interest=min(funds/5,interestCap)
         if(interest>0)items+=Item("Zinsen",interest)

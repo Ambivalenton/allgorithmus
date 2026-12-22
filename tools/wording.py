@@ -19,10 +19,8 @@ class Couple:
 
     def prompt(self, second):
         # Two workplaces, one couple: the second task describes both concepts in other words.
-        # Each clue belongs to a different answer. Keep them distinct on a narrow phone.
+        # The clues keep the order of the question and of the explanation: first term, then second term.
         first, last = (self.clues[term][second] for term in self.terms)
-        if second:
-            first, last = last, first
         return f'• {first}\n• {last}\n{self.question}'
 
 

@@ -82,6 +82,33 @@ class StageTest {
         }
     }
 
+    /** Points, goal and tries stand exactly in the middle, whole and clear of the ring, also with a large system font. */
+    @Test fun scoreStandsInTheMiddle() {
+        for((w,h,scale) in listOf(Triple(379,436,1.3f),Triple(358,436,1f),Triple(288,300,1.3f),Triple(379,436,1.6f))) {
+            val screen=ui.activity.resources.displayMetrics.widthPixels.toFloat()
+            val d=screen/(w+32)
+            var frame:StageFrame?=null
+            show("Buehne-Mitte-$w-${(scale*10).toInt()}") {
+                val deck=androidx.compose.ui.platform.LocalView.current.let { v->remember { SoundDeck(v) } }
+                CompositionLocalProvider(LocalSound provides deck,androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d,scale)) {
+                    val f=Fight(Stop.SMALL,1250.0,4,4,3,emptyList(),emptyList(),subject=Subject.BWL.title,site=0,score=376.0)
+                    Box(Modifier.padding(16.dp)) {
+                        FightStage(voyage(5,Pilot.PIXEL,Tour.ENDLESS,0,emptySet(),0L,"m$w$scale").copy(fight=f,phase=Phase.FIGHT),f,StageFrame(w.dp,h.dp,scale).also { frame=it })
+                    }
+                }
+            }
+            val text=ui.onNodeWithTag("turns-left").fetchSemanticsNode()
+            val b=text.boundsInRoot
+            val f=frame!!
+            check(kotlin.math.abs((b.center.x-screen/2)/d)<1f) { "$w bei $scale: Mitte ${b.center.x/d}" }
+            check(b.left/d>=16f+f.ring.value) { "$w bei $scale: ${b.left/d} im Ring ${f.ring}" }
+            check(b.bottom/d<=16f+f.foot.value) { "$w bei $scale: unten ${b.bottom/d} von ${f.foot}" }
+            val lines=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            text.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
+            check(lines.none { it.hasVisualOverflow }) { "$w bei $scale: abgeschnitten" }
+        }
+    }
+
     private val numbers=mapOf(Pilot.LUNA to Act.CHASE,Pilot.BIT to Act.BEAT,Pilot.VEGA to Act.GLIDE,Pilot.NOVA to Act.READ,
         Pilot.KERNEL to Act.ROLL,Pilot.PIXEL to Act.HIDE,Pilot.OTTA to Act.COIN)
 
