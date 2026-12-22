@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.7
+
+- **Minispiele mit immer neuen Zahlen:** Rechnungen, IP-Adressen, Zahlensysteme, RAID, Strom und Logik werden jedes Mal neu gestellt. Jede Stufe hat mindestens 1.000 verschiedene Aufgaben, merken kannst du dir nur den Rechenweg.
+- **Rechnen wie in der Prüfung:** Neu sind unter anderem Break-even, Angebotsvergleich, Rückwärtskalkulation, Handelsspanne, Meldebestand, Lagerdauer, Nutzwertanalyse, Verfügbarkeit laut SLA, Rentabilität, Amortisation, Skonto gegen Kredit und Leasing gegen Kauf.
+- **Mehr Stoff in den übrigen Spielen:** 27 Ports, 34 Beispiele zum OSI-Modell, 27 Abläufe, 22 Einordnungen und 42 Formeln.
+
 ## 1.1.9.6
 
 - **Serie und Ziel:** Die Serie hat jetzt einen violetten Ring und ist nicht mehr mit den Funken zu verwechseln. Das Ziel erkennst du überall an der karierten Zielflagge.

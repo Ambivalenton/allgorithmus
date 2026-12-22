@@ -633,7 +633,7 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
             Text(ask.prompt,color=Milk,fontSize=14.sp,lineHeight=19.sp)
             val big=when { ask.shown.length>14->24; ask.shown.length>8->28; else->34 }
             // Long addresses shrink to one line, sentences may take two.
-            BasicText(ask.shown,Modifier.fillMaxWidth().testTag("ask-shown"),numerals.copy(color=Honey,fontWeight=FontWeight.Bold,
+            BasicText(glued(ask.shown),Modifier.fillMaxWidth().testTag("ask-shown"),numerals.copy(color=Honey,fontWeight=FontWeight.Bold,
                 fontSize=(big*.86f).sp,lineHeight=1.15.em,letterSpacing=(-big*.03f).sp),maxLines=if(' ' in ask.shown)2 else 1,
                 autoSize=TextAutoSize.StepBased(10.sp,(big*.86f).sp,.5.sp))
         }
