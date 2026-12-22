@@ -65,11 +65,11 @@ fun Unlock.met(mind:Mind,meta:Meta,days:Int):Boolean {
     if(typed>0 && answers.count { a->a.points>=100 && a.written && mind.byId[a.id]?.choice==true }<typed)return false
     return meta.wins>=wins && meta.bestSystem>=system && meta.runs>=runs && mind.last.size>=seen && days>=this.days
 }
-/** Learning-field stars: one per tenth, three tenths and six tenths of the field's families above 90 % recall. */
+/** Learning-field stars: one per tenth, three tenths and six tenths of the field's families that are not due yet. */
 fun Mind.fieldStars(now:Long):Map<Int,Int> {
     val families=bank.filter { !it.id.startsWith("local-") }.groupBy { it.field }.mapValues { (_,list)->list.map { it.family }.toSet() }
     return families.mapValues { (_,names)->
-        val strong=names.count { (brain.trace(it)?.recall(now) ?: 0.0)>=.9 }.toDouble()/names.size.coerceAtLeast(1)
+        val strong=names.count { (brain.trace(it)?.recall(now) ?: 0.0)>=Fsrs.RETENTION }.toDouble()/names.size.coerceAtLeast(1)
         when { strong>=.6->3;strong>=.3->2;strong>=.1->1;else->0 }
     }
 }

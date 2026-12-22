@@ -270,13 +270,15 @@ private fun shapeOf(level:Int)=when(level) {
                     for(level in 1..3)CertaintyButton(level,canAnswer && !vm.busy,Modifier.weight(1f)){ sound.cue(Cue.TAP);submit(level) }
                 }
             }
+            // Three keys share the row. On a narrow phone the word matters more than its sign.
+            val narrow=androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp/it.fontScale<340 }
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
                 // In the game every turn counts for the highscore, so there is no "Weiß ich nicht". The quiz keeps it.
                 if(!r.game)SkipKey(!vm.busy){vm.answer(r,"",emptySet(),type,elapsed(),0)}
                 if(certaintyOn)Spacer(Modifier.weight(1f))
                 else Box(Modifier.weight(1f)) {
                     if(paid)Ignite(canAnswer && !vm.busy){ ignitions++;submit(0) }
-                    else Action("Prüfen",canAnswer && !vm.busy,Sea,5){submit(0)}
+                    else Action("Prüfen",canAnswer && !vm.busy,Sea,if(narrow)-1 else 5){submit(0)}
                 }
                 if(tipShown)KeyButton(21,if(paid)"Tipp für 3 Funken" else "Tipp",Honey,!vm.busy && (!paid || (v?.funds ?: 0)>=3),
                     badge=if(paid)"3" else null){picks=intArrayOf();vm.aid(elapsed())}

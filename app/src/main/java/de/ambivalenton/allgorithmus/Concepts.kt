@@ -159,7 +159,7 @@ private val galaxies=listOf(3,3,3,4)
     val tone=subjectTone(subject)
     val dust=Haze
     val source=remember { MutableInteractionSource() }
-    val known=stars.count { it>=.7f }
+    val known=stars.count { it>=Fsrs.RETENTION }
     Column(modifier.springy(source).clickable(source,null,role=Role.Button,onClick=click).testTag("galaxy-$subject")
         .semantics(mergeDescendants=true) { contentDescription="$subject, $known von ${stars.size} Begriffen sitzen" },horizontalAlignment=Alignment.CenterHorizontally) {
         Canvas(Modifier.weight(1f).fillMaxWidth()) { galaxy(stars,tone,dust,clock.value,seed,rise()) }
@@ -183,7 +183,7 @@ private fun DrawScope.galaxy(stars:List<Float>,tone:Color,dust:Color,t:Float,see
         val shine=.75f+.25f*sin(t*(1.1f+.13f*(i%7))+i*2.1f)
         val r=(1.6f+1.9f*recall).dp.toPx()
         drawCircle(tone.copy(.24f*recall*shine),r*2.6f,o)
-        if(recall>=.9f)star(o,r*(1.5f+.35f*shine),lerp(tone,Color.White,.45f)) else drawCircle(lerp(dust,tone,recall),r*.8f,o)
+        if(recall>=Fsrs.RETENTION)star(o,r*(1.5f+.35f*shine),lerp(tone,Color.White,.45f)) else drawCircle(lerp(dust,tone,recall),r*.8f,o)
     }
 }
 
@@ -205,9 +205,9 @@ private fun DrawScope.galaxy(stars:List<Float>,tone:Color,dust:Color,t:Float,see
     val fx=LocalSound.current
     val manager=LocalFocusManager.current
     val face:@Composable (Modifier)->Unit={ m->
-        Row(m.heightIn(min=52.dp).nebula(colors,true,.22f+.6f*recall,veil=.16f,amp=1.3.dp,corner=17.dp,glow=recall>=.9f,seed=seedOf(c.family))
+        Row(m.heightIn(min=52.dp).nebula(colors,true,.22f+.6f*recall,veil=.16f,amp=1.3.dp,corner=17.dp,glow=recall>=Fsrs.RETENTION,seed=seedOf(c.family))
             .padding(horizontal=11.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            Canvas(Modifier.size(12.dp)) { if(recall>=.9f)star(center,size.minDimension*.55f,Color.White) else drawCircle(Color.White.copy(.2f+.5f*recall),size.minDimension*.22f) }
+            Canvas(Modifier.size(12.dp)) { if(recall>=Fsrs.RETENTION)star(center,size.minDimension*.55f,Color.White) else drawCircle(Color.White.copy(.2f+.5f*recall),size.minDimension*.22f) }
             BasicText(c.term,Modifier.weight(1f),TextStyle(color=NebulaInk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=17.sp,shadow=NebulaShadow),
                 maxLines=2,overflow=TextOverflow.Ellipsis,autoSize=TextAutoSize.StepBased(9.sp,14.sp,.5.sp))
         }
@@ -221,7 +221,7 @@ private fun DrawScope.galaxy(stars:List<Float>,tone:Color,dust:Color,t:Float,see
             BubbleText(c.meaning,17)
             if(c.example.isNotBlank())BubbleText(c.example,14,NebulaInk.copy(.82f))
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.weight(1f)) { BubbleText(when { recall>=.9f->"Sitzt";recall>0f->"Verblasst · ${(recall*100).roundToInt()} %";else->"Noch neu" },14,NebulaInk.copy(.9f),FontWeight.SemiBold) }
+                Box(Modifier.weight(1f)) { BubbleText(when { recall>=Fsrs.RETENTION->"Sitzt";recall>0f->"Verblasst · ${(recall*100).roundToInt()} %";else->"Noch neu" },14,NebulaInk.copy(.9f),FontWeight.SemiBold) }
                 NebulaChip("Üben · ${tasks.size}",Sea,Modifier.testTag("practise")) { shut();vm.glossary=false;vm.page=1;vm.quiz(tasks) }
             }
         }

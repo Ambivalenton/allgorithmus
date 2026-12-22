@@ -127,10 +127,23 @@ Blasen gibt es für Module im Shop und an Bord, für die kleineren Waren im Shop
 
 Pfeile zum Blättern sind selbst flüssig: ein dicker Pfeil aus Nebel ohne Kreis, mit atmender Kante, Fingerwölbung und Nachschwingen.
 
+## Wassergläser
+
+Punkte und Prozente stehen in runden Gläsern (`Tank.kt`): Auswertung, Prüfungsreife, Minispiele. Die Flüssigkeit steigt beim Erscheinen federnd auf ihren Stand, schwappt beim Antippen, und kleine Blasen steigen auf. Sie entstehen und vergehen mit der Größe null, damit nichts aufploppt. Eine gestrichelte Linie markiert die Bestehensgrenze.
+
+## Lexikon als Galaxien
+
+Jedes Fach ist eine Spiralgalaxie (`Concepts.kt`), jeder Begriff ein Stern darin. Ein Begriff, der sitzt, leuchtet als Stern, ein verblasster glimmt, ein neuer ist Staub. Antippen öffnet die Module, ein Begriff wächst zur Blase mit Bedeutung und Beispiel.
+
 ## Bewegung
 
 - **Federn statt fester Kurven:** Antippen staucht ein Element leicht, dann federt es mit kleinem Überschwingen zurück (`springy`).
 - **Übergänge:** Landen ist eine Kamerafahrt in den Planeten. Beute fliegt im Bogen zur Funkenanzeige.
+- **Jubel im Quiz (`Cheers.kt`):** Nach einer richtigen Antwort platzen Sterne, steigen Blasen auf oder die Rakete dreht einen Looping, im Wechsel. Jede fünfte richtige Antwort in Folge bringt Sterne und Rakete zusammen. Alles spielt genau einmal, dauert höchstens 1,5 Sekunden und fängt keine Berührung ab.
+- **Fortschrittswelle:** Eine Rakete der freigeschalteten Crew reitet vorn auf der Welle, hüpft bei richtigen Antworten und taucht bei Fehlern die Nase ein. In jeder Runde fliegt jemand anderes.
+- **Abgabe einer Prüfungsprobe:** Eine Rakete startet über den ganzen Schirm, dahinter erscheint das Ergebnis.
+- **Schalter:** ein Tropfen in einer Rinne, der sich beim Umlegen langzieht.
+- **Laden:** Eine kleine Rakete umkreist ihren Planeten, vorn und hinten herum.
 - **Zielbalken:** wackelt bei jedem Gewinn wie eingegossene Flüssigkeit.
 - **Animiert werden nur Zeichnung und Lage:** Der Inhalt springt nicht und Texte überlagern sich nicht.
 - **Sternkarte:** Die Pfeile gleiten zum nächsten Ziel: Fadenkreuz, Kurslinie und Umlaufbahn wandern weich mit, die Zielbeschreibung schiebt sich in Pfeilrichtung herein. Die Höhe der Systemansicht richtet sich nach dem freien Platz (`SkyColumn`). Landen bleibt ohne Scrollen sichtbar. Seitenpunkte unter den Pfeilen gibt es nicht. Die Fachbeschriftung des Ziels liegt über allen Himmelskörpern.
