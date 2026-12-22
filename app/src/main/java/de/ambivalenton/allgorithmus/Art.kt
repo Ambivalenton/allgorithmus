@@ -76,7 +76,7 @@ private val icons=listOf(
     "M20 14A8 8 0 1 1 10 4A6 6 0 0 0 20 14Z",
     "M5 8H19L18 21H6Z M9 8V6A3 3 0 0 1 15 6V8",
     "M4 4H20V20H4Z M8 8H8.1 M16 8H16.1 M12 12H12.1 M8 16H8.1 M16 16H16.1",
-    "M12 21A9 9 0 1 1 12 3A9 9 0 1 1 12 21M12 16A4 4 0 1 1 12 8A4 4 0 1 1 12 16M12 12H12.1",
+    "M3.5 12.8L9.2 18.6L20.5 5.6",
     "M2 12Q12 3 22 12Q12 21 2 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12",
     "M5 12H19",
     "M19 12H4M10 6L4 12L10 18",
@@ -94,7 +94,7 @@ private val flagRim=Path().also { patch(it,0f,1f,0f,1f) }
 private val flagChecks=Path().also { for(c in 0..3)for(r in 0..2)if((c+r)%2==0)patch(it,c/4f,(c+1)/4f,r/3f,(r+1)/3f) }
 object G {
     const val SWAP=29; const val SHIELD=30; const val COIN=31; const val CARDS=32; const val TIME=33; const val FLAG=34
-    const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; /** The ring of a running series. */ const val SERIES=40; const val EYE=41; const val MINUS=42; const val BACK=43; const val SEARCH=44
+    const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; /** The check mark of a running series. */ const val SERIES=40; const val EYE=41; const val MINUS=42; const val BACK=43; const val SEARCH=44
     /** The chequered flag: the goal, and nothing else. */
     const val TARGET=45
 }

@@ -1,0 +1,696 @@
+# Codewort: Wörter mit genau fünf Buchstaben, je Fach. Ohne Umlaute und ß, damit die Tasten groß bleiben.
+# WORT|kurze Bedeutung. Sie erscheint als Hinweis und in der Auflösung und darf das Wort nicht enthalten.
+# Dasselbe Wort darf in mehreren Fächern stehen, wenn es dort etwas anderes bedeutet.
+@IT-Arbeitsplatz
+Cache|schneller Zwischenspeicher
+Kabel|Leitung für Strom oder Daten
+Modem|verbindet den Anschluss mit dem Netz des Anbieters
+Toner|Farbpulver im Laserdrucker
+Druck|Ausgabe auf Papier
+Laser|Lichtquelle in vielen Bürodruckern
+Tinte|flüssige Farbe im Drucker
+Taste|Druckpunkt zum Eingeben von Zeichen
+Akkus|wiederaufladbare Energiespeicher
+Strom|fließt aus der Steckdose
+Pixel|einzelner Bildpunkt
+Panel|Anzeigefläche eines Monitors
+Laden|Akku mit Energie füllen
+Slots|Steckplätze auf der Hauptplatine
+Ports|Anschlüsse am Gerät
+Stick|kleiner Speicher für den USB-Anschluss
+Linux|freies Betriebssystem mit Pinguin
+Macos|Betriebssystem von Apple
+Setup|Einrichtung eines Programms oder Geräts
+Login|Anmeldung am System
+Clone|identische Kopie eines Laufwerks
+Image|Abbild eines kompletten Systems
+Audio|Tonsignal und seine Anschlüsse
+Video|bewegtes Bild
+Mikro|nimmt Sprache auf
+Regal|hier lagert die Ersatzhardware
+Tisch|Möbel, das ergonomisch in der Höhe verstellbar sein sollte
+Stuhl|Sitzmöbel mit verstellbarer Lehne
+Licht|sollte am Bildschirm nicht blenden
+Kerne|parallele Rechenwerke im Prozessor
+Takte|Arbeitsschritte des Prozessors, gemessen in Hertz
+Hertz|Einheit der Frequenz
+Bytes|je acht Bit
+Reset|Zurücksetzen auf den Ausgangszustand
+Klick|Druck auf die Maustaste
+Scans|digitale Kopien von Papierseiten
+Fotos|Bilddateien der Kamera
+Datei|gespeicherte Einheit mit Namen und Endung
+Pfade|Wege zu Dateien in der Ordnerstruktur
+Drive|englisch für Laufwerk
+Flash|Speichertechnik in SSD und USB-Stick
+Sound|englisch für Ton
+Touch|Bedienung mit dem Finger
+Handy|mobiles Telefon
+Tower|hochkant stehendes PC-Gehäuse
+Phase|spannungsführender Leiter im Stromkabel
+Fokus|Fenster, das gerade die Eingaben annimmt
+Icons|kleine Symbole auf der Oberfläche
+Fonts|Schriftarten auf dem Rechner
+Apple|Hersteller von Mac und iPhone
+Intel|Hersteller von Core-Prozessoren
+Riser|Karte, die Steckkarten im Gehäuse umlenkt
+Platz|Ort, an dem gearbeitet wird
+Optik|Linsen und Lichttechnik, etwa im Scanner
+Skala|Einteilung mit Messwerten
+Kopie|zweites Exemplar einer Datei
+Lumen|Maß für die Helligkeit eines Beamers
+Cores|englisch für Kerne des Prozessors
+Ryzen|Prozessorfamilie von AMD
+Wafer|Siliziumscheibe, aus der Chips entstehen
+Diode|lässt Strom nur in eine Richtung, leuchtet als LED
+Kiosk|…-Modus: Gerät zeigt nur eine einzige App
+Hilfe|leistet der Support
+Mount|ein Laufwerk in Linux einhängen
+Crash|plötzlicher Absturz des Systems
+Lampe|sorgt am Schreibtisch für 500 Lux
+Stand|…-by: Bereitschaft mit wenig Verbrauch
+Rolle|macht Bürostuhl oder Maus beweglich
+Emoji|kleines Bildzeichen im Chat
+Zeile|waagerechte Reihe von Text
+Pager|früherer Funkmelder für die Bereitschaft
+@Netzwerke
+Cloud|IT-Dienste aus dem Internet
+Proxy|Stellvertreter, der Anfragen weiterleitet
+HTTPS|verschlüsseltes Protokoll für Webseiten
+APIPA|automatische Adresse, wenn kein DHCP antwortet
+SLAAC|IPv6-Geräte geben sich selbst eine Adresse
+Route|Weg eines Pakets durchs Netz
+Hosts|Geräte mit eigener IP-Adresse im Netz
+Paket|Dateneinheit auf der Vermittlungsschicht
+Frame|Dateneinheit auf der Sicherungsschicht
+Kanal|Frequenzbereich im WLAN
+Stern|Topologie mit einem zentralen Switch
+Radio|englisch für Funk
+Fiber|englisch für Glasfaser
+Lease|zeitlich begrenzte Vergabe einer Adresse per DHCP
+Trunk|Verbindung, die mehrere VLANs überträgt
+Layer|englisch für Schicht im OSI-Modell
+Maske|trennt Netz- und Hostanteil einer Adresse
+Netze|Verbünde aus verbundenen Geräten
+Relay|leitet DHCP-Anfragen in ein anderes Netz weiter
+Peers|gleichberechtigte Partner im Netz
+Lokal|nur im eigenen Netz erreichbar
+Telco|Telefonunternehmen, kurz auf Englisch
+Zonen|Verwaltungsbereiche im DNS
+Queue|Warteschlange für Pakete
+Delay|englisch für Verzögerung
+Pings|Tests, ob ein Gerät antwortet
+Ringe|Topologien mit geschlossenem Kreis
+Nodes|englisch für Netzknoten
+Links|Verweise zwischen Webseiten
+Seite|Dokument im Browser
+Email|elektronische Nachricht
+Patch|kurzes Kabel zwischen Dose und Gerät
+Dosen|Anschlüsse in der Wand
+Adern|einzelne Leiter in einem Kabel
+Quota|Obergrenze für verbrauchten Speicher
+Speed|englisch für Geschwindigkeit
+Alias|zweiter Name für denselben Rechner
+Flags|Steuerbits im Kopf eines TCP-Segments
+Token|wandert im Ringnetz und erlaubt das Senden
+Codes|Statusmeldungen eines Webservers, etwa 404
+Echos|Antworten auf einen Ping
+Samba|SMB-Freigaben unter Linux
+Nginx|schneller Webserver und Reverse Proxy
+Cisco|Hersteller von Routern und Switches
+Blade|flacher Einschub-Server
+Racks|Schränke für Server und Switches
+Inbox|englisch für Posteingang
+CNAME|DNS-Eintrag für einen zweiten Namen
+Octet|acht Bit einer IPv4-Adresse, englisch
+VLANs|logisch getrennte Netze auf einem Switch
+WLANs|drahtlose Netze
+Mails|werden per SMTP verschickt
+Stack|TCP/IP-…: alle Schichten übereinander
+Punkt|trennt die vier Zahlen einer IPv4-Adresse
+Dauer|Latenz ist die … bis zur Antwort
+Masse|gemeinsamer Bezugspunkt elektrischer Signale
+@IT-Sicherheit
+Virus|Schadprogramm, das sich an Dateien hängt
+DSGVO|europäische Regeln für personenbezogene Daten
+Patch|Korrektur, die eine Sicherheitslücke schließt
+Audit|Prüfung, ob Vorgaben eingehalten werden
+Hacks|Einbrüche in fremde Systeme
+Regel|Zeile, nach der die Firewall entscheidet
+Recht|erlaubt Lesen oder Schreiben einer Datei
+Rolle|bündelt die Rechte einer Nutzergruppe
+Konto|persönlicher Zugang mit Name und Passwort
+Admin|Person mit allen Rechten im System
+Token|Gegenstand oder Code als zweiter Faktor
+Chips|Bausteine auf Zugangskarten
+Codes|Einmalzahlen für die Anmeldung
+Alarm|Meldung bei einem Einbruch
+Brand|Gefahr, gegen die ein Löscher hilft
+Feuer|löst den Rauchmelder aus
+Lecks|ungewollte Abflüsse von Daten
+Leaks|englisch für veröffentlichte Geheimnisse
+Crack|geknackter Kopierschutz
+Drill|englisch für Notfallübung
+Panik|sollte im Notfall niemand bekommen
+Faker|gibt sich online als andere aus
+Fakes|englisch für Fälschungen
+Trust|englisch für Vertrauen, auch „Zero …“
+Guard|englisch für Wächter
+Block|Einheit fester Länge beim Verschlüsseln mit AES
+Forum|hier tauschen sich auch Angreifer aus
+Opfer|Betroffene eines Angriffs
+Troja|Stadt, deren Pferd einer Schadsoftware den Namen gab
+Bombe|logische …: Schadcode, der auf ein Ereignis wartet
+Worms|englisch für sich selbst verbreitende Schadprogramme
+Zeuge|kann einen Vorfall bestätigen
+Spion|will an Betriebsgeheimnisse
+Notar|beglaubigt Unterschriften
+Datum|gehört in jedes Protokoll eines Vorfalls
+Vault|englisch für Tresor, etwa für Passwörter
+Nonce|Zahl, die beim Verschlüsseln nur einmal vorkommt
+Cyber|Vorsilbe von …angriff und …versicherung
+Karte|öffnet Türen mit Chip oder Magnetstreifen
+Bluff|Trick beim Social Engineering
+Blitz|kann Überspannung auslösen
+Flood|englisch für Flut, SYN-… überlastet Server
+Beute|sind für Angreifer die gestohlenen Daten
+Logik|…bombe: Schadcode mit Auslöser
+Haken|hängt an jedem Phishing-Köder
+Zonen|die DMZ trennt innere und äußere
+Frist|72 Stunden für die Meldung einer Datenpanne
+Bruch|Ein… in den Serverraum
+@Software
+Array|Feld mit mehreren Werten unter einem Namen
+Float|Datentyp für Kommazahlen
+Input|englisch für Eingabe
+Patch|kleine Korrektur an einem Programm
+Shell|Kommandozeile eines Betriebssystems
+Merge|Zusammenführen zweier Zweige in Git
+OAuth|Standard, mit dem Apps Zugriff erhalten
+ASCII|Zeichensatz mit 128 Zeichen
+Debug|Fehler im Programm suchen
+Build|fertig übersetzter Stand einer Software
+Class|Bauplan für Objekte, englisch
+Super|ruft in Java den Konstruktor der Oberklasse auf
+Print|gibt in Python Text aus
+While|Schleife, die läuft, solange etwas gilt
+Break|verlässt eine Schleife sofort
+Catch|fängt in Java eine Ausnahme ab
+Throw|löst in Java eine Ausnahme aus
+Const|Wert, der sich nie ändert, kurz in vielen Sprachen
+False|Gegenteil von true
+Short|Datentyp für kleine ganze Zahlen
+Index|Position eines Elements im Feld
+Stack|Stapelspeicher nach dem Prinzip LIFO
+Queue|Warteschlange nach dem Prinzip FIFO
+Graph|Knoten und Kanten
+Liste|geordnete Folge von Elementen
+Menge|Sammlung ohne doppelte Elemente
+Werte|stehen in Variablen
+Typen|legen fest, was eine Variable speichert
+Zeile|wird von Compilern bei Fehlern genannt
+Block|zusammengehörige Anweisungen in Klammern
+Logik|Lehre vom richtigen Schließen, steckt in jeder Bedingung
+Regex|Muster zum Durchsuchen von Texten
+Token|kleinste Einheit eines Quelltexts
+Error|englisch für Fehler
+Issue|gemeldeter Fehler oder Wunsch in GitHub
+Forks|eigene Abspaltungen eines Projekts
+Clone|holt ein Repository auf den eigenen Rechner
+Alpha|sehr frühe Testversion
+Tests|prüfen, ob der Code tut, was er soll
+Suite|Sammlung zusammengehöriger Prüfungen
+Smoke|kurzer …-Test, ob das Nötigste läuft
+Stubs|einfache Platzhalter für fehlende Bausteine
+Mocks|nachgebaute Objekte für Tests
+React|Bibliothek von Meta für Oberflächen
+Swift|Programmiersprache von Apple
+Julia|Programmiersprache für Mathematik
+Cobol|alte Sprache, die Banken noch nutzen
+Basic|Programmiersprache für den Einstieg
+Scala|Sprache auf der Java-Plattform
+Maske|Fenster mit Eingabefeldern
+Popup|Fenster, das plötzlich aufgeht
+Modal|Dialogfenster, das andere Eingaben sperrt
+Radio|…-Button: nur eine Auswahl ist möglich
+Hover|Zustand, wenn die Maus über einem Element schwebt
+Theme|Aussehen einer Oberfläche, etwa hell oder dunkel
+Style|englisch für Gestaltung, das S in CSS
+Modul|abgeschlossener Baustein eines Programms
+Paket|gebündelte Software zum Installieren
+Makro|aufgezeichnete Folge von Befehlen
+Actor|englisch für Akteur im Anwendungsfall
+Event|Ereignis, auf das ein Programm reagiert
+Timer|löst nach einer bestimmten Zeit aus
+Cloud|hier laufen viele Anwendungen statt lokal
+Async|startet in vielen Sprachen eine Funktion nebenläufig
+Await|wartet auf das Ergebnis einer nebenläufigen Funktion
+Final|macht in Java eine Variable unveränderlich
+Maven|Build-Werkzeug für Java
+Field|englisch für Attribut einer Klasse
+Fetch|holt in Git neue Stände, ohne sie zu mischen
+Stash|legt in Git Änderungen kurz beiseite
+Label|Beschriftung eines Formularfelds
+Flask|kleines Web-Framework für Python
+NumPy|Python-Bibliothek für schnelles Rechnen mit Feldern
+Lexer|zerlegt Quelltext in Wörter
+Crash|Programm beendet sich unerwartet
+Level|Log-…: Info, Warnung oder Fehler
+Trait|wiederverwendbares Verhalten für Klassen
+Ebene|Schicht einer Architektur
+Trunk|Hauptzweig in der Versionsverwaltung
+Pfeil|zeigt im Klassendiagramm die Vererbung
+Raute|Verzweigung im Programmablaufplan
+Hooks|Einstiegspunkte für eigenen Code
+@Datenbanken
+Tupel|eine Zeile einer Relation
+Table|englisch für Tabelle in SQL
+Order|… BY sortiert das Ergebnis
+Group|… BY fasst Zeilen zusammen
+Where|filtert Zeilen in SQL
+Count|zählt Zeilen in SQL
+Limit|begrenzt die Zahl der Ergebniszeilen
+Union|verbindet zwei Abfrageergebnisse untereinander
+Grant|erteilt in SQL Rechte
+Outer|… JOIN behält auch Zeilen ohne Partner
+Inner|… JOIN liefert nur passende Paare
+Right|… JOIN behält alle Zeilen der zweiten Tabelle
+Alter|… TABLE ändert die Struktur
+Index|beschleunigt die Suche in einer Tabelle
+Query|englisch für Abfrage
+NoSQL|Datenbanken ohne feste Tabellen
+Mongo|Kurzname einer Dokumentendatenbank
+Redis|schneller Speicher für Schlüssel und Werte
+Locks|Sperren, die gleichzeitiges Schreiben verhindern
+Views|gespeicherte Abfragen, die wie Tabellen wirken
+Sicht|gespeicherte Abfrage, auf Deutsch
+Datum|Wert aus Tag, Monat und Jahr
+Texte|Inhalte vom Typ VARCHAR
+Zeile|ein Datensatz in einer Tabelle
+Joins|Verknüpfungen von Tabellen
+Seeds|Anfangsdaten für eine neue Datenbank
+Dumps|vollständige Exporte einer Datenbank
+Store|englisch für Speicher
+Shard|Teil einer horizontal verteilten Datenbank
+Graph|Datenbankmodell mit Knoten und Kanten
+Round|rundet in SQL eine Zahl
+Lower|macht in SQL alles zu Kleinbuchstaben
+Upper|macht in SQL alles zu Großbuchstaben
+First|englisch für erste
+Check|Bedingung, die jeder Wert erfüllen muss
+Kunde|typische Entität in einem Shop
+Minus|Mengendifferenz in Oracle
+Begin|startet eine Transaktion
+Abort|englisch für Abbruch einer Transaktion
+Maria|erster Teil einer freien Alternative zu MySQL
+Raute|Symbol für eine Beziehung im ER-Modell
+Kante|verbindet zwei Knoten
+Blobs|große Binärobjekte wie Bilder in einer Tabelle
+Array|Spaltentyp für mehrere Werte in PostgreSQL
+Regel|Integritäts-… für gültige Daten
+Kreuz|…produkt: jede Zeile mit jeder
+Stern|SELECT mit diesem Zeichen holt alle Spalten
+@Datenanalyse
+Pivot|…-Tabelle: fasst Daten per Ziehen zusammen
+Trend|langfristige Richtung einer Zeitreihe
+Summe|Ergebnis einer Addition
+Daten|Rohstoff jeder Analyse
+Modus|häufigster Wert einer Reihe
+Achse|Linie eines Diagramms mit Einteilung
+Kurve|Verlauf in einem Diagramm
+Torte|rundes Diagramm für Anteile
+Linie|verbindet Punkte einer Zeitreihe
+Punkt|einzelner Messwert im Streudiagramm
+Farbe|unterscheidet Reihen im Diagramm
+Quote|Anteil in Prozent, etwa der Reklamationen
+Raten|Anteile oder Teilzahlungen
+Ratio|englisch für Verhältnis zweier Zahlen
+Werte|Einträge einer Messreihe
+Reihe|Folge von Messungen
+Serie|zusammengehörige Daten im Diagramm
+Skala|Maßstab, etwa nominal oder ordinal
+Range|Spannweite auf Englisch
+Total|Gesamtsumme auf Englisch
+Teile|ergeben zusammen das Ganze
+Basis|100 Prozent beim Prozentrechnen
+Index|Messzahl mit einem Startwert von 100
+Excel|Tabellenkalkulation von Microsoft
+Zelle|Kreuzung von Zeile und Spalte
+Blatt|einzelne Tabelle in einer Arbeitsmappe
+Mappe|Datei einer Tabellenkalkulation
+Lager|Data Warehouse: Daten-…
+Lakes|Speicher für Daten in Rohform, Data …
+Cubes|Datenwürfel in OLAP
+Chart|englisch für Diagramm
+Drill|…-down: vom Groben ins Detail
+Slice|Schnitt durch einen Datenwürfel
+Noise|Rauschen in Daten
+Folge|Reihe von Zahlen
+Dauer|Zeitspanne zwischen Anfang und Ende
+Monat|übliche Spalte im Umsatzbericht
+Woche|sieben Tage im Bericht
+Stand|Zeitpunkt, zu dem ein Bericht gilt
+Kreis|Form eines Diagramms für Anteile
+Fazit|kurzes Ergebnis am Ende eines Berichts
+Sigma|griechischer Buchstabe für die Standardabweichung
+Delta|griechischer Buchstabe für eine Differenz
+Gauss|Namensgeber der Glockenkurve, mit ss
+Wolke|Punkt-… im Streudiagramm
+Tacho|Anzeige einer Kennzahl wie im Auto
+Label|englisch für Beschriftung einer Achse
+Ebene|Stufe in einer Hierarchie von Daten
+Mitte|dort liegt der Median
+Zeile|waagerecht in der Tabelle
+Thema|wird oben im Diagramm genannt
+Score|Punktwert, der mehrere Merkmale zusammenfasst
+@BWL
+Bonus|nachträglicher Preisnachlass bei hohem Umsatz
+Marge|Spanne zwischen Einkauf und Verkauf
+Netto|ohne Umsatzsteuer
+Haben|rechte Seite eines Kontos
+Beleg|ohne ihn keine Buchung
+Aktie|Anteil an einer AG
+CAPEX|Ausgaben für Investitionen
+Kasse|Bargeldbestand im Unternehmen
+Konto|zweiseitige Rechnung in der Buchführung
+Fixum|festes Grundgehalt im Verkauf
+Summe|muss auf beiden Seiten der Bilanz gleich sein
+Saldo|Unterschied zwischen Soll und Haben
+Raten|Teilbeträge eines Darlehens
+Werte|Vermögen in Zahlen
+Rente|Leistung im Alter
+Firma|Name, unter dem Kaufleute ihr Geschäft führen
+Chefs|leiten das Unternehmen
+Markt|hier treffen Angebot und Nachfrage zusammen
+Leihe|kostenlose Überlassung einer Sache
+Miete|Gebrauch gegen Entgelt
+Pacht|Gebrauch und Fruchtziehung gegen Entgelt
+Preis|Geldbetrag für ein Gut
+Menge|mal Preis ergibt Umsatz
+Fonds|gemeinsamer Topf für Geldanlagen
+Kurse|Preise von Aktien
+Lager|Ort für Vorräte
+Waren|Güter für den Verkauf
+Stoff|Roh-, Hilfs- oder Betriebs-…
+Gebot|Preisangabe in einer Auktion
+Werke|Produktionsstätten eines Industriebetriebs
+Profi|erledigt Fachaufgaben mit Erfahrung
+Euros|Währung in Deutschland, in der Mehrzahl
+Cents|hundert davon ergeben einen Euro
+Bares|Geld auf die Hand
+Taler|alte Münze, Ursprung des Wortes Dollar
+Limit|Obergrenze eines Kredits
+Break|…-even-Point: ab hier gibt es Gewinn
+Stock|englisch für Lagerbestand oder Aktie
+Asset|englisch für Vermögenswert
+Sales|englisch für Verkauf
+Funds|englisch für Geldmittel
+Trade|englisch für Handel
+Agios|Aufgelder bei der Ausgabe von Aktien
+Depot|Verwahrort für Wertpapiere
+Stamm|…kapital einer GmbH: 25.000 Euro
+Etats|andere Bezeichnung für Budgets
+Bonds|englisch für Anleihen
+Hebel|…wirkung: Kredit steigert die Eigenkapitalrendite
+Porto|Kosten für Briefe
+Abzug|Skonto ist ein … vom Rechnungsbetrag
+Bezug|…skosten: Fracht und Versicherung beim Einkauf
+Minus|Verlust in der Kasse
+Monat|Zeitraum für eine Gehaltsabrechnung
+Tonne|1.000 Kilogramm
+Liter|Maß für Flüssigkeiten
+Gross|…handel, mit ss geschrieben
+Bruch|Zähler durch Nenner
+Quote|Eigenkapital-…: Anteil am Gesamtkapital
+@Beschaffung
+Order|Bestellung auf Englisch
+Preis|Teil jedes Angebots
+Lager|hier kommt die Lieferung an
+Menge|bestimmt den Rabatt
+Paket|kleine Sendung per Post
+Kiste|Verpackung aus Holz
+Frist|Zeitraum, der eingehalten werden muss
+Probe|Muster, um Ware zu testen
+Typen|Ausführungen eines Produkts
+Marke|Name, der ein Produkt schützt und kennzeichnet
+Wagen|bringt die Lieferung
+Ampel|zeigt Lieferantenbewertung in drei Farben
+Noten|Bewertung von Lieferanten in Zahlen
+Liste|Einkaufs-…
+Kette|Liefer-…: vom Rohstoff bis zum Kunden
+Leads|…time: englisch für Vorlaufzeit
+Pfand|gibt es bei Rückgabe zurück
+Bezug|…-Preis: Einstandspreis einer Ware
+Rampe|hier entladen Lastwagen
+Tarif|Preisverzeichnis eines Paketdienstes
+Eilig|braucht Expressversand
+Seite|Angabe unten auf jedem Angebot
+Bonus|Dank für Treue am Jahresende
+Folie|schützt Ware auf der Palette
+Abruf|Kauf auf …: Lieferung in Teilmengen
+Hafen|Umschlagplatz für Container
+Halle|großes Gebäude für Waren
+Meter|Maßeinheit für Längen
+Regal|Lagerplatz mit Fächern
+Route|geplanter Weg der Auslieferung
+Boten|bringen Sendungen persönlich
+Makel|Fehler an der Ware
+Tonne|Gewichtseinheit auf dem Frachtbrief
+Notiz|Vermerk zum Telefonat mit dem Lieferanten
+Markt|hier werden Bezugsquellen gesucht
+Stamm|…lieferant: langjähriger Partner
+Vorab|…kasse: Zahlung vor der Lieferung
+@Prozesse
+Input|löst einen Prozess aus oder geht hinein
+Kette|ereignisgesteuerte Prozess-…
+Start|erstes Ereignis eines Ablaufs
+Rolle|wer eine Aufgabe im Prozess übernimmt
+Lanes|Bahnen im BPMN-Diagramm
+Pools|umfassen in BPMN alle Bahnen eines Teilnehmers
+Event|Kreis in BPMN
+Regel|legt fest, wie entschieden wird
+Pfeil|zeigt im Diagramm die Richtung
+Dauer|von Start bis Ende gemessen
+Staus|entstehen vor Engpässen
+Reife|…-grad: Güte eines Prozesses
+Takte|gleichmäßige Zeitabstände in der Fertigung
+Teams|arbeiten gemeinsam an Aufgaben
+Akten|gesammelte Dokumente zu einem Vorgang
+Mails|elektronische Post
+Stufe|Ebene in Hierarchie oder Reifegradmodell
+Phase|Abschnitt eines Ablaufs
+Kreis|PDCA läuft im …
+Check|dritter Schritt im PDCA-Zyklus
+Ideen|Vorschläge zur Verbesserung
+Zweck|Wozu dient der Prozess?
+Ziele|sollen SMART sein
+Regie|Leitung eines Ablaufs
+Tempo|Geschwindigkeit eines Durchlaufs
+Audit|Prüfung eines Managementsystems
+Notiz|kurzer schriftlicher Vermerk
+Fluss|Material-…: Weg durch den Betrieb
+Alarm|Signal bei Abweichung vom Sollwert
+Gemba|Ort des Geschehens im Lean Management
+Silos|abgeschottete Abteilungen
+Sigma|Six …: Methode für weniger Fehler
+Raute|Verzweigung in BPMN
+Stopp|sofortiges Anhalten eines Ablaufs
+Linie|Organisation mit klarem Weg von oben nach unten
+Folge|feste Reihe von Schritten
+Serie|Fertigung vieler gleicher Teile
+Sorte|Fertigung ähnlicher Produkte aus gleichem Material
+Kunde|an ihm richtet sich jeder Kernprozess aus
+Ebene|Stufe in der Hierarchie
+Woche|Rhythmus vieler Besprechungen
+Beleg|löst im Rechnungswesen eine Buchung aus
+Lager|hier bindet Bestand Kapital
+@Projekte
+Scope|Umfang eines Projekts
+Scrum|agiles Rahmenwerk mit Sprints
+SMART|Formel für gute Ziele
+Daily|kurzes tägliches Treffen in Scrum
+Epics|große Anforderungen im Backlog
+Story|User …: Wunsch aus Nutzersicht
+Board|Tafel mit Aufgabenkarten
+Tasks|englisch für Aufgaben
+Teams|Gruppen, die ein Projekt umsetzen
+Pilot|Versuchsbetrieb vor der Einführung
+Phase|Abschnitt zwischen zwei Meilensteinen
+Gantt|Erfinder eines Balkenplans
+Pfade|Wege im Netzplan, einer davon ist kritisch
+Dauer|Zeitbedarf eines Vorgangs
+Frist|bis dahin muss es fertig sein
+Tagen|zusammen eine Konferenz abhalten
+Start|Kick-off eines Projekts
+Owner|Product …: verantwortet das Backlog
+Coach|begleitet Teams
+Input|Beitrag zu einem Workshop
+Ziele|stehen im Projektauftrag
+Ideen|entstehen beim Brainstorming
+Reife|Stand der Fertigstellung
+Demos|Vorführungen im Review
+Retro|Rückblick am Ende des Sprints
+Point|Story …: Einheit für Schätzungen
+Kunde|nimmt das Projekt ab
+Notiz|hält Absprachen fest
+Folie|Seite einer Präsentation
+Thema|worum es in einer Besprechung geht
+Pause|Unterbrechung einer langen Sitzung
+Fazit|Abschluss einer Präsentation
+Stand|Statusbericht: aktueller …
+Krise|Lage, in der ein Projekt zu scheitern droht
+Ampel|Status in Rot, Gelb oder Grün
+Chart|Burndown …
+Spike|kurze Untersuchung einer offenen Frage in agilen Teams
+Karte|Aufgabe am Kanban-Board
+Tafel|hier hängen die Aufgabenkarten
+Rolle|Product Owner ist eine …
+Runde|Teilnehmende einer Besprechung
+Score|Nutzwert einer Variante
+Regel|vereinbart das Team beim Start
+Kreis|Lenkungs-…: entscheidet über das Projekt
+@Digitalisierung
+Cloud|Rechenleistung zur Miete
+GenAI|erzeugt Texte und Bilder
+Robot|Maschine, die Aufgaben selbst erledigt
+Smart|… Home: vernetztes Zuhause
+Agent|KI, die selbst Schritte plant und ausführt
+Daten|gelten als Rohstoff der neuen Wirtschaft
+Token|Texteinheit, nach der Sprachmodelle abrechnen
+Aktor|setzt Signale in Bewegung um
+Chips|Halbleiter in jedem smarten Gerät
+Trend|Entwicklung mit längerer Wirkung
+Hypes|kurzlebige Aufregungen um neue Technik
+Start|…-up: junges Unternehmen
+Skill|Fähigkeit eines Sprachassistenten
+Alexa|Sprachassistentin von Amazon
+Watch|smarte Uhr auf Englisch
+Scans|machen aus Papier Dateien
+Block|…chain: verkettete Datensätze
+Chain|englisch für Kette, zweiter Teil eines verteilten Registers
+Miner|erzeugen Bitcoin durch Rechenarbeit
+Coins|digitale Münzen
+Reife|digitaler …-grad eines Betriebs
+Wende|digitale …: großer Umbruch
+Video|Konferenz mit Bild
+Chats|schriftliche Gespräche in Echtzeit
+Codec|komprimiert Ton und Bild
+Ebook|digitales Buch
+Phone|Smart… für unterwegs
+Musik|wird heute meist gestreamt
+Cobot|Roboter, der direkt mit Menschen zusammenarbeitet
+Qubit|kleinste Einheit im Quantencomputer
+Teams|Videokonferenzen von Microsoft
+Slack|Chatdienst für Unternehmen
+Radar|Sensor für Abstand und Tempo
+Labor|Innovations-…: hier wird Neues ausprobiert
+Llama|offenes Sprachmodell von Meta
+Brief|Dokument, das E-Mail oft ersetzt hat
+Akten|werden elektronisch, kurz E-…
+Logik|unscharfe …: Fuzzy
+Kunde|erledigt im Self-Service vieles selbst
+Edges|englisch für Ränder, dort rechnet das IoT
+@Marketing
+Marke|hebt ein Produkt von anderen ab
+Trend|was gerade gefragt ist
+Markt|wird vor der Einführung erforscht
+Kunde|ist hier König
+Place|Distribution im Marketing-Mix
+Price|Preispolitik im Marketing-Mix
+Messe|Ausstellung für Fachbesucher
+Pitch|kurze Vorstellung einer Idee
+Order|Bestellung auf einer Messe
+Flyer|Handzettel
+Logos|Zeichen von Unternehmen
+Claim|Werbespruch einer Marke
+Radio|Werbung zum Hören
+Kinos|zeigen Werbung vor dem Film
+Spots|kurze Werbefilme
+Video|beliebtes Format in sozialen Medien
+Reels|kurze Clips auf Instagram
+Likes|Gefällt-mir-Angaben
+Posts|Beiträge in sozialen Medien
+Klick|bringt Besucher auf die Website
+Leads|Kontakte mit Kaufinteresse
+Reach|englisch für Reichweite
+Brand|englisch für Marke
+Media|Social …: Netzwerke im Internet
+Preis|eines der vier P
+Image|Bild, das Kunden von einer Firma haben
+Bonus|Belohnung im Treueprogramm
+Treue|Kunden kaufen immer wieder
+Laden|Verkaufsraum in der Innenstadt
+Shops|verkaufen auch online
+Werbe|…-mittel, …-botschaft, …-kampagne
+Texte|Inhalte einer Anzeige
+Farbe|prägt den Wiedererkennungswert
+Alter|demografisches Merkmal einer Zielgruppe
+Motiv|Beweggrund für einen Kauf
+Reize|sollen Aufmerksamkeit wecken
+Story|Geschichte, die eine Marke erzählt
+Promo|kurz für Verkaufsförderung
+Slots|gebuchte Werbezeiten
+Probe|kostenloses Pröbchen
+Trade|…-Marketing: richtet sich an den Handel
+Seite|Fläche für eine Anzeige
+Blogs|Online-Tagebücher
+Viral|verbreitet sich im Netz rasend schnell
+Motto|Leitspruch einer Kampagne
+Stand|Platz eines Ausstellers auf der Messe
+Fokus|…gruppe: moderierte Diskussion mit Kunden
+Score|Net Promoter …: Weiterempfehlung in einer Zahl
+Cross|…-Selling: passende Zusatzprodukte anbieten
+Insta|Kurzform eines sozialen Netzwerks für Bilder
+Event|Veranstaltung für Kunden
+Promi|bekanntes Gesicht in der Werbung
+Tests|A/B-… vergleichen zwei Varianten
+@WiSo
+ArbZG|Gesetz über Höchstarbeitszeit und Pausen
+KSchG|Gesetz gegen sozial ungerechtfertigte Entlassungen
+Tarif|Vereinbarung zwischen Gewerkschaft und Arbeitgebern
+Rente|Zweig der Sozialversicherung
+Azubi|lernt im Betrieb und in der Schule
+Fonds|sammeln Geld vieler Anleger
+Recht|Gesamtheit der Gesetze
+Staat|erhebt Steuern
+Pause|nach sechs Stunden Arbeit Pflicht
+Beruf|wird in der Ausbildung erlernt
+Noten|stehen im Zeugnis
+Kurse|Angebote zur Weiterbildung
+Firma|Handelsname eines Kaufmanns
+Krise|Tiefphase der Konjunktur
+Booms|Hochphasen der Konjunktur
+Kasse|gesetzliche Kranken-…
+Klage|Weg vor das Arbeitsgericht
+Zeuge|sagt vor Gericht aus
+Notar|beurkundet den Kauf eines Grundstücks
+Akten|liegen im Personalbüro
+Chefs|haben ein Weisungsrecht
+Teams|brauchen Regeln für die Zusammenarbeit
+Klima|…-schutz ist ein Ziel der Nachhaltigkeit
+Ethik|Lehre vom richtigen Handeln
+Werte|prägen das Leitbild
+Druck|Belastung, die krank machen kann
+Helme|persönliche Schutzausrüstung auf dem Bau
+Mobil|…es Arbeiten von unterwegs
+Umzug|kann Sonderurlaub bringen
+Feier|Betriebs-…, meist im Dezember
+Quote|Frauen-… in Aufsichtsräten
+BUrlG|Gesetz über mindestens 24 Werktage Erholung
+MiLoG|Gesetz zur Lohnuntergrenze
+Zunft|Vereinigung von Handwerkern im Mittelalter
+Stift|scherzhaft für Lehrling
+Lehre|früheres Wort für Ausbildung
+Probe|…zeit: höchstens vier Monate in der Ausbildung
+Natur|sie zu schonen ist ökologisch nachhaltig
+Abgas|belastet die Luft, geregelt mit Grenzwerten
+Solar|…energie: Strom von der Sonne
+Tonne|gelb für Verpackungen, blau für Papier
+Abbau|Stellen-…: weniger Arbeitsplätze
+Armut|Mangel, den Sozialleistungen lindern
+Folge|… einer Pflichtverletzung: Abmahnung
+Treue|…pflicht: Loyalität gegenüber dem Betrieb
+Lager|Arbeitsort mit Staplern und Regalen
+Union|Europäische …
+Macht|Monopole haben viel davon am Markt
+Karte|Gesundheits-… der Krankenkasse

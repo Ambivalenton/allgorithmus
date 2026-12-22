@@ -62,6 +62,8 @@ private data class GameEnd(val success:Boolean,val score:Int,val detail:String)
                 is SeriesPlay->SeriesGame(play,frozen,pilot,finish)
                 is FormulaPlay->FormulaGame(play,frozen,finish)
                 is BinsPlay->BinsGame(play,frozen,finish)
+                is CodePlay->CodeGame(play,frozen,finish)
+                is RackPlay->RackGame(play,frozen,finish)
             }
         }
     }
@@ -88,10 +90,10 @@ private data class GameEnd(val success:Boolean,val score:Int,val detail:String)
 }
 
 /** The tasks a mini game of the quiz deals; null when a term game finds no catalog. */
-internal fun quizPlay(spec:MoonSpec,lex:List<Entry>,subjects:Set<String>,seed:Int):Play? {
-    if(spec.game.words && lex.size<16)return null
+internal fun quizPlay(spec:MoonSpec,lex:List<Entry>,subjects:Set<String>,seed:Int,book:Wordbook):Play? {
+    if(!spec.game.ready(lex,book))return null
     val subject=Subject.entries.filter { it.title in subjects }.randomOrNull(Random(seed))
-    return deal(spec,lex,subject,seed)
+    return deal(spec,lex,subject,seed,book)
 }
 internal val Round.gameSeed get()=seed*31+played*7919
 
@@ -103,7 +105,7 @@ internal val Round.gameSeed get()=seed*31+played*7919
     val spec=r.nextGame ?: MoonSpec(MoonGame.SORT,1)
     val lex=remember(vm.mind.bank.size) { lexicon(vm.mind.bank) }
     val seed=r.gameSeed
-    val play=remember(r.seed,r.played) { quizPlay(spec,lex,vm.filter.subjects,seed) }
+    val play=remember(r.seed,r.played) { quizPlay(spec,lex,vm.filter.subjects,seed,vm.words) }
     val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
     val only=r.ids.isEmpty()
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
@@ -142,16 +144,15 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
 }
 
 /** The allowed mistakes as dots: filled ones are used up. With none allowed, a short note says so. */
-@Composable private fun Misses(used:Int,allowed:Int,label:String="Fehler") {
+@Composable internal fun Misses(used:Int,allowed:Int,label:String="Fehler",tint:Color=Rose) {
     if(allowed<=0) { Text("Fehlerfrei lösen",color=Haze,fontSize=12.sp);return }
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp),
         modifier=Modifier.semantics(mergeDescendants=true) { contentDescription="$label: ${used.coerceAtMost(allowed)} von $allowed" }) {
         Text(label,color=Haze,fontSize=12.sp)
-        val rose=Rose
         val haze=Haze
         repeat(allowed) { i->
             Canvas(Modifier.size(9.dp)) {
-                if(i<used)drawCircle(rose) else drawCircle(haze.copy(.6f),style=Stroke(1.2.dp.toPx()))
+                if(i<used)drawCircle(tint) else drawCircle(haze.copy(.6f),style=Stroke(1.2.dp.toPx()))
             }
         }
     }
@@ -396,18 +397,29 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
             Misses(attempts,2,"Versuche")
         }
         Frame { Text(entry.meaning,color=Milk,fontSize=16.sp,lineHeight=21.sp,fontWeight=FontWeight.SemiBold) }
+        // After the last attempt the learner's own letters stay, red where they were wrong; the solution has its own row.
+        val missed=state==CellState.SHOWN
+        if(missed)Label("Deine Antwort",Rose)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val n=letters.size
             val cell=minOf(36.dp,(maxWidth-4.dp*(n-1))/n)
             Row(Modifier.fillMaxWidth().offset { IntOffset(shift.value.dp.roundToPx(),0) },horizontalArrangement=Arrangement.spacedBy(4.dp,Alignment.CenterHorizontally)) {
                 for(i in 0 until n) {
-                    val shown=if(state==CellState.SHOWN)entry.term[i].uppercaseChar().toString() else placed.getOrNull(i)?.let { letters[it].toString() } ?: ""
-                    val s=RoundedCornerShape(8.dp)
-                    Box(Modifier.width(cell).height(cell*1.25f).clip(s).background(Night.copy(.5f)).border(1.5.dp,slotTint.copy(if(shown.isEmpty()).25f else .8f),s)
-                        .clickable(enabled=!frozen && state==CellState.IDLE && i<placed.size,role=Role.Button) { fx.cue(Cue.TAP);placed.removeAt(i) }
-                        .testTag("slot-$i"),contentAlignment=Alignment.Center) {
-                        Text(shown,color=slotTint,fontWeight=FontWeight.Bold,fontSize=(cell.value*.5f).sp,maxLines=1)
+                    val own=placed.getOrNull(i)?.let { letters[it] }
+                    val tint=if(missed && own==entry.term[i].uppercaseChar())Milk else slotTint
+                    LetterSlot(own?.toString() ?: "",tint,cell,Modifier.testTag("slot-$i"),!frozen && state==CellState.IDLE && i<placed.size) {
+                        fx.cue(Cue.TAP);placed.removeAt(i)
                     }
+                }
+            }
+        }
+        if(missed) {
+            Label("Richtige Lösung",Sea)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val n=letters.size
+                val cell=minOf(36.dp,(maxWidth-4.dp*(n-1))/n)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp,Alignment.CenterHorizontally)) {
+                    entry.term.forEachIndexed { i,c->LetterSlot(c.uppercaseChar().toString(),Sea,cell,Modifier.testTag("solution-$i")) }
                 }
             }
         }
@@ -440,6 +452,14 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
                 }
             }
         }
+    }
+}
+
+@Composable private fun LetterSlot(letter:String,tint:Color,cell:androidx.compose.ui.unit.Dp,modifier:Modifier=Modifier,enabled:Boolean=false,click:()->Unit={}) {
+    val s=RoundedCornerShape(8.dp)
+    Box(Modifier.width(cell).height(cell*1.25f).clip(s).background(Night.copy(.5f)).border(1.5.dp,tint.copy(if(letter.isEmpty()).25f else .8f),s)
+        .clickable(enabled=enabled,role=Role.Button,onClick=click).then(modifier),contentAlignment=Alignment.Center) {
+        Text(letter,color=tint,fontWeight=FontWeight.Bold,fontSize=(cell.value*.5f).sp,maxLines=1)
     }
 }
 
@@ -633,7 +653,7 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
             Text(ask.prompt,color=Milk,fontSize=14.sp,lineHeight=19.sp)
             val big=when { ask.shown.length>14->24; ask.shown.length>8->28; else->34 }
             // Long addresses shrink to one line, sentences may take two.
-            BasicText(ask.shown,Modifier.fillMaxWidth().testTag("ask-shown"),numerals.copy(color=Honey,fontWeight=FontWeight.Bold,
+            BasicText(glued(ask.shown),Modifier.fillMaxWidth().testTag("ask-shown"),numerals.copy(color=Honey,fontWeight=FontWeight.Bold,
                 fontSize=(big*.86f).sp,lineHeight=1.15.em,letterSpacing=(-big*.03f).sp),maxLines=if(' ' in ask.shown)2 else 1,
                 autoSize=TextAutoSize.StepBased(10.sp,(big*.86f).sp,.5.sp))
         }
@@ -793,7 +813,8 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
 
 /**
  * A formula with gaps and a pool of building blocks. A block goes into the first free gap, a filled gap gives its
- * block back. When all gaps are filled the formula is checked: wrong blocks return to the pool.
+ * block back. When all gaps are filled the formula is checked: wrong blocks return to the pool. After too many
+ * mistakes the learner's blocks stay marked and the right formula stands below them.
  */
 @Composable fun FormulaGame(play:FormulaPlay,frozen:Boolean,finish:(Boolean,Int,String)->Unit) {
     val n=play.formulas.size
@@ -832,7 +853,7 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
             else { delay(900);index++;marks=null }
         } else if(misses>play.misses) {
             revealed=true
-            finish(false,solved,"Zu viele Fehler. So lautet die Formel.")
+            finish(false,solved,"Zu viele Fehler.")
         } else {
             delay(800)
             m.forEachIndexed { s,ok-> if(!ok)placed[s]=null }
@@ -852,24 +873,26 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
                 val density=androidx.compose.ui.platform.LocalDensity.current
                 val avail=constraints.maxWidth.toFloat()
                 val filled=placed.map { it?.let { t->f.pool[t] } }
-                val layout=remember(f,avail,filled) {
-                    fun w(text:String,bold:Boolean)=measurer.measure(text,androidx.compose.ui.text.TextStyle(fontSize=16.sp,
+                // Measured in the look's own type, otherwise a block can come out wider than planned and lose its end.
+                val type=androidx.compose.material3.LocalTextStyle.current
+                val layout=remember(f,avail,filled,type) {
+                    fun w(text:String,bold:Boolean,sp:Float=16f)=measurer.measure(text,type.copy(fontSize=sp.sp,
                         fontWeight=if(bold)FontWeight.Bold else FontWeight.SemiBold)).size.width.toFloat()
                     val words=f.pool.filter { it.length>1 }
                     val token=if(words.isEmpty())0f else words.sumOf { w(it,true).toDouble() }.toFloat()/words.size
                     val gap=with(density) { 6.dp.toPx() }
                     val pad=with(density) { 19.dp.toPx() }
-                    // Width of the parts from index [from] at [sp]: text and slot contents scale, gaps and padding do not.
+                    // Width of the parts from index [from] at [sp]: every text is measured at that size, gaps and padding stay.
                     fun total(from:Int,sp:Float):Float {
                         val k=sp/16f
-                        val parts=f.parts.drop(from)
-                        return parts.sumOf { part->
-                            val width=if(!part.slot)w(part.text,false)*k
-                                else if(part.text.length==1)max(with(density) { 36.dp.toPx() }*k,w(part.text,true)*k+pad)
+                        val parts=f.parts.withIndex().drop(from)
+                        return parts.sumOf { (p,part)->
+                            val width=if(!part.slot)w(part.text,p==0,sp)
+                                else if(part.text.length==1)max(with(density) { 36.dp.toPx() }*k,w(part.text,true,sp)+pad)
                                 else {
                                     // A filled gap is as wide as its block; an empty one is measured at a typical block.
-                                    val inside=filled.getOrNull(slots.indexOf(f.parts.indexOf(part)))?.let { w(it,true) } ?: min(token,with(density) { 96.dp.toPx() })
-                                    max(with(density) { 64.dp.toPx() }*k,inside*k+pad)
+                                    val inside=filled.getOrNull(slots.indexOf(p))?.let { w(it,true,sp) } ?: (min(token,with(density) { 96.dp.toPx() })*k)
+                                    max(with(density) { 64.dp.toPx() }*k,inside+pad)
                                 }
                             width.toDouble()
                         }.toFloat()+gap*(parts.size-1)
@@ -890,9 +913,9 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
                             fontWeight=if(p==0)FontWeight.Bold else FontWeight.SemiBold)
                     } else {
                         val t=placed.getOrNull(s)
-                        val text=if(revealed)part.text else t?.let { f.pool[it] } ?: ""
+                        val text=t?.let { f.pool[it] } ?: ""
                         val state=marks?.getOrNull(s)
-                        val edge=when { revealed->Rose; state==true || done->Sea; state==false->Rose; t!=null->Milk; else->Haze.copy(.55f) }
+                        val edge=when { state==true || done->Sea; state==false->Rose; t!=null->Milk; else->Haze.copy(.55f) }
                         val shape=RoundedCornerShape(10.dp)
                         val op=part.text.length==1
                         val k=sp/16f
@@ -901,7 +924,7 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
                             .clickable(enabled=!frozen && t!=null && marks==null,role=Role.Button) { fx.cue(Cue.TAP);placed[s]=null }
                             .semantics { contentDescription=if(text.isEmpty())"Lücke ${s+1}" else "Lücke ${s+1}: $text" }
                             .testTag("gap-$s").padding(horizontal=8.dp,vertical=4.dp),contentAlignment=Alignment.Center) {
-                            Text(text,color=if(revealed)Rose else Milk,fontSize=(sp-1f).sp,fontWeight=FontWeight.SemiBold,lineHeight=(sp*1.15f).sp,
+                            Text(text,color=if(state==false)Rose else Milk,fontSize=(sp-1f).sp,fontWeight=FontWeight.SemiBold,lineHeight=(sp*1.15f).sp,
                                 textAlign=TextAlign.Center,maxLines=1)
                         }
                     }
@@ -917,9 +940,14 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
                 }
             }
         }
-        if(!tight)Hint("Tippe die Bausteine in die Lücken.")
+        if(revealed)Frame {
+            Label("Richtige Lösung",Sea)
+            Text(f.parts.joinToString(" ") { it.text },color=Sea,fontSize=16.sp,lineHeight=21.sp,fontWeight=FontWeight.SemiBold,
+                modifier=Modifier.testTag("formula-solution"))
+        }
+        if(!tight && !revealed)Hint("Tippe die Bausteine in die Lücken.")
         // The pool yields height first, so the check button always keeps its place.
-        FlowRow(Modifier.fillMaxWidth().weight(1f,fill=false),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        if(!revealed)FlowRow(Modifier.fillMaxWidth().weight(1f,fill=false),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             f.pool.forEachIndexed { t,token->
                 val used=t in placed
                 Box(Modifier.heightIn(min=if(tight)34.dp else 40.dp).widthIn(min=if(token.length==1)44.dp else 0.dp).alpha(if(used).25f else 1f)
