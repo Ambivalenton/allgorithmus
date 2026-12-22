@@ -144,7 +144,8 @@ def check(rows):
             for alias in data['aliases'] + [name for group in groups for name in group]:
                 if len(alias) >= 2:
                     assert not re.search(r'(?<!\w)'+re.escape(alias)+r'(?!\w)',prompt,re.I),(code,alias)
-        assert why.strip() and data['features'][0] in ('IT-Arbeitsplatz','Digitales Geschäftsmodell',
+        # Written tasks without a note of their own show the keywords that are missing.
+        assert (why.strip() or kind=='text') and data['features'][0] in ('IT-Arbeitsplatz','Digitales Geschäftsmodell',
             'Kaufmännische Unterstützung','Digitale Prozesse','Wirtschaft und Soziales'), code
         if exam=='AP1':
             assert not re.search(r'\b(SQL|RAID|Struktogramm|PAP|Programmablaufplan)\b',prompt+solution+details+why,re.I),code

@@ -1147,13 +1147,13 @@ class FlowTest {
         render("GapHit")
         check(vm.ledger.read()==vm.state)
         tap("Weiter")
-        ui.onNodeWithText("Zweiter Anlauf",substring=true).assertExists()
+        ui.onNodeWithText("Zweiter Versuch",substring=true).assertExists()
         ui.onNodeWithTag("answer").performTextInput(long.solution)
         tap("Prüfen")
         check(vm.mind.history.last().retry && vm.state.round!!.results==listOf(0,0,100,100))
         tap("Auswertung")
         ui.onNodeWithText("1 von 3 richtig").assertExists()
-        ui.onNodeWithText("Zweiter Anlauf").assertExists()
+        ui.onNodeWithText("Zweiter Versuch").assertExists()
         render("Auswertung-Quiz")
         tap("Zum Quiz")
     }
@@ -1347,7 +1347,7 @@ class FlowTest {
         renderSheet("Pruefungsprobe-Loesung")
         step { endQuiz() }
         step { meta { it.copy(ap1=java.time.LocalDate.now().toEpochDay()+43) } }
-        ui.onNodeWithContentDescription("Lernprofil und Pakete").performClick()
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
         render("Profil")
         ui.onAllNodesWithText("Prüfung").onFirst().performClick()
@@ -1363,6 +1363,39 @@ class FlowTest {
         ui.onNodeWithText("Neue Aufgaben von einer KI").assertExists()
         ui.onNodeWithTag("prompt-amount").assertExists()
         render("Pakete")
+    }
+
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f)
+    fun examPagesFitNarrowScreensAndLargeType() {
+        settle()
+        step { page=1;rehearse(Rehearsal.MODEL) }
+        ui.onNodeWithTag("exam-map").assertIsDisplayed()
+        ui.onNodeWithText("Weiter").assertIsDisplayed()
+        render("Schmal-Probe")
+        ui.onNodeWithTag("exam-map").performClick()
+        settle()
+        ui.onNodeWithTag("hand-in").assertIsDisplayed()
+        render("Schmal-Uebersicht")
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        settle()
+        step { for(i in 0 until 40)turn(state.round!!,if(mind.byId.getValue(state.round!!.ids[i]).kind==Kind.TEXT)"" else "1",3000,minOf(i+1,39)) }
+        step { handIn(state.round!!,"",3000) }
+        check(vm.state.round!!.done)
+        ui.onNodeWithText("Noch nicht bestanden").assertIsDisplayed()
+        ui.onNodeWithText("Zum Quiz").assertIsDisplayed()
+        render("Schmal-Ergebnis")
+        step { endQuiz() }
+        ui.onNodeWithContentDescription("Lexikon").performClick()
+        settle()
+        render("Schmal-Lexikon")
+        ui.onNodeWithContentDescription("Lexikon schließen").performClick()
+        settle()
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
+        settle()
+        render("Schmal-Profil")
+        ui.onAllNodesWithText("Prüfung").onFirst().performClick()
+        settle()
+        render("Schmal-Pruefungsreife")
     }
 
     @Test fun glossaryFindsEveryTerm() {
@@ -1404,7 +1437,7 @@ class FlowTest {
     fun examDossierKeepsItsAttachmentsAndAllPartsAfterFiltering() {
         settle()
         val files=vm.mind.bank.mapNotNull { it.dossier }.distinctBy { it.id }
-        check(files.size==6 && files.sumOf { it.attachments.size }==20)
+        check(files.size==12 && files.sumOf { it.attachments.size }==39)
         check(Filter().pool(vm.mind,emptySet()).none { it.dossier!=null })
         step {
             filter=Filter(Mode.CASE,file="F01",count=5,kinds=setOf(Kind.NUMBER),fields=setOf(3))

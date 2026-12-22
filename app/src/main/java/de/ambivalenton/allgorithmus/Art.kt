@@ -16,10 +16,10 @@ import kotlin.random.Random
 
 private val artInk=Color(0xff1e1937)
 private val artLoft=Color(0xff292e4b)
-private val artMilk=Color(0xfff5f2ff)
-private val artIris=Color(0xffc7b5ff)
+internal val artMilk=Color(0xfff5f2ff)
+internal val artIris=Color(0xffc7b5ff)
 private val artSea=Color(0xff87f1d2)
-private val artHoney=Color(0xffffdc86)
+internal val artHoney=Color(0xffffdc86)
 private val artRose=Color(0xffffacb0)
 private val artSky=Color(0xff94ceff)
 private val artPeach=Color(0xffffaf82)

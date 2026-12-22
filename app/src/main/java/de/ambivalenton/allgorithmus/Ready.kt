@@ -40,8 +40,8 @@ internal val Rehearsal.tone get()=Color(when(this) {
     Copy(if(day!=null)"Punkte, die du am Prüfungstag erwarten kannst. Ab $PASS bestanden." else "Punkte, die du heute erwarten kannst. Ab $PASS bestanden.",size=14)
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { outlook.forEachIndexed { i,o-> Forecast(vm,o,i,Modifier.weight(1f),close) } }
     Tile {
-        ExamDate("AP1 · Teil 1",meta.ap1){d->vm.meta { it.copy(ap1=d) }}
-        ExamDate("AP2 · Teil 2",meta.ap2){d->vm.meta { it.copy(ap2=d) }}
+        ExamDate("AP1",meta.ap1){d->vm.meta { it.copy(ap1=d) }}
+        ExamDate("AP2",meta.ap2){d->vm.meta { it.copy(ap2=d) }}
         Copy("Mit Termin plant die App jede Wiederholung auf diesen Tag.",size=12)
     }
     Tile {
@@ -80,7 +80,7 @@ internal val Rehearsal.tone get()=Color(when(this) {
             Text(points,color=NebulaInk,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Black,fontSize=24.sp)
         }
         androidx.compose.foundation.text.BasicText(o.area.short,style=TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp,textAlign=TextAlign.Center),
-            maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(7.sp,13.sp,.25.sp))
+            maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(5.sp,13.sp,.25.sp))
     }
 }
 /** A topic with what the learner knows of it as a thin liquid line. */

@@ -116,8 +116,6 @@ def build(target):
                 assert len(choices)==4 and len(set(choices))==4
                 assert len(groups)==(1 if fmt=='single' else 2)
                 assert [v for v in choices if v in [g[0] for g in groups]]==[g[0] for g in groups]
-            if fmt=='text' and not why:
-                why='Achte beim Vergleich besonders auf diese Begriffe oder passende Umschreibungen: '+', '.join(group[0] for group in groups)+'.'
             if exam=='AP2':
                 paper='Kaufmännische Unterstützung' if module_id.startswith('C') and module_id not in ('C10',) else 'Digitales Geschäftsmodell'
             else:

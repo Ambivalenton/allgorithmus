@@ -21,7 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
@@ -59,8 +58,9 @@ import kotlin.math.roundToInt
                 val source=remember { MutableInteractionSource() }
                 Box(Modifier.weight(1f).springy(source).choice(active,Iris,20.dp,index*17+3).clickable(source,null) {tab=index}
                     .semantics { this.selected=active }.heightIn(min=48.dp),contentAlignment=Alignment.Center) {
-                    Text(name,color=NebulaInk,fontFamily=Prose,fontWeight=if(active)FontWeight.Bold else FontWeight.SemiBold,fontSize=14.sp,
-                        maxLines=1,style=androidx.compose.ui.text.TextStyle(shadow=NebulaShadow))
+                    androidx.compose.foundation.text.BasicText(name,Modifier.padding(horizontal=5.dp),androidx.compose.ui.text.TextStyle(color=NebulaInk,
+                        fontFamily=Prose,fontWeight=if(active)FontWeight.Bold else FontWeight.SemiBold,fontSize=14.sp,shadow=NebulaShadow),maxLines=1,softWrap=false,
+                        autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(8.sp,14.sp,.5.sp))
                 }
             }
         }
@@ -71,16 +71,14 @@ import kotlin.math.roundToInt
                 DailySettings(vm.state)
                 Memory(vm,close)
                 Logbook(vm)
-                if(log.isNotEmpty())Fold("Letzte Versuche","Zeit, Sicherheit und nächster Abruf") {
+                if(log.isNotEmpty())Fold("Letzte Antworten") {
                     val formatter=remember { java.text.SimpleDateFormat("dd.MM. · HH:mm",Locale.GERMANY) }
                     log.takeLast(16).asReversed().forEach { a->
                         mind.byId[a.id]?.let { q->
                             Column(Modifier.fillMaxWidth().background(Loft,RoundedCornerShape(18.dp)).padding(14.dp)) {
                                 Label(q.topic+"  ·  "+a.points+" %",if(a.points==100)Sea else Honey)
                                 Copy(q.prompt.substringBefore("\n\n").take(110),Milk,14)
-                                Copy(a.origin+"  ·  "+a.ms/1000+" s  ·  "+(if(a.written)"Frei" else "Auswahl")+
-                                    (if(a.aided)"  ·  Tipp" else "")+(Certainty.of(a.certainty)?.let { "  ·  "+it.title } ?: ""),size=13)
-                                Copy("Wiederholen ab "+formatter.format(java.util.Date(a.due)),size=13)
+                                Copy("Wiederholung ab "+formatter.format(java.util.Date(a.due)),size=13)
                             }
                         }
                     }
@@ -88,11 +86,9 @@ import kotlin.math.roundToInt
             }
             1->Readiness(vm,close)
             2->{
-                Title("Fragenpakete",24)
                 Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Title("Neue Aufgaben von einer KI",22)
-                    Copy("Wähle Fächer und Anzahl. Kopiere den Text und gib ihn einer KI.",size=14)
-                    Label("Fächer",Haze)
+                    Copy("Text kopieren, einer KI geben, Antwort hier einfügen.",size=14)
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                         Chip("Alle Fächer",picked.isEmpty(),Honey){ picked=emptyList();copied=false }
                         for(s in subjects)Chip(s,s in picked,Honey){ picked=if(s in picked)picked-s else picked+s;copied=false }
@@ -108,8 +104,8 @@ import kotlin.math.roundToInt
                         },5f..PROMPT_MAX.toFloat(),PROMPT_MAX/5-2,Honey,
                         Modifier.fillMaxWidth().testTag("prompt-amount").semantics { contentDescription="Anzahl der Aufgaben" })
                     PromptPreview(plan)
-                    Fold("Prompt ansehen") { SelectionContainer { Copy(prompt,size=13) } }
-                    Action(if(copied)"Kopiert" else "Prompt kopieren",icon=if(copied)5 else 14) {
+                    Fold("Text ansehen") { SelectionContainer { Copy(prompt,size=13) } }
+                    Action(if(copied)"Kopiert" else "Text kopieren",icon=if(copied)5 else 14) {
                         (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
                             .setPrimaryClip(ClipData.newPlainText("Allgorithmus",prompt))
                         copied=true
@@ -117,11 +113,10 @@ import kotlin.math.roundToInt
                 }
                 Spacer(Modifier.fillMaxWidth().height(1.dp).background(Hairline))
                 Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    Title("Antwort der KI übernehmen",22)
-                    Copy("Füge die Antwort der KI ein und prüfe die Lösungen. Die Fragen erscheinen danach im Quiz.")
-                    Action("Datei prüfen",!vm.busy,Sea,13){picker.launch(arrayOf("*/*"))}
+                    Title("Antwort der KI einfügen",22)
+                    Action("Datei öffnen",!vm.busy,Sea,13){picker.launch(arrayOf("*/*"))}
                     Fold("Text einfügen"){
-                        OutlinedTextField(raw,{if(it.length<=524288)raw=it},Modifier.fillMaxWidth(),minLines=3,maxLines=7,label={Text("Markdown")})
+                        OutlinedTextField(raw,{if(it.length<=524288)raw=it},Modifier.fillMaxWidth(),minLines=3,maxLines=7,label={Text("Antwort der KI")})
                         TextButton({vm.inspect(raw)},enabled=raw.isNotBlank() && !vm.busy){Text("Text prüfen")}
                     }
                     vm.preview?.let { check->
@@ -143,8 +138,8 @@ import kotlin.math.roundToInt
                 Title("Design",25)
                 ThemeChooser(vm)
                 Tile(pad=14) {
-                    Label("Punkte-Animation")
-                    Toggle("Schnelle Kaskade",meta.speed>=2,"Spielt die Zündung doppelt so schnell ab"){on->vm.meta { it.copy(speed=if(on)2 else 1) }}
+                    Label("Punkte zählen")
+                    Toggle("Doppelt so schnell",meta.speed>=2){on->vm.meta { it.copy(speed=if(on)2 else 1) }}
                 }
                 Tile(pad=14) {
                     Label("Klang und Haptik")
@@ -163,8 +158,8 @@ import kotlin.math.roundToInt
 @Composable private fun PromptPreview(plan:PromptPlan) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Honey.copy(.07f))
         .padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        Label(if(plan.learned)"So verfeinert dein Lernprofil" else "Breite Grundlage",Honey)
-        if(!plan.learned)Copy("Noch wenig Daten in diesen Fächern: "+(if(plan.answers==1)"1\u00A0Antwort" else "${plan.answers}\u00A0Antworten")+". Ab etwa $PROMPT_EVIDENCE\u00A0Antworten zielt der Prompt auf deine Schwachstellen.",size=13)
+        Label(if(plan.learned)"Passend zu deinen Schwachpunkten" else "Von allem etwas",Honey)
+        if(!plan.learned)Copy("Ab $PROMPT_EVIDENCE\u00A0Antworten in diesen Fächern passend zu deinen Schwachpunkten.",size=13)
         for(t in plan.topics.take(5))Line {
             Text("${t.count}",Modifier.widthIn(min=30.dp),color=Honey,style=numerals,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold,fontSize=16.sp)
             Column(Modifier.weight(1f)) {
@@ -251,22 +246,16 @@ import kotlin.math.roundToInt
             }
         }
         FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            for((name,n,tone) in parts)Row(Modifier.clearAndSetSemantics {},verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+            for((name,n,tone) in parts)if(n>0)Row(Modifier.clearAndSetSemantics {},verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                 Box(Modifier.size(8.dp).background(tone,CircleShape))
                 Text("$n $name",color=Milk,fontSize=13.sp,fontFamily=Prose,fontWeight=FontWeight.Medium)
             }
         }
         if(due>0)Copy(counted(due,"Wiederholung","Wiederholungen")+" fällig",Honey,14)
-        for(gap in mind.gaps.take(3))Line {
+        for(gap in mind.gaps.filter { it.group=="topic" || it.group=="subject" }.take(3))Line {
             Column(Modifier.weight(1f)) { Title(gap.label,16);Copy(gap.summary,size=12) }
             NebulaChip("Üben",Flare) {
-                val q=mind.bank.firstOrNull(gap::fits)
-                vm.filter=when(gap.group) {
-                    "kind"->Filter(kinds=setOfNotNull(q?.kind))
-                    "subject"->Filter(subjects=setOf(gap.label))
-                    "topic"->Filter(topics=setOf(gap.label))
-                    else->Filter(focus=gap)
-                }
+                vm.filter=if(gap.group=="subject")Filter(subjects=setOf(gap.label)) else Filter(topics=setOf(gap.label))
                 vm.page=1;close()
             }
         }
