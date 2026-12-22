@@ -433,9 +433,15 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     val held by pager.interactionSource.collectIsDraggedAsState()
     LaunchedEffect(pager) { snapshotFlow { pager.targetPage to held }.collect { (page,byHand)-> if(byHand && page!=near)fx.notch(.35f);near=page } }
     val dock by animateDpAsState(if(fighting)0.dp else 78.dp,if(s.calm)snap() else spring(.8f,420f),label="Dock")
-    LaunchedEffect(vm.page) {
-        if(vm.page!=pager.currentPage) { if(s.calm)pager.scrollToPage(vm.page) else pager.animateScrollToPage(vm.page,animationSpec=glide) }
+    // The page a tap leads to. The capsule in the dock heads straight for it instead of waiting for the pages.
+    var goal by remember { mutableStateOf<Int?>(null) }
+    suspend fun go(index:Int) {
+        goal=index
+        try { if(s.calm)pager.scrollToPage(index) else pager.animateScrollToPage(index,animationSpec=glide) }
+        // A second tap interrupts the first one and has already set its own goal.
+        finally { if(goal==index)goal=null }
     }
+    LaunchedEffect(vm.page) { if(vm.page!=pager.currentPage)go(vm.page) }
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage to pager.isScrollInProgress }.collect { (page,moving)-> if(!moving)vm.page=page } }
     Box(Modifier.fillMaxSize()) {
         HorizontalPager(pager,userScrollEnabled=!fighting,modifier=Modifier.fillMaxSize().padding(bottom=dock.coerceAtLeast(0.dp)),verticalAlignment=Alignment.Top) { page->
@@ -443,9 +449,8 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
         }
         AnimatedVisibility(!fighting,Modifier.align(Alignment.BottomCenter),
             enter=slideInVertically(spring(.8f,420f)){ it }+fadeIn(),exit=slideOutVertically(tween(180)){ it }+fadeOut(tween(140))) {
-            NavigationPill({ pager.currentPage+pager.currentPageOffsetFraction },pager.targetPage) { index->
-                if(index==0 && s.parked!=null)vm.resumeTrip()
-                else scope.launch { if(s.calm)pager.scrollToPage(index) else pager.animateScrollToPage(index,animationSpec=glide) }
+            NavigationPill({ goal?.toFloat() ?: (pager.currentPage+pager.currentPageOffsetFraction) },{ goal==null && pager.isScrollInProgress },pager.targetPage) { index->
+                if(index==0 && s.parked!=null)vm.resumeTrip() else scope.launch { go(index) }
             }
         }
     }

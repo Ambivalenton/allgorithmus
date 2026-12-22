@@ -205,10 +205,11 @@ internal fun Modifier.jelly(liquid:Liquid,strength:Float=1f):Modifier=graphicsLa
 
 /**
  * A rounded rectangle whose edge breathes in three overlapping waves. The wave counts per lap are whole numbers, so
- * the outline closes without a seam; the shape is inset by its amplitude and never leaves its box.
+ * the outline closes without a seam; the shape is inset by its amplitude and never leaves its box, unless [bend]
+ * moves the points (x, y in turn) before the skin is drawn through them.
  */
-private fun outline(path:Path,points:FloatArray,size:Size,corner:Float,amp:Float,t:Float,seed:Int,
-    at:Offset=Offset.Zero,swell:Float=0f,reach:Float=1f,ripple:Float=0f) {
+internal fun outline(path:Path,points:FloatArray,size:Size,corner:Float,amp:Float,t:Float,seed:Int,
+    at:Offset=Offset.Zero,swell:Float=0f,reach:Float=1f,ripple:Float=0f,bend:((FloatArray)->Unit)?=null) {
     val inset=amp
     val w=size.width-2*inset
     val h=size.height-2*inset
@@ -254,6 +255,7 @@ private fun outline(path:Path,points:FloatArray,size:Size,corner:Float,amp:Float
         points[2*i]=inset+x+nx*d
         points[2*i+1]=inset+y+ny*d
     }
+    bend?.invoke(points)
     // Smooth curve through the midpoints, so the edge is a soft skin and not a polygon.
     path.rewind()
     path.moveTo((points[2*n-2]+points[0])/2,(points[2*n-1]+points[1])/2)
