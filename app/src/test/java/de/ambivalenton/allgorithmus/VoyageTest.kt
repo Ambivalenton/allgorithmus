@@ -161,7 +161,7 @@ class VoyageTest {
             Entry(term,"Bedeutung Nummer $i des Tests",Subject.entries[i%Subject.entries.size].title)
         }
         val seen=HashSet<String>()
-        for(game in MoonGame.entries)for(level in 1..3)for(seed in 1..120) {
+        for(game in MoonGame.entries.filterNot { it.scored })for(level in 1..3)for(seed in 1..120) {
             val subject=if(seed%3==0)null else Subject.entries[seed%Subject.entries.size]
             val play=deal(MoonSpec(game,level),lex,subject,seed)
             val where="$game/$level/$seed"
@@ -183,6 +183,7 @@ class VoyageTest {
                     // A decoy in the first gap is never accepted.
                     check(!f.check(listOf(pool.first())+right.drop(1)).first()) { "$where $f" }
                 }
+                is CodePlay,is RackPlay->error("WordTest prüft die Wortspiele")
                 is SeriesPlay->{
                     check(play.asks.size>=3 && play.need in 1..play.asks.size) { where }
                     for(ask in play.asks)checkAsk(ask,where)

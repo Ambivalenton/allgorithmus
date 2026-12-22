@@ -18,9 +18,17 @@ enum class Pace(val title:String,val hint:String,val factor:Double) {
     NORMAL("Normal","Richtzeit je Aufgabe",1.0), SPRINT("Sprint","Nur 70 % der Richtzeit",.7)
 }
 /** Mini games in a quiz round: none, now and then between the questions, or only games. */
-enum class Games(val title:String) { OFF("Aus"), MIXED("Gemischt"), ONLY("Nur Spiele") }
+enum class Games(val title:String,val single:MoonGame?=null) {
+    OFF("Aus"), MIXED("Gemischt"), ONLY("Nur Spiele"), CODE("Codewort",MoonGame.CODE), RACK("Wortwerft",MoonGame.RACK);
+    /** A round without questions. */
+    val arcade get()=this==ONLY || single!=null
+    /** At most this many games in such a round. A word game takes longer than the others. */
+    val cap get()=if(single!=null)WORD_ROUND else GAME_ROUND
+}
 /** At most this many games in a round of games only. */
 const val GAME_ROUND=10
+/** At most this many games in a round of one word game. */
+const val WORD_ROUND=5
 /** Questions in a quick round: about four minutes. */
 const val QUICK=7
 data class Filter(val mode:Mode=Mode.ADAPT,val paper:String="",val focus:Gap?=null,val file:String="",val subjects:Set<String> = emptySet(),val topics:Set<String> = emptySet(),
@@ -115,6 +123,9 @@ class Cabin(app:Application):AndroidViewModel(app) {
     /** The questions of the quick rounds, per subject. */
     internal var rapid=emptyMap<String,List<Rapid>>()
         private set
+    /** The word lists of the word games. */
+    internal var words=Wordbook()
+        private set
     val hasGame get()=base.isNotEmpty()
     private val io=Dispatchers.IO.limitedParallelism(1)
     val goals get()=Goals(state.meta.ap1,state.meta.ap2)
@@ -139,6 +150,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     fun load()=work {
         base=withContext(io) { bundled(getApplication()) }
         rapid=withContext(io) { showers(getApplication()) }
+        words=withContext(io) { wordbook(getApplication()) }
         reload()
         val saved=withContext(io){ledger.read()}
         // Rehearsals of older versions checked every answer at once and can't be continued.
@@ -311,9 +323,9 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val f=filter
         val seed=Random.nextInt()
         val chosen=Subject.entries.filter { it.title in f.subjects }
-        if(repeat==null && f.games==Games.ONLY) {
-            val games=quizGames(chosen,minOf(f.count,GAME_ROUND),seed,ramp=true)
-            commit(state.copy(round=Round(emptyList(),seed,false,emptySet(),emptyList(),games=games,breaks=games.map { 0 },label="Minispiele")))
+        if(repeat==null && f.games.arcade) {
+            val games=quizGames(chosen,minOf(f.count,f.games.cap),seed,ramp=true,single=f.games.single)
+            commit(state.copy(round=Round(emptyList(),seed,false,emptySet(),emptyList(),games=games,breaks=games.map { 0 },label=f.games.single?.title ?: "Minispiele")))
             return@work
         }
         val rows=withContext(io) {

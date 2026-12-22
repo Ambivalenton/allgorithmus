@@ -133,9 +133,9 @@ class FlowTest {
     /** Lands at the station moon whose game and level are [game] and [level]; null when it needs the missing catalog. */
     private fun station(game:MoonGame,level:Int,lex:List<Entry>,funds:Int=3):Play? {
         val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(funds=funds,hulls=1,modules=listOf(Owned(1,"taschenrechner")))
-        val v=(1..9).flatMap { s->(0..40).map { base.copy(system=s,stop=it) } }.first { it.moonHere==MoonSpec(game,level) }
+        val v=(1..9).flatMap { s->(0..90).map { base.copy(system=s,stop=it) } }.first { it.moonHere==MoonSpec(game,level) }
         step { travel(v.copy(phase=Phase.MOON,moon=Moon.FOUND,moons=listOf(Moon.FOUND),orbit=null)) }
-        return vm.state.voyage!!.moonPlay(lex)
+        return vm.state.voyage!!.moonPlay(lex,vm.words)
     }
     private fun fillFormula(f:Formula) {
         val used=HashSet<Int>()
@@ -165,6 +165,19 @@ class FlowTest {
             }
         }
     }
+    /** Types a guess and waits until its tiles have turned. */
+    private fun guess(word:String) {
+        for(c in word)tag("code-$c")
+        tag("code-check")
+        ui.mainClock.advanceTimeBy(1500)
+        settle()
+    }
+    /** Lays [word] from the rack and has it checked. */
+    private fun lay(play:RackPlay,word:String) {
+        val left=play.letters.indices.toMutableList()
+        for(c in word) { val i=left.first { play.letters[it]==c };left-=i;tag("rack-$i") }
+        tag("rack-check")
+    }
     /** Plays a moon game to a win, with the dealt tasks as the key. */
     private fun playMoon(play:Play,seed:Int) {
         when(play) {
@@ -192,6 +205,8 @@ class FlowTest {
             is BinsPlay->for((_,b) in play.items) { tag("bin-$b");ui.mainClock.advanceTimeBy(500);settle() }
             is FormulaPlay->for(f in play.formulas) { fillFormula(f);tag("check");ui.mainClock.advanceTimeBy(1000);settle() }
             is SeriesPlay->play.asks.forEachIndexed { k,ask-> answer(ask);if(k<play.asks.lastIndex)tag("next") }
+            is CodePlay->guess(play.code.word)
+            is RackPlay->{ lay(play,play.best);tag("rack-done") }
         }
     }
 
@@ -206,7 +221,7 @@ class FlowTest {
             playMoon(play,v.moonSeed)
             ui.onNodeWithTag("moon-verdict").assertIsDisplayed()
             render("Mond-${game.name}-geschafft")
-            val want=v.moonDone(true).funds
+            val want=v.moonDone(true,when(play) { is CodePlay->codeScore(1);is RackPlay->play.words.getValue(play.best);else->-1 }).funds
             tap("Weiter zum Shop")
             check(vm.state.voyage!!.phase==Phase.SHOP && vm.state.voyage!!.funds==want) { "$game: ${vm.state.voyage!!.funds} statt $want" }
         }
@@ -576,7 +591,7 @@ class FlowTest {
         arrive(Phase.MOON)
         check(vm.state.voyage!!.phase==Phase.MOON && vm.state.voyage!!.orbit!!.moon==0)
         val here=vm.state.voyage!!
-        val play=here.moonPlay(lexicon(vm.mind.bank)) ?: return
+        val play=here.moonPlay(lexicon(vm.mind.bank),vm.words) ?: return
         render("Mond-im-Orbit")
         playMoon(play,here.moonSeed)
         ui.onNodeWithTag("moon-verdict").assertIsDisplayed()
@@ -614,6 +629,8 @@ class FlowTest {
                 is LadderPlay->"ladder-slot-${play.items.lastIndex}"
                 is BinsPlay->"bin-${play.bins.lastIndex}"
                 is FormulaPlay->"check"
+                is CodePlay->"code-M"
+                is RackPlay->"rack-check"
                 is SeriesPlay->when(val ask=play.asks.first()) { is PickAsk->"option-${ask.options.lastIndex}"; else->"check" }
             }
             ui.onNodeWithTag(last).assertIsDisplayed()
@@ -937,7 +954,7 @@ class FlowTest {
         while(!vm.state.round!!.done) {
             val r=vm.state.round!!
             check(r.ids.isEmpty() && r.gameDue)
-            val play=quizPlay(r.nextGame!!,lex,vm.filter.subjects,r.gameSeed)
+            val play=quizPlay(r.nextGame!!,lex,vm.filter.subjects,r.gameSeed,vm.words)
             if(k==0)render("QuizSpiel-Start")
             if(play==null) { tap("Weiter");k++;continue }
             playMoon(play,r.gameSeed)
@@ -973,6 +990,64 @@ class FlowTest {
         render("QuizGemischt-Bilanz")
         step { tune(Filter()) }
     }
+
+    /** The word games: a wrong guess, the hint, the solution, an unknown word and an early finish. */
+    private fun wordGames(shot:String) {
+        settle()
+        for(single in listOf(Games.CODE,Games.RACK)) {
+            step { tune(Filter(count=5,games=single)) }
+            step { quiz() }
+            val r=vm.state.round!!
+            check(r.games.size==WORD_ROUND && r.games.all { it.startsWith(single.name) })
+            when(val dealt=quizPlay(r.nextGame!!,emptyList(),emptySet(),r.gameSeed,vm.words)!!) {
+                is CodePlay->{
+                    render("$shot-Codewort-Start")
+                    val near=dealt.code.word.let { it.drop(1)+it.take(1) }
+                    val tries=(listOf(near)+vm.words.codes.map { it.word }).distinct().filter { it!=dealt.code.word }.take(5)
+                    guess(tries[0])
+                    // The same guess again is refused and costs nothing.
+                    guess(tries[0])
+                    ui.onNodeWithText("Schon versucht").assertExists()
+                    repeat(5) { tag("code-erase") }
+                    ui.onNodeWithText("Hinweis nach 2 Versuchen").assertIsDisplayed()
+                    guess(tries[1])
+                    ui.onNodeWithText(dealt.code.clue,substring=true).assertIsDisplayed()
+                    guess(tries[2])
+                    for(c in dealt.code.word.take(3))tag("code-$c")
+                    render("$shot-Codewort")
+                    repeat(3) { tag("code-erase") }
+                    guess(tries[3]);guess(tries[4]);guess(dealt.code.word)
+                }
+                is RackPlay->{
+                    render("$shot-Wortwerft-Start")
+                    val short=dealt.words.entries.filter { it.key!=dealt.best }.minBy { it.value }.key
+                    lay(dealt,short)
+                    tag("rack-mix")
+                    val nonsense=dealt.letters.take(3).takeIf { it !in dealt.words } ?: dealt.letters.takeLast(4)
+                    for(i in nonsense.indices)tag("rack-${dealt.letters.indexOf(nonsense)+i}")
+                    tag("rack-check")
+                    ui.onNodeWithText("Nicht im Wortkatalog").assertExists()
+                    repeat(nonsense.length) { tag("rack-slot-0") }
+                    val left=dealt.letters.indices.toMutableList()
+                    for(c in dealt.best) { val i=left.first { dealt.letters[it]==c };left-=i;tag("rack-$i") }
+                    render("$shot-Wortwerft")
+                    tag("rack-check")
+                    tag("rack-done")
+                }
+                else->error("$dealt")
+            }
+            ui.onNodeWithTag("game-verdict").assertIsDisplayed()
+            ui.onNodeWithTag("game-next").assertIsDisplayed()
+            render("$shot-${single.title}-Ende")
+            tag("game-next")
+            check(vm.state.round!!.won==1)
+            step { endQuiz() }
+        }
+        step { tune(Filter()) }
+    }
+    @Test fun wordGamesOnThePhone()=wordGames("Wort")
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi") fun wordGamesOnNarrowScreens()=wordGames("WortSchmal")
+    @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun wordGamesInLargeType()=wordGames("WortGross")
 
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
     fun quizGamesKeyOnNarrowScreens() {

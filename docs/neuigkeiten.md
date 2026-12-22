@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.7
+
+- **Codewort:** Errate ein Fachwort mit fünf Buchstaben in höchstens sechs Versuchen. Je weniger du brauchst, desto mehr Punkte gibt es. 500 Wörter aus allen Fächern, jedes mit Hinweis und Auflösung.
+- **Wortwerft:** Baue aus neun Buchstaben das beste Fachwort. Länge und seltene Buchstaben bringen 1 bis 20 Punkte. Fast 3.000 Wörter und Abkürzungen zählen, und am Ende siehst du, was möglich gewesen wäre.
+- Beide Spiele warten auf den Monden, wo jeder Punkt ein Funken ist, und im Quiz unter „Spiele“, gemischt oder einzeln.
+
 ## 1.1.9.6
 
 - **Serie und Ziel:** Die Serie hat jetzt einen violetten Ring und ist nicht mehr mit den Funken zu verwechseln. Das Ziel erkennst du überall an der karierten Zielflagge.

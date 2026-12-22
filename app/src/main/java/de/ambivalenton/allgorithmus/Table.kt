@@ -818,7 +818,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         RouteOption(G.SHOP,"Direkt zum Shop","Alles kostet 1 Funken weniger.",Sea,"route-shop"){ if(!vm.busy)vm.route(false) }
         options.forEachIndexed { i,moon->
             val spec=v.moonSpec(-1,v.stop)
-            RouteOption(G.MOON,"Mond · ${moon.title}",if(moon==Moon.ECHO)moon.text else "${spec.game.title}, Stufe ${spec.level}: ${moon.reward(spec.level)}",
+            RouteOption(G.MOON,"Mond · ${moon.title}",if(moon==Moon.ECHO)moon.text else "${spec.game.title}, Stufe ${spec.level}: ${spec.reward(moon)}",
                 Iris,if(i==0)"route-moon" else "route-moon-$i"){ if(!vm.busy)vm.route(true,i) }
         }
     }

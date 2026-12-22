@@ -97,8 +97,8 @@ private val light @Composable get()=Night.luminance()>.5f
     val quick=remember(mind,f.recall) { vm.quickPlan(now) }
     val due=remember(mind) { mind.dueCount(now) }
     val dossiers=remember(mind,f,marks) { if(f.mode==Mode.CASE)f.copy(file="").pool(mind,marks).groupBy { it.family } else emptyMap() }
-    val arcade=f.games==Games.ONLY && f.mode!=Mode.CASE
-    val startLabel=if(arcade)"Minispiele starten · ${minOf(f.count,GAME_ROUND)}"
+    val arcade=f.games.arcade && f.mode!=Mode.CASE
+    val startLabel=if(arcade)(f.games.single?.title ?: "Minispiele")+" starten · ${minOf(f.count,f.games.cap)}"
         else if(f.mode!=Mode.CASE)"Quiz starten · ${minOf(f.count,total)}"+if(f.games==Games.MIXED)" + "+counted(maxOf(1,minOf(f.count,total)/4),"Spiel","Spiele") else ""
         else dossiers[f.file]?.let { "Fallakte starten · ${it.roundSize(f.count)}" } ?: "Fallakte starten"
     var sheet by rememberSaveable { mutableIntStateOf(-1) }
@@ -554,6 +554,8 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
                                 Games.OFF->"Nur Fragen"
                                 Games.MIXED->"Nach etwa vier Fragen ein Spiel"
                                 Games.ONLY->"Bis zu $GAME_ROUND Spiele, von leicht bis schwer"
+                                Games.CODE->"Fachwort mit fünf Buchstaben erraten"
+                                Games.RACK->"Aus neun Buchstaben das beste Wort bauen"
                             }
                             Ghost(g.title+"\n"+text,if(g==Games.OFF)G.CARDS else G.MOON,if(g==Games.OFF)Iris else Flare,
                                 modifier=Modifier.testTag("games-${g.name}"),trail=if(f.games==g)"✓" else null) { vm.tune(f.copy(games=g));close() }
@@ -698,7 +700,7 @@ private fun soon(due:Long,now:Long):String {
     val n=r.breaks.size
     val tone=if(r.won*4>=n*3)Sea else if(r.won*2>=n)Honey else Rose
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=22.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Label("Minispiele · Auswertung")
+        Label(r.label.ifBlank { "Minispiele" }+" · Auswertung")
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             Tank(if(n==0)0f else r.won.toFloat()/n,tone,Modifier.size(104.dp),seed=r.seed) { Glyph(if(r.won==n)19 else G.TARGET,NebulaInk,Modifier.size(38.dp)) }
             Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
@@ -710,14 +712,15 @@ private fun soon(due:Long,now:Long):String {
                 },Milk,14)
             }
         }
-        FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+        // A round of one game would only repeat its name.
+        if(r.games.distinctBy { it.substringBefore(':') }.size>1)FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             r.games.take(n).forEachIndexed { i,code->
                 val game=MoonGame.entries.firstOrNull { it.name==code.substringBefore(':') }
                 Pill(game?.title ?: code,if(i<r.played)Iris else Haze)
             }
         }
         Spacer(Modifier.weight(1f))
-        Action("Noch eine Runde Minispiele",!vm.busy,Flare,23) { vm.quiz() }
+        Action("Noch eine Runde"+if(vm.filter.games.single==null)" Minispiele" else "",!vm.busy,Flare,23) { vm.quiz() }
         Ghost("Zum Quiz",G.BACK,ready=!vm.busy) { vm.endQuiz() }
     }
 }
