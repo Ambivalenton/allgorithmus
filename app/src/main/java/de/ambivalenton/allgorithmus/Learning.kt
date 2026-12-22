@@ -369,7 +369,7 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         if(pool.isEmpty() || count<=0)return emptyList()
         val today=Math.floorDiv(now,DAY)
         val share=REVIEW_SHARE
-        val weight:(Exercise)->Double={ q->goals.weight(q,today)*(if(abs(q.level-level)>1).6 else 1.0)*(if(q.lookup).5 else 1.0) }
+        val weight:(Exercise)->Double={ q->goals.weight(q,today)*(if(abs(q.level-level)>1).6 else 1.0)*(if(q.lookup).1 else 1.0) }
         // Exams are written in the morning. Memories must still hold then.
         val exam:(Exercise)->Long?={ q->goals.examDay(q,today)?.let { it*DAY+DAY/3 } }
         if(course && goals.next(today)==null) {

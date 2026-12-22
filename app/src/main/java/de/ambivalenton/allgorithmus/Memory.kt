@@ -309,7 +309,9 @@ class Brain private constructor(
         val rest=n-urgent.size
         // Who keeps things longer needs fewer reviews, which leaves more room for new material.
         // Without spaced answers there is nothing to go by yet, so reviews keep their full share.
-        val share=reviewShare-FREED*((ln(keep.factor/HOLD_SHORT)/ln(HOLD_LONG/HOLD_SHORT)).coerceIn(0.0,1.0))*keep.n/(keep.n+30)
+        // The same goes once only plain glossary terms are new: they must not crowd out what the exam asks.
+        val freed=if(fresh.any { !it.first.lookup })FREED else 0.0
+        val share=reviewShare-freed*((ln(keep.factor/HOLD_SHORT)/ln(HOLD_LONG/HOLD_SHORT)).coerceIn(0.0,1.0))*keep.n/(keep.n+30)
         val reviews=min(due.size,max((rest*share+rng.nextDouble()).toInt(),rest-fresh.size)).coerceAtMost(rest)
         val news=min(fresh.size,rest-reviews)
         val reviewLane=due.take(reviews).map { it.first }
