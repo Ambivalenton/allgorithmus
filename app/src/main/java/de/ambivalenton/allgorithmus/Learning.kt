@@ -184,7 +184,7 @@ data class Attempt(val id:String,val at:Long,val points:Int,val ms:Long,val writ
 }
 /** Why the quick round picked an exercise. */
 enum class Motive(val title:String) { SLIP("Fehler von zuletzt"), MIXUP("Verwechslung"), GAP("Schwachpunkt"), DUE("Wiederholung"), FRESH("Neu") }
-/** Memory of a group of task families: sure (at least 90 % recall), fading, and all of them. */
+/** Memory of a group of task families: sure (not due yet), fading, and all of them. */
 data class Mastery(val families:Int=0,val sure:Int=0,val fading:Int=0) {
     val share get()=if(families==0)0f else sure.toFloat()/families
     val seen get()=if(families==0)0f else (sure+fading).toFloat()/families
@@ -347,14 +347,14 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
             rows.groupingBy { it.topic }.eachCount().maxBy { it.value }.key
         }
     }
-    /** Memory per learning module: families above 90 % recall, families in memory but fading, all families. */
+    /** Memory per learning module: families not due yet, families in memory but fading, all families. */
     fun mastery(now:Long):Map<String,Mastery> =bank.filter { !it.id.startsWith("local-") }.groupBy { it.module }.mapValues { (_,rows)->
         var sure=0
         var fading=0
         val families=rows.mapTo(hashSetOf()) { it.family }
         for(family in families) {
             val r=brain.trace(family)?.recall(now) ?: continue
-            if(r>=.9)sure++ else fading++
+            if(r>=Fsrs.RETENTION)sure++ else fading++
         }
         Mastery(families.size,sure,fading)
     }

@@ -1,8 +1,8 @@
-<img src="docs/bilder/banner.webp" width="100%" alt="Allgorithmus: „Lernen, bis die Sonne fällt.“ Daneben ein Boss-Stern mit Planeten im Orbit, der Hangar mit Pilotin Luna und die Sternenkarte eines Dreifachsterns.">
+<img src="docs/bilder/banner.webp" width="100%" alt="Allgorithmus: „Lernen, bis die Sonne fällt.“ Daneben ein Stern mit Planeten im Orbit, die Startseite mit Luna in ihrer Rakete und die Sternenkarte eines Dreifachsterns.">
 
 # Allgorithmus
 
-Prüfungstraining für **Kaufleute für Digitalisierungsmanagement**, gebaut als endloses Kartenspiel durch Sternsysteme. Jede Karte ist eine Prüfungsaufgabe, jede richtige Antwort gibt Schub. Dazu gibt es ein Quiz für fünf Minuten zwischendurch. 3.890 eigene Aufgaben für AP1 und AP2, jede mit Begründung.
+Prüfungstraining für **Kaufleute für Digitalisierungsmanagement**, gebaut als endloses Kartenspiel durch Sternsysteme. Jede Karte ist eine Prüfungsaufgabe, jede richtige Antwort bringt Energie. Dazu gibt es ein Quiz für fünf Minuten zwischendurch. 4.069 eigene Aufgaben für AP1 und AP2, jede mit Begründung.
 
 **[Aktuelle APK herunterladen](https://github.com/Ambivalenton/allgorithmus/releases/latest)** (Datei `Allgorithmus-<Version>.apk`, mit Release-Notes und SHA-256-Prüfsumme) · [Website ansehen](https://ambivalenton.github.io/allgorithmus/)
 
@@ -10,21 +10,24 @@ Ab Android 8, offline, ohne Konto und ohne Werbung.
 
 In diesem Repository liegen der Quellcode von Allgorithmus, die öffentlichen Releases und die Website von Ambivalenton.
 
-<img src="docs/bilder/screens.webp" width="100%" alt="Fünf Bildschirme: Sternenkarte mit Planeten im Orbit, Kartentisch mit Handkarten, Zündkaskade mit Energie mal Multiplikator, Quiz-Start mit Schnellrunde und eine Fallakte mit Anlage.">
+<img src="docs/bilder/screens.webp" width="100%" alt="Fünf Bildschirme: Sternenkarte mit drei Sonnen, Kartentisch mit Handkarten, Zündung mit Energie mal Multiplikator, Ergebnis einer Prüfungsprobe und die Prüfungsreife je Bereich.">
 
 ## Wie ein Flug geht
 
 Du setzt Kurs auf einen Planeten. Seine Farbe verrät das Fach, seine Art die Schwere: vom kurzen Kampf auf einem Zwergplaneten bis zum Gasriesen mit vielen Monden. Am Kartentisch spielst du Aufgaben aus deiner Hand: Auswahl, Lücke, Rechnung, Freitext oder ganzer Fall. Richtige Antworten laden Energie, Serien treiben den Multiplikator. Beim Zünden laufen deine Module der Reihe nach durch und treiben **Energie × Multiplikator** Schritt für Schritt nach oben, mit Zähler, Haptik und Kaskade.
 
 - **Endlos:** Es gibt keinen letzten Level. Mit jedem System läuft öfter eine Uhr mit, es kommen mehr Aufgaben ohne Antwortvorgaben, und Rivalen bringen eigene Regeln mit. In jedem vierten System wartet die Prüfungskommission.
-- **63 Module, 31 Rivalen, 7 Piloten:** Module wirken von links nach rechts und bilden Synergien. Kein Flug gleicht dem anderen.
+- **69 Module, 31 Rivalen, 7 Figuren:** Module wirken von links nach rechts und bilden Synergien. Kein Flug gleicht dem anderen.
 - **Sternsysteme:** ein bis drei Sterne, selten ein Schwarzes Loch oder eine Supernova, Planeten und Monde auf elliptischen Bahnen, Namen in vielen Sprachen und Schriften.
 
 ## Lernen mit Allgorithmus
 
-- **Lernkern:** Jede Antwort im Spiel und im Quiz zählt. Der Lernkern plant Wiederholungen mit FSRS-6 auf 90 Prozent Erinnerung, schätzt die Schwierigkeit jeder Aufgabe mit einem Elo-Modell und mischt Fächer, statt Blöcke abzuarbeiten. Alles bleibt auf dem Gerät.
-- **Quiz:** Die **Schnellrunde** stellt sieben Fragen genau dort, wo du zuletzt danebenlagst. Eigene Runden stellst du nach Modus (Lernbedarf, Zufall, Gemerkt, Fehler, Import, Fallakte), Fach, Modul, Stufe, Zeit und Anzahl zusammen. Die Multiwelle zeigt den Fortschritt.
-- **Fallakte:** Sechs Prüfungsfälle mit 36 Teilaufgaben und 20 gemeinsamen Anlagen verbinden Auswertung, Rechenwege und fachliche Begründungen. Die Anlagen findest du unter **Unterlagen**.
+- **Lernkern:** Jede Antwort im Spiel und im Quiz zählt. Der Lernkern plant Wiederholungen mit FSRS-6 auf 80 Prozent Erinnerung, lernt dabei, wie schnell du persönlich vergisst, schätzt die Schwierigkeit jeder Aufgabe mit einem Elo-Modell und mischt Fächer, statt Blöcke abzuarbeiten. In den letzten zehn Tagen vor deinem Prüfungstermin zählt nur, was am Prüfungstag am meisten bringt. Alles bleibt auf dem Gerät.
+- **Quiz:** Die **Blitzrunde** stellt sieben Fragen genau dort, wo du zuletzt danebenlagst. Eigene Runden stellst du nach Modus (Lernbedarf, Zufall, Gemerkt, Fehler, Import, Fallakte), Fach, Modul, Stufe, Zeit und Anzahl zusammen. Auf der Welle oben fliegt deine Crew mit.
+- **Prüfungsprobe:** 40 Aufgaben in 90 Minuten (WiSo 60) für jeden der vier schriftlichen Bereiche, mit Fallakte, 100 Punkten und Note. Lösungen gibt es erst nach der Abgabe. Im Bordcomputer steht, mit wie vielen Punkten du am Prüfungstag rechnen kannst.
+- **Lexikon:** 600 Fachbegriffe mit Bedeutung und Beispiel, als Galaxien, die heller werden, je mehr sitzt.
+- **Wechselnde Zahlen:** 130 Rechenaufgaben kommen jedes Mal mit anderen Werten.
+- **Fallakte:** Zwölf Prüfungsfälle mit 72 Teilaufgaben und 39 gemeinsamen Anlagen verbinden Auswertung, Rechenwege und fachliche Begründungen. Die Anlagen findest du unter **Unterlagen**.
 - **Feedback zu jeder Option:** Nach der Antwort erklärt die App, warum die richtige Lösung stimmt und warum deine Wahl nicht passt, mit Rechenweg, Schaubild oder Musterlösung.
 - **Eigene Fragen:** Der Bordcomputer schreibt dir einen Prompt für eine KI deiner Wahl, bis zu 100 Fragen in allen Aufgabentypen, zugeschnitten auf die Themen, bei denen du noch unsicher bist. Das Ergebnis importierst du als Fragenpaket.
 
