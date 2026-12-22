@@ -211,24 +211,24 @@ Offene Frage|Geschlossene Frage|Wie läuft das ab?;Warum ist das wichtig?;Lässt
 Muss|Kann|Ohne das geht es nicht;Gesetzliche Vorgabe|Wäre schön;Zusätzliche Farbe für das Menü
 Funktional|Nichtfunktional|Rechnung als PDF ausgeben;Passwort zurücksetzen;Was kann das System?|Antwort in zwei Sekunden;Leicht zu bedienen;Wie gut arbeitet das System?
 Projekt|Routine|Einmalig;Neue Software einführen;Hat ein festes Ende|Täglich;Monatliche Lohnabrechnung;Wiederholt sich
-Meilenstein|Arbeitspaket|Wichtiger Zeitpunkt;Dauer null;Konzept ist abgenommen|Aufgabe mit Aufwand;Kleinste Einheit im PSP;Server installieren
+Meilenstein|Arbeitspaket|Wichtiger Zeitpunkt;Markiert ein wichtiges Etappenziel;Konzept ist abgenommen|Kostet mehrere Tage Arbeit;Eine Aufgabe, die jemand übernimmt;Server installieren
 Projektstrukturplan|Gantt-Diagramm|Baum aus Aufgaben;Was ist zu tun?|Balken auf einer Zeitachse;Wann ist es zu tun?
-Netzplan|Gantt-Diagramm|Kästen mit FAZ und FEZ;Zeigt den kritischen Weg durch Rechnen|Länge des Balkens zeigt die Dauer;Kalender mit Balken
-Vorgänger|Nachfolger|Muss vorher fertig sein;Beton gießen vor dem Mauern: das Gießen|Beginnt danach;Streichen nach dem Verputzen: das Streichen
-FAZ|FEZ|Frühester Anfang;Bei parallelen Vorgängern der größte Wert|Frühester Anfang plus Dauer;Frühestes Ende
-SAZ|SEZ|Spätestes Ende minus Dauer;Spätester Anfang|Spätestes Ende;Bei mehreren Nachfolgern der kleinste Anfang
-Kritisch|Nicht kritisch|Puffer ist null;Verspätung verschiebt das Projektende|3 Tage Puffer;Kleine Verspätung stört nicht
+Netzplan|Gantt-Diagramm|Kästen, mit Pfeilen verbunden;Pfeile zeigen, was wovon abhängt|Länge des Balkens zeigt die Dauer;Kalender mit Balken
+Vorgänger|Nachfolger|Muss vorher fertig sein;Erst gießen, dann mauern: das Gießen|Beginnt danach;Erst verputzen, dann streichen: das Streichen
+FAZ|FEZ|Frühester Anfang;Früher kann der Vorgang nicht beginnen|Früher kann der Vorgang nicht fertig sein;Frühestes Ende
+SAZ|SEZ|Später darf der Vorgang nicht beginnen;Spätester Anfang|Spätestes Ende;Später darf der Vorgang nicht fertig sein
+Kritisch|Nicht kritisch|Kein einziger Tag Puffer;Verspätung verschiebt das Projektende|3 Tage Puffer;Kleine Verspätung stört nicht
 Wasserfall|Scrum|Eine Phase nach der anderen;Anforderungen stehen früh fest;Ergebnis kommt am Ende|Kurze Sprints;Änderungen sind willkommen;Regelmäßig ein nutzbares Ergebnis
 Product Owner|Scrum Master|Ordnet die Wünsche nach Wert;Entscheidet über das Product Backlog|Räumt Hindernisse weg;Achtet auf den Scrum-Ablauf
-Product Backlog|Sprint Backlog|Alle Wünsche an das Produkt;Wird ständig ergänzt|Aufgaben für die nächsten zwei Wochen;Auswahl des Teams
+Product Backlog|Sprint Backlog|Alle Wünsche an das Produkt;Liste für das ganze Produkt|Aufgaben für die nächsten zwei Wochen;Liste nur für diesen Sprint
 Sprint Review|Retrospektive|Ergebnis den Kunden zeigen;Es geht um das Produkt|Was machen wir im Team besser?;Es geht um die Zusammenarbeit
 Daily|Sprint Planning|Jeden Tag 15 Minuten;Was behindert mich heute?|Zu Beginn des Sprints;Was schaffen wir in zwei Wochen?
-Kanban|Scrum|Karten wandern über ein Board;WIP-Limit je Spalte;Keine festen Sprints nötig|Feste Rollen;Arbeitet in Sprints
-Black Box|White Box|Code ist unbekannt;Nur Ein- und Ausgabe prüfen|Code ist bekannt;Jeden Zweig im Programm testen
+Kanban|Scrum|Karten wandern über ein Board;Höchstens drei Karten je Spalte;Keine festen Sprints nötig|Feste Rollen;Arbeitet in Sprints
+Black Box|White Box|Code ist unbekannt;Nur Ein- und Ausgabe prüfen|Code ist bekannt;Den Code Zeile für Zeile prüfen
 Modultest|Systemtest|Eine einzelne Funktion;Ganz früh, vom Entwickler|Das ganze Programm;Kurz vor der Abnahme
 Integrationstest|Abnahmetest|Arbeiten zwei Bausteine zusammen?;Test der Schnittstelle|Der Kunde prüft;Danach wird unterschrieben
 Positivtest|Negativtest|Gültige Eingabe;Alter 25 in einem Altersfeld|Ungültige Eingabe;Buchstaben im Preisfeld;Alter −3
-Stakeholder|Projektteam|Nachbarn der Baustelle;Betriebsrat mit Interesse am Ergebnis|Erledigt die Arbeitspakete;Trifft sich täglich zum Umsetzen
+Stakeholder|Projektteam|Nachbarn der Baustelle;Hat ein Interesse am Ergebnis|Erledigt die Arbeitspakete;Trifft sich täglich zum Umsetzen
 Projektleitung|Auftraggeber|Plant Termine und Aufgaben;Berichtet über den Stand|Bezahlt das Projekt;Nimmt das Ergebnis ab
 Zeit|Kosten|Termin 1. Juni;Drei Wochen Verspätung|Budget 20.000 €;Stundensatz 60 €
 SMART|Nicht SMART|Bis 30. Juni 20 Prozent weniger Tickets;Messbar und mit Termin|Wir wollen besser werden;Irgendwann mehr Kunden
@@ -237,10 +237,10 @@ Benutzerhandbuch|Betriebshandbuch|Für Anwender;Wie drucke ich eine Rechnung?|F�
 Kick-off|Abschluss|Alle lernen sich kennen;Start des Projekts|Lessons Learned;Abnahme und Dank
 Soll|Ist|Geplant: 40 Stunden;Zielwert|Gebraucht: 46 Stunden;Wirklicher Wert
 Gute Folie|Schlechte Folie|Wenige Stichworte;Große Schrift;Ein klares Bild|Ganze Absätze;Hellgrau auf Weiß;Zehn Animationen
-Gesamtpuffer|Freier Puffer|Verschiebt das Projektende nicht;SAZ minus FAZ|Stört den nächsten Vorgang nicht;FAZ des Nachfolgers minus eigenes FEZ
+Gesamtpuffer|Freier Puffer|Reserve bis zum Projektende;Das Projekt wird trotz Verzug rechtzeitig fertig|Reserve bis zum nächsten Vorgang;Der nächste Vorgang startet trotzdem pünktlich
 Interview|Fragebogen|Nachfragen ist sofort möglich;Gespräch mit einer Person|Viele Personen auf einmal;Kreuze auf Papier
 Beobachten|Befragen|Zusehen, wie jemand arbeitet;Zeigt, was wirklich passiert|Meinung erfahren;Gründe erklären lassen
-Aufwand|Dauer|10 Personentage;Fünf Leute, je zwei Tage: zehn|Vom 1. bis 5. März;Balkenlänge im Kalender
+Aufwand|Dauer|10 Personentage;Wie viel Arbeit steckt darin?|Vom 1. bis 5. März;Wie viele Tage vergehen?
 Change Request|Fehler melden|Der Kunde möchte etwas Neues;Neue Funktion nach dem Start|Etwas funktioniert nicht wie vereinbart;Knopf stürzt ab
 @IT-Arbeitsplatz
 RAM|SSD|Leer nach dem Ausschalten;Flüchtig;Hält offene Programme bereit;Meist 16 GB|Bleibt nach dem Ausschalten;Speichert Dateien dauerhaft;Hier liegt Windows;Meist 512 GB
@@ -537,11 +537,11 @@ Spannweite 4|Spannweite 8|Von 3 bis 7;1, 2, 5|Von 2 bis 10;1, 4, 9
 Tortenstück größer|Tortenstück kleiner|30 Prozent statt 20;Halber Kuchen statt Viertel|5 Prozent statt 15;Ein Achtel statt ein Viertel
 Trend|Einzelner Ausschlag|Zwölf Monate leicht steigend;Jedes Jahr etwas weniger|Ein einziger Rekordtag;Nur am Montag Stromausfall
 @Projekte
-Risiko senken|Risiko abwälzen|Zweiten Server bereitstellen;Mitarbeiter früher schulen|Versicherung abschließen;Vertragsstrafe mit dem Lieferanten vereinbaren
+Risiko senken|Risiko abwälzen|Zweiten Server bereitstellen;Mitarbeiter früher schulen|Versicherung abschließen;Eine Fachfirma haftet für Ausfälle
 Vermeiden|Akzeptieren|Unsichere Technik gar nicht erst einsetzen;Gefährliche Aufgabe streichen|Kleines Risiko bewusst hinnehmen;Schaden wäre nur 5 €
-FEZ 7|FEZ 9|FAZ 3, Dauer 4;FAZ 0, Dauer 7;FAZ 5, Dauer 2|FAZ 4, Dauer 5;FAZ 6, Dauer 3;FAZ 0, Dauer 9
-Puffer 0|Puffer 3|FAZ 4, SAZ 4;FEZ 8, SEZ 8|FAZ 4, SAZ 7;FEZ 5, SEZ 8
-6 Personentage|10 Personentage|Zwei Personen, drei Tage;Sechs Personen, ein Tag|Fünf Personen, zwei Tage;Eine Person, zehn Tage
+Im Zeitplan|In Verzug|Geplant 5 Tage, gebraucht 5;Termin Freitag, fertig am Donnerstag davor;Alle Meilensteine sind erreicht|Geplant 5 Tage, gebraucht 8;Termin Freitag, fertig am Montag danach;Ein Meilenstein ist überfällig
+Puffer|Kein Puffer|Der Vorgang darf zwei Tage später enden;Es gibt etwas Luft im Plan|Jeder Tag Verzug verschiebt das Ende;Im Plan ist keine Luft mehr
+Nacheinander|Gleichzeitig|Erst bestellen, dann einbauen;Das Dach kommt nach den Wänden|Zwei Teams arbeiten parallel;Während A testet, schreibt B das Handbuch
 Einwand|Zustimmung|„Das ist mir zu teuer“;„Ich sehe da ein Problem“|„Genau so machen wir es“;„Der Termin passt mir“
 Ich-Botschaft|Du-Vorwurf|„Ich habe den Plan nicht verstanden“;„Mir fehlt noch eine Angabe“|„Du erklärst immer schlecht“;„Nie hältst du dich an Termine“
 Moderation|Präsentation|Alle kommen zu Wort;Ergebnisse gemeinsam sammeln|Eine Person stellt vor;Folien zeigen das Ergebnis

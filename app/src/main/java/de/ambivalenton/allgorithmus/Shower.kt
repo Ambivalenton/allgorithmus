@@ -85,7 +85,7 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
             if(r.game)Knob(17,"Bordcomputer") { board=true } else Knob(6,"Quiz beenden",click=exit)
             Column(Modifier.weight(1f)) {
                 Label(if(r.game)r.place else r.label.ifBlank { "Quiz" },Haze)
-                Title(if(fight!=null)"Zug ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
+                Title(if(fight!=null)"Versuch ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
                     else "Frage ${r.index+1} von ${r.planned}",16)
             }
             if(v!=null && v.streak>0)StreakBadge(v.streak)

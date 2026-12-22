@@ -420,10 +420,10 @@ class FlowTest {
         ui.onNodeWithTag("table-pilot").assertIsDisplayed()
         // Exactly the score drop: a card topic such as "Zielgruppe" must not match as well.
         ui.onNodeWithContentDescription("Ziel ${number(f.score)} von ${number(f.target)}").assertIsDisplayed()
-        ui.onNodeWithTag("turns-left").assertTextEquals("${f.turns} Züge")
+        ui.onNodeWithTag("turns-left").assertTextEquals("${f.turns} Versuche übrig")
         ui.onNodeWithContentDescription("Karte tauschen, ${f.swaps} übrig").assertIsDisplayed()
         step { travel(start.copy(fight=f.copy(turns=1))) }
-        ui.onNodeWithTag("turns-left").assertTextEquals("1 Zug")
+        ui.onNodeWithTag("turns-left").assertTextEquals("1 Versuch übrig")
         render("Buehne-Letzter-Zug")
         val rock=start.here.bodies.firstOrNull { it.kind!=Stop.BIG }
         if(rock!=null)step { travel(start.copy(fight=f.copy(site=rock.index,stop=rock.kind,score=f.target*.55))) }

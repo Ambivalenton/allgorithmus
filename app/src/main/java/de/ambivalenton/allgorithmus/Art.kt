@@ -82,9 +82,21 @@ private val icons=listOf(
     "M19 12H4M10 6L4 12L10 18",
     "M17 10.5A6.5 6.5 0 1 1 4 10.5A6.5 6.5 0 1 1 17 10.5M15.3 15.3L21 21"
 ).map { it.shape() }
+/** A point on the waving cloth of the finish flag: [x] and [y] run from 0 to 1. */
+private fun cloth(x:Float,y:Float)=Offset(4f+18.5f*x,3.4f+11.6f*y+1.3f*sin(x*6.28f))
+private fun patch(path:Path,x0:Float,x1:Float,y0:Float,y1:Float) {
+    val n=8
+    for(i in 0..n)cloth(x0+(x1-x0)*i/n,y0).let { if(i==0)path.moveTo(it.x,it.y) else path.lineTo(it.x,it.y) }
+    for(i in n downTo 0)cloth(x0+(x1-x0)*i/n,y1).let { path.lineTo(it.x,it.y) }
+    path.close()
+}
+private val flagRim=Path().also { patch(it,0f,1f,0f,1f) }
+private val flagChecks=Path().also { for(c in 0..3)for(r in 0..2)if((c+r)%2==0)patch(it,c/4f,(c+1)/4f,r/3f,(r+1)/3f) }
 object G {
     const val SWAP=29; const val SHIELD=30; const val COIN=31; const val CARDS=32; const val TIME=33; const val FLAG=34
-    const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; const val TARGET=40; const val EYE=41; const val MINUS=42; const val BACK=43; const val SEARCH=44
+    const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; /** The ring of a running series. */ const val SERIES=40; const val EYE=41; const val MINUS=42; const val BACK=43; const val SEARCH=44
+    /** The chequered flag: the goal, and nothing else. */
+    const val TARGET=45
 }
 @Composable fun Glyph(i:Int,color:Color=Milk,modifier:Modifier=Modifier.size(22.dp)) {
     // Funken are a golden spark everywhere in the app.
@@ -93,7 +105,11 @@ object G {
 }
 /** The bare sign, for places whose colour changes from frame to frame. */
 internal fun DrawScope.sign(i:Int,color:Color)=scale(size.minDimension/24,Offset.Zero) {
-    drawPath(icons[i],color,style=Stroke(2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
+    if(i==G.TARGET) {
+        drawPath(flagChecks,color)
+        drawPath(flagRim,color,style=Stroke(1.5f,cap=StrokeCap.Round,join=StrokeJoin.Round))
+        drawLine(color,Offset(4f,2.5f),Offset(4f,22.5f),2.2f,StrokeCap.Round)
+    } else drawPath(icons[i],color,style=Stroke(2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
 }
 fun DrawScope.star(o:Offset,r:Float,c:Color) {
     val p=Path().apply {

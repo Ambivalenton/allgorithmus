@@ -13,6 +13,7 @@ import wave
 
 from build_sample import build, root
 from version import next_release
+from wording import load_scenarios
 
 
 def verify_audio(archive):
@@ -110,12 +111,19 @@ def check(rows):
     for row in rows:
         assert not boilerplate.search(row[11]), row[0]
     pair_orders = Counter()
+    couples = {tag: pairs for tag, (_, _, pairs) in load_scenarios().items()}
     for code, *_, prompt, answer, why, details, origin in rows:
         if re.fullmatch(r'[A-Z]\d{2}-X\d+', code):
             lines = prompt.splitlines()
             clues = [s for s in lines if s.startswith('• ')]
             assert len(lines) == 3 and len(set(clues)) == 2, code
             pair_orders.update(s for s in lines if s not in clues)
+            # Clues, solution and explanation name the two terms in the same order.
+            terms = answer.split(' · ')
+            couple = couples[code[:3]][terms[0]]
+            assert [t for t in couple.terms] == terms, code
+            assert all(clue[2:] in couple.clues[term] for clue, term in zip(clues, terms, strict=True)), code
+            assert [part.split(' – ')[0] for part in why.split('\n\n')] == terms, code
     assert sum(pair_orders.values()) == 600
     # The two answers of a pair belong together, and every pair is asked twice in different words.
     pairs = Counter(r[12] for r in rows if re.fullmatch(r'[A-Z]\d{2}-X\d+', r[0]))

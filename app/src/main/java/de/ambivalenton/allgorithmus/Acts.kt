@@ -44,7 +44,7 @@ internal suspend fun Actor.greet() {
     clear()
 }
 private suspend fun Actor.stroll(rnd:Random) {
-    val target=-.13f+rnd.nextFloat()*.1f
+    val target=-.105f+rnd.nextFloat()*.085f
     look(if(target>walk.value).7f else -.7f,0f,200)
     walkTo(target,radius,unit)
     look(0f,0f)

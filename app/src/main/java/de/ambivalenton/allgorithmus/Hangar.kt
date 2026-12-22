@@ -149,7 +149,7 @@ private val RocketSpill=88.dp
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
             for((label,value,tone) in listOf(Triple("Weitestes System",if(m.endless>0)"${m.endless}" else "–",Iris),
                 Triple("Beste Karte",if(m.bestIgnition>0)short(m.bestIgnition) else "–",Honey),
-                Triple("Längste Serie",if(m.bestStreak>0)"${m.bestStreak}" else "–",Flare),Triple("Reisen","${m.runs}",Sea))) {
+                Triple("Längste Serie",if(m.bestStreak>0)"${m.bestStreak}" else "–",Chain),Triple("Reisen","${m.runs}",Sea))) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants=true){},horizontalAlignment=Alignment.CenterHorizontally) {
                     Digit(value,22,tone)
                     BasicText(label,Modifier.padding(horizontal=3.dp),androidx.compose.ui.text.TextStyle(color=Haze,fontFamily=Prose,fontWeight=FontWeight.Medium,fontSize=12.sp),

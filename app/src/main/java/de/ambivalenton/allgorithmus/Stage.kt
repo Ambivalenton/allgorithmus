@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
@@ -63,7 +64,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -236,11 +239,18 @@ internal class StageFrame(val width:Dp,viewport:Dp,fontScale:Float) {
     val height=(viewport*.8f).coerceIn(206.dp,344.dp)
     val compact=width<320.dp
     /** Diameter of the target ring. */
-    val ring=minOf(width*.345f,height*.42f).coerceIn(84.dp,136.dp)
+    val ring=minOf(width*.315f,height*.42f).coerceIn(84.dp,130.dp)
+    /** Heights of the lines of the score. Fixed in dp: they stand between ring and pilot and must fit there at any font size. */
+    private val grow=fontScale.coerceIn(.9f,1.15f)
+    val points=(ring*.35f*grow).coerceAtMost(50.dp)
+    val goal=points*.48f
+    val label=(if(compact)12.dp else 15.dp)*grow
+    val gap=if(compact)3.dp else 5.dp
+    private val block=maxOf(ring,points*1.1f+goal*1.2f+(if(compact)11.dp else 14.dp)+label*1.25f+gap*3)
     /** The middle of the ring, the numbers and the pilot. */
-    val middle=maxOf(height*.52f,48.dp*fontScale+ring/2+6.dp)
+    val middle=maxOf(height*.52f,48.dp*fontScale+block/2+6.dp)
     /** From here on the table may use the room; only the planet fades out below. */
-    val foot=middle+ring/2+10.dp
+    val foot=middle+block/2+10.dp
 }
 
 /** The top of the table: the name, the score in the middle, the scene with the pilot on the right. */
@@ -277,13 +287,14 @@ internal class StageFrame(val width:Dp,viewport:Dp,fontScale:Float) {
         }
         // The drawing keeps a margin around the ring for its glow and the spill: the ring takes 80 % of the canvas.
         val canvas=frame.ring/.8f
-        ScoreDrop(f,key,tone,Modifier.offset(8.dp-(canvas-frame.ring)/2,frame.middle-canvas/2).size(canvas).semantics {
+        ScoreDrop(f,key,tone,Modifier.offset(-(canvas-frame.ring)/2,frame.middle-canvas/2).size(canvas).semantics {
             val fraction=(f.score/f.target.coerceAtLeast(1.0)).toFloat().coerceIn(0f,1f)
             contentDescription="Ziel ${number(f.score)} von ${number(f.target)}"
             progressBarRangeInfo=ProgressBarRangeInfo(fraction,0f..1f)
         })
-        val left=8.dp+frame.ring+(if(frame.compact)10.dp else 16.dp)
-        Box(Modifier.offset(left,frame.middle-frame.ring/2).size(w*.665f-left,frame.ring),contentAlignment=Alignment.CenterStart) {
+        // Exactly in the middle of the screen, as wide as the ring on the left allows.
+        val room=w-(frame.ring+(if(frame.compact)4.dp else 8.dp))*2
+        Box(Modifier.align(Alignment.TopCenter).offset(y=frame.middle-frame.height/2).height(frame.height).width(room),contentAlignment=Alignment.Center) {
             Score(f,key,frame)
         }
     }
@@ -308,21 +319,20 @@ internal class StageFrame(val width:Dp,viewport:Dp,fontScale:Float) {
             run.animateTo(1f,tween(760,easing=FastOutSlowInEasing))
         }
     }
-    // Very large system fonts grow a little less here, so the four lines never leave the height of the ring.
-    val tame=1.3f/max(1.3f,LocalDensity.current.fontScale)
-    val large=(frame.ring.value*.34f).coerceIn(26f,46f)*tame
-    Column(verticalArrangement=Arrangement.spacedBy(if(frame.compact)3.dp else 6.dp)) {
+    val density=LocalDensity.current
+    fun Dp.text()=with(density) { toSp() }
+    Column(Modifier.wrapContentHeight(unbounded=true),verticalArrangement=Arrangement.spacedBy(frame.gap),horizontalAlignment=Alignment.CenterHorizontally) {
         BasicText(number(base+(f.score-base)*run.value),Modifier.fillMaxWidth().graphicsLayer {
                 val k=1f+.12f*hop.value
-                scaleX=k;scaleY=k;transformOrigin=TransformOrigin(0f,.6f)
-            },numerals.merge(TextStyle(color=if(done)honey else Milk,fontWeight=FontWeight.Bold,lineHeight=1.05.em,letterSpacing=(-.03f).em)),
-            maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(12.sp,large.sp,.5.sp))
+                scaleX=k;scaleY=k;transformOrigin=TransformOrigin(.5f,.6f)
+            },numerals.merge(TextStyle(color=if(done)honey else Milk,fontWeight=FontWeight.Bold,lineHeight=(frame.points*1.1f).text(),letterSpacing=(-.03f).em,textAlign=TextAlign.Center)),
+            maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(10.dp.text(),frame.points.text(),.5.sp))
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            Glyph(G.TARGET,honey,Modifier.size(if(frame.compact)14.dp else 18.dp))
-            BasicText(short(f.target),Modifier.weight(1f,false),numerals.merge(TextStyle(color=honey,fontWeight=FontWeight.SemiBold)),
-                maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(9.sp,(large*.46f).sp,.5.sp))
+            Glyph(G.TARGET,honey,Modifier.size(frame.goal))
+            BasicText(short(f.target),Modifier.weight(1f,false),numerals.merge(TextStyle(color=honey,fontWeight=FontWeight.SemiBold,lineHeight=(frame.goal*1.2f).text())),
+                maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(9.dp.text(),frame.goal.text(),.5.sp))
         }
-        Turns(f.turns,f.turnsMax,frame.compact,tame)
+        Turns(f.turns,f.turnsMax,frame.compact,frame.label.text())
     }
 }
 
@@ -331,7 +341,7 @@ private val turnGold=Color(0xffffc15a)
 private val turnGreen=Color(0xff52edaa)
 
 /** Slots drain from the right. The last move always occupies the red drop on the left. */
-@Composable private fun Turns(left:Int,total:Int,compact:Boolean,tame:Float) {
+@Composable private fun Turns(left:Int,total:Int,compact:Boolean,font:TextUnit) {
     val clock=LocalNebula.current
     val haze=Haze
     val colors=remember(total) {
@@ -367,8 +377,9 @@ private val turnGreen=Color(0xff52edaa)
             }
         }
     }
-    Text(if(left==1)"1 Zug" else "$left Züge",Modifier.testTag("turns-left"),color=Milk,
-        fontWeight=FontWeight.Bold,fontSize=((if(compact)13 else 15)*tame).sp,lineHeight=((if(compact)15 else 18)*tame).sp,maxLines=1)
+    BasicText(if(left==1)"1 Versuch übrig" else "$left Versuche übrig",Modifier.testTag("turns-left"),
+        TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,lineHeight=font*1.25f),
+        maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(font*.6f,font,.5.sp))
 }
 
 /** Seconds on the shared nebula clock; still with reduced motion. */

@@ -42,6 +42,8 @@ private val bright @Composable get()=Night.luminance()>.5f
 /** Energy is blue and focus is red: the two numbers of every ignition. */
 val Volt @Composable get()=if(bright)Color(0xff0b5fa5) else Color(0xff62c6ff)
 val Flare @Composable get()=if(bright)Color(0xffc0243c) else Color(0xffff6476)
+/** A running series: violet in every look, far from the gold of the sparks and the red of lives and mistakes. */
+val Chain @Composable get()=if(bright)Color(0xff6a3fc4) else Color(0xffb394ff)
 val Lime @Composable get()=if(bright)Color(0xff3c6a12) else Color(0xffb9ec85)
 /** The warmer red of additive multiplier modules, next to the crimson of factors. */
 val Ember @Composable get()=if(bright)Color(0xffa8431a) else Color(0xffff9466)

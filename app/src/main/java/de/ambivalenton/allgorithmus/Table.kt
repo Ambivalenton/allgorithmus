@@ -1029,7 +1029,7 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
     val price=v.price(o)
     val fx=LocalSound.current
     val (title,text,glyph)=when(o.kind) {
-        OfferKind.UPGRADE->Upgrade.valueOf(o.key).let { Triple(it.title,it.text,if(it==Upgrade.RANDOM)G.DICE else G.TARGET) }
+        OfferKind.UPGRADE->Upgrade.valueOf(o.key).let { Triple(it.title,it.text,if(it==Upgrade.RANDOM)G.DICE else 2) }
         OfferKind.PACK->PackKind.valueOf(o.key).let { Triple(it.title,it.text,G.CARDS) }
         else->Voucher.valueOf(o.key).let { Triple(it.title,it.text,9) }
     }
@@ -1198,7 +1198,7 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
         }
         // Six numbers in two rows, no box around them.
         val figures=listOf(Triple("Punkte",short(v.score.toDouble()),Honey),Triple("Beste Karte",short(st.bestGain.toDouble()),Volt),
-            Triple("Richtig","${st.correct}/${st.answered}",Milk),Triple("Längste Serie","${st.bestStreak}",Flare),
+            Triple("Richtig","${st.correct}/${st.answered}",Milk),Triple("Längste Serie","${st.bestStreak}",Chain),
             Triple("Revanchen","${st.rematch}",Sea),Triple("Wiederholt","${st.due}",Honey))
         for(row in figures.chunked(3))Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             for((label,value,tone) in row)Column(Modifier.weight(1f).semantics(mergeDescendants=true) {}) {
