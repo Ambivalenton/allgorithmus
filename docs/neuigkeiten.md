@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.1.9.4
+
+- **Lexikon mit 2.003 Begriffen:** 1.403 sind neu, von A wie Abfallhierarchie bis Z wie Zweite Normalform. Jeder hat eine Bedeutung, ein Beispiel und eine eigene Frage.
+- **120 neue Prüfungsaufgaben** zu Themen, die noch fehlten: Kalkulation rückwärts, Liquiditätsgrade, Darlehen, Abschreibungen, Buchungssätze, Werbekennzahlen, Kündigung und Aufhebungsvertrag, Beiträge, Rechtsformen und Arbeitsschutz.
+- **Aktuelles Recht:** Widerruf per Schaltfläche, längere Gewährleistung nach einer Reparatur, Kennzeichnung von KI-Videos und die Werte für 2027.
+
 ## 1.1.9.3
 
 - **Prüfungsprobe wie bei der IHK:** 40 Aufgaben in 90 Minuten (WiSo 60), 100 Punkte, eine Fallakte mit Unterlagen. Du kannst blättern und Antworten ändern. Lösungen und Note gibt es erst nach der Abgabe, danach übst du gezielt deine Fehler.

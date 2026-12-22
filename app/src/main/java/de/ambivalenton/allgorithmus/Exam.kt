@@ -14,7 +14,8 @@ enum class Rehearsal(val title:String,val minutes:Int,val share:Int,val text:Str
         mapOf(Kind.TEXT to 6,Kind.NUMBER to 12,Kind.TERM to 4,Kind.MULTI to 5,Kind.SINGLE to 7)),
     WISO("WiSo",60,10,"Wirtschafts- und Sozialkunde",
         mapOf(Kind.TEXT to 4,Kind.NUMBER to 4,Kind.TERM to 5,Kind.MULTI to 9,Kind.SINGLE to 18));
-    fun fits(q:Exercise)=!q.id.startsWith("local-") && when(this) {
+    /** Plain glossary terms stay out: they are easier than an exam and would flatter both the paper and the forecast. */
+    fun fits(q:Exercise)=!q.id.startsWith("local-") && !q.lookup && when(this) {
         AP1->q.exam=="AP1" || "AP1" in q.tags
         MODEL->q.exam=="AP2" && q.field in setOf(9,11,12)
         SUPPORT->q.exam=="AP2" && q.field in setOf(8,10)
