@@ -10,4 +10,8 @@ CREATE TABLE rush (
  subject TEXT NOT NULL, prompt TEXT NOT NULL, right TEXT NOT NULL, wrong TEXT NOT NULL,
  PRIMARY KEY(subject,prompt,right,wrong)
 );
+CREATE TABLE code (
+ subject TEXT NOT NULL, word TEXT NOT NULL, meaning TEXT NOT NULL, PRIMARY KEY(subject,word)
+);
+CREATE TABLE term (word TEXT PRIMARY KEY, meaning TEXT NOT NULL);
 PRAGMA user_version=1;

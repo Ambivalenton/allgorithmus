@@ -62,6 +62,8 @@ private data class GameEnd(val success:Boolean,val score:Int,val detail:String)
                 is SeriesPlay->SeriesGame(play,frozen,pilot,finish)
                 is FormulaPlay->FormulaGame(play,frozen,finish)
                 is BinsPlay->BinsGame(play,frozen,finish)
+                is CodePlay->CodeGame(play,frozen,finish)
+                is RackPlay->RackGame(play,frozen,finish)
             }
         }
     }
@@ -88,10 +90,10 @@ private data class GameEnd(val success:Boolean,val score:Int,val detail:String)
 }
 
 /** The tasks a mini game of the quiz deals; null when a term game finds no catalog. */
-internal fun quizPlay(spec:MoonSpec,lex:List<Entry>,subjects:Set<String>,seed:Int):Play? {
-    if(spec.game.words && lex.size<16)return null
+internal fun quizPlay(spec:MoonSpec,lex:List<Entry>,subjects:Set<String>,seed:Int,book:Wordbook):Play? {
+    if(!spec.game.ready(lex,book))return null
     val subject=Subject.entries.filter { it.title in subjects }.randomOrNull(Random(seed))
-    return deal(spec,lex,subject,seed)
+    return deal(spec,lex,subject,seed,book)
 }
 internal val Round.gameSeed get()=seed*31+played*7919
 
@@ -103,7 +105,7 @@ internal val Round.gameSeed get()=seed*31+played*7919
     val spec=r.nextGame ?: MoonSpec(MoonGame.SORT,1)
     val lex=remember(vm.mind.bank.size) { lexicon(vm.mind.bank) }
     val seed=r.gameSeed
-    val play=remember(r.seed,r.played) { quizPlay(spec,lex,vm.filter.subjects,seed) }
+    val play=remember(r.seed,r.played) { quizPlay(spec,lex,vm.filter.subjects,seed,vm.words) }
     val tight=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp<720
     val only=r.ids.isEmpty()
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(if(tight)8.dp else 10.dp)) {
@@ -142,16 +144,15 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
 }
 
 /** The allowed mistakes as dots: filled ones are used up. With none allowed, a short note says so. */
-@Composable private fun Misses(used:Int,allowed:Int,label:String="Fehler") {
+@Composable internal fun Misses(used:Int,allowed:Int,label:String="Fehler",tint:Color=Rose) {
     if(allowed<=0) { Text("Fehlerfrei lösen",color=Haze,fontSize=12.sp);return }
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp),
         modifier=Modifier.semantics(mergeDescendants=true) { contentDescription="$label: ${used.coerceAtMost(allowed)} von $allowed" }) {
         Text(label,color=Haze,fontSize=12.sp)
-        val rose=Rose
         val haze=Haze
         repeat(allowed) { i->
             Canvas(Modifier.size(9.dp)) {
-                if(i<used)drawCircle(rose) else drawCircle(haze.copy(.6f),style=Stroke(1.2.dp.toPx()))
+                if(i<used)drawCircle(tint) else drawCircle(haze.copy(.6f),style=Stroke(1.2.dp.toPx()))
             }
         }
     }

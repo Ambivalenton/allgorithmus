@@ -124,6 +124,20 @@ fun showers(context:Context):Map<String,List<Rapid>> {
     }
 }
 
+/** The word lists of the word games. */
+fun wordbook(context:Context):Wordbook {
+    val db=catalogue(context) ?: return Wordbook()
+    return SQLiteDatabase.openDatabase(db.path,null,SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS).use { sql->
+        val codes=sql.rawQuery("SELECT subject,word,meaning FROM code ORDER BY subject,word",null).use { c->
+            buildList { while(c.moveToNext())add(CodeWord(c.getString(1),c.getString(2),c.getString(0))) }
+        }
+        val terms=sql.rawQuery("SELECT word,meaning FROM term ORDER BY word",null).use { c->
+            buildMap { while(c.moveToNext())put(c.getString(0),c.getString(1)) }
+        }
+        Wordbook(codes,terms)
+    }
+}
+
 private fun catalogue(context:Context):java.io.File? {
     if("sample.db" !in context.assets.list("").orEmpty())return null
     val db=context.cacheDir.resolve("course-"+context.getString(R.string.release_name)+".db")

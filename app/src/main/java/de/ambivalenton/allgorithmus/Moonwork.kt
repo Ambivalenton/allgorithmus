@@ -15,7 +15,7 @@ import kotlin.random.Random
  * interest, depreciation and the rule of three.
  */
 
-/** The twenty moon games. [text] says in one line what the game trains. */
+/** The moon games. [text] says in one line what the game trains. */
 enum class MoonGame(val title:String,val text:String) {
     DOCK("Andocken","Verbinde Begriffe mit ihrer Bedeutung."),
     PAIRS("Paare finden","Decke Begriff und Bedeutung paarweise auf."),
@@ -36,7 +36,9 @@ enum class MoonGame(val title:String,val text:String) {
     TRADE("Kalkulation","Vom Listeneinkaufspreis bis zum Verkaufspreis."),
     INTEREST("Zinsen und AfA","Jahres- und Tageszinsen, lineare Abschreibung."),
     SORT("Einordnen","Beispiele der richtigen Gruppe zuordnen."),
-    ORDER("Reihenfolge","Abläufe und Rangfolgen in Ordnung bringen.")
+    ORDER("Reihenfolge","Abläufe und Rangfolgen in Ordnung bringen."),
+    CODE("Codewort","Errate das Fachwort mit fünf Buchstaben."),
+    RACK("Wortwerft","Baue aus neun Buchstaben das beste Fachwort.")
 }
 
 /** A moon's game and its level from 1 (easy) to 3 (hard). */
@@ -59,9 +61,11 @@ internal fun gamesFor(subject:Subject?):List<MoonGame> = when(subject) {
     Subject.WISO->listOf(PERCENT,RULE3,SORT,ORDER)
     null->MoonGame.entries.filter { it !in termGames }
 }
-private val termGames=listOf(MoonGame.DOCK,MoonGame.PAIRS,MoonGame.FORGE,MoonGame.BLITZ)
-/** Whether the game plays with the catalog's term pairs. */
+private val termGames=listOf(MoonGame.DOCK,MoonGame.PAIRS,MoonGame.FORGE,MoonGame.BLITZ,MoonGame.CODE,MoonGame.RACK)
+/** Whether the game plays with words of the catalog: its term pairs or the lists of the word games. */
 val MoonGame.words get()=this in termGames
+/** A word game scores 1 to [WORD_TOP] points, and on a moon every point is a spark. */
+val MoonGame.scored get()=this==MoonGame.CODE || this==MoonGame.RACK
 
 /**
  * The game of moon [k] of planet [planet] (-1: the station near the star). A planet alternates games of its
@@ -98,6 +102,8 @@ fun Moon.reward(level:Int):String {
         Moon.ECHO->"Revanchen früher"
     }
 }
+/** What moon [m] pays for this game. Word games pay by points, whatever the moon would give otherwise. */
+fun MoonSpec.reward(m:Moon)=if(game.scored && m!=Moon.ECHO)"bis $WORD_TOP Funken" else m.reward(level)
 internal val foundSparks=listOf(4,6,9)
 internal val rushCap=listOf(5,8,12)
 
@@ -287,9 +293,9 @@ private val osiExamples=listOf("Kabel, Hub" to "1 Bitübertragung","Switch, MAC-
 
 /**
  * Deals the game: from the catalog's term pairs ([lex]) for the term games, from generators and fixed sets
- * for the others. [subject] picks fitting formulas, sequences and groups first.
+ * for the others. [subject] picks fitting formulas, sequences and groups first. The word games need [book].
  */
-fun deal(spec:MoonSpec,lex:List<Entry>,subject:Subject?,seed:Int):Play {
+fun deal(spec:MoonSpec,lex:List<Entry>,subject:Subject?,seed:Int,book:Wordbook=Wordbook()):Play {
     val r=Random(seed)
     val l=spec.level.coerceIn(1,3)
     fun <T> prefer(all:List<T>,fits:(T)->Boolean)=all.filter(fits).shuffled(r)+all.filterNot(fits).shuffled(r)
@@ -310,6 +316,8 @@ fun deal(spec:MoonSpec,lex:List<Entry>,subject:Subject?,seed:Int):Play {
                 .ifEmpty { pickEntries(lex,subject?.title,3,r,::forgeable) }
             ForgePlay(words,if(l==3)3 else 2)
         }
+        MoonGame.CODE->codePlay(book,subject,l,r)
+        MoonGame.RACK->rackPlay(book,l,r)
         MoonGame.BLITZ->RushPlay(blitzCards(pickEntries(lex,subject?.title,16,r),seed),listOf(40,30,20)[l-1])
         MoonGame.PORTS->{
             val pool=portList.take(listOf(6,11,portList.size)[l-1]).shuffled(r).take(l+2)
@@ -689,10 +697,10 @@ internal fun interest(r:Random,level:Int):Ask = when(level) {
  * The mini games of a quiz round, encoded as "GAME:level". Chosen subjects bring their own games and the term games;
  * without a choice every game can come. [ramp] lets the level climb over the round, otherwise it grows from game to game.
  */
-fun quizGames(subjects:List<Subject>,n:Int,seed:Int,ramp:Boolean):List<String> {
+fun quizGames(subjects:List<Subject>,n:Int,seed:Int,ramp:Boolean,single:MoonGame?=null):List<String> {
     if(n<=0)return emptyList()
     val r=Random(seed)
-    val pool=(if(subjects.isEmpty())MoonGame.entries else subjects.flatMap { gamesFor(it) }+termGames).distinct().shuffled(r)
+    val pool=if(single!=null)listOf(single) else (if(subjects.isEmpty())MoonGame.entries else subjects.flatMap { gamesFor(it) }+termGames).distinct().shuffled(r)
     return List(n) { k->
         val level=if(ramp)1+k*3/n else minOf(3,1+k)
         "${pool[k%pool.size].name}:$level"
