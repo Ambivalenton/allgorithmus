@@ -2,6 +2,10 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.1
+
+- **Impressum:** Der Name Ambivalenton steht jetzt mit seinem eigenen Logo da. Ein Tipp darauf öffnet die Website.
+
 ## 1.2
 
 - **Codewort:** Errate ein Fachwort mit fünf Buchstaben in höchstens sechs Versuchen. Je weniger du brauchst, desto mehr Punkte gibt es. 500 Wörter aus allen Fächern, jedes mit Hinweis und Auflösung.

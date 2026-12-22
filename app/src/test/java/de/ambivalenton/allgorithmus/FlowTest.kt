@@ -1198,7 +1198,13 @@ class FlowTest {
         ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
         tap("Impressum & Hilfe")
-        ui.onNodeWithText("Ein Projekt von Erik ambivalenton").assertIsDisplayed()
+        ui.onNodeWithText("Ein Projekt von Erik").assertIsDisplayed()
+        renderSheet("Impressum")
+        // The logo leads to Erik's website and leaves the imprint open.
+        ui.onNodeWithContentDescription("Ambivalenton").assertIsDisplayed().performClick()
+        settle()
+        val visit=org.robolectric.Shadows.shadowOf(ui.activity).nextStartedActivity
+        check(visit?.action==android.content.Intent.ACTION_VIEW && visit.dataString=="https://ambivalenton.github.io/"){"$visit"}
         ui.onNodeWithText("vollständig mit künstlicher Intelligenz",substring=true).assertExists()
         ui.onNodeWithText("keine Garantie",substring=true).assertExists()
         ui.onNodeWithText("Unter „Quiz“",substring=true).performScrollTo().assertIsDisplayed()
@@ -1218,7 +1224,7 @@ class FlowTest {
         // "Alle Einstellungen" leads to the full settings, where help and imprint live.
         tag("all-settings")
         tap("Impressum & Hilfe")
-        ui.onNodeWithText("Ein Projekt von Erik ambivalenton").assertIsDisplayed()
+        ui.onNodeWithText("Ein Projekt von Erik").assertIsDisplayed()
         tap("Verstanden")
         ui.onNodeWithContentDescription("Bordcomputer schließen").performClick()
         settle()
