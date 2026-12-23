@@ -595,8 +595,8 @@ val LocalCurtain=staticCompositionLocalOf { Curtain() }
         },horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
             Label(if(v.system==1)v.mode.title else if(exam)"Prüfungssystem" else "Hyperraumsprung",if(exam)Rose else Sea)
             Text("System ${v.system}",color=Milk,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=46.sp,letterSpacing=(-.6).sp)
-            Text(if(exam)"Hier wartet die Prüfungskommission." else if(v.system==1)"Wie weit kommst du?"
-                else "Die Ziele steigen.",color=Haze,fontSize=15.sp)
+            Text(if(exam)"Hier wartet die Prüfungskommission." else if(v.system==1)"Hier ist alles grau. Noch."
+                else "Auch hier fehlt jede Farbe.",color=Haze,fontSize=15.sp)
         }
     }
 }

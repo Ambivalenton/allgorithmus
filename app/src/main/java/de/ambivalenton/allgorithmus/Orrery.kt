@@ -54,13 +54,13 @@ private fun DrawScope.ringBand(o:Offset,r:Float,tone:Color,tilt:Float,back:Boole
  * the side away from its star ([light] points towards it), a rim light and a shine. Gas giants carry wavy bands
  * and a storm, ice giants a snow cap and a sparkle, rocky planets cartoon craters, dwarf planets a bright heart.
  */
-fun DrawScope.planet(o:Offset,r:Float,kind:Stop,tone:Color,light:Offset,rings:Boolean,spin:Float,seed:Int,alpha:Float=1f) {
+fun DrawScope.planet(o:Offset,r:Float,kind:Stop,tone:Color,light:Offset,rings:Boolean,spin:Float,seed:Int,alpha:Float=1f,halo:Boolean=true) {
     val base=surface(kind,tone)
     val deep=lerp(base,ink,.55f)
     val bright=lerp(base,Color.White,.55f)
     val tilt=-22f+(seed%7)*6f
     if(rings)ringBand(o,r,base,tilt,true,alpha)
-    drawCircle(base.copy(.2f*alpha),r*1.5f,o)
+    if(halo)drawCircle(base.copy(.2f*alpha),r*1.5f,o)
     drawCircle(base,r,o,alpha)
     val disk=Path().apply { addOval(Rect(o,r)) }
     clipPath(disk) {
@@ -82,7 +82,7 @@ fun DrawScope.planet(o:Offset,r:Float,kind:Stop,tone:Color,light:Offset,rings:Bo
                     drawPath(wave,(if(i%2==0)bright else deep).copy(.5f*alpha),style=Stroke(r*(.1f+.04f*((i+seed).mod(3)))))
                 }
                 val x=o.x+(((spin+seed*.37f)%1f)*2.8f-1.4f)*r
-                drawOval(lerp(base,ember,.55f).copy(.9f*alpha),Offset(x-r*.26f,o.y+r*.16f),Size(r*.52f,r*.28f))
+                drawOval(lerp(base,if(halo)ember else Color.White,if(halo).55f else .3f).copy(.9f*alpha),Offset(x-r*.26f,o.y+r*.16f),Size(r*.52f,r*.28f))
                 drawOval(bright.copy(.7f*alpha),Offset(x-r*.26f,o.y+r*.16f),Size(r*.52f,r*.28f),style=Stroke(r*.05f))
             }
             Stop.ICE->{
@@ -200,10 +200,11 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
 /**
  * The system map: bodies on Kepler ellipses around the barycentre, seen slightly from above. Inner planets move
  * faster, eccentric dwarf planets speed up near their star, moons circle their planets. Tapping a body (or, at
- * the centre, a star) calls [select]. [chosen] is the highlighted target, [star] whether the centre is the goal.
+ * the centre, a star) calls [select]. Everything is grey until it got its colours back; [tint] and [starTint] say how much. [chosen] is the highlighted target, [star] whether the centre is the goal.
  */
 @Composable fun Orrery(sky:StarSystem,visited:List<Int>,chosen:Int,star:Boolean,select:(Int)->Unit,modifier:Modifier=Modifier,
-                       rivals:List<Int> = emptyList(),pilot:Pilot=Pilot.LUNA,flight:()->Float={0f}) {
+                       rivals:List<Int> = emptyList(),pilot:Pilot=Pilot.LUNA,
+                       tint:(Int)->Float={ if(it in visited)1f else 0f },starTint:(Int)->Float={ 0f },flight:()->Float={0f}) {
     val clock=orbitClock()
     val time by clock
     val fx=LocalSound.current
@@ -212,6 +213,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
     val haze=Haze
     val glass=Night
     val measurer=rememberTextMeasurer()
+    val vessel=remember { Vessel() }
     val motes=remember(sky) {
         val r=Random(sky.system*131+sky.bodies.size)
         if(sky.belt<=0f)emptyList() else List(120) { Mote(sky.belt*(.92f+r.nextFloat()*.16f),r.nextFloat()*TAU,.5f+r.nextFloat()*.9f,(r.nextFloat()-.5f)*.03f) }
@@ -241,7 +243,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
             if(calm)swap.snapTo(1f) else { swap.snapTo(0f);swap.animateTo(1f,tween(560,easing=FastOutSlowInEasing)) }
         }
     }
-    val description="System ${sky.system} · ${sky.center.title} · ${sky.bodies.size} Himmelskörper"
+    val description="System ${sky.system} · ${sky.center.title} · ${sky.bodies.size} Himmelskörper, ${visited.size} leuchten"
     Canvas(modifier.semantics { contentDescription=description }.pointerInput(sky,visited,star) {
         detectTapGestures { tap->
             val (scale,c)=frame(Size(size.width.toFloat(),size.height.toFloat()),this)
@@ -261,7 +263,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         val glide=swap.value
         val stars=sky.starSpots(time)
         val starAt=stars.map(::screen)
-        // Orbits first: faint for open bodies, dashed for visited ones, golden for the target.
+        // Orbits first: faint for grey bodies, in colour for those that shine again, golden for the target.
         for(b in sky.bodies) {
             val path=Path().apply { outlines[b.index].forEachIndexed { i,s->val p=screen(s);if(i==0)moveTo(p.x,p.y) else lineTo(p.x,p.y) } }
             // The golden orbit fades from the old target to the new one.
@@ -272,7 +274,13 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                     drawPath(path,gold.copy(.16f*lit),style=Stroke(5.dp.toPx()))
                     drawPath(path,gold.copy(.8f*lit),style=Stroke(1.4.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(),5.dp.toPx()),-time*4.dp.toPx())))
                 }
-                b.index in visited->drawPath(path,haze.copy(.16f),style=Stroke(1.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(),6.dp.toPx()))))
+                b.index in visited->{
+                    val hues=paints(b.kind,b.subject.color).let { it+it[0] }
+                    val shift=time*6.dp.toPx()
+                    val span=120.dp.toPx()
+                    drawPath(path,Brush.linearGradient(hues,Offset(shift,0f),Offset(shift+span,span*.4f),TileMode.Repeated),alpha=.16f,style=Stroke(5.dp.toPx()))
+                    drawPath(path,Brush.linearGradient(hues,Offset(shift,0f),Offset(shift+span,span*.4f),TileMode.Repeated),alpha=.75f,style=Stroke(1.3.dp.toPx()))
+                }
                 else->{
                     drawPath(path,milk.copy(.17f),style=Stroke(1.dp.toPx()))
                     // A glint runs along every open orbit, slower on the outer ones, like light on a wire.
@@ -306,16 +314,20 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         // Every star is its rival: a face in the rival's subject colour, the glow of the star's spectral class.
         fun face(i:Int)=rivals.getOrNull(i) ?: -1
         when(sky.center) {
-            Center.HOLE->items+=Item(0f) { hole(c,12.dp.toPx(),time) }
+            Center.HOLE->items+=Item(0f) { revived(c,30.dp.toPx(),starTint(0),time,vessel) { hole(c,12.dp.toPx(),time) } }
             Center.NOVA->items+=Item(0f) {
-                giant(c,20.dp.toPx(),time,core=false)
-                boss(c,21.dp.toPx(),face(0),spin=time/40f,blink=(time%6f)>5.85f)
+                revived(c,28.dp.toPx(),starTint(0),time,vessel) {
+                    giant(c,20.dp.toPx(),time,core=false)
+                    boss(c,21.dp.toPx(),face(0),spin=time/40f,blink=(time%6f)>5.85f)
+                }
             }
             else->sky.stars.forEachIndexed { i,cls->
                 val o=starAt[i]
                 val r=18.dp.toPx()*(.75f+.25f*cls.size)*(if(sky.stars.size>1).78f else 1f)
                 items+=Item(stars[i].depth) {
-                    boss(o,r,face(i),spin=time/(36f+i*7f),blink=((time+i*2.3f)%6f)>5.85f,glow=Color(cls.tone))
+                    revived(o,r,starTint(i),time,vessel) {
+                        boss(o,r,face(i),spin=time/(36f+i*7f),blink=((time+i*2.3f)%6f)>5.85f,glow=Color(cls.tone))
+                    }
                 }
             }
         }
@@ -327,13 +339,12 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         for(b in sky.bodies) {
             val s=b.at(time)
             val o=screen(s)
-            val done=b.index in visited
+            val level=tint(b.index)
             // Bodies breathe a little, each in its own rhythm: the system is alive, not a diagram.
             val r=(4.5.dp.toPx()+8.dp.toPx()*b.size)*(1f+.14f*s.depth)*(1f+.035f*sin(time*1.15f+b.index*1.7f))
             val lightSource=starAt.minByOrNull { (it-o).getDistance() } ?: nearest
             val light=(lightSource-o).let { d->val l=d.getDistance().coerceAtLeast(1f);Offset(d.x/l,d.y/l) }
             val tone=b.subject.color
-            val alpha=if(done).42f else if(star).7f else 1f
             items+=Item(s.depth) {
                 // Moons behind the planet, the planet, then moons in front. The target shows its moon orbits.
                 val target=!star && b.index==chosen
@@ -343,16 +354,10 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                     orbit.at(o,time)
                 }
                 val moonSize=max(1.8.dp.toPx(),r*.2f)
-                val moonTone=lerp(tone,milk,.45f)
-                for((p,d) in moons)if(d<0)moon(p,moonSize,lerp(moonTone,haze,.3f),light,alpha*.85f)
-                planet(o,r,b.kind,tone,light,b.rings,time/(34f+b.size*12f),b.index*7+sky.system,alpha)
-                for((p,d) in moons)if(d>=0)moon(p,moonSize,moonTone,light,alpha)
-                if(done) {
-                    val badge=o+Offset(r*.85f,-r*.85f)
-                    drawCircle(glass.copy(.9f),5.dp.toPx(),badge)
-                    drawPath(Path().apply { moveTo(badge.x-2.4.dp.toPx(),badge.y);lineTo(badge.x-.6.dp.toPx(),badge.y+1.8.dp.toPx());lineTo(badge.x+2.6.dp.toPx(),badge.y-2.dp.toPx()) },
-                        haze,style=Stroke(1.4.dp.toPx(),cap=StrokeCap.Round))
-                }
+                val moonTone=lerp(ashen(tone),lerp(tone,milk,.45f),level)
+                for((p,d) in moons)if(d<0)moon(p,moonSize,lerp(moonTone,haze,.3f),light,.85f)
+                world(o,r,b.kind,tone,light,b.rings,time/(34f+b.size*12f),b.index*7+sky.system,level,time,vessel)
+                for((p,d) in moons)if(d>=0)moon(p,moonSize,moonTone,light)
                 if(!star && b.index==chosen) {
                     // The subject, not the name: it tells at a glance what this landing trains.
                     val text=measurer.measure(b.subject.title,TextStyle(color=tone,fontFamily=Prose,fontWeight=FontWeight.Bold,
@@ -488,8 +493,9 @@ fun DrawScope.reticle(o:Offset,r:Float,color:Color,t:Float) {
     }
 }
 
-/** The opponent of a landing: the body with its rings and moons, lit from the upper left. */
-@Composable fun BodyPortrait(body:Body,modifier:Modifier=Modifier) {
+/** The opponent of a landing: the body with its rings and moons, lit from the upper left, with [level] of its colour. */
+@Composable fun BodyPortrait(body:Body,modifier:Modifier=Modifier,level:Float=1f) {
+    val vessel=remember { Vessel() }
     val time by orbitClock()
     val milk=Milk
     val haze=Haze
@@ -498,22 +504,25 @@ fun DrawScope.reticle(o:Offset,r:Float,color:Color,t:Float) {
         val r=size.minDimension*(.17f+.12f*body.size)
         val light=Offset(-.62f,-.78f)
         val tone=body.subject.color
-        val moonTone=lerp(tone,milk,.45f)
+        val moonTone=lerp(ashen(tone),lerp(tone,milk,.45f),level)
         val moons=List(body.moonCount) { k->
             val orbit=MoonOrbit(body,k,r*(1.55f+.34f*k),20f+9f*k)
             drawPath(orbit.outline(o),milk.copy(.14f),style=Stroke(.8.dp.toPx()))
             orbit.at(o,time)
         }
         for((p,d) in moons)if(d<0)moon(p,r*.15f,lerp(moonTone,haze,.3f),light,.85f)
-        planet(o,r,body.kind,tone,light,body.rings,time/40f,body.index*7)
+        world(o,r,body.kind,tone,light,body.rings,time/40f,body.index*7,level,time,vessel)
         for((p,d) in moons)if(d>=0)moon(p,r*.15f,moonTone,light)
     }
 }
 
 /** The singularity as an opponent. */
-@Composable fun HolePortrait(modifier:Modifier=Modifier) {
+@Composable fun HolePortrait(modifier:Modifier=Modifier,level:Float=1f) {
+    val vessel=remember { Vessel() }
     val time by orbitClock()
-    Canvas(modifier.semantics { contentDescription="Schwarzes Loch" }) { hole(Offset(size.width/2,size.height/2),size.minDimension*.15f,time) }
+    Canvas(modifier.semantics { contentDescription="Schwarzes Loch" }) {
+        revived(center,size.minDimension*.4f,level,time,vessel) { hole(center,size.minDimension*.15f,time) }
+    }
 }
 
 /** The star after the win: a flash, an expanding shell and a pulsar left behind. */

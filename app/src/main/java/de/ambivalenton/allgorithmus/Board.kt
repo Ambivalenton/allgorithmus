@@ -184,7 +184,15 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
             Sign("=");Token("+3",flare)
         }
         FluidDivider(seed=3)
-        HowRule(G.TARGET,Honey,"Ziel","Erreiche das Ziel, bevor deine Versuche aufgebraucht sind. Sonst verlierst du ein Leben.") {}
+        HowRule(G.TARGET,Honey,"Ziel","Fülle den Planeten mit Farbe, bevor deine Versuche aufgebraucht sind. Sonst verlierst du ein Leben. Leuchten alle Planeten, wartet der Stern.") {
+            val vessel=remember { Vessel() }
+            val clock=LocalNebula.current
+            Canvas(Modifier.size(150.dp,34.dp).clearAndSetSemantics {}) {
+                val r=15.dp.toPx()
+                for((i,l) in listOf(0f,.35f,.7f,1f).withIndex())
+                    world(Offset(r*1.1f+i*r*2.55f,size.height/2),r,Stop.SMALL,Subject.PROJEKTE.color,Offset(-.62f,-.78f),false,0f,3,l,clock.value,vessel)
+            }
+        }
         FluidDivider(seed=4)
         HowRule(26,Iris,"Module","Sie wirken von links nach rechts. Form = Wirkung, Farbe = Seltenheit.") {
             for(r in Rarity.entries)Token(r.title,rarityColor(r))

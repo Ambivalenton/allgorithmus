@@ -65,8 +65,9 @@ internal fun Body.orbitTint(index:Int):Color {
  * on their orbits, the rocket parked at the edge. Tapping the planet or a moon chooses it as the target ([chosen]
  * -1 is the planet). [flight] moves the rocket along its course to the target.
  */
-@Composable private fun PlanetSystem(b:Body,o:Orbit,chosen:Int,select:(Int)->Unit,flight:()->Float,pilot:Pilot,modifier:Modifier=Modifier) {
+@Composable private fun PlanetSystem(b:Body,o:Orbit,chosen:Int,select:(Int)->Unit,flight:()->Float,pilot:Pilot,level:Float,modifier:Modifier=Modifier) {
     val time by orbitClock()
+    val vessel=remember { Vessel() }
     val fx=LocalSound.current
     val gold=Honey
     val milk=Milk
@@ -145,7 +146,8 @@ internal fun Body.orbitTint(index:Int):Color {
         fun drawMoon(spot:Offset,depth:Float,k:Int) {
             val s=moonSize*(1f+.12f*depth)*(1f+.06f*k.coerceAtMost(1))
             val done=k==o.moon
-            moon(spot,s,moonTones[k],light,if(done).5f else 1f)
+            // The moons wake up together with their planet.
+            moon(spot,s,lerp(ashen(moonTones[k]),moonTones[k],level),light,if(done).5f else 1f)
             // Two small craters make the moons more than dots.
             drawCircle(lerp(moonTones[k],Color.Black,.25f).copy(if(done).25f else .45f),s*.22f,spot+Offset(-s*.3f,s*.25f))
             drawCircle(lerp(moonTones[k],Color.Black,.25f).copy(if(done).2f else .35f),s*.14f,spot+Offset(s*.35f,s*.05f))
@@ -153,8 +155,8 @@ internal fun Body.orbitTint(index:Int):Color {
             if(done && parked!=null && flying<=0f && depth<0)dock(spot).let { rocket(it,heading(it),time,pilot=pilot) }
         }
         for((p,d,k) in spots)if(d<0)drawMoon(p,d,k)
-        planet(c,r,b.kind,tone,light,b.rings,time/40f,b.index*7,if(o.landed).6f else 1f)
-        if(o.landed)badge(c+Offset(r*.8f,-r*.8f),glass,haze)
+        if(level>0f)radiance(c,r,paints(b.kind,tone),time,0f,0f,level)
+        world(c,r,b.kind,tone,light,b.rings,time/40f,b.index*7,level,time,vessel)
         for((p,d,k) in spots)if(d>=0)drawMoon(p,d,k)
         reticle(target,ring,gold,time)
         // The rocket waits at the last place it visited and shows its course.
@@ -240,7 +242,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
             }
         }
         Box(Modifier.fillMaxWidth().weight(1f).heightIn(min=150.dp).bleed(20.dp)) {
-            PlanetSystem(b,o,chosen,{ if(!flight.isRunning)chosen=it },{ flight.value },v.pilot,Modifier.fillMaxSize().testTag("orbit"))
+            PlanetSystem(b,o,chosen,{ if(!flight.isRunning)chosen=it },{ flight.value },v.pilot,v.tintOf(b.index),Modifier.fillMaxSize().testTag("orbit"))
         }
         // The card of the target: the planet or one moon. Arrow keys step through them without aiming at moving bodies.
         val targets=listOf(-1)+b.moons.indices
@@ -263,7 +265,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
             Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 if(k<0) {
                     Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                        Fact("Ziel",if(o.landed)"erledigt" else landingText(vm,v,b.index),Honey,Modifier.weight(1f))
+                        Fact("Ziel",if(o.landed)(if(b.index in v.visited)"leuchtet" else "${(v.tintOf(b.index)*100).roundToInt()} % bunt") else landingText(vm,v,b.index),Honey,Modifier.weight(1f))
                         Fact("Belohnung",if(b.kind==Stop.DWARF)"Paket" else "+${b.kind.reward}",Sea,Modifier.weight(1f))
                         Fact("Kampf",b.kind.text.substringBefore(','),Milk,Modifier.weight(1.4f))
                     }
