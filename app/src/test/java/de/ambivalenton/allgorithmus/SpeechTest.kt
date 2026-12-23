@@ -105,11 +105,12 @@ class SpeechTest {
         for((w,h,scale) in listOf(Triple(379,385,1.3f),Triple(358,436,1f),Triple(358,400,1.6f),Triple(328,330,1f),Triple(288,232,1.3f))) {
             val frame=StageFrame(w.dp,h.dp,scale)
             val d=Density(2f,scale)
-            for(room in listOf(frame.speech))for(s in lines) {
+            for(room in listOf(frame.speech,frame.sunSpeech))for(s in lines) {
                 val height=((room.bottom-room.top).value-18f)*2
                 val set=chat.speech(s,((room.right-room.left).value*2-52).toInt(),height.toInt(),d,(14.5f*scale.coerceIn(.95f,1.15f)).dp)
                 val size=set.layoutInput.style.fontSize.value*scale
-                check(size>=11f && set.size.height<=height+1) { "$w x $h bei $scale in $room: $size dp, ${set.size.height} von $height: $s" }
+                // Above a sun there is a little less room, as its points stand higher.
+                check(size>=(if(room==frame.sunSpeech)10.5f else 11f) && set.size.height<=height+1) { "$w x $h bei $scale in $room: $size dp, ${set.size.height} von $height: $s" }
             }
         }
     }

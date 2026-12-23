@@ -261,11 +261,12 @@ internal class StageFrame(val width:Dp,viewport:Dp,fontScale:Float) {
     /** Without that room the bubble takes the place of the name while it is there. */
     val cramped=middle-globe/2<name+22.dp
     /** Where the pilot's words may stand: left of the figure, under the name or in its place. */
-    val speech:DpRect get() {
-        val right=width/2+globe*.02f
-        val top=if(cramped)0.dp else name+3.dp
-        return DpRect(0.dp,top,right,if(cramped)maxOf(name,middle-globe*.3f) else middle-globe*.27f)
-    }
+    val speech get()=words(if(cramped).3f else .27f,cramped)
+    /** The points of a sun stand higher, above its Allgorithmus, so the words end earlier. */
+    val sunSpeech get()=words(if(sunCramped).375f else .395f,sunCramped)
+    /** At a sun the bubble takes the place of the name sooner. */
+    val sunCramped=cramped || middle-globe*.395f<name+63.dp
+    private fun words(above:Float,over:Boolean)=DpRect(0.dp,if(over)0.dp else name+3.dp,width/2+globe*.02f,maxOf(middle-globe*above,if(over)name else 0.dp))
     /** Below the world the room belongs to the table. */
     val foot=middle+globe/2+4.dp
 }
@@ -294,13 +295,14 @@ private val SPEECH_ROOM=66.dp
     val colors=remember(kind,tone) { paints(if(starFight)Stop.SUN else kind,tone) }
     val filling=rememberFilling(key,(f.score/f.target.coerceAtLeast(1.0)).toFloat(),colors.size)
     val w=frame.width
-    val talk=rememberTalk(v,f,react,guide,frame.cramped,guided)
+    val cramped=if(starFight)frame.sunCramped else frame.cramped
+    val talk=rememberTalk(v,f,react,guide,cramped,guided)
     Box(modifier.fillMaxWidth().height(frame.height)) {
         // The scene runs from edge to edge of the screen, behind the words.
         Box(Modifier.fillMaxSize().bleed(16.dp)) {
             Scene(v,f,arena,kind,tone,floating,starFight,mood,react,frame,selected,actor,filling,colors,Modifier.fillMaxSize()) { talk.poke(v,f) }
         }
-        val aside by animateFloatAsState(if(frame.cramped && talk.line!=null)0f else 1f,if(LocalCalm.current)snap() else tween(220),label="Name")
+        val aside by animateFloatAsState(if(cramped && talk.line!=null)0f else 1f,if(LocalCalm.current)snap() else tween(220),label="Name")
         Column(Modifier.graphicsLayer { alpha=aside }.width(w*.5f).padding(top=2.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
             Label(rival?.topic ?: f.subject,if(rival!=null)Haze else subjectTone(f.subject))
             if(rival==null && arena!=null)Lettered(arena.name,v.here.tongue,v.here.script,20) else Title(rival?.name ?: v.destination(),20)
@@ -313,7 +315,7 @@ private val SPEECH_ROOM=66.dp
         },contentAlignment=Alignment.Center) {
             Score(f,key,frame,starFight)
         }
-        SpeechBubble(talk,actor,frame.speech,pilotTint[v.pilot.ordinal],tone,16.dp) { talk.poke(v,f) }
+        SpeechBubble(talk,actor,if(starFight)frame.sunSpeech else frame.speech,pilotTint[v.pilot.ordinal],tone,16.dp) { talk.poke(v,f) }
     }
 }
 
