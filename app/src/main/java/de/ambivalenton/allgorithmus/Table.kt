@@ -246,11 +246,11 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
 fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Composable ()->Unit,content:@Composable ColumnScope.(close:()->Unit)->Unit) {
     show(BubbleSpec(key,a.bounds,{ s,den-> mediumOutline(d.family.medium,s,den) },nebulaOf(rarityColor(d.rarity)),ghost,title,
         { k->
-            // The family's sign stands large and pale in the upper right corner, cut by the edge like the sign on a card.
-            val s=150.dp.toPx()
+            // The family's sign fills most of the window from the upper right corner, very pale and cut by the edge like the sign on a card.
+            val s=size.width*.92f
             // One layer for the whole sign, so crossing strokes do not show through each other.
-            drawContext.canvas.saveLayer(Rect(Offset.Zero,size),Paint().apply { alpha=.2f*k })
-            withTransform({ translate(size.width-s*.86f,-s*.1f) }) { inset(0f,0f,size.width-s,size.height-s) { emblem(d.family,lerp(rarityColor(d.rarity),Color.White,.3f)) } }
+            drawContext.canvas.saveLayer(Rect(Offset.Zero,size),Paint().apply { alpha=.15f*k })
+            withTransform({ translate(size.width-s*.84f,-s*.1f) }) { inset(0f,0f,size.width-s,size.height-s) { emblem(d.family,lerp(rarityColor(d.rarity),Color.White,.3f)) } }
             drawContext.canvas.restore()
         },content))
 }

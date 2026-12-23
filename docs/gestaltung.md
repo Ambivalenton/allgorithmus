@@ -80,7 +80,7 @@ Kein Bildschirm soll scrollen müssen. Jede Ansicht ist für 390 × 844 dp gebau
 
 ## Module sind Speichermedien
 
-Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt dem, was das Modul bewirkt. Auf dem Etikett steht die genaue Zahl (`Readings.kt`): „+35“ mit Tropfen, „+4“ mit ×, „×2,5“, „+10/30“, wenn es auf die Karte ankommt. Sie folgt dem Spielstand, und beim Ändern schwillt sie kurz an. `VoyageTest.theNumbersOnAModuleAreTheOnesItScoresWith` vergleicht sie mit der Wertung. Das Zeichen der Modulart (`Emblem`) steht groß und blass oben rechts in der Blase.
+Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt dem, was das Modul bewirkt. Auf dem Etikett steht die genaue Zahl (`Readings.kt`): „+35“ mit Tropfen, „+4“ mit ×, „×2,5“, „+10/30“, wenn es auf die Karte ankommt. Sie folgt dem Spielstand, und beim Ändern schwillt sie kurz an. `VoyageTest.theNumbersOnAModuleAreTheOnesItScoresWith` vergleicht sie mit der Wertung. Das Zeichen der Modulart (`Emblem`) füllt sehr blass von oben rechts den größten Teil der Blase.
 
 | Wirkung | Form | Zeichen |
 |---|---|---|
