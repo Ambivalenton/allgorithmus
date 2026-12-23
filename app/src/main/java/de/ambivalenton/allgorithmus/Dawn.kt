@@ -179,14 +179,17 @@ internal class Daybreak(private val v:Voyage,private val f:Fight,private val fro
     private fun DrawScope.glare(o:Offset,r:Float,power:Float,all:Float,t:Float) {
         val far=size.width*(.62f+.38f*all)*(1f+.03f*sin(t*2.1f))
         drawCircle(Brush.radialGradient(0f to Color(0xffffe2a0).copy(.55f*power),.22f to Color(0xffffb14a).copy(.24f*power),.55f to Color(0xffff6fa8).copy(.07f*power),1f to Color.Transparent,center=o,radius=far),far,o,blendMode=BlendMode.Plus)
-        for(i in 0 until 12) {
-            val a=i*PI.toFloat()/6+t*.09f
-            val long=r*(3.1f+1.1f*sin(i*2.3f+t*.7f))*(1f+.9f*all)
-            val wide=.055f+.02f*sin(i*1.7f+t)
-            fun p(b:Float,d:Float)=o+Offset(kotlin.math.cos(b),sin(b))*d
-            val q=p(a-wide,long);val w=p(a+wide,long)
-            drawPath(Path().apply { moveTo(o.x,o.y);lineTo(q.x,q.y);lineTo(w.x,w.y);close() },
-                Brush.radialGradient(.2f to spectrum[i%spectrum.size].copy(.42f*power),1f to Color.Transparent,center=o,radius=long),blendMode=BlendMode.Plus)
+        val core=r*(2.7f+.5f*all)
+        drawCircle(Brush.radialGradient(.30f to Color(0xfffff3cf).copy(.75f*power),.55f to Color(0xffffc766).copy(.34f*power),1f to Color.Transparent,center=o,radius=core),core,o,blendMode=BlendMode.Plus)
+        // Broad where they leave the sun and drawn out to nothing.
+        for(i in 0 until 21) {
+            val a=i*2*PI.toFloat()/21+.09f*sin(i*3.1f)+t*(if(i%2==0).07f else -.05f)
+            val long=r*(3.2f+1.3f*sin(i*2.3f+t*.7f))*(1f+.9f*all)
+            val ray=Offset(kotlin.math.cos(a),sin(a))
+            val side=Offset(-ray.y,ray.x)*r*(.20f+.07f*sin(i*1.7f+t))
+            val tip=o+ray*long
+            drawPath(Path().apply { moveTo(o.x+side.x,o.y+side.y);lineTo(tip.x,tip.y);lineTo(o.x-side.x,o.y-side.y);close() },
+                Brush.radialGradient(.15f to lerp(spectrum[i%spectrum.size],Color.White,.25f).copy(.50f*power),1f to Color.Transparent,center=o,radius=long),blendMode=BlendMode.Plus)
         }
     }
 

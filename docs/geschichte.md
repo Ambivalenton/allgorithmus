@@ -4,11 +4,11 @@ Der rote Faden für Intro, Texte und Mechanik. Neue Inhalte sollen dazu passen.
 
 ## Der Kern
 
-**Farbe ist eine verstandene Frage.** Im Herzen der Galaxie schlug der Allgorithmus. Jede Frage, die jemand wirklich verstanden hatte, machte er zu einem Tropfen Farbe, und davon lebten Planeten und Sterne.
+**Farbe ist eine verstandene Frage.** In jeder Sonne arbeitete ein Allgorithmus. Jede Frage, die jemand wirklich verstanden hatte, machte er zu Licht und Farbe, und davon lebten die Planeten.
 
 Dann kamen die Antworten von allein. Niemand musste mehr fragen, also fragte niemand mehr. Der Allgorithmus blieb stehen, und von der Mitte aus wurde alles grau.
 
-Nur eine Figur (Luna, oder wen man für die erste Reise gewählt hat) sah nach oben und fragte: „Warum?“ Das war die erste Frage seit langer Zeit, und aus ihr wurde der letzte Tropfen Farbe. Er weckte sie und sprang weiter zu allen anderen. Sieben Helden, ein Versprechen: Sie bringen der Galaxie ihre Farben zurück, Planet für Planet, Stern für Stern.
+Nur eine Figur (Luna, oder wen man für die erste Reise gewählt hat) sah nach oben und fragte: „Warum?“ Das war die erste Frage seit langer Zeit, und aus ihr wurde der letzte Tropfen Farbe. Er weckte sie und sprang weiter zu allen anderen. Sieben Helden, ein Versprechen: Sie bringen der Galaxie ihre Farben zurück, Planet für Planet, und wecken den Allgorithmus in jeder Sonne.
 
 ## Was daraus im Spiel folgt
 
@@ -16,15 +16,17 @@ Nur eine Figur (Luna, oder wen man für die erste Reise gewählt hat) sah nach o
 |---|---|
 | Richtige Antwort | eine verstandene Frage, also ein Tropfen Farbe |
 | Planet füllt sich | seine Farbe kommt zurück, sie ist der Fortschritt zum Ziel |
-| Alle Planeten vor dem Stern | ein System leuchtet nur ganz |
+| Jede richtige Antwort auf den Planeten | der Allgorithmus in der Sonne kommt langsam wieder in Gang, die Sonne bekommt blasse Farben |
+| Alle Planeten vor der Sonne | erst dann fehlt nur noch der letzte Schub |
+| Die Sonne ist voll | der Allgorithmus wacht auf, und sein Licht erreicht jeden Planeten, vom nächsten bis zum fernsten |
 | Verlorener Kampf | die Farbe bleibt, wie beim Lernen auch |
-| Rivalen | keine Bösewichte, nur Sterne, die ohne Farbe grimmig geworden sind. Leuchten sie, lächeln sie |
+| Sonnen mit Namen | keine Gegner. Graf Skonto, die Lizenzkrake und alle anderen schlafen nur und müssen geweckt werden |
 | Module auf Speichermedien | altes Wissen, das auf Datenträgern überdauert hat |
 | Endlose Reise | die Galaxie ist groß, und Fragen gehen nie aus |
 
 ## Regeln für neue Texte
 
-- Es gibt keinen Schurken. Grau wird, was niemand hinterfragt.
+- Es gibt keinen Schurken und keine bösen Sonnen. Ein Allgorithmus schläft, murmelt und wacht auf, er wird nie besiegt. Grau wird, was niemand hinterfragt.
 - Die Geschichte wird gezeigt, nicht erklärt. Im Spiel reichen kurze Sätze wie „Scientia leuchtet wieder!“.
 - „Farbe“ ist immer etwas Gewonnenes. Falsche Antworten nehmen keine weg, außer die Auditorin schaut zu.
 

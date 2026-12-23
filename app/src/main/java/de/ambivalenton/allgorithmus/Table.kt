@@ -710,7 +710,6 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         else->f.hand.firstOrNull()?.uid ?: -1
     }
     if(board)Board(vm,v,{board=false})
-    val rival=rivalOf(f.rival)
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         VoyageBar(v){board=true}
         // The stage stands still at the top; what the table has to say gathers at the bottom, over the fading planet.
@@ -718,9 +717,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         val frame=StageFrame(maxWidth,maxHeight,LocalDensity.current.fontScale)
         val viewport=maxHeight
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-          StageColumn(viewport,frame.foot,{ FightStage(v,f,frame,selected) }) {
-            if(rival!=null && f.played.isEmpty() && !hinting(s,v,"table"))Copy("„${rival.quote}“",Haze,14)
-            AdaHint(s,v,"table","Fülle den Planeten mit Farbe, bis du das Ziel erreichst.",vm)
+          StageColumn(viewport,frame.foot,{ FightStage(v,f,frame,selected,guide=hinting(s,v,"table")) { vm.hint("table") } }) {
             // In a fight only the modules that act are shown; free slots matter in the shop.
             if(v.modules.isNotEmpty() || f.shields.isNotEmpty())Line {
                 Box(Modifier.weight(1f)) { if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false) }
@@ -751,10 +748,6 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                     if(v.ping && q.kind!=Kind.RUSH) {
                         val p=remember(card.uid,vm.mind) { vm.mind.forecast(q,System.currentTimeMillis(),card.format.typed).mix }
                         Pill("Ping · ${(p*100).roundToInt()} %",Sea)
-                    }
-                    Column(horizontalAlignment=Alignment.End) {
-                        Glyph(G.CARDS,Haze,Modifier.size(16.dp))
-                        Text("${f.draw.size}",color=Haze,style=numerals,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
@@ -791,7 +784,18 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         return
     }
     Screen {
-        if(f!=null)Aftermath(v,f,o.nova,Modifier.fillMaxWidth().bleed(20.dp).height(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.3f))
+        if(f!=null) {
+            val actor=remember { Actor() }
+            val height=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.3f
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                Aftermath(v,f,o.nova,Modifier.fillMaxWidth().bleed(20.dp).height(height),actor)
+                // The pilot has the last word, left above the world.
+                if(v.arena!=null) {
+                    val talk=rememberFarewell(v,f)
+                    SpeechBubble(talk,actor,DpRect(0.dp,0.dp,maxWidth/2+6.dp,height*.34f),pilotTint[v.pilot.ordinal],v.arena!!.subject.color,20.dp)
+                }
+            }
+        }
         Title(when {
             o.won && o.exam->"Prüfung bestanden!"
             o.won && o.rival>=0->if(o.rival==SINGULARITY_ID)"$place erwacht!" else "$place ist wach!"
