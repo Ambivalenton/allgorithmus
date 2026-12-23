@@ -2,7 +2,16 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
-## 1.2.0.1
+## 1.2.0.3
+
+- **Die Geschichte:** Die Galaxie hat ihre Farben verloren, weil niemand mehr gefragt hat. Ein neues Intro in sechs bewegten Bildern erzählt, wie es dazu kam und wie aus einem einzigen „Warum?“ der letzte Tropfen Farbe wurde. Es läuft beim allerersten Start einer Reise, und die Frage stellt die Figur, die du dafür gewählt hast. Wer schon länger dabei ist, findet es auf der Startseite unter dem Fragezeichen.
+- **Planeten füllen sich mit Farbe:** Der Kreis neben der Figur ist weg, der Planet selbst zeigt jetzt, wie weit du bist. Jede richtige Antwort schickt einen Tropfen hinein. Die Farbe schwappt, wirft Lichtstrahlen, neigt sich mit dem Handy und ist zu spüren. Gasriesen, Eiswelten, Gesteinsplaneten und Zwergplaneten leuchten jeweils auf ihre eigene Art, und auch die Sterne bekommen ihre Farben zurück.
+- **Jeder Planet zählt:** Der Stern eines Systems wartet, bis alle Planeten leuchten. Dafür haben Systeme jetzt drei bis fünf Planeten. Schaffst du einen nicht ganz, bleibt die Farbe für den nächsten Versuch.
+- **Aus Energie wird Farbe:** Farbe × Multiplikator = Punkte. Neu sind die Module RGB, Corporate Design und Farbtiefe.
+- **Figuren:** Sie malen Regenbogen in den Himmel, jonglieren mit Farbtropfen und hinterlassen bunte Spuren. Besiegte Sterne lächeln.
+- **Laufende Reisen** gehen weiter. Planeten, die du ausgelassen hast, kommen noch vor dem Stern.
+
+## 1.2.0.2
 
 - **Impressum:** Der Name Ambivalenton steht jetzt mit seinem eigenen Logo da. Ein Tipp darauf öffnet die Website.
 

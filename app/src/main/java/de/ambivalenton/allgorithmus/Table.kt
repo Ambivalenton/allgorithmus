@@ -101,13 +101,29 @@ fun fieldTitle(f:Int)=when(f) {
         },label="Funken") { Digit("$it",16,NebulaInk) }
     }
 }
+/** The bodies of the system as a row of tiny worlds: grey, half full or shining. The star closes the row. */
+@Composable internal fun WorldRow(v:Voyage,modifier:Modifier=Modifier) {
+    val clock=LocalNebula.current
+    val vessel=remember { Vessel() }
+    val bodies=v.here.bodies
+    val fight=v.fight
+    fun level(i:Int)=if(fight!=null && fight.site==i)fight.tint else v.tintOf(i)
+    Canvas(modifier.size((bodies.size*17+17).dp,14.dp).semantics { contentDescription="${v.coloured} von ${bodies.size} Planeten leuchten" }) {
+        val t=clock.value
+        val r=5.4.dp.toPx()
+        for((i,b) in bodies.withIndex())
+            world(Offset(17.dp.toPx()*i+r+1.dp.toPx(),size.height/2),r,Stop.SMALL,b.subject.color,Offset(-.62f,-.78f),false,0f,b.index,level(b.index),t,vessel)
+        val o=Offset(17.dp.toPx()*bodies.size+r+2.dp.toPx(),size.height/2)
+        val lit=if(v.stop>=2)fight?.tint ?: v.starTint() else 0f
+        star(o,r*1.35f,lerp(Ash,Color(0xffffc94a),lit))
+    }
+}
 /** The heads-up display of a run: menu, mode and system, hulls and funds. */
 @Composable fun VoyageBar(v:Voyage,board:()->Unit) {
     Line {
         Knob(17,"Bordcomputer",click=board)
         Column(Modifier.weight(1f)) {
-            Text("Halt ${v.stop.coerceIn(0,2)+1} von 3",
-                color=if(v.examAt(v.system))Rose else Haze,fontWeight=FontWeight.SemiBold,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+            WorldRow(v,Modifier.padding(vertical=2.dp))
             Text("System ${v.system}",color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=18.sp,lineHeight=22.sp,maxLines=1)
         }
         if(v.streak>0)StreakBadge(v.streak)
@@ -470,7 +486,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val reward=b.kind.reward
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line {
-            BodyPortrait(b,Modifier.size(54.dp))
+            BodyPortrait(b,Modifier.size(54.dp),v.tintOf(b.index))
             Column(Modifier.weight(1f)) {
                 Text(b.subject.title,color=tone,fontWeight=FontWeight.Bold,fontSize=13.sp,lineHeight=16.sp,
                     maxLines=1,overflow=TextOverflow.Ellipsis)
@@ -493,7 +509,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
     }
     // A planet with moons opens its orbit first, one without is landed on straight away. Either way the rocket flies there.
-    Action(if(b.moons.isNotEmpty())"Anfliegen" else "Landen",vm.hasGame && !vm.busy,Iris,23){ go { vm.approach(b.index) } }
+    Action(if(v.orbits(b))"Anfliegen" else "Landen",vm.hasGame && !vm.busy,Iris,23){ go { vm.approach(b.index) } }
 }
 
 /** The centre: the rival of the chosen star, the singularity or the examination board. */
@@ -507,7 +523,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val tint=when { hole->Iris; exam->Honey; else->Rose }
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line {
-            if(hole)HolePortrait(Modifier.size(58.dp)) else Sun(rival,Modifier.size(58.dp),boss.name,cls.takeIf { !exam })
+            if(hole)HolePortrait(Modifier.size(58.dp),v.starTint()) else Sun(rival,Modifier.size(58.dp),boss.name,cls.takeIf { !exam },v.starTint())
             Column(Modifier.weight(1f)) {
                 Label(when { exam->"Prüfung"; hole->"Schwarzes Loch"; else->cls?.title ?: "Stern" },tint)
                 Title(boss.name,24)
@@ -564,7 +580,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Screen(12) {
       SkyColumn(viewport,14.dp,200.dp,440.dp,above={
         VoyageBar(v){board=true}
-        AdaHint(s,v,"map","Wähle ein Ziel. Schwere Planeten bringen mehr Funken.",vm)
+        AdaHint(s,v,"map","Gib jedem Planeten seine Farbe zurück. Erst dann kommt der Stern.",vm)
         if(centre && rivals.size>1)AdaHint(s,v,"suns","Wähle deinen Rivalen.",vm)
         // The caption sits above the sky, never on it: no orbit can run behind the text.
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {},verticalAlignment=Alignment.Bottom,
@@ -581,7 +597,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
       },sky={
         // The sky runs from edge to edge, the arrow keys keep the margins of the screen.
         Box(Modifier.fillMaxWidth().bleed(20.dp)) {
-            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals,v.pilot) { flight.value }
+            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals,v.pilot,v::tintOf,v::starTint) { flight.value }
             Box(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
             if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Stern",
                 { Color(sky.stars[it].tone) },Modifier.align(Alignment.BottomCenter)) { if(!vm.busy && !flight.isRunning)vm.select(it) }
@@ -700,7 +716,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
           StageColumn(viewport,frame.foot,{ FightStage(v,f,frame,selected) }) {
             if(rival!=null && f.played.isEmpty() && !hinting(s,v,"table"))Copy("„${rival.quote}“",Haze,14)
-            AdaHint(s,v,"table","Spiele Karten, bis du das Ziel erreichst.",vm)
+            AdaHint(s,v,"table","Fülle den Planeten mit Farbe, bis du das Ziel erreichst.",vm)
             // In a fight only the modules that act are shown; free slots matter in the shop.
             if(v.modules.isNotEmpty() || f.shields.isNotEmpty())Line {
                 Box(Modifier.weight(1f)) { if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false) }
@@ -752,20 +768,31 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val o=v.outcome ?: return
     val ending=v.hulls<=0
     val fx=LocalSound.current
-    // Win: a rising swell with a firm knock. Loss: the short double buzz of a miss.
-    LaunchedEffect(v.id,v.system,o.won) { delay(260);if(o.won)fx.land(true) else fx.answer(false) }
+    val f=v.fight
+    val place=when {
+        o.rival==SINGULARITY_ID->"Das Schwarze Loch"
+        o.rival>=0->rivalOf(o.rival)?.name ?: o.stop.title
+        else->f?.let { v.here.bodies.getOrNull(it.site) }?.name ?: "Der Planet"
+    }
+    val tint=if(o.won)1f else (o.score/o.target.coerceAtLeast(1.0)).coerceIn(0.0,KEPT).toFloat()
+    // The world itself answers a win with light and touch; a loss gets the short double buzz of a miss.
+    LaunchedEffect(v.id,v.system,o.won) { delay(260);if(!o.won)fx.answer(false) else if(f==null)fx.land(true) }
     Screen {
-        Box(Modifier.fillMaxWidth().height(130.dp),contentAlignment=Alignment.Center) {
-            if(o.nova)Supernova(Modifier.fillMaxSize()) else Sky(Modifier.fillMaxSize(),false)
-            Mascot(v.pilot,Modifier.size(112.dp),mood=if(o.won)Mood.CHEER else Mood.WORRY)
+        if(f!=null)Aftermath(v,f,o.nova,Modifier.fillMaxWidth().bleed(20.dp).height(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.3f))
+        Title(when {
+            o.won && o.exam->"Prüfung bestanden!"
+            o.won->"$place leuchtet wieder!"
+            else->"$place ist zu ${(tint*100).roundToInt()}\u00a0%\u00a0bunt"
+        },28,if(o.won)Honey else Milk)
+        Line(Modifier.semantics(mergeDescendants=true) { contentDescription="${number(o.score)} von ${number(o.target)} Punkten" }) {
+            Digit(number(o.score),24,if(o.won)Honey else Milk)
+            Glyph(G.TARGET,Honey,Modifier.size(18.dp))
+            Digit(number(o.target),18,Honey)
         }
-        if(o.nova)Copy("Der Stern ist explodiert!",Honey)
-        Title(if(o.won)"Ziel erreicht!" else "Ziel verfehlt",32,if(o.won)Honey else Rose)
-        TargetGauge(o.score,o.target,label=o.stop.title)
-        if(!o.won)Copy("Es fehlten ${number(o.missing)} Punkte.",Milk)
+        if(o.nova)Copy("Die Supernova hat ihre Farben weit ins All getragen.",Milk)
+        if(o.retry)Copy("Die Farbe bleibt. Du bekommst noch einen Versuch.",Milk)
         if(o.backup)Line { Glyph(G.SHIELD,Sea); Copy("Dein Backup hat ein Leben gerettet.",Milk,modifier=Modifier.weight(1f)) }
         if(o.hull)Line { Glyph(7,Rose); Copy("Ein Leben verloren · noch ${v.hulls}",Milk,modifier=Modifier.weight(1f)) }
-        if(o.retry)Copy("Du darfst die Prüfung wiederholen.",Honey)
         o.prize?.let { prize->
             Line {
                 Glyph(if(prize==PackKind.MODULES)G.FLAG else 19,Iris)
@@ -1100,7 +1127,7 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
                 val (title,text,color,enabled)=when(p.kind) {
                     PackKind.STARS->Format.valueOf(key).let { f->
                         val level=(v.stars[f] ?: 0)+1
-                        Quad(f.title+" · Stufe $level","+${f.starEnergy} Energie, Multiplikator +${f.starFocus}",formatTint(f),true)
+                        Quad(f.title+" · Stufe $level","+${f.starEnergy} Farbe, Multiplikator +${f.starFocus}",formatTint(f),true)
                     }
                     PackKind.TOOLS->Tool.valueOf(key).let { Quad(it.title,it.text,Sea,v.tools.size<v.toolSlots) }
                     PackKind.MODULES->moduleByKey.getValue(key).let { d->
@@ -1156,6 +1183,8 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
     }
 }
 
+/** What a flight has done for the galaxy, in one sentence. */
+private fun lit(worlds:Int)=if(worlds==1)"Eine Welt leuchtet wieder" else "$worlds Welten leuchten wieder"
 @Composable fun RunSummary(vm:Cabin,s:Save,v:Voyage) {
     val st=v.stats
     val victory=st.exams>0
@@ -1165,6 +1194,7 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
             appendLine("Allgorithmus · Sternenreise")
             appendLine("${v.pilot.title} · ${v.mode.title}")
             appendLine("Bis System ${v.system} gekommen"+if(st.exams>0)" · ${st.exams} Prüfungen bestanden" else "")
+            if(st.won>0)appendLine(lit(st.won))
             appendLine("${number(v.score)} Punkte · beste Karte ${number(st.bestGain)}")
             append("${st.correct} von ${st.answered} Antworten richtig")
         }
@@ -1178,6 +1208,7 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
                 Title("System ${v.system}",30,if(victory)Honey else Milk)
             }
         }
+        if(st.won>0)Copy(lit(st.won)+".",Milk)
         if(st.exams>0)Copy(if(st.exams==1)"Eine Prüfung bestanden" else "${st.exams} Prüfungen bestanden",Milk)
         val place=s.ranking.indexOfFirst { it.id==v.id }
         if(place>=0) {

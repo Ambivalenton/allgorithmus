@@ -167,7 +167,7 @@ class BankTest {
                 check(cards.none { it.id.startsWith("local-") })
                 if(Rule.COMMISSION in f.rules)check(cards.size==3 && f.turns==3)
                 else check(cards.none { it.dossier!=null })
-                if(system<=2 && Rule.CLIENT !in f.rules && Rule.COMMISSION !in f.rules)check(cards.none { it.open } && cards.all { it.exam=="AP1" || it.exam=="WiSo" })
+                if(system<=2 && Rule.CLIENT !in f.rules && Rule.COMMISSION !in f.rules)check(cards.none { it.open } && cards.all { it.exam=="AP1" || it.exam=="WiSo" }){"$system/$stop/$seed ${v.body()?.subject} ${f.rules}: "+cards.filter { it.open || it.exam!="AP1" && it.exam!="WiSo" }.map { "${it.id} ${it.exam} ${it.subject} ${it.kind}" }}
             }
         }
     }
