@@ -5,7 +5,7 @@ import kotlin.random.Random
 
 /**
  * Every system of a flight is a small planetary system, generated from the run seed: one to three stars, rarely a
- * black hole or an unstable supergiant, two to seven bodies on Kepler ellipses, moons, rings and sometimes an
+ * black hole or an unstable supergiant, three to five bodies on Kepler ellipses, moons, rings and sometimes an
  * asteroid belt. The bodies are the landing sites of the system, the centre holds the rival.
  */
 enum class Center(val title:String,val text:String) {
@@ -149,10 +149,10 @@ private fun generate(seed:Int,system:Int):StarSystem {
         Center.NOVA->listOf(StarClass.SUPERGIANT)
     }
     val count=when {
-        system<=2->3+r.nextInt(2)
-        r.nextDouble()<.08->2
-        else->3+r.nextInt(5)
-    }.let { if(center==Center.HOLE || center==Center.NOVA)min(it,5) else it }
+        // Every body has to get its colours back before the star, so a system stays a short trip.
+        system<=2->3
+        else->3+r.nextInt(3)
+    }.let { if(center!=Center.SINGLE)min(it,4) else it }
     // Close pairs, accretion disks and swollen giants need room before the first stable orbit.
     val inner=when(center) { Center.SINGLE->.27f; Center.BINARY,Center.TRINARY->.34f; Center.HOLE->.36f; Center.NOVA->.4f }
     val outer=if(center==Center.TRINARY).8f else .93f

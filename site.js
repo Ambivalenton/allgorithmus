@@ -326,7 +326,7 @@
         running = false;
         button.disabled = false;
         label.textContent = 'Noch mal zünden';
-        live.textContent = `Energie ${number(energy)} mal Multiplikator ${number(focus)} ergibt ${number(energy * focus)} Punkte.`;
+        live.textContent = `Farbe ${number(energy)} mal Multiplikator ${number(focus)} ergibt ${number(energy * focus)} Punkte.`;
       }, gap * (mods.length + 1));
     }
 

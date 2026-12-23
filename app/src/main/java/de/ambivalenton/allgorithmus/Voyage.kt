@@ -52,7 +52,7 @@ const val EXAM_EVERY=4
     NEW("Neu","Multiplikator +1. Ein Fehler beendet deine Serie nicht.")
 }
 @Serializable enum class Edition(val title:String,val effect:String) {
-    NONE("",""), CHROME("Chrom","+50 Energie"), NEBULA("Nebel","Multiplikator +10"), AURORA("Polarlicht","Multiplikator ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
+    NONE("",""), CHROME("Chrom","+50 Farbe"), NEBULA("Nebel","Multiplikator +10"), AURORA("Polarlicht","Multiplikator ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
 }
 /** Landing sites and the star. Harder bodies pay more; the dwarf planet pays with a pack instead of sparks. */
 @Serializable enum class Stop(val title:String,val factor:Double,val reward:Int,val text:String) {
@@ -98,7 +98,11 @@ const val EXAM_EVERY=4
                                val played:List<Played> = emptyList(),val shields:List<String> = emptyList(),val disabled:Set<Int> = emptySet(),
                                val last:Ignition?=null,val subject:String="",val site:Int=-1,
                                // Set on a new deal. A miss, hint or partial answer ends eligibility for this fight.
-                               val perfect:Boolean=false) {
+                               val perfect:Boolean=false,
+                               /** Points the place still held from an earlier attempt: its colour never runs out again. */
+                               val kept:Double=0.0) {
+    /** How much of the place has its colours back, 0 to 1. */
+    val tint get()=if(target<=0)1f else (score/target).coerceIn(0.0,1.0).toFloat()
     val activeCard get()=hand.firstOrNull { it.uid==active }
     val won get()=score>=target
 }
@@ -212,19 +216,31 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     val nonce:Int=0,val started:Long=0,val tutorial:Boolean=false,val discovered:Set<String> = emptySet(),
     val site:Int=-1,val visited:List<Int> = emptyList(),val sun:Int=0,val moons:List<Moon> = emptyList(),val orbit:Orbit?=null,
     /** The running difficulty: above 1 after goals beaten by far, below 1 after close calls and defeats. */
-    val ease:Double=1.0
+    val ease:Double=1.0,
+    /** Colour a lost place has kept, by body index; the star of rival n stands at −1−n. Coloured bodies are in [visited]. */
+    val tints:Map<Int,Double> = emptyMap(),
+    /** Bodies whose moon was already used: the fuel reaches one moon per planet, also on a second attempt. */
+    val mooned:Set<Int> = emptySet()
 ) {
     val over get()=phase==Phase.OVER
     /** The planetary system of the current stage. */
     val here get()=starSystem(seed,system)
-    /** Bodies of this system not yet landed on or passed. */
+    /** Bodies of this system that are still grey, all or in part. The star waits until none is left. */
     val open get()=here.bodies.filter { it.index !in visited }
+    /** Bodies of this system that have all their colours back. */
+    val coloured get()=here.bodies.count { it.index in visited }
+    /** How much colour body [index] has, 0 to 1. */
+    fun tintOf(index:Int)=if(index in visited)1f else (tints[index] ?: 0.0).toFloat()
+    /** How much colour the star of rival [n] has kept from a lost attempt. */
+    fun starTint(n:Int=sun)=(tints[-1-n] ?: 0.0).toFloat()
+    /** Whether landing on [b] starts in its orbit: only while one of its moons is in reach. */
+    fun orbits(b:Body)=b.moons.isNotEmpty() && b.index !in mooned
     /**
-     * The body the next landing goes to: the chosen one, otherwise the suggestion. The suggestion takes the
-     * easiest full fight and, among equal bodies, the subject with the most due reviews ([due] counts them).
+     * The body the next landing goes to: the chosen one, otherwise the suggestion. A planet that already has some
+     * colour comes first. Otherwise the suggestion takes the easiest full fight and, among equal bodies, the subject with the most due reviews ([due] counts them).
      * A dwarf planet comes last: its short skirmish asks fewer questions.
      */
-    fun suggestion(due:(Subject)->Int={0})=open.sortedWith(compareBy<Body> { if(it.kind==Stop.DWARF)9.0 else it.kind.factor }
+    fun suggestion(due:(Subject)->Int={0})=open.sortedWith(compareBy<Body> { if(it.index in tints)0.0 else if(it.kind==Stop.DWARF)9.0 else it.kind.factor }
         .thenByDescending { due(it.subject) }.thenBy { it.orbit }).firstOrNull() ?: here.bodies.first()
     fun body(index:Int=site)=open.firstOrNull { it.index==index } ?: suggestion()
     /** The star of the rival chosen in a double or triple system. */
@@ -311,7 +327,8 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
         return nice(t)
     }
 
-    internal val progress get()=system-1+stop/3.0
+    /** Systems travelled so far. Every coloured body counts, the star follows after two thirds. */
+    internal val progress get()=system-1+(if(stop>=2 || visited.isEmpty())stop/3.0 else 2/3.0*coloured/here.bodies.size)
 
     /** Fraction of reliable extra power expected from this loadout. Continuous across stops,
      * starting on the first landing. Performance nudges it, but a lucky win can't set the target. */
@@ -493,7 +510,7 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
     val fight=Fight(kind,goal,turns,turns,swapsFor(rules),cards.take(size),cards.drop(size),rival,rules,shields=shields,subject=subject?.title ?: "",
         site=landing?.index ?: -1,perfect=true)
     val dealt=copy(phase=Phase.FIGHT,fight=fight,nextUid=uid,revenge=revenge-due.toSet(),signals=signals-Signal.DOUBLE_SHIFT,nonce=nonce+1,
-        site=landing?.index ?: site,visited=if(landing!=null)visited+landing.index else visited)
+        site=landing?.index ?: site)
     // Compare identical hands, including seals, series, pilot and mix on both sides. A natural
     // streak is not equipment. Score neither random procs nor Break-even before setting the goal.
     val reliable=dealt.trialScore(mind)
@@ -502,7 +519,10 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
     // An early miss can also break RAID 0 or a series. Replay every possible position of that miss.
     val safe=if(system<=FORGIVING_SYSTEMS && min(turns,cards.size)>1)
         (0 until min(turns,cards.size)).minOf { dealt.trialScore(mind,it) } else reliable
-    return dealt.copy(fight=fight.copy(target=min(adjusted,lowerGoal(safe))))
+    val aim=min(adjusted,lowerGoal(safe))
+    // What was coloured before stays coloured: a second attempt only has to fill the rest.
+    val kept=floor(aim*(if(landing!=null)tintOf(landing.index) else starTint()))
+    return dealt.copy(fight=fight.copy(target=aim,score=kept,kept=kept))
 }
 
 private fun lowerGoal(value:Double)=max(1.0,if(value<100)floor(value) else floor(value/10)*10)
@@ -606,6 +626,9 @@ private fun effect(m:Owned,c:Ctx):Effect {
         "stapel"->Effect(e=12.0*c.stack)
         "schnittstelle"->if(c.f.played.lastOrNull()?.let { it.format.typed!=c.fmt.typed }==true)Effect(x=1.6) else NONE
         "reserve"->Effect(e=6.0*c.f.swaps)
+        "rgb"->Effect(e=15.0*v.coloured)
+        "corporatedesign"->if(v.here.bodies.getOrNull(c.f.site)?.subject?.title==c.q.subject)Effect(e=35.0) else NONE
+        "farbtiefe"->Effect(f=2.0*floor(4*(c.f.score/c.f.target).coerceIn(0.0,1.0)))
         "wiederanlauf"->if(c.f.played.lastOrNull()?.let { !it.correct && !it.skipped }==true)Effect(x=1.6) else NONE
         "ping"->if(c.forecast in 0.0..0.6)Effect(e=25.0) else NONE
         "kaufvertrag","werkvertrag","dienstvertrag"->{
@@ -701,7 +724,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     if(card.edition==Edition.NEBULA){x+=10;step("Nebel",StepKind.EDITION)}
     if(pilot==Pilot.NOVA && fmt.typed){x+=NOVA_TYPED;step("Nova · getippt",StepKind.BASE)}
     if(pilot==Pilot.BIT && card.traded){x+=BIT_TRADED;step("Bit · eingetauscht",StepKind.BASE)}
-    if(card.aided){e/=2;step("Tipp · Energie halbiert",StepKind.BASE)}
+    if(card.aided){e/=2;step("Tipp · Farbe halbiert",StepKind.BASE)}
     val base=e
     val correct=if(fmt==Format.FREE)points>=50 else points>=100
     val before=f.score
@@ -839,6 +862,9 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
     return v
 }
 
+/** The most colour a lost place keeps, so a second attempt still asks something. */
+const val KEPT=.85
+
 private fun Voyage.finish(won:Boolean):Voyage {
     val f=fight!!
     val items=ArrayList<Item>()
@@ -909,7 +935,8 @@ private fun Voyage.finish(won:Boolean):Voyage {
     val exam=f.rival==COMMISSION_ID
     val repaired=won && exam && hulls<hullsMax
     if(repaired)hulls++
-    val retry=!won && exam && hulls>0
+    // Nothing is left grey: a lost place waits for the next attempt.
+    val retry=!won && hulls>0
     val nova=won && Rule.NOVA in f.rules
     val found=if(won && pilot==Pilot.KERNEL && tools.size<toolSlots)
         Tool.entries.filter { it!=Tool.CASEFILE }.random(rng(53)) else null
@@ -925,6 +952,8 @@ private fun Voyage.finish(won:Boolean):Voyage {
     }?.takeIf { it.choices.isNotEmpty() }
     return copy(phase=Phase.RESULT,funds=money,modules=leased,stars=starsNow,hulls=hulls,outcome=outcome,fights=fights+1,pack=reward ?: pack,
         tools=if(found!=null)tools+found else tools,
+        visited=if(f.site<0)visited else if(won)(visited+f.site).distinct() else visited-f.site,
+        tints=(if(f.site>=0)f.site else -1-sun).let { if(won)tints-it else tints+(it to min(KEPT,f.tint.toDouble())) },
         ease=adapt(ease,f.score,f.target,won,f.turnsMax-f.turns,f.turnsMax),
         stats=stats.copy(won=stats.won+(if(won)1 else 0),lost=stats.lost+(if(won)0 else 1),exams=stats.exams+(if(won && exam)1 else 0)),
         nonce=nonce+1)
@@ -958,7 +987,7 @@ fun Voyage.approach(index:Int):Voyage {
     require(phase==Phase.MAP && stop<2 && pack==null)
     val v=if(site!=index)select(index) else this
     val b=v.open.first { it.index==index }
-    require(b.moons.isNotEmpty()){"Dieser Planet hat keine Monde."}
+    require(orbits(b)){"Hier ist kein Mond in Reichweite."}
     return v.copy(phase=Phase.ORBIT,orbit=Orbit(index),nonce=nonce+1)
 }
 /** The planet of the current orbit. */
@@ -968,7 +997,7 @@ fun Voyage.visitMoon(index:Int):Voyage {
     val o=orbit
     require(phase==Phase.ORBIT && o!=null && o.moon<0)
     val m=orbiting!!.moons[index]
-    return copy(phase=Phase.MOON,moon=m,orbit=o.copy(moon=index),nonce=nonce+1)
+    return copy(phase=Phase.MOON,moon=m,orbit=o.copy(moon=index),mooned=mooned+o.planet,nonce=nonce+1)
 }
 /**
  * Leaves the orbit. Before anything happened the rocket returns to the system; after the landing it flies on to
@@ -1174,39 +1203,32 @@ fun Voyage.sell(uid:Int):Voyage {
 }
 fun Voyage.leave():Voyage {
     require(phase==Phase.SHOP && pack==null)
-    val retry=outcome?.retry==true
+    // Every body gets its colours back before the star, and the star before the next system.
     val (sys,st)=when {
-        retry->system to 2
-        stop==2->system+1 to 0
-        else->system to stop+1
+        stop>=2->if(outcome?.won==false)system to 2 else system+1 to 0
+        open.isEmpty()->system to 2
+        else->system to if(visited.isEmpty())0 else 1
     }
     val fresh=sys!=system
     return copy(phase=Phase.MAP,shop=null,outcome=null,system=sys,stop=st,site=-1,moons=emptyList(),orbit=null,
-        visited=if(fresh)emptyList() else visited,sun=if(fresh)0 else sun)
+        visited=if(fresh)emptyList() else visited,sun=if(fresh)0 else sun,
+        tints=if(fresh)emptyMap() else tints,mooned=if(fresh)emptySet() else mooned)
+}
+/** A run saved before every planet had to be coloured: planets left out come before the star, lost sites are let go. */
+fun Voyage.mended():Voyage {
+    if(phase==Phase.ORBIT && orbiting==null)return copy(phase=Phase.MAP,orbit=null,site=-1).mended()
+    if(phase!=Phase.MAP)return this
+    val known=here.bodies.map { it.index }
+    val v=copy(visited=visited.filter { it in known },site=if(site in known)site else -1)
+    return if(v.stop>=2 && v.open.isNotEmpty())v.copy(stop=if(v.visited.isEmpty())0 else 1) else if(v.stop<2 && v.open.isEmpty())v.copy(stop=2) else v
 }
 /** Chooses the landing site, or at the centre the star whose rival is challenged. */
 fun Voyage.select(index:Int):Voyage {
     require(phase==Phase.MAP && pack==null)
     if(stop>=2)return copy(sun=index.coerceIn(0,rivalsAt(system).lastIndex))
-    require(open.any { it.index==index }){"Dieser Planet wurde schon besucht."}
+    require(open.any { it.index==index }){"Dieser Planet leuchtet schon."}
     return copy(site=index)
 }
-/** A fly-by: the body's signal instead of a landing. The skipped tasks remain in the learning plan. */
-fun Voyage.skip():Voyage {
-    require(phase==Phase.MAP && stop<2 && pack==null)
-    val passed=body()
-    val signal=passed.signal
-    val r=rng(91)
-    var v=copy(stop=stop+1,site=-1,visited=visited+passed.index,stats=stats.copy(skipped=stats.skipped+1),nonce=nonce+1)
-    v=when(signal) {
-        Signal.STARDUST->v.copy(pack=packFor(PackKind.STARS,r))
-        Signal.TOOLBOX->v.copy(pack=packFor(PackKind.TOOLS,r))
-        Signal.INVEST->v.copy(funds=funds+min(funds,10))
-        else->v.copy(signals=v.signals+signal)
-    }
-    return v
-}
-
 /** Tools act on the table before a card is played. Some need the catalog, which the caller provides. */
 fun Voyage.use(slot:Int,target:Int,mind:Mind,now:Long):Voyage {
     val f=fight!!

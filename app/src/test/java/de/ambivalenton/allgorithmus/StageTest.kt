@@ -64,6 +64,17 @@ class StageTest {
             actor(Act.READ,.45f,Gesture.HOLD),actor(Act.ROLL,.4f,Gesture.TUCK,shut=true,turn=130f),actor(Act.HIDE,.5f,Gesture.NONE,fade=.8f),actor(Act.COIN,.35f,Gesture.TOSS))
         val shared=listOf(actor(Act.NONE,0f,Gesture.NONE,Mood.HAPPY,sit=1f),actor(Act.HUM,.4f,Gesture.DANCE,Mood.CHEER),actor(Act.SNOOZE,.5f,Gesture.NONE,shut=true),
             actor(Act.NONE,0f,Gesture.SALUTE,Mood.HAPPY),actor(Act.NONE,0f,Gesture.FACEPALM,Mood.FRUSTRATED),actor(Act.NONE,0f,Gesture.SWIM,Mood.HAPPY),actor(Act.NONE,0f,Gesture.SLUMP,Mood.SAD,sit=1f))
+        val painting=listOf(actor(Act.PAINT,.3f,Gesture.TOSS),actor(Act.PAINT,.7f,Gesture.TOSS,Mood.DELIGHT),actor(Act.JUGGLE,.42f,Gesture.CHEER,Mood.HAPPY))
+        show("Crew-Farben") {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                painting.forEachIndexed { i,a->
+                    val k=size.width/2/190f
+                    withTransform({ translate(size.width*(i%2+.5f)/2-50*k,size.height*(i/2+.6f)/3-50*k);scale(k,k,Offset.Zero) }) {
+                        performer(Pilot.entries[i*2+1],a,a.expression ?: Mood.CALM,1.2f,a.pose(1.2f,0f,0f,false,false),false)
+                    }
+                }
+            }
+        }
         show("Crew-Auftritte") {
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                 (own+shared).forEachIndexed { i,a->
@@ -80,12 +91,13 @@ class StageTest {
     @Test fun stageKeepsItsPlace() {
         for((w,h,scale) in listOf(Triple(358,436,1f),Triple(379,440,1.3f),Triple(288,232,1f),Triple(288,232,1.3f),Triple(358,300,1.6f))) {
             val f=StageFrame(w.dp,h.dp,scale)
-            check(f.foot<=f.height+2.dp && f.middle-f.ring/2>=48.dp*scale) { "$w x $h bei $scale: ${f.middle} ${f.ring} ${f.height}" }
-            check(f.ring>=84.dp)
+            // The world hangs whole in the stage, clear of the name above it.
+            check(f.foot<=f.height+14.dp && f.middle-f.globe*.44f>=48.dp*scale.coerceAtMost(1.4f)) { "$w x $h bei $scale: ${f.middle} ${f.globe} ${f.height}" }
+            check(f.globe>=124.dp)
         }
     }
 
-    /** Points, goal and tries stand exactly in the middle, whole and clear of the ring, also with a large system font. */
+    /** Points, goal and tries stand exactly in the middle, whole and inside the world, also with a large system font. */
     @Test fun scoreStandsInTheMiddle() {
         for((w,h,scale) in listOf(Triple(379,436,1.3f),Triple(358,436,1f),Triple(288,300,1.3f),Triple(379,436,1.6f))) {
             val screen=ui.activity.resources.displayMetrics.widthPixels.toFloat()
@@ -104,7 +116,10 @@ class StageTest {
             val b=text.boundsInRoot
             val f=frame!!
             check(kotlin.math.abs((b.center.x-screen/2)/d)<1f) { "$w bei $scale: Mitte ${b.center.x/d}" }
-            check(b.left/d>=16f+f.ring.value) { "$w bei $scale: ${b.left/d} im Ring ${f.ring}" }
+            // Both lower corners of the line lie inside the world.
+            val x=kotlin.math.max(b.center.x-b.left,b.right-b.center.x)/d
+            val y=b.bottom/d-16f-f.middle.value
+            check(kotlin.math.hypot(x,y)<=f.globe.value/2) { "$w bei $scale: $x / $y ragt aus ${f.globe}" }
             check(b.bottom/d<=16f+f.foot.value) { "$w bei $scale: unten ${b.bottom/d} von ${f.foot}" }
             val lines=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             text.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)

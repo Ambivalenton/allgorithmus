@@ -108,6 +108,11 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var glossary by mutableStateOf(false)
     /** Set together with [glossary] to start with the search. */
     var seek=false
+    /** Whose story is being told. It covers everything, the first flight waits below. */
+    var story by mutableStateOf<Pilot?>(null)
+        private set
+    fun tellStory(pilot:Pilot) { story=pilot }
+    fun storyTold() { story=null;if(PROLOGUE !in state.meta.hints)hint(PROLOGUE) }
     fun openSettings() { profilePage=0;settingsWanted=true }
     /** What the results show. Counting takes a moment with a long history, so it never holds up a frame. */
     var report by mutableStateOf<Report?>(null)
@@ -158,7 +163,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val invalidPause=!hasGame || saved.parked?.ids?.any { it !in mind.byId }==true
         val lost=saved.voyage?.let { v->!hasGame || v.fight?.let { f->(f.hand+f.draw).any { it.id !in mind.byId } }==true }==true
         state=saved.copy(round=if(missing)null else saved.round,parked=if(invalidPause)null else saved.parked,
-            voyage=if(lost || (missing && saved.round?.game==true && saved.voyage?.fight?.active!=-1))null else saved.voyage)
+            voyage=if(lost || (missing && saved.round?.game==true && saved.voyage?.fight?.active!=-1))null else saved.voyage?.mended())
         if(state.round?.game==false || state.parked!=null)page=1
         ready=true
     }
@@ -217,7 +222,10 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val seed=when(mode){Tour.DAILY->today.toInt()*7919+2027;Tour.TRIAL->1843;else->Random.nextInt()}
         val v=voyage(seed,pilot,mode,0,
             lockedModules(),System.currentTimeMillis()).let { if(mode==Tour.ENDLESS)it.copy(ease=state.meta.ease) else it }
+        // Told once, at the very first start and with whoever was chosen for it.
+        val first=state.meta.runs==0 && PROLOGUE !in state.meta.hints
         commit(state.copy(voyage=v,round=null,meta=state.meta.copy(runs=state.meta.runs+1)))
+        if(first)tellStory(pilot)
     }
     private suspend fun change(transform:(Voyage)->Voyage) {
         val v=state.voyage ?: error("Keine Reise aktiv.")
@@ -238,7 +246,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     suspend fun landingGoal(base:Voyage,site:Int):Double? {
         if(!hasGame || base.pack!=null || base.phase !in listOf(Phase.MAP,Phase.ORBIT) || base.orbit?.landed==true)return null
         val dest=if(base.phase==Phase.MAP && site>=0 && base.stop<2 && site!=base.site)base.select(site) else base
-        val v=if(dest.phase==Phase.MAP && dest.stop<2 && dest.body().moons.isNotEmpty())dest.approach(dest.body().index) else dest
+        val v=if(dest.phase==Phase.MAP && dest.stop<2 && dest.orbits(dest.body()))dest.approach(dest.body().index) else dest
         return prepare(v).fight?.target
     }
     /** Lands on body [site] (or, at the centre, challenges the chosen star). */
@@ -275,7 +283,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     /** Flies to planet [index]: into its orbit if it has moons, otherwise straight down to the landing. */
     fun approach(index:Int) {
         val b=state.voyage?.here?.bodies?.getOrNull(index)
-        if(b!=null && b.moons.isNotEmpty())work { change { it.approach(index) } } else enter(index)
+        if(b!=null && state.voyage!!.orbits(b))work { change { it.approach(index) } } else enter(index)
     }
     fun visitMoon(index:Int)=work { change { it.visitMoon(index) } }
     fun leaveOrbit()=work { change { it.leaveOrbit() } }
