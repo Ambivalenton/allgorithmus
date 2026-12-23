@@ -108,12 +108,12 @@ fun fieldTitle(f:Int)=when(f) {
     val bodies=v.here.bodies
     val fight=v.fight
     fun level(i:Int)=if(fight!=null && fight.site==i)fight.tint else v.tintOf(i)
-    Canvas(modifier.size((bodies.size*15+15).dp,13.dp).semantics { contentDescription="${v.coloured} von ${bodies.size} Planeten leuchten" }) {
+    Canvas(modifier.size((bodies.size*17+17).dp,14.dp).semantics { contentDescription="${v.coloured} von ${bodies.size} Planeten leuchten" }) {
         val t=clock.value
-        val r=4.6.dp.toPx()
+        val r=5.4.dp.toPx()
         for((i,b) in bodies.withIndex())
-            world(Offset(15.dp.toPx()*i+r+1.dp.toPx(),size.height/2),r,Stop.SMALL,b.subject.color,Offset(-.62f,-.78f),false,0f,b.index,level(b.index),t,vessel)
-        val o=Offset(15.dp.toPx()*bodies.size+r+2.dp.toPx(),size.height/2)
+            world(Offset(17.dp.toPx()*i+r+1.dp.toPx(),size.height/2),r,Stop.SMALL,b.subject.color,Offset(-.62f,-.78f),false,0f,b.index,level(b.index),t,vessel)
+        val o=Offset(17.dp.toPx()*bodies.size+r+2.dp.toPx(),size.height/2)
         val lit=if(v.stop>=2)fight?.tint ?: v.starTint() else 0f
         star(o,r*1.35f,lerp(Ash,Color(0xffffc94a),lit))
     }
@@ -782,7 +782,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         Title(when {
             o.won && o.exam->"Prüfung bestanden!"
             o.won->"$place leuchtet wieder!"
-            else->"$place ist zu ${(tint*100).roundToInt()} % bunt"
+            else->"$place ist zu ${(tint*100).roundToInt()}\u00a0%\u00a0bunt"
         },28,if(o.won)Honey else Milk)
         Line(Modifier.semantics(mergeDescendants=true) { contentDescription="${number(o.score)} von ${number(o.target)} Punkten" }) {
             Digit(number(o.score),24,if(o.won)Honey else Milk)
@@ -1127,7 +1127,7 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
                 val (title,text,color,enabled)=when(p.kind) {
                     PackKind.STARS->Format.valueOf(key).let { f->
                         val level=(v.stars[f] ?: 0)+1
-                        Quad(f.title+" · Stufe $level","+${f.starEnergy} Energie, Multiplikator +${f.starFocus}",formatTint(f),true)
+                        Quad(f.title+" · Stufe $level","+${f.starEnergy} Farbe, Multiplikator +${f.starFocus}",formatTint(f),true)
                     }
                     PackKind.TOOLS->Tool.valueOf(key).let { Quad(it.title,it.text,Sea,v.tools.size<v.toolSlots) }
                     PackKind.MODULES->moduleByKey.getValue(key).let { d->
@@ -1183,6 +1183,8 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
     }
 }
 
+/** What a flight has done for the galaxy, in one sentence. */
+private fun lit(worlds:Int)=if(worlds==1)"Eine Welt leuchtet wieder" else "$worlds Welten leuchten wieder"
 @Composable fun RunSummary(vm:Cabin,s:Save,v:Voyage) {
     val st=v.stats
     val victory=st.exams>0
@@ -1192,6 +1194,7 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
             appendLine("Allgorithmus · Sternenreise")
             appendLine("${v.pilot.title} · ${v.mode.title}")
             appendLine("Bis System ${v.system} gekommen"+if(st.exams>0)" · ${st.exams} Prüfungen bestanden" else "")
+            if(st.won>0)appendLine(lit(st.won))
             appendLine("${number(v.score)} Punkte · beste Karte ${number(st.bestGain)}")
             append("${st.correct} von ${st.answered} Antworten richtig")
         }
@@ -1205,6 +1208,7 @@ private val expectation=listOf("unter 67 %","67 bis 80 %","über 80 %")
                 Title("System ${v.system}",30,if(victory)Honey else Milk)
             }
         }
+        if(st.won>0)Copy(lit(st.won)+".",Milk)
         if(st.exams>0)Copy(if(st.exams==1)"Eine Prüfung bestanden" else "${st.exams} Prüfungen bestanden",Milk)
         val place=s.ranking.indexOfFirst { it.id==v.id }
         if(place>=0) {

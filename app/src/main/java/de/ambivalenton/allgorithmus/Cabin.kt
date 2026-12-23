@@ -108,6 +108,11 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var glossary by mutableStateOf(false)
     /** Set together with [glossary] to start with the search. */
     var seek=false
+    /** The story before the first flight covers everything while it is told. */
+    var story by mutableStateOf(false)
+        private set
+    fun tellStory() { story=true }
+    fun storyTold() { story=false;if(PROLOGUE !in state.meta.hints)hint(PROLOGUE) }
     fun openSettings() { profilePage=0;settingsWanted=true }
     /** What the results show. Counting takes a moment with a long history, so it never holds up a frame. */
     var report by mutableStateOf<Report?>(null)
@@ -160,6 +165,8 @@ class Cabin(app:Application):AndroidViewModel(app) {
         state=saved.copy(round=if(missing)null else saved.round,parked=if(invalidPause)null else saved.parked,
             voyage=if(lost || (missing && saved.round?.game==true && saved.voyage?.fight?.active!=-1))null else saved.voyage?.mended())
         if(state.round?.game==false || state.parked!=null)page=1
+        // Told once, also to learners who flew before there was a story. Never in the middle of a question.
+        story=hasGame && PROLOGUE !in state.meta.hints && state.round==null
         ready=true
     }
     private suspend fun reload() {

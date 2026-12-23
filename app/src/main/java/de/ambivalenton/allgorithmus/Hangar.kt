@@ -45,7 +45,7 @@ private val RocketSpill=88.dp
     val back=(current-1).mod(Pilot.entries.size)
     val next=(current+1)%Pilot.entries.size
     var guide by rememberSaveable { mutableStateOf(false) }
-    if(guide)Guide { guide=false }
+    if(guide)Guide({ guide=false }) { guide=false;vm.tellStory() }
     // One screen: crew on the stage, choice of crew and flight below, the start key at the bottom.
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Line {
@@ -133,11 +133,12 @@ private val RocketSpill=88.dp
 
 /** The guide to the journey. */
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun Guide(close:()->Unit) {
+@Composable private fun Guide(close:()->Unit,story:()->Unit) {
     ModalBottomSheet(onDismissRequest=close,containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).padding(bottom=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Title("So geht's",22)
             Column(Modifier.fillMaxWidth().weight(1f,false).nestedScroll(SheetGuard).verticalScroll(rememberScrollState())) { HowTo() }
+            Ghost("Die Vorgeschichte",19,Sea,modifier=Modifier.testTag("story"),click=story)
         }
     }
 }

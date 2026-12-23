@@ -64,6 +64,17 @@ class StageTest {
             actor(Act.READ,.45f,Gesture.HOLD),actor(Act.ROLL,.4f,Gesture.TUCK,shut=true,turn=130f),actor(Act.HIDE,.5f,Gesture.NONE,fade=.8f),actor(Act.COIN,.35f,Gesture.TOSS))
         val shared=listOf(actor(Act.NONE,0f,Gesture.NONE,Mood.HAPPY,sit=1f),actor(Act.HUM,.4f,Gesture.DANCE,Mood.CHEER),actor(Act.SNOOZE,.5f,Gesture.NONE,shut=true),
             actor(Act.NONE,0f,Gesture.SALUTE,Mood.HAPPY),actor(Act.NONE,0f,Gesture.FACEPALM,Mood.FRUSTRATED),actor(Act.NONE,0f,Gesture.SWIM,Mood.HAPPY),actor(Act.NONE,0f,Gesture.SLUMP,Mood.SAD,sit=1f))
+        val painting=listOf(actor(Act.PAINT,.3f,Gesture.TOSS),actor(Act.PAINT,.7f,Gesture.TOSS,Mood.DELIGHT),actor(Act.JUGGLE,.42f,Gesture.CHEER,Mood.HAPPY))
+        show("Crew-Farben") {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                painting.forEachIndexed { i,a->
+                    val k=size.width/2/190f
+                    withTransform({ translate(size.width*(i%2+.5f)/2-50*k,size.height*(i/2+.6f)/3-50*k);scale(k,k,Offset.Zero) }) {
+                        performer(Pilot.entries[i*2+1],a,a.expression ?: Mood.CALM,1.2f,a.pose(1.2f,0f,0f,false,false),false)
+                    }
+                }
+            }
+        }
         show("Crew-Auftritte") {
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                 (own+shared).forEachIndexed { i,a->

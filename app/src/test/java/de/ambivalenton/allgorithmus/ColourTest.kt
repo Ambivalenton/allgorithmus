@@ -15,6 +15,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import java.io.File
@@ -131,6 +132,95 @@ class ColourTest {
             run(8)
             score(120.0);run(50)
             score(200.0);run(70)
+        }
+    }
+
+    /** The story plays through all its pictures, a tap goes on, and it ends where the flight begins. */
+    @Test fun theStoryIsTold() {
+        val film=System.getenv("STAGE_FILM")!=null
+        ui.mainClock.autoAdvance=false
+        var told=false
+        ui.runOnUiThread { ui.activity.setContent {
+            val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Prologue { told=true } } }
+        } }
+        val folder=File("build/film-prolog").also { it.mkdirs() }
+        var n=0
+        fun run(seconds:Float) { repeat((seconds*(if(film)12 else 4)).toInt()) {
+            ui.mainClock.advanceTimeBy(if(film)83 else 250)
+            if(film)ui.runOnUiThread { File(folder,"P-%03d.jpg".format(n++)).outputStream().use { picture().compress(Bitmap.CompressFormat.JPEG,86,it) } }
+        } }
+        run(.5f)
+        ui.onNodeWithTag("prologue-skip").assertExists()
+        // The first picture moves on by itself, the others play to their end.
+        run(Scene.entries.dropLast(1).sumOf { it.seconds.toDouble() }.toFloat()+1.5f)
+        ui.onNodeWithTag("prologue-start").assertExists()
+        run(7f)
+        ui.onNodeWithTag("prologue-start").performClick()
+        ui.mainClock.advanceTimeBy(500)
+        check(told)
+    }
+
+    @Test fun theStoryStandsStillOnRequest()=stills("Vorgeschichte")
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theStoryFitsASmallScreen()=stills("Vorgeschichte-klein")
+
+    /** With reduced motion every picture stands still and waits for a tap. */
+    private fun stills(name:String) {
+        var told=false
+        ui.runOnUiThread { ui.activity.setContent {
+            val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,true) { Prologue { told=true } } }
+        } }
+        for((i,s) in Scene.entries.withIndex()) {
+            ui.waitForIdle()
+            ui.onNodeWithContentDescription(s.text).assertIsDisplayed()
+            val lines=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            ui.onNodeWithContentDescription(s.text).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
+            check(lines.none { it.hasVisualOverflow }) { "abgeschnitten: ${s.text}" }
+            ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name-$i.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+            if(i<Scene.entries.lastIndex)ui.onNodeWithTag("prologue").performTouchInput { click(Offset(width/2f,height*.3f)) }
+        }
+        ui.onNodeWithTag("prologue-start").performClick()
+        ui.waitForIdle()
+        check(told)
+    }
+
+    private fun flight(site:Int,rival:Int,share:Double,phase:Phase,nova:Boolean=false,look:String=""):Voyage {
+        val v=voyage(5,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L,"farbe$site$rival$share$look")
+        val body=v.here.bodies.getOrNull(site)
+        val stop=body?.kind ?: Stop.SUN
+        val won=share>=1.0
+        return v.copy(phase=phase,site=site,stop=if(rival>=0)2 else 0,
+            fight=Fight(stop,1200.0,3,4,3,emptyList(),emptyList(),rival=rival,subject=body?.subject?.title.orEmpty(),site=site,score=1200*share),
+            outcome=Outcome(won,stop,listOf(Item("Sieg",4),Item("Zinsen",2)).takeIf { won }.orEmpty(),0.0,!won,false,!won,rival,3,1200*share,1200.0,nova=nova))
+    }
+    /** After the fight the world shows what it has won back: all of it, or a part that stays. */
+    private fun debrief(name:String,look:Look) {
+        val cabin=androidx.lifecycle.ViewModelProvider(ui.activity)[Cabin::class.java]
+        for((what,v) in listOf("Sieg" to flight(0,-1,1.2,Phase.RESULT),"Verlust" to flight(1,-1,.46,Phase.RESULT),
+            "Stern" to flight(-1,3,1.1,Phase.RESULT),"Supernova" to flight(-1,5,1.1,Phase.RESULT,true))) {
+            ui.runOnUiThread { ui.activity.setContent {
+                val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(look,true) { Box(Modifier.fillMaxSize().background(Night)) { Debrief(cabin,v) } } }
+            } }
+            ui.waitForIdle()
+            ui.onNodeWithText("Weiter").assertExists()
+            ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name-$what.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+        }
+    }
+    @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun theWorldShowsWhatItWonBack()=debrief("Danach",Look.DARK)
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theWorldShowsWhatItWonBackOnASmallScreen()=debrief("Danach-klein",Look.LIGHT)
+
+    /** In the light theme the numbers on a world stay readable. */
+    @Test fun lightSkiesKeepTheNumbersReadable() {
+        for((name,v) in listOf("Hell-Planet" to flight(0,-1,.5,Phase.FIGHT,look="hell"),"Hell-Stern" to flight(-1,3,.5,Phase.FIGHT,look="hell"))) {
+            ui.runOnUiThread { ui.activity.setContent {
+                val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.LIGHT,true) { Box(Modifier.fillMaxSize().background(Night).padding(16.dp)) { FightStage(v,v.fight!!,StageFrame(358.dp,436.dp,1f)) } } }
+            } }
+            ui.waitForIdle()
+            ui.onNodeWithTag("turns-left").assertIsDisplayed()
+            ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
         }
     }
 }
