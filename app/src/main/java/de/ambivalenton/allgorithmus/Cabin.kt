@@ -158,7 +158,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val invalidPause=!hasGame || saved.parked?.ids?.any { it !in mind.byId }==true
         val lost=saved.voyage?.let { v->!hasGame || v.fight?.let { f->(f.hand+f.draw).any { it.id !in mind.byId } }==true }==true
         state=saved.copy(round=if(missing)null else saved.round,parked=if(invalidPause)null else saved.parked,
-            voyage=if(lost || (missing && saved.round?.game==true && saved.voyage?.fight?.active!=-1))null else saved.voyage)
+            voyage=if(lost || (missing && saved.round?.game==true && saved.voyage?.fight?.active!=-1))null else saved.voyage?.mended())
         if(state.round?.game==false || state.parked!=null)page=1
         ready=true
     }
@@ -238,7 +238,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     suspend fun landingGoal(base:Voyage,site:Int):Double? {
         if(!hasGame || base.pack!=null || base.phase !in listOf(Phase.MAP,Phase.ORBIT) || base.orbit?.landed==true)return null
         val dest=if(base.phase==Phase.MAP && site>=0 && base.stop<2 && site!=base.site)base.select(site) else base
-        val v=if(dest.phase==Phase.MAP && dest.stop<2 && dest.body().moons.isNotEmpty())dest.approach(dest.body().index) else dest
+        val v=if(dest.phase==Phase.MAP && dest.stop<2 && dest.orbits(dest.body()))dest.approach(dest.body().index) else dest
         return prepare(v).fight?.target
     }
     /** Lands on body [site] (or, at the centre, challenges the chosen star). */
@@ -275,7 +275,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     /** Flies to planet [index]: into its orbit if it has moons, otherwise straight down to the landing. */
     fun approach(index:Int) {
         val b=state.voyage?.here?.bodies?.getOrNull(index)
-        if(b!=null && b.moons.isNotEmpty())work { change { it.approach(index) } } else enter(index)
+        if(b!=null && state.voyage!!.orbits(b))work { change { it.approach(index) } } else enter(index)
     }
     fun visitMoon(index:Int)=work { change { it.visitMoon(index) } }
     fun leaveOrbit()=work { change { it.leaveOrbit() } }
