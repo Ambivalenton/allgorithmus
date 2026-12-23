@@ -108,6 +108,8 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var glossary by mutableStateOf(false)
     /** Set together with [glossary] to start with the search. */
     var seek=false
+    /** The prompt kit for the project talk covers the screen, above the results. */
+    var kit by mutableStateOf(false)
     /** Whose story is being told. It covers everything, the first flight waits below. */
     var story by mutableStateOf<Pilot?>(null)
         private set
@@ -209,6 +211,18 @@ class Cabin(app:Application):AndroidViewModel(app) {
     }
     fun opt(calm:Boolean=state.calm,look:Look=state.look)=work {commit(state.copy(calm=calm,look=look))}
     fun meta(change:(Meta)->Meta)=work { commit(state.copy(meta=change(state.meta))) }
+    private var draft:Pair<Project,TalkSetup>?=null
+    /** Keeps what is typed in the prompt kit. A save that is running must not swallow it, so it waits its turn. */
+    fun keepTalk(project:Project,setup:TalkSetup) {
+        val waiting=draft!=null
+        draft=project to setup
+        if(!waiting)viewModelScope.launch {
+            while(busy)kotlinx.coroutines.delay(30)
+            val (p,t)=draft!!
+            draft=null
+            if(p!=state.meta.project || t!=state.meta.talk)meta { it.copy(project=p,talk=t) }
+        }
+    }
     fun dismissNotice()=meta { it.copy(notice="") }
     fun hint(key:String)=meta { it.copy(hints=it.hints+key) }
     fun mark(id:String)=work {commit(state.copy(marks=if(id in state.marks)state.marks-id else state.marks+id))}

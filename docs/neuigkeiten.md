@@ -17,6 +17,9 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Fragenhagel:** Er dauert 20 statt 10 Sekunden. Das neue Modul Pufferzeit verlängert ihn um 10 Sekunden, jede Aufwertung um 5 weitere.
 - **Neues Ergebnis im Fragenhagel:** Jede richtige Antwort fällt als Tropfen in ein Glas. Daneben stehen deine beste Folge, dein Tempo und dein Rekord, darunter die Fragen zum Wiederholen und alles, was du gewusst hast.
 - **Module im Gleichgewicht:** Schwache Module bringen mehr, darunter Wiederanlauf, Schnittstelle, Fehlerkultur, Vier-Augen-Prinzip, Kaizen, Netzwerkeffekt, Skonto und Ping. Neue Namen: Fünfmal Warum, Brainstorming, Taktfrequenz und Quelltext.
+- **Prompt-Baukasten fürs Fachgespräch:** Unter Ergebnisse, Prüfung, trägst du Stichworte zu deinem Projekt ein und bekommst einen fertigen Prompt für die KI deiner Wahl. Mit dem Schieber wählst du, was sie daraus macht: eine Lernunterlage als PDF, Fragen wie von der Kommission oder ein echtes Probegespräch mit Auswertung.
+- **Dein Lernstand fragt mit:** Themen, die du oft geübt hast und die trotzdem nicht laufen, kommen zuerst als Zusatzfragen in den Prompt, danach selten geübte. Was nicht passt, nimmst du mit einem Tipp heraus.
+- **Einstellbar:** Umfang, Tiefe, Anzahl, Dauer und Ton, dazu Spickzettel, Selbsttest, Karteikarten, Lernplan, Nachfragen, Fangfragen, drei Prüfende, Sprachmodus und mehr.
 
 ## 1.2.0.3
 

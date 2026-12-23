@@ -685,7 +685,7 @@ class FlowTest {
         step { hint("suns") }
         step { travel(voyage(1,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(system=EXAM_EVERY,stop=2)) }
         render("Zentrum-PRUEFUNG")
-        ui.onNodeWithText("Herausfordern").assertIsDisplayed()
+        ui.onNodeWithText("Wecken").assertIsDisplayed()
         for(center in Center.entries) {
             val (seed,system)=(1..600).firstNotNullOf { seed->(3..18).firstOrNull { it%EXAM_EVERY!=0 && starSystem(seed,it).center==center }?.let { seed to it } }
             val sky=starSystem(seed,system)
@@ -694,7 +694,7 @@ class FlowTest {
             if(sky.bodies.size>1)ui.onNodeWithContentDescription("Nächstes Ziel",substring=true).assertExists()
             render("System-$center")
             step { travel(vm.state.voyage!!.copy(stop=2)) }
-            ui.onNodeWithText("Herausfordern").assertExists()
+            ui.onNodeWithText("Wecken").assertExists()
             val rivals=vm.state.voyage!!.rivalsAt(system)
             check(rivals.size==maxOf(1,if(center==Center.HOLE)1 else sky.stars.size)){"$center rivals=$rivals"}
             if(rivals.size>1) {
@@ -703,7 +703,7 @@ class FlowTest {
                 check(vm.state.voyage!!.sun==1)
             }
             render("Zentrum-$center")
-            ui.onNodeWithText("Herausfordern").assertIsDisplayed()
+            ui.onNodeWithText("Wecken").assertIsDisplayed()
         }
     }
 
@@ -1570,6 +1570,70 @@ class FlowTest {
         settle()
         tap("Gedächtnis")
         render("Schmal-Gedaechtnis")
+    }
+
+    private fun kit(prefix:String) {
+        results()
+        tag("talk-kit")
+        render("$prefix-Projekt-leer")
+        ui.onNodeWithTag("input-TITLE").performTextInput("Einführung eines Ticketsystems im Kundenservice")
+        tag("field-START")
+        ui.onNodeWithTag("input-TITLE").assertDoesNotExist()
+        ui.onNodeWithTag("input-START").performTextInput("Handelsbetrieb mit 80 Beschäftigten. Anfragen kamen per Mail und auf Papier an.")
+        tag("field-NUMBERS")
+        ui.onNodeWithTag("input-NUMBERS").performTextInput("38 Stunden, 4.200 € Kosten, 6 Stunden Ersparnis pro Woche")
+        render("$prefix-Projekt")
+        tag("kit-next")
+        render("$prefix-Themen")
+        val before=vm.mind.talkTopics(vm.state.meta.project,System.currentTimeMillis()).pick(5).map { it.module }
+        ui.onNodeWithTag("topic-${before[0]}").assertExists()
+        val title=vm.mind.modules.getValue(before[0])
+        reach(ui.onNodeWithContentDescription("$title entfernen"))
+        ui.onNodeWithContentDescription("$title entfernen").performClick()
+        settle()
+        ui.onNodeWithTag("topic-${before[0]}").assertDoesNotExist()
+        check(vm.state.meta.talk.skip==setOf(before[0]))
+        render("$prefix-Themen-entfernt")
+        tag("kit-next")
+        for(k in TalkKind.entries) {
+            ui.onNode(hasText(k.title) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performClick()
+            settle()
+            check(vm.state.meta.talk.type==k)
+            ui.onNodeWithTag("kit-copy").assertIsDisplayed()
+            render("$prefix-Prompt-${k.name}")
+        }
+        tap("Sprachmodus")
+        check(vm.state.meta.talk.has(TalkExtra.VOICE))
+        tag("kit-copy")
+        val board=ui.activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        val text=board.primaryClip!!.getItemAt(0).text.toString()
+        check("Ticketsystems" in text && "Wir sprechen miteinander" in text && "4.200 €" in text && title !in text.substringAfter("ZUSATZTHEMEN").substringBefore("So gehst du"))
+        ui.onNodeWithText("Kopiert").assertIsDisplayed()
+        tag("kit-read")
+        renderSheet("$prefix-Prompt-Text")
+        ui.onNodeWithTag("kit-text").assertExists()
+        step { kit=false }
+        check(vm.state.meta.project.let { it.title.startsWith("Einführung") && it.numbers.isNotBlank() })
+        reach(ui.onNodeWithTag("talk-kit"))
+        render("$prefix-Ergebnisse")
+        // Everything is still there after a restart.
+        step { load() }
+        check(vm.state.meta.project.start.startsWith("Handelsbetrieb") && vm.state.meta.talk.has(TalkExtra.VOICE))
+    }
+    @Test @Config(qualifiers="w411dp-h891dp-port-xhdpi",fontScale=1.3f) fun promptKitForTheProjectTalk() { settle();practise();kit("Baukasten") }
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi") fun promptKitOnANarrowScreen() { settle();kit("BaukastenSchmal") }
+    /** Answers that leave two modules weak. */
+    private fun practise() {
+        step {
+            var m=mind
+            val now=System.currentTimeMillis()
+            for((n,module) in listOf("A11","C06").withIndex())for((i,q) in m.bank.filter { it.module==module && it.kind==Kind.SINGLE }.take(24).withIndex()) {
+                val a=m.record(q,Grade(if(i%3==0)100 else 0),9000,false,false,"Quiz",now-(60-n*24-i)*3_600_000L)
+                ledger.write(state,listOf(a))
+                m=m.after(a)
+            }
+        }
+        step { load() }
     }
 
     /** The drop in the dock swells the pill around it and has arrived after a third of a second. */
