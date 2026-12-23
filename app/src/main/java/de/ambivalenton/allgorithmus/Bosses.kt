@@ -174,6 +174,12 @@ internal fun DrawScope.bossEyes(glare:Glare,eye:Color,blink:Boolean,gaze:Float) 
     }
 }
 
+/** A star that has its colours back remembers how to laugh. */
+internal fun DrawScope.gladFace(eye:Color) {
+    for(x in listOf(39f,61f))drawArc(eye,200f,140f,false,Offset(x-5.6f,52f),Size(11.2f,9.5f),style=line(3f))
+    drawPath(Path().apply { moveTo(44f,63.6f);quadraticTo(50f,65.2f,56f,63.6f);quadraticTo(50f,73f,44f,63.6f);close() },artMilk)
+}
+
 internal fun DrawScope.bossMouth(sneer:Sneer) {
     val ink=artMilk
     when(sneer) {

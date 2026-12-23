@@ -4,7 +4,7 @@ import kotlinx.serialization.Serializable
 
 /** Six families, recognisable by the shape of their emblem and on the rail by their storage medium. */
 enum class Family(val title:String) {
-    ENERGY("Energie"), FOCUS("Multiplikator +"), MULTIPLIER("Multiplikator ×"),
+    ENERGY("Farbe"), FOCUS("Multiplikator +"), MULTIPLIER("Multiplikator ×"),
     ECONOMY("Funken"), RULE("Spielregeln"), GROWTH("Wachstum")
 }
 enum class Rarity(val title:String,val weight:Int) { COMMON("Gewöhnlich",70), RARE("Selten",25), EPIC("Episch",5), LEGENDARY("Legendär",0) }
@@ -21,25 +21,27 @@ private fun m(key:String,name:String,rarity:Rarity,family:Family,price:Int,effec
     ModuleDef(key,name,rarity,family,price,effect,term,unlock)
 
 val catalog=listOf(
-    m("paragrafenreiter","Paragrafenreiter",Rarity.COMMON,Family.ENERGY,5,"Ab Schwierigkeit 2: +40 Energie","Rechtsfälle löst man in drei Schritten: Paragraf nennen, Fall prüfen, Ergebnis begründen."),
-    m("taschenrechner","Taschenrechner",Rarity.COMMON,Family.ENERGY,4,"Rechnen oder erste richtige Antwort im Kampf: +35 Energie","In der Prüfung zählt auch der Rechenweg: notieren, Einheit angeben, sinnvoll runden."),
-    m("glossar","Glossar",Rarity.COMMON,Family.ENERGY,4,"+10 Energie. Bei Lücke: +30.","Ein Glossar erklärt Fachbegriffe einheitlich und gehört in jede Projektdokumentation."),
-    m("zehnfinger","Zehnfingersystem",Rarity.COMMON,Family.ENERGY,4,"+8 Energie. Beim Eintippen: +40.","Wer Antworten selbst formuliert, merkt sie sich besser als beim bloßen Ankreuzen."),
-    m("checkliste","Checkliste",Rarity.COMMON,Family.ENERGY,4,"Mehrfachwahl oder ab der zweiten richtigen Antwort im Kampf: +35 Energie","Checklisten sichern Vollständigkeit, etwa bei Abnahme oder Übergabeprotokoll."),
-    m("lastenheft","Lastenheft",Rarity.COMMON,Family.ENERGY,5,"+20 Energie. Zusammen mit Pflichtenheft: +60.","Das Lastenheft beschreibt die Anforderungen des Auftraggebers: was und wofür."),
-    m("deckungsbeitrag","Deckungsbeitrag",Rarity.COMMON,Family.ENERGY,5,"+5 Energie je Funken über 10, höchstens +100","Deckungsbeitrag = Erlös − variable Kosten. Er deckt zuerst die Fixkosten, der Rest ist Gewinn."),
-    m("cache","Cache",Rarity.COMMON,Family.ENERGY,5,"Die Energie der letzten richtigen Antwort kommt dazu","Ein Cache speichert häufig genutzte Daten zwischen, damit sie schneller da sind."),
-    m("ergonomie","Ergonomie",Rarity.COMMON,Family.ENERGY,4,"+15 Energie je übrigem Versuch","Ergonomie passt den Arbeitsplatz an den Menschen an, etwa Stuhlhöhe und Bildschirmabstand."),
-    m("handbuch","Handbuch",Rarity.COMMON,Family.ENERGY,5,"+15 Energie. Ab Schwierigkeit 3: +50.","Das Benutzerhandbuch erklärt Bedienung und Fehlerbehebung für die Anwender."),
-    m("wetterballon","Wetterballon",Rarity.COMMON,Family.ENERGY,4,"Fragenhagel: +5 Energie je richtige Antwort","Was täglich kurz wiederholt wird, bleibt länger im Gedächtnis als einmal lang Gelerntes."),
-    m("faktencheck","Faktencheck",Rarity.COMMON,Family.ENERGY,4,"Wahr oder falsch: +60 Energie","Wörter wie „immer“, „nie“ und „nur“ sind in Prüfungsaussagen oft ein Warnzeichen."),
-    m("volumenlizenz","Volumenlizenz",Rarity.RARE,Family.ENERGY,7,"+10 Energie je Modul","Eine Volumenlizenz gilt für viele Installationen und senkt den Preis pro Platz."),
-    m("kaufvertrag","Kaufvertrag",Rarity.COMMON,Family.ENERGY,5,"Erste richtige Antwort im Kampf: +20 Energie. Mit allen drei Verträgen: Multiplikator ×3.","Kaufvertrag (§ 433 BGB): Ware und Eigentum gegen Geld."),
-    m("werkvertrag","Werkvertrag",Rarity.COMMON,Family.ENERGY,5,"Ohne Tipp: +20 Energie. Mit allen drei Verträgen: Multiplikator ×3.","Werkvertrag (§ 631 BGB): Geschuldet ist ein fertiges Ergebnis, etwa eine lauffähige Software."),
-    m("dienstvertrag","Dienstvertrag",Rarity.COMMON,Family.ENERGY,5,"Vor dem letzten Versuch: +20 Energie. Mit allen drei Verträgen: Multiplikator ×3.","Dienstvertrag (§ 611 BGB): Geschuldet ist die Arbeit, nicht ein bestimmter Erfolg."),
+    m("paragrafenreiter","Paragrafenreiter",Rarity.COMMON,Family.ENERGY,5,"Ab Schwierigkeit 2: +40 Farbe","Rechtsfälle löst man in drei Schritten: Paragraf nennen, Fall prüfen, Ergebnis begründen."),
+    m("taschenrechner","Taschenrechner",Rarity.COMMON,Family.ENERGY,4,"Rechnen oder erste richtige Antwort im Kampf: +35 Farbe","In der Prüfung zählt auch der Rechenweg: notieren, Einheit angeben, sinnvoll runden."),
+    m("glossar","Glossar",Rarity.COMMON,Family.ENERGY,4,"+10 Farbe. Bei Lücke: +30.","Ein Glossar erklärt Fachbegriffe einheitlich und gehört in jede Projektdokumentation."),
+    m("zehnfinger","Zehnfingersystem",Rarity.COMMON,Family.ENERGY,4,"+8 Farbe. Beim Eintippen: +40.","Wer Antworten selbst formuliert, merkt sie sich besser als beim bloßen Ankreuzen."),
+    m("checkliste","Checkliste",Rarity.COMMON,Family.ENERGY,4,"Mehrfachwahl oder ab der zweiten richtigen Antwort im Kampf: +35 Farbe","Checklisten sichern Vollständigkeit, etwa bei Abnahme oder Übergabeprotokoll."),
+    m("lastenheft","Lastenheft",Rarity.COMMON,Family.ENERGY,5,"+20 Farbe. Zusammen mit Pflichtenheft: +60.","Das Lastenheft beschreibt die Anforderungen des Auftraggebers: was und wofür."),
+    m("deckungsbeitrag","Deckungsbeitrag",Rarity.COMMON,Family.ENERGY,5,"+5 Farbe je Funken über 10, höchstens +100","Deckungsbeitrag = Erlös − variable Kosten. Er deckt zuerst die Fixkosten, der Rest ist Gewinn."),
+    m("cache","Cache",Rarity.COMMON,Family.ENERGY,5,"Die Farbe der letzten richtigen Antwort kommt dazu","Ein Cache speichert häufig genutzte Daten zwischen, damit sie schneller da sind."),
+    m("ergonomie","Ergonomie",Rarity.COMMON,Family.ENERGY,4,"+15 Farbe je übrigem Versuch","Ergonomie passt den Arbeitsplatz an den Menschen an, etwa Stuhlhöhe und Bildschirmabstand."),
+    m("handbuch","Handbuch",Rarity.COMMON,Family.ENERGY,5,"+15 Farbe. Ab Schwierigkeit 3: +50.","Das Benutzerhandbuch erklärt Bedienung und Fehlerbehebung für die Anwender."),
+    m("wetterballon","Wetterballon",Rarity.COMMON,Family.ENERGY,4,"Fragenhagel: +5 Farbe je richtige Antwort","Was täglich kurz wiederholt wird, bleibt länger im Gedächtnis als einmal lang Gelerntes."),
+    m("faktencheck","Faktencheck",Rarity.COMMON,Family.ENERGY,4,"Wahr oder falsch: +60 Farbe","Wörter wie „immer“, „nie“ und „nur“ sind in Prüfungsaussagen oft ein Warnzeichen."),
+    m("rgb","RGB",Rarity.COMMON,Family.ENERGY,5,"+15 Farbe je leuchtendem Planeten im System","Bildschirme mischen Farben aus rotem, grünem und blauem Licht (RGB). Gedruckt wird mit CMYK."),
+    m("corporatedesign","Corporate Design",Rarity.COMMON,Family.ENERGY,4,"Frage aus dem Fach des Planeten: +35 Farbe","Corporate Design legt Logo, Farben und Schriften fest, damit ein Unternehmen überall gleich auftritt."),
+    m("volumenlizenz","Volumenlizenz",Rarity.RARE,Family.ENERGY,7,"+10 Farbe je Modul","Eine Volumenlizenz gilt für viele Installationen und senkt den Preis pro Platz."),
+    m("kaufvertrag","Kaufvertrag",Rarity.COMMON,Family.ENERGY,5,"Erste richtige Antwort im Kampf: +20 Farbe. Mit allen drei Verträgen: Multiplikator ×3.","Kaufvertrag (§ 433 BGB): Ware und Eigentum gegen Geld."),
+    m("werkvertrag","Werkvertrag",Rarity.COMMON,Family.ENERGY,5,"Ohne Tipp: +20 Farbe. Mit allen drei Verträgen: Multiplikator ×3.","Werkvertrag (§ 631 BGB): Geschuldet ist ein fertiges Ergebnis, etwa eine lauffähige Software."),
+    m("dienstvertrag","Dienstvertrag",Rarity.COMMON,Family.ENERGY,5,"Vor dem letzten Versuch: +20 Farbe. Mit allen drei Verträgen: Multiplikator ×3.","Dienstvertrag (§ 611 BGB): Geschuldet ist die Arbeit, nicht ein bestimmter Erfolg."),
 
-    m("stapel","Stapelverarbeitung",Rarity.COMMON,Family.ENERGY,5,"Gleiche Fragenart in Folge richtig: +12 Energie je Antwort","Stapelverarbeitung erledigt gesammelte Aufträge am Stück, etwa alle Lohnabrechnungen eines Monats."),
-    m("reserve","Kapazitätsreserve",Rarity.COMMON,Family.ENERGY,4,"+6 Energie je übrigem Tausch","Eine Kapazitätsreserve fängt unerwartete Lastspitzen ab."),
+    m("stapel","Stapelverarbeitung",Rarity.COMMON,Family.ENERGY,5,"Gleiche Fragenart in Folge richtig: +12 Farbe je Antwort","Stapelverarbeitung erledigt gesammelte Aufträge am Stück, etwa alle Lohnabrechnungen eines Monats."),
+    m("reserve","Kapazitätsreserve",Rarity.COMMON,Family.ENERGY,4,"+6 Farbe je übrigem Tausch","Eine Kapazitätsreserve fängt unerwartete Lastspitzen ab."),
 
     m("primaerschluessel","Primärschlüssel",Rarity.COMMON,Family.FOCUS,5,"Erste richtige Antwort im Kampf: Multiplikator +3","Ein Primärschlüssel identifiziert jeden Datensatz einer Tabelle eindeutig."),
     m("changemanagement","Change Management",Rarity.COMMON,Family.FOCUS,5,"Andere Fragenart als beim letzten Versuch: Multiplikator +2","Change Management begleitet Veränderungen: informieren, beteiligen, schulen."),
@@ -51,6 +53,7 @@ val catalog=listOf(
     m("ticketsystem","Ticketsystem",Rarity.COMMON,Family.FOCUS,5,"Multiplikator +1. Bei Fällig oder Schwachpunkt: +3.","Ein Ticketsystem erfasst, priorisiert und dokumentiert Serviceanfragen."),
     m("dailyscrum","Daily Scrum",Rarity.COMMON,Family.FOCUS,4,"Multiplikator +1 je Versuch im Kampf","Daily Scrum: täglich 15 Minuten zu Fortschritt, Plan und Hindernissen."),
     m("sla","SLA",Rarity.COMMON,Family.FOCUS,5,"Ab drei richtigen Antworten in Folge: Multiplikator +3","Ein Service Level Agreement legt messbare Leistungen fest, etwa Reaktionszeit und Verfügbarkeit."),
+    m("farbtiefe","Farbtiefe",Rarity.RARE,Family.FOCUS,7,"Je Viertel des Ziels: Multiplikator +2","Die Farbtiefe sagt, wie viele Farben ein Bildpunkt haben kann: 24 Bit ergeben rund 16,7 Millionen."),
     m("vieraugen","Vier-Augen-Prinzip",Rarity.RARE,Family.FOCUS,7,"Jede zweite richtige Antwort im Kampf: Multiplikator +4","Beim Vier-Augen-Prinzip prüft und genehmigt eine zweite Person kritische Vorgänge."),
     m("stichprobe","Stichprobe",Rarity.COMMON,Family.FOCUS,4,"Multiplikator +0 bis +6, jedes Mal zufällig","Eine Stichprobe untersucht einen Teil und schließt daraus auf alle."),
 
@@ -89,16 +92,16 @@ val catalog=listOf(
         Unlock("35 Fragen ohne Tipp richtig beantwortet",correct=35)),
     m("backup","Backup",Rarity.RARE,Family.RULE,7,"Rettet einmal ein Leben und ist dann verbraucht","3-2-1-Regel: drei Kopien, zwei verschiedene Medien, eine Kopie außer Haus."),
     m("firewall","Firewall",Rarity.RARE,Family.RULE,7,"Ein Fehler pro Kampf unterbricht deine Serie nicht","Eine Firewall filtert Datenverkehr nach festgelegten Regeln."),
-    m("ping","Ping",Rarity.COMMON,Family.RULE,3,"Schwere Frage (Chance höchstens 60 %): +25 Energie","Der Befehl ping prüft, ob ein Gerät im Netz erreichbar ist und wie schnell es antwortet."),
+    m("ping","Ping",Rarity.COMMON,Family.RULE,3,"Schwere Frage (Chance höchstens 60 %): +25 Farbe","Der Befehl ping prüft, ob ein Gerät im Netz erreichbar ist und wie schnell es antwortet."),
     m("loadbalancer","Load Balancer",Rarity.RARE,Family.RULE,7,"+1 Tausch pro Kampf","Ein Load Balancer verteilt Anfragen auf mehrere Server."),
     m("ueberstunden","Überstunden",Rarity.RARE,Family.RULE,8,"+1 Versuch pro Kampf, aber alle Ziele 20 % höher","Das Arbeitszeitgesetz begrenzt Überstunden. Sie werden ausgeglichen oder bezahlt."),
     m("homeoffice","Homeoffice",Rarity.COMMON,Family.RULE,5,"+1 Handkarte","Mobiles Arbeiten braucht eine sichere Verbindung (VPN) und geschützte Geräte."),
 
-    m("kaizen","Kaizen",Rarity.RARE,Family.GROWTH,7,"Je richtiger Antwort: dauerhaft +2 Energie für diese Fragenart","Kaizen heißt: jeden Tag ein bisschen besser werden."),
+    m("kaizen","Kaizen",Rarity.RARE,Family.GROWTH,7,"Je richtiger Antwort: dauerhaft +2 Farbe für diese Fragenart","Kaizen heißt: jeden Tag ein bisschen besser werden."),
     m("velocity","Velocity",Rarity.RARE,Family.GROWTH,7,"Sieg in höchstens zwei Versuchen: dauerhaft Multiplikator +1","Velocity zeigt, wie viel ein Scrum-Team pro Sprint schafft."),
-    m("lessonslearned","Lessons Learned",Rarity.COMMON,Family.GROWTH,5,"Revanche gelöst: dauerhaft +3 Energie","Lessons Learned: Erfahrungen am Projektende festhalten, damit das nächste Projekt besser läuft."),
+    m("lessonslearned","Lessons Learned",Rarity.COMMON,Family.GROWTH,5,"Revanche gelöst: dauerhaft +3 Farbe","Lessons Learned: Erfahrungen am Projektende festhalten, damit das nächste Projekt besser läuft."),
     m("retrospektive","Retrospektive",Rarity.RARE,Family.GROWTH,7,"Kampf ohne Fehler: dauerhaft Multiplikator +1","In der Retrospektive bespricht das Team am Sprintende, wie es besser zusammenarbeitet."),
-    m("wissensdatenbank","Wissensdatenbank",Rarity.COMMON,Family.GROWTH,5,"Neue Frage richtig: dauerhaft +4 Energie","Eine Wissensdatenbank sammelt Lösungen, damit niemand zweimal danach sucht."),
+    m("wissensdatenbank","Wissensdatenbank",Rarity.COMMON,Family.GROWTH,5,"Neue Frage richtig: dauerhaft +4 Farbe","Eine Wissensdatenbank sammelt Lösungen, damit niemand zweimal danach sucht."),
     m("ausbilderin","Ausbilderin",Rarity.RARE,Family.GROWTH,7,"Schwachpunkt richtig: dauerhaft Multiplikator +1","Die Ausbilderin vermittelt die Inhalte des Ausbildungsrahmenplans."),
     m("zertifikat","Zertifikat",Rarity.RARE,Family.GROWTH,8,"Sieg gegen einen Rivalen: Eine zufällige Fragenart steigt eine Stufe auf","Zertifikate belegen geprüftes Können, etwa ISO 27001 für Informationssicherheit."),
 
@@ -174,7 +177,7 @@ val earlyRivals=listOf(1,2,3,4,5,6,7,11,12,26,27)
     CONVERTER("Umwandler","Eine Karte zum Antippen wird zu Eintippen. Das gibt mehr Punkte.",18,true),
     STAMP("Verstärker","Verdoppelt den Multiplikator einer Handkarte.",9,true),
     CAPSULE("Zeitkapsel","+1 Versuch in diesem Kampf",20,false),
-    CRIB("Spickzettel","Zeigt einen Tipp. Die Karte gibt halbe Energie.",21,true),
+    CRIB("Spickzettel","Zeigt einen Tipp. Die Karte gibt halbe Farbe.",21,true),
     COPIER("Kopierer","Gibt dir eine zweite Karte zum gleichen Thema.",14,true),
     LOOKUP("Nachschlagewerk","Zeigt die Erklärung schon vor der Frage.",22,true),
     CASEFILE("Fallakte","Tauscht deine Hand gegen einen Prüfungsfall. Multiplikator ×2.",16,false),

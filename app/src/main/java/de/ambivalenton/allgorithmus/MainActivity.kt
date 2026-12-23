@@ -408,6 +408,10 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
             }
             // Full-screen moments cover the whole window, behind the status bar and down to the bottom edge.
             curtain.content?.invoke()
+            // Stays the same while the story fades out.
+            var teller by remember { mutableStateOf(Pilot.LUNA) }
+            vm.story?.let { teller=it }
+            AnimatedVisibility(vm.story!=null,enter=fadeIn(tween(if(s.calm)0 else 400)),exit=if(s.calm)fadeOut(snap()) else fadeOut(tween(700))+scaleOut(tween(700),1.12f)) { Prologue(teller,vm::storyTold) }
           }
         }
         if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},
@@ -595,8 +599,8 @@ val LocalCurtain=staticCompositionLocalOf { Curtain() }
         },horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
             Label(if(v.system==1)v.mode.title else if(exam)"Prüfungssystem" else "Hyperraumsprung",if(exam)Rose else Sea)
             Text("System ${v.system}",color=Milk,fontFamily=Display,fontWeight=FontWeight.Black,fontSize=46.sp,letterSpacing=(-.6).sp)
-            Text(if(exam)"Hier wartet die Prüfungskommission." else if(v.system==1)"Wie weit kommst du?"
-                else "Die Ziele steigen.",color=Haze,fontSize=15.sp)
+            Text(if(exam)"Hier wartet die Prüfungskommission." else if(v.system==1)"Hier ist alles grau. Noch."
+                else "Auch hier fehlt jede Farbe.",color=Haze,fontSize=15.sp)
         }
     }
 }

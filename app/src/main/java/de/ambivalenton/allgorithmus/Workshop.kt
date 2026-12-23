@@ -14,14 +14,14 @@ internal data class Tuning(val stat:Boost,val tenths:Int) {
 // Score modules improve on their own trigger. Discrete rules keep their original limits
 // (e.g. no endless hands, shields or free rerolls) and convert their benefit into points.
 internal val Owned.tuning:Tuning get()=when(key) {
-    "paragrafenreiter","checkliste","taschenrechner","handbuch","ping","wetterballon","faktencheck"->Tuning(Boost.ENERGY,50)
+    "paragrafenreiter","checkliste","taschenrechner","handbuch","ping","wetterballon","faktencheck","rgb","corporatedesign"->Tuning(Boost.ENERGY,50)
     "glossar","zehnfinger","lastenheft","kaufvertrag","dienstvertrag","werkvertrag"->Tuning(Boost.ENERGY,30)
     "deckungsbeitrag","cache"->Tuning(Boost.ENERGY,40)
     "reserve"->Tuning(Boost.PER_SWAP,10)
     "ergonomie"->Tuning(Boost.PER_TURN,20)
     "volumenlizenz"->Tuning(Boost.PER_MODULE,10)
     "primaerschluessel","changemanagement","ticketsystem","sla"->Tuning(Boost.FOCUS,4)
-    "pflichtenheft","stichprobe","kanban","nutzwertanalyse","matrixorganisation"->Tuning(Boost.FOCUS,3)
+    "pflichtenheft","stichprobe","kanban","nutzwertanalyse","matrixorganisation","farbtiefe"->Tuning(Boost.FOCUS,3)
     "vieraugen","fehlerkultur"->Tuning(Boost.FOCUS,5)
     "dailyscrum"->Tuning(Boost.PER_PLAY,1)
     "stapel"->Tuning(Boost.PER_STACK,20)
@@ -45,14 +45,14 @@ internal fun Owned.upgradeValue(level:Long=upgrades):String {
     val bonus=rule.extra(level)
     val n=factorText(bonus)
     return when(rule.stat) {
-        Boost.ENERGY->"+$n Energie"
+        Boost.ENERGY->"+$n Farbe"
         Boost.FOCUS->"Multiplikator +$n"
-        Boost.PER_MODULE->"+$n Energie je Modul"
-        Boost.PER_TURN->"+$n Energie je übrigem Versuch"
-        Boost.PER_STACK->"+"+factorText(12+bonus)+" Energie je Antwort"
+        Boost.PER_MODULE->"+$n Farbe je Modul"
+        Boost.PER_TURN->"+$n Farbe je übrigem Versuch"
+        Boost.PER_STACK->"+"+factorText(12+bonus)+" Farbe je Antwort"
         Boost.GROWTH->"Bonus ×"+factorText(1+bonus)
         Boost.PER_PLAY->"Multiplikator +$n je Versuch"
-        Boost.PER_SWAP->"+$n Energie je übrigem Tausch"
+        Boost.PER_SWAP->"+$n Farbe je übrigem Tausch"
         Boost.PER_CARD->"Multiplikator +$n"
         Boost.INCOME->"+$n Funken je Kampf"
         Boost.COPY->"Kopie ×"+factorText(1+bonus)
@@ -65,7 +65,7 @@ internal fun Owned.upgradeValue(level:Long=upgrades):String {
     }
 }
 
-/** The next level in one short line: "Stufe 3: +10 Energie". */
+/** The next level in one short line: "Stufe 3: +10 Farbe". */
 internal fun Owned.upgradePreview():String="Stufe ${upgrades+1}: "+upgradeValue(upgrades+1)
 
 internal fun Owned.upgradeDetail():String=(if(upgrades>0)"Stufe $upgrades: "+upgradeValue() else "")
