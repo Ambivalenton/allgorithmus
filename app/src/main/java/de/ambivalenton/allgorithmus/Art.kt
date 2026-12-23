@@ -80,7 +80,8 @@ private val icons=listOf(
     "M2 12Q12 3 22 12Q12 21 2 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12",
     "M5 12H19",
     "M19 12H4M10 6L4 12L10 18",
-    "M17 10.5A6.5 6.5 0 1 1 4 10.5A6.5 6.5 0 1 1 17 10.5M15.3 15.3L21 21"
+    "M17 10.5A6.5 6.5 0 1 1 4 10.5A6.5 6.5 0 1 1 17 10.5M15.3 15.3L21 21",
+    "M12 3Q18 10 18 14.5A6 6 0 0 1 6 14.5Q6 10 12 3Z"
 ).map { it.shape() }
 /** A point on the waving cloth of the finish flag: [x] and [y] run from 0 to 1. */
 private fun cloth(x:Float,y:Float)=Offset(4f+18.5f*x,3.4f+11.6f*y+1.3f*sin(x*6.28f))
@@ -96,7 +97,9 @@ object G {
     const val SWAP=29; const val SHIELD=30; const val COIN=31; const val CARDS=32; const val TIME=33; const val FLAG=34
     const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; /** The check mark of a running series. */ const val SERIES=40; const val EYE=41; const val MINUS=42; const val BACK=43; const val SEARCH=44
     /** The chequered flag: the goal, and nothing else. */
-    const val TARGET=45
+    const val TARGET=46
+    /** A drop of colour, what a right answer brings. */
+    const val DROP=45
 }
 @Composable fun Glyph(i:Int,color:Color=Milk,modifier:Modifier=Modifier.size(22.dp)) {
     // Funken are a golden spark everywhere in the app.

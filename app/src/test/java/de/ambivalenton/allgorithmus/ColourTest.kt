@@ -146,8 +146,8 @@ class ColourTest {
         } }
         val folder=File("build/film-prolog").also { it.mkdirs() }
         var n=0
-        fun run(seconds:Float) { repeat((seconds*(if(film)12 else 4)).toInt()) {
-            ui.mainClock.advanceTimeBy(if(film)83 else 250)
+        fun run(seconds:Float) { repeat((seconds*(if(film)20 else 4)).toInt()) {
+            ui.mainClock.advanceTimeBy(if(film)50 else 250)
             if(film)ui.runOnUiThread { File(folder,"P-%03d.jpg".format(n++)).outputStream().use { picture().compress(Bitmap.CompressFormat.JPEG,86,it) } }
         } }
         run(.5f)
