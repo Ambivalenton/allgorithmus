@@ -468,7 +468,7 @@ class VoyageTest {
         check(saved.hulls==2 && saved.outcome!!.backup && saved.modules.isEmpty())
         val gone=table(v.copy(hulls=1),card(single,Format.CHOICE),turns=1,target=500.0).answer(0).proceed()
         check(gone.over && gone.finale==Finale(false,1,0))
-        // The board must be passed: a defeat with a hull left means another attempt.
+        // Nothing stays grey: a defeat with a hull left means another attempt, at the board and everywhere else.
         val board=fresh().copy(system=4,stop=2)
         val retry=table(board,card(single,Format.CHOICE),turns=1,target=500.0,rival=COMMISSION_ID).answer(0)
         check(retry.outcome!!.retry && retry.hulls==1 && retry.proceed().chooseRoute(false).leave().let { it.system==4 && it.stop==2 })
@@ -669,16 +669,6 @@ class VoyageTest {
         val gift=fresh().copy(signals=listOf(Signal.FREE_MODULE,Signal.RADIO),phase=Phase.ROUTE).chooseRoute(false)
         val first=gift.shop!!.offers.indexOfFirst { it.kind==OfferKind.MODULE }
         check(gift.price(gift.shop!!.offers[first])==0 && gift.rerollPrice==0 && gift.signals.isEmpty())
-        // Skipping a planet keeps the learning plan and grants its signal.
-        val map=fresh().copy(funds=8)
-        val skipped=map.skip()
-        check(skipped.stop==1 && skipped.stats.skipped==1)
-        when(map.body().signal) {
-            Signal.INVEST->check(skipped.funds==16)
-            Signal.STARDUST,Signal.TOOLBOX->check(skipped.pack!=null)
-            else->check(skipped.signals.single()==map.body().signal)
-        }
-        check(runCatching { fresh().copy(stop=2).skip() }.isFailure)
     }
 
     @Test fun toolsChangeTheTable() {
