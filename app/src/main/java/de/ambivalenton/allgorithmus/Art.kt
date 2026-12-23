@@ -821,11 +821,11 @@ fun rivalColor(id:Int):Color=when(id) {
 }
 
 /**
- * A rival as a star with a face: corona in its subject colour, visor, grim eyes and its crest on the forehead. What
+ * A rival as a star with a face: corona in its subject colour, visor, grim eyes and its crest on the forehead. With its colours back it is [glad]. What
  * tells the rivals apart (corona, surface, gaze, mouth and what they wear) is in Bosses.kt. The examination board sits inside a dark ring. [r] is the radius of the corona,
  * [spin] turns it (one unit is a full turn), [blink] closes the eyes for a moment, [glow] lights the sky behind it.
  */
-fun DrawScope.boss(o:Offset,r:Float,id:Int,color:Color=rivalColor(id),spin:Float=0f,blink:Boolean=false,glow:Color?=null) {
+fun DrawScope.boss(o:Offset,r:Float,id:Int,color:Color=rivalColor(id),spin:Float=0f,blink:Boolean=false,glow:Color?=null,glad:Boolean=false) {
     if(glow!=null)drawCircle(Brush.radialGradient(listOf(glow.copy(.42f),glow.copy(.12f),Color.Transparent),o,r*2.3f),r*2.3f,o)
     val k=r/46f
     translate(o.x-50f*k,o.y-50f*k) {
@@ -846,18 +846,21 @@ fun DrawScope.boss(o:Offset,r:Float,id:Int,color:Color=rivalColor(id),spin:Float
             ellipse(27f,47f,46f,17f,artLoft)
             drawArc(artMilk.copy(.55f),205f,45f,false,Offset(27f,47f),Size(46f,17f),style=roundStroke(1.7f))
             // Rivals look grim and keep an eye on the pilot, first to one side, then to the other.
-            bossEyes(look.glare,lerp(color,artMilk,.32f),blink,1.6f*sin(spin*4*PI.toFloat()))
+            if(glad)gladFace(lerp(color,artMilk,.32f)) else bossEyes(look.glare,lerp(color,artMilk,.32f),blink,1.6f*sin(spin*4*PI.toFloat()))
             translate(38f,18f) { drawPath(crests[id.coerceIn(0,crests.lastIndex)],artInk,style=Stroke(2.6f,cap=StrokeCap.Round,join=StrokeJoin.Round)) }
-            bossMouth(look.sneer)
+            if(!glad)bossMouth(look.sneer)
             bossProp(look,color,spin)
         }
     }
 }
 
 /** Rivals appear as suns with their face and crest, coloured by their subject; a star class adds its glow. */
-@Composable fun Sun(id:Int,modifier:Modifier,name:String,cls:StarClass?=null) {
+@Composable fun Sun(id:Int,modifier:Modifier,name:String,cls:StarClass?=null,level:Float=1f) {
+    val vessel=remember { Vessel() }
     val t by drift(4700+id*57)
     Canvas(modifier.semantics { contentDescription=name }) {
-        boss(Offset(size.width/2,size.height/2),size.minDimension*.46f,id,spin=t,blink=t>.96f,glow=cls?.let { Color(it.tone) })
+        revived(center,size.minDimension*.46f,level,t*9f,vessel) {
+            boss(center,size.minDimension*.46f,id,spin=t,blink=t>.96f,glow=cls?.let { Color(it.tone) })
+        }
     }
 }
