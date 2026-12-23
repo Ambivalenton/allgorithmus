@@ -219,7 +219,7 @@ class ColourTest {
                 CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.LIGHT,true) { Box(Modifier.fillMaxSize().background(Night).padding(16.dp)) { FightStage(v,v.fight!!,StageFrame(358.dp,436.dp,1f)) } } }
             } }
             ui.waitForIdle()
-            ui.onNodeWithTag("turns-left").assertIsDisplayed()
+            ui.onNodeWithTag("speech").assertIsDisplayed()
             ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
         }
     }

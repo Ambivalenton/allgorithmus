@@ -109,8 +109,8 @@ Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen unte
 ## Kampfbühne
 
 Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem die Rakete gelandet ist (`Stage.kt`):
-- **Fester Platz:** Planet, Figur und Zahlen hängen nur von der Bildschirmgröße ab (`StageFrame`), nie von der gewählten Karte. Die Beschreibung unter der Hand hat immer eine Zeile für das Thema und zwei für den Hinweis. Module, Zitat und Tipps sammeln sich am unteren Rand und dürfen nur den auslaufenden Planeten verdecken.
-- **Die Mitte gehört dem Punktestand:** links der Kreis, genau in der Bildschirmmitte groß die erreichten Punkte, darunter in Honig das Ziel mit der karierten Zielflagge, dann die übrigen Versuche als Tropfen. Die Zeilen sind in dp bemessen, damit bei großer Schrift nichts abgeschnitten wird. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
+- **Fester Platz:** Planet, Figur und Zahlen hängen nur von der Bildschirmgröße ab (`StageFrame`), nie von der gewählten Karte. Die Beschreibung unter der Hand hat immer eine Zeile für das Thema und zwei für den Hinweis. Module und Werkzeuge sammeln sich am unteren Rand und dürfen nur den auslaufenden Planeten verdecken.
+- **Die Mitte gehört dem Punktestand:** links der Kreis, genau in der Bildschirmmitte groß die erreichten Punkte, darunter in Honig das Ziel mit der karierten Zielflagge. Wie viele Versuche übrig sind, sagt die Figur. Die Zeilen sind in dp bemessen, damit bei großer Schrift nichts abgeschnitten wird. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
 - **Gelandet:** Die Figur läuft oben auf dem Planeten, ihre Rakete steht auf den Flossen daneben. Wo Farbe ist, hinterlässt sie bunte Spuren. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
 - **Gasriese und Stern:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme, die Figur treibt an einem Kabel außerhalb der Rakete.
 - **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur einen Regenbogen malen, mit Farbtropfen jonglieren, winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
@@ -118,8 +118,20 @@ Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem d
 - **Die Fähigkeit ist zu sehen:** Lunas Schild ist eine dünne Blase, die beim abgefangenen Fehler platzt. Bei den anderen leuchtet die Figur in ihrer Farbe auf, wenn ihre Fähigkeit gewirkt hat, und Karten, die davon profitieren, zeigen ihre Punkte in dieser Farbe.
 - **Der Planet ist die Anzeige:** Er hängt als ganze Kugel in der Mitte und ist am Anfang grau. Bei einer richtigen Antwort schickt die Figur einen Tropfen, der eintaucht, spritzt und den Pegel hebt (`Colours.kt`). Die Oberfläche besteht aus gekoppelten Federn: Sie schwappt, neigt sich mit dem Handy und beruhigt sich wieder. Jede Welt füllt sich auf ihre Art: Gasriesen mit Strömen und Wirbelsturm, Eiswelten mit Polarlichtern, Zwergplaneten mit schlagendem Herzen, Gesteinsplaneten mit leuchtenden Becken und Flüssen, Sterne mit Regenbogenkranz.
 - **Licht und Haptik beim Füllen:** Der Einschlag gibt einen Lichtblitz und Strahlen, der steigende Pegel immer kräftigere Ticks, das volle Rund zwei Lichtringe und einen schweren Schlag. Das ist die eine Stelle, an der etwas leuchten darf. Mit **Bewegung reduzieren** springt der Pegel ohne Schwappen auf seinen Stand.
-- **Punkte auf dem Planeten:** Punkte, Ziel und Versuche stehen genau in der Mitte, in jedem Design hell auf einem dunklen Lesekern.
+- **Punkte auf dem Planeten:** Punkte und Ziel stehen genau in der Mitte, in jedem Design hell auf einem dunklen Lesekern.
 - Mit **Bewegung reduzieren** steht alles still: Figur in Ruhe, Tropfen sofort in seiner Größe.
+
+## Sprechblasen
+
+Auf jedem Planeten und vor jedem Stern spricht die Figur (`Speech.kt`, Texte in `Lines.kt`):
+- **Form:** derselbe flüssige Tropfen wie die Knöpfe, aber hell: Papierweiß mit pastelligen Wolken in den Farben von Figur und Fach, dunkle Schrift, weicher Schatten. Der Zipfel fließt aus der Haut, zeigt zum Kopf und folgt der Figur beim Laufen. Jeder neue Satz schickt eine Welle durch den Rand.
+- **Platz:** links neben der Figur, unter dem Namen des Planeten (`StageFrame.speech`). Auf sehr kleinen Bildschirmen nimmt die Blase den Platz des Namens ein und geht zwischendurch wieder.
+- **Ablauf:** Begrüßung oder Reaktion auf die Antwort, Besonderheit des Sterns, dann die übrigen Versuche. Danach wechseln sich Tipps und Sprüche ab, dazwischen kommen die Versuche in immer neuen Worten. Bleibt der Tisch liegen, ruht die Blase nach einer Weile bei den Versuchen.
+- **Antippen** von Figur oder Blase bringt abwechselnd einen Spruch und die Versuche.
+- **Tipps** stimmen immer für den Tisch, wie er gerade liegt: Serie, Siegel auf der Hand, Tausch, Werkzeuge, Fähigkeit der Figur.
+- Mit **Bewegung reduzieren** steht die Blase still und bleibt nach Reaktion und Versuchen stehen.
+
+**Neue Sätze** kommen in `Script`, höchstens 76 Zeichen, eine Zeile pro Satz. Was zählt, steht zwischen Sternchen und wird fett. `SpeechTest` prüft Länge, Wortschatz, Doppelte und ob jeder Satz in jede Blase passt.
 
 ## Rivalen
 
