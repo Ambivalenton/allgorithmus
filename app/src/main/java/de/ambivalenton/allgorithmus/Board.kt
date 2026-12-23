@@ -170,8 +170,8 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
     val volt=Volt
     val flare=Flare
     Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        HowRule(15,volt,"Punkte","Schwere Fragen bringen mehr.") {
-            Token("Farbe",volt,15);Sign("×");Token("Multiplikator",flare);Sign("=");Token("Punkte",Honey)
+        HowRule(G.DROP,volt,"Punkte","Schwere Fragen bringen mehr.") {
+            Token("Farbe",volt,G.DROP);Sign("×");Token("Multiplikator",flare);Sign("=");Token("Punkte",Honey)
         }
         FluidDivider(seed=1)
         HowRule(G.SERIES,Chain,"Serie","Richtige Antworten in Folge zählen mehr.") {
