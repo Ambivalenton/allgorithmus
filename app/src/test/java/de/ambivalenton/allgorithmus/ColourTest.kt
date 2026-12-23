@@ -32,6 +32,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ColourTest {
     @get:JRule val ui=createAndroidComposeRule<MainActivity>()
+    init { Globes.bakeAtOnce=true }
     private val light=Offset(-.62f,-.78f)
 
     private fun picture():Bitmap {
@@ -69,7 +70,7 @@ class ColourTest {
                 }
                 levels.forEachIndexed { i,level->
                     val o=Offset(size.width*(i+.5f)/4,size.height*4.5f/5)
-                    revived(o,size.width*.09f,level,3f,Vessel(),null,paints(Stop.SUN,rivalColor(4))) { boss(o,size.width*.09f,4,spin=.1f,glad=level>=1f) }
+                    sunny(o,size.width*.09f,4,.6f,level,3f,1f,Vessel(),cog=.5f)
                 }
             }
         }
@@ -98,7 +99,10 @@ class ColourTest {
         run(8f)
         check(height()<hit*.1f && kotlin.math.abs(f.lean)<.02f) { "Kommt nicht zur Ruhe: ${height()} ${f.lean}" }
         run(6f,.5f)
-        check(f.lean in .4f..(.6f))
+        // Oil follows the phone half the way, and what lies below hardly moves.
+        check(f.lean in .4f*LEAN..(.55f*LEAN)) { "${f.lean}" }
+        check(f.under in .001f..f.lean*.35f) { "${f.under}" }
+        check(kotlin.math.abs(f.drag(1f))<kotlin.math.abs(f.drag(0f))*.35f)
         // A long pause, as after a stay in another app, must not throw the liquid about.
         t+=600f;f.advance(t,0f,1f)
         check(height()<.4f)
@@ -185,6 +189,47 @@ class ColourTest {
         check(told)
     }
 
+    /** The sun wakes up: the light leaves it and reaches the planets from the nearest to the farthest. */
+    @Test fun theLightReachesEveryPlanet() {
+        val film=System.getenv("STAGE_FILM")!=null
+        ui.mainClock.autoAdvance=false
+        val v=flight(-1,3,1.1,Phase.RESULT)
+        val far=v.here.extent
+        val order=v.here.bodies.sortedBy { it.distance(30f) }.map { arrival(it.distance(30f),far) }
+        check(order==order.sorted() && order.last()<DAWN-1f)
+        var done=false
+        ui.runOnUiThread { ui.activity.setContent {
+            val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Box(Modifier.fillMaxSize().background(Night)) { Dawn(v,v.fight!!,.6f) { done=true } } } }
+        } }
+        val folder=File("build/film-sonne").also { it.mkdirs() }
+        var n=0
+        repeat(((DAWN+.5f)*(if(film)20 else 4)).toInt()) {
+            check(!done || n>0 || !film)
+            ui.mainClock.advanceTimeBy(if(film)50 else 250)
+            if(film)ui.runOnUiThread { File(folder,"S-%03d.jpg".format(n++)).outputStream().use { picture().compress(Bitmap.CompressFormat.JPEG,88,it) } }
+        }
+        check(done)
+    }
+
+    /** Points and goal as they stand on the worlds. */
+    @Test fun largeNumbersStayShort() {
+        for((x,text) in listOf(0.0 to "0",999_999.0 to "999.999",1e6 to "1\u00a0Mio.",1_259_999.0 to "1,25\u00a0Mio.",12.34e6 to "12,3\u00a0Mio.",999.9e6 to "999\u00a0Mio.",
+            4.5e9 to "4,5\u00a0Mrd.",7e12 to "7\u00a0Bio.",3e15 to "3\u00a0Brd.",2.5e18 to "2,5\u00a0Trill.",999e18 to "999\u00a0Trill.",3.4e21 to "3,4 × 10²¹",1e30 to "1 × 10³⁰"))
+            check(worldly(x)==text) { "$x: ${worldly(x)} statt $text" }
+        show("Zahlen-gewoelbt") {
+            val digits=rememberDigits()
+            Canvas(Modifier.fillMaxSize()) {
+                for((i,p) in listOf("180" to "300","12.400" to "15.000","1,25 Mio." to "2,4 Mio.","999 Trill." to "3,4 × 10²¹").withIndex())for(k in 0..1) {
+                    val o=Offset(size.width*(k+.5f)/2,size.height*(i+.5f)/4);val r=size.width*.22f
+                    if(k==0)world(o,r,listOf(Stop.SMALL,Stop.BIG,Stop.ICE,Stop.DWARF)[i],Subject.entries[i*3].color,light,i==1,.2f,i*7+3,.6f,4f,Vessel())
+                    else sunny(o,r,i*6+1,.4f+.2f*i,i/3f,4f,1f,Vessel())
+                    scoreOnBall(digits,Scoreboard(),o,r,p.first,p.second,NebulaInk,androidx.compose.ui.graphics.Color(0xffffd47a),k==1,0f)
+                }
+            }
+        }
+    }
+
     private fun flight(site:Int,rival:Int,share:Double,phase:Phase,nova:Boolean=false,look:String=""):Voyage {
         val v=voyage(5,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L,"farbe$site$rival$share$look")
         val body=v.here.bodies.getOrNull(site)
@@ -219,7 +264,7 @@ class ColourTest {
                 CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.LIGHT,true) { Box(Modifier.fillMaxSize().background(Night).padding(16.dp)) { FightStage(v,v.fight!!,StageFrame(358.dp,436.dp,1f)) } } }
             } }
             ui.waitForIdle()
-            ui.onNodeWithTag("turns-left").assertIsDisplayed()
+            ui.onNodeWithTag("speech").assertIsDisplayed()
             ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
         }
     }

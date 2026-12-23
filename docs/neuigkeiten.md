@@ -2,6 +2,25 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.7
+
+- **Die Figuren sprechen:** Auf jedem Planeten haben Luna, Bit und die anderen jetzt eine flüssige, helle Sprechblase. Sie begrüßen dich, freuen sich über richtige Antworten, trösten bei falschen, geben Tipps, die gerade passen, und machen Witze. Über 450 Sätze, jede Figur mit eigener Stimme.
+- **Versuche:** Wie viele übrig sind, sagt dir die Figur, immer wieder in anderen Worten. Die vier Punkte und der Text auf dem Planeten sind weg. Tippst du die Figur oder ihre Blase an, erzählt sie weiter.
+- **Aufgeräumt:** Die Kartenanzahl unten rechts ist verschwunden.
+- **Echte Planeten:** Gesteinsplaneten haben Krater, Gebirge und Meere, Eiswelten Risse und Polkappen, Gasriesen ziehen ruhig ihre Bänder. Die Farben bleiben in der Familie des Fachs, bei Rot etwa von Rotorange bis Weinrot.
+- **Farbe wie Öl:** Sie fließt zäh, oben läuft eine Welle, unten bleibt sie fast still.
+- **Punkte auf dem Planeten:** Punkte oben, Ziel unten, leicht gewölbt wie aufgemalt. Ab einer Million steht dort Mio., Mrd., Bio. und so weiter, nach den Trillionen 10²¹.
+- **Keine bösen Sonnen mehr:** In jeder Sonne sitzt ein Allgorithmus, der stehen geblieben ist. Mit jeder richtigen Antwort auf den Planeten kommt er langsam in Gang, und die Sonne bekommt blasse Farben. Am Ende gibst du ihm den letzten Schub.
+- **Das Finale:** Ist die Sonne voll, siehst du das ganze System. Sie beginnt zu strahlen, und ihr Licht lässt einen Planeten nach dem anderen aufleuchten. Auch das Intro erzählt jetzt davon.
+- **Module zeigen ihre Zahl:** Auf jedem Modul steht jetzt genau, was es bringt, etwa „+35“ mit einem Tropfen für Farbe oder „×2,5“. Wächst ein Modul oder wird es aufgewertet, ändert sich die Zahl sofort. Das Zeichen der Modulart steht dafür groß in der aufgeklappten Ansicht.
+- **Sieben neue legendäre Module:** Mehrkernprozessor, Rekursion, Quantencomputer, Kaltstart, Hochverfügbarkeit, Monopol und Open Source. Sie sind sehr selten und werfen die Regeln über den Haufen. Ab System 2 kann eines im Shop liegen.
+- **Fragenhagel:** Er dauert 20 statt 10 Sekunden. Das neue Modul Pufferzeit verlängert ihn um 10 Sekunden, jede Aufwertung um 5 weitere.
+- **Neues Ergebnis im Fragenhagel:** Jede richtige Antwort fällt als Tropfen in ein Glas. Daneben stehen deine beste Folge, dein Tempo und dein Rekord, darunter die Fragen zum Wiederholen und alles, was du gewusst hast.
+- **Module im Gleichgewicht:** Schwache Module bringen mehr, darunter Wiederanlauf, Schnittstelle, Fehlerkultur, Vier-Augen-Prinzip, Kaizen, Netzwerkeffekt, Skonto und Ping. Neue Namen: Fünfmal Warum, Brainstorming, Taktfrequenz und Quelltext.
+- **Prompt-Baukasten fürs Fachgespräch:** Unter Ergebnisse, Prüfung, trägst du Stichworte zu deinem Projekt ein und bekommst einen fertigen Prompt für die KI deiner Wahl. Mit dem Schieber wählst du, was sie daraus macht: eine Lernunterlage als PDF, Fragen wie von der Kommission oder ein echtes Probegespräch mit Auswertung.
+- **Dein Lernstand fragt mit:** Themen, die du oft geübt hast und die trotzdem nicht laufen, kommen zuerst als Zusatzfragen in den Prompt, danach selten geübte. Was nicht passt, nimmst du mit einem Tipp heraus.
+- **Einstellbar:** Umfang, Tiefe, Anzahl, Dauer und Ton, dazu Spickzettel, Selbsttest, Karteikarten, Lernplan, Nachfragen, Fangfragen, drei Prüfende, Sprachmodus und mehr.
+
 ## 1.2.0.3
 
 - **Die Geschichte:** Die Galaxie hat ihre Farben verloren, weil niemand mehr gefragt hat. Ein neues Intro in sechs bewegten Bildern erzählt, wie es dazu kam und wie aus einem einzigen „Warum?“ der letzte Tropfen Farbe wurde. Es läuft beim allerersten Start einer Reise, und die Frage stellt die Figur, die du dafür gewählt hast. Wer schon länger dabei ist, findet es auf der Startseite unter dem Fragezeichen.

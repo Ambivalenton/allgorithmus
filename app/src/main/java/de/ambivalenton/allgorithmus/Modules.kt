@@ -7,7 +7,7 @@ enum class Family(val title:String) {
     ENERGY("Farbe"), FOCUS("Multiplikator +"), MULTIPLIER("Multiplikator ×"),
     ECONOMY("Funken"), RULE("Spielregeln"), GROWTH("Wachstum")
 }
-enum class Rarity(val title:String,val weight:Int) { COMMON("Gewöhnlich",70), RARE("Selten",25), EPIC("Episch",5), LEGENDARY("Legendär",0) }
+enum class Rarity(val title:String,val weight:Int) { COMMON("Gewöhnlich",70), RARE("Selten",25), EPIC("Episch",5), LEGENDARY("Legendär",2) }
 
 /** A learning achievement that unlocks a module or a pilot. [field] 0 counts all fields. */
 data class Unlock(val text:String,val field:Int=0,val correct:Int=0,val wins:Int=0,val system:Int=0,val runs:Int=0,val seen:Int=0,
@@ -21,7 +21,7 @@ private fun m(key:String,name:String,rarity:Rarity,family:Family,price:Int,effec
     ModuleDef(key,name,rarity,family,price,effect,term,unlock)
 
 val catalog=listOf(
-    m("paragrafenreiter","Paragrafenreiter",Rarity.COMMON,Family.ENERGY,5,"Ab Schwierigkeit 2: +40 Farbe","Rechtsfälle löst man in drei Schritten: Paragraf nennen, Fall prüfen, Ergebnis begründen."),
+    m("paragrafenreiter","Fünfmal Warum",Rarity.COMMON,Family.ENERGY,5,"Ab Schwierigkeit 2: +40 Farbe","5-Why-Methode: So lange „Warum?“ fragen, bis die eigentliche Ursache gefunden ist."),
     m("taschenrechner","Taschenrechner",Rarity.COMMON,Family.ENERGY,4,"Rechnen oder erste richtige Antwort im Kampf: +35 Farbe","In der Prüfung zählt auch der Rechenweg: notieren, Einheit angeben, sinnvoll runden."),
     m("glossar","Glossar",Rarity.COMMON,Family.ENERGY,4,"+10 Farbe. Bei Lücke: +30.","Ein Glossar erklärt Fachbegriffe einheitlich und gehört in jede Projektdokumentation."),
     m("zehnfinger","Zehnfingersystem",Rarity.COMMON,Family.ENERGY,4,"+8 Farbe. Beim Eintippen: +40.","Wer Antworten selbst formuliert, merkt sie sich besser als beim bloßen Ankreuzen."),
@@ -31,12 +31,13 @@ val catalog=listOf(
     m("cache","Cache",Rarity.COMMON,Family.ENERGY,5,"Die Farbe der letzten richtigen Antwort kommt dazu","Ein Cache speichert häufig genutzte Daten zwischen, damit sie schneller da sind."),
     m("ergonomie","Ergonomie",Rarity.COMMON,Family.ENERGY,4,"+15 Farbe je übrigem Versuch","Ergonomie passt den Arbeitsplatz an den Menschen an, etwa Stuhlhöhe und Bildschirmabstand."),
     m("handbuch","Handbuch",Rarity.COMMON,Family.ENERGY,5,"+15 Farbe. Ab Schwierigkeit 3: +50.","Das Benutzerhandbuch erklärt Bedienung und Fehlerbehebung für die Anwender."),
-    m("wetterballon","Wetterballon",Rarity.COMMON,Family.ENERGY,4,"Fragenhagel: +5 Farbe je richtige Antwort","Was täglich kurz wiederholt wird, bleibt länger im Gedächtnis als einmal lang Gelerntes."),
-    m("faktencheck","Faktencheck",Rarity.COMMON,Family.ENERGY,4,"Wahr oder falsch: +60 Farbe","Wörter wie „immer“, „nie“ und „nur“ sind in Prüfungsaussagen oft ein Warnzeichen."),
-    m("rgb","RGB",Rarity.COMMON,Family.ENERGY,5,"+15 Farbe je leuchtendem Planeten im System","Bildschirme mischen Farben aus rotem, grünem und blauem Licht (RGB). Gedruckt wird mit CMYK."),
+    m("wetterballon","Brainstorming",Rarity.COMMON,Family.ENERGY,4,"+10 Farbe. Fragenhagel: +10 je richtige Antwort.","Beim Brainstorming sammelt man erst viele Ideen, ohne sie zu bewerten. Sortiert wird danach."),
+    m("faktencheck","Faktencheck",Rarity.COMMON,Family.ENERGY,4,"+10 Farbe. Bei Wahr oder falsch: +60.","Wörter wie „immer“, „nie“ und „nur“ sind in Prüfungsaussagen oft ein Warnzeichen."),
+    m("rgb","RGB",Rarity.COMMON,Family.ENERGY,5,"+20 Farbe je leuchtendem Planeten im System","Bildschirme mischen Farben aus rotem, grünem und blauem Licht (RGB). Gedruckt wird mit CMYK."),
     m("corporatedesign","Corporate Design",Rarity.COMMON,Family.ENERGY,4,"Frage aus dem Fach des Planeten: +35 Farbe","Corporate Design legt Logo, Farben und Schriften fest, damit ein Unternehmen überall gleich auftritt."),
+    m("pufferzeit","Pufferzeit",Rarity.COMMON,Family.RULE,4,"Fragenhagel dauert 10 Sekunden länger","Pufferzeit: So lange darf sich ein Vorgang verzögern, ohne dass das Projekt später endet."),
     m("volumenlizenz","Volumenlizenz",Rarity.RARE,Family.ENERGY,7,"+10 Farbe je Modul","Eine Volumenlizenz gilt für viele Installationen und senkt den Preis pro Platz."),
-    m("kaufvertrag","Kaufvertrag",Rarity.COMMON,Family.ENERGY,5,"Erste richtige Antwort im Kampf: +20 Farbe. Mit allen drei Verträgen: Multiplikator ×3.","Kaufvertrag (§ 433 BGB): Ware und Eigentum gegen Geld."),
+    m("kaufvertrag","Kaufvertrag",Rarity.COMMON,Family.ENERGY,5,"Erste richtige Antwort im Kampf: +40 Farbe. Mit allen drei Verträgen: Multiplikator ×3.","Kaufvertrag (§ 433 BGB): Ware und Eigentum gegen Geld."),
     m("werkvertrag","Werkvertrag",Rarity.COMMON,Family.ENERGY,5,"Ohne Tipp: +20 Farbe. Mit allen drei Verträgen: Multiplikator ×3.","Werkvertrag (§ 631 BGB): Geschuldet ist ein fertiges Ergebnis, etwa eine lauffähige Software."),
     m("dienstvertrag","Dienstvertrag",Rarity.COMMON,Family.ENERGY,5,"Vor dem letzten Versuch: +20 Farbe. Mit allen drei Verträgen: Multiplikator ×3.","Dienstvertrag (§ 611 BGB): Geschuldet ist die Arbeit, nicht ein bestimmter Erfolg."),
 
@@ -46,26 +47,26 @@ val catalog=listOf(
     m("primaerschluessel","Primärschlüssel",Rarity.COMMON,Family.FOCUS,5,"Erste richtige Antwort im Kampf: Multiplikator +3","Ein Primärschlüssel identifiziert jeden Datensatz einer Tabelle eindeutig."),
     m("changemanagement","Change Management",Rarity.COMMON,Family.FOCUS,5,"Andere Fragenart als beim letzten Versuch: Multiplikator +2","Change Management begleitet Veränderungen: informieren, beteiligen, schulen."),
     m("pflichtenheft","Pflichtenheft",Rarity.COMMON,Family.FOCUS,5,"Multiplikator +2. Zusammen mit Lastenheft: +5.","Das Pflichtenheft beschreibt die Umsetzung durch den Auftragnehmer: wie und womit."),
-    m("nutzwertanalyse","Nutzwertanalyse",Rarity.RARE,Family.FOCUS,7,"Multiplikator +1. Bei deiner gewählten Fragenart: +4.","Nutzwertanalyse: Kriterien gewichten, Punkte vergeben, gewichtete Summen vergleichen."),
+    m("nutzwertanalyse","Nutzwertanalyse",Rarity.RARE,Family.FOCUS,7,"Multiplikator +1. Bei deiner gewählten Fragenart: +5.","Nutzwertanalyse: Kriterien gewichten, Punkte vergeben, gewichtete Summen vergleichen."),
     m("kanban","Kanban",Rarity.RARE,Family.FOCUS,7,"Multiplikator +4, aber eine Handkarte weniger","Kanban begrenzt, wie viele Aufgaben gleichzeitig laufen. So werden Engpässe sichtbar."),
-    m("fehlerkultur","Fehlerkultur",Rarity.RARE,Family.FOCUS,7,"Nach einem Fehler: Multiplikator +3. Bei Revanche: +6.","Eine offene Fehlerkultur nutzt Fehler als Lernchance, statt Schuld zu verteilen."),
-    m("matrixorganisation","Matrixorganisation",Rarity.RARE,Family.FOCUS,7,"Letzte Antwort im Kampf war richtig: Multiplikator +3","In der Matrixorganisation haben Mitarbeitende zwei Vorgesetzte: Abteilung und Projekt."),
+    m("fehlerkultur","Fehlerkultur",Rarity.RARE,Family.FOCUS,7,"Multiplikator +1. Nach einem Fehler oder bei Revanche: +6.","Eine offene Fehlerkultur nutzt Fehler als Lernchance, statt Schuld zu verteilen."),
+    m("matrixorganisation","Matrixorganisation",Rarity.RARE,Family.FOCUS,7,"Letzte Antwort im Kampf war richtig: Multiplikator +4","In der Matrixorganisation haben Mitarbeitende zwei Vorgesetzte: Abteilung und Projekt."),
     m("ticketsystem","Ticketsystem",Rarity.COMMON,Family.FOCUS,5,"Multiplikator +1. Bei Fällig oder Schwachpunkt: +3.","Ein Ticketsystem erfasst, priorisiert und dokumentiert Serviceanfragen."),
     m("dailyscrum","Daily Scrum",Rarity.COMMON,Family.FOCUS,4,"Multiplikator +1 je Versuch im Kampf","Daily Scrum: täglich 15 Minuten zu Fortschritt, Plan und Hindernissen."),
     m("sla","SLA",Rarity.COMMON,Family.FOCUS,5,"Ab drei richtigen Antworten in Folge: Multiplikator +3","Ein Service Level Agreement legt messbare Leistungen fest, etwa Reaktionszeit und Verfügbarkeit."),
-    m("farbtiefe","Farbtiefe",Rarity.RARE,Family.FOCUS,7,"Je Viertel des Ziels: Multiplikator +2","Die Farbtiefe sagt, wie viele Farben ein Bildpunkt haben kann: 24 Bit ergeben rund 16,7 Millionen."),
-    m("vieraugen","Vier-Augen-Prinzip",Rarity.RARE,Family.FOCUS,7,"Jede zweite richtige Antwort im Kampf: Multiplikator +4","Beim Vier-Augen-Prinzip prüft und genehmigt eine zweite Person kritische Vorgänge."),
+    m("farbtiefe","Farbtiefe",Rarity.RARE,Family.FOCUS,7,"Je Viertel Farbe im Planeten: Multiplikator +2","Die Farbtiefe sagt, wie viele Farben ein Bildpunkt haben kann: 24 Bit ergeben rund 16,7 Millionen."),
+    m("vieraugen","Vier-Augen-Prinzip",Rarity.RARE,Family.FOCUS,7,"Jede zweite richtige Antwort im Kampf: Multiplikator +6","Beim Vier-Augen-Prinzip prüft und genehmigt eine zweite Person kritische Vorgänge."),
     m("stichprobe","Stichprobe",Rarity.COMMON,Family.FOCUS,4,"Multiplikator +0 bis +6, jedes Mal zufällig","Eine Stichprobe untersucht einen Teil und schließt daraus auf alle."),
 
-    m("schnittstelle","Schnittstelle",Rarity.RARE,Family.MULTIPLIER,7,"Wechsel zwischen Antippen und Eintippen: Multiplikator ×1,6","Über eine Schnittstelle tauschen zwei Systeme Daten aus."),
-    m("wiederanlauf","Wiederanlauf",Rarity.RARE,Family.MULTIPLIER,6,"Nach einem Fehler: Multiplikator ×1,6","Ein Wiederanlaufplan legt fest, welche Systeme nach einem Ausfall zuerst starten."),
+    m("schnittstelle","Schnittstelle",Rarity.RARE,Family.MULTIPLIER,7,"Wechsel zwischen Antippen und Eintippen: Multiplikator ×2","Über eine Schnittstelle tauschen zwei Systeme Daten aus."),
+    m("wiederanlauf","Wiederanlauf",Rarity.RARE,Family.MULTIPLIER,6,"Nach einem Fehler: Multiplikator ×2,5","Ein Wiederanlaufplan legt fest, welche Systeme nach einem Ausfall zuerst starten."),
     m("kritischerpfad","Kritischer Pfad",Rarity.RARE,Family.MULTIPLIER,8,"Letzter Versuch im Kampf: Multiplikator ×3","Auf dem kritischen Pfad gibt es keinen Puffer: Jede Verzögerung verschiebt das Projektende."),
-    m("breakeven","Break-even",Rarity.RARE,Family.MULTIPLIER,8,"Halbes Ziel erreicht: Multiplikator ×2","Am Break-even-Point decken die Erlöse genau alle Kosten. Danach beginnt der Gewinn."),
+    m("breakeven","Break-even",Rarity.RARE,Family.MULTIPLIER,8,"Planet halb voll: Multiplikator ×2","Am Break-even-Point decken die Erlöse genau alle Kosten. Danach beginnt der Gewinn."),
     m("pareto","Pareto",Rarity.RARE,Family.MULTIPLIER,8,"Dein stärkstes Modul wirkt doppelt, alle anderen 20 % schwächer","Pareto-Prinzip: Oft bewirken 20 Prozent der Ursachen 80 Prozent der Wirkung."),
     m("zweifaktor","Zwei-Faktor",Rarity.RARE,Family.MULTIPLIER,7,"Jede zweite richtige Antwort in Folge: Multiplikator ×2","Zwei verschiedene Nachweise beim Anmelden, etwa Passwort und Code auf dem Handy."),
     m("datensparsamkeit","Datensparsamkeit",Rarity.EPIC,Family.MULTIPLIER,10,"Je freiem Modulplatz: Multiplikator +100 %","Datenminimierung (Art. 5 DSGVO): nur Daten erheben, die man wirklich braucht.",
         Unlock("20 Fragen ohne Tipp richtig beantwortet",correct=20)),
-    m("netzwerkeffekt","Netzwerkeffekt",Rarity.EPIC,Family.MULTIPLIER,10,"Je Modul ab dem fünften: Multiplikator ×1,25","Ein Dienst wird mit jeder weiteren Person wertvoller, etwa ein Messenger.",
+    m("netzwerkeffekt","Netzwerkeffekt",Rarity.EPIC,Family.MULTIPLIER,10,"Je Modul ab dem vierten: Multiplikator ×1,25","Ein Dienst wird mit jeder weiteren Person wertvoller, etwa ein Messenger.",
         Unlock("10 Reisen begonnen",runs=10)),
     m("bigdata","Big Data",Rarity.EPIC,Family.MULTIPLIER,10,"Je 10 gespielte Karten: Multiplikator +10 %","Big Data sind sehr große, schnell wachsende und vielfältige Datenmengen.",
         Unlock("300 verschiedene Fragen gesehen",seen=300)),
@@ -76,7 +77,7 @@ val catalog=listOf(
     m("kiassistent","KI-Assistent",Rarity.EPIC,Family.MULTIPLIER,10,"Schwere Frage (Chance höchstens 60 %): Multiplikator ×3","KI kann Falsches überzeugend klingen lassen. Ergebnisse deshalb immer prüfen.",
         Unlock("30 Fragen ohne Tipp richtig beantwortet",correct=30)),
 
-    m("skonto","Skonto",Rarity.COMMON,Family.ECONOMY,4,"Erster Einkauf nach einem Rivalen: 3 Funken billiger","Skonto ist ein Preisnachlass für Zahlung innerhalb einer kurzen Frist."),
+    m("skonto","Skonto",Rarity.COMMON,Family.ECONOMY,4,"Erster Einkauf in jedem Shop: 2 Funken billiger","Skonto ist ein Preisnachlass für Zahlung innerhalb einer kurzen Frist."),
     m("zinseszins","Zinseszins",Rarity.RARE,Family.ECONOMY,7,"Nach jedem Sieg mit vollen Zinsen steigt die Zinsgrenze um 1","Beim Zinseszins werden auch die Zinsen verzinst. Das Kapital wächst immer schneller."),
     m("leasing","Leasing",Rarity.RARE,Family.ECONOMY,3,"Sofort ein seltenes Modul. Kostet sechs Kämpfe lang je 2 Funken.","Beim Leasing zahlt man Raten für die Nutzung. Eigentümer bleibt der Leasinggeber."),
     m("cloudabo","Cloud-Abo",Rarity.COMMON,Family.RULE,4,"Ein zusätzlicher Modulplatz. Kostet 1 Funken je Kampf.","Software as a Service: Software mieten statt kaufen."),
@@ -92,22 +93,29 @@ val catalog=listOf(
         Unlock("35 Fragen ohne Tipp richtig beantwortet",correct=35)),
     m("backup","Backup",Rarity.RARE,Family.RULE,7,"Rettet einmal ein Leben und ist dann verbraucht","3-2-1-Regel: drei Kopien, zwei verschiedene Medien, eine Kopie außer Haus."),
     m("firewall","Firewall",Rarity.RARE,Family.RULE,7,"Ein Fehler pro Kampf unterbricht deine Serie nicht","Eine Firewall filtert Datenverkehr nach festgelegten Regeln."),
-    m("ping","Ping",Rarity.COMMON,Family.RULE,3,"Schwere Frage (Chance höchstens 60 %): +25 Farbe","Der Befehl ping prüft, ob ein Gerät im Netz erreichbar ist und wie schnell es antwortet."),
+    m("ping","Ping",Rarity.COMMON,Family.RULE,3,"Schwere Frage (Chance höchstens 60 %): +45 Farbe","Der Befehl ping prüft, ob ein Gerät im Netz erreichbar ist und wie schnell es antwortet."),
     m("loadbalancer","Load Balancer",Rarity.RARE,Family.RULE,7,"+1 Tausch pro Kampf","Ein Load Balancer verteilt Anfragen auf mehrere Server."),
     m("ueberstunden","Überstunden",Rarity.RARE,Family.RULE,8,"+1 Versuch pro Kampf, aber alle Ziele 20 % höher","Das Arbeitszeitgesetz begrenzt Überstunden. Sie werden ausgeglichen oder bezahlt."),
     m("homeoffice","Homeoffice",Rarity.COMMON,Family.RULE,5,"+1 Handkarte","Mobiles Arbeiten braucht eine sichere Verbindung (VPN) und geschützte Geräte."),
 
-    m("kaizen","Kaizen",Rarity.RARE,Family.GROWTH,7,"Je richtiger Antwort: dauerhaft +2 Farbe für diese Fragenart","Kaizen heißt: jeden Tag ein bisschen besser werden."),
-    m("velocity","Velocity",Rarity.RARE,Family.GROWTH,7,"Sieg in höchstens zwei Versuchen: dauerhaft Multiplikator +1","Velocity zeigt, wie viel ein Scrum-Team pro Sprint schafft."),
+    m("kaizen","Kaizen",Rarity.RARE,Family.GROWTH,7,"Je richtiger Antwort: dauerhaft +4 Farbe für diese Fragenart","Kaizen heißt: jeden Tag ein bisschen besser werden."),
+    m("velocity","Velocity",Rarity.RARE,Family.GROWTH,7,"Planet in höchstens zwei Versuchen gefüllt: dauerhaft Multiplikator +1","Velocity zeigt, wie viel ein Scrum-Team pro Sprint schafft."),
     m("lessonslearned","Lessons Learned",Rarity.COMMON,Family.GROWTH,5,"Revanche gelöst: dauerhaft +3 Farbe","Lessons Learned: Erfahrungen am Projektende festhalten, damit das nächste Projekt besser läuft."),
     m("retrospektive","Retrospektive",Rarity.RARE,Family.GROWTH,7,"Kampf ohne Fehler: dauerhaft Multiplikator +1","In der Retrospektive bespricht das Team am Sprintende, wie es besser zusammenarbeitet."),
-    m("wissensdatenbank","Wissensdatenbank",Rarity.COMMON,Family.GROWTH,5,"Neue Frage richtig: dauerhaft +4 Farbe","Eine Wissensdatenbank sammelt Lösungen, damit niemand zweimal danach sucht."),
+    m("wissensdatenbank","Wissensdatenbank",Rarity.COMMON,Family.GROWTH,5,"Neue Frage richtig: dauerhaft +3 Farbe","Eine Wissensdatenbank sammelt Lösungen, damit niemand zweimal danach sucht."),
     m("ausbilderin","Ausbilderin",Rarity.RARE,Family.GROWTH,7,"Schwachpunkt richtig: dauerhaft Multiplikator +1","Die Ausbilderin vermittelt die Inhalte des Ausbildungsrahmenplans."),
-    m("zertifikat","Zertifikat",Rarity.RARE,Family.GROWTH,8,"Sieg gegen einen Rivalen: Eine zufällige Fragenart steigt eine Stufe auf","Zertifikate belegen geprüftes Können, etwa ISO 27001 für Informationssicherheit."),
+    m("zertifikat","Zertifikat",Rarity.RARE,Family.GROWTH,8,"Sonne geweckt: Eine zufällige Fragenart steigt eine Stufe auf","Zertifikate belegen geprüftes Können, etwa ISO 27001 für Informationssicherheit."),
 
-    m("pruefungsfieber","Prüfungsfieber",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Multiplikator × halbe Systemnummer","Gegen Prüfungsangst hilft Üben unter echten Bedingungen."),
-    m("adakern","Ada-Kern",Rarity.LEGENDARY,Family.FOCUS,15,"Multiplikator +3 je Modul","Ada Lovelace veröffentlichte 1843 das erste Programm für eine Rechenmaschine."),
-    m("pruefungsamt","Prüfungsamt",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Beim Eintippen: Multiplikator ×3","Der Prüfungsausschuss der IHK bewertet unabhängig und nach festen Kriterien.")
+    m("pruefungsfieber","Taktfrequenz",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Multiplikator × Systemnummer, mindestens ×2","Die Taktfrequenz sagt, wie viele Takte ein Prozessor pro Sekunde schafft. 1 GHz ist eine Milliarde."),
+    m("adakern","Ada-Kern",Rarity.LEGENDARY,Family.FOCUS,15,"Multiplikator +5 je Modul","Ada Lovelace veröffentlichte 1843 das erste Programm für eine Rechenmaschine."),
+    m("pruefungsamt","Quelltext",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Beim Eintippen: Multiplikator ×3","Quelltext ist für Menschen lesbar. Ein Compiler übersetzt ihn in Maschinensprache."),
+    m("mehrkern","Mehrkernprozessor",Rarity.LEGENDARY,Family.RULE,15,"Alle anderen Module wirken doppelt","Mehrere Rechenkerne bearbeiten Aufgaben gleichzeitig. Das hilft nur, wenn sich die Arbeit aufteilen lässt."),
+    m("rekursion","Rekursion",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Multiplikator × richtige Antworten in Folge","Rekursion: Eine Funktion ruft sich selbst auf, bis eine Abbruchbedingung erfüllt ist."),
+    m("quantencomputer","Quantencomputer",Rarity.LEGENDARY,Family.RULE,15,"Gleicht Farbe und Multiplikator aus: Beide werden zum Mittelwert","Ein Qubit kann 0 und 1 zugleich sein. Für manche Aufgaben sind Quantencomputer dadurch viel schneller."),
+    m("kaltstart","Kaltstart",Rarity.LEGENDARY,Family.MULTIPLIER,15,"Erste richtige Antwort im Kampf: Multiplikator ×10","Kaltstart: Ein System fährt aus dem ausgeschalteten Zustand hoch. Beim Warmstart läuft es schon."),
+    m("hochverfuegbar","Hochverfügbarkeit",Rarity.LEGENDARY,Family.RULE,15,"Die erste Niederlage in jedem System kostet kein Leben","Hochverfügbar heißt meist mindestens 99,99 %: höchstens rund 53 Minuten Ausfall im Jahr."),
+    m("monopol","Monopol",Rarity.LEGENDARY,Family.ECONOMY,15,"Alles im Shop kostet 1 Funken","Beim Monopol gibt es nur einen Anbieter. Er kann den Preis weitgehend selbst bestimmen."),
+    m("opensource","Open Source",Rarity.LEGENDARY,Family.GROWTH,15,"Je richtiger Antwort: Ein zufälliges Modul steigt eine Stufe auf","Bei Open Source ist der Quelltext frei zugänglich. Die Lizenz regelt, was man damit darf.")
 )
 val moduleByKey=catalog.associateBy { it.key }
 

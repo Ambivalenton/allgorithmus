@@ -108,3 +108,16 @@ Grenzen: Das ist der Beleg aus einem Modell, keine Studie mit Menschen. Die Ante
 3. Die Antwort als UTF-8-Markdown öffnen oder als Text einfügen. [beispiel.md](beispiel.md) ist eine vollständige Testdatei.
 4. Die App akzeptiert maximal 512 KiB und 100 Aufgaben pro Paket. Sie prüft Felder, Musterlösung, Optionsbezug und Dubletten. Bei Formatfehlern bleibt der Import gesperrt. Doppelte Aufgaben werden ausgefiltert. Das Dateiformat erlaubt keine Ausführung von Skripten.
 5. Inhalt und Lösungsweg in der Vorschau prüfen. Eine technisch konsistente Musterlösung kann fachlich falsch sein. Erst nach Freigabe wird das Paket im Quiz aktiv. Abschalten entfernt seine Versuche aus dem aktiven Modell. Die Daten bleiben lokal für eine spätere Aktivierung erhalten.
+
+## Prompt-Baukasten fürs Fachgespräch
+
+`Talk.kt` baut aus drei Teilen einen Text für eine KI nach Wahl. Die App sendet nichts, sie kopiert oder teilt nur den Text.
+
+1. **Projekt:** neun freiwillige Felder. Fehlende Angaben nennt der Prompt ausdrücklich und verbietet, sie zu erfinden.
+2. **Zusatzthemen aus dem Lernstand:** je Lernmodul zählen die Antworten ohne sofortige Wiederholungen. Neuere wiegen mehr, 20 Antworten zurück zählt im selben Modul die Hälfte.
+   - Oft geübt, läuft noch nicht: ab 8 Antworten und unter 75 % richtig. Diese Themen füllen bis zu drei von fünf Plätzen, bei mehr Bedarf alle freien.
+   - Bisher wenig geübt: unter 8 Antworten.
+   - Beide zählen mehr, je näher das Modul an einem Digitalisierungsprojekt liegt und je mehr Stichworte des Projekts dazu passen. Die Nähe und die Stichworte sind redaktionell gesetzt (`angles`), nicht gemessen.
+3. **Auftrag:** Lernunterlage, Fragen oder Gespräch mit eigenen Regeln.
+
+Dauer und Aufbau der Prüfung folgen [§ 11 der Ausbildungsordnung](https://www.gesetze-im-internet.de/digimankflausbv/__11.html). Die drei Bewertungsbereiche mit 33, 33 und 34 Punkten stammen aus den [Bewertungskriterien](https://www.frankfurt-main.ihk.de/blueprint/servlet/resource/blob/6089268/13c854ca8d854e5ce4534c7898cdbede/kdm-bewertung-betriebl-projektarbeit-dihk-10-2023-data.pdf) mehrerer Kammern. Verbindlich ist der jeweilige Prüfungsausschuss, darauf weist der Prompt hin.

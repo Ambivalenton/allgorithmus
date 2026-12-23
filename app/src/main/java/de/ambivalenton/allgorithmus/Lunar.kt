@@ -156,7 +156,7 @@ internal fun Body.orbitTint(index:Int):Color {
         }
         for((p,d,k) in spots)if(d<0)drawMoon(p,d,k)
         if(level>0f)radiance(c,r,paints(b.kind,tone),time,0f,0f,level)
-        world(c,r,b.kind,tone,light,b.rings,time/40f,b.index*7,level,time,vessel)
+        world(c,r,b.kind,tone,light,b.rings,time/40f,b.grain,level,time,vessel)
         for((p,d,k) in spots)if(d>=0)drawMoon(p,d,k)
         reticle(target,ring,gold,time)
         // The rocket waits at the last place it visited and shows its course.
@@ -402,7 +402,7 @@ private fun Voyage.rewardChips(score:Int):List<String> {
             }
         }
         // On short screens the letters need the room of the horizon.
-        if(!tight || !spec.game.scored)MoonSurface(b,v.pilot,Modifier.fillMaxWidth().height(if(tight)44.dp else 64.dp).bleed(20.dp))
+        if(!tight || !spec.game.scored)MoonSurface(b,v.pilot,b?.let { v.tintOf(it.index) } ?: 1f,Modifier.fillMaxWidth().height(if(tight)44.dp else 64.dp).bleed(20.dp))
         GameBoard(play,v.moonSeed,v.pilot,"moon",v.afterMoon,"Ohne Belohnung weiter",!vm.busy,v::rewardChips) { ok,score->
             if(vm.state.voyage==v)vm.moonResult(ok,score)
         }
@@ -420,13 +420,14 @@ private fun Voyage.rewardChips(score:Int):List<String> {
 }
 
 /** The moon's horizon: grey dust with craters, the rocket landed on it, the planet low in the black sky. */
-@Composable private fun MoonSurface(b:Body?,pilot:Pilot,modifier:Modifier) {
+@Composable private fun MoonSurface(b:Body?,pilot:Pilot,level:Float,modifier:Modifier) {
+    val vessel=remember { Vessel() }
     val time by orbitClock()
     val tone=b?.subject?.color ?: Color(0xffc9cfe8)
     Canvas(modifier.clipToBounds().clearAndSetSemantics {}) {
         val w=size.width
         val h=size.height
-        if(b!=null)planet(Offset(w*.8f,h*.42f),h*.3f,b.kind,tone,Offset(-.62f,-.78f),b.rings,time/40f,b.index*7)
+        if(b!=null)world(Offset(w*.8f,h*.42f),h*.3f,b.kind,tone,Offset(-.62f,-.78f),b.rings,time/40f,b.grain,level,time,vessel)
         val dust=lerp(lerp(tone,Color(0xffeef0ff),.55f),Color(0xff8b8fa6),.35f)
         val big=w*1.6f
         val top=h*.7f

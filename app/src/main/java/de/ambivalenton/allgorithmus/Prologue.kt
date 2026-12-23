@@ -77,9 +77,10 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /*
- * The story before the first flight, told in six moving pictures. Colour is a question that somebody understood. The
- * Allgorithmus at the heart of the galaxy turned such questions into drops of colour, until all answers came on their
- * own and nobody asked any more. Everything went grey. One last "Warum?" became the last drop, and it woke the crew.
+ * The story before the first flight, told in six moving pictures. Colour is a question that somebody understood. In the
+ * middle of every sun an Allgorithmus turned such questions into light, until all answers came on their own and nobody
+ * asked any more. The works stopped, the suns burnt out, everything went grey. One last "Warum?" became the last drop,
+ * and it woke the crew.
  */
 
 /** The key under which a learner has seen the story. */
@@ -88,11 +89,11 @@ const val PROLOGUE="geschichte"
 /** One picture: what is said, how long it plays, and the moment that stands still with reduced motion. */
 internal enum class Scene(private val words:String,val seconds:Float,val still:Float) {
     GALAXY("Früher leuchtete die Galaxie in allen Farben.",6.5f,4f),
-    HEART("In ihrer Mitte schlug der Allgorithmus. Aus jeder verstandenen Frage machte er einen Tropfen Farbe.",9f,5.2f),
-    GREY("Dann kamen die Antworten von allein. Niemand fragte mehr, und alles wurde grau.",9.5f,7f),
+    HEART("In jeder Sonne arbeitete ein Allgorithmus. Aus jeder verstandenen Frage machte er Licht und Farbe.",9f,5.2f),
+    GREY("Dann kamen die Antworten von allein. Niemand fragte mehr. Der Allgorithmus blieb stehen, und alles wurde grau.",9.5f,7f),
     ASK("Nur %s fragte noch: „Warum?“ Daraus wurde der letzte Tropfen Farbe.",9f,7.4f),
     CREW("Er weckte einen nach dem anderen. Sieben Helden, ein Versprechen:",8.5f,7.6f),
-    LAUNCH("Wir bringen der Galaxie ihre Farben zurück. Planet für Planet, Stern für Stern.",Float.MAX_VALUE,7f);
+    LAUNCH("Wir bringen die Farben zurück, Planet für Planet. Und wir wecken den Allgorithmus in jeder Sonne.",Float.MAX_VALUE,7f);
 
     /** [teller] is the one who still asks. */
     fun text(teller:Pilot)=words.replace("%s",teller.title)
@@ -100,13 +101,13 @@ internal enum class Scene(private val words:String,val seconds:Float,val still:F
 
 private const val TAU=(2*PI).toFloat()
 private val light=Offset(-.62f,-.78f)
-private val rainbow=paints(Stop.BIG,Color(0xff4fb8ff))
+private val rainbow=spectrum
 private fun smooth(x:Float,a:Float=0f,b:Float=1f):Float { val k=((x-a)/(b-a)).coerceIn(0f,1f);return k*k*(3-2*k) }
 
 /** When something in a scene happens that can be felt: seconds, strength, and whether it is a firm knock. */
 private fun touches(s:Scene):List<Triple<Float,Float,Boolean>> =when(s) {
     Scene.HEART->(0..6).flatMap { listOf(Triple(it*BEAT+.05f,.5f,false),Triple(it*BEAT+.27f,.3f,false)) }
-    // The heart falters and stops.
+    // The works stutters and stops.
     Scene.GREY->listOf(Triple(.05f,.45f,false),Triple(.27f,.28f,false),Triple(1.6f,.32f,false),Triple(3.3f,.2f,false),Triple(WAVE,.9f,true))
     Scene.ASK->listOf(Triple(2.9f,.25f,false),Triple(HIT,1f,true))
     Scene.CREW->Pilot.entries.indices.map { Triple(hopAt(it),.4f+.08f*it,it==6) }
@@ -300,7 +301,7 @@ internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
         val pulse=if(end<=0f){ val b=(x/BEAT).toInt()*BEAT;knock(b,1.5f)+knock(b+.22f,.9f) }
             else knock(first,1.4f)+knock(first+.22f,.8f)+knock(first+1.55f,1f)+knock(first+3.25f,.6f)
         val level=1f-smooth(end,1.7f,WAVE)
-        val r=size.width*.185f*(1f+.09f*pulse)
+        val r=size.width*.20f*(1f+.05f*pulse)
         if(level>0f)radiance(c,r,rainbow,x,.65f*pulse.coerceAtMost(1f)*level,0f,level)
         // Questions fly in, and each one leaves as a drop of colour.
         val asked=if(end<=0f)1f else 1f-smooth(end,.1f,1.4f)
@@ -330,7 +331,9 @@ internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
                 drawCircle(Color.White.copy(.8f*asked*(1f-q)),size.width*.006f,p-Offset(size.width*.005f,size.width*.006f))
             }
         }
-        world(c,r,Stop.DWARF,rainbow[3],light,false,0f,5,level,x,vessels[6],colors=rainbow)
+        // The works runs out like a wheel nobody pushes any more, and at last the eyes fall shut.
+        val slow=min(end,WAVE)
+        sunny(c,r,HEART_ID,0f,level,x,1.5f*(min(x,first)+slow-slow*slow/(2*WAVE)),vessels[6],flash=.25f*pulse*level,open=1f-smooth(end,.4f,WAVE-.3f),cog=.60f,beat=pulse,shine=level)
         // Answers rain down on their own, pale and countless, and nothing comes of them.
         if(end>.3f)for(i in 0 until 46) {
             val born=.3f+i*.075f
@@ -504,6 +507,8 @@ internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
         val dawn=.42f*smooth(x,3.4f,7f)
         sky(x,.6f)
         spiral(c,size.width*.60f,x+20f) { d->(1f-smooth(d,dawn*1.05f-.12f,dawn*1.05f+.12f))*min(1f,dawn*2.4f) }
+        // In the middle sleeps the first sun they will wake. When they come near, its works gives a first small turn.
+        sunny(c,size.width*.105f,HEART_ID,.75f*smooth(x,3.6f,7.5f),0f,x,.4f+.5f*smooth(x,4f,9f),vessels[7],cog=.70f)
         val base=size.height*.70f
         for((i,p) in crew.withIndex()) {
             val start=.35f+i*.22f

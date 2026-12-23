@@ -133,19 +133,19 @@ internal fun Mind.report(now:Long,goals:Goals):Report {
     }
 }
 
-/** Collection across runs: rivals, modules and pilots. */
+/** Collection across runs: suns, modules and pilots. */
 @Composable internal fun Collection(vm:Cabin) {
     val meta=vm.state.meta
     val fx=LocalSound.current
     var shown by remember { mutableStateOf<ModuleDef?>(null) }
     val locked=remember(vm.mind,meta) { vm.lockedModules() }
-    Fold("Sammlung","${meta.rivals.size}/31 Rivalen · ${meta.modules.size}/${catalog.size} Module") {
-        Label("Rivalen",Rose)
+    Fold("Sammlung","${meta.rivals.size}/31 Sonnen · ${meta.modules.size}/${catalog.size} Module") {
+        Label("Geweckte Allgorithmen",Honey)
         FlowRow(horizontalArrangement=Arrangement.spacedBy(4.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             for(id in 0..COMMISSION_ID) {
                 val beaten=id in meta.rivals
-                Sun(id,Modifier.size(40.dp).graphicsLayer { alpha=if(beaten)1f else .22f },
-                    (rivalOf(id)?.name ?: "")+if(beaten)", besiegt" else ", noch offen")
+                Sun(id,Modifier.size(44.dp).graphicsLayer { alpha=if(beaten)1f else .5f },
+                    (rivalOf(id)?.name ?: "")+if(beaten)", wach" else ", schläft noch",level=if(beaten)1f else 0f,still=!beaten)
             }
         }
         Label("Modul-Almanach",Volt)

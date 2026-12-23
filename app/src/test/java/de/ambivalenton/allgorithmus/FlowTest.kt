@@ -107,7 +107,7 @@ class FlowTest {
         settle()
     }
     /** Plays the quick round on screen: [right] right answers, then [wrong] wrong ones, then the clock runs out. */
-    private fun shower(right:Int,wrong:Int=0,shot:String="") {
+    private fun shower(right:Int,wrong:Int=0,shot:String="",seconds:Long=RUSH_SECONDS+1L) {
         if(shot.isNotEmpty())render("$shot-Start")
         tag("shower-start")
         repeat(right+wrong) { i->
@@ -116,7 +116,7 @@ class FlowTest {
             ui.mainClock.advanceTimeBy(900)
             settle()
         }
-        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(11))
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(seconds))
         ui.waitUntil(10000) { ui.mainClock.advanceTimeBy(100);vm.state.round!!.feedback }
         settle()
         if(shot.isNotEmpty())render("$shot-Ergebnis")
@@ -437,10 +437,10 @@ class FlowTest {
         ui.onNodeWithTag("table-pilot").assertIsDisplayed()
         // Exactly the score drop: a card topic such as "Zielgruppe" must not match as well.
         ui.onNodeWithContentDescription("Ziel ${number(f.score)} von ${number(f.target)}").assertIsDisplayed()
-        ui.onNodeWithTag("turns-left").assertTextEquals("${f.turns} Versuche übrig")
+        ui.onNode(hasStateDescription("${f.turns} Versuche übrig")).assertIsDisplayed()
         ui.onNodeWithContentDescription("Karte tauschen, ${f.swaps} übrig").assertIsDisplayed()
         step { travel(start.copy(fight=f.copy(turns=1))) }
-        ui.onNodeWithTag("turns-left").assertTextEquals("1 Versuch übrig")
+        ui.onNode(hasStateDescription("1 Versuch übrig")).assertIsDisplayed()
         render("Buehne-Letzter-Zug")
         val rock=start.here.bodies.firstOrNull { it.kind!=Stop.BIG }
         if(rock!=null)step { travel(start.copy(fight=f.copy(site=rock.index,stop=rock.kind,score=f.target*.55))) }
@@ -685,7 +685,7 @@ class FlowTest {
         step { hint("suns") }
         step { travel(voyage(1,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(system=EXAM_EVERY,stop=2)) }
         render("Zentrum-PRUEFUNG")
-        ui.onNodeWithText("Herausfordern").assertIsDisplayed()
+        ui.onNodeWithText("Wecken").assertIsDisplayed()
         for(center in Center.entries) {
             val (seed,system)=(1..600).firstNotNullOf { seed->(3..18).firstOrNull { it%EXAM_EVERY!=0 && starSystem(seed,it).center==center }?.let { seed to it } }
             val sky=starSystem(seed,system)
@@ -694,7 +694,7 @@ class FlowTest {
             if(sky.bodies.size>1)ui.onNodeWithContentDescription("Nächstes Ziel",substring=true).assertExists()
             render("System-$center")
             step { travel(vm.state.voyage!!.copy(stop=2)) }
-            ui.onNodeWithText("Herausfordern").assertExists()
+            ui.onNodeWithText("Wecken").assertExists()
             val rivals=vm.state.voyage!!.rivalsAt(system)
             check(rivals.size==maxOf(1,if(center==Center.HOLE)1 else sky.stars.size)){"$center rivals=$rivals"}
             if(rivals.size>1) {
@@ -703,7 +703,7 @@ class FlowTest {
                 check(vm.state.voyage!!.sun==1)
             }
             render("Zentrum-$center")
-            ui.onNodeWithText("Herausfordern").assertIsDisplayed()
+            ui.onNodeWithText("Wecken").assertIsDisplayed()
         }
     }
 
@@ -770,14 +770,35 @@ class FlowTest {
         check(!vm.state.voyage!!.fight!!.last!!.correct && vm.state.voyage!!.revenge.isEmpty())
     }
 
+    @Test @Config(qualifiers="w411dp-h890dp-port-xxhdpi",fontScale=1.3f)
+    fun quickRoundAndLegendaryModuleWithLargeFont() {
+        settle()
+        val subject=vm.mind.showers.first { it.subject=="Netzwerke" }
+        val number=vm.mind.bank.first { it.kind==Kind.NUMBER }
+        val fight=Fight(Stop.SMALL,5000.0,4,4,2,listOf(Card(901,subject.id,Format.RUSH),Card(902,number.id,Format.NUMBER)),emptyList())
+        val modules=listOf(Owned(1,"pufferzeit"),Owned(2,"rekursion"),Owned(3,"kaizen",bonus=mapOf(Format.NUMBER to 12)),Owned(4,"mehrkern"),Owned(5,"ueberstunden"))
+        step { travel(voyage(7,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.FIGHT,fight=fight,nextUid=950,modules=modules)) }
+        render("Module-Tisch-gross")
+        ui.onNodeWithTag("module-1").performClick()
+        settle()
+        render("Modul-Legendaer-gross")
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        settle()
+        tap("Karte spielen")
+        // Pufferzeit, doubled by the multi-core processor.
+        ui.onNodeWithText(rushPrompt(40)).assertExists()
+        shower(8,4,"Fragenhagel-gross",41)
+        check(vm.state.voyage!!.fight!!.last!!.card.hits==8 && vm.state.meta.bestRush==0)
+    }
+
     @Test fun quickRoundsInTheQuiz() {
         settle()
         step { tune(filter.copy(kinds=setOf(Kind.RUSH),subjects=setOf("BWL"))) }
         step { quiz() }
         check(vm.state.round!!.ids.size==1 && vm.state.round!!.typed.isEmpty())
         step { page=1 }
-        shower(4)
-        check(vm.state.round!!.results==listOf(100))
+        shower(9,0,"Fragenhagel-fehlerfrei")
+        check(vm.state.round!!.results==listOf(100) && vm.state.meta.bestRush==9)
         tap("Auswertung")
         check(vm.state.round!!.done)
         render("Fragenhagel-Auswertung")
@@ -1549,6 +1570,70 @@ class FlowTest {
         settle()
         tap("Gedächtnis")
         render("Schmal-Gedaechtnis")
+    }
+
+    private fun kit(prefix:String) {
+        results()
+        tag("talk-kit")
+        render("$prefix-Projekt-leer")
+        ui.onNodeWithTag("input-TITLE").performTextInput("Einführung eines Ticketsystems im Kundenservice")
+        tag("field-START")
+        ui.onNodeWithTag("input-TITLE").assertDoesNotExist()
+        ui.onNodeWithTag("input-START").performTextInput("Handelsbetrieb mit 80 Beschäftigten. Anfragen kamen per Mail und auf Papier an.")
+        tag("field-NUMBERS")
+        ui.onNodeWithTag("input-NUMBERS").performTextInput("38 Stunden, 4.200 € Kosten, 6 Stunden Ersparnis pro Woche")
+        render("$prefix-Projekt")
+        tag("kit-next")
+        render("$prefix-Themen")
+        val before=vm.mind.talkTopics(vm.state.meta.project,System.currentTimeMillis()).pick(5).map { it.module }
+        ui.onNodeWithTag("topic-${before[0]}").assertExists()
+        val title=vm.mind.modules.getValue(before[0])
+        reach(ui.onNodeWithContentDescription("$title entfernen"))
+        ui.onNodeWithContentDescription("$title entfernen").performClick()
+        settle()
+        ui.onNodeWithTag("topic-${before[0]}").assertDoesNotExist()
+        check(vm.state.meta.talk.skip==setOf(before[0]))
+        render("$prefix-Themen-entfernt")
+        tag("kit-next")
+        for(k in TalkKind.entries) {
+            ui.onNode(hasText(k.title) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performClick()
+            settle()
+            check(vm.state.meta.talk.type==k)
+            ui.onNodeWithTag("kit-copy").assertIsDisplayed()
+            render("$prefix-Prompt-${k.name}")
+        }
+        tap("Sprachmodus")
+        check(vm.state.meta.talk.has(TalkExtra.VOICE))
+        tag("kit-copy")
+        val board=ui.activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+        val text=board.primaryClip!!.getItemAt(0).text.toString()
+        check("Ticketsystems" in text && "Wir sprechen miteinander" in text && "4.200 €" in text && title !in text.substringAfter("ZUSATZTHEMEN").substringBefore("So gehst du"))
+        ui.onNodeWithText("Kopiert").assertIsDisplayed()
+        tag("kit-read")
+        renderSheet("$prefix-Prompt-Text")
+        ui.onNodeWithTag("kit-text").assertExists()
+        step { kit=false }
+        check(vm.state.meta.project.let { it.title.startsWith("Einführung") && it.numbers.isNotBlank() })
+        reach(ui.onNodeWithTag("talk-kit"))
+        render("$prefix-Ergebnisse")
+        // Everything is still there after a restart.
+        step { load() }
+        check(vm.state.meta.project.start.startsWith("Handelsbetrieb") && vm.state.meta.talk.has(TalkExtra.VOICE))
+    }
+    @Test @Config(qualifiers="w411dp-h891dp-port-xhdpi",fontScale=1.3f) fun promptKitForTheProjectTalk() { settle();practise();kit("Baukasten") }
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi") fun promptKitOnANarrowScreen() { settle();kit("BaukastenSchmal") }
+    /** Answers that leave two modules weak. */
+    private fun practise() {
+        step {
+            var m=mind
+            val now=System.currentTimeMillis()
+            for((n,module) in listOf("A11","C06").withIndex())for((i,q) in m.bank.filter { it.module==module && it.kind==Kind.SINGLE }.take(24).withIndex()) {
+                val a=m.record(q,Grade(if(i%3==0)100 else 0),9000,false,false,"Quiz",now-(60-n*24-i)*3_600_000L)
+                ledger.write(state,listOf(a))
+                m=m.after(a)
+            }
+        }
+        step { load() }
     }
 
     /** The drop in the dock swells the pill around it and has arrived after a third of a second. */

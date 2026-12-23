@@ -3,6 +3,8 @@ package de.ambivalenton.allgorithmus
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -68,7 +70,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -90,7 +92,7 @@ import kotlinx.coroutines.launch
  * The stage of a fight. A grey world hangs in the middle of the screen and the score stands in it: every right answer
  * fills it with liquid colour until none of the grey is left. The pilot stands on top with the rocket parked beside
  * them. They breathe, blink, look around, walk, jump and wave, and send every drop of colour on its way. Over a gas
- * giant or a star there is nothing to stand on: the rocket hovers and the pilot floats on a cable outside it.
+ * giant or a sun there is nothing to stand on: the rocket hovers and the pilot floats on a cable outside it.
  */
 
 /** The last points shown per fight, from which the number climbs. */
@@ -246,22 +248,38 @@ internal class StageFrame(val width:Dp,viewport:Dp,fontScale:Float) {
     private val grow=fontScale.coerceIn(.9f,1.15f)
     val points=(globe*.235f*grow).coerceAtMost(52.dp)
     val goal=points*.48f
-    val label=minOf((if(compact)12.dp else 15.dp)*grow,globe*.078f)
     val gap=if(compact)3.dp else 5.dp
-    /** The middle of the world, the numbers and the screen. Name and pilot need the room above. */
-    val middle=maxOf(height*.53f,50.dp*fontScale.coerceAtMost(1.4f)+globe*.44f)
+    /** The foot of the name in the upper left corner. */
+    val name=50.dp*fontScale.coerceAtMost(1.4f)
+    private val tight=maxOf(height*.53f,name+globe*.44f)
+    /**
+     * The middle of the world, the numbers and the screen. Name and pilot need the room above. Where the screen has
+     * some left under the world, it hangs lower, so the speech bubble fits between the name and the world. The row of
+     * modules always keeps its place.
+     */
+    val middle=maxOf(tight,minOf(name+SPEECH_ROOM+globe*.5f,viewport-104.dp-globe/2))
+    /** Without that room the bubble takes the place of the name while it is there. */
+    val cramped=middle-globe/2<name+22.dp
+    /** Where the pilot's words may stand: left of the figure, under the name or in its place. */
+    val speech get()=words(if(cramped).3f else .27f,cramped)
+    /** The points of a sun stand higher, above its Allgorithmus, so the words end earlier. */
+    val sunSpeech get()=words(if(sunCramped).375f else .395f,sunCramped)
+    /** At a sun the bubble takes the place of the name sooner. */
+    val sunCramped=cramped || middle-globe*.395f<name+63.dp
+    private fun words(above:Float,over:Boolean)=DpRect(0.dp,if(over)0.dp else name+3.dp,width/2+globe*.02f,maxOf(middle-globe*above,if(over)name else 0.dp))
     /** Below the world the room belongs to the table. */
     val foot=middle+globe/2+4.dp
-    /** The square a star is drawn in, at the right edge of a screen [w] wide. */
-    fun star(w:Dp)=minOf(w*.385f,height*.46f)
 }
 
 /** What the filling of a place is remembered by, from the table to the debriefing. */
 internal fun Voyage.placeKey(f:Fight)="${id}/${system}/${stop}/${f.site}/${f.rival}"
 
+/** Three lines of speech. */
+private val SPEECH_ROOM=66.dp
+
 /** The top of the table: the name, the world with the score in the middle, the pilot on top of it. */
 @Composable internal fun FightStage(v:Voyage,f:Fight,frame:StageFrame,selected:Int=-1,modifier:Modifier=Modifier,
-    actor:Actor=remember { Actor() }) {
+    actor:Actor=remember { Actor() },guide:Boolean=false,guided:()->Unit={}) {
     val rival=rivalOf(f.rival)
     val arena=v.arena
     val starFight=f.rival==SINGULARITY_ID || rival!=null
@@ -277,34 +295,37 @@ internal fun Voyage.placeKey(f:Fight)="${id}/${system}/${stop}/${f.site}/${f.riv
     val colors=remember(kind,tone) { paints(if(starFight)Stop.SUN else kind,tone) }
     val filling=rememberFilling(key,(f.score/f.target.coerceAtLeast(1.0)).toFloat(),colors.size)
     val w=frame.width
+    val cramped=if(starFight)frame.sunCramped else frame.cramped
+    val talk=rememberTalk(v,f,react,guide,cramped,guided)
     Box(modifier.fillMaxWidth().height(frame.height)) {
         // The scene runs from edge to edge of the screen, behind the words.
         Box(Modifier.fillMaxSize().bleed(16.dp)) {
-            Scene(v,f,arena,kind,tone,floating,starFight,mood,react,frame,selected,actor,filling,colors,Modifier.fillMaxSize())
+            Scene(v,f,arena,kind,tone,floating,starFight,mood,react,frame,selected,actor,filling,colors,Modifier.fillMaxSize()) { talk.poke(v,f) }
         }
-        Column(Modifier.width(w*(if(starFight).62f else .5f)).padding(top=2.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
-            Label(if(rival!=null)rival.topic else f.subject,if(rival!=null)Haze else subjectTone(f.subject))
+        val aside by animateFloatAsState(if(cramped && talk.line!=null)0f else 1f,if(LocalCalm.current)snap() else tween(220),label="Name")
+        Column(Modifier.graphicsLayer { alpha=aside }.width(w*.5f).padding(top=2.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+            Label(rival?.topic ?: f.subject,if(rival!=null)Haze else subjectTone(f.subject))
             if(rival==null && arena!=null)Lettered(arena.name,v.here.tongue,v.here.script,20) else Title(rival?.name ?: v.destination(),20)
         }
-        // Exactly in the middle of the screen: inside the world, or beside the star as wide as it allows.
-        val room=if(starFight)(w/2+16.dp-frame.star(w)*.98f)*2-6.dp else frame.globe*.84f
-        Box(Modifier.align(Alignment.TopCenter).offset(y=frame.middle-frame.height/2).height(frame.height).width(room).semantics {
+        // Exactly in the middle of the screen, on the world or around the Allgorithmus of a sun.
+        Box(Modifier.align(Alignment.TopCenter).offset(y=frame.middle-frame.height/2).height(frame.height).width(frame.globe).semantics {
             contentDescription="Ziel ${number(f.score)} von ${number(f.target)}"
+            stateDescription=counted(f.turns,"Versuch","Versuche")+" übrig"
             progressBarRangeInfo=ProgressBarRangeInfo(f.tint,0f..1f)
         },contentAlignment=Alignment.Center) {
-            Score(f,key,frame,!starFight)
+            Score(f,key,frame,starFight)
         }
+        SpeechBubble(talk,actor,if(starFight)frame.sunSpeech else frame.speech,pilotTint[v.pilot.ordinal],tone,16.dp) { talk.poke(v,f) }
     }
 }
 
-/** The reached points large, the goal under them, then the moves left as liquid drops. */
-@Composable private fun Score(f:Fight,key:String,frame:StageFrame,inside:Boolean) {
+/** The reached points in the upper half of the world and the goal in the lower one, bent as if they were painted on it. */
+@Composable private fun Score(f:Fight,key:String,frame:StageFrame,works:Boolean) {
     val calm=LocalCalm.current
     val done=f.score>=f.target
-    // Inside a world the numbers stand on liquid and stay light in every theme.
-    val honey=if(inside)Color(0xffffcf6b) else Honey
-    val milk=if(inside)NebulaInk else Milk
-    val shade=if(inside || Night.luminance()<.5f)ScoreShadow else null
+    // The numbers stand on liquid and stay light in every theme.
+    val honey=Color(0xffffd47a)
+    val milk=NebulaInk
     val from=remember(key) { shownPoints[key] ?: f.score }
     val run=remember(key,f.score) { Animatable(if(calm || (shownPoints[key] ?: f.score)==f.score)1f else 0f) }
     val base=remember(key,f.score) { shownPoints[key] ?: from }
@@ -320,77 +341,21 @@ internal fun Voyage.placeKey(f:Fight)="${id}/${system}/${stop}/${f.site}/${f.riv
             run.animateTo(1f,tween(760,easing=FastOutSlowInEasing))
         }
     }
-    val density=LocalDensity.current
-    fun Dp.text()=with(density) { toSp() }
-    Column(Modifier.wrapContentHeight(unbounded=true),verticalArrangement=Arrangement.spacedBy(frame.gap),horizontalAlignment=Alignment.CenterHorizontally) {
-        BasicText(number(base+(f.score-base)*run.value),Modifier.fillMaxWidth().graphicsLayer {
-                val k=1f+.12f*hop.value
-                scaleX=k;scaleY=k;transformOrigin=TransformOrigin(.5f,.6f)
-            },numerals.merge(TextStyle(color=if(done)honey else milk,fontWeight=FontWeight.Bold,lineHeight=(frame.points*1.1f).text(),letterSpacing=(-.03f).em,textAlign=TextAlign.Center,shadow=shade)),
-            maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(10.dp.text(),frame.points.text(),.5.sp))
-        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            Glyph(G.TARGET,honey,Modifier.size(frame.goal))
-            BasicText(short(f.target),Modifier.weight(1f,false),numerals.merge(TextStyle(color=honey,fontWeight=FontWeight.SemiBold,lineHeight=(frame.goal*1.2f).text(),shadow=shade)),
-                maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(9.dp.text(),frame.goal.text(),.5.sp))
-        }
-        Turns(f.turns,f.turnsMax,frame.compact,frame.label.text(),milk,shade)
+    val digits=rememberDigits()
+    val board=remember { Scoreboard() }
+    Canvas(Modifier.size(frame.globe)) {
+        scoreOnBall(digits,board,center,size.minDimension/2,worldly(base+(f.score-base)*run.value),worldly(f.target),if(done)honey else milk,honey,works,hop.value)
     }
 }
 
 /** Keeps the numbers readable whatever colour flows behind them. */
 internal val ScoreShadow=androidx.compose.ui.graphics.Shadow(Color(0xe6060912),Offset(0f,1.5f),18f)
 
-private val turnRed=Color(0xffff607b)
-private val turnGold=Color(0xffffc15a)
-private val turnGreen=Color(0xff52edaa)
-
-/** Slots drain from the right. The last move always occupies the red drop on the left. */
-@Composable private fun Turns(left:Int,total:Int,compact:Boolean,font:TextUnit,milk:Color,shade:androidx.compose.ui.graphics.Shadow?) {
-    val clock=LocalNebula.current
-    val haze=Haze
-    val colors=remember(total) {
-        List(total) { i->
-            val k=i.toFloat()/(total-1).coerceAtLeast(1)
-            if(k<.5f)lerp(turnRed,turnGold,k*2f) else lerp(turnGold,turnGreen,k*2f-1f)
-        }
-    }
-    val shape=remember { Path() }
-    // Many moves share the width that four of them take.
-    val width=min(if(compact)13f else 17f,(if(compact)78f else 98f)/total.coerceAtLeast(1)-4f)
-    Canvas(Modifier.size(((width+4f)*total-4f).coerceAtLeast(1f).dp,if(compact)11.dp else 14.dp)) {
-        if(total<1 || size.minDimension<=0f)return@Canvas
-        val gap=min(4.dp.toPx(),size.width/(total*4))
-        val cell=(size.width-gap*(total-1))/total
-        val r=min(size.height*.39f,cell*.55f)
-        for(i in colors.indices) {
-            val center=Offset(cell*.5f+(cell+gap)*i,size.height/2)
-            val color=colors[i]
-            val active=i<left
-            val t=clock.value+i*1.6f
-            scale(cell*.47f/r,1f,center) {
-                blob(shape,center,r,if(active)r*.115f else 0f,t,i)
-                if(active) {
-                    drawPath(shape,color.copy(.22f),style=Stroke(1.8.dp.toPx()))
-                    drawPath(shape,Brush.verticalGradient(listOf(lerp(color,Color.White,.45f),color,
-                        lerp(color,Deep,.23f)),center.y-r,center.y+r))
-                    drawOval(Color.White.copy(.65f),center+Offset((-.55f+.10f*sin(t))*r,-.65f*r),Size(.78f*r,.34f*r))
-                } else {
-                    drawPath(shape,haze.copy(.12f))
-                    drawPath(shape,haze.copy(.36f),style=Stroke(.75.dp.toPx()))
-                }
-            }
-        }
-    }
-    BasicText(if(left==1)"1 Versuch übrig" else "$left Versuche übrig",Modifier.testTag("turns-left"),
-        TextStyle(color=milk,fontFamily=Prose,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,lineHeight=font*1.25f,shadow=shade),
-        maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(font*.6f,font,.5.sp))
-}
-
 /** Seconds on the shared nebula clock; still with reduced motion. */
 @Composable private fun stageClock()=LocalNebula.current
 
 @Composable private fun Scene(v:Voyage,f:Fight,arena:Body?,kind:Stop,tone:Color,floating:Boolean,starFight:Boolean,
-    mood:Mood,react:Boolean,frame:StageFrame,selected:Int,actor:Actor,filling:Filling,colors:List<Color>,modifier:Modifier) {
+    mood:Mood,react:Boolean,frame:StageFrame,selected:Int,actor:Actor,filling:Filling,colors:List<Color>,modifier:Modifier,poked:()->Unit) {
     val calm=LocalCalm.current
     val fx=LocalSound.current
     val clock=stageClock()
@@ -444,6 +409,8 @@ private val turnGreen=Color(0xff52edaa)
     }
     val lean=rememberLean()
     val vessel=remember { Vessel() }
+    val far=remember { Vessel() }
+    val works=remember(v.id,v.system) { Clockwork(.4f+v.wake*TURNS) }
     val pilot=v.pilot
     Canvas(modifier
         .testTag("table-pilot")
@@ -453,9 +420,10 @@ private val turnGreen=Color(0xff52edaa)
         }
         .pointerInput(calm) {
             detectTapGestures { at->
-                if(!calm && actor.hit.inflate(12.dp.toPx()).contains(at)) {
+                if(actor.hit.inflate(12.dp.toPx()).contains(at)) {
                     fx.tick(.45f)
-                    scope.launch {
+                    poked()
+                    if(!calm)scope.launch {
                         try {
                             actor.turn(MutatePriority.UserInput) { poke(floating,v.pilot) }
                         } catch(_:CancellationException) {}
@@ -469,8 +437,9 @@ private val turnGreen=Color(0xff52edaa)
         filling.flood.advance(t,lean.value,abs(filling.level.velocity).coerceAtMost(1f))
         val o=Offset(size.width/2,frame.middle.toPx())
         val r=frame.globe.toPx()/2
+        if(!starFight)farSun(v,f,works,t,Offset(size.width*.105f,o.y+r*.80f),r*.155f,far,filling.flash.value)
         when {
-            starFight->starStage(v,f.rival,actor,mood,t,frame,shield,filling,vessel,colors)
+            starFight->starStage(v,f.rival,actor,mood,t,o,r,shield,filling,vessel,colors,works)
             floating->giantStage(v,arena,kind,tone,o,r,actor,mood,t,shield,filling,vessel,colors)
             else->groundStage(v,arena,kind,tone,o,r,actor,mood,t,shield,filling,vessel,colors)
         }
@@ -579,7 +548,7 @@ private fun DrawScope.groundStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Of
     val rr=r*pulse
     radiance(o,rr,colors,t,f.flash.value,f.bloom.value,level)
     moons(arena?.moonCount ?: 0,o,r,tone,t,level,false)
-    world(o,rr,kind,tone,Daylight,arena?.rings ?: false,t/40f,(arena?.index ?: 3)*7,level,t,vessel,f.flood,colors,f.flash.value,core)
+    world(o,rr,kind,tone,Daylight,arena?.rings ?: false,t/40f,arena?.grain ?: 21,level,t,vessel,f.flood,colors,f.flash.value,core)
     with(f.flood) { beads(o,rr,colors) }
 
     // The rocket stands on its legs to the right of the pilot.
@@ -684,7 +653,7 @@ private fun DrawScope.giantStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Off
     val rr=r*(1f+.05f*sin(PI.toFloat()*f.bloom.value.coerceIn(0f,1f))*(1f-f.bloom.value))
     radiance(o,rr,colors,t,f.flash.value,f.bloom.value,level)
     moons(arena?.moonCount ?: 2,o,r,tone,t,level,false)
-    world(o,rr,kind,tone,Daylight,arena?.rings ?: true,t/40f,(arena?.index ?: 5)*7,level,t,vessel,f.flood,colors,f.flash.value,core)
+    world(o,rr,kind,tone,Daylight,arena?.rings ?: true,t/40f,arena?.grain ?: 35,level,t,vessel,f.flood,colors,f.flash.value,core)
     with(f.flood) { beads(o,rr,colors) }
     moons(arena?.moonCount ?: 2,o,r,tone,t,level,true)
     val figure=(r*.62f).coerceIn(40*u,62*u)
@@ -693,26 +662,42 @@ private fun DrawScope.giantStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Off
     sending(f,centre-Offset(0f,figure*.6f),o,rr,colors,t)
 }
 
-/** Before a star: it fills on the right, rocket and pilot float on the left, the numbers stand between them. */
-private fun DrawScope.starStage(v:Voyage,rival:Int,a:Actor,mood:Mood,t:Float,frame:StageFrame,shield:Boolean,f:Filling,vessel:Vessel,colors:List<Color>) {
+/** The works has already turned this far when the wake is complete, so it does not start over on every screen. */
+private const val TURNS=9f
+
+/**
+ * The sun of the system, far behind the planet. With every right answer its works gets a little faster and its
+ * pastels a little stronger; [flash] is the greeting when a drop has just arrived.
+ */
+private fun DrawScope.farSun(v:Voyage,f:Fight,works:Clockwork,t:Float,o:Offset,r:Float,vessel:Vessel,flash:Float) {
+    val wake=v.wake
+    val turn=works.run(t,pace(wake,0f)+1.6f*flash)
+    if(v.here.center==Center.HOLE)revived(o,r*1.7f,0f,t,vessel,rest=.45f*wake) { hole(o,r*.62f,t,open=.3f*wake) }
+    else sunny(o,r*(1f+.06f*flash),v.rivalAt(v.system),wake,0f,t,turn,vessel,glow=v.here.stars.firstOrNull()?.let { Color(it.tone) },cog=.74f,open=.22f*wake+.4f*flash)
+}
+
+/** Before a sun: it hangs in the middle like any world, its Allgorithmus at work between the numbers. */
+private fun DrawScope.starStage(v:Voyage,rival:Int,a:Actor,mood:Mood,t:Float,o:Offset,r:Float,shield:Boolean,f:Filling,vessel:Vessel,colors:List<Color>,works:Clockwork) {
     val u=1.dp.toPx()
+    val rr=r*(1f+.05f*sin(PI.toFloat()*f.bloom.value.coerceIn(0f,1f))*(1f-f.bloom.value))
+    sunAt(v,rival,o,rr,t,f,vessel,colors,works,.42f)
+    val figure=(r*.62f).coerceIn(40*u,62*u)
+    val centre=Offset(o.x+r*.62f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.42f+sin(t*.53f+1f)*r*.05f,figure*.62f))
+    afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.48f,size.width-20*u),o.y-r*.72f),centre,figure)
+    sending(f,centre-Offset(0f,figure*.6f),o,rr,colors,t)
+}
+
+/** The sun of a fight with all its light: the last push fills it, and once full its Allgorithmus is awake. */
+private fun DrawScope.sunAt(v:Voyage,rival:Int,o:Offset,r:Float,t:Float,f:Filling,vessel:Vessel,colors:List<Color>,works:Clockwork,cog:Float) {
     val level=f.level.value.coerceIn(0f,1f)
-    val big=frame.star(frame.width).toPx()
-    val o=Offset(size.width-big*.48f,frame.middle.toPx()+big*.03f)
-    val hole=rival==SINGULARITY_ID
-    val r=big*(if(hole).34f else .46f)
-    radiance(o,r*.86f,colors,t,f.flash.value,f.bloom.value,level)
-    val glow=v.star.takeIf { rival!=COMMISSION_ID }?.let { Color(it.tone) }
-    revived(o,r,level,t,vessel,f.flood,colors,f.flash.value) {
-        if(hole)hole(o,big*.15f,t) else boss(o,r,rival,spin=t/(4.7f+rival*.057f),blink=(t%6f)>5.85f,glow=glow,glad=level>=1f)
-    }
+    val wake=v.wake
+    val turn=works.run(t,pace(wake,level)+1.4f*f.flash.value)
+    radiance(o,r,colors,t,f.flash.value,f.bloom.value,level)
+    if(rival==SINGULARITY_ID) {
+        val k=r*.62f
+        revived(o,r*1.25f,level,t,vessel,f.flood,colors,f.flash.value,rest=.45f*wake) { hole(o,k,t,open=if(level>=1f)1f else .22f*wake+.5f*level) }
+    } else sunny(o,r,rival,wake,level,t,turn,vessel,f.flood,f.flash.value,v.star.takeIf { rival!=COMMISSION_ID }?.let { Color(it.tone) },cog=cog,beat=f.flash.value)
     with(f.flood) { beads(o,r,colors) }
-    val figure=(big*.42f).coerceIn(44*u,64*u)
-    val x=size.width*.5f-frame.star(frame.width).toPx()*.5f
-    val centre=Offset(max(x*.62f,figure*.55f)+sin(t*.37f)*size.width*.015f,frame.middle.toPx()-big*.30f+sin(t*.53f+1f)*size.height*.02f)
-    afloat(v,a,mood,t,shield,Offset(x*.42f,frame.middle.toPx()+big*.42f),centre,figure)
-    val p=f.pour.value
-    if(p>0f)drop(centre-Offset(0f,figure*.6f),o-Offset(r*.2f,r*.74f),Offset(o.x,o.y+r*min(.9f,1.02f-2.2f*f.level.value)),p,r*(.09f+.07f*f.weight),colors,t)
 }
 
 /** The rocket hovers at [rocketAt] and the pilot floats around [centre] on a cable outside it. */
@@ -750,10 +735,10 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
 }
 
 /**
- * After a fight: the last drop falls, the world blooms and the pilot celebrates. A star opens its eyes in all its
- * colours and its planets, which shine already, turn around it. A lost place shows how far it got.
+ * After a fight: the last drop falls, the world blooms and the pilot celebrates. In a sun the Allgorithmus is awake
+ * and its planets turn in its light. A lost place shows how far it got.
  */
-@Composable internal fun Aftermath(v:Voyage,f:Fight,nova:Boolean,modifier:Modifier=Modifier) {
+@Composable internal fun Aftermath(v:Voyage,f:Fight,nova:Boolean,modifier:Modifier=Modifier,actor:Actor=remember { Actor() }) {
     val calm=LocalCalm.current
     val clock=stageClock()
     val arena=v.arena
@@ -763,8 +748,8 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
     val tone=if(star && rival!=SINGULARITY_ID)rivalColor(rival) else arena?.subject?.color ?: subjectColor(f.subject)
     val colors=remember(kind,tone) { paints(if(star)Stop.SUN else kind,tone) }
     val filling=rememberFilling(v.placeKey(f),(f.score/f.target.coerceAtLeast(1.0)).toFloat(),colors.size,520)
-    val actor=remember { Actor() }
     val vessel=remember { Vessel() }
+    val works=remember { Clockwork(.4f+v.wake*TURNS) }
     val lean=rememberLean()
     LaunchedEffect(actor,calm) {
         if(calm)return@LaunchedEffect
@@ -791,7 +776,6 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
             else groundStage(v,arena,kind,tone,o,r,actor,mood,t,false,filling,vessel,colors,0f)
             return@Canvas
         }
-        val level=filling.level.value.coerceIn(0f,1f)
         val c=Offset(size.width*.56f,size.height*.54f)
         val s=min(size.height*.33f,size.width*.22f)
         // The planets of the system, all in colour, on one wide ring around their star.
@@ -801,19 +785,12 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
                 if((sin(a)>=0f)!=front)continue
                 val p=c+Offset(cos(a)*size.width*.38f,sin(a)*s*(if(front)1.02f else .62f))
                 val l=(c-p)/(c-p).getDistance().coerceAtLeast(1f)
-                world(p,s*(.15f+.09f*b.size)*(1f+.15f*sin(a)),b.kind,b.subject.color,l,b.rings,t/40f,b.index*7,v.tintOf(b.index),t,vessel)
+                world(p,s*(.15f+.09f*b.size)*(1f+.15f*sin(a)),b.kind,b.subject.color,l,b.rings,t/40f,b.grain,v.tintOf(b.index),t,vessel)
             }
         }
-        radiance(c,s*.9f,colors,t,filling.flash.value,filling.bloom.value,level)
         planets(false)
-        val glow=v.star.takeIf { rival!=COMMISSION_ID }?.let { Color(it.tone) }
-        revived(c,s,level,t,vessel,filling.flood,colors,filling.flash.value) {
-            if(rival==SINGULARITY_ID)hole(c,s*.34f,t) else {
-                if(nova)giant(c,s*.9f,t,core=false)
-                boss(c,s,rival,spin=t/(4.7f+rival*.057f),blink=(t%6f)>5.85f,glow=glow,glad=level>=1f)
-            }
-        }
-        with(filling.flood) { beads(c,s,colors) }
+        if(nova)giant(c,s*.9f,t,core=false)
+        sunAt(v,rival,c,s*(if(rival==SINGULARITY_ID).7f else .92f),t,filling,vessel,colors,works,.62f)
         planets(true)
         val figure=s*.8f
         val centre=Offset(size.width*.15f+sin(t*.37f)*size.width*.015f,size.height*.34f+sin(t*.53f+1f)*size.height*.03f)

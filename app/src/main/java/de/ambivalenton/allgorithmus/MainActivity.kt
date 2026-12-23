@@ -51,13 +51,11 @@ fun number(v:BigInteger):String {
     else NumberFormat.getIntegerInstance(Locale.GERMANY).format(v)
 }
 fun number(x:Double)=number(thrust(x))
-/** Short form for tight spaces: 1,2 Tsd., 3,4 Mio. */
+/** Short form for tight spaces: 1,2 Tsd., 3,4 Mio. From a million on it is the form that stands on the worlds. */
 fun short(x:Double):String {
     val f=NumberFormat.getNumberInstance(Locale.GERMANY).apply { maximumFractionDigits=1 }
     return when {
-        x>=1e12->number(x)
-        x>=1e9->f.format(x/1e9)+" Mrd."
-        x>=1e6->f.format(x/1e6)+" Mio."
+        x>=1e6->worldly(x)
         x>=1e4->f.format(x/1e3)+" Tsd."
         else->number(x)
     }
@@ -380,7 +378,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
           BubbleLayer {
             Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
-                    !vm.ready->"load";vm.glossary->"glossary";lab->"lab"
+                    !vm.ready->"load";vm.glossary->"glossary";vm.kit->"kit";lab->"lab"
                     r!=null->"${r.seed}-${r.index}-${r.played}"
                     else->"main"
                 }
@@ -396,6 +394,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
                         "load"->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ Orbiting() }
                         "lab"->Lab(vm){lab=false;vm.profilePage=0}
                         "glossary"->Glossary(vm) { vm.glossary=false }
+                        "kit"->TalkKit(vm) { vm.kit=false }
                         "main"->MainPages(vm,saved){lab=true}
                         else->ExercisePage(vm,saved,dossierView){leave=true}
                     }

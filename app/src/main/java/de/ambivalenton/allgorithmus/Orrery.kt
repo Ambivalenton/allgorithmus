@@ -20,8 +20,6 @@ import kotlin.math.*
 import kotlin.random.Random
 
 private const val TAU=(2*PI).toFloat()
-private val rock=Color(0xff8f8174)
-private val frost=Color(0xffd5f1ff)
 private val dust=Color(0xffb9a998)
 private val ember=Color(0xffff9a4a)
 
@@ -29,98 +27,6 @@ private val ember=Color(0xffff9a4a)
 @Composable fun orbitClock(pose:Float=21f):State<Float> = endlessClock(LocalCalm.current,pose)
 
 private val ink=Color(0xff1e1937)
-
-/** The colour of a body is the colour of its subject; the kind only adds a hint of rock, frost or dust. */
-fun surface(kind:Stop,tone:Color)=when(kind) {
-    Stop.SMALL->lerp(tone,rock,.12f)
-    Stop.ICE->lerp(tone,frost,.16f)
-    Stop.DWARF->lerp(tone,dust,.18f)
-    else->tone
-}
-
-/** A bold two-tone ring band, split into the half behind the planet and the half in front of it. */
-private fun DrawScope.ringBand(o:Offset,r:Float,tone:Color,tilt:Float,back:Boolean,alpha:Float) {
-    rotate(tilt,o) {
-        for((k,w,c) in listOf(Triple(2.15f,.2f,lerp(tone,Color.White,.5f)),Triple(1.72f,.16f,lerp(tone,ink,.25f)))) {
-            val box=Size(2*k*r,2*k*r*.32f)
-            val corner=o-Offset(box.width/2,box.height/2)
-            drawArc(c.copy(.92f*alpha),if(back)180f else 0f,180f,false,corner,box,style=Stroke(w*r,cap=StrokeCap.Round))
-        }
-    }
-}
-
-/**
- * A body in the playful style of the game: a glossy toy ball in its subject colour with a hard-edged shadow on
- * the side away from its star ([light] points towards it), a rim light and a shine. Gas giants carry wavy bands
- * and a storm, ice giants a snow cap and a sparkle, rocky planets cartoon craters, dwarf planets a bright heart.
- */
-fun DrawScope.planet(o:Offset,r:Float,kind:Stop,tone:Color,light:Offset,rings:Boolean,spin:Float,seed:Int,alpha:Float=1f,halo:Boolean=true) {
-    val base=surface(kind,tone)
-    val deep=lerp(base,ink,.55f)
-    val bright=lerp(base,Color.White,.55f)
-    val tilt=-22f+(seed%7)*6f
-    if(rings)ringBand(o,r,base,tilt,true,alpha)
-    if(halo)drawCircle(base.copy(.2f*alpha),r*1.5f,o)
-    drawCircle(base,r,o,alpha)
-    val disk=Path().apply { addOval(Rect(o,r)) }
-    clipPath(disk) {
-        val rand=Random(seed)
-        when(kind) {
-            Stop.BIG->rotate(tilt,o) {
-                // Wavy bands drift slowly around the giant.
-                for(i in -3..3) {
-                    val y=o.y+i*r*.3f
-                    val wave=Path().apply {
-                        moveTo(o.x-r*1.2f,y)
-                        var x=-1.2f
-                        while(x<1.2f) {
-                            val nx=x+.3f
-                            quadraticTo(o.x+(x+.15f)*r,y+(if(((x*10).toInt()+i).mod(2)==0)1 else -1)*r*.07f,o.x+nx*r,y)
-                            x=nx
-                        }
-                    }
-                    drawPath(wave,(if(i%2==0)bright else deep).copy(.5f*alpha),style=Stroke(r*(.1f+.04f*((i+seed).mod(3)))))
-                }
-                val x=o.x+(((spin+seed*.37f)%1f)*2.8f-1.4f)*r
-                drawOval(lerp(base,if(halo)ember else Color.White,if(halo).55f else .3f).copy(.9f*alpha),Offset(x-r*.26f,o.y+r*.16f),Size(r*.52f,r*.28f))
-                drawOval(bright.copy(.7f*alpha),Offset(x-r*.26f,o.y+r*.16f),Size(r*.52f,r*.28f),style=Stroke(r*.05f))
-            }
-            Stop.ICE->{
-                rotate(tilt,o) { for(i in -1..1)drawRect(Color.White.copy(.16f*alpha),Offset(o.x-r,o.y+i*r*.44f-r*.05f),Size(2*r,r*.1f)) }
-                drawOval(Color.White.copy(.85f*alpha),Offset(o.x-r*.55f,o.y-r*1.1f),Size(r*1.1f,r*.52f))
-            }
-            Stop.SMALL->repeat(3) {
-                val c=o+Offset((rand.nextFloat()-.5f)*r*1.1f,(rand.nextFloat()-.5f)*r*1.1f)
-                val s=r*(.14f+rand.nextFloat()*.1f)
-                drawCircle(deep.copy(.55f*alpha),s,c)
-                drawArc(bright.copy(.8f*alpha),200f,140f,false,c-Offset(s,s),Size(2*s,2*s),style=Stroke(s*.32f,cap=StrokeCap.Round))
-            }
-            else->{
-                // A bright heart-shaped plain, the way the dwarf planets of picture books look.
-                val h=r*.34f
-                val c=o+Offset(r*.12f,r*.1f)
-                drawPath(Path().apply {
-                    moveTo(c.x,c.y+h*.9f)
-                    cubicTo(c.x-h*1.4f,c.y,c.x-h*.6f,c.y-h,c.x,c.y-h*.35f)
-                    cubicTo(c.x+h*.6f,c.y-h,c.x+h*1.4f,c.y,c.x,c.y+h*.9f)
-                    close()
-                },bright.copy(.85f*alpha))
-                repeat(4) { drawCircle(deep.copy(.4f*alpha),r*.07f,o+Offset((rand.nextFloat()-.5f)*r*1.4f,(rand.nextFloat()-.5f)*r*1.4f)) }
-            }
-        }
-        // Cartoon shading: a hard edge between day and night instead of a soft gradient.
-        val day=Path().apply { addOval(Rect(o+light*r*.42f,r*1.08f)) }
-        clipPath(day,ClipOp.Difference) { drawRect(deep.copy(.62f*alpha),o-Offset(r,r),Size(2*r,2*r)) }
-    }
-    // Rim light on the day side, a thin outline, and a glossy shine.
-    val angle=Math.toDegrees(atan2(light.y,light.x).toDouble()).toFloat()
-    drawArc(bright.copy(.75f*alpha),angle-55f,110f,false,o-Offset(r*.9f,r*.9f),Size(r*1.8f,r*1.8f),style=Stroke(r*.12f,cap=StrokeCap.Round))
-    drawCircle(deep.copy(.7f*alpha),r,o,style=Stroke(max(1f,r*.07f)))
-    val shine=o+light*r*.5f
-    drawOval(Color.White.copy(.85f*alpha),shine-Offset(r*.2f,r*.12f),Size(r*.4f,r*.24f))
-    drawCircle(Color.White.copy(.9f*alpha),r*.07f,shine+Offset(r*.26f,r*.14f))
-    if(rings)ringBand(o,r,base,tilt,false,alpha)
-}
 
 /** A moon: a small glossy ball in a lighter shade of its planet's subject colour. */
 fun DrawScope.moon(p:Offset,s:Float,tone:Color,light:Offset,alpha:Float=1f) {
@@ -131,7 +37,7 @@ fun DrawScope.moon(p:Offset,s:Float,tone:Color,light:Offset,alpha:Float=1f) {
 
 /**
  * An unstable red supergiant: it breathes, boils and sheds shells of gas. Without its [core] only the shells and
- * the glow are drawn, for the rival's face to sit inside.
+ * the glow are drawn, for the sun itself to sit inside.
  */
 fun DrawScope.giant(o:Offset,r:Float,t:Float,alpha:Float=1f,core:Boolean=true) {
     val tone=Color(StarClass.SUPERGIANT.tone)
@@ -157,7 +63,7 @@ fun DrawScope.giant(o:Offset,r:Float,t:Float,alpha:Float=1f,core:Boolean=true) {
  * A black hole with its accretion disk. The far side of the disk is lensed over the shadow, the side turning
  * towards the viewer shines brighter.
  */
-fun DrawScope.hole(o:Offset,r:Float,t:Float,alpha:Float=1f,face:Boolean=true) {
+fun DrawScope.hole(o:Offset,r:Float,t:Float,alpha:Float=1f,face:Boolean=true,open:Float=1f) {
     val hot=Color(0xfffff1c9)
     val warm=Color(0xffffb259)
     drawCircle(Brush.radialGradient(listOf(warm.copy(.22f*alpha),Color(0xff7b5cff).copy(.08f*alpha),Color.Transparent),o,r*5f),r*5f,o)
@@ -182,14 +88,14 @@ fun DrawScope.hole(o:Offset,r:Float,t:Float,alpha:Float=1f,face:Boolean=true) {
         195f,150f,false,o-Offset(r*1.5f,r*1.42f),Size(r*3f,r*2.84f),style=Stroke(r*.26f,cap=StrokeCap.Round))
     drawCircle(Color.Black,r,o,alpha)
     drawCircle(hot.copy(.9f*alpha),r*1.04f,o,style=Stroke(r*.09f))
-    if(face) {
-        // The singularity watches from inside its shadow: two glowing eyes under stern brows, blinking now and then.
-        val open=if((t%7f)>6.8f).2f else 1f
-        for(side in listOf(-1f,1f)) {
-            val e=o+Offset(side*r*.36f,-r*.05f)
-            drawOval(Color(0xffb69cff).copy(.95f*alpha),e-Offset(r*.15f,r*.12f*open),Size(r*.3f,r*.24f*open))
-            drawLine(Color(0xffb69cff).copy(.8f*alpha),e+Offset(-side*r*.2f,-r*.28f),e+Offset(side*r*.18f,-r*.18f),r*.08f,StrokeCap.Round)
-        }
+    // Even here an Allgorithmus sleeps. Its eyes open with its colours.
+    if(face)for(side in listOf(-1f,1f)) {
+        val e=o+Offset(side*r*.36f,-r*.02f)
+        val eye=Color(0xffb69cff)
+        val box=Size(r*.38f,r*.30f)
+        if(open<.12f || (t%7f)>6.8f)drawArc(eye.copy(.9f*alpha),20f,140f,false,e-Offset(box.width/2,box.height*.6f),box,style=Stroke(r*.08f,cap=StrokeCap.Round))
+        else if(open>=1f)drawArc(eye.copy(alpha),200f,140f,false,e-Offset(box.width/2,box.height*.4f),box,style=Stroke(r*.09f,cap=StrokeCap.Round))
+        else drawOval(eye.copy(.95f*alpha),e-Offset(r*.13f,r*.15f*open),Size(r*.26f,r*.30f*open))
     }
     disk(false)
     drawArc(warm.copy(.35f*alpha),20f,140f,false,o-Offset(r*1.3f,r*1.2f),Size(r*2.6f,r*2.4f),style=Stroke(r*.08f))
@@ -200,11 +106,12 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
 /**
  * The system map: bodies on Kepler ellipses around the barycentre, seen slightly from above. Inner planets move
  * faster, eccentric dwarf planets speed up near their star, moons circle their planets. Tapping a body (or, at
- * the centre, a star) calls [select]. Everything is grey until it got its colours back; [tint] and [starTint] say how much. [chosen] is the highlighted target, [star] whether the centre is the goal.
+ * the centre, a star) calls [select]. Everything is grey until it got its colours back; [tint] and [starTint] say how much.
+ * [wake] is how far the works in the suns have started to turn again. [chosen] is the highlighted target, [star] whether the centre is the goal.
  */
 @Composable fun Orrery(sky:StarSystem,visited:List<Int>,chosen:Int,star:Boolean,select:(Int)->Unit,modifier:Modifier=Modifier,
                        rivals:List<Int> = emptyList(),pilot:Pilot=Pilot.LUNA,
-                       tint:(Int)->Float={ if(it in visited)1f else 0f },starTint:(Int)->Float={ 0f },flight:()->Float={0f}) {
+                       tint:(Int)->Float={ if(it in visited)1f else 0f },starTint:(Int)->Float={ 0f },wake:Float=0f,flight:()->Float={0f}) {
     val clock=orbitClock()
     val time by clock
     val fx=LocalSound.current
@@ -214,6 +121,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
     val glass=Night
     val measurer=rememberTextMeasurer()
     val vessel=remember { Vessel() }
+    val works=remember(sky) { List(3) { Clockwork(.4f+it) } }
     val motes=remember(sky) {
         val r=Random(sky.system*131+sky.bodies.size)
         if(sky.belt<=0f)emptyList() else List(120) { Mote(sky.belt*(.92f+r.nextFloat()*.16f),r.nextFloat()*TAU,.5f+r.nextFloat()*.9f,(r.nextFloat()-.5f)*.03f) }
@@ -311,24 +219,19 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         class Item(val depth:Float,val draw:()->Unit)
         val items=ArrayList<Item>()
         // The centre: one to three stars, the black hole or the dying giant.
-        // Every star is its rival: a face in the rival's subject colour, the glow of the star's spectral class.
-        fun face(i:Int)=rivals.getOrNull(i) ?: -1
+        // Every sun has its own Allgorithmus in the middle, and the glow of its spectral class.
+        fun face(i:Int)=rivals.getOrNull(i) ?: HEART_ID
         when(sky.center) {
-            Center.HOLE->items+=Item(0f) { revived(c,30.dp.toPx(),starTint(0),time,vessel) { hole(c,12.dp.toPx(),time) } }
+            Center.HOLE->items+=Item(0f) { revived(c,30.dp.toPx(),starTint(0),time,vessel,rest=.45f*wake) { hole(c,12.dp.toPx(),time,open=if(starTint(0)>=1f)1f else .3f*wake) } }
             Center.NOVA->items+=Item(0f) {
-                revived(c,28.dp.toPx(),starTint(0),time,vessel) {
-                    giant(c,20.dp.toPx(),time,core=false)
-                    boss(c,21.dp.toPx(),face(0),spin=time/40f,blink=(time%6f)>5.85f)
-                }
+                colourless(Rect(c,70.dp.toPx()),.25f+.5f*wake) { giant(c,20.dp.toPx(),time,core=false) }
+                sunny(c,20.dp.toPx(),face(0),wake,starTint(0),time,works[0].run(time,pace(wake,starTint(0))),vessel,cog=.72f)
             }
             else->sky.stars.forEachIndexed { i,cls->
                 val o=starAt[i]
                 val r=18.dp.toPx()*(.75f+.25f*cls.size)*(if(sky.stars.size>1).78f else 1f)
-                items+=Item(stars[i].depth) {
-                    revived(o,r,starTint(i),time,vessel) {
-                        boss(o,r,face(i),spin=time/(36f+i*7f),blink=((time+i*2.3f)%6f)>5.85f,glow=Color(cls.tone))
-                    }
-                }
+                val turn=works[i].run(time,pace(wake,starTint(i)))
+                items+=Item(stars[i].depth) { sunny(o,r,face(i),wake,starTint(i),time+i*2.3f,turn,vessel,glow=Color(cls.tone),cog=.72f) }
             }
         }
         if(star && (sky.center==Center.HOLE || sky.center==Center.NOVA || sky.stars.size==1))
@@ -356,7 +259,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                 val moonSize=max(1.8.dp.toPx(),r*.2f)
                 val moonTone=lerp(ashen(tone),lerp(tone,milk,.45f),level)
                 for((p,d) in moons)if(d<0)moon(p,moonSize,lerp(moonTone,haze,.3f),light,.85f)
-                world(o,r,b.kind,tone,light,b.rings,time/(34f+b.size*12f),b.index*7+sky.system,level,time,vessel)
+                world(o,r,b.kind,tone,light,b.rings,time/(34f+b.size*12f),b.grain,level,time,vessel)
                 for((p,d) in moons)if(d>=0)moon(p,moonSize,moonTone,light)
                 if(!star && b.index==chosen) {
                     // The subject, not the name: it tells at a glance what this landing trains.
@@ -511,17 +414,17 @@ fun DrawScope.reticle(o:Offset,r:Float,color:Color,t:Float) {
             orbit.at(o,time)
         }
         for((p,d) in moons)if(d<0)moon(p,r*.15f,lerp(moonTone,haze,.3f),light,.85f)
-        world(o,r,body.kind,tone,light,body.rings,time/40f,body.index*7,level,time,vessel)
+        world(o,r,body.kind,tone,light,body.rings,time/40f,body.grain,level,time,vessel)
         for((p,d) in moons)if(d>=0)moon(p,r*.15f,moonTone,light)
     }
 }
 
 /** The singularity as an opponent. */
-@Composable fun HolePortrait(modifier:Modifier=Modifier,level:Float=1f) {
+@Composable fun HolePortrait(modifier:Modifier=Modifier,level:Float=1f,wake:Float=level) {
     val vessel=remember { Vessel() }
     val time by orbitClock()
     Canvas(modifier.semantics { contentDescription="Schwarzes Loch" }) {
-        revived(center,size.minDimension*.4f,level,time,vessel) { hole(center,size.minDimension*.15f,time) }
+        revived(center,size.minDimension*.4f,level,time,vessel,rest=.45f*wake) { hole(center,size.minDimension*.15f,time,open=if(level>=1f)1f else .3f*wake) }
     }
 }
 

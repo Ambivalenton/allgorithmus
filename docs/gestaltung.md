@@ -80,20 +80,20 @@ Kein Bildschirm soll scrollen müssen. Jede Ansicht ist für 390 × 844 dp gebau
 
 ## Module sind Speichermedien
 
-Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt dem, was das Modul bewirkt. Auf dem Etikett steht kein Name, sondern ein Zeichen (`Emblem`): Das große Zeichen sagt, was sich ändert, das kleine Abzeichen, wie.
+Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt dem, was das Modul bewirkt. Auf dem Etikett steht die genaue Zahl (`Readings.kt`): „+35“ mit Tropfen, „+4“ mit ×, „×2,5“, „+10/30“, wenn es auf die Karte ankommt. Sie folgt dem Spielstand, und beim Ändern schwillt sie kurz an. `VoyageTest.theNumbersOnAModuleAreTheOnesItScoresWith` vergleicht sie mit der Wertung. Das Zeichen der Modulart (`Emblem`) füllt sehr blass von oben rechts den größten Teil der Blase.
 
 | Wirkung | Form | Zeichen |
 |---|---|---|
 | Farbe | Speicherkarte | Tropfen mit + |
 | Multiplikator + | Micro-Speicherkarte | × mit + |
-| Multiplikator × | Scheibe | × mit × |
+| Multiplikator × | Scheibe, Zahl in der Mitte | × mit × |
 | Wirtschaft | Stick | Funken-Münze |
 | Regelbrecher | Diskette | Schild |
 | Wachstum | Festplatte | steigende Balken |
 
 - **Farbe:** Sie zeigt nur die Seltenheit: Silber, Blau, Violett, Gold.
 - **Besondere Ausführungen** haben je einen eigenen Schimmer in der Farbe der Seltenheit (`sheen`): Chrom spiegelt einen Horizont, Nebel zieht in Wolken mit Sternen, Polarlicht fällt in feinen Schleiern, Antimaterie ist schwarz mit Ringen, die nach innen laufen. Seltene, sehr seltene und legendäre Module haben auch ohne Ausführung ein eigenes Muster.
-- **Aufwertung:** Um das Medium wächst ein Lichtring, je Stufe ein Bogen, dazu die Zahl.
+- **Aufwertung:** Um das Medium wächst ein Lichtring, je Stufe ein Bogen. Die Zahl auf dem Etikett enthält die Aufwertung schon, die Stufe steht in der Blase.
 - **Name:** In Texten heißen Module „Taschenrechner-Modul“, „Kritischer-Pfad-Modul“. Die Form wird nie genannt.
 - Alle Medien füllen dieselbe Kachel (62 × 84 dp). Die Haut ist nur sehr leicht flüssig: Der Rand atmet kaum, wölbt sich zum Finger, ein Tipp lässt das Medium kurz nachschwingen. Licht zieht langsam über die Oberfläche.
 - Freie Plätze sind dezente, gestrichelte Kreise, die ebenso leicht atmen und dem Finger nachgeben.
@@ -109,21 +109,43 @@ Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen unte
 ## Kampfbühne
 
 Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem die Rakete gelandet ist (`Stage.kt`):
-- **Fester Platz:** Planet, Figur und Zahlen hängen nur von der Bildschirmgröße ab (`StageFrame`), nie von der gewählten Karte. Die Beschreibung unter der Hand hat immer eine Zeile für das Thema und zwei für den Hinweis. Module, Zitat und Tipps sammeln sich am unteren Rand und dürfen nur den auslaufenden Planeten verdecken.
-- **Die Mitte gehört dem Punktestand:** links der Kreis, genau in der Bildschirmmitte groß die erreichten Punkte, darunter in Honig das Ziel mit der karierten Zielflagge, dann die übrigen Versuche als Tropfen. Die Zeilen sind in dp bemessen, damit bei großer Schrift nichts abgeschnitten wird. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
+- **Fester Platz:** Planet, Figur und Zahlen hängen nur von der Bildschirmgröße ab (`StageFrame`), nie von der gewählten Karte. Die Beschreibung unter der Hand hat immer eine Zeile für das Thema und zwei für den Hinweis. Module und Werkzeuge sammeln sich am unteren Rand und dürfen nur den auslaufenden Planeten verdecken.
+- **Die Mitte gehört dem Punktestand:** in der oberen Hälfte des Planeten groß die erreichten Punkte, in der unteren in Honig das Ziel mit der karierten Zielflagge, beides leicht gewölbt, als wäre es aufgemalt (`Curved.kt`). Wie viele Versuche übrig sind, sagt die Figur. Die Größe richtet sich nach der Kugel, damit bei großer Schrift nichts abgeschnitten wird. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
 - **Gelandet:** Die Figur läuft oben auf dem Planeten, ihre Rakete steht auf den Flossen daneben. Wo Farbe ist, hinterlässt sie bunte Spuren. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
-- **Gasriese und Stern:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme, die Figur treibt an einem Kabel außerhalb der Rakete.
+- **Gasriese und Sonne:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme, die Figur treibt an einem Kabel außerhalb der Rakete.
 - **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur einen Regenbogen malen, mit Farbtropfen jonglieren, winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
 - **Reaktionen:** Freude und Enttäuschung haben je mehrere Varianten, die sich abwechseln. Antippen bringt jedes Mal etwas anderes, beim vierten Mal die eigene Nummer. Wird eine andere Karte gewählt, schaut die Figur kurz zur Hand.
 - **Die Fähigkeit ist zu sehen:** Lunas Schild ist eine dünne Blase, die beim abgefangenen Fehler platzt. Bei den anderen leuchtet die Figur in ihrer Farbe auf, wenn ihre Fähigkeit gewirkt hat, und Karten, die davon profitieren, zeigen ihre Punkte in dieser Farbe.
-- **Der Planet ist die Anzeige:** Er hängt als ganze Kugel in der Mitte und ist am Anfang grau. Bei einer richtigen Antwort schickt die Figur einen Tropfen, der eintaucht, spritzt und den Pegel hebt (`Colours.kt`). Die Oberfläche besteht aus gekoppelten Federn: Sie schwappt, neigt sich mit dem Handy und beruhigt sich wieder. Jede Welt füllt sich auf ihre Art: Gasriesen mit Strömen und Wirbelsturm, Eiswelten mit Polarlichtern, Zwergplaneten mit schlagendem Herzen, Gesteinsplaneten mit leuchtenden Becken und Flüssen, Sterne mit Regenbogenkranz.
+- **Der Planet ist die Anzeige:** Er hängt als ganze Kugel in der Mitte und ist am Anfang grau. Bei einer richtigen Antwort schickt die Figur einen Tropfen, der eintaucht, spritzt und den Pegel hebt (`Colours.kt`). Die Farbe ist zäh wie Öl: Beim Neigen läuft oben eine Welle, darunter bewegt sich fast nichts. Unter dem Pegel liegt die echte Oberfläche des Planeten in Farbe, darüber dieselbe in Grau.
 - **Licht und Haptik beim Füllen:** Der Einschlag gibt einen Lichtblitz und Strahlen, der steigende Pegel immer kräftigere Ticks, das volle Rund zwei Lichtringe und einen schweren Schlag. Das ist die eine Stelle, an der etwas leuchten darf. Mit **Bewegung reduzieren** springt der Pegel ohne Schwappen auf seinen Stand.
-- **Punkte auf dem Planeten:** Punkte, Ziel und Versuche stehen genau in der Mitte, in jedem Design hell auf einem dunklen Lesekern.
+- **Große Zahlen:** bis 999.999 ausgeschrieben, dann Mio., Mrd., Bio., Brd., Trill., danach wissenschaftlich, etwa 3,4 × 10²¹ (`worldly`). Es wird immer abgerundet.
 - Mit **Bewegung reduzieren** steht alles still: Figur in Ruhe, Tropfen sofort in seiner Größe.
 
-## Rivalen
+## Sprechblasen
 
-Alle Rivalen sind dieselbe Art Wesen: ein Stern in der Farbe seines Fachs mit Visier, grimmigem Blick (sie lächeln erst, wenn sie ihre Farben zurückhaben) und dem Zeichen seines Berufs auf der Stirn. Unterschieden werden sie in `Bosses.kt` durch fünf Dinge: Strahlenkranz (acht Formen), Oberfläche, Blick, Mund und ein Stück, das zum Namen passt, etwa Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake oder Bärenohren für den Abschreibär. Keine zwei haben dieselbe Mischung. Das Zeichen auf der Stirn bleibt immer frei. Die Prüfungskommission behält ihr Gesicht mit Ring.
+Auf jedem Planeten und vor jeder Sonne spricht die Figur (`Speech.kt`, Texte in `Lines.kt`):
+- **Form:** derselbe flüssige Tropfen wie die Knöpfe, aber hell: Papierweiß mit pastelligen Wolken in den Farben von Figur und Fach, dunkle Schrift, weicher Schatten. Der Zipfel fließt aus der Haut, zeigt zum Kopf und folgt der Figur beim Laufen. Jeder neue Satz schickt eine Welle durch den Rand.
+- **Platz:** links neben der Figur, unter dem Namen des Planeten (`StageFrame.speech`). Auf sehr kleinen Bildschirmen nimmt die Blase den Platz des Namens ein und geht zwischendurch wieder.
+- **Ablauf:** Begrüßung oder Reaktion auf die Antwort, Besonderheit des Sterns, dann die übrigen Versuche. Danach wechseln sich Tipps und Sprüche ab, dazwischen kommen die Versuche in immer neuen Worten. Bleibt der Tisch liegen, ruht die Blase nach einer Weile bei den Versuchen.
+- **Antippen** von Figur oder Blase bringt abwechselnd einen Spruch und die Versuche.
+- **Tipps** stimmen immer für den Tisch, wie er gerade liegt: Serie, Siegel auf der Hand, Tausch, Werkzeuge, Fähigkeit der Figur.
+- Mit **Bewegung reduzieren** steht die Blase still und bleibt nach Reaktion und Versuchen stehen.
+
+**Neue Sätze** kommen in `Script`, höchstens 76 Zeichen, eine Zeile pro Satz. Was zählt, steht zwischen Sternchen und wird fett. `SpeechTest` prüft Länge, Wortschatz, Doppelte und ob jeder Satz in jede Blase passt.
+
+## Planeten
+
+Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`): Krater, Gebirge und Schluchten, Meere mit Wolken, Risse im Eis, ein großes Herz auf Zwergplaneten. Kleine Gasriesen haben gemalte Bänder, große bewegen sie langsam (`jets` in `Colours.kt`). Aufgeklebte Kugeln, Kreise oder Glanzpunkte gibt es nicht.
+- **Farben:** nur Verwandte der Fachfarbe (`family`), bei Rot etwa Rotorange und Weinrot. Sieben Töne, hell bis dunkel, damit die Struktur zu sehen ist. Der volle Regenbogen gehört allein den Sonnen (`spectrum`).
+- **Leistung:** Jede Karte wird einmal im Hintergrund gemalt und danach nur noch über die Kugel gezogen. Grau, blass und bunt sind eigene Karten.
+
+## Sonnen
+
+In der Mitte jeder Sonne sitzt ihr Allgorithmus (`Suns.kt`): ein Zahnrad mit Visier, darum ein Ablaufplan aus Start, Schritt, Entscheidung und Eingabe, durch den Lichtpunkte laufen. Zahnkranz, Gesicht, Zeichen und ein Stück, das zum Namen passt (Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake), unterscheiden die 31. Keine schaut böse.
+- **Schlafend:** alles grau, das Werk steht, die Augen sind zu.
+- **Unterwegs (`Voyage.wake`):** Mit jeder richtigen Antwort auf den Planeten läuft das Werk etwas schneller, und die Sonne bekommt vom ersten Planeten an blasse Pastellfarben. Auf dem Planeten ist sie klein in der Ferne zu sehen.
+- **Der letzte Schub:** An der Sonne steigen kräftige Farben wie auf einem Planeten.
+- **Das Finale (`Dawn.kt`):** Ist sie voll, fährt der Blick in einer einzigen Bewegung zurück, bis das ganze System zu sehen ist. Der Allgorithmus öffnet die Augen, die Sonne strahlt, und ihr Licht läuft als Ring nach außen. Jeder Planet leuchtet auf, wenn es ihn erreicht, mit einem spürbaren Tick. Ein Tipp überspringt, mit **Bewegung reduzieren** entfällt es.
 
 ## Raketen
 
@@ -184,6 +206,7 @@ Ein Ding hat überall denselben Namen. Neue Texte verwenden nur diese Wörter:
 |---|---|
 | Farbe × Multiplikator = Punkte | die einzige Rechnung im Spiel |
 | leuchtet, bunt | ein Planet oder Stern, der seine Farbe ganz oder zum Teil zurückhat |
+| Sonne, Allgorithmus, wecken, wach | die Mitte eines Systems und wer darin sitzt. Nie „Rivale“, „Gegner“ oder „besiegt“ |
 | richtige Antwort, Fehler | nie „Treffer“ |
 | Fragenart, Schwierigkeit | Art und Stufe einer Aufgabe |
 | Reise, Kampf, Versuch, Tausch | Ablauf vom Großen zum Kleinen („Versuch“, nicht „Zug“) |

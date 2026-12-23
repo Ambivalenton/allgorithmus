@@ -184,7 +184,7 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
             Sign("=");Token("+3",flare)
         }
         FluidDivider(seed=3)
-        HowRule(G.TARGET,Honey,"Ziel","Fülle den Planeten mit Farbe, bevor deine Versuche aufgebraucht sind. Sonst verlierst du ein Leben. Leuchten alle Planeten, wartet der Stern.") {
+        HowRule(G.TARGET,Honey,"Ziel","Fülle den Planeten mit Farbe, bevor deine Versuche aufgebraucht sind. Sonst verlierst du ein Leben. Leuchten alle Planeten, weckst du den Allgorithmus in der Sonne.") {
             val vessel=remember { Vessel() }
             val clock=LocalNebula.current
             Canvas(Modifier.size(150.dp,34.dp).clearAndSetSemantics {}) {

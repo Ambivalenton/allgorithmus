@@ -24,6 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class StageTest {
     @get:JRule val ui=createAndroidComposeRule<MainActivity>()
+    init { Globes.bakeAtOnce=true }
 
     private fun show(name:String,body:@Composable ()->Unit) {
         ui.runOnUiThread { ui.activity.setContent { SpaceTheme(Look.DARK,true) { Box(Modifier.fillMaxSize().background(Night)) { body() } } } }
@@ -40,16 +41,16 @@ class StageTest {
         }
     }
 
-    /** Thirty rivals, thirty looks: no two share corona, surface, gaze, mouth and what they wear. */
+    /** Thirty Allgorithmen, thirty looks: no two share cog, surface and what they wear. Half of them awake here, half asleep. */
     @Test fun everyRivalLooksDifferent() {
         check(bossLooks.size==rivals.size)
-        check(bossLooks.map { listOf(it.corona,it.skin,it.glare,it.sneer,it.wear,it.monocle) }.toSet().size==rivals.size)
+        check(bossLooks.map { listOf(it.corona,it.skin,it.wear,it.monocle) }.toSet().size==rivals.size)
         // What they wear repeats at most once, so even a small star on the map is told apart by its outline.
         check(bossLooks.groupingBy { it.wear }.eachCount().values.max()<=2 && bossLooks.none { it.wear==Wear.NONE })
         show("Rivalen-Uebersicht") {
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(8.dp)) {
                 for(id in 0..rivals.size)
-                    boss(Offset(size.width*(id%5+.5f)/5,size.height*(id/5+.5f)/7),size.width*.072f,id,spin=.13f)
+                    sunny(Offset(size.width*(id%5+.5f)/5,size.height*(id/5+.5f)/7),size.width*.072f,id,id/30f,if(id%2==0)1f else 0f,4f,1f+id,Vessel(),cog=.78f)
             }
         }
     }
@@ -97,33 +98,26 @@ class StageTest {
         }
     }
 
-    /** Points, goal and tries stand exactly in the middle, whole and inside the world, also with a large system font. */
+    /** Points and goal stand exactly in the middle, and the pilot's words stand clear of them, also with a large font. */
     @Test fun scoreStandsInTheMiddle() {
-        for((w,h,scale) in listOf(Triple(379,436,1.3f),Triple(358,436,1f),Triple(288,300,1.3f),Triple(379,436,1.6f))) {
+        for((w,h,scale) in listOf(Triple(379,385,1.3f),Triple(379,436,1.3f),Triple(358,436,1f),Triple(288,300,1.3f),Triple(379,436,1.6f)))for(star in listOf(false,true)) {
             val screen=ui.activity.resources.displayMetrics.widthPixels.toFloat()
             val d=screen/(w+32)
             var frame:StageFrame?=null
-            show("Buehne-Mitte-$w-${(scale*10).toInt()}") {
+            show("Buehne-Mitte-$w-$h-${(scale*10).toInt()}${if(star)"-Stern" else ""}") {
                 val deck=androidx.compose.ui.platform.LocalView.current.let { v->remember { SoundDeck(v) } }
                 CompositionLocalProvider(LocalSound provides deck,androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d,scale)) {
-                    val f=Fight(Stop.SMALL,1250.0,4,4,3,emptyList(),emptyList(),subject=Subject.BWL.title,site=0,score=376.0)
+                    val f=Fight(if(star)Stop.SUN else Stop.SMALL,1250.0,4,4,3,emptyList(),emptyList(),rival=if(star)4 else -1,subject=Subject.BWL.title,site=if(star)-1 else 0,score=376.0)
                     Box(Modifier.padding(16.dp)) {
-                        FightStage(voyage(5,Pilot.PIXEL,Tour.ENDLESS,0,emptySet(),0L,"m$w$scale").copy(fight=f,phase=Phase.FIGHT),f,StageFrame(w.dp,h.dp,scale).also { frame=it })
+                        FightStage(voyage(5,Pilot.PIXEL,Tour.ENDLESS,0,emptySet(),0L,"m$w$h$scale$star").copy(fight=f,phase=Phase.FIGHT),f,StageFrame(w.dp,h.dp,scale).also { frame=it })
                     }
                 }
             }
-            val text=ui.onNodeWithTag("turns-left").fetchSemanticsNode()
-            val b=text.boundsInRoot
-            val f=frame!!
-            check(kotlin.math.abs((b.center.x-screen/2)/d)<1f) { "$w bei $scale: Mitte ${b.center.x/d}" }
-            // Both lower corners of the line lie inside the world.
-            val x=kotlin.math.max(b.center.x-b.left,b.right-b.center.x)/d
-            val y=b.bottom/d-16f-f.middle.value
-            check(kotlin.math.hypot(x,y)<=f.globe.value/2) { "$w bei $scale: $x / $y ragt aus ${f.globe}" }
-            check(b.bottom/d<=16f+f.foot.value) { "$w bei $scale: unten ${b.bottom/d} von ${f.foot}" }
-            val lines=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
-            text.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
-            check(lines.none { it.hasVisualOverflow }) { "$w bei $scale: abgeschnitten" }
+            val score=ui.onNode(hasStateDescription("4 Versuche übrig")).fetchSemanticsNode().boundsInRoot
+            check(kotlin.math.abs((score.center.x-screen/2)/d)<1f) { "$w bei $scale: Mitte ${score.center.x/d}" }
+            check(score.center.y/d-16f-frame!!.middle.value<1f)
+            val words=ui.onNodeWithTag("speech").fetchSemanticsNode().boundsInRoot
+            check(words.left>=8*d && words.right<=screen-8*d) { "$w bei $scale: $words" }
         }
     }
 

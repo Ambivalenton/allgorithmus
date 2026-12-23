@@ -6,7 +6,7 @@ enum class Upgrade(val title:String,val price:Int,val text:String) {
 }
 
 /** Prices and steps are independent. Tenths keep e.g. 10 upgrades of ×0.1 exact. */
-internal enum class Boost { ENERGY, FOCUS, FACTOR, INCOME, PER_MODULE, PER_SWAP, PER_CARD, PER_TURN, PER_PLAY, PER_STACK, GROWTH, COPY }
+internal enum class Boost { ENERGY, FOCUS, FACTOR, INCOME, PER_MODULE, PER_SWAP, PER_CARD, PER_TURN, PER_PLAY, PER_STACK, GROWTH, COPY, SECONDS }
 internal data class Tuning(val stat:Boost,val tenths:Int) {
     fun extra(level:Long)=level.toDouble()*tenths/10
 }
@@ -20,18 +20,20 @@ internal val Owned.tuning:Tuning get()=when(key) {
     "reserve"->Tuning(Boost.PER_SWAP,10)
     "ergonomie"->Tuning(Boost.PER_TURN,20)
     "volumenlizenz"->Tuning(Boost.PER_MODULE,10)
+    "pufferzeit"->Tuning(Boost.SECONDS,50)
     "primaerschluessel","changemanagement","ticketsystem","sla"->Tuning(Boost.FOCUS,4)
     "pflichtenheft","stichprobe","kanban","nutzwertanalyse","matrixorganisation","farbtiefe"->Tuning(Boost.FOCUS,3)
     "vieraugen","fehlerkultur"->Tuning(Boost.FOCUS,5)
     "dailyscrum"->Tuning(Boost.PER_PLAY,1)
     "stapel"->Tuning(Boost.PER_STACK,20)
-    "schnittstelle"->Tuning(Boost.FACTOR,1)
-    "kritischerpfad","kiassistent"->Tuning(Boost.FACTOR,5)
+    "schnittstelle"->Tuning(Boost.FACTOR,2)
+    "kritischerpfad","kiassistent","rekursion"->Tuning(Boost.FACTOR,5)
+    "kaltstart"->Tuning(Boost.FACTOR,20)
     "zweifaktor","breakeven","netzwerkeffekt","bigdata","blockchain"->Tuning(Boost.FACTOR,1)
     "wiederanlauf","datensparsamkeit","pruefungsfieber","pruefungsamt"->Tuning(Boost.FACTOR,2)
     "raid1","digitalerzwilling"->Tuning(Boost.COPY,1)
-    "raid0","pareto","adakern"->Tuning(Boost.PER_CARD,5)
-    "tagesgeld","skonto","mengenrabatt","cloudabo","zinseszins","makeorbuy","leasing"->Tuning(Boost.INCOME,5)
+    "raid0","pareto","adakern","mehrkern","quantencomputer","hochverfuegbar","opensource"->Tuning(Boost.PER_CARD,5)
+    "tagesgeld","skonto","mengenrabatt","cloudabo","zinseszins","makeorbuy","leasing","monopol"->Tuning(Boost.INCOME,5)
     "crowdfunding","mahnwesen"->Tuning(Boost.INCOME,3)
     "homeoffice","backup","firewall","ueberstunden","zertifikat"->Tuning(Boost.PER_CARD,3)
     "loadbalancer"->Tuning(Boost.PER_SWAP,20)
@@ -55,11 +57,13 @@ internal fun Owned.upgradeValue(level:Long=upgrades):String {
         Boost.PER_SWAP->"+$n Farbe je übrigem Tausch"
         Boost.PER_CARD->"Multiplikator +$n"
         Boost.INCOME->"+$n Funken je Kampf"
+        Boost.SECONDS->"Fragenhagel +"+factorText(RUSH_EXTRA+bonus)+" Sekunden"
         Boost.COPY->"Kopie ×"+factorText(1+bonus)
         Boost.FACTOR->when(key) {
-            "zweifaktor","breakeven"->"Multiplikator ×"+factorText(2+bonus)
+            "zweifaktor","breakeven","schnittstelle"->"Multiplikator ×"+factorText(2+bonus)
             "kritischerpfad","kiassistent","pruefungsamt"->"Multiplikator ×"+factorText(3+bonus)
-            "schnittstelle","wiederanlauf"->"Multiplikator ×"+factorText(1.6+bonus)
+            "wiederanlauf"->"Multiplikator ×"+factorText(2.5+bonus)
+            "kaltstart"->"Multiplikator ×"+factorText(10+bonus)
             else->"Multiplikator zusätzlich +$n"
         }
     }

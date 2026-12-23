@@ -17,59 +17,58 @@ import androidx.compose.ui.graphics.lerp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
 
 /*
- * What tells the rivals apart. All of them stay the same creature: a star with a visor, grim eyes and the crest of
- * its trade on the forehead. Each has its own mix of corona, surface, gaze and mouth and wears one thing that goes
- * with its name. Everything is drawn in the 100-unit box of [boss].
+ * What tells the Allgorithmen of the suns apart. All of them are the same creature: a face behind a visor in the cog
+ * of its works, with the sign of its trade on the forehead. None of them is angry, they only fell asleep. Each has its
+ * own mix of cog and surface and wears one thing that goes with its name. Drawn in the 100-unit box of [allgorithmus].
  */
 
 internal enum class Corona { WAVES, FLAMES, RAYS, PETALS, GEAR, DROPS, DOUBLE, CRYSTAL }
 internal enum class Surface { PLAIN, BANDS, SPOTS, SHADE, RIM }
-internal enum class Glare { GRIM, SLIT, UNEVEN, LIDDED, SHARP }
-internal enum class Sneer { FLAT, FROWN, EDGE, ZIGZAG, FANG, SLANT }
 internal enum class Wear { NONE, TOPHAT, CROWN, ANTENNAS, ARMS, BUNS, CAP, TWIN, RINGS, TIARA, CURL, BOW, PENCIL, BALLS, BAND, EARS, FINS,
     PAPER, HEADSET, CORK, CAPTAIN, HALO, WIZARD, SCHOLAR, FEATHERS, MOUSTACHE, BERET, TIE }
 
-internal class BossLook(val corona:Corona,val skin:Surface,val glare:Glare,val sneer:Sneer,val wear:Wear,val monocle:Boolean=false)
+internal class BossLook(val corona:Corona,val skin:Surface,val wear:Wear,val monocle:Boolean=false)
 
 /** In the order of [rivals]. */
 internal val bossLooks=listOf(
-    BossLook(Corona.PETALS,Surface.RIM,Glare.LIDDED,Sneer.SLANT,Wear.TOPHAT,true),      // Graf Skonto
-    BossLook(Corona.CRYSTAL,Surface.PLAIN,Glare.UNEVEN,Sneer.FANG,Wear.CROWN),          // Wünschdirwas
-    BossLook(Corona.WAVES,Surface.SPOTS,Glare.UNEVEN,Sneer.ZIGZAG,Wear.ANTENNAS),       // Docktor Wackelkontakt
-    BossLook(Corona.DROPS,Surface.SPOTS,Glare.GRIM,Sneer.FROWN,Wear.ARMS),              // Lizenzkrake
-    BossLook(Corona.GEAR,Surface.BANDS,Glare.SHARP,Sneer.FLAT,Wear.BUNS),               // Sub-Netti
-    BossLook(Corona.DOUBLE,Surface.SHADE,Glare.LIDDED,Sneer.FLAT,Wear.MOUSTACHE),       // Lord Latenz
-    BossLook(Corona.WAVES,Surface.PLAIN,Glare.GRIM,Sneer.EDGE,Wear.CAP),                // Ticketoni
-    BossLook(Corona.PETALS,Surface.PLAIN,Glare.GRIM,Sneer.FROWN,Wear.TWIN),             // Doppelmoppel
-    BossLook(Corona.GEAR,Surface.RIM,Glare.GRIM,Sneer.EDGE,Wear.RINGS),                 // Jochen Join
-    BossLook(Corona.CRYSTAL,Surface.SHADE,Glare.SLIT,Sneer.FLAT,Wear.TIARA),            // Gräfin NULL
-    BossLook(Corona.FLAMES,Surface.PLAIN,Glare.GRIM,Sneer.SLANT,Wear.CURL),             // Komma Kalle
-    BossLook(Corona.PETALS,Surface.BANDS,Glare.UNEVEN,Sneer.FROWN,Wear.BOW),            // Schleifenheinz
-    BossLook(Corona.WAVES,Surface.RIM,Glare.SLIT,Sneer.EDGE,Wear.PENCIL),               // Frau Freigabe
-    BossLook(Corona.RAYS,Surface.BANDS,Glare.SHARP,Sneer.FANG,Wear.BALLS),              // Bilanzakrobatin
-    BossLook(Corona.FLAMES,Surface.SHADE,Glare.SLIT,Sneer.FANG,Wear.BAND),              // Rudi Rendite
-    BossLook(Corona.GEAR,Surface.PLAIN,Glare.LIDDED,Sneer.EDGE,Wear.BERET),             // Deckungsbeiträger
-    BossLook(Corona.FLAMES,Surface.SPOTS,Glare.GRIM,Sneer.FANG,Wear.EARS),              // Abschreibär
-    BossLook(Corona.DROPS,Surface.BANDS,Glare.SHARP,Sneer.SLANT,Wear.FINS),             // Leasingsirene
-    BossLook(Corona.GEAR,Surface.SHADE,Glare.UNEVEN,Sneer.ZIGZAG,Wear.PAPER),           // Faximilian
-    BossLook(Corona.DOUBLE,Surface.RIM,Glare.GRIM,Sneer.FLAT,Wear.HEADSET),             // Else ERP
-    BossLook(Corona.DROPS,Surface.SHADE,Glare.LIDDED,Sneer.FROWN,Wear.CORK),            // Flaschenhals
-    BossLook(Corona.WAVES,Surface.BANDS,Glare.SHARP,Sneer.EDGE,Wear.CAPTAIN),           // Käpt'n Kritischer Pfad
-    BossLook(Corona.PETALS,Surface.SPOTS,Glare.UNEVEN,Sneer.ZIGZAG,Wear.PENCIL),        // Frau Änderungswunsch
-    BossLook(Corona.DOUBLE,Surface.PLAIN,Glare.LIDDED,Sneer.ZIGZAG,Wear.HALO),          // Abnahmegeist
-    BossLook(Corona.CRYSTAL,Surface.SPOTS,Glare.SHARP,Sneer.SLANT,Wear.WIZARD),         // Abo-Kadabra
-    BossLook(Corona.RAYS,Surface.PLAIN,Glare.LIDDED,Sneer.FLAT,Wear.SCHOLAR),           // Professor Stichprobe
-    BossLook(Corona.FLAMES,Surface.RIM,Glare.SHARP,Sneer.EDGE,Wear.FEATHERS),           // Datenelster
-    BossLook(Corona.GEAR,Surface.BANDS,Glare.SLIT,Sneer.FROWN,Wear.MOUSTACHE,true),     // Baron Backup
-    BossLook(Corona.PETALS,Surface.SHADE,Glare.SHARP,Sneer.FANG,Wear.BERET),            // Tarif Tanja
-    BossLook(Corona.RAYS,Surface.RIM,Glare.SLIT,Sneer.EDGE,Wear.TIE)                    // Geschäftsführung
+    BossLook(Corona.PETALS,Surface.RIM,Wear.TOPHAT,true),      // Graf Skonto
+    BossLook(Corona.CRYSTAL,Surface.PLAIN,Wear.CROWN),          // Wünschdirwas
+    BossLook(Corona.WAVES,Surface.SPOTS,Wear.ANTENNAS),       // Docktor Wackelkontakt
+    BossLook(Corona.DROPS,Surface.SPOTS,Wear.ARMS),              // Lizenzkrake
+    BossLook(Corona.GEAR,Surface.BANDS,Wear.BUNS),               // Sub-Netti
+    BossLook(Corona.DOUBLE,Surface.SHADE,Wear.MOUSTACHE),       // Lord Latenz
+    BossLook(Corona.WAVES,Surface.PLAIN,Wear.CAP),                // Ticketoni
+    BossLook(Corona.PETALS,Surface.PLAIN,Wear.TWIN),             // Doppelmoppel
+    BossLook(Corona.GEAR,Surface.RIM,Wear.RINGS),                 // Jochen Join
+    BossLook(Corona.CRYSTAL,Surface.SHADE,Wear.TIARA),            // Gräfin NULL
+    BossLook(Corona.FLAMES,Surface.PLAIN,Wear.CURL),             // Komma Kalle
+    BossLook(Corona.PETALS,Surface.BANDS,Wear.BOW),            // Schleifenheinz
+    BossLook(Corona.WAVES,Surface.RIM,Wear.PENCIL),               // Frau Freigabe
+    BossLook(Corona.RAYS,Surface.BANDS,Wear.BALLS),              // Bilanzakrobatin
+    BossLook(Corona.FLAMES,Surface.SHADE,Wear.BAND),              // Rudi Rendite
+    BossLook(Corona.GEAR,Surface.PLAIN,Wear.BERET),             // Deckungsbeiträger
+    BossLook(Corona.FLAMES,Surface.SPOTS,Wear.EARS),              // Abschreibär
+    BossLook(Corona.DROPS,Surface.BANDS,Wear.FINS),             // Leasingsirene
+    BossLook(Corona.GEAR,Surface.SHADE,Wear.PAPER),           // Faximilian
+    BossLook(Corona.DOUBLE,Surface.RIM,Wear.HEADSET),             // Else ERP
+    BossLook(Corona.DROPS,Surface.SHADE,Wear.CORK),            // Flaschenhals
+    BossLook(Corona.WAVES,Surface.BANDS,Wear.CAPTAIN),           // Käpt'n Kritischer Pfad
+    BossLook(Corona.PETALS,Surface.SPOTS,Wear.PENCIL),        // Frau Änderungswunsch
+    BossLook(Corona.DOUBLE,Surface.PLAIN,Wear.HALO),          // Abnahmegeist
+    BossLook(Corona.CRYSTAL,Surface.SPOTS,Wear.WIZARD),         // Abo-Kadabra
+    BossLook(Corona.RAYS,Surface.PLAIN,Wear.SCHOLAR),           // Professor Stichprobe
+    BossLook(Corona.FLAMES,Surface.RIM,Wear.FEATHERS),           // Datenelster
+    BossLook(Corona.GEAR,Surface.BANDS,Wear.MOUSTACHE,true),     // Baron Backup
+    BossLook(Corona.PETALS,Surface.SHADE,Wear.BERET),            // Tarif Tanja
+    BossLook(Corona.RAYS,Surface.RIM,Wear.TIE)                    // Geschäftsführung
 )
 /** The examination board and anyone unknown keep the plain face. */
-private val plainLook=BossLook(Corona.WAVES,Surface.PLAIN,Glare.GRIM,Sneer.FLAT,Wear.NONE)
+private val plainLook=BossLook(Corona.WAVES,Surface.PLAIN,Wear.NONE)
 internal fun lookOf(id:Int)=bossLooks.getOrNull(id) ?: plainLook
 
 private val coronaPaths=HashMap<Int,Path>()
@@ -135,69 +134,32 @@ internal fun DrawScope.bossSkin(skin:Surface,color:Color) {
     }
 }
 
-private val visor=Path().apply { addOval(Rect(27f,47f,73f,64f)) }
-/** Both eyes with their heavy brows; [gaze] shifts them sideways. */
-internal fun DrawScope.bossEyes(glare:Glare,eye:Color,blink:Boolean,gaze:Float) {
+/** Asleep: two closed lids. The further [open], the more they lift, slowly and not quite together. */
+internal fun DrawScope.drowsyFace(open:Float,eye:Color,t:Float) {
+    val lift=(open*1.1f-.08f).coerceIn(0f,1f)
     for(i in 0..1) {
-        val side=if(i==0)1f else -1f
-        val c=Offset((if(i==0)39f else 61f)+gaze,56f)
-        // Eye-local coordinates: x grows towards the nose on both sides.
-        fun at(x:Float,y:Float)=Offset(c.x+side*x,c.y+y)
-        val (w,h)=when(glare) {
-            Glare.GRIM->6f to 9f
-            Glare.SLIT->10f to 5f
-            Glare.UNEVEN->if(i==0)8f to 10.5f else 5f to 7f
-            Glare.LIDDED->8f to 8.5f
-            Glare.SHARP->9f to 9f
+        val c=Offset(if(i==0)39f else 61f,56f)
+        val h=9.5f*(lift+.10f*lift*sin(t*.9f+i*.7f)).coerceIn(0f,1f)
+        if(h<1.6f)drawArc(eye,20f,140f,false,Offset(c.x-5.6f,c.y-4.2f),Size(11.2f,7.4f),style=line(2.6f))
+        else {
+            box(c.x-4.2f,c.y+4.6f-h,8.4f,h,min(4.2f,h/2),eye)
+            drawLine(eye,Offset(c.x-5.4f,c.y+4.2f-h),Offset(c.x+5.4f,c.y+4.2f-h),2.2f,StrokeCap.Round)
         }
-        if(blink)box(c.x-w/2,c.y-1f,w,2f,1f,eye)
-        else if(glare==Glare.SHARP)drawPath(Path().apply {
-            val a=at(-5f,-3.4f);val b=at(4.6f,1.4f);val d=at(-1f,4.8f);val e=at(-5.4f,1.6f)
-            moveTo(a.x,a.y);lineTo(b.x,b.y);quadraticTo(d.x,d.y,e.x,e.y);close()
-        },eye)
-        else box(c.x-w/2,c.y-h/2,w,h,minOf(w,h)/2,eye)
-        if(!blink && glare==Glare.LIDDED)drawCircle(artInk,1.7f,at(1.2f,1.4f))
-        // The top of each eye is cut off, steeper or flatter, with a brow along the cut.
-        val (outer,inner)=when(glare) {
-            Glare.GRIM->-6.6f to -1.8f
-            Glare.SLIT->-3.4f to -1f
-            Glare.UNEVEN->if(i==0)-6.4f to -3f else -5.2f to -.6f
-            Glare.LIDDED->-2.6f to -1f
-            Glare.SHARP->-6f to -.8f
-        }
-        val reach=if(glare==Glare.SLIT)6.4f else 5.2f
-        val p=at(-reach,outer);val q=at(reach,inner)
-        if(glare!=Glare.SHARP)clipPath(visor) {
-            drawPath(Path().apply { moveTo(p.x,40f);lineTo(q.x,40f);lineTo(q.x,q.y);lineTo(p.x,p.y);close() },artLoft)
-        }
-        drawLine(eye,p,q,if(glare==Glare.LIDDED)3.2f else if(glare==Glare.SLIT)2.2f else 2.7f,StrokeCap.Round)
     }
+    // A sleeper breathes through a small round mouth, someone who wakes up begins to smile.
+    if(lift<.12f)drawOval(artMilk.copy(.9f),Offset(48f,64.4f),Size(4f,2.6f+.9f*sin(t*1.1f)))
+    else drawPath(Path().apply { moveTo(46f,65f);quadraticTo(50f,65f+3.4f*lift,54f,65f) },artMilk,style=line(1.7f))
 }
 
-/** A star that has its colours back remembers how to laugh. */
+/** Awake, and glad about it. */
 internal fun DrawScope.gladFace(eye:Color) {
     for(x in listOf(39f,61f))drawArc(eye,200f,140f,false,Offset(x-5.6f,52f),Size(11.2f,9.5f),style=line(3f))
     drawPath(Path().apply { moveTo(44f,63.6f);quadraticTo(50f,65.2f,56f,63.6f);quadraticTo(50f,73f,44f,63.6f);close() },artMilk)
 }
 
-internal fun DrawScope.bossMouth(sneer:Sneer) {
-    val ink=artMilk
-    when(sneer) {
-        Sneer.FLAT->drawPath(Path().apply { moveTo(45f,67f);quadraticTo(50f,65f,55f,67f) },ink,style=line(1.75f))
-        Sneer.FROWN->drawArc(ink,200f,140f,false,Offset(44.5f,64.5f),Size(11f,7f),style=line(1.7f))
-        Sneer.EDGE->drawPath(Path().apply { moveTo(44.5f,67.7f);lineTo(47.5f,65.4f);lineTo(52.5f,65.4f);lineTo(55.5f,67.7f) },ink,style=line(1.6f))
-        Sneer.ZIGZAG->drawPath(Path().apply { moveTo(43.5f,67.4f);for(k in 1..5)lineTo(43.5f+2.6f*k,if(k%2==1)65.2f else 67.4f) },ink,style=line(1.5f))
-        Sneer.FANG->{
-            drawPath(Path().apply { moveTo(43.5f,65.2f);quadraticTo(50f,67.8f,56.5f,65.2f) },ink,style=line(1.6f))
-            drawPath(Path().apply { moveTo(45.8f,66.1f);lineTo(49f,66.7f);lineTo(47.6f,69.6f);close() },ink)
-        }
-        Sneer.SLANT->drawPath(Path().apply { moveTo(44.5f,67.4f);quadraticTo(50f,67.6f,55.8f,64.6f) },ink,style=line(1.75f))
-    }
-}
-
 private val gold=Color(0xffffcf6b)
 private val cloth=Color(0xff2b2547)
-/** Things behind the star: arms, ears and whatever reaches out from under the corona. */
+/** Things behind the cog: arms, ears and whatever reaches out from under it. */
 internal fun DrawScope.bossBack(look:BossLook,color:Color,phase:Float) {
     val dark=lerp(color,artInk,.38f)
     val sway=sin(phase*2*PI.toFloat())

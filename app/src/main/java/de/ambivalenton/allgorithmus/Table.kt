@@ -16,7 +16,9 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -101,10 +103,11 @@ fun fieldTitle(f:Int)=when(f) {
         },label="Funken") { Digit("$it",16,NebulaInk) }
     }
 }
-/** The bodies of the system as a row of tiny worlds: grey, half full or shining. The star closes the row. */
+/** The bodies of the system as a row of tiny worlds: grey, half full or shining. The sun closes the row. */
 @Composable internal fun WorldRow(v:Voyage,modifier:Modifier=Modifier) {
     val clock=LocalNebula.current
     val vessel=remember { Vessel() }
+    val works=remember { Clockwork() }
     val bodies=v.here.bodies
     val fight=v.fight
     fun level(i:Int)=if(fight!=null && fight.site==i)fight.tint else v.tintOf(i)
@@ -112,10 +115,11 @@ fun fieldTitle(f:Int)=when(f) {
         val t=clock.value
         val r=5.4.dp.toPx()
         for((i,b) in bodies.withIndex())
-            world(Offset(17.dp.toPx()*i+r+1.dp.toPx(),size.height/2),r,Stop.SMALL,b.subject.color,Offset(-.62f,-.78f),false,0f,b.index,level(b.index),t,vessel)
+            world(Offset(17.dp.toPx()*i+r+1.dp.toPx(),size.height/2),r,Stop.SMALL,b.subject.color,Offset(-.62f,-.78f),false,0f,b.grain,level(b.index),t,vessel)
         val o=Offset(17.dp.toPx()*bodies.size+r+2.dp.toPx(),size.height/2)
+        // The sun of the system closes the row: it gets a little faster and warmer with every right answer.
         val lit=if(v.stop>=2)fight?.tint ?: v.starTint() else 0f
-        star(o,r*1.35f,lerp(Ash,Color(0xffffc94a),lit))
+        sunny(o,r*1.12f,v.rivalAt(v.system),v.wake,lit,t,works.run(t,pace(v.wake,lit)),vessel,cog=.66f)
     }
 }
 /** The heads-up display of a run: menu, mode and system, hulls and funds. */
@@ -180,7 +184,7 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
         m.life>0->"noch ${m.life}" to Rose
         else->null
     }
-    MediumTile(d,modifier,off,m.edition,m.counter+m.bonus.values.sum(),status,m.upgrades)
+    MediumTile(d,modifier,off,m.edition,status,m.upgrades,remember(v,m) { v.readings(m) })
 }
 /** Modules act from left to right. Long press and drag to reorder; TalkBack offers the same as actions. */
 @Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,empty:Boolean=true) {
@@ -242,7 +246,15 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
 
 /** Opens a bubble that grows out of a module's medium. */
 fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Composable ()->Unit,content:@Composable ColumnScope.(close:()->Unit)->Unit) {
-    show(BubbleSpec(key,a.bounds,{ s,den-> mediumOutline(d.family.medium,s,den) },nebulaOf(rarityColor(d.rarity)),ghost,title,content))
+    show(BubbleSpec(key,a.bounds,{ s,den-> mediumOutline(d.family.medium,s,den) },nebulaOf(rarityColor(d.rarity)),ghost,title,
+        { k->
+            // The family's sign fills most of the window from the upper right corner, very pale and cut by the edge like the sign on a card.
+            val s=size.width*.92f
+            // One layer for the whole sign, so crossing strokes do not show through each other.
+            drawContext.canvas.saveLayer(Rect(Offset.Zero,size),Paint().apply { alpha=.15f*k })
+            withTransform({ translate(size.width-s*.84f,-s*.1f) }) { inset(0f,0f,size.width-s,size.height-s) { emblem(d.family,lerp(rarityColor(d.rarity),Color.White,.3f)) } }
+            drawContext.canvas.restore()
+        },content))
 }
 /** A small line above the text of a bubble, in the colour of what it describes. */
 @Composable fun BubbleLabel(s:String,color:Color) {
@@ -512,7 +524,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Action(if(v.orbits(b))"Anfliegen" else "Landen",vm.hasGame && !vm.busy,Iris,23){ go { vm.approach(b.index) } }
 }
 
-/** The centre: the rival of the chosen star, the singularity or the examination board. */
+/** The centre: the Allgorithmus of the chosen sun, the singularity or the examination board. */
 @Composable private fun StarCard(vm:Cabin,v:Voyage,go:(()->Unit)->Unit) {
     val rivals=v.rivalsAt(v.system)
     val rival=v.rivalAt(v.system)
@@ -520,17 +532,17 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val cls=v.star
     val exam=rival==COMMISSION_ID
     val hole=rival==SINGULARITY_ID
-    val tint=when { hole->Iris; exam->Honey; else->Rose }
+    val tint=when { hole->Iris; exam->Honey; else->Honey }
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line {
-            if(hole)HolePortrait(Modifier.size(58.dp),v.starTint()) else Sun(rival,Modifier.size(58.dp),boss.name,cls.takeIf { !exam },v.starTint())
+            if(hole)HolePortrait(Modifier.size(64.dp),v.starTint(),v.wake) else Sun(rival,Modifier.size(64.dp),boss.name,cls.takeIf { !exam },v.starTint(),v.wake)
             Column(Modifier.weight(1f)) {
-                Label(when { exam->"Prüfung"; hole->"Schwarzes Loch"; else->cls?.title ?: "Stern" },tint)
+                Label(when { exam->"Prüfung"; hole->"Schwarzes Loch"; else->cls?.title ?: "Sonne" },tint)
                 Title(boss.name,24)
             }
         }
         Copy(if(hole)"Du tippst alle Antworten selbst." else "Thema: ${boss.topic}",Milk,14)
-        Copy("„${boss.quote}“",Haze,13)
+        Copy("Murmelt im Schlaf: „${boss.quote}“",Haze,13)
         // Rules stay short: only their names as small drops. A tap explains what they do.
         val rules=v.rulesFor(rival)
         if(rules.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -547,7 +559,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             if(cls!=null && !exam)Readout(19,"Klasse",cls.letter,Color(cls.tone),Modifier.weight(1f))
         }
     }
-    Action("Herausfordern",vm.hasGame && !vm.busy,tint,23){ go { vm.enter() } }
+    Action("Wecken",vm.hasGame && !vm.busy,tint,23){ go { vm.enter() } }
 }
 
 /** The system map: the living orrery on top, the chosen target below. */
@@ -576,12 +588,14 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     // The sky takes the room the screen leaves: on a phone the whole map, target and landing key fit without scrolling.
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val viewport=maxHeight-22.dp
+    // The ground of the target is ready before the rocket gets there.
+    LaunchedEffect(target?.name) { target?.let { Globes.warm(it.kind,it.subject.color,it.grain) } }
     val rivals=v.rivalsAt(v.system)
     Screen(12) {
       SkyColumn(viewport,14.dp,200.dp,440.dp,above={
         VoyageBar(v){board=true}
-        AdaHint(s,v,"map","Gib jedem Planeten seine Farbe zurück. Erst dann kommt der Stern.",vm)
-        if(centre && rivals.size>1)AdaHint(s,v,"suns","Wähle deinen Rivalen.",vm)
+        AdaHint(s,v,"map","Gib jedem Planeten seine Farbe zurück. Mit jeder richtigen Antwort läuft der Allgorithmus in der Sonne wieder an.",vm)
+        if(centre && rivals.size>1)AdaHint(s,v,"suns","Wähle die Sonne, die du weckst.",vm)
         // The caption sits above the sky, never on it: no orbit can run behind the text.
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {},verticalAlignment=Alignment.Bottom,
             horizontalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -597,9 +611,9 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
       },sky={
         // The sky runs from edge to edge, the arrow keys keep the margins of the screen.
         Box(Modifier.fillMaxWidth().bleed(20.dp)) {
-            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals,v.pilot,v::tintOf,v::starTint) { flight.value }
+            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals,v.pilot,v::tintOf,v::starTint,v.wake) { flight.value }
             Box(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
-            if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Stern",
+            if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Sonne",
                 { Color(sky.stars[it].tone) },Modifier.align(Alignment.BottomCenter)) { if(!vm.busy && !flight.isRunning)vm.select(it) }
             else if(target!=null && open.size>1)MapArrows(open.indexOfFirst { it.index==target.index }.coerceAtLeast(0),open.size,"Planet",
                 { open[it].subject.color },Modifier.align(Alignment.BottomCenter)) { if(!vm.busy && !flight.isRunning)vm.select(open[it].index) }
@@ -706,7 +720,6 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         else->f.hand.firstOrNull()?.uid ?: -1
     }
     if(board)Board(vm,v,{board=false})
-    val rival=rivalOf(f.rival)
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         VoyageBar(v){board=true}
         // The stage stands still at the top; what the table has to say gathers at the bottom, over the fading planet.
@@ -714,9 +727,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         val frame=StageFrame(maxWidth,maxHeight,LocalDensity.current.fontScale)
         val viewport=maxHeight
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-          StageColumn(viewport,frame.foot,{ FightStage(v,f,frame,selected) }) {
-            if(rival!=null && f.played.isEmpty() && !hinting(s,v,"table"))Copy("„${rival.quote}“",Haze,14)
-            AdaHint(s,v,"table","Fülle den Planeten mit Farbe, bis du das Ziel erreichst.",vm)
+          StageColumn(viewport,frame.foot,{ FightStage(v,f,frame,selected,guide=hinting(s,v,"table")) { vm.hint("table") } }) {
             // In a fight only the modules that act are shown; free slots matter in the shop.
             if(v.modules.isNotEmpty() || f.shields.isNotEmpty())Line {
                 Box(Modifier.weight(1f)) { if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false) }
@@ -742,15 +753,11 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                         // Always one line for the topic and two for the hint: the table must not jump from card to card.
                         BasicText(if(q.kind==Kind.RUSH)q.subject else q.topic,style=TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,lineHeight=19.sp),
                             maxLines=1,overflow=TextOverflow.Ellipsis,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(10.sp,15.sp,.5.sp))
-                        Text(if(card.seal!=Seal.NONE)card.seal.hint else if(q.kind==Kind.RUSH)q.prompt else q.subject,color=Haze,fontSize=12.5.sp,lineHeight=16.sp,minLines=2,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        Text(if(card.seal!=Seal.NONE)card.seal.hint else if(q.kind==Kind.RUSH)rushPrompt(v.rushSeconds) else q.subject,color=Haze,fontSize=12.5.sp,lineHeight=16.sp,minLines=2,maxLines=2,overflow=TextOverflow.Ellipsis)
                     }
                     if(v.ping && q.kind!=Kind.RUSH) {
                         val p=remember(card.uid,vm.mind) { vm.mind.forecast(q,System.currentTimeMillis(),card.format.typed).mix }
                         Pill("Ping · ${(p*100).roundToInt()} %",Sea)
-                    }
-                    Column(horizontalAlignment=Alignment.End) {
-                        Glyph(G.CARDS,Haze,Modifier.size(16.dp))
-                        Text("${f.draw.size}",color=Haze,style=numerals,fontSize=11.sp,fontWeight=FontWeight.Bold)
                     }
                 }
             }
@@ -777,11 +784,33 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val tint=if(o.won)1f else (o.score/o.target.coerceAtLeast(1.0)).coerceIn(0.0,KEPT).toFloat()
     // The world itself answers a win with light and touch; a loss gets the short double buzz of a miss.
     LaunchedEffect(v.id,v.system,o.won) { delay(260);if(!o.won)fx.answer(false) else if(f==null)fx.land(true) }
+    // A sun that has just woken up shows it first, over the whole screen and once.
+    val calm=LocalCalm.current
+    var dawn by rememberSaveable(v.id,v.system) { mutableStateOf(o.won && o.rival>=0 && f!=null && !calm) }
+    if(dawn && f!=null && !calm) {
+        val key=v.placeKey(f)
+        val from=remember(key) { lastShown(key).coerceAtMost(.8f) }
+        Dawn(v,f,from) { showFull(key);dawn=false }
+        return
+    }
     Screen {
-        if(f!=null)Aftermath(v,f,o.nova,Modifier.fillMaxWidth().bleed(20.dp).height(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.3f))
+        if(f!=null) {
+            val actor=remember { Actor() }
+            val height=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.3f
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                Aftermath(v,f,o.nova,Modifier.fillMaxWidth().bleed(20.dp).height(height),actor)
+                // The pilot has the last word, left above the world.
+                if(v.arena!=null) {
+                    val talk=rememberFarewell(v,f)
+                    SpeechBubble(talk,actor,DpRect(0.dp,0.dp,maxWidth/2+6.dp,height*.34f),pilotTint[v.pilot.ordinal],v.arena!!.subject.color,20.dp)
+                }
+            }
+        }
         Title(when {
             o.won && o.exam->"Prüfung bestanden!"
+            o.won && o.rival>=0->if(o.rival==SINGULARITY_ID)"$place erwacht!" else "$place ist wach!"
             o.won->"$place leuchtet wieder!"
+            o.rival>=0->"$place ist zu ${(tint*100).roundToInt()}\u00a0%\u00a0wach"
             else->"$place ist zu ${(tint*100).roundToInt()}\u00a0%\u00a0bunt"
         },28,if(o.won)Honey else Milk)
         Line(Modifier.semantics(mergeDescendants=true) { contentDescription="${number(o.score)} von ${number(o.target)} Punkten" }) {
@@ -791,7 +820,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
         if(o.nova)Copy("Die Supernova hat ihre Farben weit ins All getragen.",Milk)
         if(o.retry)Copy("Die Farbe bleibt. Du bekommst noch einen Versuch.",Milk)
-        if(o.backup)Line { Glyph(G.SHIELD,Sea); Copy("Dein Backup hat ein Leben gerettet.",Milk,modifier=Modifier.weight(1f)) }
+        if(o.backup)Line { Glyph(G.SHIELD,Sea); Copy("Ein Modul hat dein Leben gerettet.",Milk,modifier=Modifier.weight(1f)) }
         if(o.hull)Line { Glyph(7,Rose); Copy("Ein Leben verloren · noch ${v.hulls}",Milk,modifier=Modifier.weight(1f)) }
         o.prize?.let { prize->
             Line {
@@ -878,7 +907,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         VoyageBar(v){board=true}
         val deals=listOfNotNull(shop.upgradeNote.takeIf { it.isNotBlank() },if(shop.discount>0)"Alles ${shop.discount} Funken billiger" else null,
-            if(shop.skonto && shop.purchases==0)"Erster Kauf 3 Funken billiger" else null)
+            if(shop.skonto && shop.purchases==0)"Erster Kauf $SKONTO Funken billiger" else null)
         Squeeze(5,Modifier.weight(1f).fillMaxWidth().testTag("counter")) { level->
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(if(level>=3)8.dp else 10.dp)) {
                 if(level<2)Line {
@@ -965,7 +994,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val k=if(tight).68f else .8f
     val medium:@Composable ()->Unit={
         Box(Modifier.size(TileWidth*k,TileHeight*k),contentAlignment=Alignment.Center) {
-            MediumTile(d,Modifier.wrapContentSize(unbounded=true).scale(k),edition=o.edition)
+            MediumTile(d,Modifier.wrapContentSize(unbounded=true).scale(k),edition=o.edition,readings=remember(v,d) { v.readings(d) })
         }
     }
     val open={
