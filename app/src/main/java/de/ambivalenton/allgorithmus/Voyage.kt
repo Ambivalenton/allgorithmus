@@ -52,7 +52,7 @@ const val EXAM_EVERY=4
     NEW("Neu","Multiplikator +1. Ein Fehler beendet deine Serie nicht.")
 }
 @Serializable enum class Edition(val title:String,val effect:String) {
-    NONE("",""), CHROME("Chrom","+50 Energie"), NEBULA("Nebel","Multiplikator +10"), AURORA("Polarlicht","Multiplikator ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
+    NONE("",""), CHROME("Chrom","+50 Farbe"), NEBULA("Nebel","Multiplikator +10"), AURORA("Polarlicht","Multiplikator ×1,5"), ANTIMATTER("Antimaterie","+1 Modulplatz")
 }
 /** Landing sites and the star. Harder bodies pay more; the dwarf planet pays with a pack instead of sparks. */
 @Serializable enum class Stop(val title:String,val factor:Double,val reward:Int,val text:String) {
@@ -626,6 +626,9 @@ private fun effect(m:Owned,c:Ctx):Effect {
         "stapel"->Effect(e=12.0*c.stack)
         "schnittstelle"->if(c.f.played.lastOrNull()?.let { it.format.typed!=c.fmt.typed }==true)Effect(x=1.6) else NONE
         "reserve"->Effect(e=6.0*c.f.swaps)
+        "rgb"->Effect(e=15.0*v.coloured)
+        "corporatedesign"->if(v.here.bodies.getOrNull(c.f.site)?.subject?.title==c.q.subject)Effect(e=35.0) else NONE
+        "farbtiefe"->Effect(f=2.0*floor(4*(c.f.score/c.f.target).coerceIn(0.0,1.0)))
         "wiederanlauf"->if(c.f.played.lastOrNull()?.let { !it.correct && !it.skipped }==true)Effect(x=1.6) else NONE
         "ping"->if(c.forecast in 0.0..0.6)Effect(e=25.0) else NONE
         "kaufvertrag","werkvertrag","dienstvertrag"->{
@@ -721,7 +724,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     if(card.edition==Edition.NEBULA){x+=10;step("Nebel",StepKind.EDITION)}
     if(pilot==Pilot.NOVA && fmt.typed){x+=NOVA_TYPED;step("Nova · getippt",StepKind.BASE)}
     if(pilot==Pilot.BIT && card.traded){x+=BIT_TRADED;step("Bit · eingetauscht",StepKind.BASE)}
-    if(card.aided){e/=2;step("Tipp · Energie halbiert",StepKind.BASE)}
+    if(card.aided){e/=2;step("Tipp · Farbe halbiert",StepKind.BASE)}
     val base=e
     val correct=if(fmt==Format.FREE)points>=50 else points>=100
     val before=f.score

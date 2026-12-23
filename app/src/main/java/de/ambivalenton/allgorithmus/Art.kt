@@ -749,9 +749,11 @@ enum class Guide(val title:String,val role:String) { ADA("Ada","Bordintelligenz"
         }
         when(f) {
             Family.ENERGY->{
-                val bolt=Path().apply { moveTo(o.x+r*.2f,o.y-r*.95f);lineTo(o.x-r*.5f,o.y+r*.12f);lineTo(o.x-r*.02f,o.y+r*.12f)
-                    lineTo(o.x-r*.22f,o.y+r*.95f);lineTo(o.x+r*.52f,o.y-r*.18f);lineTo(o.x+r*.04f,o.y-r*.18f);close() }
-                drawPath(bolt,color)
+                // A drop of colour.
+                val bead=Path().apply { moveTo(o.x-r*.08f,o.y-r*.95f);cubicTo(o.x+r*.2f,o.y-r*.4f,o.x+r*.62f,o.y-r*.08f,o.x+r*.62f,o.y+r*.34f)
+                    cubicTo(o.x+r*.62f,o.y+r*.74f,o.x+r*.3f,o.y+r,o.x-r*.08f,o.y+r);cubicTo(o.x-r*.46f,o.y+r,o.x-r*.78f,o.y+r*.74f,o.x-r*.78f,o.y+r*.34f)
+                    cubicTo(o.x-r*.78f,o.y-r*.08f,o.x-r*.36f,o.y-r*.4f,o.x-r*.08f,o.y-r*.95f);close() }
+                drawPath(bead,color)
                 badge(true)
             }
             Family.FOCUS->{ times(Offset(o.x-r*.1f,o.y+r*.1f),r*.55f,heavy,color);badge(true) }

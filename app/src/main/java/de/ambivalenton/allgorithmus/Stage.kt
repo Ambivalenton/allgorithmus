@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -291,16 +292,19 @@ internal fun Voyage.placeKey(f:Fight)="${id}/${system}/${stop}/${f.site}/${f.riv
             contentDescription="Ziel ${number(f.score)} von ${number(f.target)}"
             progressBarRangeInfo=ProgressBarRangeInfo(f.tint,0f..1f)
         },contentAlignment=Alignment.Center) {
-            Score(f,key,frame)
+            Score(f,key,frame,!starFight)
         }
     }
 }
 
 /** The reached points large, the goal under them, then the moves left as liquid drops. */
-@Composable private fun Score(f:Fight,key:String,frame:StageFrame) {
+@Composable private fun Score(f:Fight,key:String,frame:StageFrame,inside:Boolean) {
     val calm=LocalCalm.current
     val done=f.score>=f.target
-    val honey=Honey
+    // Inside a world the numbers stand on liquid and stay light in every theme.
+    val honey=if(inside)Color(0xffffcf6b) else Honey
+    val milk=if(inside)NebulaInk else Milk
+    val shade=if(inside || Night.luminance()<.5f)ScoreShadow else null
     val from=remember(key) { shownPoints[key] ?: f.score }
     val run=remember(key,f.score) { Animatable(if(calm || (shownPoints[key] ?: f.score)==f.score)1f else 0f) }
     val base=remember(key,f.score) { shownPoints[key] ?: from }
@@ -322,26 +326,26 @@ internal fun Voyage.placeKey(f:Fight)="${id}/${system}/${stop}/${f.site}/${f.riv
         BasicText(number(base+(f.score-base)*run.value),Modifier.fillMaxWidth().graphicsLayer {
                 val k=1f+.12f*hop.value
                 scaleX=k;scaleY=k;transformOrigin=TransformOrigin(.5f,.6f)
-            },numerals.merge(TextStyle(color=if(done)honey else Milk,fontWeight=FontWeight.Bold,lineHeight=(frame.points*1.1f).text(),letterSpacing=(-.03f).em,textAlign=TextAlign.Center,shadow=ScoreShadow)),
+            },numerals.merge(TextStyle(color=if(done)honey else milk,fontWeight=FontWeight.Bold,lineHeight=(frame.points*1.1f).text(),letterSpacing=(-.03f).em,textAlign=TextAlign.Center,shadow=shade)),
             maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(10.dp.text(),frame.points.text(),.5.sp))
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
             Glyph(G.TARGET,honey,Modifier.size(frame.goal))
-            BasicText(short(f.target),Modifier.weight(1f,false),numerals.merge(TextStyle(color=honey,fontWeight=FontWeight.SemiBold,lineHeight=(frame.goal*1.2f).text(),shadow=ScoreShadow)),
+            BasicText(short(f.target),Modifier.weight(1f,false),numerals.merge(TextStyle(color=honey,fontWeight=FontWeight.SemiBold,lineHeight=(frame.goal*1.2f).text(),shadow=shade)),
                 maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(9.dp.text(),frame.goal.text(),.5.sp))
         }
-        Turns(f.turns,f.turnsMax,frame.compact,frame.label.text())
+        Turns(f.turns,f.turnsMax,frame.compact,frame.label.text(),milk,shade)
     }
 }
 
 /** Keeps the numbers readable whatever colour flows behind them. */
-private val ScoreShadow=androidx.compose.ui.graphics.Shadow(Color(0xe6060912),Offset(0f,1.5f),18f)
+internal val ScoreShadow=androidx.compose.ui.graphics.Shadow(Color(0xe6060912),Offset(0f,1.5f),18f)
 
 private val turnRed=Color(0xffff607b)
 private val turnGold=Color(0xffffc15a)
 private val turnGreen=Color(0xff52edaa)
 
 /** Slots drain from the right. The last move always occupies the red drop on the left. */
-@Composable private fun Turns(left:Int,total:Int,compact:Boolean,font:TextUnit) {
+@Composable private fun Turns(left:Int,total:Int,compact:Boolean,font:TextUnit,milk:Color,shade:androidx.compose.ui.graphics.Shadow?) {
     val clock=LocalNebula.current
     val haze=Haze
     val colors=remember(total) {
@@ -378,7 +382,7 @@ private val turnGreen=Color(0xff52edaa)
         }
     }
     BasicText(if(left==1)"1 Versuch übrig" else "$left Versuche übrig",Modifier.testTag("turns-left"),
-        TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,lineHeight=font*1.25f,shadow=ScoreShadow),
+        TextStyle(color=milk,fontFamily=Prose,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,lineHeight=font*1.25f,shadow=shade),
         maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(font*.6f,font,.5.sp))
 }
 
@@ -795,7 +799,7 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
             for((i,b) in v.here.bodies.withIndex()) {
                 val a=t*.22f+i*2f*PI.toFloat()/v.here.bodies.size
                 if((sin(a)>=0f)!=front)continue
-                val p=c+Offset(cos(a)*size.width*.38f,sin(a)*s*.72f)
+                val p=c+Offset(cos(a)*size.width*.38f,sin(a)*s*(if(front)1.02f else .62f))
                 val l=(c-p)/(c-p).getDistance().coerceAtLeast(1f)
                 world(p,s*(.15f+.09f*b.size)*(1f+.15f*sin(a)),b.kind,b.subject.color,l,b.rings,t/40f,b.index*7,v.tintOf(b.index),t,vessel)
             }

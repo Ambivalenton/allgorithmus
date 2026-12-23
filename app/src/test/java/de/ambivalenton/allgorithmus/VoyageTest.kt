@@ -397,7 +397,7 @@ class VoyageTest {
         check(miss.steps.indices.all { miss.thrustAt(it)==0.0 })
         // Energy and mixed module effects get their own tags, a loss shows a minus.
         check(stepChanges(Step("Auswahl",30.0,1.0,StepKind.BASE),Step("Niveau 2",45.0,1.0,StepKind.BASE))==listOf("+15" to false))
-        check(stepChanges(Step("Auswahl",45.0,1.0,StepKind.BASE),Step("Tipp · Energie halbiert",22.5,1.0,StepKind.BASE))==listOf("−22,5" to false))
+        check(stepChanges(Step("Auswahl",45.0,1.0,StepKind.BASE),Step("Tipp · Farbe halbiert",22.5,1.0,StepKind.BASE))==listOf("−22,5" to false))
         check(stepChanges(Step("A",30.0,4.0,StepKind.BASE),Step("Doppelt",80.0,10.5,StepKind.MODULE,times=1.5))==
             listOf("+50" to false,"+3" to true,"×1,5" to true))
     }
@@ -706,7 +706,7 @@ class VoyageTest {
         "adakern"->10.0; "pruefungsamt","pruefungsfieber"->9.0; "kanban","breakeven"->8.0
         "bigdata","blockchain","nutzwertanalyse"->7.0; "kritischerpfad","zweifaktor","netzwerkeffekt","raid0","raid1","digitalerzwilling","kaizen","retrospektive"->6.0
         "pflichtenheft"->if(v.has("lastenheft"))9.0 else 5.0; "lastenheft"->if(v.has("pflichtenheft"))8.0 else 4.0
-        "dailyscrum","sla","primaerschluessel","volumenlizenz","pareto","backup","cloudabo","zertifikat"->5.0
+        "dailyscrum","sla","primaerschluessel","volumenlizenz","pareto","farbtiefe","backup","cloudabo","zertifikat"->5.0
         "taschenrechner"->if(main==Format.NUMBER)6.0 else 1.0; "glossar"->if(main==Format.GAP)6.0 else 1.0
         "zehnfinger"->if(main==Format.TYPED)6.0 else 1.0; "checkliste","vieraugen"->if(main==Format.MULTI)6.0 else 1.0
         "paragrafenreiter"->if(main==Format.FREE)6.0 else 1.0

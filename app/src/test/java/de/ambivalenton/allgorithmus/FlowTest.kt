@@ -35,6 +35,8 @@ class FlowTest {
         ui.waitUntil(30000) {
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
             check(cabin.issue==null){cabin.issue!!}
+            // The story has a test of its own.
+            if(cabin.ready && !cabin.busy && cabin.story)cabin.storyTold()
             cabin.ready && !cabin.busy
         }
         ui.waitForIdle()
