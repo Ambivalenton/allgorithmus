@@ -72,17 +72,14 @@ Freie Android-App für Bus und Bahn. Sie verbindet deine Lieblingsorte zu einem 
 
 Handgeschriebenes HTML und CSS, ohne Build-Schritt, ohne Cookies und ohne Tracking. Die Seite folgt denselben Gestaltungsregeln wie die App ([docs/gestaltung.md](docs/gestaltung.md)): eine Schrift für Text und Titel, Monospace nur für Zahlen, Etiketten in normaler Schreibweise, kein Leuchten. Bewegt sind nur die Nebelknöpfe; beim Antippen läuft ein kleiner Lichtring vom Finger nach außen. Mit **Bewegung reduzieren** im System steht alles still.
 
-| Pfad | Inhalt |
+Die Website verteilt sich auf drei Repositorys, weil GitHub Pages `/allgorithmus/` und `/open-v/` aus den gleichnamigen Repositorys ausliefert:
+
+| Adresse | Quelle |
 | --- | --- |
-| `index.html` | Übersicht über beide Apps |
-| `apps/allgorithmus/` | Allgorithmus: Spielablauf, Lernkern, Quiz, Katalog, Download |
-| `apps/oepen-v/` | Öpen‑V: Netzplan, Planung, Reisebegleitung, Anzeigetafel |
-| `404.html` | Seite für Adressen, die ins Leere führen |
-| `site.css`, `site.js` | Gestaltung aller Seiten und der Lichtring der Nebelknöpfe |
-| `tools/stempel.py` | hängt an `site.css` und `site.js` in allen Seiten einen Inhaltsstempel an |
-| `assets/app/`, `assets/oepen-v/` | Bildschirmfotos aus den Apps. Die Allgorithmus-Bilder stammen aus den Aufnahmen des `FlowTest` (`app/build/screens/`), verkleinert auf 540 px Breite als WebP |
-| `assets/fonts/` | Atkinson Hyperlegible Next und Martian Mono unter der SIL Open Font License 1.1, Lizenztexte daneben |
+| [`/`](https://ambivalenton.github.io/) | Startseite, Impressum, Datenschutz, gemeinsames `site.css`, `site.js` und `assets/` im Repository [ambivalenton.github.io](https://github.com/Ambivalenton/ambivalenton.github.io) |
+| [`/allgorithmus/`](https://ambivalenton.github.io/allgorithmus/) | `index.html` in diesem Repository: Spielablauf, Lernkern, Quiz, Katalog, Download |
+| [`/open-v/`](https://ambivalenton.github.io/open-v/) | `docs/index.html` im Repository [open-v](https://github.com/Ambivalenton/open-v) |
 
-Zum lokalen Ansehen im Ordner über diesem Repository `python3 -m http.server` starten und `http://localhost:8000/allgorithmus/` öffnen. So stimmen auch die absoluten Pfade der 404-Seite, die wie bei GitHub Pages unter `/allgorithmus/` liegen.
+Hier liegen außerdem `404.html`, die Weiterleitungen der alten Adressen (`apps/…`, `impressum/`, `datenschutz/`) und die Bilder der Allgorithmus-Seite: `assets/app/` stammt aus den Aufnahmen des `FlowTest` (`app/build/screens/`), verkleinert auf 540 px Breite als WebP; `assets/live/` enthält die Grundbilder der bewegten Sternenkarte.
 
-Nach jeder Änderung an `site.css` oder `site.js` einmal `python3 tools/stempel.py` ausführen. Das Skript schreibt einen kurzen Prüfwert hinter beide Dateinamen (`site.css?v=…`). GitHub Pages lässt Browser Dateien zehn Minuten lang zwischenspeichern; ohne neuen Stempel kann neues HTML mit altem CSS zusammentreffen, und die Seite sieht dann kaputt aus.
+Zum lokalen Ansehen alle drei Repositorys nebeneinander auschecken und einen Ordner bauen, in dem `ambivalenton.github.io` die Wurzel ist, `allgorithmus/` auf dieses Repository und `open-v/` auf `open-v/docs` zeigt; darin `python3 -m http.server` starten. Nach jeder Änderung an `site.css` oder `site.js` im Repository ambivalenton.github.io `python3 tools/stempel.py ../allgorithmus ../open-v/docs` ausführen.
