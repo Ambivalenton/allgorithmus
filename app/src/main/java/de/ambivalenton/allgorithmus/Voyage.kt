@@ -58,7 +58,7 @@ const val EXAM_EVERY=4
 @Serializable enum class Stop(val title:String,val factor:Double,val reward:Int,val text:String) {
     SMALL("Gesteinsplanet",1.0,3,"Leicht"),
     BIG("Gasriese",1.5,5,"Schwer"),
-    SUN("Stern",2.0,5,"Rivale"),
+    SUN("Sonne",2.0,5,"Allgorithmus"),
     ICE("Eisriese",1.25,4,"Mittel"),
     DWARF("Zwergplanet",.6,0,"Leicht, bringt ein Paket")
 }
@@ -233,6 +233,15 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     fun tintOf(index:Int)=if(index in visited)1f else (tints[index] ?: 0.0).toFloat()
     /** How much colour the star of rival [n] has kept from a lost attempt. */
     fun starTint(n:Int=sun)=(tints[-1-n] ?: 0.0).toFloat()
+    /**
+     * How far the right answers on the planets have set the Allgorithmus in the sun going again, 0 to 1. It counts
+     * along during a fight, so every single right answer makes it a little faster.
+     */
+    val wake:Float get() {
+        val here=here.bodies
+        val live=fight?.takeIf { phase==Phase.FIGHT }
+        return here.sumOf { b->max(tintOf(b.index),if(live?.site==b.index)live.tint else 0f).toDouble() }.toFloat()/here.size
+    }
     /** Whether landing on [b] starts in its orbit: only while one of its moons is in reach. */
     fun orbits(b:Body)=b.moons.isNotEmpty() && b.index !in mooned
     /**
@@ -339,8 +348,8 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
         val pressure=.025*(kind.factor-1)+.06*(ease-1)+(if(comet>=1).035 else 0.0)
         return (.08+steady+late+pressure).coerceIn(.04,.86)
     }
-    /** Name of the current destination: the chosen body or the rival. */
-    fun destination()=when { stop>=2->rivalOf(rivalAt(system))?.name ?: "Stern"; arena!=null->arena!!.name; else->body().name }
+    /** Name of the current destination: the chosen body or the Allgorithmus of the sun. */
+    fun destination()=when { stop>=2->rivalOf(rivalAt(system))?.name ?: "Sonne"; arena!=null->arena!!.name; else->body().name }
     internal fun rng(salt:Int)=Random(seed*1_000_003L+system*7919L+stop*131L+fights*17L+nonce*31L+salt)
     fun moonFor():Moon {
         val options=Moon.entries.filter { it!=Moon.ECHO || revenge.isNotEmpty() }

@@ -9,10 +9,10 @@ import kotlin.random.Random
  * asteroid belt. The bodies are the landing sites of the system, the centre holds the rival.
  */
 enum class Center(val title:String,val text:String) {
-    SINGLE("Einzelstern","Ein Stern, eine Rivalin oder ein Rivale."),
-    BINARY("Doppelstern","Zwei Sterne umkreisen ihren gemeinsamen Schwerpunkt. Du wählst, wen du herausforderst."),
-    TRINARY("Dreifachstern","Ein enges Sternpaar und ein ferner Begleiter: drei mögliche Gegner."),
-    HOLE("Schwarzes Loch","Die Singularität: keine Antwortoptionen. Wer besteht, wählt ein legendäres Modul."),
+    SINGLE("Einzelstern","Eine Sonne, in der ein Allgorithmus schläft."),
+    BINARY("Doppelstern","Zwei Sonnen umkreisen ihren gemeinsamen Schwerpunkt. Du wählst, wen du weckst."),
+    TRINARY("Dreifachstern","Ein enges Sonnenpaar und eine ferne Begleiterin. Eine davon weckst du."),
+    HOLE("Schwarzes Loch","Eine Sonne, die in ihr eigenes Schweigen gestürzt ist: keine Antwortoptionen. Wer sie weckt, wählt ein legendäres Modul."),
     NOVA("Instabiler Überriese","Kurz vor der Supernova: Multiplikator ×2, aber die Uhr läuft doppelt so schnell.")
 }
 
@@ -41,6 +41,8 @@ data class Body(val index:Int,val kind:Stop,val subject:Subject,val name:String,
                 val rings:Boolean,val size:Float,val signal:Signal,val gloss:String="") {
     /** Kepler's third law: the period grows with the semi-major axis to the power of 1.5. */
     val period get()=ORBIT_SECONDS*orbit.pow(1.5f)
+    /** The seed of its ground, so a body looks the same from the map, from its orbit and when landed on. */
+    val grain get()=name.hashCode() and 0x3fff
 }
 
 /** [tongue] names the system and its bodies; [script] picks the glyphs when the tongue is drawn. */

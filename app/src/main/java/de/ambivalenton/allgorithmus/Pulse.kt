@@ -161,7 +161,7 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
         last=score
     }
     // The same colours that fill the world outside. The further the bar gets, the more of them show.
-    val hues=remember { paints(Stop.BIG,Color(0xff4fb8ff)) }
+    val hues=spectrum
     val fill=hues[((fraction*(hues.size-1)).roundToInt())]
     val track=Haze.copy(.18f)
     val gap=Night.copy(.4f)

@@ -101,10 +101,11 @@ fun fieldTitle(f:Int)=when(f) {
         },label="Funken") { Digit("$it",16,NebulaInk) }
     }
 }
-/** The bodies of the system as a row of tiny worlds: grey, half full or shining. The star closes the row. */
+/** The bodies of the system as a row of tiny worlds: grey, half full or shining. The sun closes the row. */
 @Composable internal fun WorldRow(v:Voyage,modifier:Modifier=Modifier) {
     val clock=LocalNebula.current
     val vessel=remember { Vessel() }
+    val works=remember { Clockwork() }
     val bodies=v.here.bodies
     val fight=v.fight
     fun level(i:Int)=if(fight!=null && fight.site==i)fight.tint else v.tintOf(i)
@@ -112,10 +113,11 @@ fun fieldTitle(f:Int)=when(f) {
         val t=clock.value
         val r=5.4.dp.toPx()
         for((i,b) in bodies.withIndex())
-            world(Offset(17.dp.toPx()*i+r+1.dp.toPx(),size.height/2),r,Stop.SMALL,b.subject.color,Offset(-.62f,-.78f),false,0f,b.index,level(b.index),t,vessel)
+            world(Offset(17.dp.toPx()*i+r+1.dp.toPx(),size.height/2),r,Stop.SMALL,b.subject.color,Offset(-.62f,-.78f),false,0f,b.grain,level(b.index),t,vessel)
         val o=Offset(17.dp.toPx()*bodies.size+r+2.dp.toPx(),size.height/2)
+        // The sun of the system closes the row: it gets a little faster and warmer with every right answer.
         val lit=if(v.stop>=2)fight?.tint ?: v.starTint() else 0f
-        star(o,r*1.35f,lerp(Ash,Color(0xffffc94a),lit))
+        sunny(o,r*1.12f,v.rivalAt(v.system),v.wake,lit,t,works.run(t,pace(v.wake,lit)),vessel,cog=.66f)
     }
 }
 /** The heads-up display of a run: menu, mode and system, hulls and funds. */
@@ -512,7 +514,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Action(if(v.orbits(b))"Anfliegen" else "Landen",vm.hasGame && !vm.busy,Iris,23){ go { vm.approach(b.index) } }
 }
 
-/** The centre: the rival of the chosen star, the singularity or the examination board. */
+/** The centre: the Allgorithmus of the chosen sun, the singularity or the examination board. */
 @Composable private fun StarCard(vm:Cabin,v:Voyage,go:(()->Unit)->Unit) {
     val rivals=v.rivalsAt(v.system)
     val rival=v.rivalAt(v.system)
@@ -520,17 +522,17 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val cls=v.star
     val exam=rival==COMMISSION_ID
     val hole=rival==SINGULARITY_ID
-    val tint=when { hole->Iris; exam->Honey; else->Rose }
+    val tint=when { hole->Iris; exam->Honey; else->Honey }
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Line {
-            if(hole)HolePortrait(Modifier.size(58.dp),v.starTint()) else Sun(rival,Modifier.size(58.dp),boss.name,cls.takeIf { !exam },v.starTint())
+            if(hole)HolePortrait(Modifier.size(64.dp),v.starTint(),v.wake) else Sun(rival,Modifier.size(64.dp),boss.name,cls.takeIf { !exam },v.starTint(),v.wake)
             Column(Modifier.weight(1f)) {
-                Label(when { exam->"Prüfung"; hole->"Schwarzes Loch"; else->cls?.title ?: "Stern" },tint)
+                Label(when { exam->"Prüfung"; hole->"Schwarzes Loch"; else->cls?.title ?: "Sonne" },tint)
                 Title(boss.name,24)
             }
         }
         Copy(if(hole)"Du tippst alle Antworten selbst." else "Thema: ${boss.topic}",Milk,14)
-        Copy("„${boss.quote}“",Haze,13)
+        Copy("Murmelt im Schlaf: „${boss.quote}“",Haze,13)
         // Rules stay short: only their names as small drops. A tap explains what they do.
         val rules=v.rulesFor(rival)
         if(rules.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -547,7 +549,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             if(cls!=null && !exam)Readout(19,"Klasse",cls.letter,Color(cls.tone),Modifier.weight(1f))
         }
     }
-    Action("Herausfordern",vm.hasGame && !vm.busy,tint,23){ go { vm.enter() } }
+    Action("Wecken",vm.hasGame && !vm.busy,tint,23){ go { vm.enter() } }
 }
 
 /** The system map: the living orrery on top, the chosen target below. */
@@ -576,12 +578,14 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     // The sky takes the room the screen leaves: on a phone the whole map, target and landing key fit without scrolling.
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val viewport=maxHeight-22.dp
+    // The ground of the target is ready before the rocket gets there.
+    LaunchedEffect(target?.name) { target?.let { Globes.warm(it.kind,it.subject.color,it.grain) } }
     val rivals=v.rivalsAt(v.system)
     Screen(12) {
       SkyColumn(viewport,14.dp,200.dp,440.dp,above={
         VoyageBar(v){board=true}
-        AdaHint(s,v,"map","Gib jedem Planeten seine Farbe zurück. Erst dann kommt der Stern.",vm)
-        if(centre && rivals.size>1)AdaHint(s,v,"suns","Wähle deinen Rivalen.",vm)
+        AdaHint(s,v,"map","Gib jedem Planeten seine Farbe zurück. Mit jeder richtigen Antwort läuft der Allgorithmus in der Sonne wieder an.",vm)
+        if(centre && rivals.size>1)AdaHint(s,v,"suns","Wähle die Sonne, die du weckst.",vm)
         // The caption sits above the sky, never on it: no orbit can run behind the text.
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {},verticalAlignment=Alignment.Bottom,
             horizontalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -597,9 +601,9 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
       },sky={
         // The sky runs from edge to edge, the arrow keys keep the margins of the screen.
         Box(Modifier.fillMaxWidth().bleed(20.dp)) {
-            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals,v.pilot,v::tintOf,v::starTint) { flight.value }
+            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals,v.pilot,v::tintOf,v::starTint,v.wake) { flight.value }
             Box(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
-            if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Stern",
+            if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Sonne",
                 { Color(sky.stars[it].tone) },Modifier.align(Alignment.BottomCenter)) { if(!vm.busy && !flight.isRunning)vm.select(it) }
             else if(target!=null && open.size>1)MapArrows(open.indexOfFirst { it.index==target.index }.coerceAtLeast(0),open.size,"Planet",
                 { open[it].subject.color },Modifier.align(Alignment.BottomCenter)) { if(!vm.busy && !flight.isRunning)vm.select(open[it].index) }
@@ -777,11 +781,22 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val tint=if(o.won)1f else (o.score/o.target.coerceAtLeast(1.0)).coerceIn(0.0,KEPT).toFloat()
     // The world itself answers a win with light and touch; a loss gets the short double buzz of a miss.
     LaunchedEffect(v.id,v.system,o.won) { delay(260);if(!o.won)fx.answer(false) else if(f==null)fx.land(true) }
+    // A sun that has just woken up shows it first, over the whole screen and once.
+    val calm=LocalCalm.current
+    var dawn by rememberSaveable(v.id,v.system) { mutableStateOf(o.won && o.rival>=0 && f!=null && !calm) }
+    if(dawn && f!=null && !calm) {
+        val key=v.placeKey(f)
+        val from=remember(key) { lastShown(key).coerceAtMost(.8f) }
+        Dawn(v,f,from) { showFull(key);dawn=false }
+        return
+    }
     Screen {
         if(f!=null)Aftermath(v,f,o.nova,Modifier.fillMaxWidth().bleed(20.dp).height(androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.3f))
         Title(when {
             o.won && o.exam->"Prüfung bestanden!"
+            o.won && o.rival>=0->if(o.rival==SINGULARITY_ID)"$place erwacht!" else "$place ist wach!"
             o.won->"$place leuchtet wieder!"
+            o.rival>=0->"$place ist zu ${(tint*100).roundToInt()}\u00a0%\u00a0wach"
             else->"$place ist zu ${(tint*100).roundToInt()}\u00a0%\u00a0bunt"
         },28,if(o.won)Honey else Milk)
         Line(Modifier.semantics(mergeDescendants=true) { contentDescription="${number(o.score)} von ${number(o.target)} Punkten" }) {

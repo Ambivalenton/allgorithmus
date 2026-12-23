@@ -51,13 +51,11 @@ fun number(v:BigInteger):String {
     else NumberFormat.getIntegerInstance(Locale.GERMANY).format(v)
 }
 fun number(x:Double)=number(thrust(x))
-/** Short form for tight spaces: 1,2 Tsd., 3,4 Mio. */
+/** Short form for tight spaces: 1,2 Tsd., 3,4 Mio. From a million on it is the form that stands on the worlds. */
 fun short(x:Double):String {
     val f=NumberFormat.getNumberInstance(Locale.GERMANY).apply { maximumFractionDigits=1 }
     return when {
-        x>=1e12->number(x)
-        x>=1e9->f.format(x/1e9)+" Mrd."
-        x>=1e6->f.format(x/1e6)+" Mio."
+        x>=1e6->worldly(x)
         x>=1e4->f.format(x/1e3)+" Tsd."
         else->number(x)
     }

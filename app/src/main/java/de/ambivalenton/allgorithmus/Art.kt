@@ -92,6 +92,8 @@ private fun patch(path:Path,x0:Float,x1:Float,y0:Float,y1:Float) {
     path.close()
 }
 private val flagRim=Path().also { patch(it,0f,1f,0f,1f) }
+internal val flagFields get()=flagChecks
+internal val flagOutline by lazy { Path().apply { addPath(flagRim);moveTo(4f,2.5f);lineTo(4f,22.5f) } }
 private val flagChecks=Path().also { for(c in 0..3)for(r in 0..2)if((c+r)%2==0)patch(it,c/4f,(c+1)/4f,r/3f,(r+1)/3f) }
 object G {
     const val SWAP=29; const val SHIELD=30; const val COIN=31; const val CARDS=32; const val TIME=33; const val FLAG=34
@@ -825,47 +827,12 @@ fun rivalColor(id:Int):Color=when(id) {
     else->rivalOf(id)?.subject?.color ?: artpalette[(id+2).mod(6)]
 }
 
-/**
- * A rival as a star with a face: corona in its subject colour, visor, grim eyes and its crest on the forehead. With its colours back it is [glad]. What
- * tells the rivals apart (corona, surface, gaze, mouth and what they wear) is in Bosses.kt. The examination board sits inside a dark ring. [r] is the radius of the corona,
- * [spin] turns it (one unit is a full turn), [blink] closes the eyes for a moment, [glow] lights the sky behind it.
- */
-fun DrawScope.boss(o:Offset,r:Float,id:Int,color:Color=rivalColor(id),spin:Float=0f,blink:Boolean=false,glow:Color?=null,glad:Boolean=false) {
-    if(glow!=null)drawCircle(Brush.radialGradient(listOf(glow.copy(.42f),glow.copy(.12f),Color.Transparent),o,r*2.3f),r*2.3f,o)
-    val k=r/46f
-    translate(o.x-50f*k,o.y-50f*k) {
-        scale(k,Offset.Zero) {
-            val c=Offset(50f,50f)
-            if(id==COMMISSION_ID) {
-                drawCircle(Color.Black,55f,c)
-                rotate(-25f,c){drawOval(artHoney,Offset(-16f,41f),Size(132f,18f),style=Stroke(4f))}
-            }
-            val look=lookOf(id)
-            bossBack(look,color,spin)
-            if(look.corona==Corona.DOUBLE)rotate(-spin*360+18f,c) { scale(1.09f,c) { drawPath(coronaOf(id),color.copy(.42f)) } }
-            rotate(spin*360,c){drawPath(coronaOf(id),color)}
-            drawCircle(lerp(color,artMilk,.32f),34f,c)
-            bossSkin(look.skin,color)
-            ellipse(19f,42f,62f,32f,artMilk)
-            ellipse(22f,45f,56f,26f,artInk)
-            ellipse(27f,47f,46f,17f,artLoft)
-            drawArc(artMilk.copy(.55f),205f,45f,false,Offset(27f,47f),Size(46f,17f),style=roundStroke(1.7f))
-            // Rivals look grim and keep an eye on the pilot, first to one side, then to the other.
-            if(glad)gladFace(lerp(color,artMilk,.32f)) else bossEyes(look.glare,lerp(color,artMilk,.32f),blink,1.6f*sin(spin*4*PI.toFloat()))
-            translate(38f,18f) { drawPath(crests[id.coerceIn(0,crests.lastIndex)],artInk,style=Stroke(2.6f,cap=StrokeCap.Round,join=StrokeJoin.Round)) }
-            if(!glad)bossMouth(look.sneer)
-            bossProp(look,color,spin)
-        }
-    }
+/** The sign of a trade on the forehead of an Allgorithmus. The heart of the story carries the question mark it lives on. */
+internal fun DrawScope.tradeSign(id:Int) {
+    val line=Stroke(2.6f,cap=StrokeCap.Round,join=StrokeJoin.Round)
+    if(id==HEART_ID) {
+        drawPath(question,artInk,style=line)
+        drawCircle(artInk,1.8f,Offset(12f,21.5f))
+    } else drawPath(crests[id.coerceIn(0,crests.lastIndex)],artInk,style=line)
 }
-
-/** Rivals appear as suns with their face and crest, coloured by their subject; a star class adds its glow. */
-@Composable fun Sun(id:Int,modifier:Modifier,name:String,cls:StarClass?=null,level:Float=1f) {
-    val vessel=remember { Vessel() }
-    val t by drift(4700+id*57)
-    Canvas(modifier.semantics { contentDescription=name }) {
-        revived(center,size.minDimension*.46f,level,t*9f,vessel) {
-            boss(center,size.minDimension*.46f,id,spin=t,blink=t>.96f,glow=cls?.let { Color(it.tone) })
-        }
-    }
-}
+private val question="M7.5 7.5C7.5 1.5 17 1.5 16.7 7.6C16.5 11.4 12 11.2 12 16".shape()

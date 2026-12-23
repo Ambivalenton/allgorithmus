@@ -24,6 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class StageTest {
     @get:JRule val ui=createAndroidComposeRule<MainActivity>()
+    init { Globes.bakeAtOnce=true }
 
     private fun show(name:String,body:@Composable ()->Unit) {
         ui.runOnUiThread { ui.activity.setContent { SpaceTheme(Look.DARK,true) { Box(Modifier.fillMaxSize().background(Night)) { body() } } } }
@@ -40,16 +41,16 @@ class StageTest {
         }
     }
 
-    /** Thirty rivals, thirty looks: no two share corona, surface, gaze, mouth and what they wear. */
+    /** Thirty Allgorithmen, thirty looks: no two share cog, surface and what they wear. Half of them awake here, half asleep. */
     @Test fun everyRivalLooksDifferent() {
         check(bossLooks.size==rivals.size)
-        check(bossLooks.map { listOf(it.corona,it.skin,it.glare,it.sneer,it.wear,it.monocle) }.toSet().size==rivals.size)
+        check(bossLooks.map { listOf(it.corona,it.skin,it.wear,it.monocle) }.toSet().size==rivals.size)
         // What they wear repeats at most once, so even a small star on the map is told apart by its outline.
         check(bossLooks.groupingBy { it.wear }.eachCount().values.max()<=2 && bossLooks.none { it.wear==Wear.NONE })
         show("Rivalen-Uebersicht") {
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(8.dp)) {
                 for(id in 0..rivals.size)
-                    boss(Offset(size.width*(id%5+.5f)/5,size.height*(id/5+.5f)/7),size.width*.072f,id,spin=.13f)
+                    sunny(Offset(size.width*(id%5+.5f)/5,size.height*(id/5+.5f)/7),size.width*.072f,id,id/30f,if(id%2==0)1f else 0f,4f,1f+id,Vessel(),cog=.78f)
             }
         }
     }
