@@ -408,7 +408,10 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
             }
             // Full-screen moments cover the whole window, behind the status bar and down to the bottom edge.
             curtain.content?.invoke()
-            AnimatedVisibility(vm.story,enter=fadeIn(tween(if(s.calm)0 else 400)),exit=if(s.calm)fadeOut(snap()) else fadeOut(tween(700))+scaleOut(tween(700),1.12f)) { Prologue(vm::storyTold) }
+            // Stays the same while the story fades out.
+            var teller by remember { mutableStateOf(Pilot.LUNA) }
+            vm.story?.let { teller=it }
+            AnimatedVisibility(vm.story!=null,enter=fadeIn(tween(if(s.calm)0 else 400)),exit=if(s.calm)fadeOut(snap()) else fadeOut(tween(700))+scaleOut(tween(700),1.12f)) { Prologue(teller,vm::storyTold) }
           }
         }
         if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},

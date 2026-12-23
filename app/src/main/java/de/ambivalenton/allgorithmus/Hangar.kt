@@ -45,7 +45,7 @@ private val RocketSpill=88.dp
     val back=(current-1).mod(Pilot.entries.size)
     val next=(current+1)%Pilot.entries.size
     var guide by rememberSaveable { mutableStateOf(false) }
-    if(guide)Guide({ guide=false }) { guide=false;vm.tellStory() }
+    if(guide)Guide({ guide=false }) { guide=false;vm.tellStory(if(open)pilot else Pilot.LUNA) }
     // One screen: crew on the stage, choice of crew and flight below, the start key at the bottom.
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Line {

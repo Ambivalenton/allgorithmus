@@ -161,22 +161,22 @@ class ColourTest {
         check(told)
     }
 
-    @Test fun theStoryStandsStillOnRequest()=stills("Vorgeschichte")
-    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theStoryFitsASmallScreen()=stills("Vorgeschichte-klein")
+    @Test fun theStoryStandsStillOnRequest()=stills("Vorgeschichte",Pilot.LUNA)
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theStoryFitsASmallScreen()=stills("Vorgeschichte-klein",Pilot.VEGA)
 
     /** With reduced motion every picture stands still and waits for a tap. */
-    private fun stills(name:String) {
+    private fun stills(name:String,teller:Pilot) {
         var told=false
         ui.runOnUiThread { ui.activity.setContent {
             val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
-            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,true) { Prologue { told=true } } }
+            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,true) { Prologue(teller) { told=true } } }
         } }
         for((i,s) in Scene.entries.withIndex()) {
             ui.waitForIdle()
-            ui.onNodeWithContentDescription(s.text).assertIsDisplayed()
+            ui.onNodeWithContentDescription(s.text(teller)).assertIsDisplayed()
             val lines=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
-            ui.onNodeWithContentDescription(s.text).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
-            check(lines.none { it.hasVisualOverflow }) { "abgeschnitten: ${s.text}" }
+            ui.onNodeWithContentDescription(s.text(teller)).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
+            check(lines.none { it.hasVisualOverflow }) { "abgeschnitten: ${s.text(teller)}" }
             ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name-$i.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
             if(i<Scene.entries.lastIndex)ui.onNodeWithTag("prologue").performTouchInput { click(Offset(width/2f,height*.3f)) }
         }
@@ -222,5 +222,29 @@ class ColourTest {
             ui.onNodeWithTag("turns-left").assertIsDisplayed()
             ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
         }
+    }
+
+    /** The story comes with the very first flight, tells of the chosen pilot, and never comes again by itself. */
+    @Test fun theStoryComesOnceWithTheChosenPilot() {
+        val cabin=androidx.lifecycle.ViewModelProvider(ui.activity)[Cabin::class.java]
+        fun wait(done:()->Boolean)=ui.waitUntil(30_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();done() }
+        fun settle()=wait { cabin.ready && !cabin.busy }
+        settle()
+        if(!cabin.hasGame)return
+        ui.runOnIdle { cabin.opt(true,Look.DARK) }
+        settle()
+        check(cabin.story==null) { "Vor dem ersten Flug bleibt es still" }
+        ui.onNodeWithTag("pilot-${Pilot.BIT.ordinal}").performClick()
+        ui.onNodeWithText("Reise starten").performClick()
+        wait { cabin.story==Pilot.BIT }
+        repeat(3) { ui.onNodeWithTag("prologue").performTouchInput { click(Offset(width/2f,height*.3f)) };ui.waitForIdle() }
+        ui.onNodeWithContentDescription(Scene.ASK.text(Pilot.BIT)).assertIsDisplayed()
+        ui.onNodeWithTag("prologue-skip").performClick()
+        wait { cabin.story==null && !cabin.busy }
+        check(cabin.state.voyage?.pilot==Pilot.BIT && PROLOGUE in cabin.state.meta.hints)
+        ui.runOnIdle { cabin.launch(Pilot.VEGA,Tour.ENDLESS) }
+        settle()
+        ui.waitForIdle()
+        check(cabin.state.voyage?.pilot==Pilot.VEGA && cabin.story==null)
     }
 }

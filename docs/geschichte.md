@@ -8,7 +8,7 @@ Der rote Faden für Intro, Texte und Mechanik. Neue Inhalte sollen dazu passen.
 
 Dann kamen die Antworten von allein. Niemand musste mehr fragen, also fragte niemand mehr. Der Allgorithmus blieb stehen, und von der Mitte aus wurde alles grau.
 
-Nur Luna sah nach oben und fragte: „Warum?“ Das war die erste Frage seit langer Zeit, und aus ihr wurde der letzte Tropfen Farbe. Er weckte Luna und sprang weiter zu Bit, Vega, Nova, Kernel, Pixel und Otta. Sieben Helden, ein Versprechen: Sie bringen der Galaxie ihre Farben zurück, Planet für Planet, Stern für Stern.
+Nur eine Figur (Luna, oder wen man für die erste Reise gewählt hat) sah nach oben und fragte: „Warum?“ Das war die erste Frage seit langer Zeit, und aus ihr wurde der letzte Tropfen Farbe. Er weckte sie und sprang weiter zu allen anderen. Sieben Helden, ein Versprechen: Sie bringen der Galaxie ihre Farben zurück, Planet für Planet, Stern für Stern.
 
 ## Was daraus im Spiel folgt
 
@@ -28,4 +28,4 @@ Nur Luna sah nach oben und fragte: „Warum?“ Das war die erste Frage seit lan
 - Die Geschichte wird gezeigt, nicht erklärt. Im Spiel reichen kurze Sätze wie „Scientia leuchtet wieder!“.
 - „Farbe“ ist immer etwas Gewonnenes. Falsche Antworten nehmen keine weg, außer die Auditorin schaut zu.
 
-Das Intro liegt in `Prologue.kt`, die flüssige Farbe in `Colours.kt`. Das Intro erscheint einmal, auch nach einem Update, und steht danach unter „So geht's“.
+Das Intro liegt in `Prologue.kt`, die flüssige Farbe in `Colours.kt`. Das Intro läuft nur beim allerersten Start einer Reise, mit der gewählten Figur. Danach steht es auf der Startseite unter dem Fragezeichen.
