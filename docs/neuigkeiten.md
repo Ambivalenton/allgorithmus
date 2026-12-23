@@ -2,7 +2,7 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
-## 1.2.0.4
+## 1.2.0.7
 
 - **Die Figuren sprechen:** Auf jedem Planeten haben Luna, Bit und die anderen jetzt eine flüssige, helle Sprechblase. Sie begrüßen dich, freuen sich über richtige Antworten, trösten bei falschen, geben Tipps, die gerade passen, und machen Witze. Über 450 Sätze, jede Figur mit eigener Stimme.
 - **Versuche:** Wie viele übrig sind, sagt dir die Figur, immer wieder in anderen Worten. Die vier Punkte und der Text auf dem Planeten sind weg. Tippst du die Figur oder ihre Blase an, erzählt sie weiter.
@@ -12,6 +12,11 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Punkte auf dem Planeten:** Punkte oben, Ziel unten, leicht gewölbt wie aufgemalt. Ab einer Million steht dort Mio., Mrd., Bio. und so weiter, nach den Trillionen 10²¹.
 - **Keine bösen Sonnen mehr:** In jeder Sonne sitzt ein Allgorithmus, der stehen geblieben ist. Mit jeder richtigen Antwort auf den Planeten kommt er langsam in Gang, und die Sonne bekommt blasse Farben. Am Ende gibst du ihm den letzten Schub.
 - **Das Finale:** Ist die Sonne voll, siehst du das ganze System. Sie beginnt zu strahlen, und ihr Licht lässt einen Planeten nach dem anderen aufleuchten. Auch das Intro erzählt jetzt davon.
+- **Module zeigen ihre Zahl:** Auf jedem Modul steht jetzt genau, was es bringt, etwa „+35“ mit einem Tropfen für Farbe oder „×2,5“. Wächst ein Modul oder wird es aufgewertet, ändert sich die Zahl sofort. Das Zeichen der Modulart steht dafür groß in der aufgeklappten Ansicht.
+- **Sieben neue legendäre Module:** Mehrkernprozessor, Rekursion, Quantencomputer, Kaltstart, Hochverfügbarkeit, Monopol und Open Source. Sie sind sehr selten und werfen die Regeln über den Haufen. Ab System 2 kann eines im Shop liegen.
+- **Fragenhagel:** Er dauert 20 statt 10 Sekunden. Das neue Modul Pufferzeit verlängert ihn um 10 Sekunden, jede Aufwertung um 5 weitere.
+- **Neues Ergebnis im Fragenhagel:** Jede richtige Antwort fällt als Tropfen in ein Glas. Daneben stehen deine beste Folge, dein Tempo und dein Rekord, darunter die Fragen zum Wiederholen und alles, was du gewusst hast.
+- **Module im Gleichgewicht:** Schwache Module bringen mehr, darunter Wiederanlauf, Schnittstelle, Fehlerkultur, Vier-Augen-Prinzip, Kaizen, Netzwerkeffekt, Skonto und Ping. Neue Namen: Fünfmal Warum, Brainstorming, Taktfrequenz und Quelltext.
 
 ## 1.2.0.3
 

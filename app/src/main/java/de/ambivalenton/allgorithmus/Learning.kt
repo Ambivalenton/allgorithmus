@@ -11,12 +11,16 @@ enum class Kind(val title:String) {
 }
 /** One question of a quick round: two answers, one of them right. */
 data class Rapid(val prompt:String,val right:String,val wrong:String)
-const val RUSH_SECONDS=10
+const val RUSH_SECONDS=20
+/** Seconds a Pufferzeit module adds to a quick round; every upgrade adds half as many again. */
+const val RUSH_EXTRA=10
 /** Right answers a printed card and the goal assume. */
-const val RUSH_PAR=4
+const val RUSH_PAR=6
 /** The card of a quick round for [subject]. The questions come from the rush table while the clock runs. */
 fun shower(subject:String)=Exercise("hagel-$subject",subject,"Fragenhagel","",0,"","hagel","hagel-$subject","hagel",1,Kind.RUSH,
-    "$RUSH_SECONDS Sekunden, so viele Fragen wie möglich","","")
+    rushPrompt(RUSH_SECONDS),"","")
+
+fun rushPrompt(seconds:Int)="$seconds Sekunden, so viele Fragen wie möglich"
 
 /** Five task levels: recall, understanding, application, analysis of a case, evaluation of alternatives. */
 val LevelNames=listOf("Einstieg","Grundlagen","Anwendung","Analyse","Bewertung")

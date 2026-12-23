@@ -16,7 +16,9 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -182,7 +184,7 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
         m.life>0->"noch ${m.life}" to Rose
         else->null
     }
-    MediumTile(d,modifier,off,m.edition,m.counter+m.bonus.values.sum(),status,m.upgrades)
+    MediumTile(d,modifier,off,m.edition,status,m.upgrades,remember(v,m) { v.readings(m) })
 }
 /** Modules act from left to right. Long press and drag to reorder; TalkBack offers the same as actions. */
 @Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,empty:Boolean=true) {
@@ -244,7 +246,15 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
 
 /** Opens a bubble that grows out of a module's medium. */
 fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Composable ()->Unit,content:@Composable ColumnScope.(close:()->Unit)->Unit) {
-    show(BubbleSpec(key,a.bounds,{ s,den-> mediumOutline(d.family.medium,s,den) },nebulaOf(rarityColor(d.rarity)),ghost,title,content))
+    show(BubbleSpec(key,a.bounds,{ s,den-> mediumOutline(d.family.medium,s,den) },nebulaOf(rarityColor(d.rarity)),ghost,title,
+        { k->
+            // The family's sign stands large and pale in the upper right corner, cut by the edge like the sign on a card.
+            val s=150.dp.toPx()
+            // One layer for the whole sign, so crossing strokes do not show through each other.
+            drawContext.canvas.saveLayer(Rect(Offset.Zero,size),Paint().apply { alpha=.2f*k })
+            withTransform({ translate(size.width-s*.86f,-s*.1f) }) { inset(0f,0f,size.width-s,size.height-s) { emblem(d.family,lerp(rarityColor(d.rarity),Color.White,.3f)) } }
+            drawContext.canvas.restore()
+        },content))
 }
 /** A small line above the text of a bubble, in the colour of what it describes. */
 @Composable fun BubbleLabel(s:String,color:Color) {
@@ -743,7 +753,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                         // Always one line for the topic and two for the hint: the table must not jump from card to card.
                         BasicText(if(q.kind==Kind.RUSH)q.subject else q.topic,style=TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,lineHeight=19.sp),
                             maxLines=1,overflow=TextOverflow.Ellipsis,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(10.sp,15.sp,.5.sp))
-                        Text(if(card.seal!=Seal.NONE)card.seal.hint else if(q.kind==Kind.RUSH)q.prompt else q.subject,color=Haze,fontSize=12.5.sp,lineHeight=16.sp,minLines=2,maxLines=2,overflow=TextOverflow.Ellipsis)
+                        Text(if(card.seal!=Seal.NONE)card.seal.hint else if(q.kind==Kind.RUSH)rushPrompt(v.rushSeconds) else q.subject,color=Haze,fontSize=12.5.sp,lineHeight=16.sp,minLines=2,maxLines=2,overflow=TextOverflow.Ellipsis)
                     }
                     if(v.ping && q.kind!=Kind.RUSH) {
                         val p=remember(card.uid,vm.mind) { vm.mind.forecast(q,System.currentTimeMillis(),card.format.typed).mix }
@@ -810,7 +820,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
         if(o.nova)Copy("Die Supernova hat ihre Farben weit ins All getragen.",Milk)
         if(o.retry)Copy("Die Farbe bleibt. Du bekommst noch einen Versuch.",Milk)
-        if(o.backup)Line { Glyph(G.SHIELD,Sea); Copy("Dein Backup hat ein Leben gerettet.",Milk,modifier=Modifier.weight(1f)) }
+        if(o.backup)Line { Glyph(G.SHIELD,Sea); Copy("Ein Modul hat dein Leben gerettet.",Milk,modifier=Modifier.weight(1f)) }
         if(o.hull)Line { Glyph(7,Rose); Copy("Ein Leben verloren · noch ${v.hulls}",Milk,modifier=Modifier.weight(1f)) }
         o.prize?.let { prize->
             Line {
@@ -897,7 +907,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         VoyageBar(v){board=true}
         val deals=listOfNotNull(shop.upgradeNote.takeIf { it.isNotBlank() },if(shop.discount>0)"Alles ${shop.discount} Funken billiger" else null,
-            if(shop.skonto && shop.purchases==0)"Erster Kauf 3 Funken billiger" else null)
+            if(shop.skonto && shop.purchases==0)"Erster Kauf $SKONTO Funken billiger" else null)
         Squeeze(5,Modifier.weight(1f).fillMaxWidth().testTag("counter")) { level->
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(if(level>=3)8.dp else 10.dp)) {
                 if(level<2)Line {
@@ -984,7 +994,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val k=if(tight).68f else .8f
     val medium:@Composable ()->Unit={
         Box(Modifier.size(TileWidth*k,TileHeight*k),contentAlignment=Alignment.Center) {
-            MediumTile(d,Modifier.wrapContentSize(unbounded=true).scale(k),edition=o.edition)
+            MediumTile(d,Modifier.wrapContentSize(unbounded=true).scale(k),edition=o.edition,readings=remember(v,d) { v.readings(d) })
         }
     }
     val open={

@@ -17,7 +17,7 @@ In diesem Repository liegen der Quellcode von Allgorithmus, die öffentlichen Re
 Du setzt Kurs auf einen Planeten. Er ist grau, wie alles, seit niemand mehr fragt ([die Geschichte](docs/geschichte.md)). Mit jeder richtigen Antwort füllt er sich mit Farbe, und wenn alle Planeten leuchten, weckst du den Allgorithmus in der Sonne. Die Art eines Planeten verrät die Schwere: vom kurzen Kampf auf einem Zwergplaneten bis zum Gasriesen mit vielen Monden. Am Kartentisch spielst du Aufgaben aus deiner Hand: Auswahl, Lücke, Rechnung, Freitext oder ganzer Fall. Richtige Antworten bringen Farbe, Serien treiben den Multiplikator. Beim Zünden laufen deine Module der Reihe nach durch und treiben **Farbe × Multiplikator** Schritt für Schritt nach oben, mit Zähler, Haptik und Kaskade.
 
 - **Endlos:** Es gibt keinen letzten Level. Mit jedem System läuft öfter eine Uhr mit, es kommen mehr Aufgaben ohne Antwortvorgaben, und Sonnen bringen eigene Regeln mit. In jedem vierten System wartet die Prüfungskommission.
-- **72 Module, 31 Sonnen, 7 Figuren:** Module wirken von links nach rechts und bilden Synergien. Kein Flug gleicht dem anderen.
+- **80 Module, 31 Sonnen, 7 Figuren:** Module wirken von links nach rechts und bilden Synergien. Kein Flug gleicht dem anderen.
 - **Sternsysteme:** ein bis drei Sterne, selten ein Schwarzes Loch oder eine Supernova, Planeten und Monde auf elliptischen Bahnen, Namen in vielen Sprachen und Schriften.
 
 ## Lernen mit Allgorithmus

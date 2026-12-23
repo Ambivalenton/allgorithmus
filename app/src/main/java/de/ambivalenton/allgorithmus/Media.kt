@@ -4,11 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.background
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +30,7 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -237,11 +237,10 @@ private fun DrawScope.details(m:Medium,w:Float,h:Float,c:List<Color>,e:Float,sha
             // Rainbow sheen of the data side, held to the family colours, turning slowly with the clock.
             drawCircle(Brush.sweepGradient(listOf(c[0].copy(0f),Color.White.copy(.22f),c[1].copy(.35f),c[0].copy(0f),
                 Color.White.copy(.16f),c[2].copy(.3f),c[0].copy(0f)),o),w/2,o,blendMode=BlendMode.Screen)
-            drawCircle(field,w*.29f,o,style=Stroke(w*.27f))
-            drawCircle(Color.White.copy(.1f),w*.17f,o)
-            drawCircle(Color.White.copy(.16f),w*.17f,o,style=Stroke(.8f*u))
-            drawCircle(Color(0xff05070d),w*.085f,o)
-            drawCircle(Color.White.copy(.22f),w*.085f,o,style=Stroke(.8f*u))
+            // The label fills the middle, as on a record, so the number stands large in the centre. Fine grooves run round it.
+            for(k in 0 until 3)drawCircle(Color.White.copy(.09f),w*(.4f+.03f*k),o,style=Stroke(.6f*u))
+            drawCircle(field,w*.365f,o)
+            drawCircle(Color.White.copy(.2f),w*.365f,o,style=Stroke(.8f*u))
         }
         Medium.STICK->{
             val pw=.55f*w;val px=(w-pw)/2;val ph=.21f*h
@@ -535,26 +534,91 @@ internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,te
     }
 }
 
+/** The ink of a number: blue for colour, red for the multiplier, gold for Funken, as in the formula of the points. */
+private fun ink(m:Measure)=when(m) {
+    Measure.COLOUR->Color(0xff8fd0ff)
+    Measure.MULT,Measure.FACTOR->Color(0xffffa3a8)
+    Measure.SPARK->Color(0xffffd98a)
+    else->Color(0xffeef1f8)
+}
 /**
- * A module as a storage medium. Where a real medium carries its label sits the module's sign: what it does, in the
- * colour of the format it works on, or silver when it is neutral. The full name ("Taschenrechner-Modul") is in the
- * description for TalkBack and in the detail sheet. [status] is an optional small line.
+ * The number printed on a medium, as large as its label allows. One number stands above its sign; several stand in
+ * rows, each with its sign beside it. Sizes are in dp: the label does not grow with the system font.
+ */
+@Composable private fun MediumNumber(readings:List<Reading>,modifier:Modifier=Modifier) {
+    val measurer=rememberTextMeasurer()
+    val calm=LocalCalm.current
+    val base=numerals.copy(fontWeight=FontWeight.Bold,shadow=NebulaShadow)
+    // A number that changes swells for a moment, so a growing module is seen to grow.
+    val pop=remember { androidx.compose.animation.core.Animatable(0f) }
+    val seen=remember { arrayOf(readings) }
+    androidx.compose.runtime.LaunchedEffect(readings,calm) {
+        if(readings==seen[0])return@LaunchedEffect
+        seen[0]=readings
+        if(calm)return@LaunchedEffect
+        pop.snapTo(1f)
+        pop.animateTo(0f,androidx.compose.animation.core.spring(.42f,190f))
+    }
+    val cache=remember(readings) { arrayOfNulls<Any>(2) }
+    Spacer(modifier.graphicsLayer { val k=1f+.3f*pop.value;scaleX=k;scaleY=k }.drawBehind {
+        val u=1.dp.toPx()
+        val n=readings.size
+        val stacked=n==1
+        val gap=1.5f*u
+        // The largest letters with which every row fits the label in both directions.
+        fun sign(h:Float)=if(stacked)maxOf(h*.62f,8.5f*u) else h*.66f
+        fun lay(px:Float)=readings.map { measurer.measure(it.text,base.copy(fontSize=px.toSp(),letterSpacing=(-px*(if(it.text.length>4).09f else .045f)).toSp()),softWrap=false,maxLines=1) }
+        fun wide(px:Float,rows:List<androidx.compose.ui.text.TextLayoutResult>)=rows.withIndex().maxOf { (i,t)->
+            t.size.width+(if(!stacked && readings[i].measure.glyph>=0)gap+sign(px) else 0f) }
+        fun tall(px:Float)=if(stacked)px*.76f+(if(readings[0].measure.glyph>=0)gap*1.6f+sign(px) else 0f) else n*px*.76f+(n-1)*px*.34f
+        if(cache[0]!=size) {
+            var px=19f*u
+            var rows=lay(px)
+            while(px>6f*u && (wide(px,rows)>size.width || tall(px)>size.height)) { px-=.5f*u;rows=lay(px) }
+            cache[0]=size
+            cache[1]=px to rows
+        }
+        @Suppress("UNCHECKED_CAST") val fit=cache[1] as Pair<Float,List<androidx.compose.ui.text.TextLayoutResult>>
+        val (px,rows)=fit
+        var y=(size.height-tall(px))/2
+        for((i,t) in rows.withIndex()) {
+            val r=readings[i]
+            val tone=ink(r.measure)
+            val s=sign(px)
+            val beside=!stacked && r.measure.glyph>=0
+            val x=(size.width-t.size.width-(if(beside)gap+s else 0f))/2
+            // Digits stand on the base line and are about three quarters of the font size tall.
+            drawText(t,tone,Offset(x,y+px*.76f-t.firstBaseline))
+            if(r.measure.glyph>=0) {
+                val at=if(beside)Offset(x+t.size.width+gap,y+(px*.76f-s)/2) else Offset((size.width-s)/2,y+px*.76f+gap*1.6f)
+                inset(at.x,at.y,size.width-at.x-s,size.height-at.y-s) {
+                    if(r.measure==Measure.SPARK)star(Offset(s/2,s/2),s/2,tone) else sign(r.measure.glyph,tone.copy(.85f))
+                }
+            }
+            y+=px*1.1f
+        }
+    })
+}
+
+/**
+ * A module as a storage medium. Where a real medium carries its label stands what the module brings right now
+ * ([readings]): "+35" with a drop, "×2,5". The family's sign is in the bubble. The full name ("Taschenrechner-Modul")
+ * is in the description for TalkBack and in the bubble. [status] is an optional small line.
  */
 @Composable fun MediumTile(def:ModuleDef,modifier:Modifier=Modifier,off:Boolean=false,edition:Edition=Edition.NONE,
-    counter:Int=0,status:Pair<String,Color>?=null,upgrades:Long=0) {
+    status:Pair<String,Color>?=null,upgrades:Long=0,readings:List<Reading> = remember(def) { readings(def) }) {
     val m=def.family.medium
     val color=tint(def)
     val colors=remember(color) { mediumColors(color) }
     val liquid=rememberLiquid()
-    val sign=lerp(color,Color.White,.12f)
     Box(modifier.size(TileWidth,TileHeight).jelly(liquid,.55f).liquidTouch(liquid)
         .medium(m,colors,!off,def.rarity,edition,upgrades,seedOf(def.key),liquid).graphicsLayer { alpha=if(off).55f else 1f }
-        .semantics { contentDescription=def.label+", "+def.rarity.title+(if(edition!=Edition.NONE)", "+edition.title else "")+(if(upgrades>0)", Stufe $upgrades" else "")+(status?.let { ", "+it.first } ?: "") },contentAlignment=Alignment.Center) {
+        .semantics { contentDescription=def.label+", "+readings.spoken()+", "+def.rarity.title+(if(edition!=Edition.NONE)", "+edition.title else "")+(if(upgrades>0)", Stufe $upgrades" else "")+(status?.let { ", "+it.first } ?: "") },contentAlignment=Alignment.Center) {
         val (bw,bh)=m.body
         val l=m.label
         when(m) {
             Medium.DISC->{
-                Emblem(def.family,sign,Modifier.align(Alignment.Center).offset(y=(-bh*.3f).dp).size(17.dp))
+                MediumNumber(readings,Modifier.align(Alignment.Center).size((bw*.64f).dp,(bh*.34f).dp))
                 if(status!=null) {
                     val measurer=rememberTextMeasurer()
                     val small=LocalTextStyle.current.copy(color=status.second,fontFamily=Prose,fontSize=7.5.sp,fontWeight=FontWeight.Medium,shadow=NebulaShadow)
@@ -568,22 +632,12 @@ internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,te
                 val tall=(l.height*bh).dp
                 Column(Modifier.align(Alignment.TopStart).offset(x,y).size(wide,tall),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                    Emblem(def.family,sign,Modifier.size(minOf(wide*.72f,tall*.62f,26.dp)))
+                    MediumNumber(readings,Modifier.weight(1f).fillMaxWidth().padding(horizontal=1.5.dp,vertical=3.dp))
                     if(status!=null)Text(status.first,color=status.second,fontSize=7.5.sp,lineHeight=9.sp,maxLines=1,
-                        style=LocalTextStyle.current.copy(shadow=NebulaShadow))
+                        style=LocalTextStyle.current.copy(shadow=NebulaShadow),modifier=Modifier.padding(bottom=2.dp))
                 }
             }
         }
-        // The level sits in a dark drop on the lower edge, held by the same light that runs round the rim.
-        if(upgrades>0)Text("$upgrades",Modifier.align(Alignment.BottomCenter).offset(y=(-(TileHeight.value-bh)/2+7).dp)
-            .drawBehind {
-                val r=CornerRadius(size.height/2)
-                drawRoundRect(Color(0xff0a0e1a),cornerRadius=r)
-                drawRoundRect(Brush.verticalGradient(listOf(lerp(colors[0],Color.White,.55f),colors[0].copy(.6f))),cornerRadius=r,style=Stroke(1.2.dp.toPx()))
-            }.padding(horizontal=6.dp),
-            lerp(color,Color.White,.6f),fontSize=10.sp,lineHeight=14.sp,fontWeight=FontWeight.Bold,maxLines=1,style=digits)
-        if(counter>0)Text("+$counter",Modifier.align(Alignment.TopEnd).offset(4.dp,(-2).dp).background(Honey,CircleShape).padding(horizontal=4.dp),
-            Ink,fontSize=9.sp,fontWeight=FontWeight.Bold,style=digits)
     }
 }
 

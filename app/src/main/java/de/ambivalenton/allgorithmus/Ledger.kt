@@ -64,7 +64,9 @@ fun thrust(x:Double):BigInteger=java.math.BigDecimal(floor(x.coerceAtLeast(0.0))
     /** The running difficulty of the last endless flight; the next one picks it up. */
     val ease:Double=1.0,
     /** Marks of the exam rehearsals, oldest first. */
-    val sheets:List<Sheet> = emptyList()
+    val sheets:List<Sheet> = emptyList(),
+    /** The most right answers in one quick round of the usual length. */
+    val bestRush:Int=0
 )
 
 data class Save(val voyage:Voyage?=null,val round:Round?=null,val high:BigInteger=BigInteger.ZERO,

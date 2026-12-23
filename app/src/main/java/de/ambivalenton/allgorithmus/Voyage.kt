@@ -40,7 +40,7 @@ const val EXAM_EVERY=4
     FREE("Freitext",80,4,"Rot",35,2,18),
     /** One statement, no clock, the fewest points. */
     TRUTH("Wahr oder falsch",20,1,"Türkis",15,1,5),
-    /** The energy counts for every right answer within ten seconds. */
+    /** The energy counts for every right answer before the clock runs out. */
     RUSH("Fragenhagel",10,2,"Pink",15,1,G.TIME);
     val typed get()=this==GAP || this==NUMBER || this==TYPED || this==FREE
 }
@@ -129,6 +129,8 @@ const val EXAM_EVERY=4
 }
 /** The series multiplies the focus of a correct answer: ×1,5 for the second hit in a row, ×2 from the third on. */
 fun streakFactor(series:Int)=when { series>=3->2.0; series==2->1.5; else->1.0 }
+/** What Skonto takes off the first purchase in a shop. */
+const val SKONTO=2
 /** Share of the fight score the auditor takes for a wrong answer. */
 const val AUDIT_SHARE=.25
 
@@ -363,11 +365,12 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
             if(s?.freeModule==true && s.offers.firstOrNull { it.kind==OfferKind.MODULE && !it.sold }==o)return 0
             if(has("makeorbuy"))p+=3
         }
-        if(s?.skonto==true && s.purchases==0)p-=3
+        if(s?.skonto==true && s.purchases==0)p-=SKONTO
+        if(has("monopol"))p=min(p,1)
         return p.coerceAtLeast(if(o.kind==OfferKind.MODULE && o.key=="leasing")0 else 1)
     }
     val rerollPrice get()=if((shop?.freeRerolls ?: 0)>0)0 else
-        (1+(shop?.rerolls ?: 0)-count("mengenrabatt")-(if(Voucher.DICE in vouchers)1 else 0)).coerceAtLeast(0)
+        (1+(shop?.rerolls ?: 0)-count("mengenrabatt")-(if(Voucher.DICE in vouchers)1 else 0)).coerceIn(0,if(has("monopol"))1 else Int.MAX_VALUE)
     fun owns(key:String)=modules.any { it.key==key }
     val activeRules get()=fight?.rules.orEmpty()
 }
@@ -603,20 +606,27 @@ fun Voyage.move(from:Int,to:Int):Voyage {
 }
 fun Voyage.weigh(uid:Int,format:Format)=copy(modules=modules.map { if(it.uid==uid && it.key=="nutzwertanalyse")it.copy(param=format.ordinal) else it })
 
-private data class Effect(val e:Double=0.0,val f:Double=0.0,val x:Double=1.0,val funds:Int=0) {
-    val empty get()=e==0.0 && f==0.0 && x==1.0 && funds==0
-    fun twice()=Effect(e*2,f*2,x*x,funds*2)
-    fun scaled(s:Double)=Effect(e*s,f*s,1+(x-1)*s,funds)
+/** [even] levels colour and multiplier: both become their mean. It comes after everything else the module does. */
+internal data class Effect(val e:Double=0.0,val f:Double=0.0,val x:Double=1.0,val funds:Int=0,val even:Boolean=false) {
+    val empty get()=e==0.0 && f==0.0 && x==1.0 && funds==0 && !even
+    fun twice()=Effect(e*2,f*2,x*x,funds*2,even)
+    fun scaled(s:Double)=Effect(e*s,f*s,1+(x-1)*s,funds,even)
+    /** Colour and multiplier after this effect. */
+    fun on(colour:Double,factor:Double):Pair<Double,Double> {
+        val a=colour+e
+        val b=(factor+f)*x
+        return if(even)(a+b)/2 to (a+b)/2 else a to b
+    }
 }
 private val NONE=Effect()
-private class Ctx(val v:Voyage,val f:Fight,val card:Card,val q:Exercise,val forecast:Double,val streak:Int,val rnd:Random) {
+internal class Ctx(val v:Voyage,val f:Fight,val card:Card,val q:Exercise,val forecast:Double,val streak:Int,val rnd:Random) {
     val fmt get()=card.format
     val turnIndex get()=f.turnsMax-f.turns
     val last get()=f.turns==1
     val hits get()=f.played.count { it.correct }
     val stack get()=1+f.played.takeLastWhile { it.correct && it.format==fmt }.size
 }
-private fun effect(m:Owned,c:Ctx):Effect {
+internal fun effect(m:Owned,c:Ctx):Effect {
     val v=c.v
     return when(m.key) {
         "paragrafenreiter"->if(c.q.level>=2)Effect(e=40.0) else NONE
@@ -628,18 +638,18 @@ private fun effect(m:Owned,c:Ctx):Effect {
         "deckungsbeitrag"->Effect(e=5.0*(v.funds-10).coerceIn(0,20))
         "cache"->Effect(e=v.lastEnergy)
         "ergonomie"->Effect(e=15.0*(c.f.turns-1))
-        "wetterballon"->if(c.card.hits>0)Effect(e=5.0*c.card.hits) else NONE
-        "faktencheck"->if(c.fmt==Format.TRUTH)Effect(e=60.0) else NONE
+        "wetterballon"->Effect(e=if(c.fmt==Format.RUSH)10.0*(if(c.card.hits>=0)c.card.hits else RUSH_PAR) else 10.0)
+        "faktencheck"->Effect(e=if(c.fmt==Format.TRUTH)60.0 else 10.0)
         "handbuch"->Effect(e=if(c.q.level>=3)50.0 else 15.0)
         "volumenlizenz"->Effect(e=10.0*v.modules.size)
         "stapel"->Effect(e=12.0*c.stack)
-        "schnittstelle"->if(c.f.played.lastOrNull()?.let { it.format.typed!=c.fmt.typed }==true)Effect(x=1.6) else NONE
+        "schnittstelle"->if(c.f.played.lastOrNull()?.let { it.format.typed!=c.fmt.typed }==true)Effect(x=2.0) else NONE
         "reserve"->Effect(e=6.0*c.f.swaps)
-        "rgb"->Effect(e=15.0*v.coloured)
+        "rgb"->Effect(e=20.0*v.coloured)
         "corporatedesign"->if(v.here.bodies.getOrNull(c.f.site)?.subject?.title==c.q.subject)Effect(e=35.0) else NONE
         "farbtiefe"->Effect(f=2.0*floor(4*(c.f.score/c.f.target).coerceIn(0.0,1.0)))
-        "wiederanlauf"->if(c.f.played.lastOrNull()?.let { !it.correct && !it.skipped }==true)Effect(x=1.6) else NONE
-        "ping"->if(c.forecast in 0.0..0.6)Effect(e=25.0) else NONE
+        "wiederanlauf"->if(c.f.played.lastOrNull()?.let { !it.correct && !it.skipped }==true)Effect(x=2.5) else NONE
+        "ping"->if(c.forecast in 0.0..0.6)Effect(e=45.0) else NONE
         "kaufvertrag","werkvertrag","dienstvertrag"->{
             val earned=when(m.key) {
                 "kaufvertrag"->c.hits==0
@@ -647,29 +657,25 @@ private fun effect(m:Owned,c:Ctx):Effect {
                 else->!c.last
             }
             val set=contracts.all { v.has(it) } && v.modules.first { it.key in contracts }.uid==m.uid
-            Effect(e=if(earned)20.0 else 0.0,x=if(set)3.0 else 1.0)
+            Effect(e=if(!earned)0.0 else if(m.key=="kaufvertrag")40.0 else 20.0,x=if(set)3.0 else 1.0)
         }
         "primaerschluessel"->if(c.hits==0)Effect(f=3.0) else NONE
         "changemanagement"->if(v.lastFormat!=null && v.lastFormat!=c.fmt)Effect(f=2.0) else NONE
         "pflichtenheft"->Effect(f=if(v.has("lastenheft"))5.0 else 2.0)
-        "nutzwertanalyse"->Effect(f=if(c.fmt.ordinal==m.param)4.0 else 1.0)
+        "nutzwertanalyse"->Effect(f=if(c.fmt.ordinal==m.param)5.0 else 1.0)
         "kanban"->Effect(f=4.0)
-        "fehlerkultur"->when {
-            c.card.seal==Seal.REMATCH->Effect(f=6.0)
-            c.f.played.lastOrNull()?.let { !it.correct && !it.skipped }==true->Effect(f=3.0)
-            else->NONE
-        }
+        "fehlerkultur"->Effect(f=if(c.card.seal==Seal.REMATCH || c.f.played.lastOrNull()?.let { !it.correct && !it.skipped }==true)6.0 else 1.0)
         "ticketsystem"->Effect(f=if(c.card.seal==Seal.DUE || c.card.seal==Seal.FOCUS)3.0 else 1.0)
         "dailyscrum"->Effect(f=c.turnIndex.toDouble())
         "sla"->if(c.streak>=3)Effect(f=3.0) else NONE
-        "matrixorganisation"->if(c.f.played.lastOrNull()?.correct==true)Effect(f=3.0) else NONE
-        "vieraugen"->if(c.hits%2==1)Effect(f=4.0) else NONE
+        "matrixorganisation"->if(c.f.played.lastOrNull()?.correct==true)Effect(f=4.0) else NONE
+        "vieraugen"->if(c.hits%2==1)Effect(f=6.0) else NONE
         "stichprobe"->Effect(f=c.rnd.nextInt(0,7).toDouble())
         "kritischerpfad"->if(c.last)Effect(x=3.0) else NONE
         "breakeven"->if(c.f.score>=c.f.target/2)Effect(x=2.0) else NONE
         "zweifaktor"->if(c.streak>=2 && c.streak%2==0)Effect(x=2.0) else NONE
         "datensparsamkeit"->Effect(x=1.0+v.freeSlots)
-        "netzwerkeffekt"->Effect(x=1.25.pow(max(0,v.modules.size-4)))
+        "netzwerkeffekt"->Effect(x=1.25.pow(max(0,v.modules.size-3)))
         "bigdata"->Effect(x=1+.1*(v.cards/10))
         "blockchain"->Effect(x=1+.1*max(0,c.streak-1))
         "kiassistent"->if(c.forecast in 0.0..0.6)Effect(x=3.0) else NONE
@@ -678,13 +684,16 @@ private fun effect(m:Owned,c:Ctx):Effect {
         "kaizen"->Effect(e=(m.bonus[c.fmt] ?: 0).toDouble())
         "velocity","retrospektive","ausbilderin"->Effect(f=m.counter.toDouble())
         "lessonslearned","wissensdatenbank"->Effect(e=m.counter.toDouble())
-        "pruefungsfieber"->Effect(x=max(1.0,v.system*.5))
-        "adakern"->Effect(f=3.0*v.modules.size)
+        "pruefungsfieber"->Effect(x=max(2.0,v.system.toDouble()))
+        "adakern"->Effect(f=5.0*v.modules.size)
         "pruefungsamt"->if(c.fmt.typed)Effect(x=3.0) else NONE
+        "rekursion"->Effect(x=max(1,c.streak).toDouble())
+        "quantencomputer"->Effect(even=true)
+        "kaltstart"->if(c.hits==0)Effect(x=10.0) else NONE
         else->NONE
     }
 }
-private fun Effect.upgraded(m:Owned,c:Ctx):Effect {
+internal fun Effect.upgraded(m:Owned,c:Ctx):Effect {
     if(m.upgrades==0L)return this
     val rule=m.tuning
     val amount=rule.extra(m.upgrades)
@@ -700,13 +709,14 @@ private fun Effect.upgraded(m:Owned,c:Ctx):Effect {
         Boost.GROWTH->copy(e=e*(1+amount),f=f*(1+amount))
         Boost.PER_PLAY->copy(f=f+amount*c.turnIndex)
         Boost.PER_CARD->copy(f=f+amount)
+        Boost.SECONDS->this // see rushSeconds
         Boost.INCOME->this // credited at the end of the fight
     }
 }
-private fun Voyage.isActive(m:Owned,f:Fight)=m.uid !in f.disabled && m.idle==0 &&
+internal fun Voyage.isActive(m:Owned,f:Fight)=m.uid !in f.disabled && m.idle==0 &&
     !(Rule.PRIVACY in f.rules && m.def.family==Family.ECONOMY)
 /** RAID 1 copies its right neighbour, the twin copies the rightmost module. Copies of copies resolve with a depth limit. */
-private fun Voyage.resolveEffect(i:Int,c:Ctx,depth:Int=0):Effect {
+internal fun Voyage.resolveEffect(i:Int,c:Ctx,depth:Int=0):Effect {
     val m=modules[i]
     if(depth>6 || !isActive(m,c.f))return NONE
     val raw=when(m.key) {
@@ -715,6 +725,29 @@ private fun Voyage.resolveEffect(i:Int,c:Ctx,depth:Int=0):Effect {
         else->effect(m,c)
     }
     return raw.upgraded(m,c)
+}
+
+/** The module whose work [i] does: itself, or for a copy the one it copies. −1 if there is nothing to copy. */
+internal fun Voyage.source(i:Int,depth:Int=0):Int=when {
+    i !in modules.indices || depth>6->-1
+    modules[i].key=="raid1"->source(i+1,depth+1)
+    modules[i].key=="digitalerzwilling"->source(modules.indices.lastOrNull { it!=i } ?: -1,depth+1)
+    else->i
+}
+/** How long a quick round runs, with every Pufferzeit on board, copied and doubled ones included. */
+val Voyage.rushSeconds:Int get() {
+    val f=fight
+    fun on(m:Owned)=if(f==null)m.idle==0 else isActive(m,f)
+    val cores=modules.any { it.key=="mehrkern" && on(it) }
+    return RUSH_SECONDS+modules.indices.sumOf { i->
+        val s=source(i)
+        if(s<0 || modules[s].key!="pufferzeit" || !on(modules[i]) || !on(modules[s]))0 else {
+            var extra=(RUSH_EXTRA+modules[s].tuning.extra(modules[s].upgrades)).toInt()
+            if(listOf(i-1,i+1).any { modules.getOrNull(it)?.let { n->n.key=="raid0" && on(n) }==true })extra*=2
+            if(cores)extra*=2
+            extra
+        }
+    }
 }
 
 /** Builds energy and focus step by step. Order: card, chain, seals, series, modules from left to right, card edition. */
@@ -778,18 +811,20 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     val raw=modules.indices.map { resolveEffect(it,ctx) }
     val pareto=modules.indices.any { modules[it].key=="pareto" && isActive(modules[it],f) }
     val strongest=if(!pareto)-1 else raw.indices.filter { modules[it].key!="pareto" && !raw[it].empty }.maxByOrNull { i->
-        val r=raw[i]
-        (e+r.e)*(x+r.f)*r.x/(e*x)
+        raw[i].on(e,x).let { (a,b)->a*b }
     } ?: -1
+    val cores=modules.any { it.key=="mehrkern" && isActive(it,f) }
     for((i,m) in modules.withIndex()) {
         if(!isActive(m,f))continue
         var effect=raw[i]
         val neighbours=listOf(i-1,i+1).filter { it in modules.indices }
         if(neighbours.any { modules[it].key=="raid0" && isActive(modules[it],f) })effect=effect.twice()
+        if(m.key!="mehrkern" && cores)effect=effect.twice()
         if(pareto && m.key!="pareto")effect=if(i==strongest)effect.twice() else effect.scaled(.8)
         if(!effect.empty) {
-            e+=effect.e;x+=effect.f;x*=effect.x;funds+=effect.funds
-            step(m.def.name,if(effect.funds>0 && effect.e==0.0 && effect.f==0.0 && effect.x==1.0)StepKind.MONEY else StepKind.MODULE,m.uid,effect.x)
+            effect.on(e,x).let { (a,b)->e=a;x=b }
+            funds+=effect.funds
+            step(m.def.name,if(effect.funds>0 && effect.copy(funds=0).empty)StepKind.MONEY else StepKind.MODULE,m.uid,effect.x)
         }
         when(m.edition) {
             Edition.CHROME->{e+=50;step(m.def.name+" · Chrom",StepKind.EDITION,m.uid)}
@@ -853,12 +888,17 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
     val grown=modules.map { m->
         if(!ok || !isActive(m,f))return@map m
         when(m.key) {
-            "kaizen"->m.copy(bonus=m.bonus+(card.format to (m.bonus[card.format] ?: 0)+2))
+            "kaizen"->m.copy(bonus=m.bonus+(card.format to (m.bonus[card.format] ?: 0)+4))
             "lessonslearned"->if(card.seal==Seal.REMATCH)m.copy(counter=m.counter+3) else m
-            "wissensdatenbank"->if(card.seal==Seal.NEW)m.copy(counter=m.counter+4) else m
+            "wissensdatenbank"->if(card.seal==Seal.NEW)m.copy(counter=m.counter+3) else m
             "ausbilderin"->if(card.seal==Seal.FOCUS)m.copy(counter=m.counter+1) else m
             else->m
         }
+    }.toMutableList()
+    // Open Source: with every right answer another module gets better, whichever it is.
+    if(ok)for(m in modules)if(m.key=="opensource" && isActive(m,f)) {
+        val others=grown.indices.filter { grown[it].uid!=m.uid }
+        if(others.isNotEmpty())others.random(rng(613+cards)).let { grown[it]=grown[it].copy(upgrades=grown[it].upgrades+1) }
     }
     val returns=if(ok || q.kind==Kind.RUSH)revenge else revenge.filter { it.id!=q.id.task }+Revenge(q.id.task,fights+revengeDelay)
     var v=copy(fight=next,funds=funds+ig.funds,modules=grown,stats=s,revenge=returns,
@@ -938,7 +978,10 @@ private fun Voyage.finish(won:Boolean):Voyage {
     var lost=false
     if(!won) {
         val b=leased.indexOfFirst { it.key=="backup" }
-        if(b>=0){leased=leased.filterIndexed { i,_->i!=b };backup=true}
+        // High availability catches the first defeat of a system. Its counter remembers the last one it caught.
+        val h=leased.indexOfFirst { it.key=="hochverfuegbar" && isActive(it,f) && it.param!=system }
+        if(h>=0){leased=leased.mapIndexed { i,m->if(i==h)m.copy(param=system) else m };backup=true}
+        else if(b>=0){leased=leased.filterIndexed { i,_->i!=b };backup=true}
         else {hulls--;lost=true}
     }
     val exam=f.rival==COMMISSION_ID
@@ -1073,13 +1116,13 @@ fun byteText(n:Int)=n.toString(2).padStart(8,'0').let { it.take(4)+" "+it.drop(4
 
 private fun Voyage.rollModules(r:Random,count:Int,exclude:Set<String>,legendary:Boolean=false):List<String> {
     val pool=catalog.filter { it.key !in locked && it.key !in exclude && !owns(it.key) &&
-        (legendary || it.rarity!=Rarity.LEGENDARY) && (system>1 || it.rarity!=Rarity.EPIC) }
+        (legendary || system>1 || it.rarity<Rarity.EPIC) }
     val chosen=ArrayList<String>()
     repeat(count) {
         val open=pool.filter { it.key !in chosen }
         if(open.isEmpty())return chosen
         // Epic modules become more frequent in later systems, when builds need their multipliers.
-        val weights=open.map { d->when(d.rarity){Rarity.LEGENDARY->if(legendary)3.0 else 0.0;Rarity.EPIC->if(legendary)12.0 else 3.0+system.coerceAtMost(8);else->d.rarity.weight.toDouble()} }
+        val weights=open.map { d->when(d.rarity){Rarity.LEGENDARY->if(legendary)3.0 else d.rarity.weight.toDouble();Rarity.EPIC->if(legendary)12.0 else 3.0+system.coerceAtMost(8);else->d.rarity.weight.toDouble()} }
         var roll=r.nextDouble()*weights.sum()
         val i=weights.indices.first { roll-=weights[it];roll<=0 || it==weights.lastIndex }
         chosen+=open[i].key
@@ -1119,7 +1162,7 @@ fun Voyage.openShop(discount:Int):Voyage {
         }
         if(upgrade!=null)offers[offers.indexOfLast { it.kind==OfferKind.PACK }]=Offer(OfferKind.UPGRADE,upgrade.name,upgrade.price)
     }
-    val skonto=has("skonto") && outcome?.stop==Stop.SUN && outcome.won
+    val skonto=has("skonto")
     val shop=Shop(offers,0,if(Signal.RADIO in signals)1 else 0,Signal.FREE_MODULE in signals,discount,skonto)
     return copy(phase=Phase.SHOP,shop=shop,signals=signals-Signal.FREE_MODULE-Signal.RADIO,moon=null,nonce=nonce+1,
         discovered=discovered+offers.filter { it.kind==OfferKind.MODULE }.map { it.key })

@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -256,7 +257,10 @@ private fun arrowPath(w:Float,h:Float,forward:Boolean):Path {
 
 /** What a bubble shows and where it grows from. Positions are window pixels. */
 class BubbleSpec(val key:String,val origin:Rect,val outline:(Size,Density)->Path,val colors:List<Color>,
-    val ghost:(@Composable ()->Unit)?,val title:String,val content:@Composable ColumnScope.(close:()->Unit)->Unit)
+    val ghost:(@Composable ()->Unit)?,val title:String,
+    /** Drawn on the liquid behind the text and cut off at its edge; the argument is how far the bubble has opened. */
+    val backdrop:(DrawScope.(Float)->Unit)?=null,
+    val content:@Composable ColumnScope.(close:()->Unit)->Unit)
 
 /** The one bubble that may be open at a time. */
 @Stable class Bubbles {
@@ -291,7 +295,7 @@ fun Modifier.anchor(a:Anchor,key:String):Modifier=composed {
 /** Opens a bubble from a rounded element such as a button or badge. */
 fun Bubbles.fromRounded(key:String,a:Anchor,colors:List<Color>,corner:Dp,title:String,ghost:(@Composable ()->Unit)?,
     content:@Composable ColumnScope.(close:()->Unit)->Unit) {
-    show(BubbleSpec(key,a.bounds,{ s,d-> roundedPath(s.width,s.height,with(d) { corner.toPx() }) },colors,ghost,title,content))
+    show(BubbleSpec(key,a.bounds,{ s,d-> roundedPath(s.width,s.height,with(d) { corner.toPx() }) },colors,ghost,title,content=content))
 }
 
 /**
@@ -410,6 +414,7 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
                 path.skin(mx,my,pts) { _,u-> amp*breathe(u,t+transit*.4f,seed)+ripple*sin(2*u-4f*k) }
                 inset(r.left,r.top,size.width-r.right,size.height-r.bottom) {
                     fluidBody(path,spec.colors,t,.88f,.5f*s,seed,null,core=true)
+                    spec.backdrop?.let { draw-> clipPath(path) { draw(smoothstep(.6f,1f,k)) } }
                 }
             })
             // The element itself rides along at first and melts into the drop.
