@@ -26,7 +26,7 @@ class SystemsTest {
         val centres=HashMap<Center,Int>()
         for(seed in 1..300)for(system in 1..16) {
             val sky=starSystem(seed,system)
-            check(sky.bodies.size in 2..7 && sky.bodies.map { it.index }==sky.bodies.indices.toList())
+            check(sky.bodies.size in 3..5 && sky.bodies.map { it.index }==sky.bodies.indices.toList())
             check(sky.bodies.zipWithNext().all { (a,b)->a.orbit<b.orbit })
             check(sky.bodies.any { it.kind==Stop.SMALL } && sky.bodies.none { it.kind==Stop.SUN })
             if(sky.bodies.size>=3)check(sky.bodies.any { it.kind==Stop.BIG || it.kind==Stop.ICE })
@@ -93,24 +93,81 @@ class SystemsTest {
         val aimed=v.select(giant.index)
         check(aimed.kind==giant.kind && aimed.target()==nice(baseTarget(1)*giant.kind.factor) && aimed.destination()==giant.name)
         val fight=aimed.enter(mind,0L)
-        check(fight.fight!!.stop==giant.kind && fight.fight!!.site==giant.index && fight.arena==giant && giant.index in fight.visited)
+        check(fight.fight!!.stop==giant.kind && fight.fight!!.site==giant.index && fight.arena==giant && giant.index !in fight.visited)
         check(fight.fight!!.subject==giant.subject.title && fight.kind==giant.kind)
         // A third of the hand and more comes from the subject of the body.
         val cards=(fight.fight!!.hand+fight.fight!!.draw).map { mind.byId.getValue(it.id) }
         check(cards.count { it.subject==giant.subject.title }*3>=cards.size){"${giant.subject}: ${cards.map { it.subject }}"}
-        // Visited bodies cannot be chosen again; the next stop offers the others.
-        check(runCatching { fight.copy(phase=Phase.MAP,fight=null).select(giant.index) }.isFailure)
-        // A fly-by uses the stop and grants that body's signal.
-        val passed=v.select(easy.index).skip()
-        check(passed.stop==1 && easy.index in passed.visited && passed.site==-1 && passed.open.none { it.index==easy.index })
-        check(passed.stats.skipped==1)
+        // Only a win colours the body, and a coloured body cannot be chosen again.
+        val won=fight.win()
+        check(giant.index in won.visited && won.tintOf(giant.index)==1f && won.tintOf(easy.index)==0f)
+        check(runCatching { won.copy(phase=Phase.MAP,fight=null).select(giant.index) }.isFailure)
         // Due reviews decide between equal bodies, but never send a beginner to a giant by default.
         check(v.suggestion { if(it==giant.subject)5 else 0 }.kind==Stop.SMALL)
         val (seed2,pair)=(1..500).firstNotNullOf { s->run(s).here.bodies.filter { it.kind==Stop.SMALL }.takeIf { it.size>=2 }?.let { s to it } }
         check(run(seed2).suggestion { if(it==pair[1].subject)2 else 0 }==pair[1] && run(seed2).suggestion()==pair[0])
         // A new system starts fresh.
-        val next=passed.copy(stop=2,phase=Phase.SHOP,shop=Shop(emptyList()),pack=null).leave()
+        val next=won.copy(stop=2,phase=Phase.SHOP,shop=Shop(emptyList()),pack=null).leave()
         check(next.system==2 && next.stop==0 && next.visited.isEmpty() && next.site==-1 && next.sun==0)
+    }
+
+    /** The rule of the story: no planet and no star stays behind grey. */
+    @Test fun everyPlanetIsColouredBeforeTheStar() {
+        fun Voyage.shopped()=when(phase) {
+            Phase.RESULT->proceed().let { if(it.phase==Phase.ORBIT)it.leaveOrbit() else if(it.phase==Phase.ROUTE)it.chooseRoute(false) else it }
+            else->this
+        }.copy(pack=null).leave()
+        for(seed in 1..20)for(system in listOf(1,3,6)) {
+            var v=run(seed).copy(system=system)
+            val n=v.here.bodies.size
+            repeat(n) { i->
+                check(v.stop==(if(i==0)0 else 1) && v.coloured==i && v.open.size==n-i && v.kind!=Stop.SUN)
+                v=v.enter(mind,0L).win().shopped()
+            }
+            check(v.stop==2 && v.open.isEmpty() && v.system==system && v.kind==Stop.SUN)
+            v=v.enter(mind,0L).win().shopped()
+            check(v.system==system+1 && v.stop==0 && v.visited.isEmpty() && v.tints.isEmpty())
+        }
+    }
+
+    /** A lost place keeps its colour, comes first on the map and only asks for the rest. */
+    @Test fun lostColourIsNeverLostAgain() {
+        fun Voyage.lose(share:Double):Voyage {
+            val f=fight!!
+            val v=copy(fight=f.copy(score=f.target*share,turns=1,shields=emptyList()))
+            val card=v.fight!!.hand.first()
+            return v.play(card.uid).resolve(byId.getValue(card.id),0)
+        }
+        fun Voyage.home()=proceed().let { if(it.phase==Phase.ORBIT)it.visitMoon(0).moonDone(false) else if(it.phase==Phase.ROUTE)it.chooseRoute(false) else it }.copy(pack=null).leave()
+        for(seed in 1..12) {
+            val v=run(seed)
+            val b=v.here.bodies.last()
+            val lost=v.select(b.index).let { if(b.moons.isNotEmpty())it.approach(b.index) else it }.enter(mind,0L).lose(.4)
+            check(!lost.outcome!!.won && lost.outcome!!.retry && b.index !in lost.visited && abs(lost.tintOf(b.index)-.4f)<.01f)
+            val back=lost.home()
+            check(back.phase==Phase.MAP && back.system==1 && back.stop==0 && back.suggestion()==b && back.body()==b)
+            // The fuel reached one moon; the second landing goes straight down.
+            check(!back.orbits(b))
+            val again=back.enter(mind,0L).fight!!
+            check(again.score==again.kept && again.tint in .35f..(.41f) && !again.won)
+        }
+        val star=run(3).let { v->v.copy(stop=2,visited=v.here.bodies.map { it.index }) }
+        val lost=star.enter(mind,0L).lose(.97)
+        val back=lost.home()
+        check(back.stop==2 && back.system==1 && back.starTint()==KEPT.toFloat() && back.enter(mind,0L).fight!!.let { it.tint in .8f..(.86f) })
+        // Even the last bit of colour needs a right answer, and with the last hull gone the flight ends.
+        check(run(3).copy(hulls=1).enter(mind,0L).lose(.5).let { !it.outcome!!.retry && it.proceed().over })
+    }
+
+    /** Runs saved by older versions, which skipped planets, go on under the new rule. */
+    @Test fun olderFlightsFindTheirWay() {
+        val v=run(4)
+        val first=v.here.bodies.first().index
+        check(v.copy(stop=2,visited=listOf(first,99)).mended().let { it.stop==1 && it.visited==listOf(first) && it.body() in it.open })
+        check(v.copy(stop=1,site=9).mended().site==-1)
+        check(v.copy(phase=Phase.ORBIT,orbit=Orbit(9)).mended().let { it.phase==Phase.MAP && it.orbit==null })
+        val done=v.copy(stop=2,visited=v.here.bodies.map { it.index })
+        check(done.mended()==done && done.copy(stop=1).mended()==done)
     }
 
     @Test fun moonsOfThePlanetFollowTheFight() {

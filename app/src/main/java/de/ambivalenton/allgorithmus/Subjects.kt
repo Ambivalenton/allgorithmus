@@ -31,7 +31,7 @@ enum class Subject(val title:String,val short:String,val tone:Long) {
         private val byTitle=entries.associateBy { it.title }
         fun of(title:String)=byTitle[title]
         /** The first systems of a flight stay with subjects of the first training year. */
-        val gentle=listOf(WISO,ARBEITSPLATZ,NETZWERKE,SICHERHEIT,PROJEKTE,BWL)
+        val gentle=listOf(WISO,ARBEITSPLATZ,NETZWERKE,SICHERHEIT,PROJEKTE)
     }
 }
 

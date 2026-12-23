@@ -2,7 +2,7 @@
 
 # Allgorithmus
 
-Prüfungstraining für **Kaufleute für Digitalisierungsmanagement**, gebaut als endloses Kartenspiel durch Sternsysteme. Jede Karte ist eine Prüfungsaufgabe, jede richtige Antwort bringt Energie. Dazu gibt es ein Quiz für fünf Minuten zwischendurch. 5.592 eigene Aufgaben für AP1 und AP2, jede mit Begründung.
+Prüfungstraining für **Kaufleute für Digitalisierungsmanagement**, gebaut als endloses Kartenspiel durch Sternsysteme. Jede Karte ist eine Prüfungsaufgabe, jede richtige Antwort bringt der grauen Galaxie ein Stück Farbe zurück. Dazu gibt es ein Quiz für fünf Minuten zwischendurch. 5.592 eigene Aufgaben für AP1 und AP2, jede mit Begründung.
 
 **[Aktuelle APK herunterladen](https://github.com/Ambivalenton/allgorithmus/releases/latest)** (Datei `Allgorithmus-<Version>.apk`, mit Release-Notes und SHA-256-Prüfsumme) · [Website ansehen](https://ambivalenton.github.io/allgorithmus/)
 
@@ -14,10 +14,10 @@ In diesem Repository liegen der Quellcode von Allgorithmus, die öffentlichen Re
 
 ## Wie ein Flug geht
 
-Du setzt Kurs auf einen Planeten. Seine Farbe verrät das Fach, seine Art die Schwere: vom kurzen Kampf auf einem Zwergplaneten bis zum Gasriesen mit vielen Monden. Am Kartentisch spielst du Aufgaben aus deiner Hand: Auswahl, Lücke, Rechnung, Freitext oder ganzer Fall. Richtige Antworten laden Energie, Serien treiben den Multiplikator. Beim Zünden laufen deine Module der Reihe nach durch und treiben **Energie × Multiplikator** Schritt für Schritt nach oben, mit Zähler, Haptik und Kaskade.
+Du setzt Kurs auf einen Planeten. Er ist grau, wie alles, seit niemand mehr fragt ([die Geschichte](docs/geschichte.md)). Mit jeder richtigen Antwort füllt er sich mit Farbe, und wenn alle Planeten leuchten, wartet der Stern. Die Art eines Planeten verrät die Schwere: vom kurzen Kampf auf einem Zwergplaneten bis zum Gasriesen mit vielen Monden. Am Kartentisch spielst du Aufgaben aus deiner Hand: Auswahl, Lücke, Rechnung, Freitext oder ganzer Fall. Richtige Antworten bringen Farbe, Serien treiben den Multiplikator. Beim Zünden laufen deine Module der Reihe nach durch und treiben **Farbe × Multiplikator** Schritt für Schritt nach oben, mit Zähler, Haptik und Kaskade.
 
 - **Endlos:** Es gibt keinen letzten Level. Mit jedem System läuft öfter eine Uhr mit, es kommen mehr Aufgaben ohne Antwortvorgaben, und Rivalen bringen eigene Regeln mit. In jedem vierten System wartet die Prüfungskommission.
-- **69 Module, 31 Rivalen, 7 Figuren:** Module wirken von links nach rechts und bilden Synergien. Kein Flug gleicht dem anderen.
+- **72 Module, 31 Rivalen, 7 Figuren:** Module wirken von links nach rechts und bilden Synergien. Kein Flug gleicht dem anderen.
 - **Sternsysteme:** ein bis drei Sterne, selten ein Schwarzes Loch oder eine Supernova, Planeten und Monde auf elliptischen Bahnen, Namen in vielen Sprachen und Schriften.
 
 ## Lernen mit Allgorithmus
@@ -40,6 +40,7 @@ Die Prüfungsfälle enthalten fiktive Betriebsdaten.
 - [Beispiel für ein eigenes Fragenpaket](docs/beispiel.md)
 - [Lokales Lernmodell und Auswertung](docs/lernen.md)
 - [Lokale Rangliste](docs/rangliste.md)
+- [Die Geschichte der grauen Galaxie](docs/geschichte.md)
 - [Gestaltung: Schrift, Farbe, Nebel-Knöpfe und Bewegung](docs/gestaltung.md)
 
 <details>

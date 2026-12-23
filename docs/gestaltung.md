@@ -19,7 +19,7 @@ Deutsche Komposita werden nie mitten im Wort abgeschnitten. Alle Textstile trenn
 
 Der Rahmen bleibt neutral: Tinte und Mondlicht. Farbe trägt immer eine Bedeutung:
 - das Fach (app-weit gleich, von den Planeten bis zu den Karten),
-- Energie (blau) und Multiplikator (rot),
+- Farbe als Punktewert (blau) und Multiplikator (rot),
 - Gewinn (Honig),
 - richtig oder falsch.
 
@@ -35,7 +35,7 @@ Jeder Knopf ist ein kleines Fenster ins All (`Nebula.kt`):
 | Element | Nebel |
 |---|---|
 | Hauptknopf (`Action`) | voll leuchtend, mit Schein |
-| Zünden | Feuer aus Amber, Orange, Koralle und Violett, mit Flamme unter dem Knopf, Rückstoß und Energiewelle zum Zielbalken |
+| Zünden | Feuer aus Amber, Orange, Koralle und Violett, mit Flamme unter dem Knopf, Rückstoß und Farbwelle zum Zielbalken |
 | Weiß ich nicht (nur im Quiz), Ghost | leiser Nebel ohne Schein |
 | Antworten | ruhiger Nebel in der Buchstabenfarbe; gewählt, richtig oder falsch wird er dichter |
 | Auswahl (Flugmodus, Reiter, Fächer, Spielarten, Segmente, Navigation) | gewählt leuchtet der Nebel, sonst ruht er als stiller Rauch |
@@ -84,7 +84,7 @@ Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt
 
 | Wirkung | Form | Zeichen |
 |---|---|---|
-| Energie | Speicherkarte | Blitz mit + |
+| Farbe | Speicherkarte | Tropfen mit + |
 | Multiplikator + | Micro-Speicherkarte | × mit + |
 | Multiplikator × | Scheibe | × mit × |
 | Wirtschaft | Stick | Funken-Münze |
@@ -109,19 +109,21 @@ Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen unte
 ## Kampfbühne
 
 Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem die Rakete gelandet ist (`Stage.kt`):
-- **Fester Platz:** Planet, Figur, Kreis und Zahlen hängen nur von der Bildschirmgröße ab (`StageFrame`), nie von der gewählten Karte. Die Beschreibung unter der Hand hat immer eine Zeile für das Thema und zwei für den Hinweis. Module, Zitat und Tipps sammeln sich am unteren Rand und dürfen nur den auslaufenden Planeten verdecken.
+- **Fester Platz:** Planet, Figur und Zahlen hängen nur von der Bildschirmgröße ab (`StageFrame`), nie von der gewählten Karte. Die Beschreibung unter der Hand hat immer eine Zeile für das Thema und zwei für den Hinweis. Module, Zitat und Tipps sammeln sich am unteren Rand und dürfen nur den auslaufenden Planeten verdecken.
 - **Die Mitte gehört dem Punktestand:** links der Kreis, genau in der Bildschirmmitte groß die erreichten Punkte, darunter in Honig das Ziel mit der karierten Zielflagge, dann die übrigen Versuche als Tropfen. Die Zeilen sind in dp bemessen, damit bei großer Schrift nichts abgeschnitten wird. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
-- **Gelandet:** Der Planet liegt stark vergrößert rechts als Horizont, die Rakete der Figur steht auf ihren Flossen daneben. Nach unten und zu den Zahlen links löst sich der Planet in den Himmel auf. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
+- **Gelandet:** Die Figur läuft oben auf dem Planeten, ihre Rakete steht auf den Flossen daneben. Wo Farbe ist, hinterlässt sie bunte Spuren. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
 - **Gasriese und Stern:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme, die Figur treibt an einem Kabel außerhalb der Rakete.
-- **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
+- **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur einen Regenbogen malen, mit Farbtropfen jonglieren, winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
 - **Reaktionen:** Freude und Enttäuschung haben je mehrere Varianten, die sich abwechseln. Antippen bringt jedes Mal etwas anderes, beim vierten Mal die eigene Nummer. Wird eine andere Karte gewählt, schaut die Figur kurz zur Hand.
 - **Die Fähigkeit ist zu sehen:** Lunas Schild ist eine dünne Blase, die beim abgefangenen Fehler platzt. Bei den anderen leuchtet die Figur in ihrer Farbe auf, wenn ihre Fähigkeit gewirkt hat, und Karten, die davon profitieren, zeigen ihre Punkte in dieser Farbe.
-- **Punkte als Tropfen:** Im dünnen, leicht atmenden Zielkreis wächst ein bunter, flüssiger Tropfen. Jeder Gewinn füllt ihn federnd über die neue Größe hinaus und lässt ihn zurückschwingen; dabei leuchtet er auf und der Rand wackelt. Erst wenn er über den Kreis schwappt, ist das Ziel erreicht: Der Kreis wird honigfarben und bleibt als feine Linie im Tropfen sichtbar. Wachsen gibt einen leichten Tick, das Überschwappen einen kräftigen.
+- **Der Planet ist die Anzeige:** Er hängt als ganze Kugel in der Mitte und ist am Anfang grau. Bei einer richtigen Antwort schickt die Figur einen Tropfen, der eintaucht, spritzt und den Pegel hebt (`Colours.kt`). Die Oberfläche besteht aus gekoppelten Federn: Sie schwappt, neigt sich mit dem Handy und beruhigt sich wieder. Jede Welt füllt sich auf ihre Art: Gasriesen mit Strömen und Wirbelsturm, Eiswelten mit Polarlichtern, Zwergplaneten mit schlagendem Herzen, Gesteinsplaneten mit leuchtenden Becken und Flüssen, Sterne mit Regenbogenkranz.
+- **Licht und Haptik beim Füllen:** Der Einschlag gibt einen Lichtblitz und Strahlen, der steigende Pegel immer kräftigere Ticks, das volle Rund zwei Lichtringe und einen schweren Schlag. Das ist die eine Stelle, an der etwas leuchten darf. Mit **Bewegung reduzieren** springt der Pegel ohne Schwappen auf seinen Stand.
+- **Punkte auf dem Planeten:** Punkte, Ziel und Versuche stehen genau in der Mitte, in jedem Design hell auf einem dunklen Lesekern.
 - Mit **Bewegung reduzieren** steht alles still: Figur in Ruhe, Tropfen sofort in seiner Größe.
 
 ## Rivalen
 
-Alle Rivalen sind dieselbe Art Wesen: ein Stern in der Farbe seines Fachs mit Visier, grimmigem Blick und dem Zeichen seines Berufs auf der Stirn. Unterschieden werden sie in `Bosses.kt` durch fünf Dinge: Strahlenkranz (acht Formen), Oberfläche, Blick, Mund und ein Stück, das zum Namen passt, etwa Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake oder Bärenohren für den Abschreibär. Keine zwei haben dieselbe Mischung. Das Zeichen auf der Stirn bleibt immer frei. Die Prüfungskommission behält ihr Gesicht mit Ring.
+Alle Rivalen sind dieselbe Art Wesen: ein Stern in der Farbe seines Fachs mit Visier, grimmigem Blick (sie lächeln erst, wenn sie ihre Farben zurückhaben) und dem Zeichen seines Berufs auf der Stirn. Unterschieden werden sie in `Bosses.kt` durch fünf Dinge: Strahlenkranz (acht Formen), Oberfläche, Blick, Mund und ein Stück, das zum Namen passt, etwa Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake oder Bärenohren für den Abschreibär. Keine zwei haben dieselbe Mischung. Das Zeichen auf der Stirn bleibt immer frei. Die Prüfungskommission behält ihr Gesicht mit Ring.
 
 ## Raketen
 
@@ -165,6 +167,7 @@ Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen das Lexik
 - **Laden:** Eine kleine Rakete umkreist ihren Planeten, vorn und hinten herum.
 - **Zielbalken:** wackelt bei jedem Gewinn wie eingegossene Flüssigkeit.
 - **Animiert werden nur Zeichnung und Lage:** Der Inhalt springt nicht und Texte überlagern sich nicht.
+- **Grau und Farbe:** Auf der Sternenkarte ist alles grau, was noch nicht leuchtet. Teilweise gefüllte Welten zeigen ihren Pegel, die Bahn eines leuchtenden Planeten wird zum Regenbogen.
 - **Sternkarte:** Die Pfeile gleiten zum nächsten Ziel: Fadenkreuz, Kurslinie und Umlaufbahn wandern weich mit, die Zielbeschreibung schiebt sich in Pfeilrichtung herein. Die Höhe der Systemansicht richtet sich nach dem freien Platz (`SkyColumn`). Landen bleibt ohne Scrollen sichtbar. Seitenpunkte unter den Pfeilen gibt es nicht. Die Fachbeschriftung des Ziels liegt über allen Himmelskörpern.
 
 ## Was bewusst fehlt
@@ -179,7 +182,8 @@ Ein Ding hat überall denselben Namen. Neue Texte verwenden nur diese Wörter:
 
 | Wort | Bedeutung |
 |---|---|
-| Energie × Multiplikator = Punkte | die einzige Rechnung im Spiel |
+| Farbe × Multiplikator = Punkte | die einzige Rechnung im Spiel |
+| leuchtet, bunt | ein Planet oder Stern, der seine Farbe ganz oder zum Teil zurückhat |
 | richtige Antwort, Fehler | nie „Treffer“ |
 | Fragenart, Schwierigkeit | Art und Stufe einer Aufgabe |
 | Reise, Kampf, Versuch, Tausch | Ablauf vom Großen zum Kleinen („Versuch“, nicht „Zug“) |
@@ -189,4 +193,4 @@ Ein Ding hat überall denselben Namen. Neue Texte verwenden nur diese Wörter:
 | Leben | nie „Hüllen“ |
 | Aufwertung, Stufe | ein Modul verbessern |
 
-Modultexte nennen zuerst die Bedingung, dann die Wirkung: „Ab Schwierigkeit 2: +40 Energie“. Mehr Text gibt es nicht.
+Modultexte nennen zuerst die Bedingung, dann die Wirkung: „Ab Schwierigkeit 2: +40 Farbe“. Mehr Text gibt es nicht.

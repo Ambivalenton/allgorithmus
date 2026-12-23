@@ -1,0 +1,250 @@
+package de.ambivalenton.allgorithmus
+
+import android.graphics.Bitmap
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.unit.dp
+import java.io.File
+import org.junit.Rule as JRule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The colour that comes back: how worlds fill, and that the liquid behaves. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],qualifiers="w390dp-h844dp-port-xhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ColourTest {
+    @get:JRule val ui=createAndroidComposeRule<MainActivity>()
+    private val light=Offset(-.62f,-.78f)
+
+    private fun picture():Bitmap {
+        val view=ui.activity.window.decorView
+        return Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888).also { view.draw(android.graphics.Canvas(it)) }
+    }
+    private fun show(name:String,body:@Composable ()->Unit):Bitmap {
+        ui.runOnUiThread { ui.activity.setContent { SpaceTheme(Look.DARK,true) { Box(Modifier.fillMaxSize().background(Night)) { body() } } } }
+        ui.waitForIdle()
+        return ui.runOnIdle { picture() }.also { b->
+            File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
+        }
+    }
+    /** Mean saturation of a square of the picture. */
+    private fun colour(b:Bitmap,cx:Float,cy:Float,r:Float):Float {
+        val hsv=FloatArray(3);var sum=0f;var n=0
+        for(x in -4..4)for(y in -4..4) {
+            android.graphics.Color.colorToHSV(b.getPixel((cx+x*r/4).toInt(),(cy+y*r/4).toInt()),hsv)
+            sum+=hsv[1];n++
+        }
+        return sum/n
+    }
+
+    /** Every kind of world, from grey to full: colour stands only below the surface. */
+    @Test fun worldsFillFromTheBottom() {
+        val kinds=listOf(Stop.SMALL to Subject.BWL,Stop.BIG to Subject.PROJEKTE,Stop.ICE to Subject.NETZWERKE,Stop.DWARF to Subject.WISO)
+        val levels=listOf(0f,.33f,.66f,1f)
+        val b=show("Farben-Welten") {
+            Canvas(Modifier.fillMaxSize()) {
+                kinds.forEachIndexed { row,(kind,subject)->
+                    levels.forEachIndexed { i,level->
+                        val o=Offset(size.width*(i+.5f)/4,size.height*(row+.5f)/5)
+                        world(o,size.width*.095f,kind,subject.color,light,kind==Stop.BIG,.2f,row*7+3,level,4f+row,Vessel())
+                    }
+                }
+                levels.forEachIndexed { i,level->
+                    val o=Offset(size.width*(i+.5f)/4,size.height*4.5f/5)
+                    revived(o,size.width*.09f,level,3f,Vessel(),null,paints(Stop.SUN,rivalColor(4))) { boss(o,size.width*.09f,4,spin=.1f,glad=level>=1f) }
+                }
+            }
+        }
+        for(row in kinds.indices) {
+            val y=b.height*(row+.5f)/5
+            val r=b.width*.095f
+            val at=levels.indices.map { i->colour(b,b.width*(i+.5f)/4,y+r*.6f,r*.2f) to colour(b,b.width*(i+.5f)/4,y-r*.6f,r*.2f) }
+            check(at[0].first<.2f && at[0].second<.2f) { "Welt $row ist nicht grau: ${at[0]}" }
+            check(at[1].first>at[1].second+.1f) { "Welt $row füllt sich nicht von unten: ${at[1]}" }
+            check(at[3].first>.25f) { "Welt $row leuchtet nicht: ${at[3]}" }
+        }
+    }
+
+    /** The liquid moves when something falls in, leans with the phone and always comes to rest. */
+    @Test fun theLiquidSloshesAndSettles() {
+        val f=Flood()
+        var t=0f
+        fun run(seconds:Float,tilt:Float=0f) { repeat((seconds*60).toInt()) { t+=1/60f;f.advance(t,tilt,0f) } }
+        fun height()=(-10..10).maxOf { kotlin.math.abs(f.at(it/10f,0f,0f)) }
+        run(.1f)
+        check(height()==0f)
+        f.splash(.2f,0f,1f,7)
+        run(.12f)
+        val hit=height()
+        check(hit>.01f) { "Kein Spritzer: $hit" }
+        run(8f)
+        check(height()<hit*.1f && kotlin.math.abs(f.lean)<.02f) { "Kommt nicht zur Ruhe: ${height()} ${f.lean}" }
+        run(6f,.5f)
+        check(f.lean in .4f..(.6f))
+        // A long pause, as after a stay in another app, must not throw the liquid about.
+        t+=600f;f.advance(t,0f,1f)
+        check(height()<.4f)
+    }
+
+    /** From the pilot's hands into the world: written as single frames with STAGE_FILM. */
+    @Test fun aRightAnswerFillsTheWorld() {
+        val film=System.getenv("STAGE_FILM")!=null
+        ui.mainClock.autoAdvance=false
+        for(kind in listOf(Stop.SMALL,Stop.BIG,Stop.ICE,Stop.DWARF,Stop.SUN)) {
+            val v=(1..60).map { voyage(it,Pilot.entries[it%7],Tour.ENDLESS,0,emptySet(),0L,"c$it$kind") }.first { x->kind==Stop.SUN || x.here.bodies.any { it.kind==kind } }
+            val body=v.here.bodies.firstOrNull { it.kind==kind }
+            val fight=mutableStateOf(Fight(kind,200.0,4,4,3,emptyList(),emptyList(),rival=if(body==null)4 else -1,subject=body?.subject?.title ?: "",site=body?.index ?: -1,score=50.0))
+            var from=0
+            ui.runOnUiThread { ui.activity.setContent {
+                val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Box(Modifier.fillMaxSize().background(Night).padding(16.dp)) {
+                    FightStage(v.copy(fight=fight.value,phase=Phase.FIGHT,stop=if(body==null)2 else 0),fight.value,StageFrame(358.dp,436.dp,1f))
+                } } }
+            } }
+            val folder=File("build/film-farben").also { it.mkdirs() }
+            fun run(frames:Int) { repeat(frames) {
+                ui.mainClock.advanceTimeBy(if(film)50 else 100)
+                if(film)ui.runOnUiThread {
+                    val whole=picture()
+                    val b=Bitmap.createBitmap(whole,0,0,whole.width,740)
+                    File(folder,"$kind-%03d.jpg".format(from++)).outputStream().use { b.compress(Bitmap.CompressFormat.JPEG,88,it) }
+                }
+            } }
+            fun score(x:Double) { ui.runOnUiThread { fight.value=fight.value.copy(score=x,turns=fight.value.turns-1);Snapshot.sendApplyNotifications() } }
+            run(8)
+            score(120.0);run(50)
+            score(200.0);run(70)
+        }
+    }
+
+    /** The story plays through all its pictures, a tap goes on, and it ends where the flight begins. */
+    @Test fun theStoryIsTold() {
+        val film=System.getenv("STAGE_FILM")!=null
+        ui.mainClock.autoAdvance=false
+        var told=false
+        ui.runOnUiThread { ui.activity.setContent {
+            val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Prologue { told=true } } }
+        } }
+        val folder=File("build/film-prolog").also { it.mkdirs() }
+        var n=0
+        fun run(seconds:Float) { repeat((seconds*(if(film)20 else 4)).toInt()) {
+            ui.mainClock.advanceTimeBy(if(film)50 else 250)
+            if(film)ui.runOnUiThread { File(folder,"P-%03d.jpg".format(n++)).outputStream().use { picture().compress(Bitmap.CompressFormat.JPEG,86,it) } }
+        } }
+        run(.5f)
+        ui.onNodeWithTag("prologue-skip").assertExists()
+        // The first picture moves on by itself, the others play to their end.
+        run(Scene.entries.dropLast(1).sumOf { it.seconds.toDouble() }.toFloat()+1.5f)
+        ui.onNodeWithTag("prologue-start").assertExists()
+        run(7f)
+        ui.onNodeWithTag("prologue-start").performClick()
+        ui.mainClock.advanceTimeBy(500)
+        check(told)
+    }
+
+    @Test fun theStoryStandsStillOnRequest()=stills("Vorgeschichte",Pilot.LUNA)
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theStoryFitsASmallScreen()=stills("Vorgeschichte-klein",Pilot.VEGA)
+
+    /** With reduced motion every picture stands still and waits for a tap. */
+    private fun stills(name:String,teller:Pilot) {
+        var told=false
+        ui.runOnUiThread { ui.activity.setContent {
+            val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,true) { Prologue(teller) { told=true } } }
+        } }
+        for((i,s) in Scene.entries.withIndex()) {
+            ui.waitForIdle()
+            ui.onNodeWithContentDescription(s.text(teller)).assertIsDisplayed()
+            val lines=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            ui.onNodeWithContentDescription(s.text(teller)).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
+            check(lines.none { it.hasVisualOverflow }) { "abgeschnitten: ${s.text(teller)}" }
+            ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name-$i.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+            if(i<Scene.entries.lastIndex)ui.onNodeWithTag("prologue").performTouchInput { click(Offset(width/2f,height*.3f)) }
+        }
+        ui.onNodeWithTag("prologue-start").performClick()
+        ui.waitForIdle()
+        check(told)
+    }
+
+    private fun flight(site:Int,rival:Int,share:Double,phase:Phase,nova:Boolean=false,look:String=""):Voyage {
+        val v=voyage(5,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L,"farbe$site$rival$share$look")
+        val body=v.here.bodies.getOrNull(site)
+        val stop=body?.kind ?: Stop.SUN
+        val won=share>=1.0
+        return v.copy(phase=phase,site=site,stop=if(rival>=0)2 else 0,
+            fight=Fight(stop,1200.0,3,4,3,emptyList(),emptyList(),rival=rival,subject=body?.subject?.title.orEmpty(),site=site,score=1200*share),
+            outcome=Outcome(won,stop,listOf(Item("Sieg",4),Item("Zinsen",2)).takeIf { won }.orEmpty(),0.0,!won,false,!won,rival,3,1200*share,1200.0,nova=nova))
+    }
+    /** After the fight the world shows what it has won back: all of it, or a part that stays. */
+    private fun debrief(name:String,look:Look) {
+        val cabin=androidx.lifecycle.ViewModelProvider(ui.activity)[Cabin::class.java]
+        for((what,v) in listOf("Sieg" to flight(0,-1,1.2,Phase.RESULT),"Verlust" to flight(1,-1,.46,Phase.RESULT),
+            "Stern" to flight(-1,3,1.1,Phase.RESULT),"Supernova" to flight(-1,5,1.1,Phase.RESULT,true))) {
+            ui.runOnUiThread { ui.activity.setContent {
+                val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(look,true) { Box(Modifier.fillMaxSize().background(Night)) { Debrief(cabin,v) } } }
+            } }
+            ui.waitForIdle()
+            ui.onNodeWithText("Weiter").assertExists()
+            ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name-$what.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+        }
+    }
+    @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun theWorldShowsWhatItWonBack()=debrief("Danach",Look.DARK)
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theWorldShowsWhatItWonBackOnASmallScreen()=debrief("Danach-klein",Look.LIGHT)
+
+    /** In the light theme the numbers on a world stay readable. */
+    @Test fun lightSkiesKeepTheNumbersReadable() {
+        for((name,v) in listOf("Hell-Planet" to flight(0,-1,.5,Phase.FIGHT,look="hell"),"Hell-Stern" to flight(-1,3,.5,Phase.FIGHT,look="hell"))) {
+            ui.runOnUiThread { ui.activity.setContent {
+                val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.LIGHT,true) { Box(Modifier.fillMaxSize().background(Night).padding(16.dp)) { FightStage(v,v.fight!!,StageFrame(358.dp,436.dp,1f)) } } }
+            } }
+            ui.waitForIdle()
+            ui.onNodeWithTag("turns-left").assertIsDisplayed()
+            ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+        }
+    }
+
+    /** The story comes with the very first flight, tells of the chosen pilot, and never comes again by itself. */
+    @Test fun theStoryComesOnceWithTheChosenPilot() {
+        val cabin=androidx.lifecycle.ViewModelProvider(ui.activity)[Cabin::class.java]
+        fun wait(done:()->Boolean)=ui.waitUntil(30_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();done() }
+        fun settle()=wait { cabin.ready && !cabin.busy }
+        settle()
+        if(!cabin.hasGame)return
+        ui.runOnIdle { cabin.opt(true,Look.DARK) }
+        settle()
+        check(cabin.story==null) { "Vor dem ersten Flug bleibt es still" }
+        ui.onNodeWithTag("pilot-${Pilot.BIT.ordinal}").performClick()
+        ui.onNodeWithText("Reise starten").performClick()
+        wait { cabin.story==Pilot.BIT }
+        repeat(3) { ui.onNodeWithTag("prologue").performTouchInput { click(Offset(width/2f,height*.3f)) };ui.waitForIdle() }
+        ui.onNodeWithContentDescription(Scene.ASK.text(Pilot.BIT)).assertIsDisplayed()
+        ui.onNodeWithTag("prologue-skip").performClick()
+        wait { cabin.story==null && !cabin.busy }
+        check(cabin.state.voyage?.pilot==Pilot.BIT && PROLOGUE in cabin.state.meta.hints)
+        ui.runOnIdle { cabin.launch(Pilot.VEGA,Tour.ENDLESS) }
+        settle()
+        ui.waitForIdle()
+        check(cabin.state.voyage?.pilot==Pilot.VEGA && cabin.story==null)
+    }
+}

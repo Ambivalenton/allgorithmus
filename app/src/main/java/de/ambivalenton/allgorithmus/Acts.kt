@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
  */
 
 /** A little story with a prop, drawn from [Actor.act]. */
-internal enum class Act { NONE, CHASE, BEAT, GLIDE, READ, ROLL, HIDE, COIN, SNOOZE, PEBBLE, COMET, HUM }
+internal enum class Act { NONE, CHASE, BEAT, GLIDE, READ, ROLL, HIDE, COIN, SNOOZE, PEBBLE, COMET, HUM, PAINT, JUGGLE }
 
 // ---- Shared turns ---------------------------------------------------------------------------
 
@@ -154,6 +154,20 @@ private suspend fun Actor.patRocket() {
     clear();look(0f,0f)
     walkTo(-.07f,radius,unit)
 }
+/** Paints a rainbow over the own head and is proud of it. That is the job, after all. */
+private suspend fun Actor.paintSky() {
+    face(1f)
+    gesture=Gesture.TOSS
+    play(Act.PAINT,4000) { look(-1f,-.6f,250);look(0f,-1f,900);look(1f,-.6f,900);expression=Mood.DELIGHT;look(0f,-.9f,500) }
+    clear();look(0f,0f)
+}
+/** Keeps three drops of colour in the air. */
+private suspend fun Actor.juggle() {
+    face(1f)
+    gesture=Gesture.CHEER;expression=Mood.HAPPY
+    play(Act.JUGGLE,4200) { repeat(4) { look(-.6f,-1f,420);look(.6f,-1f,420) } }
+    clear();look(0f,0f)
+}
 private suspend fun Actor.swim() { gesture=Gesture.SWIM;expression=Mood.HAPPY;delay(2600);clear() }
 private suspend fun Actor.facepalm() { gesture=Gesture.FACEPALM;look(0f,.8f);delay(1900);clear();look(0f,0f) }
 
@@ -241,7 +255,7 @@ internal suspend fun Actor.signature(pilot:Pilot,floating:Boolean) {
 /** One idle turn: a pilot's own number now and then, otherwise one that was not seen lately. */
 internal suspend fun Actor.idle(rnd:Random,floating:Boolean,pilot:Pilot) {
     val own=0
-    val pool=if(floating)listOf(own,1,2,3,4,5,6,7,8) else listOf(own,1,2,10,10,3,5,7,8,9,11,12,13,14,15,16)
+    val pool=if(floating)listOf(own,1,2,3,4,5,6,7,8,17,18) else listOf(own,1,2,10,10,3,5,7,8,9,11,12,13,14,15,16,17,17,18,18)
     val turn=pool.filter { it !in recent }.random(rnd)
     recent.addLast(turn)
     while(recent.size>(if(floating)4 else 6))recent.removeFirst()
@@ -261,6 +275,8 @@ internal suspend fun Actor.idle(rnd:Random,floating:Boolean,pilot:Pilot) {
         12->dance()
         13->twirl()
         14->kick()
+        17->paintSky()
+        18->juggle()
         15->if(rnd.nextBoolean())moonwalk() else patRocket()
         else->salute()
     }
@@ -411,6 +427,36 @@ internal fun DrawScope.actFront(a:Actor,pilot:Pilot,t:Float) {
                 drawCircle(artHoney,8f,o);drawCircle(Color(0xff9b671c),6.7f,o,style=Stroke(1.2f));star(o,4.2f,artMilk)
             }
         }
+        Act.PAINT->{
+            // The arc grows with the stroke, shimmers for a moment and runs off in drops.
+            val drawn=(p/.55f).coerceIn(0f,1f)
+            val gone=((p-.80f)/.20f).coerceIn(0f,1f)
+            for((i,c) in colourBox.withIndex()) {
+                val r=66f-4.6f*i
+                val sway=1f+.02f*sin(t*5f+i)*(if(drawn>=1f)1f else 0f)
+                drawArc(c.copy(.95f*(1f-gone)),180f,180f*drawn,false,Offset(50f-r*sway,40f-r*sway),Size(2*r*sway,2*r*sway),style=Stroke(4.8f,cap=StrokeCap.Butt))
+            }
+            if(drawn<1f) {
+                val a=PI.toFloat()*(1f+drawn)
+                val tip=Offset(50f+cos(a)*57f,40f+sin(a)*57f)
+                rotate(Math.toDegrees(a.toDouble()).toFloat()+90f,tip) {
+                    drawLine(Color(0xffb9743c),tip+Offset(6f,0f),tip+Offset(34f,9f),4f,StrokeCap.Round)
+                    drawLine(artMilk,tip+Offset(4f,0f),tip+Offset(10f,2f),7f,StrokeCap.Round)
+                    drawCircle(colourBox[(p*22f).toInt()%colourBox.size],6.5f,tip)
+                }
+            } else for(i in 0 until 5) {
+                val q=(p*2.6f+i*.2f)%1f
+                star(Offset(50f+cos(PI.toFloat()*(1.1f+.2f*i))*70f,40f+sin(PI.toFloat()*(1.1f+.2f*i))*70f),5f*sin(q*PI.toFloat())*(1f-gone),Color.White)
+            }
+        }
+        Act.JUGGLE->for(i in 0 until 3) {
+            val q=(p*5f+i/3f)%1f
+            val cross=if(((p*5f+i/3f).toInt()+i)%2==0)1f else -1f
+            val o=Offset(50f+cross*(34f-68f*q),30f-58f*4f*q*(1f-q)*.55f)
+            val e=ends(p,.08f)
+            val c=colourBox[(i*2+(p*5f+i/3f).toInt())%colourBox.size]
+            drawCircle(c,6.4f*e,o);drawCircle(Color.White.copy(.85f),1.9f*e,o-Offset(2f,2.3f)*e)
+        }
         Act.SNOOZE->for(i in 0 until 3) {
             val q=(p*1.8f+i/3f)%1f
             val s=3f+5f*q
@@ -422,6 +468,8 @@ internal fun DrawScope.actFront(a:Actor,pilot:Pilot,t:Float) {
     }
 }
 
+/** The colours the crew carries along. */
+private val colourBox=listOf(Color(0xffff5d7a),Color(0xffff9f43),Color(0xffffd84d),Color(0xff4fe39a),Color(0xff45b8ff),Color(0xffa07bff))
 private fun DrawScope.notes(p:Float,n:Int,tint:Color) {
     for(i in 0 until n) {
         val q=(p*2.2f+i/n.toFloat())%1f

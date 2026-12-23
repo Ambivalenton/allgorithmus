@@ -160,7 +160,9 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
         if(score>last && !calm){ wobble.snapTo(1f);wobble.animateTo(0f,spring(.22f,260f)) }
         last=score
     }
-    val fill=if(done)Honey else Volt
+    // The same colours that fill the world outside. The further the bar gets, the more of them show.
+    val hues=remember { paints(Stop.BIG,Color(0xff4fb8ff)) }
+    val fill=hues[((fraction*(hues.size-1)).roundToInt())]
     val track=Haze.copy(.18f)
     val gap=Night.copy(.4f)
     val t by (LocalWave.current ?: drift(2850))
@@ -183,7 +185,7 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
                 // A soft glow under the head of the bar breathes with the shimmer.
                 if(!calm)drawOval(Brush.radialGradient(listOf(fill.copy(.28f+.12f*kotlin.math.sin(t*6.2832f)),Color.Transparent),
                     Offset(w,size.height/2),size.height*1.6f),Offset(w-size.height*1.6f,-size.height*.3f),Size(size.height*3.2f,size.height*1.6f))
-                drawRoundRect(Brush.horizontalGradient(listOf(fill.copy(.7f),fill)),size=Size(w,size.height),cornerRadius=r)
+                drawRoundRect(Brush.horizontalGradient(hues,0f,size.width),size=Size(w,size.height),cornerRadius=r)
                 val x=(w*((t*2f)%1f))
                 if(!calm && w>24f)drawRect(Brush.horizontalGradient(listOf(Color.Transparent,Color.White.copy(.35f),Color.Transparent),
                     x-18f,x+18f),Offset(max(0f,x-18f),0f),Size(min(36f,w-max(0f,x-18f)),size.height))
@@ -202,7 +204,7 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
 
 /** Energy (blue) times focus (red): the printed value of a card or the running value of an ignition. */
 @Composable fun Thrust(energy:Double,focus:Double,size:Int=16,modifier:Modifier=Modifier,highlight:Int=0) {
-    Row(modifier.semantics(mergeDescendants=true) { contentDescription="${energyText(energy)} Energie mal Multiplikator ${fmt(focus)}" },
+    Row(modifier.semantics(mergeDescendants=true) { contentDescription="${energyText(energy)} Farbe mal Multiplikator ${fmt(focus)}" },
         verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         val e=Volt
         val f=Flare
