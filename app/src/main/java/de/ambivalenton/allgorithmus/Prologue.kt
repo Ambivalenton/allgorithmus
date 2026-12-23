@@ -79,20 +79,23 @@ import kotlin.random.Random
 /*
  * The story before the first flight, told in six moving pictures. Colour is a question that somebody understood. The
  * Allgorithmus at the heart of the galaxy turned such questions into drops of colour, until all answers came on their
- * own and nobody asked any more. Everything went grey. Luna's one "Warum?" became the last drop, and it woke the crew.
+ * own and nobody asked any more. Everything went grey. One last "Warum?" became the last drop, and it woke the crew.
  */
 
 /** The key under which a learner has seen the story. */
 const val PROLOGUE="geschichte"
 
 /** One picture: what is said, how long it plays, and the moment that stands still with reduced motion. */
-internal enum class Scene(val text:String,val seconds:Float,val still:Float) {
+internal enum class Scene(private val words:String,val seconds:Float,val still:Float) {
     GALAXY("Früher leuchtete die Galaxie in allen Farben.",6.5f,4f),
     HEART("In ihrer Mitte schlug der Allgorithmus. Aus jeder verstandenen Frage machte er einen Tropfen Farbe.",9f,5.2f),
     GREY("Dann kamen die Antworten von allein. Niemand fragte mehr, und alles wurde grau.",9.5f,7f),
-    LUNA("Nur Luna fragte noch: „Warum?“ Daraus wurde der letzte Tropfen Farbe.",9f,7.4f),
+    ASK("Nur %s fragte noch: „Warum?“ Daraus wurde der letzte Tropfen Farbe.",9f,7.4f),
     CREW("Er weckte einen nach dem anderen. Sieben Helden, ein Versprechen:",8.5f,7.6f),
-    LAUNCH("Wir bringen der Galaxie ihre Farben zurück. Planet für Planet, Stern für Stern.",Float.MAX_VALUE,7f)
+    LAUNCH("Wir bringen der Galaxie ihre Farben zurück. Planet für Planet, Stern für Stern.",Float.MAX_VALUE,7f);
+
+    /** [teller] is the one who still asks. */
+    fun text(teller:Pilot)=words.replace("%s",teller.title)
 }
 
 private const val TAU=(2*PI).toFloat()
@@ -105,7 +108,7 @@ private fun touches(s:Scene):List<Triple<Float,Float,Boolean>> =when(s) {
     Scene.HEART->(0..6).flatMap { listOf(Triple(it*BEAT+.05f,.5f,false),Triple(it*BEAT+.27f,.3f,false)) }
     // The heart falters and stops.
     Scene.GREY->listOf(Triple(.05f,.45f,false),Triple(.27f,.28f,false),Triple(1.6f,.32f,false),Triple(3.3f,.2f,false),Triple(WAVE,.9f,true))
-    Scene.LUNA->listOf(Triple(2.9f,.25f,false),Triple(HIT,1f,true))
+    Scene.ASK->listOf(Triple(2.9f,.25f,false),Triple(HIT,1f,true))
     Scene.CREW->Pilot.entries.indices.map { Triple(hopAt(it),.4f+.08f*it,it==6) }
     Scene.LAUNCH->Pilot.entries.indices.map { Triple(.5f+it*.22f,.55f,false) }
     else->emptyList()
@@ -116,7 +119,7 @@ private const val HIT=4.9f
 private fun hopAt(i:Int)=.9f+i*.72f
 
 /** Plays the story. Taps go on, "Überspringen" and the last key leave it. */
-@Composable fun Prologue(done:()->Unit) {
+@Composable fun Prologue(teller:Pilot=Pilot.LUNA,done:()->Unit) {
     val calm=LocalCalm.current
     val fx=LocalSound.current
     var index by rememberSaveable { mutableIntStateOf(0) }
@@ -139,12 +142,12 @@ private fun hopAt(i:Int)=.9f+i*.72f
             while(felt<cues.size && now>=cues[felt].first) {
                 val (_,strength,firm)=cues[felt++]
                 fx.tick(strength,firm)
-                if(scene==Scene.LUNA && firm || scene==Scene.CREW && firm)fx.cue(Cue.SPARK,haptic=false)
+                if(scene==Scene.ASK && firm || scene==Scene.CREW && firm)fx.cue(Cue.SPARK,haptic=false)
             }
             if(now>scene.seconds)next()
         }
     }
-    val stage=remember { Stagecraft() }
+    val stage=remember(teller) { Stagecraft(teller) }
     Box(Modifier.fillMaxSize().background(Color(0xff070a13)).testTag("prologue")
         .pointerInput(Unit) { detectTapGestures { fx.notch(.3f);next() } }
         .semantics { onClick("Weiter") { next();true } }) {
@@ -161,7 +164,7 @@ private fun hopAt(i:Int)=.9f+i*.72f
             if(scene==Scene.LAUNCH)BasicText("Allgorithmus",Modifier.graphicsLayer { val k=if(calm)1f else smooth(t,2.7f,3.7f);alpha=k;translationY=(1f-k)*18.dp.toPx() },
                 TextStyle(color=Color(0xfffff8ee),fontFamily=Display,fontWeight=FontWeight.Black,fontSize=46.sp,letterSpacing=(-1).sp),
                 maxLines=1,autoSize=TextAutoSize.StepBased(24.sp,46.sp,1.sp))
-            Caption(scene.text,if(calm)99f else t-(if(scene==Scene.LAUNCH)3f else 0f),Modifier.heightIn(min=96.dp))
+            Caption(scene.text(teller),if(calm)99f else t-(if(scene==Scene.LAUNCH)3f else 0f),Modifier.heightIn(min=96.dp))
             if(scene==Scene.LAUNCH)Action("Los geht's",tint=Color(0xff5ef0c0),icon=23,modifier=Modifier.testTag("prologue-start")) { done() }
             else Steps(index,(t/scene.seconds).coerceIn(0f,1f))
         }
@@ -198,7 +201,9 @@ private fun hopAt(i:Int)=.9f+i*.72f
 }
 
 /** Everything the pictures need, laid out once. */
-internal class Stagecraft {
+internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
+    /** Whoever asked is woken first, the others follow. */
+    private val crew=listOf(teller)+(Pilot.entries-teller)
     private class Dot(val a:Float,val d:Float,val y:Float,val size:Float,val hue:Color,val beat:Float)
     private val rnd=Random(2027)
     /** Stars of a spiral with three arms: dense in the middle, frayed at the edge. */
@@ -215,14 +220,14 @@ internal class Stagecraft {
         Place(.13f,.55f,.07f,Stop.ICE,Subject.ARBEITSPLATZ.color,false),Place(.87f,.53f,.095f,Stop.SMALL,Subject.BWL.color,false),
         Place(.46f,.085f,.04f,Stop.SMALL,Subject.PROZESSE.color,false),Place(.40f,.585f,.045f,Stop.DWARF,Subject.BESCHAFFUNG.color,false))
     private val vessels=List(8) { Vessel() }
-    private val luna=Vessel()
+    private val cut=Vessel()
 
     fun DrawScope.play(s:Scene,x:Float) {
         when(s) {
             Scene.GALAXY->galaxy(x)
             Scene.HEART->heart(x,0f)
             Scene.GREY->heart(x+Scene.HEART.seconds,x)
-            Scene.LUNA->question(x)
+            Scene.ASK->question(x)
             Scene.CREW->crew(x)
             Scene.LAUNCH->launch(x)
         }
@@ -372,12 +377,12 @@ internal class Stagecraft {
         if(woken<1f)colourless(box,draw=draw)
         if(woken>=1f)draw() else if(woken>0f) {
             val line=box.top+box.height*woken
-            luna.body.rewind()
-            luna.body.moveTo(box.left,box.top)
-            luna.body.lineTo(box.right,box.top)
-            for(i in 0..12) { val q=1f-i/12f;luna.body.lineTo(box.left+box.width*q,line+height*.035f*sin(q*11f+t*9f)) }
-            luna.body.close()
-            clipPath(luna.body) { draw() }
+            cut.body.rewind()
+            cut.body.moveTo(box.left,box.top)
+            cut.body.lineTo(box.right,box.top)
+            for(i in 0..12) { val q=1f-i/12f;cut.body.lineTo(box.left+box.width*q,line+height*.035f*sin(q*11f+t*9f)) }
+            cut.body.close()
+            clipPath(cut.body) { draw() }
         }
     }
 
@@ -395,7 +400,7 @@ internal class Stagecraft {
         val feet=o-Offset(0f,r*.985f)
         val height=size.width*.27f
         val happy=x>HIT+.35f
-        // She sits and looks up; the drop lifts her off the ground.
+        // Alone and looking up; the drop lifts the figure off the ground.
         val jump=if(!happy)0f else abs(sin((x-HIT-.35f)*4.6f))*exp(-.55f*(x-HIT-.35f))
         val pose=Pose().apply {
             lookY=if(happy)-.3f else -.9f+.5f*(1f-smooth(x,.6f,1.6f))
@@ -403,7 +408,7 @@ internal class Stagecraft {
             if(happy) { armL=26f+12f*sin(x*12f);armR=26f-12f*sin(x*12f) } else { armL=164f;armR=if(x>1.3f)118f else 164f }
             if(x in 1.3f..2f)gasp=true
         }
-        figure(Pilot.LUNA,feet,height,if(x<HIT)0f else smooth(x,HIT,HIT+.75f),x,if(happy)Mood.CHEER else if(x<1.3f)Mood.SAD else Mood.FOCUS,pose,jump*height*.42f)
+        figure(teller,feet,height,if(x<HIT)0f else smooth(x,HIT,HIT+.75f),x,if(happy)Mood.CHEER else if(x<1.3f)Mood.SAD else Mood.FOCUS,pose,jump*height*.42f)
         // "?" rises, begins to glow and rounds into a drop.
         val head=feet-Offset(0f,height*1.02f)
         val rise=smooth(x,1.3f,2.6f)
@@ -473,7 +478,7 @@ internal class Stagecraft {
                 lookX=if(awake)0f else -.9f;lookY=if(awake)-.2f else -.3f
                 if(awake) { val w=sin(x*11f+i);armL=30f+14f*w;armR=30f-14f*w }
             }
-            figure(Pilot.entries[i],s.first,height,if(i==0)1f else if(awake)smooth(since,0f,.45f) else 0f,x+i,if(awake)(if(i%2==0)Mood.CHEER else Mood.HAPPY) else if(i==0)Mood.HAPPY else Mood.SAD,pose,
+            figure(crew[i],s.first,height,if(i==0)1f else if(awake)smooth(since,0f,.45f) else 0f,x+i,if(awake)(if(i%2==0)Mood.CHEER else Mood.HAPPY) else if(i==0)Mood.HAPPY else Mood.SAD,pose,
                 hop*height*.5f,if(since in 0f..(.12f))1f-since/.12f else 0f,Math.toDegrees(s.second.toDouble()).toFloat())
         }
         // The drop hops on in high arcs.
@@ -500,7 +505,7 @@ internal class Stagecraft {
         sky(x,.6f)
         spiral(c,size.width*.60f,x+20f) { d->(1f-smooth(d,dawn*1.05f-.12f,dawn*1.05f+.12f))*min(1f,dawn*2.4f) }
         val base=size.height*.70f
-        for((i,p) in Pilot.entries.withIndex()) {
+        for((i,p) in crew.withIndex()) {
             val start=.35f+i*.22f
             val q=((x-start)/3.6f).coerceIn(0f,1f)
             if(q<=0f)continue
