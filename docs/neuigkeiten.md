@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.7
+
+- **Prompt-Baukasten fürs Fachgespräch:** Unter Ergebnisse, Prüfung, trägst du Stichworte zu deinem Projekt ein und bekommst einen fertigen Prompt für die KI deiner Wahl. Mit dem Schieber wählst du, was sie daraus macht: eine Lernunterlage als PDF, Fragen wie von der Kommission oder ein echtes Probegespräch mit Auswertung.
+- **Dein Lernstand fragt mit:** Themen, die du oft geübt hast und die trotzdem nicht laufen, kommen zuerst als Zusatzfragen in den Prompt, danach selten geübte. Was nicht passt, nimmst du mit einem Tipp heraus.
+- **Einstellbar:** Umfang, Tiefe, Anzahl, Dauer und Ton, dazu Spickzettel, Selbsttest, Karteikarten, Lernplan, Nachfragen, Fangfragen, drei Prüfende, Sprachmodus und mehr.
+
 ## 1.2.0.3
 
 - **Die Geschichte:** Die Galaxie hat ihre Farben verloren, weil niemand mehr gefragt hat. Ein neues Intro in sechs bewegten Bildern erzählt, wie es dazu kam und wie aus einem einzigen „Warum?“ der letzte Tropfen Farbe wurde. Es läuft beim allerersten Start einer Reise, und die Frage stellt die Figur, die du dafür gewählt hast. Wer schon länger dabei ist, findet es auf der Startseite unter dem Fragezeichen.

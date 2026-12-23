@@ -53,7 +53,8 @@ fun ranked(scores:List<Position>,v:Voyage,now:Long):List<Position> {
 }
 fun thrust(x:Double):BigInteger=java.math.BigDecimal(floor(x.coerceAtLeast(0.0))).toBigInteger()
 
-@Serializable data class Project(val title:String="",val goal:String="",val methods:String="",val result:String="")
+@Serializable data class Project(val title:String="",val goal:String="",val methods:String="",val result:String="",
+    val start:String="",val choices:String="",val numbers:String="",val trouble:String="",val worry:String="")
 /** Progress across runs: unlocks, logbook, records, exam dates and settings. */
 @Serializable data class Meta(
     val comet:Int=0,val wins:Int=0,val runs:Int=0,val bestSystem:Int=0,
@@ -64,7 +65,9 @@ fun thrust(x:Double):BigInteger=java.math.BigDecimal(floor(x.coerceAtLeast(0.0))
     /** The running difficulty of the last endless flight; the next one picks it up. */
     val ease:Double=1.0,
     /** Marks of the exam rehearsals, oldest first. */
-    val sheets:List<Sheet> = emptyList()
+    val sheets:List<Sheet> = emptyList(),
+    /** The choices of the prompt kit for the project talk. */
+    val talk:TalkSetup=TalkSetup()
 )
 
 data class Save(val voyage:Voyage?=null,val round:Round?=null,val high:BigInteger=BigInteger.ZERO,

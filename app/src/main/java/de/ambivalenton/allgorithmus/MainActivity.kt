@@ -380,7 +380,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
           BubbleLayer {
             Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
-                    !vm.ready->"load";vm.glossary->"glossary";lab->"lab"
+                    !vm.ready->"load";vm.glossary->"glossary";vm.kit->"kit";lab->"lab"
                     r!=null->"${r.seed}-${r.index}-${r.played}"
                     else->"main"
                 }
@@ -396,6 +396,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
                         "load"->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ Orbiting() }
                         "lab"->Lab(vm){lab=false;vm.profilePage=0}
                         "glossary"->Glossary(vm) { vm.glossary=false }
+                        "kit"->TalkKit(vm) { vm.kit=false }
                         "main"->MainPages(vm,saved){lab=true}
                         else->ExercisePage(vm,saved,dossierView){leave=true}
                     }

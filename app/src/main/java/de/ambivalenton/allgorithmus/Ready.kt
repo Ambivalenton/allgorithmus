@@ -148,33 +148,24 @@ private val trainerQuestions=listOf(
     "Wie haben Sie Datenschutz und IT-Sicherheit berücksichtigt?",
     "Wie haben Sie das Ergebnis „%4\$s“ übergeben: Schulung, Dokumentation, Abnahme?",
     "Was würden Sie heute anders machen, und was haben Sie dabei gelernt?")
-/** Preparation for the oral exam on the company project. */
+/** Preparation for the oral exam on the company project: the prompt kit, a few questions to start with and the quiz. */
 @Composable private fun Trainer(vm:Cabin) {
     val project=vm.state.meta.project
-    var title by rememberSaveable { mutableStateOf(project.title) }
-    var goal by rememberSaveable { mutableStateOf(project.goal) }
-    var methods by rememberSaveable { mutableStateOf(project.methods) }
-    var result by rememberSaveable { mutableStateOf(project.result) }
-    val changed=Project(title,goal,methods,result)!=project
-    Fold("Fachgespräch-Trainer","Fragen zu deinem betrieblichen Projekt") {
-        Copy("Trage Stichworte zu deinem Projekt ein.",size=13)
-        OutlinedTextField(title,{title=it.take(120)},Modifier.fillMaxWidth(),label={Text("Projekttitel")},singleLine=true)
-        OutlinedTextField(goal,{goal=it.take(200)},Modifier.fillMaxWidth(),label={Text("Ziel")})
-        OutlinedTextField(methods,{methods=it.take(200)},Modifier.fillMaxWidth(),label={Text("Methoden und Werkzeuge")})
-        OutlinedTextField(result,{result=it.take(200)},Modifier.fillMaxWidth(),label={Text("Ergebnis")})
-        if(changed)TextButton({vm.meta { it.copy(project=Project(title.trim(),goal.trim(),methods.trim(),result.trim())) }}){Text("Speichern")}
-        if(project.title.isNotBlank()) {
-            Label("So könnte die Kommission fragen",Rose)
-            trainerQuestions.forEachIndexed { i,template->
-                val text=template.format(project.title,project.goal.ifBlank { "dieses Ziel" },project.methods.ifBlank { "Ihr Vorgehen" },project.result.ifBlank { "Ihr Ergebnis" })
-                Line(Modifier.background(Loft,RoundedCornerShape(16.dp)).padding(10.dp)) {
-                    Label("${i+1}",Rose)
-                    Copy(text,Milk,14,Modifier.weight(1f))
-                }
-            }
-            Copy("Antworte laut und begründe deine Entscheidungen.",size=12)
-        }
+    Tile {
+        Title("Fachgespräch",19)
+        Copy("Dein Projekt und dein Lernstand ergeben einen Prompt für die KI deiner Wahl: Lernunterlage, Fragen oder Probegespräch.",size=14)
+        Action("Prompt bauen",!vm.busy,Rose,modifier=Modifier.testTag("talk-kit")) { vm.kit=true }
         val talk=remember(vm.mind) { vm.mind.bank.filter { it.module=="D05" }.map { it.topic }.toSet() }
-        if(talk.isNotEmpty())OutlinedButton({vm.filter=Filter(topics=talk);vm.page=1},Modifier.fillMaxWidth()){Text("Kommissionsfragen im Quiz üben")}
+        if(talk.isNotEmpty())Ghost("Kommissionsfragen im Quiz üben",3,Rose) { vm.filter=Filter(topics=talk);vm.page=1 }
+    }
+    if(project.title.isNotBlank())Fold("Acht Fragen zum Aufwärmen","Zu deinem Projekt, ohne KI") {
+        trainerQuestions.forEachIndexed { i,template->
+            val text=template.format(project.title,project.goal.ifBlank { "dieses Ziel" },project.methods.ifBlank { "Ihr Vorgehen" },project.result.ifBlank { "Ihr Ergebnis" })
+            Line(Modifier.background(Loft,RoundedCornerShape(16.dp)).padding(10.dp)) {
+                Label("${i+1}",Rose)
+                Copy(text,Milk,14,Modifier.weight(1f))
+            }
+        }
+        Copy("Antworte laut und begründe deine Entscheidungen.",size=12)
     }
 }
