@@ -22,6 +22,10 @@ Nur eine Figur (Luna, oder wen man für die erste Reise gewählt hat) sah nach o
 | Module auf Speichermedien | altes Wissen, das auf Datenträgern überdauert hat |
 | Endlose Reise | die Galaxie ist groß, und Fragen gehen nie aus |
 
+## Module in der Geschichte
+
+Ein Modul heißt wie ein Begriff aus der Ausbildung und wirkt so, wie der Begriff in der grauen Galaxie wirken würde: „Fünfmal Warum“ belohnt schwere Fragen, „Kaltstart“ die erste richtige Antwort auf einem grauen Planeten, „Taktfrequenz“ wird mit jedem System schneller, wie der Allgorithmus selbst. RGB, Farbtiefe und Break-even rechnen mit der Farbe im Planeten. Legendäre Module sind Bruchstücke aus der Zeit, als alles noch leuchtete. Sie dürfen Regeln brechen.
+
 ## Regeln für neue Texte
 
 - Es gibt keinen Schurken. Grau wird, was niemand hinterfragt.

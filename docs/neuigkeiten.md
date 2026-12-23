@@ -2,6 +2,14 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.4
+
+- **Module zeigen ihre Zahl:** Auf jedem Modul steht jetzt genau, was es bringt, etwa „+35“ mit einem Tropfen für Farbe oder „×2,5“. Wächst ein Modul oder wird es aufgewertet, ändert sich die Zahl sofort. Das Zeichen der Modulart steht dafür groß in der aufgeklappten Ansicht.
+- **Sieben neue legendäre Module:** Mehrkernprozessor, Rekursion, Quantencomputer, Kaltstart, Hochverfügbarkeit, Monopol und Open Source. Sie sind sehr selten und werfen die Regeln über den Haufen. Ab System 2 kann eines im Shop liegen.
+- **Fragenhagel:** Er dauert 20 statt 10 Sekunden. Das neue Modul Pufferzeit verlängert ihn um 10 Sekunden, jede Aufwertung um 5 weitere.
+- **Neues Ergebnis im Fragenhagel:** Jede richtige Antwort fällt als Tropfen in ein Glas. Daneben stehen deine beste Folge, dein Tempo und dein Rekord, darunter die Fragen zum Wiederholen und alles, was du gewusst hast.
+- **Module im Gleichgewicht:** Schwache Module bringen mehr, darunter Wiederanlauf, Schnittstelle, Fehlerkultur, Vier-Augen-Prinzip, Kaizen, Netzwerkeffekt, Skonto und Ping. Neue Namen: Fünfmal Warum, Brainstorming, Taktfrequenz und Quelltext.
+
 ## 1.2.0.3
 
 - **Die Geschichte:** Die Galaxie hat ihre Farben verloren, weil niemand mehr gefragt hat. Ein neues Intro in sechs bewegten Bildern erzählt, wie es dazu kam und wie aus einem einzigen „Warum?“ der letzte Tropfen Farbe wurde. Es läuft beim allerersten Start einer Reise, und die Frage stellt die Figur, die du dafür gewählt hast. Wer schon länger dabei ist, findet es auf der Startseite unter dem Fragezeichen.

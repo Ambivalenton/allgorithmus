@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.draw.scale
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -55,7 +58,7 @@ class MediaTest {
                                 for(d in row)MediumTile(d,Modifier.testTag(d.name).clickable { clicks() })
                             }
                             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                MediumTile(def("checkliste"),status="noch 2" to Rose,counter=3)
+                                MediumTile(def("checkliste"),status="noch 2" to Rose)
                                 MediumTile(def("pareto"),status="Rate 4" to Sea)
                                 MediumTile(def("leasing"),off=true)
                                 MediumTile(def("backup"),edition=Edition.CHROME,upgrades=3)
@@ -121,6 +124,26 @@ class MediaTest {
         }
         for(d in rows)for(a in Edition.entries)for(b in Edition.entries)if(a<b)
             check(differs(crop("${d.rarity}-$a"),crop("${d.rarity}-$b"))>600) { "${d.rarity}: $a und $b sehen gleich aus" }
+    }
+
+    /** Every module with its number, as it stands in the shop at the start of a flight. */
+    @Test fun everyModuleShowsItsNumber() {
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                val view=LocalView.current
+                val deck=remember { SoundDeck(view) }
+                CompositionLocalProvider(LocalSound provides deck) {
+                    SpaceTheme(Look.DARK,true) {
+                        Column(Modifier.fillMaxSize().padding(4.dp),verticalArrangement=Arrangement.spacedBy(2.dp)) {
+                            for(row in catalog.chunked(9))Row { for(d in row)androidx.compose.foundation.layout.Box(Modifier.size(42.dp,76.dp)) {
+                                MediumTile(d,Modifier.wrapContentSize(unbounded=true).scale(.66f)) } }
+                        }
+                    }
+                }
+            }
+        }
+        ui.waitForIdle()
+        capture("Module-Zahlen")
     }
 
     @Test fun everyFamilyHasItsMedium() {

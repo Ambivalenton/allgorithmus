@@ -3,6 +3,7 @@ package de.ambivalenton.allgorithmus
 import org.junit.Test
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.floor
 import kotlin.random.Random
 
 /** Rules of the run: dealing, ignition, modules, shop, hulls, saving and a balance simulation. */
@@ -429,22 +430,22 @@ class VoyageTest {
         check(gain("taschenrechner","digitalerzwilling")==(50+35+35)*3.0)
         check(gain("kritischerpfad",turns=1)==150.0*3 && gain("kritischerpfad",turns=2)==150.0)
         check(gain("datensparsamkeit")==150.0*5)
-        check(gain("kanban")==50*7.0 && gain("adakern","kanban")==50*(3+6+4).toDouble())
+        check(gain("kanban")==50*7.0 && gain("adakern","kanban")==50*(3+10+4).toDouble())
         // Series modules: SLA from the third hit, the second factor on every second one.
         check(gain("sla",streak=2)==50*(3*2+3).toDouble() && gain("sla",streak=1)==50*3*1.5)
         check(gain("zweifaktor",streak=1)==50*3*1.5*2 && gain("zweifaktor",streak=2)==50*3*2.0)
         // The examination office triples answers without options.
         check(gain("pruefungsamt")==50*3*3.0 && gain("pruefungsamt",format=Format.CHOICE,question=q(Kind.SINGLE))==30.0)
         // Contracts: three in the build triple the focus once.
-        check(gain("kaufvertrag","werkvertrag","dienstvertrag",format=Format.FREE,question=text)==(80+60)*4*3.0)
-        check(gain("kaufvertrag","werkvertrag",format=Format.FREE,question=text)==(80+40)*4.0)
+        check(gain("kaufvertrag","werkvertrag","dienstvertrag",format=Format.FREE,question=text)==(80+80)*4*3.0)
+        check(gain("kaufvertrag","werkvertrag",format=Format.FREE,question=text)==(80+60)*4.0)
         // Pareto doubles the strongest module and weakens the others by a fifth.
         check(gain("pareto","taschenrechner","pflichtenheft")==(50+70)*(3+1.6))
         // Growth modules keep what they learned.
         var grown=table(fresh().copy(modules=owned("kaizen")),card(number,Format.NUMBER),card(number,Format.NUMBER,2))
         grown=grown.answer(100)
-        check(grown.modules.single().bonus[Format.NUMBER]==2)
-        check(grown.answer(100).fight!!.last!!.gain==(50+2)*3*streakFactor(2))
+        check(grown.modules.single().bonus[Format.NUMBER]==4)
+        check(grown.answer(100).fight!!.last!!.gain==(50+4)*3*streakFactor(2))
         // RAID 0 fails with its neighbours after a mistake.
         val broken=table(fresh().copy(modules=owned("taschenrechner","raid0")),card(number,Format.NUMBER),card(number,Format.NUMBER,2)).answer(0)
         check(broken.fight!!.disabled.size==1 && broken.answer(100).fight!!.last!!.gain==150.0)
@@ -511,6 +512,79 @@ class VoyageTest {
         check(fight.outcome!!.items.single { it.label=="Cloud-Abo" }.value == -1)
     }
 
+    /**
+     * The numbers printed on a module are the ones it scores with: whatever it adds to an answer, in any format and
+     * situation, stands on its label.
+     */
+    @Test fun theNumbersOnAModuleAreTheOnesItScoresWith() {
+        val drawn=setOf("stichprobe","quantencomputer","raid0","mehrkern","pareto")
+        for(d in catalog)check(fresh().readings(d).isNotEmpty() && readings(d).all { it.text.length<=8 }) { d.key }
+        val cards=listOf(Kind.SINGLE to Format.CHOICE,Kind.TERM to Format.GAP,Kind.MULTI to Format.MULTI,Kind.NUMBER to Format.NUMBER,
+            Kind.SINGLE to Format.TYPED,Kind.TEXT to Format.FREE,Kind.TRUTH to Format.TRUTH)
+        val before=listOf(emptyList(),listOf(true),listOf(true,true),listOf(false),listOf(true,false))
+        for(d in catalog)if(d.key !in drawn)for(level in listOf(0L,3L))for(past in before)for((kind,format) in cards)for(seal in listOf(Seal.NONE,Seal.REMATCH,Seal.FOCUS)) {
+            val m=Owned(1,d.key,counter=6,bonus=Format.entries.associateWith { 8 },param=format.ordinal,upgrades=level)
+            val task=q(kind,level=3)
+            val played=past.map { Played("x",1,Format.GAP,it,false,0.0,Seal.NONE) }
+            val v=table(fresh().copy(modules=listOf(m,Owned(2,"glossar")),funds=17,cards=34,system=4,lastEnergy=60.0,lastFormat=Format.GAP,
+                streak=past.takeLastWhile { it }.size,visited=listOf(0,1)),card(task,format,seal=seal),turns=4)
+                .let { t->t.copy(fight=t.fight!!.copy(played=played,turns=4-past.size,score=700.0,target=1000.0)) }
+            val c=Ctx(v,v.fight!!,v.fight!!.hand[0],task,.4,v.streak+1,Random(1))
+            val e=v.resolveEffect(0,c)
+            val shown=v.readings(m)
+            fun numbers(vararg of:Measure)=shown.filter { it.measure in of }.flatMap { r->
+                r.text.trim('+','×').split('/').map { it.replace(',','.').toDouble() } }
+            fun has(x:Double,list:List<Double>)=list.any { kotlin.math.abs(it-x)<.006 }
+            val where="${d.key} Stufe $level $format $seal nach $past: $e, angezeigt $shown"
+            // The run of one format is counted for the format just played; only that one continues it.
+            if(d.key=="stapel" && format!=Format.GAP)continue
+            if(e.e!=0.0)check(has(e.e,numbers(Measure.COLOUR))) { where }
+            if(e.f!=0.0)check(has(e.f,numbers(Measure.MULT))) { where }
+            if(e.x!=1.0)check(has(e.x,numbers(Measure.FACTOR))) { where }
+            if(e.funds!=0)check(has(e.funds.toDouble(),numbers(Measure.SPARK))) { where }
+        }
+        // Copies show what they copy, growing modules their current worth.
+        val v=fresh().copy(modules=owned("raid1","taschenrechner","digitalerzwilling"))
+        check(v.readings(v.modules[0])==v.readings(v.modules[1]) && v.readings(v.modules[2]).single().text=="+35")
+        check(fresh().copy(modules=owned("raid1")).let { it.readings(it.modules[0]) }.single().text=="1:1")
+    }
+
+    @Test fun legendaryModulesBreakTheRules() {
+        val num=q(Kind.NUMBER)
+        fun run(vararg keys:String,streak:Int=0)=table(fresh().copy(modules=owned(*keys),streak=streak),card(num,Format.NUMBER),card(num,Format.NUMBER,2))
+        fun gain(vararg keys:String,streak:Int=0)=run(*keys,streak=streak).answer(100).fight!!.last!!.gain
+        check(gain("mehrkern","taschenrechner","kritischerpfad")==(50+70)*3.0)
+        check(gain("rekursion",streak=6)==50*3*2.0*7)
+        check(gain("kaltstart")==1500.0 && run("kaltstart").answer(100).answer(100).fight!!.last!!.gain==225.0)
+        // (50 + 3) / 2 for both.
+        check(gain("quantencomputer")==floor(26.5*26.5))
+        val open=run("opensource","taschenrechner").answer(100)
+        check(open.modules.map { it.upgrades }==listOf(0L,1L) && run("opensource","taschenrechner").answer(0).modules.all { it.upgrades==0L })
+        // One defeat per system is free, the next one is not.
+        fun lose(v:Voyage)=table(v,card(num,Format.NUMBER),turns=1).answer(0)
+        val first=lose(fresh().copy(modules=owned("hochverfuegbar")))
+        check(first.hulls==2 && first.outcome!!.backup && lose(first).hulls==1)
+        check(lose(lose(first).copy(system=2)).hulls==1)
+        val shop=fresh().copy(phase=Phase.SHOP,funds=9,modules=owned("monopol"),shop=Shop(listOf(Offer(OfferKind.MODULE,"adakern",15),Offer(OfferKind.VOUCHER,"HAND",10)),rerolls=4))
+        check(shop.price(shop.shop!!.offers[0])==1 && shop.buy(1).funds==8 && shop.rerollPrice==1)
+        // Very rare in the shop and never in the first system.
+        val offers=(1..3000).flatMap { seed->fresh(seed=seed).copy(system=3).openShop(0).shop!!.offers.filter { it.kind==OfferKind.MODULE } }
+        val share=offers.count { moduleByKey.getValue(it.key).rarity==Rarity.LEGENDARY }.toDouble()/offers.size
+        check(share in .002.. .012) { "Anteil legendär $share" }
+    }
+
+    @Test fun bufferTimeLengthensTheQuickRound() {
+        check(fresh().rushSeconds==20 && fresh().copy(modules=owned("pufferzeit")).rushSeconds==30)
+        check(fresh().copy(modules=listOf(Owned(1,"pufferzeit",upgrades=1))).rushSeconds==35)
+        check(fresh().copy(modules=owned("raid1","pufferzeit")).rushSeconds==40)
+        check(fresh().copy(modules=owned("pufferzeit","mehrkern")).rushSeconds==40)
+        check(fresh().copy(modules=listOf(Owned(1,"pufferzeit",idle=2))).rushSeconds==20)
+        val old=Shower.decode("5\nFrage\tAntwort")
+        check(old.hits==5 && old.missed==listOf("Frage" to "Antwort") && old.known.isEmpty() && old.seconds==20)
+        val now=Shower(2,listOf("a" to "b"),listOf("c" to "d","e" to "f"),2,30,7)
+        check(Shower.decode(now.encode())==now)
+    }
+
     @Test fun workshopIsRepeatableAndNeverChargesAnInvalidSelection() {
         check(catalog.all { (it.unlock?.field ?: 0)==0 && Owned(1,it.key).tuning.tenths>0 })
         val original=fresh().copy(phase=Phase.SHOP,modules=owned("zweifaktor","backup","tagesgeld","checkliste","ping"),
@@ -561,8 +635,8 @@ class VoyageTest {
         check(one.answer(100).fight!!.last!!.gain==87.0)
         check(batch.answer(0).answer(100).fight!!.last!!.gain==44.0)
         val change=table(fresh().copy(modules=owned("schnittstelle")),first,write)
-        check(change.answer(100).answer(100).fight!!.last!!.gain==360.0)
-        check(change.answer(0).answer(100).fight!!.last!!.gain==240.0)
+        check(change.answer(100).answer(100).fight!!.last!!.gain==450.0)
+        check(change.answer(0).answer(100).fight!!.last!!.gain==300.0)
         val growth=Owned(1,"kaizen",bonus=mapOf(Format.NUMBER to 20),upgrades=5)
         check(table(fresh().copy(modules=listOf(growth)),write).answer(100).fight!!.last!!.gain==240.0)
         // The same card and state in two different subjects and learning fields.
@@ -649,7 +723,7 @@ class VoyageTest {
         val shop=v.proceed().chooseRoute(false)
         val s=shop.shop!!
         check(shop.phase==Phase.SHOP && s.offers.count { it.kind==OfferKind.MODULE }==2 && s.offers.count { it.kind==OfferKind.PACK }==2)
-        check(s.discount==1 && s.offers.filter { it.kind==OfferKind.MODULE }.all { o->moduleByKey.getValue(o.key).rarity!=Rarity.LEGENDARY })
+        check(s.discount==1 && s.offers.filter { it.kind==OfferKind.MODULE }.all { o->moduleByKey.getValue(o.key).rarity<Rarity.EPIC })
         val i=s.offers.indexOfFirst { it.kind==OfferKind.MODULE }
         val price=shop.price(s.offers[i])
         val bought=shop.buy(i)
@@ -703,6 +777,7 @@ class VoyageTest {
                            val main:Format=Format.CHOICE,val formats:Map<Format,Int> = emptyMap(),val firstWon:Boolean=false)
     /** How a sensible player rates a module for a build that mostly plays [main]. */
     private fun worth(key:String,v:Voyage,main:Format):Double=when(key) {
+        "mehrkern","rekursion","opensource","kaltstart","quantencomputer"->11.0; "monopol","hochverfuegbar"->9.0
         "adakern"->10.0; "pruefungsamt","pruefungsfieber"->9.0; "kanban","breakeven"->8.0
         "bigdata","blockchain","nutzwertanalyse"->7.0; "kritischerpfad","zweifaktor","netzwerkeffekt","raid0","raid1","digitalerzwilling","kaizen","retrospektive"->6.0
         "pflichtenheft"->if(v.has("lastenheft"))9.0 else 5.0; "lastenheft"->if(v.has("pflichtenheft"))8.0 else 4.0
@@ -771,7 +846,7 @@ class VoyageTest {
                         // A quick round leaves no trace in the learning profile; its right answers set the energy.
                         val a=if(c.format==Format.RUSH)null else mind.record(q,Grade(points),20000,c.format.typed,false,"Reise",now)
                         if(a!=null)mind=mind.after(a)
-                        else v=v.showered(if(points==100)rnd.nextInt(4,9) else 2)
+                        else v=v.showered(if(points==100)rnd.nextInt(7,13) else 3)
                         playedFormats.merge(c.format,1,Int::plus)
                         v.resolve(q,points,pass,a?.mix ?: -1.0).also { n->
                             gains.getOrPut(v.system){ArrayList()}+=n.fight!!.last!!.gain
@@ -873,9 +948,10 @@ class VoyageTest {
         val kernel=won(Pilot.KERNEL)
         check(kernel.tools.size==3 && kernel.outcome!!.tool==kernel.tools.last() && won(Pilot.LUNA).outcome!!.tool==null)
     }
-    /** Every pilot flies about equally far: the powers differ in style, none is a trap and none a must. */
+    /** Every pilot flies about equally far: the powers differ in style, none is a trap and none a must. A rare legendary
+     * module carries a single flight very far, so the means need many flights. */
     @Test fun pilotsFlyAboutEquallyFar() {
-        val n=(System.getenv("PILOT_RUNS") ?: "40").toInt()
+        val n=(System.getenv("PILOT_RUNS") ?: "120").toInt()
         for(skill in listOf(.75,.92)) {
             val runs=Pilot.entries.flatMap { p->List(n) { p to it } }.parallelStream()
                 .map { (p,i)->p to simulate(6000+i,Tour.ENDLESS,skill,pilot=p,handy=true) }.toList().groupBy({ it.first },{ it.second })
@@ -923,6 +999,52 @@ class VoyageTest {
             println("Diag System $system: n=${all.size} Median Zug ${turn.toInt()} · 90 % ${top.toInt()} · Ziel klein ${fresh().target(system,0).toInt()}")
         }
         for(r in runs.take(12))println("Diag Bau S${r.system} ${if(r.open)"offen" else "aus"}: ${r.build}")
+    }
+    /**
+     * What each module adds to the points of a whole fight, as a factor: 1 = nothing. The same dealt hands are played with
+     * and without it next to three plain modules, once without a mistake and once with one. Growing modules carry what
+     * they would have gathered on the way.
+     */
+    private fun moduleWorth(d:ModuleDef,system:Int,minds:List<Mind>):Double {
+        val plain=listOf(Owned(1,"kanban"),Owned(2,"glossar"),Owned(3,"volumenlizenz"))
+        val grown=when(d.key) { "kaizen"->8;"lessonslearned"->3;"wissensdatenbank"->8;"ausbilderin"->1;"velocity","retrospektive"->2;else->0 }*system
+        val m=Owned(9,d.key,counter=if(d.key=="kaizen")0 else grown,bonus=if(d.key=="kaizen")Format.entries.associateWith { grown/2 } else emptyMap())
+        val ratios=ArrayList<Double>()
+        for((n,mind) in minds.withIndex())for(stop in listOf(0,2))for(slip in listOf(-1,1)) {
+            val v=voyage(70+n,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"w").copy(system=system,stop=stop,modules=plain,funds=14,cards=14*(system-1),streak=2)
+            val deal=v.enter(mind,40*DAY)
+            fun total(modules:List<Owned>):Double {
+                val f=deal.fight!!
+                val swaps=f.swaps+modules.count { it.key=="loadbalancer" }
+                val extra=modules.count { it.key=="ueberstunden" }
+                val hand=if(modules.any { it.key=="homeoffice" })f.hand+f.draw.take(1) else f.hand
+                var run=deal.copy(modules=modules,fight=f.copy(target=1e300,perfect=false,swaps=swaps,turns=f.turns+extra,turnsMax=f.turnsMax+extra,
+                    hand=hand,draw=f.draw.drop(hand.size-f.hand.size)))
+                while(true) {
+                    val at=run.fight!!
+                    val c=if(Rule.PROJECT in at.rules)at.hand.first() else at.hand.maxBy { run.printed(it,mind.byId.getValue(it.id),0).let { (e,x)->e.toDouble()*x } }
+                    val q=mind.byId.getValue(c.id)
+                    if(c.format==Format.RUSH)run=run.copy(fight=at.copy(active=c.uid)).showered(RUSH_PAR).let { it.copy(fight=it.fight!!.copy(active=-1)) }
+                    val points=if(at.played.size==slip)0 else 100
+                    val chance=mind.forecast(q,40*DAY).mix
+                    if(at.turns==1)return run.ignite(run.fight!!,run.fight!!.hand.first { it.uid==c.uid },q,points,false,chance,0).after
+                    run=run.play(c.uid).resolve(q,points,false,chance)
+                }
+            }
+            ratios+=total(plain+m)/total(plain)
+        }
+        return ratios.average()
+    }
+    @Test fun moduleDiagnostics() {
+        if(System.getenv("MODULE_DIAG")==null)return
+        val minds=List(8) { n->
+            val r=Random(n)
+            var mind=Mind(bank,emptyList(),showers=showers)
+            for((i,x) in bank.shuffled(r).take(140).withIndex())mind=mind.after(mind.record(x,Grade(if(r.nextDouble()<.8)100 else 0),20000,!x.choice,false,"Quiz",5*DAY+i*DAY/4))
+            mind
+        }
+        for(d in catalog.sortedWith(compareBy({ it.rarity },{ it.family },{ it.key })))
+            println("Balance Modul ${d.rarity.title} ${d.family.title} ${d.key}: "+listOf(1,3,6,10).joinToString(" · ") { "%.2f".format(moduleWorth(d,it,minds)) })
     }
     @Test fun balanceRewardsKnowledgeAndKeepsTheEndlessFlightOpen() {
         val n=40

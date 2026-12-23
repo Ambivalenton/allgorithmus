@@ -107,7 +107,7 @@ class FlowTest {
         settle()
     }
     /** Plays the quick round on screen: [right] right answers, then [wrong] wrong ones, then the clock runs out. */
-    private fun shower(right:Int,wrong:Int=0,shot:String="") {
+    private fun shower(right:Int,wrong:Int=0,shot:String="",seconds:Long=RUSH_SECONDS+1L) {
         if(shot.isNotEmpty())render("$shot-Start")
         tag("shower-start")
         repeat(right+wrong) { i->
@@ -116,7 +116,7 @@ class FlowTest {
             ui.mainClock.advanceTimeBy(900)
             settle()
         }
-        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(11))
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(seconds))
         ui.waitUntil(10000) { ui.mainClock.advanceTimeBy(100);vm.state.round!!.feedback }
         settle()
         if(shot.isNotEmpty())render("$shot-Ergebnis")
@@ -770,14 +770,35 @@ class FlowTest {
         check(!vm.state.voyage!!.fight!!.last!!.correct && vm.state.voyage!!.revenge.isEmpty())
     }
 
+    @Test @Config(qualifiers="w411dp-h890dp-port-xxhdpi",fontScale=1.3f)
+    fun quickRoundAndLegendaryModuleWithLargeFont() {
+        settle()
+        val subject=vm.mind.showers.first { it.subject=="Netzwerke" }
+        val number=vm.mind.bank.first { it.kind==Kind.NUMBER }
+        val fight=Fight(Stop.SMALL,5000.0,4,4,2,listOf(Card(901,subject.id,Format.RUSH),Card(902,number.id,Format.NUMBER)),emptyList())
+        val modules=listOf(Owned(1,"pufferzeit"),Owned(2,"rekursion"),Owned(3,"kaizen",bonus=mapOf(Format.NUMBER to 12)),Owned(4,"mehrkern"),Owned(5,"ueberstunden"))
+        step { travel(voyage(7,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.FIGHT,fight=fight,nextUid=950,modules=modules)) }
+        render("Module-Tisch-gross")
+        ui.onNodeWithTag("module-1").performClick()
+        settle()
+        render("Modul-Legendaer-gross")
+        ui.onNodeWithContentDescription("Schließen").performClick()
+        settle()
+        tap("Karte spielen")
+        // Pufferzeit, doubled by the multi-core processor.
+        ui.onNodeWithText(rushPrompt(40)).assertExists()
+        shower(8,4,"Fragenhagel-gross",41)
+        check(vm.state.voyage!!.fight!!.last!!.card.hits==8 && vm.state.meta.bestRush==0)
+    }
+
     @Test fun quickRoundsInTheQuiz() {
         settle()
         step { tune(filter.copy(kinds=setOf(Kind.RUSH),subjects=setOf("BWL"))) }
         step { quiz() }
         check(vm.state.round!!.ids.size==1 && vm.state.round!!.typed.isEmpty())
         step { page=1 }
-        shower(4)
-        check(vm.state.round!!.results==listOf(100))
+        shower(9,0,"Fragenhagel-fehlerfrei")
+        check(vm.state.round!!.results==listOf(100) && vm.state.meta.bestRush==9)
         tap("Auswertung")
         check(vm.state.round!!.done)
         render("Fragenhagel-Auswertung")
