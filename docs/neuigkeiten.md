@@ -2,6 +2,10 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.8
+
+- **Intro bei jeder Reise:** Die Geschichte läuft jetzt vor jedem Start, erzählt von der Figur, mit der du fliegst. Kennst du sie schon, bringt dich der große Knopf „Insta-Skip“ unten rechts sofort los.
+
 ## 1.2.0.7
 
 - **Die Figuren sprechen:** Auf jedem Planeten haben Luna, Bit und die anderen jetzt eine flüssige, helle Sprechblase. Sie begrüßen dich, freuen sich über richtige Antworten, trösten bei falschen, geben Tipps, die gerade passen, und machen Witze. Über 450 Sätze, jede Figur mit eigener Stimme.
