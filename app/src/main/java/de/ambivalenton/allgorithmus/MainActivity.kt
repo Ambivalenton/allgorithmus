@@ -410,7 +410,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
             // Stays the same while the story fades out.
             var teller by remember { mutableStateOf(Pilot.LUNA) }
             vm.story?.let { teller=it }
-            AnimatedVisibility(vm.story!=null,enter=fadeIn(tween(if(s.calm)0 else 400)),exit=if(s.calm)fadeOut(snap()) else fadeOut(tween(700))+scaleOut(tween(700),1.12f)) { Prologue(teller,vm::storyTold) }
+            AnimatedVisibility(vm.story!=null,enter=fadeIn(tween(if(s.calm)0 else 400)),exit=if(s.calm || vm.storyCut)fadeOut(snap()) else fadeOut(tween(700))+scaleOut(tween(700),1.12f)) { Prologue(teller,vm.storyKnown,{ vm.storyTold(true) }) { vm.storyTold() } }
           }
         }
         if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},

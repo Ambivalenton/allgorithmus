@@ -110,11 +110,17 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var seek=false
     /** The prompt kit for the project talk covers the screen, above the results. */
     var kit by mutableStateOf(false)
-    /** Whose story is being told. It covers everything, the first flight waits below. */
+    /** Whose story is being told. It covers everything, the flight waits below. */
     var story by mutableStateOf<Pilot?>(null)
         private set
-    fun tellStory(pilot:Pilot) { story=pilot }
-    fun storyTold() { story=null;if(PROLOGUE !in state.meta.hints)hint(PROLOGUE) }
+    /** The story has been seen before, so it can be left at once. Fixed while it is being told. */
+    var storyKnown by mutableStateOf(false)
+        private set
+    /** The last story was cut short: the flight has to be there without any transition. */
+    var storyCut by mutableStateOf(false)
+        private set
+    fun tellStory(pilot:Pilot) { storyKnown=PROLOGUE in state.meta.hints;storyCut=false;story=pilot }
+    fun storyTold(cut:Boolean=false) { storyCut=cut;story=null;if(PROLOGUE !in state.meta.hints)hint(PROLOGUE) }
     fun openSettings() { profilePage=0;settingsWanted=true }
     /** What the results show. Counting takes a moment with a long history, so it never holds up a frame. */
     var report by mutableStateOf<Report?>(null)
@@ -236,10 +242,9 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val seed=when(mode){Tour.DAILY->today.toInt()*7919+2027;Tour.TRIAL->1843;else->Random.nextInt()}
         val v=voyage(seed,pilot,mode,0,
             lockedModules(),System.currentTimeMillis()).let { if(mode==Tour.ENDLESS)it.copy(ease=state.meta.ease) else it }
-        // Told once, at the very first start and with whoever was chosen for it.
-        val first=state.meta.runs==0 && PROLOGUE !in state.meta.hints
         commit(state.copy(voyage=v,round=null,meta=state.meta.copy(runs=state.meta.runs+1)))
-        if(first)tellStory(pilot)
+        // Every flight begins with the story, told by whoever was chosen for it.
+        tellStory(pilot)
     }
     private suspend fun change(transform:(Voyage)->Voyage) {
         val v=state.voyage ?: error("Keine Reise aktiv.")
