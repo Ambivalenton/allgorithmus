@@ -110,7 +110,7 @@ Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen unte
 
 Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem die Rakete gelandet ist (`Stage.kt`):
 - **Fester Platz:** Planet, Figur und Zahlen hängen nur von der Bildschirmgröße ab (`StageFrame`), nie von der gewählten Karte. Die Beschreibung unter der Hand hat immer eine Zeile für das Thema und zwei für den Hinweis. Module und Werkzeuge sammeln sich am unteren Rand und dürfen nur den auslaufenden Planeten verdecken.
-- **Die Mitte gehört dem Punktestand:** in der oberen Hälfte des Planeten groß die erreichten Punkte, in der unteren in Honig das Ziel mit der karierten Zielflagge, beides leicht gewölbt, als wäre es aufgemalt (`Curved.kt`). Wie viele Versuche übrig sind, sagt die Figur. Die Größe richtet sich nach der Kugel, damit bei großer Schrift nichts abgeschnitten wird. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
+- **Die Mitte gehört dem Punktestand:** in der oberen Hälfte des Planeten groß die erreichten Punkte, in der unteren sehr fett das Ziel, dessen Ziffern selbst das schwarz-weiße Karo einer Ziellinie tragen (ohne Flaggenzeichen). Die Punkte zeigen mit ihrer Farbe die Nähe zum Ziel: Rot, Orange, Gold, Limette und erst ab dem Ziel Grün (`nearness`). Beides liegt gewölbt auf der Kugel und schwimmt langsam ein wenig mit, bei reduzierter Bewegung steht es still (`Curved.kt`). Ein weißer Rand in den Ziffern und offene Löcher halten das Karo lesbar. Wie viele Versuche übrig sind, sagt die Figur. Die Größe richtet sich nach der Kugel, damit bei großer Schrift nichts abgeschnitten wird. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
 - **Gelandet:** Die Figur läuft oben auf dem Planeten, ihre Rakete steht auf den Flossen daneben. Wo Farbe ist, hinterlässt sie bunte Spuren. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
 - **Gasriese und Sonne:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme, die Figur treibt an einem Kabel außerhalb der Rakete.
 - **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur einen Regenbogen malen, mit Farbtropfen jonglieren, winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
@@ -221,7 +221,7 @@ Ein Ding hat überall denselben Namen. Neue Texte verwenden nur diese Wörter:
 | Fragenart, Schwierigkeit | Art und Stufe einer Aufgabe |
 | Reise, Kampf, Versuch, Tausch | Ablauf vom Großen zum Kleinen („Versuch“, nicht „Zug“) |
 | Serie | richtige Antworten in Folge. Zeichen: Häkchen in Nebelgrün (`G.SERIES`, Farbe `Chain`), nie der Stern der Funken |
-| Ziel | nötige Punkte. Zeichen: karierte Zielflagge (`G.TARGET`), nur hierfür |
+| Ziel | nötige Punkte. Zeichen: karierte Zielflagge (`G.TARGET`), nur hierfür. Auf dem Planeten trägt die Zahl selbst das Karo |
 | Neu, Fällig, Schwachpunkt, Revanche | Siegel auf einer Karte |
 | Leben | nie „Hüllen“ |
 | Aufwertung, Stufe | ein Modul verbessern |

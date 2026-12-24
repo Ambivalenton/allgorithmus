@@ -322,10 +322,6 @@ private val SPEECH_ROOM=66.dp
 /** The reached points in the upper half of the world and the goal in the lower one, bent as if they were painted on it. */
 @Composable private fun Score(f:Fight,key:String,frame:StageFrame,works:Boolean) {
     val calm=LocalCalm.current
-    val done=f.score>=f.target
-    // The numbers stand on liquid and stay light in every theme.
-    val honey=Color(0xffffd47a)
-    val milk=NebulaInk
     val from=remember(key) { shownPoints[key] ?: f.score }
     val run=remember(key,f.score) { Animatable(if(calm || (shownPoints[key] ?: f.score)==f.score)1f else 0f) }
     val base=remember(key,f.score) { shownPoints[key] ?: from }
@@ -341,10 +337,12 @@ private val SPEECH_ROOM=66.dp
             run.animateTo(1f,tween(760,easing=FastOutSlowInEasing))
         }
     }
-    val digits=rememberDigits()
+    val hands=rememberHands()
+    val clock=stageClock()
     val board=remember { Scoreboard() }
     Canvas(Modifier.size(frame.globe)) {
-        scoreOnBall(digits,board,center,size.minDimension/2,worldly(base+(f.score-base)*run.value),worldly(f.target),if(done)honey else milk,honey,works,hop.value)
+        val shown=base+(f.score-base)*run.value
+        scoreOnBall(hands,board,center,size.minDimension/2,worldly(shown),worldly(f.target),(shown/f.target.coerceAtLeast(1.0)).toFloat(),works,hop.value,if(calm)0f else clock.value)
     }
 }
 

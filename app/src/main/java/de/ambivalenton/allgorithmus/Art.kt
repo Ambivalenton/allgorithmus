@@ -93,8 +93,6 @@ private fun patch(path:Path,x0:Float,x1:Float,y0:Float,y1:Float) {
     path.close()
 }
 private val flagRim=Path().also { patch(it,0f,1f,0f,1f) }
-internal val flagFields get()=flagChecks
-internal val flagOutline by lazy { Path().apply { addPath(flagRim);moveTo(4f,2.5f);lineTo(4f,22.5f) } }
 private val flagChecks=Path().also { for(c in 0..3)for(r in 0..2)if((c+r)%2==0)patch(it,c/4f,(c+1)/4f,r/3f,(r+1)/3f) }
 object G {
     const val SWAP=29; const val SHIELD=30; const val COIN=31; const val CARDS=32; const val TIME=33; const val FLAG=34
