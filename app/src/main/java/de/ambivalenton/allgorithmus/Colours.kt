@@ -292,10 +292,12 @@ private fun faded(c:Color):Color { val g=(.30f*c.red+.59f*c.green+.11f*c.blue)*.
 /** The ground of a world in its colours or as ash. [spin] in radians. */
 private fun DrawScope.ground(o:Offset,r:Float,kind:Stop,tone:Color,colors:List<Color>,spin:Float,t:Float,seed:Int,coat:Coat,fine:Boolean,drag:((Float)->Float)?=null) {
     if(kind==Stop.BIG && fine) { jets(o,r,if(coat==Coat.FRESH)colors else colors.map(::faded),t,seed);return }
-    val map=Globes.of(groundOf(kind,seed),tone,seed,fine,coat)
+    val ground=groundOf(kind,tone,seed)
+    val map=Globes.of(ground,tone,seed,fine,coat)
     if(map==null) { drawCircle(if(coat==Coat.FRESH)tone else ashen(tone),r,o);return }
-    // The dwarf only sways, so that its heart never turns away.
-    globe(map,o,r,if(kind==Stop.DWARF).32f*sin(spin*.9f) else spin+seed,(-.38f+(seed%7)*.105f)*(if(kind==Stop.DWARF).4f else 1f),1f,drag)
+    // A dwarf with a heart only sways, so that the heart never turns away.
+    val heart=ground==Ground.HEART
+    globe(map,o,r,if(heart).32f*sin(spin*.9f) else spin+seed,(-.38f+(seed%7)*.105f)*(if(heart).4f else 1f),1f,drag)
 }
 
 /** The outline of the liquid up to [level] and its [skin], the line of the surface. [deep] lies that far below it and moves less. */

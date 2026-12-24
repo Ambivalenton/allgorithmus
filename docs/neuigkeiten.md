@@ -2,6 +2,18 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.9
+
+- **Zahlen wie an der Ziellinie:** Das Ziel steht jetzt groß und fett im schwarz-weißen Karomuster auf dem Planeten. Deine Punkte zeigen mit ihrer Farbe, wie nah du dran bist: von Rot über Orange und Gold bis Grün, sobald du es geschafft hast. Beide Zahlen schwimmen ganz leicht mit.
+- **Frohe Weihnachten:** Ein Tannenkranz schmückt das Raketenfenster, es schneit im All, und wo du landest, steht schon ein Tannenbaum. Auch Planeten und Leiste sind verschneit.
+- **Guten Rutsch:** Ab dem 29. Dezember gibt es Feuerwerk, Luftschlangen und eine Rakete in der Flasche, ab Neujahr Hufeisen und Glücksschwein.
+- **Das ganze Jahr über:** Auch Karneval, Ostern, 1. Mai, Himmelfahrt, Pfingsten, Tag der Deutschen Einheit, Halloween und St. Martin haben eigene Verzierungen. Sie kommen und gehen von selbst, und die Figuren haben dazu etwas zu sagen.
+- **Erst deine Antwort, dann das Ergebnis:** Ist die letzte Aufgabe eines Minispiels falsch, siehst du das jetzt sofort in Rot, mit Lösung, auch wenn das Spiel schon gewonnen ist. Das Gesamtergebnis kommt danach. Auch in der Blitzrunde und im Fragenhagel bleibt die Farbe der letzten Antwort kurz stehen, wenn die Zeit abläuft.
+- **Kleine Überraschungen:** Im ganzen Spiel sind 26 Easter Eggs versteckt. Sie tauchen auf, je nachdem, wie du spielst, wann du lernst und wie gut es läuft. Wo sie stecken, verraten wir nicht.
+- **Zwergplaneten:** Das Herz trägt nur noch ein Zwergplanet in dem Fach, das bei dir am besten sitzt. Alle anderen haben jetzt eigene helle Ebenen.
+- **Echte Weltraumfakten:** Die Figuren erzählen jetzt, was im All wirklich los ist, passend zum Ort: auf Gasriesen anderes als auf Eisriesen oder an der Sonne. Die Fakten stimmen, nur die Namen gehören zu unserem Universum. Auf der Venux dauert ein Tag länger als ein Jahr, und Plutoner trägt ein Herz aus Stickstoff.
+- **Für alle, die lernen:** Sprüche über Probezeit und Berufsschule sind weg. Ob Ausbildung oder Umschulung, die Prüfung ist dieselbe.
+
 ## 1.2.0.8
 
 - **Intro bei jeder Reise:** Die Geschichte läuft jetzt vor jedem Start, erzählt von der Figur, mit der du fliegst. Kennst du sie schon, bringt dich der große Knopf „Insta-Skip“ unten rechts sofort los.

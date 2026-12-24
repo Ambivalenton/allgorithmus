@@ -322,10 +322,6 @@ private val SPEECH_ROOM=66.dp
 /** The reached points in the upper half of the world and the goal in the lower one, bent as if they were painted on it. */
 @Composable private fun Score(f:Fight,key:String,frame:StageFrame,works:Boolean) {
     val calm=LocalCalm.current
-    val done=f.score>=f.target
-    // The numbers stand on liquid and stay light in every theme.
-    val honey=Color(0xffffd47a)
-    val milk=NebulaInk
     val from=remember(key) { shownPoints[key] ?: f.score }
     val run=remember(key,f.score) { Animatable(if(calm || (shownPoints[key] ?: f.score)==f.score)1f else 0f) }
     val base=remember(key,f.score) { shownPoints[key] ?: from }
@@ -341,10 +337,12 @@ private val SPEECH_ROOM=66.dp
             run.animateTo(1f,tween(760,easing=FastOutSlowInEasing))
         }
     }
-    val digits=rememberDigits()
+    val hands=rememberHands()
+    val clock=stageClock()
     val board=remember { Scoreboard() }
     Canvas(Modifier.size(frame.globe)) {
-        scoreOnBall(digits,board,center,size.minDimension/2,worldly(base+(f.score-base)*run.value),worldly(f.target),if(done)honey else milk,honey,works,hop.value)
+        val shown=base+(f.score-base)*run.value
+        scoreOnBall(hands,board,center,size.minDimension/2,worldly(shown),worldly(f.target),(shown/f.target.coerceAtLeast(1.0)).toFloat(),works,hop.value,if(calm)0f else clock.value)
     }
 }
 
@@ -515,6 +513,8 @@ internal fun Actor.pose(t:Float,moving:Float,phase:Float,air:Boolean,floating:Bo
 private val Daylight=Offset(-.62f,-.78f)
 /** The little world is walked in bigger angles than the turns in Acts.kt are written for. */
 private const val STRIDE=2.5f
+/** Where the decoration of a holiday stands, as an angle from the top of the world. */
+private const val FEAST_AT=-1.12f
 
 /** Moons on their way around the world, behind it or in front. They wake up with it. */
 private fun DrawScope.moons(count:Int,o:Offset,r:Float,tone:Color,t:Float,level:Float,front:Boolean) {
@@ -561,6 +561,13 @@ private fun DrawScope.groundStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Of
         rocket(ground-Offset(0f,(shipFoot(v.pilot)*.19f-3f)*u*rs),-PI.toFloat()/2,t,rs,0f,v.pilot)
     }
 
+    // On holidays something is set up on the other side, out of the pilot's way.
+    Feasts.now?.let {
+        val at=o+Offset(sin(FEAST_AT),-cos(FEAST_AT))*rr
+        shadow(at,FEAST_AT,figure*.3f)
+        rotate(Math.toDegrees(FEAST_AT.toDouble()).toFloat(),at) { feastProp(it,at,figure*.86f,t) }
+    }
+
     // The pilot on the surface.
     val walk=.62f+(a.walk.value+.05f)*STRIDE
     val rolling=a.scene==Act.ROLL
@@ -592,6 +599,7 @@ private fun DrawScope.groundStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Of
     val body=feet+pn*(lift+figure*.5f)
     a.hit=Rect(body-Offset(figure*.5f,figure*.5f),Size(figure,figure))
     moons(arena?.moonCount ?: 0,o,r,tone,t,level,true)
+    if(Eggs.signs.stuck)duck(o+Offset(r*1.36f,r*.50f),r*.17f,t)
     sending(f,feet+pn*(lift+figure*1.02f),o,rr,colors,t)
 }
 
@@ -659,6 +667,8 @@ private fun DrawScope.giantStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Off
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.42f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.5f+sin(t*.53f+1f)*r*.05f,figure*.62f))
     afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.42f,size.width-20*u),o.y-r*.86f),centre,figure)
+    Feasts.now?.let { feastRock(it,o+Offset(-r*1.30f,r*.34f),figure*.74f,t) }
+    if(Eggs.signs.stuck)duck(o+Offset(r*1.36f,r*.50f),r*.17f,t)
     sending(f,centre-Offset(0f,figure*.6f),o,rr,colors,t)
 }
 
@@ -684,6 +694,8 @@ private fun DrawScope.starStage(v:Voyage,rival:Int,a:Actor,mood:Mood,t:Float,o:O
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.62f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.42f+sin(t*.53f+1f)*r*.05f,figure*.62f))
     afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.48f,size.width-20*u),o.y-r*.72f),centre,figure)
+    Feasts.now?.let { feastRock(it,o+Offset(-r*1.36f,r*.40f),figure*.74f,t) }
+    if(Eggs.signs.stuck)duck(o+Offset(r*1.40f,r*.62f),r*.17f,t)
     sending(f,centre-Offset(0f,figure*.6f),o,rr,colors,t)
 }
 
@@ -751,6 +763,9 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
     val vessel=remember { Vessel() }
     val works=remember { Clockwork(.4f+v.wake*TURNS) }
     val lean=rememberLean()
+    // A goal left far behind: once the world is full, it puts on sunglasses.
+    val cool=remember { Animatable(0f) }
+    LaunchedEffect(calm) { if(v.dazzling) { if(calm)cool.snapTo(1f) else { delay(2600);cool.animateTo(1f,spring(.55f,90f)) } } }
     LaunchedEffect(actor,calm) {
         if(calm)return@LaunchedEffect
         delay(if(f.won)1900 else 500)
@@ -774,6 +789,7 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
         if(!star) {
             if(kind==Stop.BIG)giantStage(v,arena,kind,tone,o,r,actor,mood,t,false,filling,vessel,colors,0f)
             else groundStage(v,arena,kind,tone,o,r,actor,mood,t,false,filling,vessel,colors,0f)
+            sunglasses(o,r,cool.value)
             return@Canvas
         }
         val c=Offset(size.width*.56f,size.height*.54f)

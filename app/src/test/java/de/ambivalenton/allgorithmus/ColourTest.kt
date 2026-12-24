@@ -222,19 +222,26 @@ class ColourTest {
         check(done)
     }
 
+    /** Green belongs to the goal alone; on the way there every step looks different from the one before. */
+    @Test fun pointsChangeColourOnTheWay() {
+        check(nearness(1f)==nearness(3f) && nearness(.99f)!=nearness(1f) && nearness(-.2f)==nearness(0f))
+        fun gap(a:androidx.compose.ui.graphics.Color,b:androidx.compose.ui.graphics.Color)=kotlin.math.abs(a.red-b.red)+kotlin.math.abs(a.green-b.green)+kotlin.math.abs(a.blue-b.blue)
+        for(i in 0..3)check(gap(nearness(i/4f),nearness((i+1)/4f))>.2f) { "Bei ${i*25} % ändert sich zu wenig" }
+    }
+
     /** Points and goal as they stand on the worlds. */
     @Test fun largeNumbersStayShort() {
         for((x,text) in listOf(0.0 to "0",999_999.0 to "999.999",1e6 to "1\u00a0Mio.",1_259_999.0 to "1,25\u00a0Mio.",12.34e6 to "12,3\u00a0Mio.",999.9e6 to "999\u00a0Mio.",
             4.5e9 to "4,5\u00a0Mrd.",7e12 to "7\u00a0Bio.",3e15 to "3\u00a0Brd.",2.5e18 to "2,5\u00a0Trill.",999e18 to "999\u00a0Trill.",3.4e21 to "3,4 × 10²¹",1e30 to "1 × 10³⁰"))
             check(worldly(x)==text) { "$x: ${worldly(x)} statt $text" }
         show("Zahlen-gewoelbt") {
-            val digits=rememberDigits()
+            val hands=rememberHands()
             Canvas(Modifier.fillMaxSize()) {
                 for((i,p) in listOf("180" to "300","12.400" to "15.000","1,25 Mio." to "2,4 Mio.","999 Trill." to "3,4 × 10²¹").withIndex())for(k in 0..1) {
                     val o=Offset(size.width*(k+.5f)/2,size.height*(i+.5f)/4);val r=size.width*.22f
                     if(k==0)world(o,r,listOf(Stop.SMALL,Stop.BIG,Stop.ICE,Stop.DWARF)[i],Subject.entries[i*3].color,light,i==1,.2f,i*7+3,.6f,4f,Vessel())
                     else sunny(o,r,i*6+1,.4f+.2f*i,i/3f,4f,1f,Vessel())
-                    scoreOnBall(digits,Scoreboard(),o,r,p.first,p.second,NebulaInk,androidx.compose.ui.graphics.Color(0xffffd47a),k==1,0f)
+                    scoreOnBall(hands,Scoreboard(),o,r,p.first,p.second,(i+.6f*k)/3.6f,k==1,0f,2f+i)
                 }
             }
         }
@@ -286,6 +293,9 @@ class ColourTest {
         fun settle()=wait { cabin.ready && !cabin.busy }
         settle()
         if(!cabin.hasGame)return
+        // Tests in one process share the saved game, so an earlier one may have left a voyage behind.
+        ui.runOnIdle { cabin.ledger.write(Save());cabin.load() }
+        settle()
         ui.runOnIdle { cabin.opt(true,Look.DARK) }
         settle()
         check(cabin.story==null) { "Vor dem ersten Flug bleibt es still" }

@@ -222,7 +222,9 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     /** Colour a lost place has kept, by body index; the star of rival n stands at −1−n. Coloured bodies are in [visited]. */
     val tints:Map<Int,Double> = emptyMap(),
     /** Bodies whose moon was already used: the fuel reaches one moon per planet, also on a second attempt. */
-    val mooned:Set<Int> = emptySet()
+    val mooned:Set<Int> = emptySet(),
+    /** Planets of this system coloured without a mistake, and those that took a second attempt. Only drawn on the map. */
+    val flawless:Set<Int> = emptySet(),val patched:Set<Int> = emptySet()
 ) {
     val over get()=phase==Phase.OVER
     /** The planetary system of the current stage. */
@@ -1006,6 +1008,8 @@ private fun Voyage.finish(won:Boolean):Voyage {
         tools=if(found!=null)tools+found else tools,
         visited=if(f.site<0)visited else if(won)(visited+f.site).distinct() else visited-f.site,
         tints=(if(f.site>=0)f.site else -1-sun).let { if(won)tints-it else tints+(it to min(KEPT,f.tint.toDouble())) },
+        flawless=if(won && f.site>=0 && clean && f.played.size>=2)flawless+f.site else flawless,
+        patched=if(won && f.site in tints)patched+f.site else patched,
         ease=adapt(ease,f.score,f.target,won,f.turnsMax-f.turns,f.turnsMax),
         stats=stats.copy(won=stats.won+(if(won)1 else 0),lost=stats.lost+(if(won)0 else 1),exams=stats.exams+(if(won && exam)1 else 0)),
         nonce=nonce+1)
@@ -1264,7 +1268,8 @@ fun Voyage.leave():Voyage {
     val fresh=sys!=system
     return copy(phase=Phase.MAP,shop=null,outcome=null,system=sys,stop=st,site=-1,moons=emptyList(),orbit=null,
         visited=if(fresh)emptyList() else visited,sun=if(fresh)0 else sun,
-        tints=if(fresh)emptyMap() else tints,mooned=if(fresh)emptySet() else mooned)
+        tints=if(fresh)emptyMap() else tints,mooned=if(fresh)emptySet() else mooned,
+        flawless=if(fresh)emptySet() else flawless,patched=if(fresh)emptySet() else patched)
 }
 /** A run saved before every planet had to be coloured: planets left out come before the star, lost sites are let go. */
 fun Voyage.mended():Voyage {

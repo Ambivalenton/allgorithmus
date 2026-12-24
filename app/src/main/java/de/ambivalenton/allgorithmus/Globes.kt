@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
 
 /*
  * Ground for the worlds. Every body gets a map of its own, computed once from its seed: deserts with craters and polar
- * caps, seas with coasts under clouds, crusts with glowing cracks, ice with rifts, a dwarf with its bright heart, and
+ * caps, seas with coasts under clouds, crusts with glowing cracks, ice with rifts, dwarfs with pale plains, one with a heart, and
  * the boiling plasma of the suns. The map is then wrapped around a real sphere, so the ground turns with the body and
  * gets narrow towards the edge. The colours of a map are all relatives of the subject's colour.
  */
@@ -92,11 +92,12 @@ private class Noise(seed:Int) {
 private fun soft(x:Float,a:Float,b:Float):Float { val k=((x-a)/(b-a)).coerceIn(0f,1f);return k*k*(3-2*k) }
 
 /** What a map shows. A sun has two: the ash it is while it sleeps, and the fire of all colours. */
-internal enum class Ground { DESERT, SEAS, CRUST, ICE, HEART, BANDS, FIRE, HALO }
-internal fun groundOf(kind:Stop,seed:Int)=when(kind) {
+internal enum class Ground { DESERT, SEAS, CRUST, ICE, HEART, BANDS, FIRE, HALO, DWARF }
+/** Only in the subject the player answers best does a dwarf planet carry a heart. */
+internal fun groundOf(kind:Stop,tone:Color,seed:Int)=when(kind) {
     Stop.SMALL->Ground.entries[seed.mod(3)]
     Stop.ICE->Ground.ICE
-    Stop.DWARF->Ground.HEART
+    Stop.DWARF->if(Eggs.signs.favourite?.color==tone)Ground.HEART else Ground.DWARF
     Stop.BIG->Ground.BANDS
     Stop.SUN->Ground.FIRE
 }
@@ -149,7 +150,7 @@ internal object Globes {
         return Bitmap.createBitmap(px,from.width,from.height,Bitmap.Config.ARGB_8888)
     }
     /** Has the large map of a place ready before the rocket gets there. */
-    fun warm(kind:Stop,tone:Color,seed:Int) { if(kind!=Stop.BIG)for(c in listOf(Coat.FRESH,Coat.ASH))of(groundOf(kind,seed),tone,seed,true,c) }
+    fun warm(kind:Stop,tone:Color,seed:Int) { if(kind!=Stop.BIG)for(c in listOf(Coat.FRESH,Coat.ASH))of(groundOf(kind,tone,seed),tone,seed,true,c) }
 
     private class Crater(val x:Float,val y:Float,val z:Float,val size:Float)
 
@@ -184,7 +185,7 @@ internal object Globes {
         val noise=Noise(seed*31+ground.ordinal)
         val rnd=Random(seed*17+5)
         val kin=family(tone)
-        val craters=List(when(ground) { Ground.DESERT->34;Ground.CRUST->9;Ground.HEART->22;else->0 }) {
+        val craters=List(when(ground) { Ground.DESERT->34;Ground.CRUST->9;Ground.HEART,Ground.DWARF->22;else->0 }) {
             val z=rnd.nextFloat()*1.8f-.9f;val a=rnd.nextFloat()*TAU;val q=sqrt(1-z*z)
             Crater(q*sin(a),z,q*cos(a),.05f+rnd.nextFloat().let { it*it*it }*(if(ground==Ground.DESERT).26f else .15f))
         }
@@ -202,7 +203,7 @@ internal object Globes {
                 var up:Float
                 val c:Color
                 when(ground) {
-                    Ground.DESERT,Ground.CRUST,Ground.HEART->{
+                    Ground.DESERT,Ground.CRUST,Ground.HEART,Ground.DWARF->{
                         val bend=noise.cloud(x*1.3f+7f,y*1.3f,z*1.3f,2)*.7f
                         up=noise.cloud(x*1.7f+bend,y*1.7f-bend,z*1.7f+bend,5)*.62f
                         var bowl=0f
@@ -229,6 +230,11 @@ internal object Globes {
                             val plain=if(abs(lon)<1.2f)1f-soft(inside,-.07f,.07f) else 0f
                             tint=lerp(tint,lerp(kin[4],Color.White,.25f+.2f*noise.at(x*7f,y*7f,z*7f)),plain*.94f)
                             up=up*(1f-.85f*plain)+bowl*(1f-plain)+plain*.10f
+                        } else if(ground==Ground.DWARF) {
+                            // Smooth pale plains of old ice between the craters, each with a ragged shore.
+                            val plain=soft(noise.cloud(x*1.1f+15f,y*1.4f,z*1.1f+bend,4),.10f,.20f)
+                            tint=lerp(tint,lerp(kin[4],Color.White,.12f+.15f*noise.at(x*7f,y*7f,z*7f)),plain*.72f)
+                            up=up*(1f-.6f*plain)+bowl*(1f-.5f*plain)+plain*.06f
                         } else {
                             up+=bowl
                             val cap=soft(abs(y)+.10f*noise.cloud(x*3f,y*3f,z*3f,3),.88f,.94f)

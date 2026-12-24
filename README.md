@@ -42,6 +42,8 @@ Die Prüfungsfälle enthalten fiktive Betriebsdaten.
 - [Lokale Rangliste](docs/rangliste.md)
 - [Die Geschichte der grauen Galaxie](docs/geschichte.md)
 - [Gestaltung: Schrift, Farbe, Nebel-Knöpfe und Bewegung](docs/gestaltung.md)
+- [Easter Eggs und ihre Auslöser (Achtung, Spoiler)](docs/ostereier.md)
+- [Verzierungen an Feiertagen](docs/feiertage.md)
 
 <details>
 <summary>Entwicklung und Build</summary>

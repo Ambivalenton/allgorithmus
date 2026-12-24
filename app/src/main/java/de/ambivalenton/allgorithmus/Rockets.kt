@@ -148,7 +148,9 @@ internal fun DrawScope.ship(p:Pilot,t:Float,detail:Boolean,thrust:Float=0f,cabin
 private fun DrawScope.flame(thrust:Float,t:Float) {
     val len=(7f+2.5f*sin(t*23f)+1.5f*sin(t*37f))*thrust*10.5f
     val path=Path().apply { moveTo(-8f,49f);quadraticTo(0f,49f+len*1.9f,8f,49f);close() }
-    drawPath(path,Brush.verticalGradient(listOf(Color(0xffffe7a8),Color(0xffffb15c),Color(0xffff6476).copy(0f)),48f,49f+len*1.5f))
+    // Hotter is bluer: a run of quick right answers heats the engine up.
+    val heat=if(Eggs.signs.swift)listOf(Color(0xffe4fbff),Color(0xff5cc8ff),Color(0xff6a5cff).copy(0f)) else listOf(Color(0xffffe7a8),Color(0xffffb15c),Color(0xffff6476).copy(0f))
+    drawPath(path,Brush.verticalGradient(heat,48f,49f+len*1.5f))
     drawPath(Path().apply { moveTo(-4f,49f);quadraticTo(0f,49f+len*.9f,4f,49f);close() },Color.White.copy(.55f))
 }
 
