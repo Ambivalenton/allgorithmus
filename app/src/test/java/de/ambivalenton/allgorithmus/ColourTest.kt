@@ -293,6 +293,9 @@ class ColourTest {
         fun settle()=wait { cabin.ready && !cabin.busy }
         settle()
         if(!cabin.hasGame)return
+        // Tests in one process share the saved game, so an earlier one may have left a voyage behind.
+        ui.runOnIdle { cabin.ledger.write(Save());cabin.load() }
+        settle()
         ui.runOnIdle { cabin.opt(true,Look.DARK) }
         settle()
         check(cabin.story==null) { "Vor dem ersten Flug bleibt es still" }

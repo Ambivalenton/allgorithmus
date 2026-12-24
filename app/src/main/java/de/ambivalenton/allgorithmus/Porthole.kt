@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.testTag
@@ -373,6 +374,7 @@ fun Modifier.spill(extra:Dp)=layout { measurable,constraints->
     val calm=LocalCalm.current
     val clock=LocalNebula.current
     val fx=LocalSound.current
+    val light=Night.luminance()>.5f
     val crew=remember(p) { Crew() }
     val scope=rememberCoroutineScope()
     val window=remember { arrayOf(Rect.Zero) }
@@ -440,6 +442,7 @@ fun Modifier.spill(extra:Dp)=layout { measurable,constraints->
             val tw=.35f+.35f*sin(t*(.8f+rnd.nextFloat())+it)
             drawCircle(Color.White.copy(tw),(.7f+rnd.nextFloat()*1.1f).dp.toPx(),s)
         }
+        feastSky(Feasts.now,t,light,h,sides=true)
         withTransform({
             translate(c.x,c.y)
             rotate(.8f*sin(t*.6f)*drift,Offset.Zero)
@@ -450,6 +453,7 @@ fun Modifier.spill(extra:Dp)=layout { measurable,constraints->
                 if(Eggs.signs.dawn)mug(t)
                 if(Eggs.signs.away)cobweb(t)
             }
+            feastWindow(Feasts.now,t)
             if(Eggs.signs.week)garland(t)
         }
         // The nose fades into the sky at the top; below, the hull fades out behind the description.

@@ -141,6 +141,10 @@ Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`): Krater, Gebi
 - **Farben:** nur Verwandte der Fachfarbe (`family`), bei Rot etwa Rotorange und Weinrot. Sieben Töne, hell bis dunkel, damit die Struktur zu sehen ist. Der volle Regenbogen gehört allein den Sonnen (`spectrum`).
 - **Leistung:** Jede Karte wird einmal im Hintergrund gemalt und danach nur noch über die Kugel gezogen. Grau, blass und bunt sind eigene Karten.
 
+## Feiertage
+
+An Feiertagen verzieren sich Startseite, Sternenkarte und Landeplatz (`Feasts.kt`). Jedes Fest schmückt dieselben Stellen, klein und ruhig, und verdeckt nie Zahlen, Namen oder die Figur. Zeiträume und Motive stehen in [feiertage.md](feiertage.md).
+
 ## Easter Eggs
 
 Kleine Überraschungen (`Eggs.kt`), die davon abhängen, wie jemand spielt. Alle Auslöser stehen in [ostereier.md](ostereier.md).
