@@ -33,7 +33,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -207,28 +209,43 @@ internal fun DrawScope.duck(o:Offset,s:Float,t:Float) {
     }
 }
 
-/** Sunglasses for a world whose goal was left far behind. [down] slides them into place. */
+/** Sunglasses for a world whose goal was left far behind. [down] slides them into place. They follow the curve of the globe. */
 internal fun DrawScope.sunglasses(o:Offset,r:Float,down:Float) {
     if(down<=0f)return
-    val y=o.y-r*.12f-(1f-down)*r*1.5f
     val a=min(1f,down*2.5f)
-    rotate(-5f*down,o) {
-        val dark=Color(0xff11131f).copy(a)
-        val w=r*.62f
-        val h=r*.44f
-        for(side in listOf(-1f,1f)) {
-            val left=o.x+(if(side<0)-w-r*.07f else r*.07f)
-            val lens=Path().apply {
-                moveTo(left,y-h*.42f);lineTo(left+w,y-h*.42f)
-                cubicTo(left+w*1.02f,y+h*.45f,left+w*.72f,y+h*.62f,left+w/2,y+h*.60f)
-                cubicTo(left+w*.28f,y+h*.62f,left-w*.02f,y+h*.45f,left,y-h*.42f);close()
-            }
-            drawPath(lens,dark)
-            drawLine(Color.White.copy(.45f*a),Offset(left+w*.22f,y+h*.18f),Offset(left+w*.44f,y-h*.24f),r*.045f,StrokeCap.Round)
-            drawLine(Color.White.copy(.25f*a),Offset(left+w*.40f,y+h*.22f),Offset(left+w*.58f,y-h*.12f),r*.03f,StrokeCap.Round)
-            drawLine(dark,Offset(o.x+side*(w+r*.05f),y-h*.32f),Offset(o.x+side*r*.98f,y-h*.52f),r*.07f,StrokeCap.Round)
+    withTransform({ translate(o.x,o.y-r*.10f-(1f-down)*r*1.5f);rotate(-7f*down,Offset.Zero);scale(r,r,Offset.Zero) }) {
+        val black=Color(0xff14141c).copy(a)
+        // One side, mirrored for the other: the outer corner rises, the lens is round below.
+        fun rim(side:Float,grow:Float)=Path().apply {
+            val x={ v:Float->side*(.40f+(v-.40f)*grow) };val y={ v:Float->.08f+(v-.08f)*grow }
+            moveTo(x(.12f),y(-.12f))
+            cubicTo(x(.30f),y(-.19f),x(.56f),y(-.21f),x(.74f),y(-.17f))
+            cubicTo(x(.79f),y(-.15f),x(.77f),y(-.04f),x(.73f),y(.10f))
+            cubicTo(x(.68f),y(.29f),x(.56f),y(.35f),x(.42f),y(.34f))
+            cubicTo(x(.24f),y(.33f),x(.13f),y(.20f),x(.10f),y(.02f))
+            cubicTo(x(.09f),y(-.06f),x(.09f),y(-.10f),x(.12f),y(-.12f));close()
         }
-        drawLine(dark,Offset(o.x-r*.12f,y-h*.34f),Offset(o.x+r*.12f,y-h*.34f),r*.08f,StrokeCap.Round)
+        // The shade they throw on the ground.
+        translate(.02f,.05f) { for(side in listOf(-1f,1f))drawPath(rim(side,1f),Color.Black.copy(.22f*a)) }
+        for(side in listOf(-1f,1f)) {
+            // The arm runs back around the globe and gets thinner towards the edge.
+            drawPath(Path().apply {
+                moveTo(side*.72f,-.17f);quadraticTo(side*.88f,-.17f,side*.965f,-.12f)
+                lineTo(side*.955f,-.08f);quadraticTo(side*.87f,-.10f,side*.74f,-.05f);close()
+            },black)
+            drawPath(rim(side,1f),black)
+            val lens=rim(side,.84f)
+            drawPath(lens,Brush.verticalGradient(listOf(Color(0xff232a45),Color(0xff3c5a80),Color(0xffe59a6b)),-.14f,.36f),alpha=a)
+            clipPath(lens) {
+                for((x,w) in listOf(-.10f to .10f,.06f to .035f))drawPath(Path().apply {
+                    val m=side*.42f+x
+                    moveTo(m+.12f,-.3f);lineTo(m+.12f+w,-.3f);lineTo(m-.14f+w,.4f);lineTo(m-.14f,.4f);close()
+                },Color.White.copy(.26f*a))
+            }
+            // Light on the upper edge of the frame.
+            drawPath(Path().apply { moveTo(side*.20f,-.135f);cubicTo(side*.34f,-.175f,side*.56f,-.185f,side*.70f,-.15f) },Color.White.copy(.35f*a),style=Stroke(.014f,cap=StrokeCap.Round))
+        }
+        drawPath(Path().apply { moveTo(-.13f,-.08f);quadraticTo(0f,-.15f,.13f,-.08f) },black,style=Stroke(.075f,cap=StrokeCap.Round))
     }
 }
 
@@ -408,14 +425,22 @@ internal const val ANSWER=42
     }
 }
 
-/** The last life is taken care of: a helmet with a lamp over the heart. */
+/** The last life is taken care of: a hard hat sits at a slant on the heart, so that its tip and sides stay in view. */
 internal fun DrawScope.helmet() {
     val s=size.minDimension
     val shell=Color(0xffffc53d)
-    drawArc(shell,180f,180f,true,Offset(s*.14f,-s*.16f),Size(s*.72f,s*.72f))
-    drawLine(shell,Offset(s*.04f,s*.21f),Offset(s*.96f,s*.21f),s*.13f,StrokeCap.Round)
-    drawLine(Color(0xffd99a12),Offset(s*.5f,-s*.12f),Offset(s*.5f,s*.12f),s*.10f,StrokeCap.Round)
-    drawCircle(Color.White,s*.09f,Offset(s*.5f,s*.08f))
+    val shade=Color(0xffc98a10)
+    withTransform({ translate(s*.46f,s*.15f);rotate(-12f,Offset.Zero);scale(s*.86f,s*.86f,Offset.Zero) }) {
+        val dome=Path().apply { moveTo(-.33f,.02f);cubicTo(-.34f,-.26f,-.17f,-.37f,0f,-.37f);cubicTo(.17f,-.37f,.34f,-.26f,.33f,.02f);close() }
+        val brim=Path().apply { moveTo(-.42f,.0f);quadraticTo(0f,-.09f,.42f,.0f);quadraticTo(.50f,.05f,.43f,.09f);quadraticTo(0f,.01f,-.43f,.09f);quadraticTo(-.50f,.05f,-.42f,.0f);close() }
+        // A dark edge keeps the hat apart from the heart.
+        for(p in listOf(dome,brim))drawPath(p,Rim,style=Stroke(.13f,join=StrokeJoin.Round))
+        drawPath(dome,Brush.horizontalGradient(listOf(Color(0xffffe08a),shell,Color(0xffeda91f)),-.33f,.33f))
+        // Three ribs over the top.
+        drawLine(shade,Offset(0f,-.36f),Offset(0f,-.06f),.09f,StrokeCap.Round)
+        for(side in listOf(-1f,1f))drawPath(Path().apply { moveTo(side*.15f,-.30f);quadraticTo(side*.21f,-.18f,side*.20f,-.06f) },shade,style=Stroke(.05f,cap=StrokeCap.Round))
+        drawPath(brim,shell)
+    }
 }
 
 /** Rerolls in one shop until the die gets dizzy. */
@@ -541,5 +566,11 @@ internal fun lookedUp(query:String)=Concept.fold(query).let { q->Pilot.entries.f
 
 /** The points hit the goal almost exactly. */
 internal val Outcome.pinpoint get()=won && score<target*1.03
-/** The goal was left far behind. */
-internal val Outcome.dazzling get()=won && rival==-1 && score>=target*3
+/** The rarer surprises wait until the player has left this system behind. */
+internal const val VETERAN=5
+internal const val DAZZLE=10
+/** Ten times the goal with one single attempt, on a planet that was grey before. */
+internal val Voyage.dazzling get()=system>VETERAN && outcome?.let { it.won && it.rival==-1 && it.score>=it.target*DAZZLE }==true &&
+    fight?.let { it.played.size==1 && it.kept==0.0 }==true
+/** Only one of several lives is left on a long flight. */
+internal val Voyage.guarded get()=system>VETERAN && hulls==1 && hullsMax>1

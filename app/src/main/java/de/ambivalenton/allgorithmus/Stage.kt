@@ -767,7 +767,7 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
     val lean=rememberLean()
     // A goal left far behind: once the world is full, it puts on sunglasses.
     val cool=remember { Animatable(0f) }
-    LaunchedEffect(calm) { if(v.outcome?.dazzling==true) { if(calm)cool.snapTo(1f) else { delay(2600);cool.animateTo(1f,spring(.55f,90f)) } } }
+    LaunchedEffect(calm) { if(v.dazzling) { if(calm)cool.snapTo(1f) else { delay(2600);cool.animateTo(1f,spring(.55f,90f)) } } }
     LaunchedEffect(actor,calm) {
         if(calm)return@LaunchedEffect
         delay(if(f.won)1900 else 500)

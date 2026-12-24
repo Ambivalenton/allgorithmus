@@ -125,6 +125,17 @@ class EggTest {
         check("flawless" !in old && store.decodeFromString(Voyage.serializer(),old)==v)
     }
 
+    /** Hard hat and sunglasses wait for system 6, and the glasses for ten times the goal with one attempt. */
+    @Test fun theRareOnesWait() {
+        val v=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)
+        fun won(system:Int=6,score:Double=1000.0,answers:Int=1,kept:Double=0.0,rival:Int=-1)=v.copy(system=system,
+            fight=Fight(Stop.SMALL,100.0,2,4,0,emptyList(),emptyList(),score=score,kept=kept,played=List(answers) { Played("x",1,Format.CHOICE,true,false,score,Seal.NONE) }),
+            outcome=Outcome(true,Stop.SMALL,emptyList(),0.0,false,false,false,rival,answers,score,100.0)).dazzling
+        check(won() && !won(system=5) && !won(score=999.0) && !won(answers=2) && !won(kept=40.0) && !won(rival=1))
+        val last=v.copy(system=6,hulls=1)
+        check(last.guarded && !last.copy(system=5).guarded && !last.copy(hulls=2).guarded)
+    }
+
     /** The dwarf planet has a heart in the best subject and nowhere else. */
     @Test fun onlyTheFavouriteCarriesAHeart() {
         val subjects=listOf(Subject.WISO,Subject.NETZWERKE,Subject.BWL)
@@ -158,7 +169,8 @@ class EggTest {
         compare("Kopf",Signs(scholar=true)) { Box(Modifier.padding(60.dp).graphicsLayer { scaleX=2f;scaleY=2f }) { AllgorithmusMark() } }
         show("Kleinkram",Signs()) {
             Column(Modifier.padding(40.dp),verticalArrangement=Arrangement.spacedBy(26.dp)) {
-                Row(Modifier.graphicsLayer { scaleX=1.6f;scaleY=1.6f;transformOrigin=androidx.compose.ui.graphics.TransformOrigin(0f,0f) },horizontalArrangement=Arrangement.spacedBy(8.dp)) { Hulls(v.copy(hulls=1));Funds(0);Funds(ANSWER);Funds(7) }
+                Row(Modifier.graphicsLayer { scaleX=1.6f;scaleY=1.6f;transformOrigin=androidx.compose.ui.graphics.TransformOrigin(0f,0f) },horizontalArrangement=Arrangement.spacedBy(8.dp)) { Hulls(v.copy(system=6,hulls=1));Funds(0);Funds(ANSWER);Funds(7) }
+                Canvas(Modifier.size(110.dp)) { helmet() }
                 DizzyDie(Milk,Modifier.size(60.dp))
                 Canvas(Modifier.size(60.dp)) { fourLeaves(1f) }
                 Canvas(Modifier.size(100.dp)) { umbrella(Offset(size.width/2,size.height),size.width*.8f) }
@@ -173,7 +185,7 @@ class EggTest {
         settle()
         val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)
         val rack=listOf("taschenrechner","glossar","checkliste","sla","dailyscrum").mapIndexed { i,k->Owned(i+1,k) }
-        ui.runOnIdle { vm.travel(base.copy(phase=Phase.SHOP,funds=ANSWER,hulls=1,modules=rack,nextUid=9,shop=Shop(listOf(Offer(OfferKind.MODULE,"kanban",5)),rerolls=DIZZY))) }
+        ui.runOnIdle { vm.travel(base.copy(system=6,phase=Phase.SHOP,funds=ANSWER,hulls=1,modules=rack,nextUid=9,shop=Shop(listOf(Offer(OfferKind.MODULE,"kanban",5)),rerolls=DIZZY))) }
         settle()
         picture("Shop")
         ui.onNodeWithContentDescription("$ANSWER Funken").performClick()
@@ -183,9 +195,9 @@ class EggTest {
         ui.onNodeWithContentDescription("Schließen").performClick()
         ui.mainClock.advanceTimeBy(1500)
         val b=base.here.bodies.first { it.kind!=Stop.BIG }
-        for((score,target) in listOf(700.0 to 200.0,202.0 to 200.0)) {
-            val f=Fight(b.kind,target,2,4,0,emptyList(),emptyList(),subject=b.subject.title,site=b.index,score=score)
-            ui.runOnIdle { vm.travel(base.copy(phase=Phase.RESULT,site=b.index,visited=listOf(b.index),fight=f,outcome=Outcome(true,b.kind,listOf(Item("Sieg",3)),0.0,false,false,false,-1,2,score,target))) }
+        for((score,target) in listOf(2400.0 to 200.0,202.0 to 200.0)) {
+            val f=Fight(b.kind,target,2,4,0,emptyList(),emptyList(),subject=b.subject.title,site=b.index,score=score,played=listOf(Played("x",1,Format.CHOICE,true,false,score,Seal.NONE)))
+            ui.runOnIdle { vm.travel(base.copy(system=6,phase=Phase.RESULT,site=b.index,visited=listOf(b.index),fight=f,outcome=Outcome(true,b.kind,listOf(Item("Sieg",3)),0.0,false,false,false,-1,2,score,target))) }
             settle()
             ui.mainClock.advanceTimeBy(6000)
             picture(if(score>300)"Sonnenbrille" else "Punktlandung")
@@ -225,7 +237,7 @@ class EggTest {
         show("Hell",Signs(thorough=true,scholar=true,days=12),Look.LIGHT) {
             val v=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
-                Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) { AllgorithmusMark();Hulls(v.copy(hulls=1));Funds(0);Funds(ANSWER) }
+                Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) { AllgorithmusMark();Hulls(v.copy(system=6,hulls=1));Funds(0);Funds(ANSWER) }
                 DizzyDie(Milk,Modifier.size(40.dp))
                 CrewEntry(Pilot.BIT,true)
                 Orrery(v.here,listOf(0),1,false,{},Modifier.fillMaxWidth().height(300.dp),flawless=setOf(0))

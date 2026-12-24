@@ -84,7 +84,7 @@ fun fieldTitle(f:Int)=when(f) {
             val whole=i<v.hulls
             val beat by animateFloatAsState(if(whole)1f else .78f,spring(.4f,500f),label="Hülle")
             Glyph(7,if(whole)heart else NebulaInk.copy(.35f),Modifier.size(18.dp).graphicsLayer { scaleX=beat;scaleY=beat }
-                .drawWithContent { drawContent();if(whole && v.hulls==1 && v.hullsMax>1)helmet() })
+                .drawWithContent { drawContent();if(whole && v.guarded)helmet() })
         }
     }
 }
