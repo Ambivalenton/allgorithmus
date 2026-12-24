@@ -133,6 +133,8 @@ Auf jedem Planeten und vor jeder Sonne spricht die Figur (`Speech.kt`, Texte in 
 
 **Neue Sätze** kommen in `Script`, höchstens 76 Zeichen, eine Zeile pro Satz. Was zählt, steht zwischen Sternchen und wird fett. `SpeechTest` prüft Länge, Wortschatz, Doppelte und ob jeder Satz in jede Blase passt.
 
+**Keine Aussagen über die Ausbildung selbst** (Probezeit, Berufsschule, Azubis): Auch Umschüler und andere legen dieselbe Prüfung ab. Stattdessen erzählen die Figuren echte Weltraumfakten mit den Namen unseres Universums, passend zum Ort (`docs/weltraumfakten.md`).
+
 ## Planeten
 
 Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`): Krater, Gebirge und Schluchten, Meere mit Wolken, Risse im Eis, helle Ebenen auf Zwergplaneten. Ein großes Herz trägt ein Zwergplanet nur in dem Fach, das bisher am besten sitzt. Kleine Gasriesen haben gemalte Bänder, große bewegen sie langsam (`jets` in `Colours.kt`). Aufgeklebte Kugeln, Kreise oder Glanzpunkte gibt es nicht.

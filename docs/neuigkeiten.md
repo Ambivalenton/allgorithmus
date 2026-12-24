@@ -2,10 +2,13 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
-## 1.2.0.10
+## 1.2.0.9
 
+- **Erst deine Antwort, dann das Ergebnis:** Ist die letzte Aufgabe eines Minispiels falsch, siehst du das jetzt sofort in Rot, mit Lösung, auch wenn das Spiel schon gewonnen ist. Das Gesamtergebnis kommt danach. Auch in der Blitzrunde und im Fragenhagel bleibt die Farbe der letzten Antwort kurz stehen, wenn die Zeit abläuft.
 - **Kleine Überraschungen:** Im ganzen Spiel sind 26 Easter Eggs versteckt. Sie tauchen auf, je nachdem, wie du spielst, wann du lernst und wie gut es läuft. Wo sie stecken, verraten wir nicht.
 - **Zwergplaneten:** Das Herz trägt nur noch ein Zwergplanet in dem Fach, das bei dir am besten sitzt. Alle anderen haben jetzt eigene helle Ebenen.
+- **Echte Weltraumfakten:** Die Figuren erzählen jetzt, was im All wirklich los ist, passend zum Ort: auf Gasriesen anderes als auf Eisriesen oder an der Sonne. Die Fakten stimmen, nur die Namen gehören zu unserem Universum. Auf der Venux dauert ein Tag länger als ein Jahr, und Plutoner trägt ein Herz aus Stickstoff.
+- **Für alle, die lernen:** Sprüche über Probezeit und Berufsschule sind weg. Ob Ausbildung oder Umschulung, die Prüfung ist dieselbe.
 
 ## 1.2.0.8
 
