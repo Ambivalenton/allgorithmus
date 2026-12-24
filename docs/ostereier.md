@@ -11,7 +11,7 @@ Achtung, Spoiler. Alle kleinen Überraschungen und was sie auslöst. Code in `Eg
 | 3 | Pflaster auf einem Planeten der Sternenkarte | Planet erst nach einer Niederlage gewonnen |
 | 4 | viele Sternschnuppen am Himmel | Serie ab 5 |
 | 5 | blaue Raketenflamme | 3 richtige Antworten hintereinander in weniger als 35 % der erwarteten Zeit |
-| 6 | Sonnenbrille auf dem Planeten | mindestens das Dreifache des Ziels |
+| 6 | Sonnenbrille auf dem Planeten | ab System 6: mindestens das Zehnfache des Ziels mit einem einzigen Versuch |
 | 7 | „Punktlandung!“ in der Abrechnung | Ziel um weniger als 3 % übertroffen |
 | 8 | Regenschirm neben dem Glas | Fragenhagel ohne Fehler, ab 5 richtigen Antworten |
 | 9 | Doktorhut auf dem App-Zeichen | eine Prüfungsprobe mit mindestens 92 Punkten |
@@ -21,7 +21,7 @@ Achtung, Spoiler. Alle kleinen Überraschungen und was sie auslöst. Code in `Eg
 | Nr. | Was erscheint | Auslöser |
 |---|---|---|
 | 10 | Quietscheente im All | 3 falsche Antworten hintereinander (Entwickler erklären ihr Problem einer Ente) |
-| 11 | Schutzhelm auf dem Herz | nur noch ein Leben |
+| 11 | Schutzhelm auf dem Herz | ab System 6: nur noch ein Leben |
 | 12 | Motte statt Funke | 0 Funken |
 | 13 | Schnecke auf der Leiste unten | letzte Antwort richtig, aber mit mindestens der 1,5-fachen erwarteten Zeit |
 
