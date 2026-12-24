@@ -216,6 +216,9 @@ class EggTest {
     @Test @Config(qualifiers="w360dp-h740dp-port-xhdpi",fontScale=1.3f)
     fun theStartPageKeepsItsRoom() {
         settle()
+        // Tests in one process share the saved game, so an earlier one may have left a voyage behind.
+        ui.runOnIdle { vm.ledger.write(Save());vm.load() }
+        settle()
         ui.runOnIdle { vm.meta { it.copy(ap1=java.time.LocalDate.now().toEpochDay()+1,sheets=listOf(Sheet("AP1",1,95))) } }
         settle()
         check(Eggs.signs.clover && Eggs.signs.scholar)
