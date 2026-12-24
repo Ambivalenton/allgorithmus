@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.11
+
+- Luna trägt jetzt ihr eigenes Fellmuster unter dem Helm. Sie hat goldgrüne Augen, lange Ohrpinsel, eine helle und eine dunkle Schnauzenhälfte, einen weißen Brustkragen und einen buschigen Schwanz.
+- Die übrige Crew hat neue Details an den Anzügen und Gesichtern. Bit zeigt seine Signalstärke, Novas Brille fängt das Licht ein und Otta hat feine Schnurrhaare. Auch Ada, Mira und die Allgorithmen in den Sonnen haben neue Akzente.
+- Im Intro kommst du deiner gewählten Figur beim ersten „Warum?“ näher. Wenn der Farbtropfen sie berührt, blinzelt jede Figur kurz und begrüßt dich auf ihre eigene Art. Ihre Farbe begleitet sie bis zur Landung.
+
 ## 1.2.0.10
 
 - **Feierlicher Abschluss:** Hast du einen Planeten geschafft, füllt er jetzt fast den ganzen Bildschirm. Deine Punkte zählen noch einmal hoch und stehen groß in der Mitte, das Ziel im Karomuster darunter. Beim Ziel schießen Strahlen, Farbwellen und Tropfen ins All. Auch an den Sonnen.

@@ -15,6 +15,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.*
@@ -138,6 +142,43 @@ class ColourTest {
             run(8)
             score(120.0);run(50)
             score(200.0);run(70)
+        }
+    }
+
+    @Test fun everyPilotCanLeadAndKeepsTheirOwnGreeting() {
+        val greetings=Pilot.entries.map { p->
+            val row=introCrew(p)
+            check(row.first()==p && row.size==Pilot.entries.size && row.toSet()==Pilot.entries.toSet())
+            check(Scene.ASK.text(p).contains(p.title))
+            val pose=Pose().apply { greeting(p,.36f) }
+            check(pose.armL in -15f..160f && pose.armR in -15f..160f)
+            check(Pose().apply { greeting(p,.12f) }.blink>.99f)
+            pose.armL to pose.armR
+        }
+        check(greetings.toSet().size==Pilot.entries.size)
+    }
+
+    /** Test the actual drawing even at avatar size. The mask belongs on the viewer's right. */
+    @Test fun lunaKeepsHerMarkingsAtBothSizes() {
+        for(px in listOf(72,320)) {
+            val image=ImageBitmap(px,px)
+            CanvasDrawScope().draw(androidx.compose.ui.unit.Density(1f),androidx.compose.ui.unit.LayoutDirection.Ltr,
+                androidx.compose.ui.graphics.Canvas(image),androidx.compose.ui.geometry.Size(px.toFloat(),px.toFloat())) {
+                scale(px/100f,Offset.Zero) { pilotFigure(Pilot.LUNA,Mood.CALM,.1f,Pose()) }
+            }
+            val pixels=image.toPixelMap()
+            fun count(left:Int,right:Int,top:Int,bottom:Int,matches:(androidx.compose.ui.graphics.Color)->Boolean):Int {
+                var n=0
+                for(y in top*px/100 until bottom*px/100)for(x in left*px/100 until right*px/100) {
+                    val c=pixels[x,y]
+                    if(c.alpha>.8f && matches(c))n++
+                }
+                return n
+            }
+            fun shadow(left:Int,right:Int)=count(left,right,48,57) { it.red<.3f && it.green<.27f }
+            check(shadow(53,63)>shadow(37,47)) { "Lunas dunkle Schnauzenhälfte fehlt bei $px px" }
+            for(x in listOf(38,62))check(count(x-7,x+7,36,48) { it.green>.68f && it.red>.53f && it.blue<.64f }>2)
+            check(count(42,58,65,72) { it.red>.9f && it.green>.9f && it.blue>.84f }>4)
         }
     }
 

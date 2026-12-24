@@ -144,6 +144,7 @@ internal fun DrawScope.drowsyFace(open:Float,eye:Color,t:Float) {
         else {
             box(c.x-4.2f,c.y+4.6f-h,8.4f,h,min(4.2f,h/2),eye)
             drawLine(eye,Offset(c.x-5.4f,c.y+4.2f-h),Offset(c.x+5.4f,c.y+4.2f-h),2.2f,StrokeCap.Round)
+            if(h>4f)drawCircle(Color.White.copy(.88f),min(1.5f,(h-4f)*.38f),Offset(c.x-1.3f,c.y+6.6f-h))
         }
     }
     // A sleeper breathes through a small round mouth, someone who wakes up begins to smile.

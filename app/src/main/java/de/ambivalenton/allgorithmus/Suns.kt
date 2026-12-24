@@ -166,6 +166,12 @@ internal fun DrawScope.allgorithmus(o:Offset,r:Float,id:Int,turn:Float,life:Floa
                 drawOval(artInk,Offset(22f,45f),Size(56f,26f))
                 drawOval(artLoft,Offset(27f,47f),Size(46f,17f))
                 drawArc(artMilk.copy(.55f),205f,45f,false,Offset(27f,47f),Size(46f,17f),style=Stroke(1.7f,cap=StrokeCap.Round))
+                if(fine) {
+                    // Same split reflection as the crew helmets. The centre stays clear of the eyelids.
+                    drawCircle(artMilk.copy(.61f),1f,Offset(47f,47.6f))
+                    drawArc(rail.copy(.6f),16f,39f,false,Offset(24f,46f),Size(52f,23f),style=Stroke(1.65f,cap=StrokeCap.Round))
+                    drawArc(Color.White.copy(.65f),210f,33f,false,Offset(17f,17f),Size(66f,66f),style=Stroke(1.8f,cap=StrokeCap.Round))
+                }
                 if(open>=.99f && (t%5.3f)<5.15f)gladFace(lerp(color,artMilk,.45f)) else drowsyFace(if(open>=.99f)0f else open,lerp(color,artMilk,.32f),t)
                 translate(38f,18f) { tradeSign(id) }
                 if(id!=HEART_ID)bossProp(look,color,.25f*sin(t*.5f)*life)
