@@ -11,8 +11,8 @@ Achtung, Spoiler. Alle kleinen Überraschungen und was sie auslöst. Code in `Eg
 | 3 | Pflaster auf einem Planeten der Sternenkarte | Planet erst nach einer Niederlage gewonnen |
 | 4 | viele Sternschnuppen am Himmel | Serie ab 5 |
 | 5 | blaue Raketenflamme | 3 richtige Antworten hintereinander in weniger als 35 % der erwarteten Zeit |
-| 6 | Sonnenbrille auf dem Planeten | ab System 6: mindestens das Zehnfache des Ziels mit einem einzigen Versuch |
-| 7 | „Punktlandung!“ in der Abrechnung | Ziel um weniger als 3 % übertroffen |
+| 6 | Sonnenbrille auf der Stirn des Planeten | ab System 6: mindestens das Zehnfache des Ziels mit einem einzigen Versuch |
+| 7 | „Punktlandung!“ unter dem Ergebnis | Ziel um weniger als 3 % übertroffen |
 | 8 | Regenschirm neben dem Glas | Fragenhagel ohne Fehler, ab 5 richtigen Antworten |
 | 9 | Doktorhut auf dem App-Zeichen | eine Prüfungsprobe mit mindestens 92 Punkten |
 

@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -159,18 +160,18 @@ internal fun syllables(word:String):String {
     }
 }
 
-@Composable fun Title(s:String,size:Int=30,color:Color=Milk,modifier:Modifier=Modifier,prose:Boolean=s.length>40) {
+@Composable fun Title(s:String,size:Int=30,color:Color=Milk,modifier:Modifier=Modifier,prose:Boolean=s.length>40,align:TextAlign=TextAlign.Start) {
     if(prose) {
-        Text(s,modifier,color,fontSize=size.sp,lineHeight=(size*1.25f).sp,fontWeight=FontWeight.Bold,letterSpacing=(-size*.008).sp,fontFamily=Prose)
+        Text(s,modifier,color,fontSize=size.sp,lineHeight=(size*1.25f).sp,fontWeight=FontWeight.Bold,letterSpacing=(-size*.008).sp,fontFamily=Prose,textAlign=align)
         return
     }
     val px=size*.96f
     BasicText(s,modifier,TextStyle(color=color,fontFamily=Display,fontWeight=if(size>=24)FontWeight.Bold else FontWeight.SemiBold,
-        fontSize=px.sp,lineHeight=(px*1.14f).sp,letterSpacing=(-px*.012f).sp),
+        fontSize=px.sp,lineHeight=(px*1.14f).sp,letterSpacing=(-px*.012f).sp,textAlign=align),
         maxLines=if(s.trim().contains(' '))2 else 1,autoSize=TextAutoSize.StepBased((px*.55f).sp,px.sp,.5.sp))
 }
-@Composable fun Copy(s:String,color:Color=Haze,size:Int=15,modifier:Modifier=Modifier)=
-    Text(s,modifier,color,fontSize=size.sp,lineHeight=(size+6).sp)
+@Composable fun Copy(s:String,color:Color=Haze,size:Int=15,modifier:Modifier=Modifier,align:TextAlign?=null)=
+    Text(s,modifier,color,fontSize=size.sp,lineHeight=(size+6).sp,textAlign=align)
 /** A small heading in the reading face, written as a sentence: no capitals, no monospace. */
 @Composable fun Label(s:String,color:Color=Iris,modifier:Modifier=Modifier) {
     Text(s,modifier,color,fontWeight=FontWeight.SemiBold,fontSize=13.sp,lineHeight=17.sp,fontFamily=Prose)

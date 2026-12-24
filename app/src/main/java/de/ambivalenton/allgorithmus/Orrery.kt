@@ -149,9 +149,10 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
     var to by remember(sky,star) { mutableIntStateOf(chosen) }
     LaunchedEffect(chosen,sky,star) {
         if(chosen!=to) {
+            if(!calm)swap.snapTo(0f)
             from=to
             to=chosen
-            if(calm)swap.snapTo(1f) else { swap.snapTo(0f);swap.animateTo(1f,tween(560,easing=FastOutSlowInEasing)) }
+            if(calm)swap.snapTo(1f) else { swap.animateTo(1f,tween(560,easing=FastOutSlowInEasing)) }
         }
     }
     val description="System ${sky.system} · ${sky.center.title} · ${sky.bodies.size} Himmelskörper, ${visited.size} leuchten"
@@ -282,7 +283,8 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                     val top=if(above)o.y-gap-h else o.y+gap
                     val left=(o.x-w/2).coerceIn(2.dp.toPx(),size.width-w-2.dp.toPx())
                     // The caption appears once the reticle has nearly arrived.
-                    val show=((glide-.55f)/.45f).coerceIn(0f,1f)
+                    // Until the glide has begun, the last one still stands at its end: that must not show the new caption.
+                    val show=if(b.index!=to)0f else ((glide-.55f)/.45f).coerceIn(0f,1f)
                     caption={
                         drawRoundRect(glass.copy(.88f*show),Offset(left,top),Size(w,h),CornerRadius(h/2))
                         drawRoundRect(tone.copy(.75f*show),Offset(left,top),Size(w,h),CornerRadius(h/2),style=Stroke(1.2.dp.toPx()))

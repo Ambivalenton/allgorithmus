@@ -805,8 +805,13 @@ internal object Script {
         Feierabend auf {ort}! Weiter zum nächsten.
     """)
     val wonEarly=lines("""
-        Und das mit Versuchen übrig! Gibt extra Funken.
-        So schnell? Ich hatte noch gar nicht ausgepackt.
+        Und noch *{n} Versuche* übrig! Die geben extra Funken.
+        So schnell? Wir hatten noch *{n} Versuche*!
+        *{n} Versuche* gespart. Das sind extra Funken!
+    """)
+    val wonJust=lines("""
+        Und sogar noch *einen Versuch* übrig! Gibt extra Funken.
+        *Ein Versuch* bleibt übrig. Den tauschen wir in Funken!
     """)
     val lost=lines("""
         Fast! Die Farbe bleibt, wir kommen wieder.
@@ -889,7 +894,7 @@ internal object Script {
     /** Everything that can be said, for the checks. */
     val all get()=listOf(landed,hovering,frozen,tiny,again,star,hole,guide,fresh,many,two,one,right,rightStreak,rightBig,rightClose,
         rightHard,rightCalc,rightRematch,rightNew,rushed,wrong,wrongAgain,wrongAudit,wrongStreak,saved,skipped,study,game,nearGoal,halfway,
-        swap,chainOne,chainTwo,chainMore,sealRematch,sealFocus,sealDue,sealNew,toolbox,order,fragile,jokes,story,space,rocky,gassy,icy,dwarf,sunny,pulling,poked,shielded,won,wonEarly,lost)
+        swap,chainOne,chainTwo,chainMore,sealRematch,sealFocus,sealDue,sealNew,toolbox,order,fragile,jokes,story,space,rocky,gassy,icy,dwarf,sunny,pulling,poked,shielded,won,wonEarly,wonJust,lost)
         .flatten()+listOf(rules,bySubject,byPilot,powers,pilotRight,pilotWrong,byFeast).flatMap { it.values.flatten() }
 }
 
@@ -1045,7 +1050,7 @@ class Chatter(private val rnd:Random=Random.Default,private val feast:()->Feast?
 
     fun end(v:Voyage,f:Fight)=say(Say.END,when {
         !f.won->Script.lost
-        f.turns>0 && rnd.nextInt(3)==0->Script.wonEarly
+        f.turns>0 && rnd.nextInt(3)==0->if(f.turns==1)Script.wonJust else Script.wonEarly
         else->Script.won
     },v,f)
 

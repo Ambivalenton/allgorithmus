@@ -4,6 +4,11 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 
 ## 1.2.0.10
 
+- **Feierlicher Abschluss:** Hast du einen Planeten geschafft, füllt er jetzt fast den ganzen Bildschirm. Deine Punkte zählen noch einmal hoch und stehen groß in der Mitte, das Ziel im Karomuster darunter. Beim Ziel schießen Strahlen, Farbwellen und Tropfen ins All. Auch an den Sonnen.
+- **Genau gezählt:** Bleiben am Ende Versuche übrig, sagt dir die Figur, wie viele es sind.
+- **Kein Flackern mehr:** Die Beschriftung am angepeilten Planeten blitzt beim Wechseln nicht mehr kurz auf.
+- **Module steigen sichtbar auf:** Wertest du ein Modul auf, leuchtet es, und viele Pfeile steigen darin nach oben. Der Text oben im Shop ist weg.
+- **Zahlen in Modulfarbe:** Die Beschriftung hat jetzt die Farbe ihres Moduls und ist ins Etikett eingelassen: Grau auf Grau, Gold auf Gold.
 - **Jede Antwort nur einmal:** In einer Quizrunde kommt keine Antwort mehr doppelt vor.
 - **119 neue Begriffe:** Der Katalog ist noch einmal mit Rahmenplan und Prüfungsthemen abgeglichen. Neu sind zum Beispiel Data Act, Sozialauswahl, Rügepflicht, Ohmsches Gesetz und Sternschema. Insgesamt sind es jetzt 2.122 Begriffe.
 

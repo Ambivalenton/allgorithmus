@@ -176,17 +176,17 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
     }
 }
 
-@Composable fun ModuleTile(m:Owned,v:Voyage,modifier:Modifier=Modifier) {
+@Composable fun ModuleTile(m:Owned,v:Voyage,modifier:Modifier=Modifier,buff:(()->Float)?=null) {
     val d=m.def
     val f=v.fight
     val off=m.idle>0 || (f!=null && (m.uid in f.disabled || (Rule.PRIVACY in f.rules && d.family==Family.ECONOMY)))
     val status=when {
-        m.lease>0->"Rate ${m.lease}" to Sea
-        m.idle>0->"im Bau ${m.idle}" to Haze
-        m.life>0->"noch ${m.life}" to Rose
+        m.lease>0->"Rate ${m.lease}"
+        m.idle>0->"im Bau ${m.idle}"
+        m.life>0->"noch ${m.life}"
         else->null
     }
-    MediumTile(d,modifier,off,m.edition,status,m.upgrades,remember(v,m) { v.readings(m) })
+    MediumTile(d,modifier,off,m.edition,status,m.upgrades,remember(v,m) { v.readings(m) },buff)
 }
 /** Modules act from left to right. Long press and drag to reorder; TalkBack offers the same as actions. */
 @Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,empty:Boolean=true) {
@@ -200,7 +200,11 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
     val fx=LocalSound.current
     val clock=LocalNebula.current
     val full=modules.size>=5 && v.freeSlots==0
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("modules")
+    val scroll=rememberScrollState()
+    // A long rail brings the module that climbed into view.
+    val risen=modules.indexOfFirst { it.uid in vm.buffs.running }
+    LaunchedEffect(risen) { if(risen>=0)scroll.animateScrollTo((slot*(risen+.5f)-scroll.viewportSize/2f).roundToInt().coerceAtLeast(0)) }
+    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).testTag("modules")
         .drawBehind { if(full && dragging<0)patchCables(modules.size,TileWidth.toPx(),8.dp.toPx(),clock.value) },horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         modules.forEachIndexed { i,m->
             key(m.uid) {
@@ -212,7 +216,8 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
                     else->0f
                 }
                 val moved by animateFloatAsState(shift,spring(.8f,500f),label="Platz")
-                ModuleTile(m,v,Modifier.zIndex(if(i==dragging)1f else 0f).testTag("module-$i").anchor(anchor,"module-${m.uid}")
+                val buff=vm.buffs.running[m.uid]
+                ModuleTile(m,v,Modifier.zIndex(if(i==dragging || buff!=null)1f else 0f).testTag("module-$i").anchor(anchor,"module-${m.uid}")
                     .graphicsLayer {
                         translationX=if(i==dragging)offset else moved
                         val lift=if(i==dragging)1.08f else 1f
@@ -242,7 +247,7 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
                     }
                     .clickable(onClickLabel="Details") {
                         bubbles?.fromMedium("module-${m.uid}",anchor,m.def,m.def.label,{ ModuleTile(m,v) }) { close-> ModuleInfo(vm,v,m,close) }
-                    })
+                    },buff?.let { run-> { run.value } })
             }
         }
         if(empty)repeat(v.freeSlots) { MediumSlot(seed=modules.size+it) }
@@ -724,6 +729,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         f.hand.any { it.uid==chosen }->chosen
         else->f.hand.firstOrNull()?.uid ?: -1
     }
+    BuffWatch(vm.buffs,v)
     if(board)Board(vm,v,{board=false})
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         VoyageBar(v){board=true}
@@ -798,36 +804,36 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         Dawn(v,f,from) { showFull(key);dawn=false }
         return
     }
-    Screen {
+    // The world takes all the room the settlement leaves, so the moment fills the screen without scrolling.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val viewport=maxHeight-26.dp
+    Screen(16) { SkyColumn(viewport,8.dp,220.dp,560.dp,above={},sky={
         if(f!=null) {
             val actor=remember { Actor() }
-            val height=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.3f
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                Aftermath(v,f,o.nova,Modifier.fillMaxWidth().bleed(20.dp).height(height),actor)
+                Aftermath(v,f,o.nova,Modifier.fillMaxWidth().bleed(20.dp).fillMaxHeight(),actor)
                 // The pilot has the last word, left above the world.
                 if(v.arena!=null) {
                     val talk=rememberFarewell(v,f)
-                    SpeechBubble(talk,actor,DpRect(0.dp,0.dp,maxWidth/2+6.dp,height*.34f),pilotTint[v.pilot.ordinal],v.arena!!.subject.color,20.dp)
+                    // It ends above the points and stays near the pilot, however tall the sky is.
+                    val foot=maxHeight*.6f-minOf(maxHeight*.36f,(maxWidth+40.dp)*.31f)*.72f
+                    SpeechBubble(talk,actor,DpRect(0.dp,(foot-maxHeight*.34f).coerceAtLeast(0.dp),maxWidth/2+6.dp,foot),pilotTint[v.pilot.ordinal],v.arena!!.subject.color,20.dp)
                 }
             }
-        }
+        } else Box(Modifier.fillMaxWidth())
+    },below={ Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Title(when {
             o.won && o.exam->"Prüfung bestanden!"
             o.won && o.rival>=0->if(o.rival==SINGULARITY_ID)"$place erwacht!" else "$place ist wach!"
             o.won->"$place leuchtet wieder!"
             o.rival>=0->"$place ist zu ${(tint*100).roundToInt()}\u00a0%\u00a0wach"
             else->"$place ist zu ${(tint*100).roundToInt()}\u00a0%\u00a0bunt"
-        },28,if(o.won)Honey else Milk)
-        Line(Modifier.semantics(mergeDescendants=true) { contentDescription="${number(o.score)} von ${number(o.target)} Punkten" }) {
-            Digit(number(o.score),24,if(o.won)Honey else Milk)
-            Glyph(G.TARGET,Honey,Modifier.size(18.dp))
-            Digit(number(o.target),18,Honey)
-            if(o.pinpoint)Label("Punktlandung!",Sea)
-        }
-        if(o.nova)Copy("Die Supernova hat ihre Farben weit ins All getragen.",Milk)
-        if(o.retry)Copy("Die Farbe bleibt. Du bekommst noch einen Versuch.",Milk)
-        if(o.backup)Line { Glyph(G.SHIELD,Sea); Copy("Ein Modul hat dein Leben gerettet.",Milk,modifier=Modifier.weight(1f)) }
-        if(o.hull)Line { Glyph(7,Rose); Copy("Ein Leben verloren · noch ${v.hulls}",Milk,modifier=Modifier.weight(1f)) }
+        },if(o.won)34 else 28,if(o.won)Honey else Milk,Modifier.fillMaxWidth(),align=TextAlign.Center)
+        if(o.pinpoint)Label("Punktlandung!",Sea)
+        if(o.nova)Copy("Die Supernova hat ihre Farben weit ins All getragen.",Milk,align=TextAlign.Center)
+        if(o.retry)Copy("Die Farbe bleibt. Du bekommst noch einen Versuch.",Milk,align=TextAlign.Center)
+        if(o.backup)Aside(G.SHIELD,Sea,"Ein Modul hat dein Leben gerettet.")
+        if(o.hull)Aside(7,Rose,"Ein Leben verloren · noch\u00a0${v.hulls}")
         o.prize?.let { prize->
             Line {
                 Glyph(if(prize==PackKind.MODULES)G.FLAG else 19,Iris)
@@ -841,16 +847,22 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             Line { Glyph(tool.glyph,Sea); Copy("Kernel hat etwas gefunden: ${tool.title}",Milk,modifier=Modifier.weight(1f)) }
         }
         if(o.items.isNotEmpty())Tile {
-            Label("Abrechnung",Haze)
-            for(item in o.items)Line {
+            o.items.forEachIndexed { i,item-> Rising(i) { Line {
                 Copy(item.label,Milk,15,Modifier.weight(1f))
                 Digit((if(item.value>0)"+" else "")+item.value,17,if(item.value>=0)Sea else Rose)
-            }
+            } } }
             HorizontalDivider(color=Haze.copy(.2f))
-            Line { Copy("Funken",Milk,15,Modifier.weight(1f)); Funds(v.funds) }
+            Rising(o.items.size) { Line { Copy("Funken",Milk,15,Modifier.weight(1f)); Funds(v.funds) } }
         }
         Action(if(ending)"Zum Ergebnis" else "Weiter",!vm.busy,if(o.won)Honey else Iris,3){vm.proceed()}
+    } }) }
     }
+}
+
+/** A short centred line with its sign. */
+@Composable private fun Aside(icon:Int,tint:Color,text:String)=Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+    Glyph(icon,tint)
+    Copy(text,Milk,modifier=Modifier.weight(1f,fill=false))
 }
 
 @Composable private fun RouteOption(icon:Int,title:String,text:String,tint:Color,tag:String,click:()->Unit) {
@@ -905,6 +917,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
         if(tradeMood!=Mood.CALM) { delay(2400);tradeMood=Mood.CALM }
     }
+    BuffWatch(vm.buffs,v)
     if(board)Board(vm,v,{board=false})
     if(v.pack!=null)PackOverlay(vm,v)
     // Everything on one screen: the modules as rows on the counter, the smaller goods beside each other, the hold below
@@ -912,7 +925,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     // compact, so the keys at the bottom never shrink and nothing scrolls, also with large text.
     Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         VoyageBar(v){board=true}
-        val deals=listOfNotNull(shop.upgradeNote.takeIf { it.isNotBlank() },if(shop.discount>0)"Alles ${shop.discount} Funken billiger" else null,
+        val deals=listOfNotNull(if(shop.discount>0)"Alles ${shop.discount} Funken billiger" else null,
             if(shop.skonto && shop.purchases==0)"Erster Kauf $SKONTO Funken billiger" else null)
         Squeeze(5,Modifier.weight(1f).fillMaxWidth().testTag("counter")) { level->
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(if(level>=3)8.dp else 10.dp)) {

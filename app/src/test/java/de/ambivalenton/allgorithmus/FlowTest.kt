@@ -878,7 +878,10 @@ class FlowTest {
         check(vm.state.voyage!!.funds==28)
         tag("offer-3")
         tag("tune-2")
-        tag("tune-buy")
+        // The level shows on the module itself: it lights up and arrows climb through it, once the bubble has closed.
+        frames("Modul-Aufstieg",700,1000,1250,1500,1800,2300,4200) { ui.onNodeWithTag("tune-buy").performClick() }
+        check(vm.buffs.running.isEmpty())
+        ui.onNodeWithText("↑",substring=true).assertDoesNotExist()
         val v=vm.state.voyage!!
         check(v.modules.size==5 && v.modules[1].upgrades==1L && v.funds==19)
         render("Modul-Ausbau")
