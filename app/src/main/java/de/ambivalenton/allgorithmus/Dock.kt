@@ -164,6 +164,7 @@ private fun soft(x:Float,low:Float,high:Float)=if(x<0f)low*tanh(x/low) else high
                 }
                 fluidBody(drop,Sky,t,.95f,0f,7,null,core=true,glow=false)
             }
+            if(Eggs.signs.thorough)snail(.5.dp.toPx(),clock.value)
         }
         Row(Modifier.padding(5.dp)) {
             docks.forEachIndexed { index,(name,sign,share)->

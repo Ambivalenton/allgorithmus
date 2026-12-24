@@ -9,9 +9,11 @@ import androidx.activity.compose.*
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.interaction.*
 import androidx.compose.ui.composed
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.pager.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
@@ -359,6 +361,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     val s=vm.state
     var lab by rememberSaveable { mutableStateOf(false) }
     var leave by rememberSaveable { mutableStateOf(false) }
+    WatchEggs(s,vm.mind)
     LaunchedEffect(vm.settingsWanted) { if(vm.settingsWanted) { lab=true;vm.settingsWanted=false } }
     val r=s.round
     val dossierId=r?.current?.let { vm.mind.byId[it]?.dossier?.id }
@@ -604,5 +607,21 @@ val LocalCurtain=staticCompositionLocalOf { Curtain() }
     }
 }
 @Composable fun AllgorithmusMark() {
-    Image(androidx.compose.ui.res.painterResource(R.drawable.allgorithmus),null,Modifier.size(44.dp))
+    val calm=LocalCalm.current
+    val fx=LocalSound.current
+    val scope=rememberCoroutineScope()
+    val turn=remember { Animatable(0f) }
+    var taps by remember { mutableIntStateOf(0) }
+    Image(androidx.compose.ui.res.painterResource(R.drawable.allgorithmus),null,Modifier.size(44.dp).testTag("sign")
+        .pointerInput(calm) {
+            detectTapGestures {
+                taps++
+                fx.tick(.1f*(taps%7+1))
+                // Each tap turns the works one tooth further, the seventh lets go a shower of shooting stars.
+                if(!calm)scope.launch { turn.animateTo(taps*360f/7,spring(.4f,200f)) }
+                if(taps%7==0)Eggs.wishes++
+            }
+        }
+        .graphicsLayer { rotationZ=turn.value }
+        .drawWithContent { drawContent();if(Eggs.signs.scholar)mortarboard() })
 }

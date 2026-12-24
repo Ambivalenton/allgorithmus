@@ -83,7 +83,8 @@ fun fieldTitle(f:Int)=when(f) {
         repeat(v.hullsMax) { i->
             val whole=i<v.hulls
             val beat by animateFloatAsState(if(whole)1f else .78f,spring(.4f,500f),label="Hülle")
-            Glyph(7,if(whole)heart else NebulaInk.copy(.35f),Modifier.size(18.dp).graphicsLayer { scaleX=beat;scaleY=beat })
+            Glyph(7,if(whole)heart else NebulaInk.copy(.35f),Modifier.size(18.dp).graphicsLayer { scaleX=beat;scaleY=beat }
+                .drawWithContent { drawContent();if(whole && v.hulls==1 && v.hullsMax>1)helmet() })
         }
     }
 }
@@ -93,9 +94,10 @@ fun fieldTitle(f:Int)=when(f) {
     InfoBadge("hud-funds",Honey,"$n Funken","Funken",info={
         BubbleText("$n Funken",17,weight=FontWeight.SemiBold)
         BubbleText("Damit kaufst du im Shop ein.")
+        if(n==ANSWER)BubbleText("$ANSWER. Die Antwort steht also fest. Jetzt fehlt nur noch die Frage.")
         if(v!=null)BubbleText("Zinsen: Je 5 gesparte Funken bringen nach jedem Sieg 1 dazu. Höchstens ${v.interestCap}.")
     }) {
-        Spark(Modifier.size(16.dp),Honey)
+        when(n) { 0->Moth(Modifier.size(16.dp));ANSWER->Towel(Modifier.size(16.dp));else->Spark(Modifier.size(16.dp),Honey) }
         AnimatedContent(n,transitionSpec={
             if(calm)fadeIn(snap()) togetherWith fadeOut(snap())
             else if(targetState>initialState)(slideInVertically { it }+fadeIn()) togetherWith (slideOutVertically { -it }+fadeOut())
@@ -196,7 +198,10 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
     val modules=v.modules
     val target=if(dragging<0)-1 else (dragging+(offset/slot).roundToInt()).coerceIn(0,(modules.size-1).coerceAtLeast(0))
     val fx=LocalSound.current
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("modules"),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+    val clock=LocalNebula.current
+    val full=modules.size>=5 && v.freeSlots==0
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("modules")
+        .drawBehind { if(full && dragging<0)patchCables(modules.size,TileWidth.toPx(),8.dp.toPx(),clock.value) },horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         modules.forEachIndexed { i,m->
             key(m.uid) {
                 val anchor=rememberAnchor()
@@ -611,7 +616,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
       },sky={
         // The sky runs from edge to edge, the arrow keys keep the margins of the screen.
         Box(Modifier.fillMaxWidth().bleed(20.dp)) {
-            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals,v.pilot,v::tintOf,v::starTint,v.wake) { flight.value }
+            Orrery(sky,v.visited,if(centre)v.sun else target?.index ?: -1,centre,{ if(!vm.busy && !flight.isRunning)vm.select(it) },Modifier.fillMaxSize(),rivals,v.pilot,v::tintOf,v::starTint,v.wake,v.flawless,v.patched) { flight.value }
             Box(Modifier.fillMaxSize().padding(horizontal=20.dp)) {
             if(centre && rivals.size>1)MapArrows(v.sun,rivals.size,"Sonne",
                 { Color(sky.stars[it].tone) },Modifier.align(Alignment.BottomCenter)) { if(!vm.busy && !flight.isRunning)vm.select(it) }
@@ -817,6 +822,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             Digit(number(o.score),24,if(o.won)Honey else Milk)
             Glyph(G.TARGET,Honey,Modifier.size(18.dp))
             Digit(number(o.target),18,Honey)
+            if(o.pinpoint)Label("Punktlandung!",Sea)
         }
         if(o.nova)Copy("Die Supernova hat ihre Farben weit ins All getragen.",Milk)
         if(o.retry)Copy("Die Farbe bleibt. Du bekommst noch einen Versuch.",Milk)
@@ -933,7 +939,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Action("Weiterfliegen",!vm.busy,Sea,23){vm.leaveShop()} }
-            RerollKey(v.rerollPrice,v.funds>=v.rerollPrice && !vm.busy){vm.reroll()}
+            RerollKey(v.rerollPrice,v.funds>=v.rerollPrice && !vm.busy,shop.rerolls>=DIZZY){vm.reroll()}
         }
     }
 }
@@ -941,7 +947,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
  * Reroll: a die and the price in Funken, with the golden spark, so it reads as a cost and not as a number of rolls.
  * Free rerolls say "gratis".
  */
-@Composable private fun RerollKey(price:Int,ready:Boolean,click:()->Unit) {
+@Composable private fun RerollKey(price:Int,ready:Boolean,dizzy:Boolean,click:()->Unit) {
     val sound=LocalSound.current
     val tint=Iris
     val colors=remember(tint) { nebulaOf(tint) }
@@ -949,7 +955,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         pad=PaddingValues(horizontal=12.dp),gap=4.dp,
         semantics={ contentDescription="Module neu würfeln, "+if(price==0)"gratis" else "kostet $price Funken";role=Role.Button;if(!ready)disabled() },
         onClick={ sound.cue(Cue.TAP);click() }) { ink->
-        Glyph(G.DICE,ink,Modifier.size(20.dp))
+        if(dizzy)DizzyDie(ink,Modifier.size(20.dp)) else Glyph(G.DICE,ink,Modifier.size(20.dp))
         if(price==0)Text("gratis",color=ink,fontWeight=FontWeight.Bold,fontSize=13.sp,style=TextStyle(shadow=NebulaShadow))
         else {
             Spark(Modifier.size(15.dp),if(ready)Honey else Haze)

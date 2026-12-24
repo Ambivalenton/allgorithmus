@@ -445,7 +445,12 @@ fun Modifier.spill(extra:Dp)=layout { measurable,constraints->
             rotate(.8f*sin(t*.6f)*drift,Offset.Zero)
             scale(k,k,Offset.Zero)
         }) {
-            ship(p,t,true,0f) { cabin(p,crew,t,open) }
+            ship(p,t,true,0f) {
+                cabin(p,crew,t,open)
+                if(Eggs.signs.dawn)mug(t)
+                if(Eggs.signs.away)cobweb(t)
+            }
+            if(Eggs.signs.week)garland(t)
         }
         // The nose fades into the sky at the top; below, the hull fades out behind the description.
         // Ease the mask through a quarter of the visible hull. The glass starts below this transition.

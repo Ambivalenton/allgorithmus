@@ -52,7 +52,11 @@ private val RocketSpill=88.dp
             AllgorithmusMark()
             Column(Modifier.weight(1f)) {
                 Title("Allgorithmus",18)
-                Copy(countdown(meta,today)?.let { (name,days)->when(days) { 0L->"$name heute. Viel Erfolg!";1L->"$name morgen";else->"$name in $days Tagen" } } ?: "Lern-App für KDM",size=12)
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                    val clock=LocalNebula.current
+                    if(Eggs.signs.clover)Canvas(Modifier.size(15.dp)) { fourLeaves(clock.value) }
+                    Copy(countdown(meta,today)?.let { (name,days)->when(days) { 0L->"$name heute. Viel Erfolg!";1L->"$name morgen";else->"$name in $days Tagen" } } ?: "Lern-App für KDM",size=12)
+                }
             }
             Knob(22,"So geht's"){guide=true}
             Knob(17,"Bordcomputer"){vm.profilePage=0;lab()}

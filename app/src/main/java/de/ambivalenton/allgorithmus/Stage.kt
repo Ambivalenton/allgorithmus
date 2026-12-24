@@ -592,6 +592,7 @@ private fun DrawScope.groundStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Of
     val body=feet+pn*(lift+figure*.5f)
     a.hit=Rect(body-Offset(figure*.5f,figure*.5f),Size(figure,figure))
     moons(arena?.moonCount ?: 0,o,r,tone,t,level,true)
+    if(Eggs.signs.stuck)duck(o+Offset(r*1.36f,r*.50f),r*.17f,t)
     sending(f,feet+pn*(lift+figure*1.02f),o,rr,colors,t)
 }
 
@@ -659,6 +660,7 @@ private fun DrawScope.giantStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Off
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.42f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.5f+sin(t*.53f+1f)*r*.05f,figure*.62f))
     afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.42f,size.width-20*u),o.y-r*.86f),centre,figure)
+    if(Eggs.signs.stuck)duck(o+Offset(r*1.36f,r*.50f),r*.17f,t)
     sending(f,centre-Offset(0f,figure*.6f),o,rr,colors,t)
 }
 
@@ -684,6 +686,7 @@ private fun DrawScope.starStage(v:Voyage,rival:Int,a:Actor,mood:Mood,t:Float,o:O
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.62f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.42f+sin(t*.53f+1f)*r*.05f,figure*.62f))
     afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.48f,size.width-20*u),o.y-r*.72f),centre,figure)
+    if(Eggs.signs.stuck)duck(o+Offset(r*1.40f,r*.62f),r*.17f,t)
     sending(f,centre-Offset(0f,figure*.6f),o,rr,colors,t)
 }
 
@@ -751,6 +754,9 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
     val vessel=remember { Vessel() }
     val works=remember { Clockwork(.4f+v.wake*TURNS) }
     val lean=rememberLean()
+    // A goal left far behind: once the world is full, it puts on sunglasses.
+    val cool=remember { Animatable(0f) }
+    LaunchedEffect(calm) { if(v.outcome?.dazzling==true) { if(calm)cool.snapTo(1f) else { delay(2600);cool.animateTo(1f,spring(.55f,90f)) } } }
     LaunchedEffect(actor,calm) {
         if(calm)return@LaunchedEffect
         delay(if(f.won)1900 else 500)
@@ -774,6 +780,7 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
         if(!star) {
             if(kind==Stop.BIG)giantStage(v,arena,kind,tone,o,r,actor,mood,t,false,filling,vessel,colors,0f)
             else groundStage(v,arena,kind,tone,o,r,actor,mood,t,false,filling,vessel,colors,0f)
+            sunglasses(o,r,cool.value)
             return@Canvas
         }
         val c=Offset(size.width*.56f,size.height*.54f)

@@ -135,9 +135,17 @@ Auf jedem Planeten und vor jeder Sonne spricht die Figur (`Speech.kt`, Texte in 
 
 ## Planeten
 
-Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`): Krater, Gebirge und Schluchten, Meere mit Wolken, Risse im Eis, ein großes Herz auf Zwergplaneten. Kleine Gasriesen haben gemalte Bänder, große bewegen sie langsam (`jets` in `Colours.kt`). Aufgeklebte Kugeln, Kreise oder Glanzpunkte gibt es nicht.
+Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`): Krater, Gebirge und Schluchten, Meere mit Wolken, Risse im Eis, helle Ebenen auf Zwergplaneten. Ein großes Herz trägt ein Zwergplanet nur in dem Fach, das bisher am besten sitzt. Kleine Gasriesen haben gemalte Bänder, große bewegen sie langsam (`jets` in `Colours.kt`). Aufgeklebte Kugeln, Kreise oder Glanzpunkte gibt es nicht.
 - **Farben:** nur Verwandte der Fachfarbe (`family`), bei Rot etwa Rotorange und Weinrot. Sieben Töne, hell bis dunkel, damit die Struktur zu sehen ist. Der volle Regenbogen gehört allein den Sonnen (`spectrum`).
 - **Leistung:** Jede Karte wird einmal im Hintergrund gemalt und danach nur noch über die Kugel gezogen. Grau, blass und bunt sind eigene Karten.
+
+## Easter Eggs
+
+Kleine Überraschungen (`Eggs.kt`), die davon abhängen, wie jemand spielt. Alle Auslöser stehen in [ostereier.md](ostereier.md).
+- **Klein und still:** Sie verdecken nichts, brauchen keinen Platz im Layout und unterbrechen nie. Die App erklärt sie nicht.
+- **Kein Vorteil:** Sie ändern weder Farbe noch Funken noch Ziel.
+- **Nie hämisch:** Auch nach Fehlern oder einer Pause sind sie freundlich.
+- **Figuren bleiben, wie sie sind:** Requisiten schweben daneben, niemand bekommt etwas angezogen.
 
 ## Sonnen
 

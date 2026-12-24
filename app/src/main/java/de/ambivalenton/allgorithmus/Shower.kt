@@ -174,7 +174,7 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
  * and what was known.
  */
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun ShowerResult(sum:Shower,tone:Color,modifier:Modifier) {
+@Composable internal fun ShowerResult(sum:Shower,tone:Color,modifier:Modifier) {
     val calm=LocalCalm.current
     val fx=LocalSound.current
     // Right and wrong drops in turn, so the grey ones are spread over the rain.
@@ -215,6 +215,7 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
                         val drop=Path().apply { moveTo(x,y-d*2.3f);cubicTo(x+d*.3f,y-d,x+d,y-d*.6f,x+d,y);arcTo(Rect(Offset(x,y),d),0f,180f,false);cubicTo(x-d,y-d*.6f,x-d*.3f,y-d,x,y-d*2.3f);close() }
                         drawPath(drop,colour,alpha=fade)
                     }
+                    if(clean && sum.hits>=UMBRELLA_FROM)umbrella(Offset(c.x+r*1.12f,size.height),r*.95f)
                 }
                 Tank(if(sum.answered==0)0f else .94f*landed/sum.answered,tone,Modifier.size(orb),seed=sum.hits) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
@@ -273,6 +274,8 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
         }
     }
 }
+/** Right answers without a mistake that earn an umbrella. */
+private const val UMBRELLA_FROM=5
 /** Milliseconds a drop needs from the sky into the glass. */
 private const val FALL=460
 

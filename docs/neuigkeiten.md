@@ -2,6 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.10
+
+- **Kleine Überraschungen:** Im ganzen Spiel sind 26 Easter Eggs versteckt. Sie tauchen auf, je nachdem, wie du spielst, wann du lernst und wie gut es läuft. Wo sie stecken, verraten wir nicht.
+- **Zwergplaneten:** Das Herz trägt nur noch ein Zwergplanet in dem Fach, das bei dir am besten sitzt. Alle anderen haben jetzt eigene helle Ebenen.
+
 ## 1.2.0.8
 
 - **Intro bei jeder Reise:** Die Geschichte läuft jetzt vor jedem Start, erzählt von der Figur, mit der du fliegst. Kennst du sie schon, bringt dich der große Knopf „Insta-Skip“ unten rechts sofort los.
