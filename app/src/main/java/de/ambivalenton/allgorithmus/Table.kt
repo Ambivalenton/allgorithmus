@@ -176,17 +176,17 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
     }
 }
 
-@Composable fun ModuleTile(m:Owned,v:Voyage,modifier:Modifier=Modifier) {
+@Composable fun ModuleTile(m:Owned,v:Voyage,modifier:Modifier=Modifier,buff:(()->Float)?=null) {
     val d=m.def
     val f=v.fight
     val off=m.idle>0 || (f!=null && (m.uid in f.disabled || (Rule.PRIVACY in f.rules && d.family==Family.ECONOMY)))
     val status=when {
-        m.lease>0->"Rate ${m.lease}" to Sea
-        m.idle>0->"im Bau ${m.idle}" to Haze
-        m.life>0->"noch ${m.life}" to Rose
+        m.lease>0->"Rate ${m.lease}"
+        m.idle>0->"im Bau ${m.idle}"
+        m.life>0->"noch ${m.life}"
         else->null
     }
-    MediumTile(d,modifier,off,m.edition,status,m.upgrades,remember(v,m) { v.readings(m) })
+    MediumTile(d,modifier,off,m.edition,status,m.upgrades,remember(v,m) { v.readings(m) },buff)
 }
 /** Modules act from left to right. Long press and drag to reorder; TalkBack offers the same as actions. */
 @Composable fun ModuleRail(vm:Cabin,v:Voyage,editable:Boolean=true,empty:Boolean=true) {
@@ -200,7 +200,11 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
     val fx=LocalSound.current
     val clock=LocalNebula.current
     val full=modules.size>=5 && v.freeSlots==0
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("modules")
+    val scroll=rememberScrollState()
+    // A long rail brings the module that climbed into view.
+    val risen=modules.indexOfFirst { it.uid in vm.buffs.running }
+    LaunchedEffect(risen) { if(risen>=0)scroll.animateScrollTo((slot*(risen+.5f)-scroll.viewportSize/2f).roundToInt().coerceAtLeast(0)) }
+    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).testTag("modules")
         .drawBehind { if(full && dragging<0)patchCables(modules.size,TileWidth.toPx(),8.dp.toPx(),clock.value) },horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         modules.forEachIndexed { i,m->
             key(m.uid) {
@@ -212,7 +216,8 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
                     else->0f
                 }
                 val moved by animateFloatAsState(shift,spring(.8f,500f),label="Platz")
-                ModuleTile(m,v,Modifier.zIndex(if(i==dragging)1f else 0f).testTag("module-$i").anchor(anchor,"module-${m.uid}")
+                val buff=vm.buffs.running[m.uid]
+                ModuleTile(m,v,Modifier.zIndex(if(i==dragging || buff!=null)1f else 0f).testTag("module-$i").anchor(anchor,"module-${m.uid}")
                     .graphicsLayer {
                         translationX=if(i==dragging)offset else moved
                         val lift=if(i==dragging)1.08f else 1f
@@ -242,7 +247,7 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
                     }
                     .clickable(onClickLabel="Details") {
                         bubbles?.fromMedium("module-${m.uid}",anchor,m.def,m.def.label,{ ModuleTile(m,v) }) { close-> ModuleInfo(vm,v,m,close) }
-                    })
+                    },buff?.let { run-> { run.value } })
             }
         }
         if(empty)repeat(v.freeSlots) { MediumSlot(seed=modules.size+it) }
@@ -724,6 +729,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         f.hand.any { it.uid==chosen }->chosen
         else->f.hand.firstOrNull()?.uid ?: -1
     }
+    BuffWatch(vm.buffs,v)
     if(board)Board(vm,v,{board=false})
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         VoyageBar(v){board=true}
@@ -905,6 +911,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         }
         if(tradeMood!=Mood.CALM) { delay(2400);tradeMood=Mood.CALM }
     }
+    BuffWatch(vm.buffs,v)
     if(board)Board(vm,v,{board=false})
     if(v.pack!=null)PackOverlay(vm,v)
     // Everything on one screen: the modules as rows on the counter, the smaller goods beside each other, the hold below
@@ -912,7 +919,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     // compact, so the keys at the bottom never shrink and nothing scrolls, also with large text.
     Column(Modifier.fillMaxSize().padding(start=16.dp,end=16.dp,top=6.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         VoyageBar(v){board=true}
-        val deals=listOfNotNull(shop.upgradeNote.takeIf { it.isNotBlank() },if(shop.discount>0)"Alles ${shop.discount} Funken billiger" else null,
+        val deals=listOfNotNull(if(shop.discount>0)"Alles ${shop.discount} Funken billiger" else null,
             if(shop.skonto && shop.purchases==0)"Erster Kauf $SKONTO Funken billiger" else null)
         Squeeze(5,Modifier.weight(1f).fillMaxWidth().testTag("counter")) { level->
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(if(level>=3)8.dp else 10.dp)) {

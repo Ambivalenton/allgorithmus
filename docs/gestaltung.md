@@ -80,7 +80,7 @@ Kein Bildschirm soll scrollen müssen. Jede Ansicht ist für 390 × 844 dp gebau
 
 ## Module sind Speichermedien
 
-Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt dem, was das Modul bewirkt. Auf dem Etikett steht die genaue Zahl (`Readings.kt`): „+35“ mit Tropfen, „+4“ mit ×, „×2,5“, „+10/30“, wenn es auf die Karte ankommt. Sie folgt dem Spielstand, und beim Ändern schwillt sie kurz an. `VoyageTest.theNumbersOnAModuleAreTheOnesItScoresWith` vergleicht sie mit der Wertung. Das Zeichen der Modulart (`Emblem`) füllt sehr blass von oben rechts den größten Teil der Blase.
+Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt dem, was das Modul bewirkt. Auf dem Etikett steht die genaue Zahl (`Readings.kt`): „+35“ mit Tropfen, „+4“ mit ×, „×2,5“, „+10/30“, wenn es auf die Karte ankommt. Zahl und Zeichen haben die Farbe des Moduls und sind in das vertiefte Etikett eingelassen: dunkle Kante oben, helle unten. Auf einem grauen Modul stehen sie also in Grau. Die Zahl folgt dem Spielstand, und beim Ändern schwillt sie kurz an. `VoyageTest.theNumbersOnAModuleAreTheOnesItScoresWith` vergleicht sie mit der Wertung. Das Zeichen der Modulart (`Emblem`) füllt sehr blass von oben rechts den größten Teil der Blase.
 
 | Wirkung | Form | Zeichen |
 |---|---|---|
@@ -93,7 +93,7 @@ Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt
 
 - **Farbe:** Sie zeigt nur die Seltenheit: Silber, Blau, Violett, Gold.
 - **Besondere Ausführungen** haben je einen eigenen Schimmer in der Farbe der Seltenheit (`sheen`): Chrom spiegelt einen Horizont, Nebel zieht in Wolken mit Sternen, Polarlicht fällt in feinen Schleiern, Antimaterie ist schwarz mit Ringen, die nach innen laufen. Seltene, sehr seltene und legendäre Module haben auch ohne Ausführung ein eigenes Muster.
-- **Aufwertung:** Um das Medium wächst ein Lichtring, je Stufe ein Bogen. Die Zahl auf dem Etikett enthält die Aufwertung schon, die Stufe steht in der Blase.
+- **Aufwertung:** Um das Medium wächst ein Lichtring, je Stufe ein Bogen. Steigt ein Modul auf, leuchtet es und viele Pfeile steigen durch das Modul nach oben (`Buffs`, `BuffWatch`), im Shop und am Tisch, sobald keine Blase es mehr verdeckt. Ein Text dazu erscheint nicht. Mit **Bewegung reduzieren** blenden drei Pfeile nur ein und aus. Die Zahl auf dem Etikett enthält die Aufwertung schon, die Stufe steht in der Blase.
 - **Name:** In Texten heißen Module „Taschenrechner-Modul“, „Kritischer-Pfad-Modul“. Die Form wird nie genannt.
 - Alle Medien füllen dieselbe Kachel (62 × 84 dp). Die Haut ist nur sehr leicht flüssig: Der Rand atmet kaum, wölbt sich zum Finger, ein Tipp lässt das Medium kurz nachschwingen. Licht zieht langsam über die Oberfläche.
 - Freie Plätze sind dezente, gestrichelte Kreise, die ebenso leicht atmen und dem Finger nachgeben.
