@@ -82,14 +82,15 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
         if(!started || r.feedback)return@LaunchedEffect
         while(true) {
             left=(until-SystemClock.elapsedRealtime()).coerceIn(0L,span*1000L)
-            if(left==0L && !vm.busy) { vm.shower(current,result());break }
+            // The colours of the last answer stay for their moment before the result.
+            if(left==0L && chosen<0 && !vm.busy) { vm.shower(current,result());break }
             delay(50)
         }
     }
     LaunchedEffect(chosen) {
         if(chosen<0)return@LaunchedEffect
         delay(if(chosen==0)130 else 750)
-        index++
+        if(left>0L)index++
         chosen=-1
     }
     /** [side] 0 is the right answer, 1 the wrong one. */
