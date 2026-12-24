@@ -109,7 +109,7 @@ const val EXAM_EVERY=4
 @Serializable enum class OfferKind { MODULE, PACK, VOUCHER, UPGRADE }
 @Serializable data class Offer(val kind:OfferKind,val key:String,val price:Int,val edition:Edition=Edition.NONE,val sold:Boolean=false)
 @Serializable data class Shop(val offers:List<Offer>,val rerolls:Int=0,val freeRerolls:Int=0,val freeModule:Boolean=false,
-                              val discount:Int=0,val skonto:Boolean=false,val purchases:Int=0,val upgradeNote:String="")
+                              val discount:Int=0,val skonto:Boolean=false,val purchases:Int=0)
 @Serializable data class PackOpen(val kind:PackKind,val choices:List<String>,val editions:List<Edition> = emptyList())
 @Serializable data class Revenge(val id:String,val due:Int)
 @Serializable data class Item(val label:String,val value:Int)
@@ -1197,8 +1197,7 @@ fun Voyage.buy(index:Int,build:Boolean=false,targetUid:Int?=null):Voyage {
                 Upgrade.CHOICE->requireNotNull(modules.find { it.uid==targetUid }){"Wähle ein Modul an Bord."}
             }
             val tuned=target.copy(upgrades=target.upgrades+1)
-            copy(funds=funds-cost,shop=sold.copy(upgradeNote=tuned.def.name+" ↑"+tuned.upgrades+" · "+tuned.upgradeValue()),
-                modules=modules.map { if(it.uid==target.uid)tuned else it },nonce=nonce+1)
+            copy(funds=funds-cost,shop=sold,modules=modules.map { if(it.uid==target.uid)tuned else it },nonce=nonce+1)
         }
         OfferKind.MODULE->{
             require(canInstall(o.key,o.edition)){"Alle Modulplätze sind belegt."}

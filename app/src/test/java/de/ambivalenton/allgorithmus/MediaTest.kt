@@ -58,11 +58,11 @@ class MediaTest {
                                 for(d in row)MediumTile(d,Modifier.testTag(d.name).clickable { clicks() })
                             }
                             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                MediumTile(def("checkliste"),status="noch 2" to Rose)
-                                MediumTile(def("pareto"),status="Rate 4" to Sea)
+                                MediumTile(def("checkliste"),status="noch 2")
+                                MediumTile(def("pareto"),status="Rate 4")
                                 MediumTile(def("leasing"),off=true)
                                 MediumTile(def("backup"),edition=Edition.CHROME,upgrades=3)
-                                MediumTile(def("kaizen"),status="im Bau 2" to Haze)
+                                MediumTile(def("kaizen"),status="im Bau 2")
                             }
                             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                                 MediumTile(def("taschenrechner"))
@@ -144,6 +144,38 @@ class MediaTest {
         }
         ui.waitForIdle()
         capture("Module-Zahlen")
+    }
+
+    /** A module that climbs lights up with arrows, also with reduced motion; every module has climbed once, not twice. */
+    @Test fun aClimbingModuleShowsItsBuff() {
+        val moment=androidx.compose.runtime.mutableFloatStateOf(0f)
+        for(calm in listOf(false,true)) {
+            moment.floatValue=0f
+            ui.runOnUiThread {
+                ui.activity.setContent {
+                    val view=LocalView.current
+                    val deck=remember { SoundDeck(view) }
+                    CompositionLocalProvider(LocalSound provides deck) {
+                        SpaceTheme(Look.DARK,calm) {
+                            Row(Modifier.padding(32.dp),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                                for(key in listOf("checkliste","vieraugen","raid1","rekursion"))MediumTile(def(key),Modifier.testTag(key),buff={ moment.floatValue })
+                            }
+                        }
+                    }
+                }
+            }
+            ui.waitForIdle()
+            val still=capture("Modul-Buff-aus")
+            ui.runOnIdle { moment.floatValue=.42f }
+            ui.waitForIdle()
+            val lit=capture(if(calm)"Modul-Buff-ruhig" else "Modul-Buff")
+            check(differs(still,lit)>4000) { "Der Aufstieg ist nicht zu sehen" }
+        }
+        val before=voyage(7,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(modules=listOf(Owned(1,"checkliste",upgrades=2),Owned(2,"raid1")))
+        val after=before.copy(modules=before.modules.map { it.copy(upgrades=it.upgrades+if(it.uid==2)1 else 0) })
+        val buffs=Buffs()
+        check(buffs.climbed(before).isEmpty() && buffs.climbed(after)==listOf(2) && buffs.climbed(after).isEmpty())
+        check(buffs.climbed(before.copy(id="neu")).isEmpty() && buffs.climbed(after.copy(id="neu"))==listOf(2))
     }
 
     @Test fun everyFamilyHasItsMedium() {

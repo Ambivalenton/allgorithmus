@@ -84,6 +84,7 @@ fun Mind.fieldStars(now:Long):Map<Int,Int> {
 
 class Cabin(app:Application):AndroidViewModel(app) {
     internal val ledger=Ledger(app)
+    val buffs=Buffs()
     var mind by mutableStateOf(Mind(emptyList(),emptyList()))
         private set
     var state by mutableStateOf(Save())

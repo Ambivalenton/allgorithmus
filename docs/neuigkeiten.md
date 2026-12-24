@@ -7,6 +7,8 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Feierlicher Abschluss:** Hast du einen Planeten geschafft, füllt er jetzt fast den ganzen Bildschirm. Deine Punkte zählen noch einmal hoch und stehen groß in der Mitte, das Ziel im Karomuster darunter. Beim Ziel schießen Strahlen, Farbwellen und Tropfen ins All. Auch an den Sonnen.
 - **Genau gezählt:** Bleiben am Ende Versuche übrig, sagt dir die Figur, wie viele es sind.
 - **Kein Flackern mehr:** Die Beschriftung am angepeilten Planeten blitzt beim Wechseln nicht mehr kurz auf.
+- **Module steigen sichtbar auf:** Wertest du ein Modul auf, leuchtet es, und viele Pfeile steigen darin nach oben. Der Text oben im Shop ist weg.
+- **Zahlen in Modulfarbe:** Die Beschriftung hat jetzt die Farbe ihres Moduls und ist ins Etikett eingelassen: Grau auf Grau, Gold auf Gold.
 
 ## 1.2.0.9
 
