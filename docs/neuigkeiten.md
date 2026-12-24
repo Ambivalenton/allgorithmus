@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.10
+
+- **Feierlicher Abschluss:** Hast du einen Planeten geschafft, füllt er jetzt fast den ganzen Bildschirm. Deine Punkte zählen noch einmal hoch und stehen groß in der Mitte, das Ziel im Karomuster darunter. Beim Ziel schießen Strahlen, Farbwellen und Tropfen ins All. Auch an den Sonnen.
+- **Genau gezählt:** Bleiben am Ende Versuche übrig, sagt dir die Figur, wie viele es sind.
+- **Kein Flackern mehr:** Die Beschriftung am angepeilten Planeten blitzt beim Wechseln nicht mehr kurz auf.
+
 ## 1.2.0.9
 
 - **Zahlen wie an der Ziellinie:** Das Ziel steht jetzt groß und fett im schwarz-weißen Karomuster auf dem Planeten. Deine Punkte zeigen mit ihrer Farbe, wie nah du dran bist: von Rot über Orange und Gold bis Grün, sobald du es geschafft hast. Beide Zahlen schwimmen ganz leicht mit.

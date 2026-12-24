@@ -798,36 +798,36 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         Dawn(v,f,from) { showFull(key);dawn=false }
         return
     }
-    Screen {
+    // The world takes all the room the settlement leaves, so the moment fills the screen without scrolling.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val viewport=maxHeight-26.dp
+    Screen(16) { SkyColumn(viewport,8.dp,220.dp,560.dp,above={},sky={
         if(f!=null) {
             val actor=remember { Actor() }
-            val height=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp*.3f
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                Aftermath(v,f,o.nova,Modifier.fillMaxWidth().bleed(20.dp).height(height),actor)
+                Aftermath(v,f,o.nova,Modifier.fillMaxWidth().bleed(20.dp).fillMaxHeight(),actor)
                 // The pilot has the last word, left above the world.
                 if(v.arena!=null) {
                     val talk=rememberFarewell(v,f)
-                    SpeechBubble(talk,actor,DpRect(0.dp,0.dp,maxWidth/2+6.dp,height*.34f),pilotTint[v.pilot.ordinal],v.arena!!.subject.color,20.dp)
+                    // It ends above the points and stays near the pilot, however tall the sky is.
+                    val foot=maxHeight*.6f-minOf(maxHeight*.36f,(maxWidth+40.dp)*.31f)*.72f
+                    SpeechBubble(talk,actor,DpRect(0.dp,(foot-maxHeight*.34f).coerceAtLeast(0.dp),maxWidth/2+6.dp,foot),pilotTint[v.pilot.ordinal],v.arena!!.subject.color,20.dp)
                 }
             }
-        }
+        } else Box(Modifier.fillMaxWidth())
+    },below={ Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Title(when {
             o.won && o.exam->"Prüfung bestanden!"
             o.won && o.rival>=0->if(o.rival==SINGULARITY_ID)"$place erwacht!" else "$place ist wach!"
             o.won->"$place leuchtet wieder!"
             o.rival>=0->"$place ist zu ${(tint*100).roundToInt()}\u00a0%\u00a0wach"
             else->"$place ist zu ${(tint*100).roundToInt()}\u00a0%\u00a0bunt"
-        },28,if(o.won)Honey else Milk)
-        Line(Modifier.semantics(mergeDescendants=true) { contentDescription="${number(o.score)} von ${number(o.target)} Punkten" }) {
-            Digit(number(o.score),24,if(o.won)Honey else Milk)
-            Glyph(G.TARGET,Honey,Modifier.size(18.dp))
-            Digit(number(o.target),18,Honey)
-            if(o.pinpoint)Label("Punktlandung!",Sea)
-        }
-        if(o.nova)Copy("Die Supernova hat ihre Farben weit ins All getragen.",Milk)
-        if(o.retry)Copy("Die Farbe bleibt. Du bekommst noch einen Versuch.",Milk)
-        if(o.backup)Line { Glyph(G.SHIELD,Sea); Copy("Ein Modul hat dein Leben gerettet.",Milk,modifier=Modifier.weight(1f)) }
-        if(o.hull)Line { Glyph(7,Rose); Copy("Ein Leben verloren · noch ${v.hulls}",Milk,modifier=Modifier.weight(1f)) }
+        },if(o.won)34 else 28,if(o.won)Honey else Milk,Modifier.fillMaxWidth(),align=TextAlign.Center)
+        if(o.pinpoint)Label("Punktlandung!",Sea)
+        if(o.nova)Copy("Die Supernova hat ihre Farben weit ins All getragen.",Milk,align=TextAlign.Center)
+        if(o.retry)Copy("Die Farbe bleibt. Du bekommst noch einen Versuch.",Milk,align=TextAlign.Center)
+        if(o.backup)Aside(G.SHIELD,Sea,"Ein Modul hat dein Leben gerettet.")
+        if(o.hull)Aside(7,Rose,"Ein Leben verloren · noch\u00a0${v.hulls}")
         o.prize?.let { prize->
             Line {
                 Glyph(if(prize==PackKind.MODULES)G.FLAG else 19,Iris)
@@ -841,16 +841,22 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             Line { Glyph(tool.glyph,Sea); Copy("Kernel hat etwas gefunden: ${tool.title}",Milk,modifier=Modifier.weight(1f)) }
         }
         if(o.items.isNotEmpty())Tile {
-            Label("Abrechnung",Haze)
-            for(item in o.items)Line {
+            o.items.forEachIndexed { i,item-> Rising(i) { Line {
                 Copy(item.label,Milk,15,Modifier.weight(1f))
                 Digit((if(item.value>0)"+" else "")+item.value,17,if(item.value>=0)Sea else Rose)
-            }
+            } } }
             HorizontalDivider(color=Haze.copy(.2f))
-            Line { Copy("Funken",Milk,15,Modifier.weight(1f)); Funds(v.funds) }
+            Rising(o.items.size) { Line { Copy("Funken",Milk,15,Modifier.weight(1f)); Funds(v.funds) } }
         }
         Action(if(ending)"Zum Ergebnis" else "Weiter",!vm.busy,if(o.won)Honey else Iris,3){vm.proceed()}
+    } }) }
     }
+}
+
+/** A short centred line with its sign. */
+@Composable private fun Aside(icon:Int,tint:Color,text:String)=Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+    Glyph(icon,tint)
+    Copy(text,Milk,modifier=Modifier.weight(1f,fill=false))
 }
 
 @Composable private fun RouteOption(icon:Int,title:String,text:String,tint:Color,tag:String,click:()->Unit) {
