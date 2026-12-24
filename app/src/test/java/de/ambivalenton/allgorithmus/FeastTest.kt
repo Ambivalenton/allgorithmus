@@ -126,8 +126,16 @@ class FeastTest {
         ui.waitUntil(30000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();vm.ready && !vm.busy }
         ui.waitForIdle()
         ui.runOnIdle { check(Feasts.now==Feast.on(LocalDate.now())) }
+        // Another test may have left a flight behind in the saved game. This one is about the start page.
+        // Giving up ends the flight, a second time leaves its summary.
+        repeat(2) {
+            if(vm.state.voyage!=null)ui.runOnIdle { vm.retire() }
+            ui.waitUntil(30000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();!vm.busy }
+            ui.waitForIdle()
+        }
+        check(vm.state.voyage==null)
         for(f in listOf(Feast.CHRISTMAS,Feast.SILVESTER,Feast.NEWYEAR)) {
-            ui.runOnIdle { Feasts.now=f;Eggs.signs=Eggs.signs.copy(week=f==Feast.CHRISTMAS) }
+            ui.runOnIdle { Feasts.now=f;Eggs.signs=Eggs.signs.copy(week=false) }
             ui.waitForIdle()
             shoot("$f-App")
         }
