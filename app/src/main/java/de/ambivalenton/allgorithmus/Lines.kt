@@ -442,7 +442,7 @@ internal object Script {
         Schwerkraft ist auch nur eine Empfehlung.
         Die Rakete hat Update-Fragen. Ich klick auf Später.
         WLAN gibt es hier nicht. Nur Wellen.
-        Ich hab einen Stern bestellt. Lieferzeit: vier Milliarden Jahre.
+        Ich hab einen Stern bestellt. Lieferzeit: 50 Millionen Jahre.
         Kaffee schwebt hier oben. Ich hab's getestet.
         Wer zuletzt speichert, speichert am besten.
         Der Drucker auf der Rakete ist der wahre Endgegner.
@@ -472,6 +472,97 @@ internal object Script {
         Jede verstandene Frage ist ein Tropfen Farbe.
         Wenn alle Planeten leuchten, wecken wir die Mitte.
     """)
+
+    // ---- Facts from space -------------------------------------------------------------------
+
+    /*
+     * Every fact is true for the real universe; only the names belong to this one, close enough to be recognised:
+     * Merker = Merkur, Venux = Venus, Terabyta = Erde, Marge = Mars, Jupyter, Daturn = Saturn, Uranet, Netztun,
+     * Plutoner = Pluto, Datenstraße = Milchstraße. The full list with sources is in docs/weltraumfakten.md.
+     */
+
+    /** True anywhere. */
+    val space=lines("""
+        Ein Zuckerwürfel Neutronenstern wiegt eine Milliarde Tonnen.
+        Der schnellste Pulsar dreht sich 716-mal pro Sekunde. Mir ist schlecht.
+        Kometenschweife zeigen immer von der Sonne weg.
+        Kometen sind schmutzige Schneebälle. Bitte nicht werfen!
+        Auf der Raumstation geht die Sonne 16-mal am Tag auf. Armer Wecker!
+        Im All wird man ein paar Zentimeter größer. Sieht man schon was?
+        Im All gibt es keinen Schall. Zum Glück haben wir Funk!
+        Viele Sternschnuppen sind nur so groß wie ein Sandkorn.
+        Das Eisen in deinem Blut stammt aus Sternen. Edles Recycling!
+        Wer Sterne anschaut, schaut in die Vergangenheit.
+        Zum Nachbarstern Proxyma braucht Licht über vier Jahre. Mieser Ping!
+        Ein Funkspruch zur Sonde Voyagerin braucht einen ganzen Tag.
+        Die Datenstraße hat über 100 Milliarden Sterne. Sortiert hat sie keiner.
+        Androidmeda kommt auf die Datenstraße zu. Dauert aber noch Milliarden Jahre.
+        Fußspuren auf Terabytas Mond halten Millionen Jahre. Kein Wind da!
+        Terabytas Mond rückt jedes Jahr knapp vier Zentimeter weg.
+        Auf Terabytas Mond wiegst du nur ein Sechstel. Beste Diät!
+        Auf einem fernen Planeten regnet es wohl Glas. Und zwar seitwärts!
+        Der Komet Hallo kommt etwa alle 76 Jahre vorbei. Hallo!
+    """)
+    /** True and fitting for the kind of place the pilot is at. */
+    val rocky=lines("""
+        Auf der Venux dauert ein Tag länger als ein Jahr.
+        Die Venux ist heißer als Merker. Die dicke Luft ist schuld!
+        Auf der Venux geht die Sonne im Westen auf. Falsch verkabelt?
+        Merker: tags 430 Grad, nachts minus 180. Was zieht man da an?
+        Ein Jahr auf Merker hat 88 Tage. Ständig Jahresabschluss!
+        Planet Marge ist rot, weil er rostet. Ehrlich!
+        Auf Marge ist der Sonnenuntergang blau. Da will ich mal hin!
+        Ein Tag auf Marge dauert 40 Minuten länger. Zeit für Mails!
+        Der Olympus Login auf Marge: über doppelt so hoch wie der Everest.
+        Auf Marge verhüllt ein Staubsturm manchmal den ganzen Planeten.
+        Mond Phobit sinkt auf Marge zu. In 50 Millionen Jahren wird es eng.
+    """)
+    val gassy=lines("""
+        Jupyter wiegt mehr als doppelt so viel wie alle anderen Planeten.
+        Auf Jupyter ist der Tag nach zehn Stunden um. Kurze Schicht!
+        Auf Jupyter tobt ein Sturm, der größer ist als ganz Terabyta.
+        Daturn ist leichter als Wasser. Er würde glatt schwimmen!
+        Daturns Ringe sind riesig, aber meist nur zehn Meter dick.
+        Am Nordpol von Daturn weht ein Sturm mit sechs Ecken.
+        Daturn hat über 270 Monde. Wer merkt sich die Namen?
+        Gasriesen haben keinen festen Boden. Daher mein Kabel!
+        Mond I/O hat Hunderte Vulkane. Ständig Ausgabe!
+        Gigamed ist der größte aller Monde. Größer als Planet Merker!
+    """)
+    val icy=lines("""
+        Uranet rollt auf der Seite um die Sonne. Umgekippt, läuft trotzdem!
+        Auf Netztun weht der Wind mit 2.000 Sachen. Helm festhalten!
+        Ein Jahr auf Netztun dauert 165 Jahre. Urlaub bitte früh planen!
+        Netztun wurde erst berechnet, dann entdeckt. Mathe lohnt sich!
+        In Eisriesen regnet es vermutlich Diamanten. Schirm oder Eimer?
+        Bis Netztun braucht das Sonnenlicht vier Stunden. Hoher Ping!
+        Mond Exceladus sprüht Wasser ins All. Zelle für Zelle.
+        Unter dem Eis von Exceladus liegt ein ganzer Ozean.
+    """)
+    val dwarf=lines("""
+        Plutoner trägt ein Herz aus gefrorenem Stickstoff. Echt wahr!
+        Plutoner ist kleiner als der Mond von Terabyta.
+        Plutoner braucht 248 Jahre für eine Runde. Keine Hektik!
+        Auf Plutoner dauert ein Tag fast eine Woche. Nur Montag!
+        Plutoner war mal ein Planet. Jetzt ist er Zwerg. Er trägt es mit Herz.
+        Plutoner und sein Mond zeigen sich immer dieselbe Seite.
+    """)
+    val sunny=lines("""
+        In der Sonne stecken 99,8 Prozent der Masse ihres Systems.
+        Sonnenlicht ist acht Minuten alt, wenn es Terabyta erreicht.
+        Im Kern so einer Sonne sind es 15 Millionen Grad. Ich bleib außen!
+        In so eine Sonne passt Terabyta über eine Million Mal.
+        Sonnenflecken sind auch heiß. Sie wirken nur neben dem Rest dunkel.
+        Blaue Sterne sind heißer als rote. Der Wasserhahn lügt!
+        Die Korona ist viel heißer als die Oberfläche der Sonne. Verrückt!
+        So eine Sonne brennt noch fünf Milliarden Jahre. Lass dir Zeit!
+    """)
+    val pulling=lines("""
+        Schwarze Löcher sind keine Staubsauger. Von Weitem ziehen sie ganz normal.
+        Von außen gesehen läuft am Schwarzen Loch die Zeit langsamer.
+        Zu nah dran wird man lang wie eine Nudel. Bitte Abstand halten!
+        In der Mitte der Datenstraße sitzt ein riesiges Schwarzes Loch.
+    """)
     val poked=lines("""
         Hey, das kitzelt!
         Ja? Ich hab gerade nachgedacht. Ganz bestimmt.
@@ -496,7 +587,7 @@ internal object Script {
             3-2-1: drei Kopien, zwei Medien, eine außer Haus.
             Vertraulich, integer, verfügbar. Das Trio musst du kennen.
             Klick nie auf Links von Unbekannten. Auch nicht im All.
-            Die Mail von Prinz Pluto? Eindeutig Phishing.
+            Die Mail von Prinz Plutoner? Eindeutig Phishing.
         """),
         Subject.BWL to lines("""
             Umsatz ist nicht Gewinn. Das hat schon viele überrascht.
@@ -579,11 +670,12 @@ internal object Script {
             AIDA: Aufmerksamkeit, Interesse, Wunsch, Handlung.
         """),
         Subject.WISO to lines("""
-            Ausbildung ist dual: Betrieb und Schule. Und ich!
-            Die Probezeit in der Ausbildung: ein bis vier Monate.
             Tarifvertrag: Gewerkschaft trifft Arbeitgeberseite.
-            Rechte hast du ab Tag eins. Pflichten leider auch.
             Pausen stehen im Gesetz. Sag das mal meiner Rakete!
+            Mehr als sechs Stunden Arbeit? Dann 30 Minuten Pause. Mindestens!
+            Ab fünf Leuten darf ein Betriebsrat her. Wir sind sieben!
+            Brutto klingt gut. Netto kommt an.
+            Fünf Zweige hat die Sozialversicherung. Kein einziger Ast bricht.
         """))
 
     // ---- The voices of the crew -------------------------------------------------------------
@@ -633,6 +725,7 @@ internal object Script {
             Ich finde immer irgendwo einen Schraubenschlüssel.
             Langsam ist auch ein Tempo.
             Mich haut nichts um. Außer Montage.
+            Bärtierchen waren schon ohne Anzug im All. Und kamen wieder!
         """),
         Pilot.PIXEL to lines("""
             Such mich! Ach so, ich steh ja im Rampenlicht.
@@ -728,7 +821,7 @@ internal object Script {
     /** Everything that can be said, for the checks. */
     val all get()=listOf(landed,hovering,frozen,tiny,again,star,hole,guide,fresh,many,two,one,right,rightStreak,rightBig,rightClose,
         rightHard,rightCalc,rightRematch,rightNew,rushed,wrong,wrongAgain,wrongAudit,wrongStreak,saved,skipped,study,game,nearGoal,halfway,
-        swap,chainOne,chainTwo,chainMore,sealRematch,sealFocus,sealDue,sealNew,toolbox,order,fragile,jokes,story,poked,shielded,won,wonEarly,lost)
+        swap,chainOne,chainTwo,chainMore,sealRematch,sealFocus,sealDue,sealNew,toolbox,order,fragile,jokes,story,space,rocky,gassy,icy,dwarf,sunny,pulling,poked,shielded,won,wonEarly,lost)
         .flatten()+listOf(rules,bySubject,byPilot,powers,pilotRight,pilotWrong).flatMap { it.values.flatten() }
 }
 
@@ -843,6 +936,20 @@ class Chatter(private val rnd:Random=Random.Default) {
                 else->true
             })add(Script.powers.getValue(v.pilot))
     }
+    /** True things about space: half the time about places like this one, as long as there is news. */
+    private fun facts(v:Voyage,f:Fight):List<String> {
+        val here=when {
+            f.rival==SINGULARITY_ID->Script.pulling
+            v.arena==null || f.rival>=0->Script.sunny
+            else->when(v.arena?.kind ?: f.stop) {
+                Stop.BIG->Script.gassy
+                Stop.ICE->Script.icy
+                Stop.DWARF->Script.dwarf
+                else->Script.rocky
+            }
+        }
+        return if(rnd.nextBoolean() && here.any { it !in recent })here else Script.space
+    }
     /** Something to fill the silence: a tip and a bit of fun take turns. */
     fun aside(v:Voyage,f:Fight):Line {
         tips=!tips
@@ -852,10 +959,11 @@ class Chatter(private val rnd:Random=Random.Default) {
             val now=useful(v,f).filter { group->group.any { it !in recent } }
             return say(Say.TIP,if(now.isNotEmpty() && rnd.nextInt(3)>0)now.random(rnd) else if(rnd.nextInt(3)==0)Script.game else Script.study,v,f)
         }
-        return say(Say.JOKE,when(rnd.nextInt(7)) {
+        return say(Say.JOKE,when(rnd.nextInt(10)) {
             0,1->subject?.let { Script.bySubject[it] } ?: Script.jokes
             2,3->Script.byPilot.getValue(v.pilot)
             4->Script.story
+            5,6,7->facts(v,f)
             else->Script.jokes
         },v,f)
     }

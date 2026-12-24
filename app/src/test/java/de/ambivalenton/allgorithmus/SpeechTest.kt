@@ -54,6 +54,29 @@ class SpeechTest {
         check(Rule.entries.all { it in Script.rules })
     }
 
+    /** Not everybody who learns here is a trainee, so nobody talks about the training itself. */
+    @Test fun nobodyTalksAboutTheTraining() {
+        val words=Regex("ausbild|azubi|probezeit|berufsschul|lehrjahr|lehrling|\\bdual|umschul",RegexOption.IGNORE_CASE)
+        val found=Script.all.filter { words.containsMatchIn(it) }
+        check(found.isEmpty()) { found }
+    }
+
+    /** Facts from space come up regularly, fit the place, and use the names of this universe. */
+    @Test fun factsFitThePlace() {
+        val places=listOf(Script.rocky,Script.gassy,Script.icy,Script.dwarf,Script.sunny,Script.pulling)
+        val real=Regex("\\b(Merkur|Venus|Erde|Mars|Jupiter|Saturn|Uranus|Neptun|Pluto|Milchstraße|Andromeda|Voyager)\\b")
+        val odd=Script.all.filter { real.containsMatchIn(it) }
+        check(odd.isEmpty()) { odd }
+        fun heard(f:Fight)=(0 until 40).flatMap { seed->val c=Chatter(Random(seed));List(12) { c.aside(flight(Pilot.NOVA,f),f).text } }
+        val sun=landing().copy(stop=Stop.SUN,site=-1,rival=3)
+        for((f,mine) in listOf(landing() to Script.rocky,sun to Script.sunny,sun.copy(rival=SINGULARITY_ID) to Script.pulling)) {
+            val said=heard(f)
+            check(said.any { it in mine } && said.any { it in Script.space }) { mine.first() }
+            check(said.none { line->places.any { it!==mine && line in it } }) { mine.first() }
+        }
+        check(heard(sun).none { "Planet" in it })
+    }
+
     /** The count is always right, always marked, and worded differently each time. No placeholder is left over. */
     @Test fun triesAreToldInManyWays() {
         val chat=Chatter(Random(3))
