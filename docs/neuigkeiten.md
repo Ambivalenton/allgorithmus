@@ -2,6 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.10
+
+- **Jede Antwort nur einmal:** In einer Quizrunde kommt keine Antwort mehr doppelt vor.
+- **119 neue Begriffe:** Der Katalog ist noch einmal mit Rahmenplan und Prüfungsthemen abgeglichen. Neu sind zum Beispiel Data Act, Sozialauswahl, Rügepflicht, Ohmsches Gesetz und Sternschema. Insgesamt sind es jetzt 2.122 Begriffe.
+
 ## 1.2.0.9
 
 - **Zahlen wie an der Ziellinie:** Das Ziel steht jetzt groß und fett im schwarz-weißen Karomuster auf dem Planeten. Deine Punkte zeigen mit ihrer Farbe, wie nah du dran bist: von Rot über Orange und Gold bis Grün, sobald du es geschafft hast. Beide Zahlen schwimmen ganz leicht mit.

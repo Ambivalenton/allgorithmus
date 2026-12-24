@@ -43,7 +43,8 @@ data class Exercise(
     val aliases:List<String> = emptyList(), val criteria:List<List<String>> = emptyList(), val unit:String="",
     val tolerance:Double=0.0, val tags:List<String> = emptyList(), val source:String="", val recall:String=prompt,
     val exhibit:Exhibit?=null, val promptPattern:String="", val optionFeedback:List<String> = emptyList(),
-    val dossier:Dossier?=null, val pitfall:String="", val takes:List<Take> = emptyList()
+    val dossier:Dossier?=null, val pitfall:String="", val takes:List<Take> = emptyList(),
+    val terms:List<String> = emptyList()
 ) {
     /** The same task with number set [k], stored under "id#k". Set 0 is the printed one. */
     fun take(k:Int):Exercise {
@@ -67,6 +68,18 @@ data class Exercise(
     val calculation=kind==Kind.NUMBER || skill.startsWith("fall.") || (choice && decimal(solution)!=null)
     /** A term of the glossary beyond the twelve core terms of its module: worth knowing, but one plain question only. */
     val lookup="-G" in id && (family.substringAfterLast('.').toIntOrNull() ?: 0)>=12
+    /**
+     * What this task gives away: the glossary terms it asks for and, where the answer is a name, that name. Two tasks
+     * that share an entry ask for the same answer in other words.
+     */
+    val answers:Set<String> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val name=if((kind==Kind.SINGLE || kind==Kind.TERM) && decimal(solution)==null)signature(solution).takeIf { it.length>2 } else null
+        (terms+listOfNotNull(name?.let { "=$it" })).ifEmpty { listOf(family) }.toSet()
+    }
+    /** The one entry that counts for the learner: many questions, one term. */
+    val bundle get()=terms.firstOrNull() ?: answers.first()
+    /** The learning module of the term, which can differ from the module that asks for it. */
+    val home get()=terms.firstOrNull()?.substringBefore('.') ?: module
     val focus get()=if(field==0)exam else "$exam · LF $field"
     val levelName get()=LevelNames[level-1]
 }
@@ -95,6 +108,45 @@ internal fun variedQuestions(priority:List<Exercise>,count:Int):List<Exercise> {
             add(remaining.removeAt(chosen.index))
             families+=chosen.value.family
         }
+    }
+}
+
+/** How many terms these tasks are about. This is the number the learner sees, never the number of questions. */
+fun Collection<Exercise>.bundles()=mapTo(hashSetOf()) { it.bundle }.size
+
+private fun Exercise.unasked(taken:Set<String>)=answers.none { it in taken }
+
+/** Adds what fits behind [chosen] without asking for an answer twice. */
+private fun fill(chosen:MutableList<Exercise>,taken:MutableSet<String>,rows:Iterable<Exercise>,count:Int) {
+    for(q in rows) {
+        if(chosen.size>=count)return
+        if(q.unasked(taken)){chosen+=q;taken+=q.answers}
+    }
+}
+
+/**
+ * A pool from which no round may ask for the same answer twice. [size] is the longest round it is good for: tasks
+ * with few answers go first, so the start key can promise the length before the round is dealt.
+ */
+class Dealer(val pool:List<Exercise>) {
+    private val stacks=run {
+        val taken=hashSetOf<String>()
+        pool.groupBy { it.answers }.toList().sortedWith(compareBy({ it.first.size },{ it.first.min() }))
+            .filter { (answers,_)->answers.none { it in taken }.also { free->if(free)taken+=answers } }.map { it.second }
+    }
+    val size get()=stacks.size
+    /** Deals [count] tasks, fewer when the pool has fewer answers. [next] proposes tasks from what is still free. */
+    fun deal(count:Int,rng:Random,next:(List<Exercise>,Int)->List<Exercise> = { free,_->free.shuffled(rng) }):List<Exercise> {
+        val chosen=ArrayList<Exercise>()
+        val taken=hashSetOf<String>()
+        while(size>count && chosen.size<count) {
+            val before=chosen.size
+            fill(chosen,taken,next(pool.filter { it.unasked(taken) },count-before),count)
+            if(chosen.size==before)break
+        }
+        if(chosen.size>=count)return variedQuestions(chosen,count)
+        val rows=stacks.shuffled(rng).take(count).map { stack->next(stack,1).first() }
+        return variedQuestions(rows,rows.size)
     }
 }
 
@@ -190,11 +242,11 @@ data class Attempt(val id:String,val at:Long,val points:Int,val ms:Long,val writ
 }
 /** Why the quick round picked an exercise. */
 enum class Motive(val title:String) { SLIP("Fehler von zuletzt"), MIXUP("Verwechslung"), GAP("Schwachpunkt"), DUE("Wiederholung"), FRESH("Neu") }
-/** Memory of a group of task families: sure (not due yet), fading, and all of them. */
-data class Mastery(val families:Int=0,val sure:Int=0,val fading:Int=0) {
-    val share get()=if(families==0)0f else sure.toFloat()/families
-    val seen get()=if(families==0)0f else (sure+fading).toFloat()/families
-    operator fun plus(o:Mastery)=Mastery(families+o.families,sure+o.sure,fading+o.fading)
+/** Memory of a group of terms: sure (not due yet), fading, and all of them. */
+data class Mastery(val terms:Int=0,val sure:Int=0,val fading:Int=0) {
+    val share get()=if(terms==0)0f else sure.toFloat()/terms
+    val seen get()=if(terms==0)0f else (sure+fading).toFloat()/terms
+    operator fun plus(o:Mastery)=Mastery(terms+o.terms,sure+o.sure,fading+o.fading)
 }
 data class Gap(val label:String,val count:Int,val errors:Int,val slow:Boolean,val group:String) {
     val summary get()=if(slow)"$count sichere Lösungen, mehrfach über dem Zeitbudget"
@@ -233,18 +285,18 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
     val ap1Breadth by lazy { last.keys.count {byId[it]?.exam=="AP1" && !it.startsWith("local-")} }
     val advancedPercent get()=((ap1Breadth-80)*65/320).coerceIn(0,65)
     val reviewPercent get()=(REVIEW_SHARE*100).roundToInt()
-    fun dueCount(now:Long)=brain.traces().count { (family,t)->t.due<=now && family in liveFamilies }
-    private val liveFamilies by lazy { bank.mapTo(hashSetOf()) { it.family } }
+    fun dueCount(now:Long)=brain.traces().filter { (_,t)->t.due<=now }.mapNotNullTo(hashSetOf()) { (family,_)->liveFamilies[family] }.size
+    private val liveFamilies by lazy { bank.associate { it.family to it.bundle } }
     fun forecast(q:Exercise,now:Long,written:Boolean=true)=brain.forecast(q,now,written)
-    /** Families due for review, counted per subject: the planets of the map show them. */
+    /** Terms due for review, counted per subject: the planets of the map show them. */
     fun dueBySubject(now:Long):Map<Subject,Int> {
-        val out=HashMap<Subject,Int>()
+        val out=HashMap<Subject,HashSet<String>>()
         for((family,items) in bank.filter { !it.id.startsWith("local-") && it.dossier==null }.groupBy { it.family }) {
             val t=brain.trace(family) ?: continue
             val subject=Subject.of(items.first().subject) ?: continue
-            if(now>=t.due)out.merge(subject,1,Int::plus)
+            if(now>=t.due)out.getOrPut(subject) { hashSetOf() }+=items.first().bundle
         }
-        return out
+        return out.mapValues { it.value.size }
     }
     private val seen by lazy { history.takeLast(512).mapNotNull { a->byId[a.id]?.let { Observation(it,a) } } }
     fun record(q:Exercise,g:Grade,ms:Long,written:Boolean,aided:Boolean,origin:String,now:Long,certainty:Int=0,mixup:String=""):Attempt {
@@ -314,24 +366,30 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         val rng=Random(seed)
         val families=pool.groupBy { it.family }
         val chosen=LinkedHashMap<String,Pair<Exercise,Motive>>()
+        val taken=hashSetOf<String>()
+        fun add(q:Exercise,motive:Motive) {
+            if(q.family !in chosen && q.unasked(taken)){chosen[q.family]=q to motive;taken+=q.answers}
+        }
         // A different wording of the same family tests the idea instead of the remembered sentence.
         fun variant(items:List<Exercise>)=items.minBy { (brain.lastSeen(it.id) ?: (Long.MIN_VALUE/2))+rng.nextInt(1000) }
         for(family in struggles) {
             if(chosen.size>=(count*3+3)/7)break
-            families[family]?.let { chosen[family]=variant(it) to Motive.SLIP }
+            families[family]?.let { add(variant(it),Motive.SLIP) }
         }
         for(family in mixups) {
             if(chosen.size>=(count*4+3)/7)break
-            if(family !in chosen)families[family]?.let { chosen[family]=variant(it) to Motive.MIXUP }
+            families[family]?.let { add(variant(it),Motive.MIXUP) }
         }
         for(gap in gaps) {
             if(chosen.size>=(count*5+3)/7)break
-            val inside=pool.filter { gap.fits(it) && it.family !in chosen }
-            plan(inside,1,rng.nextInt(),now,recall=recall,goals=goals).firstOrNull()?.let { chosen[it.family]=it to Motive.GAP }
+            val inside=pool.filter { gap.fits(it) && it.family !in chosen && it.unasked(taken) }
+            plan(inside,1,rng.nextInt(),now,recall=recall,goals=goals).firstOrNull()?.let { add(it,Motive.GAP) }
         }
-        for(q in plan(pool.filter { it.family !in chosen },count-chosen.size,rng.nextInt(),now,recall=recall,goals=goals)) {
-            val trace=brain.trace(q.family)
-            chosen.putIfAbsent(q.family,q to if(trace==null)Motive.FRESH else Motive.DUE)
+        while(chosen.size<count) {
+            val before=chosen.size
+            for(q in plan(pool.filter { it.family !in chosen && it.unasked(taken) },count-before,rng.nextInt(),now,recall=recall,goals=goals))
+                add(q,if(brain.trace(q.family)==null)Motive.FRESH else Motive.DUE)
+            if(chosen.size==before)break
         }
         val ranked=chosen.values.sortedByDescending { brain.forecast(it.first,now,recall || !it.first.choice).mix }
         if(ranked.size<3)return ranked
@@ -353,16 +411,19 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
             rows.groupingBy { it.topic }.eachCount().maxBy { it.value }.key
         }
     }
-    /** Memory per learning module: families not due yet, families in memory but fading, all families. */
-    fun mastery(now:Long):Map<String,Mastery> =bank.filter { !it.id.startsWith("local-") }.groupBy { it.module }.mapValues { (_,rows)->
+    /**
+     * Memory per learning module: terms not due yet, terms in memory but fading, all terms. A term counts as sure
+     * while everything practised about it still holds.
+     */
+    fun mastery(now:Long):Map<String,Mastery> =bank.filter { !it.id.startsWith("local-") }.groupBy { it.home }.mapValues { (_,rows)->
         var sure=0
         var fading=0
-        val families=rows.mapTo(hashSetOf()) { it.family }
-        for(family in families) {
-            val r=brain.trace(family)?.recall(now) ?: continue
-            if(r>=Fsrs.RETENTION)sure++ else fading++
+        val terms=rows.groupBy({ it.bundle },{ it.family }).values
+        for(families in terms) {
+            val weakest=families.distinct().mapNotNull { brain.trace(it)?.recall(now) }.minOrNull() ?: continue
+            if(weakest>=Fsrs.RETENTION)sure++ else fading++
         }
-        Mastery(families.size,sure,fading)
+        Mastery(terms.size,sure,fading)
     }
     /**
      * Without an exam date, the first journeys stay with AP1 and later content grows with breadth.

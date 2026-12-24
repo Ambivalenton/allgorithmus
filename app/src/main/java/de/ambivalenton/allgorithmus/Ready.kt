@@ -71,7 +71,7 @@ internal val Rehearsal.tone get()=Color(when(this) {
                 fx.cue(Cue.TAP)
                 if(o!=null)bubbles?.fromRounded(key,anchor,colors,200.dp,area.title,glass) { shut->
                     if(o.known) {
-                        BubbleText("${o.seen} von ${o.total} Themen kennst du schon.")
+                        BubbleText("${o.seen} von ${o.total} Begriffen kennst du schon.")
                         BubbleText("Hier holst du am meisten",13,NebulaInk.copy(.8f),FontWeight.SemiBold)
                         for(t in o.weak.take(3))TopicBar(t.title,t.share) {
                             shut();vm.tune(vm.filter.reset().copy(modules=setOf(t.module)));vm.page=1

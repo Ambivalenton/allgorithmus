@@ -78,7 +78,8 @@ fun Mind.paper(area:Rehearsal,seed:Int):List<Exercise> {
     val stacks=single.groupBy { q->q.module.takeIf { (size[it] ?: 0)>=CORE }.orEmpty() }
         .mapValues { (_,rows)->rows.shuffled(rng).sortedBy { brain.lastSeen(it.id) ?: Long.MIN_VALUE }.groupBy { it.kind } }
     val left=area.forms.toMutableMap()
-    val used=case.mapTo(hashSetOf()) { it.family }
+    // No answer is asked for twice, and none that the case already gives away.
+    val used=case.flatMapTo(hashSetOf()) { it.answers }
     val out=ArrayList<Exercise>()
     // Deal module by module. Each takes the form that is still needed most and that it can offer.
     while(left.values.any { it>0 }) {
@@ -86,9 +87,9 @@ fun Mind.paper(area:Rehearsal,seed:Int):List<Exercise> {
         for((_,kinds) in stacks.entries.shuffled(rng)) {
             // What was seen before only fills in where a module has nothing new left.
             val open=left.entries.filter { it.value>0 }.sortedByDescending { it.value.toDouble()/area.forms.getValue(it.key)+rng.nextDouble()*.3 }
-                .mapNotNull { (kind,_)->kinds[kind]?.firstOrNull { it.family !in used } }
+                .mapNotNull { (kind,_)->kinds[kind]?.firstOrNull { q->q.family !in used && q.answers.none { it in used } } }
             val q=open.firstOrNull { brain.lastSeen(it.id)==null } ?: open.minByOrNull { brain.lastSeen(it.id) ?: 0L } ?: continue
-            used+=q.family
+            used+=q.answers+q.family
             left[q.kind]=left.getValue(q.kind)-1
             out+=q
         }
@@ -136,10 +137,10 @@ fun Mind.outlook(now:Long,goals:Goals):List<Outlook> {
         val weights=area.forms.mapValues { (kind,n)->worth(kind)*(n+(if(area!=Rehearsal.WISO && (kind==Kind.TEXT || kind==Kind.NUMBER))3 else 0)) }
         val shares=weights.keys.associateWith { kind->core.values.mapNotNull { list->list.filter { it.kind==kind }.takeIf { it.isNotEmpty() }?.map(::chance)?.average() }.average() }
         val topics=core.map { (module,list)->Outlook.Topic(module,modules[module] ?: module,list.distinctBy { it.family }.map(::chance).average()) }
-        val families=rows.mapTo(hashSetOf()) { it.family }
+        val met=rows.filter { brain.trace(it.family)!=null }.bundles()
         val offered=weights.filterKeys { shares.getValue(it).isFinite() }
         Outlook(area,if(offered.isEmpty())0 else (100*offered.entries.sumOf { (kind,w)->w*shares.getValue(kind) }/offered.values.sum()).roundToInt(),
-            families.count { brain.trace(it)!=null },families.size,rows.count { it.id in last },topics.sortedBy { it.share })
+            met,rows.bundles(),rows.count { it.id in last },topics.sortedBy { it.share })
     }
 }
 /** A learner's level on the scale of the tasks, estimated on a grid. */

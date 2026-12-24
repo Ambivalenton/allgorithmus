@@ -364,13 +364,15 @@ class Cabin(app:Application):AndroidViewModel(app) {
                 // Next to other questions about every fifth place is a quick round.
                 if(showers.isNotEmpty()) {
                     val n=if(pool.isEmpty())min(f.count,showers.size) else min((f.count/5).coerceAtLeast(1),showers.size)
-                    val others=if(pool.isEmpty() || f.count<=n)emptyList() else variedQuestions(pool.shuffled(Random(seed)),f.count-n)
+                    val others=if(pool.isEmpty() || f.count<=n)emptyList() else Dealer(pool).deal(f.count-n,Random(seed))
                     (others+showers.take(n)).shuffled(Random(seed))
                 } else if(f.mode==Mode.CASE && pool.isNotEmpty()) {
                     val group=pool.groupBy { it.family }.values.toList().random(Random(seed)).sortedBy { it.id }
                     group.take(group.roundSize(f.count))
-                } else if(f.mode==Mode.ADAPT)mind.plan(pool,f.count,seed,System.currentTimeMillis(),recall=f.recall,course=f.guided,goals=goals)
-                else variedQuestions(pool.shuffled(Random(seed)),f.count)
+                } else if(f.mode==Mode.ADAPT) {
+                    val now=System.currentTimeMillis()
+                    Dealer(pool).deal(f.count,Random(seed)) { free,n->mind.plan(free,n,seed,now,recall=f.recall,course=f.guided,goals=goals) }
+                } else Dealer(pool).deal(f.count,Random(seed))
             }
         }
         require(rows.isNotEmpty()){"Dazu gibt es keine Fragen."}
