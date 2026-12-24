@@ -174,6 +174,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         val glide=swap.value
         val stars=sky.starSpots(time)
         val starAt=stars.map(::screen)
+        feastSky(Feasts.now,time,glass.luminance()>.5f)
         constellation(Eggs.signs.days,milk,time)
         // Orbits first: faint for grey bodies, in colour for those that shine again, golden for the target.
         for(b in sky.bodies) {
@@ -266,6 +267,8 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                 for((p,d) in moons)if(d<0)moon(p,moonSize,lerp(moonTone,haze,.3f),light,.85f)
                 world(o,r,b.kind,tone,light,b.rings,time/(34f+b.size*12f),b.grain,level,time,vessel)
                 if(b.index in patched)plaster(o,r)
+                // The pennant of a flawless planet needs the top for itself.
+                if(b.index !in flawless || Feasts.now==Feast.CHRISTMAS)feastPlanet(Feasts.now,o,r,time,b.index)
                 if(b.index in flawless)pennant(o,r,time)
                 for((p,d) in moons)if(d>=0)moon(p,moonSize,moonTone,light)
                 if(!star && b.index==chosen) {

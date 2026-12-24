@@ -818,18 +818,86 @@ internal object Script {
         Kurze Pause, dann noch mal. Ich warte hier.
     """)
 
+    /** For the days of a holiday only. */
+    val byFeast=mapOf(
+        Feast.CHRISTMAS to lines("""
+            Schau, ein Tannenbaum! Wer hat den denn hierhergeflogen?
+            Schnee im All. Frag nicht, wie. Genieß es einfach.
+            Die Kugeln am Fenster hab ich selbst aufgehängt. Fast alle.
+            Eine Frage noch, dann gibt's Plätzchen. Na gut, zwei.
+            Im Päckchen da drüben? Bestimmt Farbe.
+            Oh du bunte! So geht das Lied doch, oder?
+        """),
+        Feast.SILVESTER to lines("""
+            Die Rakete in der Flasche ist kleiner als unsere. Zum Glück.
+            Guter Vorsatz: mehr fragen. Fangen wir gleich an!
+            Drei, zwei, eins … ach, erst die Antwort!
+            Ein bisschen Farbe noch, bevor das Jahr um ist.
+            So viel Feuerwerk! Und trotzdem ist es ganz leise im All.
+        """),
+        Feast.NEWYEAR to lines("""
+            Frohes neues Jahr! Das Schwein hier bringt uns Glück.
+            Neues Jahr, neue Fragen. Ich freu mich drauf!
+            Das Hufeisen hängt richtig herum. Ich hab nachgesehen.
+            Erster Vorsatz: diesen Ort bunt machen. Zweiter: den nächsten.
+            Ein Jahr ist eine Runde um die Sonne. Auf zur nächsten!
+        """),
+        Feast.CARNIVAL to lines("""
+            Alaaf! Helau! Such dir eins aus, ich mach mit.
+            Endlich wird mal *Konfetti* geworfen statt nur Farbe!
+            Ich geh dieses Jahr als ich. Steht mir am besten.
+            Grau ist kein Kostüm. Also her mit der Farbe!
+        """),
+        Feast.EASTER to lines("""
+            Da liegen Eier! Ob hier ein Weltraumhase wohnt?
+            Bunte Eier haben sie schon. Fehlt nur der Planet.
+            Suchen kann ich gut. Finden musst du.
+            Ein Nest auf {ort}? Das war ich nicht. Ehrlich!
+        """),
+        Feast.MAYDAY to lines("""
+            Ein Maibaum im All! Der wächst hier ganz ohne Regen.
+            Heute ist Tag der Arbeit. Schön, dass du trotzdem da bist!
+            Bänder, Blüten, bunte Farben. So mag ich den Mai.
+        """),
+        Feast.ASCENSION to lines("""
+            Ein Ballon! Damit bräuchten wir hierher etwas länger.
+            Heute geht's hoch hinaus. Na ja, wie immer bei uns.
+            Feiertag! Wir machen einen Ausflug und du kennst den Weg.
+        """),
+        Feast.PENTECOST to lines("""
+            Riechst du das? Pfingstrosen! Durch den Helm leider nicht.
+            Hier blüht schon was. Den Rest malen wir dazu.
+            Lange Wochenenden sind gut für lange Gedanken.
+        """),
+        Feast.UNITY to lines("""
+            Zwei Hälften, ein Ganzes. Das gilt für Planeten auch.
+            Heute wird gefeiert, dass zusammen mehr geht als allein.
+            Du und ich, wir sind auch ein ganz gutes Team.
+        """),
+        Feast.HALLOWEEN to lines("""
+            Süßes oder Saures? Ich nehme eine richtige Antwort.
+            Hab keine Angst, der Kürbis schaut nur so.
+            Buh! … Hat nicht geklappt, oder?
+            Grau und still hier. Gruselig genug für heute.
+        """),
+        Feast.MARTIN to lines("""
+            Ich geh mit meiner Laterne, und die Sterne gehen mit.
+            Licht teilen macht es nicht dunkler. Wissen auch nicht.
+            Die Laterne passt auf uns auf. Und auf die Farbe.
+        """))
+
     /** Everything that can be said, for the checks. */
     val all get()=listOf(landed,hovering,frozen,tiny,again,star,hole,guide,fresh,many,two,one,right,rightStreak,rightBig,rightClose,
         rightHard,rightCalc,rightRematch,rightNew,rushed,wrong,wrongAgain,wrongAudit,wrongStreak,saved,skipped,study,game,nearGoal,halfway,
         swap,chainOne,chainTwo,chainMore,sealRematch,sealFocus,sealDue,sealNew,toolbox,order,fragile,jokes,story,space,rocky,gassy,icy,dwarf,sunny,pulling,poked,shielded,won,wonEarly,lost)
-        .flatten()+listOf(rules,bySubject,byPilot,powers,pilotRight,pilotWrong).flatMap { it.values.flatten() }
+        .flatten()+listOf(rules,bySubject,byPilot,powers,pilotRight,pilotWrong,byFeast).flatMap { it.values.flatten() }
 }
 
 /**
  * Picks what the pilot says next. It remembers the last lines across landings, so nothing comes back soon, and mixes
  * tips that fit the table right now with small talk. Reads the game, never changes it.
  */
-class Chatter(private val rnd:Random=Random.Default) {
+class Chatter(private val rnd:Random=Random.Default,private val feast:()->Feast?={ null }) {
     private val recent=ArrayDeque<String>()
     /** What the small talk was about last, so tips and jokes take turns. */
     private var tips=false
@@ -852,8 +920,12 @@ class Chatter(private val rnd:Random=Random.Default) {
             .replace("{serie}","${v.streak}").replace("{plus}",short(f.last?.gain ?: 0.0)).replace("{tausch}","${f.swaps}"))
     }
 
+    /** Something about the holiday, as long as it is news. */
+    private fun festive()=feast()?.let { Script.byFeast.getValue(it) }?.takeIf { all->all.any { it !in recent } }
+
     /** The first words after touchdown, or before a sun. */
     fun hello(v:Voyage,f:Fight):Line {
+        if(f.kept<=0 && rnd.nextInt(3)==0)festive()?.let { return say(Say.HELLO,it,v,f) }
         val kind=v.arena?.kind ?: f.stop
         return say(Say.HELLO,when {
             f.rival==SINGULARITY_ID->Script.hole
@@ -959,6 +1031,7 @@ class Chatter(private val rnd:Random=Random.Default) {
             val now=useful(v,f).filter { group->group.any { it !in recent } }
             return say(Say.TIP,if(now.isNotEmpty() && rnd.nextInt(3)>0)now.random(rnd) else if(rnd.nextInt(3)==0)Script.game else Script.study,v,f)
         }
+        if(rnd.nextInt(4)==0)festive()?.let { return say(Say.JOKE,it,v,f) }
         return say(Say.JOKE,when(rnd.nextInt(10)) {
             0,1->subject?.let { Script.bySubject[it] } ?: Script.jokes
             2,3->Script.byPilot.getValue(v.pilot)
