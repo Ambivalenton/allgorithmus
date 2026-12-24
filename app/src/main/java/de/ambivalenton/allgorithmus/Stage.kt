@@ -515,6 +515,8 @@ internal fun Actor.pose(t:Float,moving:Float,phase:Float,air:Boolean,floating:Bo
 private val Daylight=Offset(-.62f,-.78f)
 /** The little world is walked in bigger angles than the turns in Acts.kt are written for. */
 private const val STRIDE=2.5f
+/** Where the decoration of a holiday stands, as an angle from the top of the world. */
+private const val FEAST_AT=-1.12f
 
 /** Moons on their way around the world, behind it or in front. They wake up with it. */
 private fun DrawScope.moons(count:Int,o:Offset,r:Float,tone:Color,t:Float,level:Float,front:Boolean) {
@@ -559,6 +561,13 @@ private fun DrawScope.groundStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Of
     rotate(Math.toDegrees(rocketAt.toDouble()).toFloat()+a.nudge.value*5f*sin(t*26f),ground) {
         // The pilot's own rocket stands on its fins (or feet).
         rocket(ground-Offset(0f,(shipFoot(v.pilot)*.19f-3f)*u*rs),-PI.toFloat()/2,t,rs,0f,v.pilot)
+    }
+
+    // On holidays something is set up on the other side, out of the pilot's way.
+    Feasts.now?.let {
+        val at=o+Offset(sin(FEAST_AT),-cos(FEAST_AT))*rr
+        shadow(at,FEAST_AT,figure*.3f)
+        rotate(Math.toDegrees(FEAST_AT.toDouble()).toFloat(),at) { feastProp(it,at,figure*.86f,t) }
     }
 
     // The pilot on the surface.
@@ -660,6 +669,7 @@ private fun DrawScope.giantStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Off
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.42f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.5f+sin(t*.53f+1f)*r*.05f,figure*.62f))
     afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.42f,size.width-20*u),o.y-r*.86f),centre,figure)
+    Feasts.now?.let { feastRock(it,o+Offset(-r*1.30f,r*.34f),figure*.74f,t) }
     if(Eggs.signs.stuck)duck(o+Offset(r*1.36f,r*.50f),r*.17f,t)
     sending(f,centre-Offset(0f,figure*.6f),o,rr,colors,t)
 }
@@ -686,6 +696,7 @@ private fun DrawScope.starStage(v:Voyage,rival:Int,a:Actor,mood:Mood,t:Float,o:O
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.62f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.42f+sin(t*.53f+1f)*r*.05f,figure*.62f))
     afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.48f,size.width-20*u),o.y-r*.72f),centre,figure)
+    Feasts.now?.let { feastRock(it,o+Offset(-r*1.36f,r*.40f),figure*.74f,t) }
     if(Eggs.signs.stuck)duck(o+Offset(r*1.40f,r*.62f),r*.17f,t)
     sending(f,centre-Offset(0f,figure*.6f),o,rr,colors,t)
 }

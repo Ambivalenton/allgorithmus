@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.10
+
+- **Frohe Weihnachten:** Ein Tannenkranz schmückt das Raketenfenster, es schneit im All, und wo du landest, steht schon ein Tannenbaum. Auch Planeten und Leiste sind verschneit.
+- **Guten Rutsch:** Ab dem 29. Dezember gibt es Feuerwerk, Luftschlangen und eine Rakete in der Flasche, ab Neujahr Hufeisen und Glücksschwein.
+- **Das ganze Jahr über:** Auch Karneval, Ostern, 1. Mai, Himmelfahrt, Pfingsten, Tag der Deutschen Einheit, Halloween und St. Martin haben eigene Verzierungen. Sie kommen und gehen von selbst, und die Figuren haben dazu etwas zu sagen.
+
 ## 1.2.0.9
 
 - **Erst deine Antwort, dann das Ergebnis:** Ist die letzte Aufgabe eines Minispiels falsch, siehst du das jetzt sofort in Rot, mit Lösung, auch wenn das Spiel schon gewonnen ist. Das Gesamtergebnis kommt danach. Auch in der Blitzrunde und im Fragenhagel bleibt die Farbe der letzten Antwort kurz stehen, wenn die Zeit abläuft.
