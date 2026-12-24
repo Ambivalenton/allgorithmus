@@ -2,6 +2,10 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.9
+
+- **Erst deine Antwort, dann das Ergebnis:** Ist die letzte Aufgabe eines Minispiels falsch, siehst du das jetzt sofort in Rot, mit Lösung, auch wenn das Spiel schon gewonnen ist. Das Gesamtergebnis kommt danach. Auch in der Blitzrunde und im Fragenhagel bleibt die Farbe der letzten Antwort kurz stehen, wenn die Zeit abläuft.
+
 ## 1.2.0.8
 
 - **Intro bei jeder Reise:** Die Geschichte läuft jetzt vor jedem Start, erzählt von der Figur, mit der du fliegst. Kennst du sie schon, bringt dich der große Knopf „Insta-Skip“ unten rechts sofort los.

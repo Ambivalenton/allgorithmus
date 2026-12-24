@@ -195,7 +195,7 @@ class FlowTest {
                     letters[at]=null
                     tag("letter-$at")
                 }
-                if(w<play.words.lastIndex)tag("ask-solution")
+                tag("ask-solution")
             }
             is RushPlay->{
                 tag("blitz-start")
@@ -206,7 +206,7 @@ class FlowTest {
             is LadderPlay->for(k in play.items.indices)tag("ladder-item-$k")
             is BinsPlay->for((_,b) in play.items) { tag("bin-$b");ui.mainClock.advanceTimeBy(500);settle() }
             is FormulaPlay->for(f in play.formulas) { fillFormula(f);tag("check");ui.mainClock.advanceTimeBy(1000);settle() }
-            is SeriesPlay->play.asks.forEachIndexed { k,ask-> answer(ask);if(k<play.asks.lastIndex)tag("next") }
+            is SeriesPlay->for(ask in play.asks) { answer(ask);tag("next") }
             is CodePlay->guess(play.code.word)
             is RackPlay->{ lay(play,play.best);tag("rack-done") }
         }
@@ -254,8 +254,14 @@ class FlowTest {
         render("RAID-Richtig")
         tag("next")
         answer(play.asks[2])
+        // The last answer gets its own feedback before the verdict of the game.
+        ui.onNodeWithTag("moon-verdict").assertDoesNotExist()
+        ui.onNodeWithTag("ask-solution").assertHasClickAction().assert(hasContentDescription("Richtig!",substring=true))
+            .assert(hasContentDescription(play.asks[2].solution,substring=true))
+        ui.onNodeWithText("Ohne Belohnung weiter").assertDoesNotExist()
+        tag("ask-solution")
         ui.onNodeWithTag("ask-solution").assertDoesNotExist()
-        ui.onNodeWithTag("moon-verdict").assertHasClickAction().assert(hasContentDescription(play.asks[2].solution,substring=true))
+        ui.onNodeWithTag("moon-verdict").assertHasClickAction().assert(hasContentDescription("2 von 3 Aufgaben richtig.",substring=true))
         render("RAID-Abschluss")
         tag("moon-verdict")
         check(vm.state.voyage!!.funds==before.moonDone(true).funds)
@@ -263,11 +269,58 @@ class FlowTest {
         wrong()
         tag("next")
         wrong()
+        ui.onNodeWithTag("moon-verdict").assertDoesNotExist()
+        ui.onNodeWithTag("ask-solution").assert(hasContentDescription("Nicht ganz",substring=true))
+        tag("next")
         ui.onNodeWithTag("ask-solution").assertDoesNotExist()
         ui.onNodeWithTag("moon-verdict").assert(hasContentDescription("Nicht geschafft",substring=true))
         render("RAID-Nicht-geschafft")
         tag("moon-verdict")
         check(vm.state.voyage!!.funds==before.moonDone(false).funds)
+    }
+
+    /** A wrong last answer never looks right, even when the game is won: first the answer, then the verdict. */
+    @Test fun aWrongLastAnswerShowsBeforeTheWonGame() {
+        settle()
+        val lex=lexicon(vm.mind.bank)
+        fun lastWasWrong(solution:String,shot:String) {
+            ui.onNodeWithTag("moon-verdict").assertDoesNotExist()
+            ui.onNodeWithTag("ask-solution").assert(hasContentDescription("Nicht ganz",substring=true)).assert(hasContentDescription(solution,substring=true))
+            render("$shot-letzte-falsch")
+            tag("next")
+            ui.onNodeWithTag("moon-verdict").assert(hasContentDescription("richtig",substring=true))
+            ui.onAllNodes(hasContentDescription("Nicht geschafft",substring=true)).assertCountEquals(0)
+            render("$shot-danach-geschafft")
+        }
+        val percent=station(MoonGame.PERCENT,1,lex) as SeriesPlay
+        check(percent.need<percent.asks.size)
+        for(ask in percent.asks.dropLast(1)) { answer(ask);tag("next") }
+        tag("key-0");tag("check")
+        lastWasWrong(percent.asks.last().solution,"Prozente")
+
+        val bins=station(MoonGame.SORT,1,lex) as BinsPlay
+        check(bins.misses>0)
+        for((_,b) in bins.items.dropLast(1)) { tag("bin-$b");ui.mainClock.advanceTimeBy(500);settle() }
+        val (item,bin)=bins.items.last()
+        tag("bin-${(bin+1)%bins.bins.size}")
+        ui.mainClock.advanceTimeBy(1400);settle()
+        lastWasWrong("„$item“ gehört zu: ${bins.bins[bin]}","Einordnen")
+
+        val forge=(1..3).firstNotNullOfOrNull { l->(station(MoonGame.FORGE,l,lex) as? ForgePlay)?.takeIf { it.need<it.words.size } } ?: return
+        val seed=vm.state.voyage!!.moonSeed
+        forge.words.forEachIndexed { w,e->
+            val letters=forgeLetters(e.term,seed+w)
+            if(w<forge.words.lastIndex) {
+                val free=letters.toMutableList<Char?>()
+                for(c in e.term) { val at=free.indexOf(c.uppercaseChar());free[at]=null;tag("letter-$at") }
+                tag("next")
+            } else repeat(2) {
+                // The dealt order is never the solution. After the second attempt the word counts as missed.
+                for(i in letters.indices)tag("letter-$i")
+                ui.mainClock.advanceTimeBy(800);settle()
+            }
+        }
+        lastWasWrong("Gesucht war „${forge.words.last().term}“.","Schmiede")
     }
 
     @org.junit.After fun cleanup() {
