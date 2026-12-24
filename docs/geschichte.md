@@ -34,4 +34,4 @@ Ein Modul heißt wie ein Begriff aus der Ausbildung und wirkt so, wie der Begrif
 - Die Geschichte wird gezeigt, nicht erklärt. Im Spiel reichen kurze Sätze wie „Scientia leuchtet wieder!“.
 - „Farbe“ ist immer etwas Gewonnenes. Falsche Antworten nehmen keine weg, außer die Auditorin schaut zu.
 
-Das Intro liegt in `Prologue.kt`, die flüssige Farbe in `Colours.kt`. Das Intro läuft nur beim allerersten Start einer Reise, mit der gewählten Figur. Danach steht es auf der Startseite unter dem Fragezeichen.
+Das Intro liegt in `Prologue.kt`, die flüssige Farbe in `Colours.kt`. Das Intro läuft beim Start jeder Reise, mit der gewählten Figur. Beim ersten Mal steht oben rechts klein „Überspringen“. Wer es kennt, hat stattdessen vom ersten Bild an unten rechts den großen Knopf „Insta-Skip“, der ohne Übergang zur Reise führt. Außerdem steht es auf der Startseite unter dem Fragezeichen.

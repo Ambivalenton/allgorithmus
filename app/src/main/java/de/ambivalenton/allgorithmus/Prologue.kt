@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -57,7 +59,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -119,8 +124,11 @@ private const val WAVE=4f
 private const val HIT=4.9f
 private fun hopAt(i:Int)=.9f+i*.72f
 
-/** Plays the story. Taps go on, "Überspringen" and the last key leave it. */
-@Composable fun Prologue(teller:Pilot=Pilot.LUNA,done:()->Unit) {
+/**
+ * Plays the story. Taps go on, "Überspringen" and the last key leave it. Whoever has [known] it already gets a large key
+ * in the lower right corner instead, there from the first frame, which leads to the flight at once ([skip]).
+ */
+@Composable fun Prologue(teller:Pilot=Pilot.LUNA,known:Boolean=false,skip:()->Unit={},done:()->Unit) {
     val calm=LocalCalm.current
     val fx=LocalSound.current
     var index by rememberSaveable { mutableIntStateOf(0) }
@@ -160,24 +168,41 @@ private fun hopAt(i:Int)=.9f+i*.72f
         Canvas(Modifier.fillMaxSize().graphicsLayer { alpha=fade;val k=.94f+.06f*fade;scaleX=k;scaleY=k }) {
             with(stage) { play(scene,time.floatValue) }
         }
+        // The large key takes room from the words. On a short screen they get smaller, so they stay clear of the picture.
+        val tight=known && scene!=Scene.LAUNCH && LocalConfiguration.current.screenHeightDp<700
         Column(Modifier.align(Alignment.BottomCenter).widthIn(max=560.dp).fillMaxWidth().navigationBarsPadding().padding(horizontal=28.dp,vertical=26.dp),
-            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(22.dp)) {
+            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(if(tight)12.dp else 22.dp)) {
             if(scene==Scene.LAUNCH)BasicText("Allgorithmus",Modifier.graphicsLayer { val k=if(calm)1f else smooth(t,2.7f,3.7f);alpha=k;translationY=(1f-k)*18.dp.toPx() },
                 TextStyle(color=Color(0xfffff8ee),fontFamily=Display,fontWeight=FontWeight.Black,fontSize=46.sp,letterSpacing=(-1).sp),
                 maxLines=1,autoSize=TextAutoSize.StepBased(24.sp,46.sp,1.sp))
-            Caption(scene.text(teller),if(calm)99f else t-(if(scene==Scene.LAUNCH)3f else 0f),Modifier.heightIn(min=96.dp))
+            Caption(scene.text(teller),if(calm)99f else t-(if(scene==Scene.LAUNCH)3f else 0f),Modifier.heightIn(min=if(tight)0.dp else 96.dp),if(tight)15.5f else 21f)
             if(scene==Scene.LAUNCH)Action("Los geht's",tint=Color(0xff5ef0c0),icon=23,modifier=Modifier.testTag("prologue-start")) { done() }
-            else Steps(index,(t/scene.seconds).coerceIn(0f,1f))
+            else if(known)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
+                // The key keeps its size, the drops move closer together where it is narrow.
+                Box(Modifier.weight(1f)) { Steps(index,(t/scene.seconds).coerceIn(0f,1f),15) }
+                InstaSkip(skip)
+            } else Steps(index,(t/scene.seconds).coerceIn(0f,1f))
         }
-        if(scene!=Scene.LAUNCH)Box(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+        if(scene!=Scene.LAUNCH && !known)Box(Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
             .clickable(role=Role.Button) { fx.notch();done() }.testTag("prologue-skip").padding(horizontal=16.dp,vertical=13.dp)) {
             Text("Überspringen",color=Color(0xffc3c7d6),fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
         }
     }
 }
 
+/** The large key that ends the story without a word. */
+@Composable private fun InstaSkip(skip:()->Unit) {
+    val fx=LocalSound.current
+    val colors=remember { nebulaOf(Color(0xff5ef0c0)) }
+    NebulaKey(true,colors,Modifier.testTag("prologue-insta"),seed=seedOf("Insta-Skip"),
+        semantics={ text=AnnotatedString("Insta-Skip");role=Role.Button },onClick={ fx.notch();skip() }) { ink->
+        BasicText("Insta-Skip",style=TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.ExtraBold,fontSize=18.sp,letterSpacing=.1.sp,shadow=NebulaShadow),maxLines=1,softWrap=false)
+        Glyph(G.SKIP,ink)
+    }
+}
+
 /** The words come in one after the other, like someone telling a story. The lines never move while they do. */
-@Composable private fun Caption(text:String,t:Float,modifier:Modifier) {
+@Composable private fun Caption(text:String,t:Float,modifier:Modifier,large:Float) {
     val ink=Color(0xfffff8ee)
     val words=remember(text) { text.split(' ') }
     BasicText(buildAnnotatedString {
@@ -186,14 +211,14 @@ private fun hopAt(i:Int)=.9f+i*.72f
             if(i<words.lastIndex)append(' ')
         }
     },modifier.semantics { contentDescription=text;liveRegion=LiveRegionMode.Polite },
-        TextStyle(fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=21.sp,lineHeight=29.sp,textAlign=TextAlign.Center),
-        maxLines=5,autoSize=TextAutoSize.StepBased(14.sp,21.sp,.5.sp))
+        TextStyle(fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=large.sp,lineHeight=(large*1.38f).sp,textAlign=TextAlign.Center),
+        maxLines=5,autoSize=TextAutoSize.StepBased(14.sp,large.sp,.5.sp))
 }
 
 /** Where the story stands: a drop per picture that fills with colour while it plays. */
-@Composable private fun Steps(index:Int,share:Float) {
+@Composable private fun Steps(index:Int,share:Float,pitch:Int=20) {
     val vessel=remember { Vessel() }
-    Canvas(Modifier.size((Scene.entries.size*20).dp,14.dp).clearAndSetSemantics {}) {
+    Canvas(Modifier.size((Scene.entries.size*pitch).dp,14.dp).clearAndSetSemantics {}) {
         for(i in Scene.entries.indices) {
             val level=if(i<index)1f else if(i==index)share else 0f
             world(Offset(size.width*(i+.5f)/Scene.entries.size,size.height/2),4.4.dp.toPx(),Stop.SMALL,rainbow[i%rainbow.size],light,false,0f,i,level,0f,vessel)

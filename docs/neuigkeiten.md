@@ -7,6 +7,10 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Echte Weltraumfakten:** Die Figuren erzählen jetzt, was im All wirklich los ist, passend zum Ort: auf Gasriesen anderes als auf Eisriesen oder an der Sonne. Die Fakten stimmen, nur die Namen gehören zu unserem Universum. Auf der Venux dauert ein Tag länger als ein Jahr, und Plutoner trägt ein Herz aus Stickstoff.
 - **Für alle, die lernen:** Sprüche über Probezeit und Berufsschule sind weg. Ob Ausbildung oder Umschulung, die Prüfung ist dieselbe.
 
+## 1.2.0.8
+
+- **Intro bei jeder Reise:** Die Geschichte läuft jetzt vor jedem Start, erzählt von der Figur, mit der du fliegst. Kennst du sie schon, bringt dich der große Knopf „Insta-Skip“ unten rechts sofort los.
+
 ## 1.2.0.7
 
 - **Die Figuren sprechen:** Auf jedem Planeten haben Luna, Bit und die anderen jetzt eine flüssige, helle Sprechblase. Sie begrüßen dich, freuen sich über richtige Antworten, trösten bei falschen, geben Tipps, die gerade passen, und machen Witze. Über 450 Sätze, jede Figur mit eigener Stimme.

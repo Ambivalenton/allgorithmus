@@ -167,13 +167,15 @@ class ColourTest {
 
     @Test fun theStoryStandsStillOnRequest()=stills("Vorgeschichte",Pilot.LUNA)
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theStoryFitsASmallScreen()=stills("Vorgeschichte-klein",Pilot.VEGA)
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theKnownStoryFitsASmallScreen()=stills("Vorgeschichte-bekannt-klein",Pilot.VEGA,true)
+    @Test @Config(qualifiers="w379dp-h820dp-port-xhdpi",fontScale=1.3f) fun theKnownStoryHasALargeKey()=stills("Vorgeschichte-bekannt",Pilot.LUNA,true)
 
     /** With reduced motion every picture stands still and waits for a tap. */
-    private fun stills(name:String,teller:Pilot) {
+    private fun stills(name:String,teller:Pilot,known:Boolean=false) {
         var told=false
         ui.runOnUiThread { ui.activity.setContent {
             val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
-            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,true) { Prologue(teller) { told=true } } }
+            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,true) { Prologue(teller,known) { told=true } } }
         } }
         for((i,s) in Scene.entries.withIndex()) {
             ui.waitForIdle()
@@ -182,6 +184,14 @@ class ColourTest {
             ui.onNodeWithContentDescription(s.text(teller)).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
             check(lines.none { it.hasVisualOverflow }) { "abgeschnitten: ${s.text(teller)}" }
             ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name-$i.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+            // The large key stands in the lower right corner, whole and clear of the words.
+            if(known && s!=Scene.LAUNCH) {
+                val key=ui.onNodeWithTag("prologue-insta").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+                val root=ui.onNodeWithTag("prologue").fetchSemanticsNode().boundsInRoot
+                val words=ui.onNodeWithContentDescription(s.text(teller)).fetchSemanticsNode().boundsInRoot
+                check(key.left>root.width*.3f && key.right<=root.right && key.bottom<=root.bottom && key.bottom>root.height*.9f && words.bottom<=key.top) { "$key $words $root" }
+                ui.onNodeWithTag("prologue-skip").assertDoesNotExist()
+            }
             if(i<Scene.entries.lastIndex)ui.onNodeWithTag("prologue").performTouchInput { click(Offset(width/2f,height*.3f)) }
         }
         ui.onNodeWithTag("prologue-start").performClick()
@@ -269,8 +279,8 @@ class ColourTest {
         }
     }
 
-    /** The story comes with the very first flight, tells of the chosen pilot, and never comes again by itself. */
-    @Test fun theStoryComesOnceWithTheChosenPilot() {
+    /** The story comes with every flight and tells of the chosen pilot. From the second time on, one tap ends it. */
+    @Test fun theStoryComesWithEveryFlight() {
         val cabin=androidx.lifecycle.ViewModelProvider(ui.activity)[Cabin::class.java]
         fun wait(done:()->Boolean)=ui.waitUntil(30_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();done() }
         fun settle()=wait { cabin.ready && !cabin.busy }
@@ -284,12 +294,15 @@ class ColourTest {
         wait { cabin.story==Pilot.BIT }
         repeat(3) { ui.onNodeWithTag("prologue").performTouchInput { click(Offset(width/2f,height*.3f)) };ui.waitForIdle() }
         ui.onNodeWithContentDescription(Scene.ASK.text(Pilot.BIT)).assertIsDisplayed()
+        ui.onNodeWithTag("prologue-insta").assertDoesNotExist()
         ui.onNodeWithTag("prologue-skip").performClick()
         wait { cabin.story==null && !cabin.busy }
         check(cabin.state.voyage?.pilot==Pilot.BIT && PROLOGUE in cabin.state.meta.hints)
         ui.runOnIdle { cabin.launch(Pilot.VEGA,Tour.ENDLESS) }
-        settle()
+        wait { cabin.story==Pilot.VEGA && !cabin.busy }
+        ui.onNodeWithTag("prologue-insta").assertIsDisplayed().performClick()
         ui.waitForIdle()
         check(cabin.state.voyage?.pilot==Pilot.VEGA && cabin.story==null)
+        ui.onNodeWithTag("prologue").assertDoesNotExist()
     }
 }
