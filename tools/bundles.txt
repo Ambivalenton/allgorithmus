@@ -1,0 +1,1452 @@
+# Aufgabe|Begriff, zu dem sie gehört. Nur Aufgaben, deren Lösung und Thema nicht selbst ein Begriff sind.
+# Regeln stehen in bundles.py. Zwei Begriffe: Die Aufgabe fragt oder verrät beide.
+A01-T0|RAM
+A01-T2|GPU
+A01-T3|GPU
+A02-T0|Skalierung
+A02-T2|Dockingstation
+A02-T3|Beamer
+A03-T0|Pilotbetrieb
+A03-T2|Inventarisierung
+A03-T3|Treiber
+A04-T0|SaaS
+A04-T2|Gerätelizenz
+A04-T3|Exit-Strategie
+A05-T0|Priorität
+A05-T2|Incident
+A05-T3|Eskalation
+A06-T0|PoE
+A06-T2|Glasfaser
+A06-T3|WLAN
+A07-T0|Standardgateway
+A07-T2|DHCP
+A07-T3|DHCP
+A08-T0|IMAP
+A08-T2|URL
+A08-T3|SMTP
+A09-T0|Least Privilege
+A09-T2|Rezertifizierung
+A09-T3|MFA
+A10-T0|Restore
+A10-T2|Offline-Backup
+A10-T3|Phishing
+A11-T0|Datenminimierung
+A11-T2|Anonymisierung
+A11-T3|Pseudonymisierung
+A12-T0|Grenzwertanalyse
+A12-T2|Schleife
+A12-T3|Verzweigung
+A13-T0|Attribut
+A13-T2|Anwendungsfall
+A13-T3|Vererbung
+A14-T0|Zwischentabelle
+A14-T2|Fremdschlüssel
+A14-T3|Primärschlüssel
+A15-T0|Nichtfunktionale Anforderung
+A15-T2|Offene Frage
+A15-T3|Akzeptanzkriterium
+B01-T0|Schnittstelle
+B01-T2|Prozessauslöser
+B01-T3|Prozessverantwortlicher
+B02-T0|Medienbruch
+B02-T2|Liegezeit
+B02-T3|Parallelisierung
+B03-T0|Paralleles Gateway
+B03-T2|Pool
+B03-T3|Exklusives Gateway
+B04-T0|OCR
+B04-T2|CRM
+B04-T3|RPA
+B05-T0|Akzeptanz
+B05-T2|PDCA
+B05-T3|Pareto-Analyse
+B06-T0|SELECT
+B06-T2|ORDER BY
+B06-T3|HAVING
+B07-T0|SUM
+B07-T2|COUNT
+B07-T3|LEFT JOIN
+B08-T2|Formatprüfung
+B08-T3|Referenzielle Integrität
+B09-T0|Trennzeichen
+B09-T2|CSV
+B09-T3|Unstrukturierte Daten
+B10-T0|Median
+B10-T2|Liniendiagramm
+B10-T3|Repräsentativität
+B11|Umsatz
+B11-T0|Freemium
+B11-T2|Digitale Transformation
+B11-T3|Netzwerkeffekt
+B12-T0|Halluzination
+B12-T2|Chatbot
+B12-T3|Testdaten
+B13|Fixkosten
+B13-T0|Sekundärforschung
+B13-T2|Kundenbefragung
+B14|Anlagevermögen
+B14-T0|Direktvertrieb
+B14-T2|Cross Selling
+B14-T3|USP
+B15-T0|Refurbishing
+B15-T2|SWOT-Analyse
+B15-T3|Rebound-Effekt
+B17|TCO
+B18|Liquidität
+B19|Nutzwertanalyse
+C01-T0|Drei-Wege-Abgleich
+C01-T2|Anfrage
+C01-T3|Wareneingangsprüfung
+C02-T0|Nutzwertanalyse
+C02-T2|Bezugspreis
+C02-T3|Mengenrabatt
+C03-T0|Meldebestand
+C03-T2|Kapitalbindung
+C03-T3|Inventur
+C04-T0|Dienstvertrag
+C04-T2|Garantie
+C04-T3|Mietvertrag
+C05-T0|Anlagevermögen
+C05-T2|Aktivtausch
+C05-T3|Verbindlichkeit
+C06-T0|Deckungsbeitrag
+C06-T2|Einzelkosten
+C06-T3|Kostenstellenrechnung
+C07-T0|Liquidität
+C07-T2|Leasing
+C07-T3|Tilgung
+C08-T0|Umsatz
+C08-T2|Bruttopreis
+C08-T3|Preiselastizität
+C09-T0|Retourenquote
+C09-T2|Prozesskennzahl
+C09-T3|Abweichung
+C10-T0|RAID 1
+C10-T2|RTO
+C10-T3|Kapazitätsplanung
+D01-T0|SMART
+D01-T2|Stakeholderanalyse
+D01-T3|Risikomanagement
+D02-T0|Kritischer Pfad
+D02-T2|Crashing
+D02-T3|Gesamtpuffer
+D03-T0|Iteratives Vorgehen
+D03-T2|User Story
+D03-T3|WIP-Limit
+D04-T0|Grenzwertanalyse
+D04-T2|Systemtest
+D04-T3|Regressionstest
+D05|ACID
+D05-T0|Visualisierung
+D05-T2|Fachgespräch
+D05-T3|Benutzerhandbuch
+D16|ACID
+D17|COUNT
+D18|Zwischentabelle
+D19|Transaktion
+D20|CROSS JOIN
+E009|Ist-Analyse
+E018|Ist-Analyse
+E019|Wirksamkeitskontrolle
+E029|Reaktionszeit
+E039|Löschkonzept
+E049|Offener Posten
+E058|Datentyp
+E059|Validierung
+E069|Meldebestand
+E078|Pay per Use
+E079|Freemium
+E088|Testfall
+E089|Grenzwertanalyse
+E099|Repräsentativität
+E108|Gantt-Diagramm
+E109|Kritischer Pfad
+E119|Restore
+E129|Median
+E139|INNER JOIN
+E147|PDCA
+E148|PDCA
+E149|Wirksamkeitskontrolle
+E159|Abweichung
+E169|Lizenzaudit
+E179|Daily Scrum
+F011|Netzadresse
+F012|DHCP
+F013|Switch
+F014|IPv6
+F015|Abnahmeprotokoll
+F016|Kapazitätsplanung
+F021|Muss-Kriterium
+F022|Quantitativer Angebotsvergleich
+F023|Quantitativer Angebotsvergleich
+F024|Barrierefreiheit
+F025|Rollout
+F026|Fehlerbericht
+F031|Durchlaufzeit
+F032|Wirtschaftlichkeit
+F033|Amortisationsdauer
+F034|Wertangebot
+F035|Datenminimierung
+F036|Pilotierung
+F041|Dublette
+F042|Bewegungsdaten
+F043|Gewichteter Durchschnitt
+F044|Idempotenz
+F045|Relative Häufigkeit
+F046|Testfall
+F051|Muss-Kriterium
+F052|Bezugspreis
+F053|Bezugspreis
+F054|Quantitativer Angebotsvergleich
+F055|Wareneingangsprüfung
+F056|Drei-Wege-Abgleich
+F061|Deckungsbeitrag
+F062|Gewinnschwelle
+F063|Deckungsbeitrag
+F064|Gewinn
+F065|Abweichung
+F066|Soll-Ist-Vergleich
+F071|Vollsicherung
+F072|Aufbewahrungsfrist
+F073|Restore
+F074|Wiederanlaufplan
+F075|Ransomware
+F076|3-2-1-Regel
+F081|Nutzwertanalyse
+F082|Elektrische Arbeit
+F083|Nutzerlizenz
+F084|Ergonomie
+F085|Vertraulichkeit
+F086|Nutzwertanalyse
+F091|Conversion Rate
+F092|Einnahmequelle
+F093|WHERE
+F094|GROUP BY
+F095|Business Model Canvas
+F096|Einnahmequelle
+F101|Bearbeitungszeit
+F102|Wirtschaftlichkeit
+F103|Medienbruch
+F104|Stichprobe
+F105|RAG
+F106|Change Management
+F111|Abschreibung
+F112|Eigenkapitalquote
+F113|Leasing
+F114|Leasing
+F115|Finanzierungsleasing
+F116|Leasing
+F121|Meldebestand
+F123|Buchungssatz
+F124|Skonto
+F125|Reklamation
+F126|Kapitalbindung
+Grundlagen.P15|SMART
+Grundlagen.P16|ERP
+Grundlagen.P17|Projekt
+Grundlagen.P18|Medienbruch
+Grundlagen.P19|Magisches Dreieck
+H002|Urheberrecht
+H003|Concurrent User
+H004|Nutzerlizenz
+H009|Magisches Dreieck
+H013|KVP
+H015|Hexadezimalsystem
+H016|Kibibyte
+H017|Rollback
+H019|WLAN
+H020|Präfixlänge
+H022|Restore
+H023|Datenminimierung
+H025|Fehlerbericht
+H027|Primärschlüssel
+H028|Kennzahl
+H032|Hashwert
+H033|Datentyp
+H034|Säulendiagramm
+H040|Recall
+H041|Überanpassung
+H042|Repräsentativität
+H046|PDCA
+H047|RBAC
+H048|Mandantentrennung
+H049|Änderungshistorie
+H050|Datenklassifizierung
+H054|Handlungsvollmacht
+H055|Minderlieferung
+H058|Kostentreiber
+H061|Abweichung
+H064|Usability
+H065|Nutzwertanalyse
+H067|Fluchtweg
+H069|Aktives Zuhören
+H071|Fehlerbericht
+H072|MFA
+H084|Machbarkeitsanalyse
+H085|Ticket
+H087|Datenminimierung
+H089|Datentyp
+H090|Digitale Ethik
+H091|Geschäftsmodell
+H092|RBAC
+H093|Falschlieferung
+H094|Abweichung
+H097|Refurbishing
+H098|Nettolohn
+H100|Lernzielkontrolle
+H101|Vertraulichkeit
+H103|Fluchtweg
+H104|Versionsverwaltung
+H106|Datenhoheit
+H107|Privacy by Design
+H109|Löschkonzept
+H115|Quantitativer Angebotsvergleich
+H118|Aktivitätsdiagramm
+H119|Äquivalenzklasse
+H120|Iteratives Vorgehen
+H121|Kennzahl
+H123|Usability-Test
+H126|Nettolohn
+H128|Recall
+H129|Farbtiefe
+H130|Nettolohn
+H131|Datenhoheit
+H132|Äquivalenzklasse
+H133|Ticket
+H134|Lernzielkontrolle
+H135|DSB
+H137|Schnittstelle
+I12|Inkrementelle Sicherung
+I14|Container
+I15|RAID 5
+I16|HDD
+I17|Hashwert
+I18|RAID 1
+I19|Container
+I20|Bandbreite
+J000|Reaktionszeit
+J004|SLA
+J007|Verfügbarkeit
+J008|RAID 6
+J009|Lastverteilung
+J011|Lastverteilung
+J012|Lösungszeit
+J013|Deduplizierung
+J017|Datentyp
+J018|Anwendungsfall
+J020|Subnetting
+J021|Vermittlungsschicht
+J022|Wirtschaftlichkeit
+J023|Provision
+J024|Churn Rate
+J028|COUNT
+J029|Flussgrad
+J030|Rabatt
+J031|Gewinnschwelle
+J032|Amortisationsdauer
+J033|Bilanzverkürzung
+J035|Kritischer Pfad
+J041|TOP-Prinzip
+J042|Erstlösungsquote
+J043|Bandbreite
+J044|Elektrische Arbeit
+J045|Wirtschaftlichkeit
+J046|Umsatzrentabilität
+J054|Deeskalation
+J056|Abonnement
+J057|Medienbruch
+J058|Leasing
+J059|Wirtschaftlichkeit
+K000|Skonto
+K001|Quantitativer Angebotsvergleich
+K002|Bezugskosten
+K010|Bedarfsanalyse
+K011|SSD
+K012|Dockingstation
+K020|DisplayPort
+K022|Auflösung
+K030|Concurrent User
+K031|Unterlizenzierung
+K032|Nutzerlizenz
+K040|Hostanteil
+K041|Subnetting
+K042|Broadcastadresse
+K051|Latenz
+K052|Latenz
+K060|Priorität
+K061|Reaktionszeit
+K071|Bewegungsdaten
+K081|LEFT JOIN
+K090|AVG
+K091|AVG
+K092|IS NULL
+K100|Trennzeichen
+K101|Datentyp
+K102|CSV
+K110|Datenfeld
+K111|Datenfeld
+K120|Least Privilege
+K121|Zugriffskontrolle
+K122|RBAC
+K131|Bilanzverkürzung
+K170|Leasing
+K172|Restwert
+K181|Medienbruch
+K190|Mindestbestand
+K191|Schnittstelle
+K192|Primärschlüssel
+K200|Engpass
+K201|Engpass
+K202|Engpass
+K210|Kritischer Pfad
+K211|Gesamtpuffer
+K212|Kritischer Pfad
+K221|Personentag
+K222|Magisches Dreieck
+K231|Grenzwertanalyse
+K232|Lasttest
+K240|Einmalverkauf
+K242|Pay per Use
+K262|Löschkonzept
+K270|Inkrementelle Sicherung
+K271|Inkrementelle Sicherung
+K272|RTO
+K282|Entgelttarifvertrag
+K290|TCO
+K291|Soll-Ist-Vergleich
+K292|Pilotbetrieb
+K300|Quantitativer Angebotsvergleich
+K301|Rabatt
+K302|Bezugspreis
+K303|Skonto
+K310|Medienbruch
+K311|Pflichtfeld
+K312|Qualitativer Angebotsvergleich
+K313|Grenzwertanalyse
+K314|Kennzahl
+K315|Barrierefreiheit
+L002|Inkrementelle Sicherung
+L004|Unveränderbare Sicherung
+L006|Restore
+L008|Asymmetrische Verschlüsselung
+L012|Verschlüsselung
+L013|Salt
+L014|Zertifikat
+L015|CEO-Fraud
+L018|Baiting
+L022|Passkey
+L025|Sicherheitsleitlinie
+L026|Security Awareness
+L027|TOM
+L028|ISO 27001
+L030|NIS-2
+L031|Interaktionsprinzipien
+L032|Interaktionsprinzipien
+L033|Aufbewahrungsfrist
+L034|Aufbewahrungsfrist
+L035|Aufbewahrungsfrist
+L037|Rechtsgrundlage
+L038|Rechtsgrundlage
+L039|Einwilligung
+L041|Auskunftsrecht
+L042|Meldepflicht
+L043|Aufsichtsbehörde
+L046|AVV
+L047|Standardvertragsklauseln
+L050|TDDDG
+L051|Cookie
+L052|Bußgeld
+L054|Besondere Kategorien
+L055|Data Act
+L056|Datenhoheit
+L058|Creative Commons
+L060|Urheberrecht
+L065|KI-Verordnung
+L066|KI-Verordnung
+L069|Screenreader
+L070|WCAG
+L071|E-Rechnung
+L072|E-Rechnung
+L073|E-Rechnung
+L076|Haltepunkt
+L077|Kapselung
+L083|Binäre Suche
+L084|Binäre Suche
+L085|NoSQL-Datenbank
+L086|Graphdatenbank
+L087|EPK
+L089|EPK
+L091|Flussgrad
+L094|Digitalisierungsgrad
+L104|Einnahmequelle
+L105|Business Model Canvas
+L108|Preisdifferenzierung
+L109|Grenzkosten
+L112|Prozesskostenrechnung
+L115|Kapitalwertmethode
+L118|Skonto
+L124|Bürgschaft
+L129|Geschäftsfähigkeit
+L130|Beschränkte Geschäftsfähigkeit
+L131|Anfechtung
+L132|Formvorschrift
+L133|Anfechtung
+L134|Invitatio ad offerendum
+L135|Willenserklärung
+L136|Widerrufsrecht
+L137|Widerrufsrecht
+L138|Button-Lösung
+L139|Verbraucher
+L141|Verjährung
+L142|Verjährung
+L145|Fixkauf
+L147|Vollstreckungsbescheid
+L148|Zahlungsverzug
+L151|Textform
+L152|Prokura
+L153|Prokura
+L155|Prokurist
+L157|GmbH
+L158|Kleingewerbe
+L160|OHG
+L162|Stammkapital
+L163|JArbSchG
+L164|Ruhepause
+L165|Berufsschule
+L166|JArbSchG
+L167|JArbSchG
+L168|JArbSchG
+L169|Probezeit
+L170|Probezeit
+L171|Prüfungsausschuss
+L172|BBiG
+L173|Ausbildender
+L175|ArbZG
+L176|MuSchG
+L179|Kündigungsfrist
+L180|Formvorschrift
+L182|KSchG
+L183|Anhörungsrecht
+L184|Ausbildungsvergütung
+L185|Mindestlohn
+L192|Arbeitsgericht
+L193|Arbeitsgericht
+L196|Arbeitsunfähigkeitsbescheinigung
+L199|Nettolohn
+L203|Ausbildungsvergütung
+L204|DQR
+L206|Fortbildung
+L207|Lebenslanges Lernen
+L208|IHK
+L210|Betriebsrat
+L211|Betriebsrat
+L212|JAV
+L213|Mitbestimmungsrecht
+L214|Mitbestimmungsrecht
+L215|Betriebsrat
+L221|Brandschutzordnung
+L223|Brandklasse
+L226|Verbandbuch
+L229|Betriebsarzt
+L230|DGUV
+L231|GS-Zeichen
+L232|ElektroG
+L233|Elektroschrott
+L234|Elektroschrott
+L237|Elektrische Arbeit
+L238|CSRD
+L240|Netiquette
+L241|Barrierefreiheit
+L242|Vertraulichkeit
+L243|Vier-Ohren-Modell
+L244|Vier-Ohren-Modell
+L246|Nonverbale Kommunikation
+L249|RACI-Matrix
+L258|Buchungssatz
+L259|Zahllast
+L262|Magisches Viereck
+L263|EZB
+L264|Leitzins
+L265|Fiskalpolitik
+L267|Bundeskartellamt
+L268|Digital Markets Act
+L269|Verbraucher
+L270|Frühindikator
+L271|Inflation
+L274|Arbeitsvertrag
+L275|Unfallversicherung
+L276|BUrlG
+L278|Least Privilege
+L281|Work-Life-Balance
+L283|Alternativenvergleich
+L285|Active Directory
+L286|Active Directory
+L287|DHCP
+L288|NTP
+L289|Berechtigungskonzept
+L290|NTFS
+L291|Funktionstrennung
+L292|Rezertifizierung
+L294|Härtung
+L295|Mandantentrennung
+L296|Concurrent User
+L297|Prozessorkern
+L299|Kauflizenz
+L300|Open Source
+L302|Managed Services
+L303|Zugriffskontrolle
+L304|Netzwerkdokumentation
+L305|Betriebshandbuch
+L306|Änderungshistorie
+L307|Verfügbarkeit
+L309|Lernzielkontrolle
+L310|Schulungskonzept
+L311|Testdaten
+L312|Lernzielkontrolle
+L314|Feedback
+L315|Big-Bang-Einführung
+L316|Stufenweise Einführung
+L317|Priorität
+L318|Fehlerbericht
+L319|Workaround
+L320|USB-C
+L322|Reaktionszeit
+L323|Bedarfsanalyse
+L324|Betriebsanweisung
+L325|Deeskalation
+L327|EULA
+L328|Bedarfsanalyse
+L329|Dateiserver
+L330|Anfrage
+L331|Drittland
+L332|Landingpage
+L333|TCO
+L334|Ergonomie
+L335|Standardgateway
+L336|Patchmanagement
+L337|Datenpanne
+L338|Schleife
+L339|Anomalie
+L340|Grenzwertanalyse
+L341|Priorität
+L342|Skonto
+L343|Lieferverzug
+L344|Rügepflicht
+L345|Engpass
+L346|Amortisationsrechnung
+L347|Anschaffungskosten
+L348|Gewinnschwelle
+L349|Eigenkapitalquote
+L350|HAVING
+L351|Datenqualität
+L352|Säulendiagramm
+L353|Mapping
+L354|Customer Lifetime Value
+L355|Churn Rate
+L356|Durchlaufzeit
+L357|Exklusives Gateway
+L358|Repräsentativität
+L359|Virtualisierung
+L360|Kritischer Pfad
+L362|Risikomatrix
+L363|Wasserfallmodell
+L364|Teilabnahme
+L365|Kündigungsfrist
+L366|Leitzins
+L367|GbR
+L369|WLAN
+L370|Gast-WLAN
+L371|NAS
+L372|UEFI
+L373|DPI
+L374|Farbtiefe
+L375|Elektrische Leistung
+L378|Drei-Phasen-Modell
+L379|Datenfeld
+L380|Struktogramm
+L383|Big Data
+L384|Disruption
+L386|3D-Drucker
+L389|Button-Lösung
+L390|Widerrufsrecht
+L391|Prokura
+L392|Insolvenz
+L395|Handlungskostenzuschlag
+L396|Buchungssatz
+L397|GuV
+L398|Eigenkapital
+L399|Gewinnschwelle
+L400|Bezugsquellenermittlung
+L401|Ausschreibung
+L402|Ab Werk
+L403|MuSchG
+L405|AGG
+L406|Ruhepause
+L412|Elektroschrott
+L415|MFA
+L416|Passkey
+L417|Vishing
+L421|Problem
+L422|BFSG
+L425|EPK
+L428|Mainboard
+L430|Thunderbolt
+L431|Auflösung
+L432|Gruppenrichtlinie
+L435|PowerShell
+L438|Pilotbetrieb
+L439|Kabelkategorie
+L441|Twisted Pair
+L447|Endpoint-Security
+L448|Endpoint-Security
+L451|Protokolldatei
+L452|Brute-Force-Angriff
+L454|VPN
+L455|Auskunftsrecht
+L457|Betroffene Person
+L458|Meldepflicht
+L459|Cyber Resilience Act
+L463|Container
+L464|MTTR
+L465|CSS
+L466|HTML
+L467|WCAG
+L468|Dualsystem
+L469|Hexadezimalsystem
+L470|Bit
+L482|Künstliche Intelligenz
+L485|Verschwendung
+L486|Kennzahl
+L488|Ablauforganisation
+L490|Outsourcing
+L491|GWG
+L492|Liquidität
+L503|Eintrittswahrscheinlichkeit
+L504|Risikomanagement
+L506|Bedürfnispyramide
+L507|Intrinsische Motivation
+L508|Kooperativer Führungsstil
+L509|Autoritärer Führungsstil
+L510|Ich-Botschaft
+L512|Diversity
+L513|Subsidiaritätsprinzip
+L515|Listenverkaufspreis
+L516|Leasing
+L517|Qualitativer Angebotsvergleich
+L518|Pay per Use
+L519|DNS
+L520|ping
+L526|Kundenrabatt
+L527|Kundenskonto
+L529|Handelsspanne
+L533|Liquidität 2. Grades
+L546|Gewinnschwelle
+L550|GWG
+L551|Goldene Finanzierungsregel
+L554|Zielkostenrechnung
+L556|Gemeinkostenzuschlagssatz
+L558|Gemeinkosten
+L561|FEFO
+L563|Inventur
+L564|Kommissionierung
+L565|Buchungssatz
+L566|Forderung
+L567|Buchungssatz
+L569|Bilanzverkürzung
+L570|Eigenkapital
+L571|Aufwand
+L573|Vorsteuer
+L575|Rechnung
+L577|Willenserklärung
+L579|Gewährleistung
+L580|Widerrufsrecht
+L587|Lane
+L591|Kosten pro Klick
+L593|SEA
+L595|Prompt
+L596|Anonymisierung
+L597|Deepfake
+L601|Fertigstellungsgrad
+L605|Äquivalenzklasse
+L606|Big-Bang-Einführung
+L609|BUrlG
+L611|Arbeitszeugnis
+L612|Umschulung
+L613|Krankenversicherung
+L616|Streik
+L617|Entgeltfortzahlung
+L618|Betriebliche Altersvorsorge
+L620|Gleichgewichtspreis
+L621|Nachfrageüberhang
+L625|Magisches Sechseck
+L627|OHG
+L628|Dividende
+L629|UG
+L630|Kommanditist
+L634|Gebotszeichen
+L640|Harvard-Konzept
+L641|Elektrische Leistung
+L642|Ohmsches Gesetz
+L643|Lizenzmanagement
+L644|Portscanner
+L645|Drei-Ebenen-Modell
+L646|OEE
+L647|TIMWOOD
+L648|Data Lineage
+L649|Sternschema
+L650|BASE, ACID
+L651|Precision
+L652|MRR
+L653|White Label
+L654|Invitatio ad offerendum
+L655|Schickschuld
+L656|Wertberichtigung
+L657|Verteilungsrechnung
+L658|Währungsrechnung
+L659|Gegenstromverfahren
+L660|Betriebsbedingte Kündigung
+L661|Sozialauswahl
+L662|Akkordlohn
+L663|Akkordlohn
+L664|Reales BIP
+L665|Intrinsische Motivation
+N11|Subnetzmaske
+N12|Port
+N13|MAC-Adresse
+N14|IPv4
+N15|Bandbreite
+N16|Private IP-Adresse
+N17|DNS
+N18|nslookup
+N19|VLAN
+P00|Rabatt
+P01|Umsatzrentabilität
+P02|Gewinnschwelle
+P03|Meldebestand
+P04|TCO
+P05|Mietlizenz
+P06|Elektrische Arbeit
+P07|Bandbreite
+P08|Vollsicherung
+P09|Hostanteil
+P10|Reaktionszeit
+P11|Bearbeitungszeit
+P12|Relative Häufigkeit
+P13|LEFT JOIN
+P14|SUM
+P15|MRR
+P17|Kritischer Pfad
+P18|Kostenplan
+P19|Testplan
+P20|Buchwert
+P21|Budget
+P22|Skonto
+P23|Wartungsfenster
+P24|Quantitativer Angebotsvergleich
+P25|Rollout
+P27|Zwischentabelle
+P28|Batchverarbeitung
+P29|Eigenkapital
+Q001|Präfixlänge
+Q002|Hostanteil
+Q003|Präfixlänge
+Q004|Subnetting
+Q005|Subnetting
+Q006|Netzadresse
+Q007|Broadcastadresse
+Q008|Hostanteil
+Q009|Bandbreite
+Q010|Bandbreite
+Q011|RAID 5
+Q012|RAID 1
+Q013|RAID 6
+Q014|Inkrementelle Sicherung
+Q015|Vollsicherung
+Q016|Differenzielle Sicherung
+Q017|Verfügbarkeit
+Q018|Elektrische Leistung
+Q019|Elektrische Arbeit
+Q020|Listeneinkaufspreis
+Q021|Rabatt
+Q022|Skonto
+Q023|Listeneinkaufspreis
+Q024|Lagerreichweite
+Q025|Mindestbestand
+Q026|Lagerumschlag
+Q027|Deckungsbeitrag
+Q028|Gewinn
+Q029|Gewinnschwelle
+Q030|TCO
+Q031|Lineare Abschreibung
+Q032|Zinsen
+Q033|TCO
+Q034|Umsatzsteuer
+Q035|Verlust
+Q036|Gewinnschwelle
+Q037|Barverkaufspreis
+Q038|Umsatzrentabilität
+Q039|Soll-Ist-Vergleich
+Q040|Conversion Rate
+Q041|Conversion Rate
+Q043|Stichprobe
+Q044|Erstlösungsquote
+Q045|Mittelwert
+Q046|Inflation
+Q047|FEZ
+Q048|Personentag
+Q049|Schleife
+Q050|LEFT JOIN
+Q051|INNER JOIN
+Q052|RAM
+Q053|Abonnement
+Q054|Liegezeit
+Q055|BUrlG
+Q056|Rentenversicherung
+R001|RAM
+R005|Auflösung
+R009|Farbtiefe
+R013|Image
+R021|TCO
+R025|Erstlösungsquote
+R037|Bandbreite
+R041|Hostanteil
+R045|Subnetting
+R049|Paketverlust
+R057|Zählschleife
+R061|Schleife
+R065|Durchlaufzeit
+R077|COUNT
+R081|Mittelwert
+R085|Median
+R089|Provision
+R097|Conversion Rate
+R105|Elektrische Arbeit
+R109|Zieleinkaufspreis
+R117|Bezugspreis
+R121|Nutzwertanalyse
+R129|Durchschnittlicher Lagerbestand
+R133|Lagerdauer
+R141|Deckungsbeitrag
+R149|Stückkosten
+R153|Lineare Abschreibung
+R157|Amortisationsdauer
+R161|Zinsen
+R165|TCO
+R169|Umsatz
+R173|Bruttopreis
+R177|Nettopreis
+R185|RAID 5
+R193|Gesamtpuffer
+R197|Personentag
+R201|Inflation
+R205|CO2-Fußabdruck
+R207|Verfügbarkeit
+R209|Passwort-Richtlinie
+R211|Gewinnzuschlag
+R213|Zielverkaufspreis
+R215|Lieferantenkredit
+R217|Optimale Bestellmenge
+R219|Lagerzinsen
+R221|Stundenverrechnungssatz
+R223|Eigenkapitalrentabilität
+R225|Liquidität 1. Grades
+R227|Cashflow
+R229|ROI
+R231|Zinsen
+R233|Lineare Abschreibung
+R235|Bezugspreis
+R237|Budget
+R239|Velocity
+R241|Verfügbarkeit
+R243|Farbtiefe
+R245|Farbtiefe
+R247|Bandbreite
+R249|Elektrische Arbeit
+R251|Prozentpunkt
+R253|Kundenakquisitionskosten
+R255|ROAS
+R257|Rentenversicherung
+S001|Router
+S002|Standardgateway
+S003|Private IP-Adresse
+S004|DHCP
+S005|Subnetting
+S006|IPv6
+S007|Netzadresse
+S008|Bandbreite
+S009|RAID 5
+S010|Skonto
+S011|Meldebestand
+S012|Deckungsbeitrag
+S013|Fixkosten
+S014|Amortisationsdauer
+S015|Nettopreis
+S016|Umsatzrentabilität
+S017|Median
+S018|Reallohn
+S019|Gesamtpuffer
+S020|Verzweigung
+T001|RAM
+T002|SSD
+T003|RAM
+T004|UEFI
+T005|Netzteil
+T006|GPU
+T007|Entspiegelung
+T008|Bildwiederholrate
+T009|USB-C
+T010|Skalierung
+T011|Ergonomie
+T012|Screenreader
+T013|Pilotbetrieb
+T014|Rollback
+T015|Treiber
+T016|Image
+T017|Partition
+T018|Inventarisierung
+T019|SaaS
+T020|Open Source
+T021|Concurrent User
+T022|Shared Responsibility
+T023|IaaS
+T024|Skalierbarkeit
+T025|Priorität
+T026|Service Request
+T027|Workaround
+T028|Ticket
+T029|Reaktionszeit
+T030|Problem
+T031|Repeater
+T032|Glasfaser
+T033|PoE
+T034|SSID
+T035|Stern
+T036|Bandbreite
+T037|DHCP
+T038|Broadcastadresse
+T039|Präfixlänge
+T040|Standardgateway
+T041|IPv4
+T042|Private IP-Adresse
+T043|HTTPS
+T044|DNS
+T045|IMAP
+T046|SMTP
+T047|Latenz
+T048|Client
+T049|Integrität
+T050|MFA
+T051|Least Privilege
+T052|Verfügbarkeit
+T053|Zutrittskontrolle
+T054|Autorisierung
+T055|RAID 1
+T056|CEO-Fraud
+T057|Restore
+T058|Ransomware
+T059|Offline-Backup
+T060|Hashwert
+T061|Pseudonymisierung
+T062|Datenminimierung
+T063|Einwilligung
+T064|Auskunftsrecht
+T065|Auftragsverarbeiter
+T066|Personenbezogene Daten
+T067|Datentyp
+T068|Schleife
+T069|Verzweigung
+T070|Schleife
+T071|Logischer Fehler
+T072|Grenzwertanalyse
+T073|Klasse
+T074|Methode
+T075|Akteur
+T076|Klassendiagramm
+T077|Branch
+T078|Versionsverwaltung
+T079|n zu m
+T080|Primärschlüssel
+T081|1 zu n
+T082|Datensatz
+T083|Entitätstyp
+T084|ER-Modell
+T085|Nichtfunktionale Anforderung
+T086|Pflichtenheft
+T087|Beobachtung
+T088|Offene Frage
+T089|Muss-Kriterium
+T090|Funktionale Anforderung
+T091|Kernprozess
+T092|Unterstützungsprozess
+T093|Schnittstelle
+T094|Prozessziel
+T095|Prozesslandkarte
+T097|Liegezeit
+T098|Medienbruch
+T099|Prozessoptimierung
+T100|Engpass
+T101|Engpass
+T102|Benchmarking
+T103|Exklusives Gateway
+T104|Paralleles Gateway
+T105|Pool
+T106|Zeitereignis
+T107|Nachrichtenfluss
+T108|Endereignis
+T109|CRM
+T110|RPA
+T111|ERP
+T112|OCR
+T113|EDI
+T114|DMS
+T115|5 Why
+T116|Pareto-Analyse
+T117|Einweisung
+T118|KVP
+T119|PDCA
+T120|Widerstand
+T121|SELECT
+T122|DELETE
+T123|DESC
+T124|HAVING
+T125|DISTINCT
+T126|ORDER BY
+T127|INNER JOIN
+T128|IS NULL
+T129|SUM
+T130|LIKE
+T131|BETWEEN
+T132|COUNT
+T133|Dublette
+T134|Plausibilitätsprüfung
+T138|Migration
+T139|UTF-8
+T140|CSV
+T141|Statuscode
+T142|API
+T143|Trennzeichen
+T144|ETL
+T145|Mittelwert
+T146|Kausalität
+T147|Liniendiagramm
+T148|Säulendiagramm
+T149|Stichprobe
+T150|Median
+T151|Köder-und-Haken-Modell
+T152|Netzwerkeffekt
+T153|Freemium
+T154|Wertangebot
+T155|Plattform
+T156|Pay per Use
+T157|Halluzination
+T158|Trainingsdaten
+T159|Predictive Maintenance
+T160|Digitale Transformation
+T161|MVP
+T162|Bias
+T163|Sekundärforschung
+T166|Qualitative Forschung
+T167|Persona
+T168|Repräsentativität
+T169|Cross Selling
+T170|Upselling
+T171|Conversion Rate
+T172|Direktvertrieb
+T173|Marketing-Mix
+T174|USP
+T175|Risiko
+T176|Rebound-Effekt
+T177|Obsoleszenz
+T178|Diversifikation
+T179|Refurbishing
+T180|Stärke
+T181|Anfrage
+T182|Wareneingangsprüfung
+T183|Drei-Wege-Abgleich
+T184|Rechnung
+T185|Rügepflicht
+T186|Willenserklärung
+T187|Rabatt
+T188|Bezugspreis
+T189|Skonto
+T190|Nutzwertanalyse
+T191|Bonus
+T192|Single Sourcing
+T193|FIFO
+T194|Mindestbestand
+T195|Kapitalbindung
+T196|Just in Time
+T197|ABC-Analyse
+T198|Inventur
+T199|Werkvertrag
+T200|Dienstvertrag
+T201|Gewährleistung
+T202|Besitz
+T203|Nacherfüllung
+T204|Überraschende Klausel
+T205|Bilanz
+T206|Doppelte Buchführung
+T207|Liquidität
+T208|Anlagevermögen
+T209|Beleg
+T210|Eigenkapital
+T211|Fixkosten
+T212|Deckungsbeitrag
+T213|Fixkostendegression
+T214|Gewinnschwelle
+T215|Gemeinkosten
+T216|Kurzfristige Preisuntergrenze
+T217|Liquidität
+T218|Tilgung
+T219|TCO
+T220|Amortisationsdauer
+T221|Abschreibung
+T222|Innenfinanzierung
+T223|Gewinn
+T224|Absatz
+T225|Nettopreis
+T226|Umsatzsteuer
+T227|Selbstkosten
+T228|Kundenskonto
+T229|Relative Häufigkeit
+T230|Soll-Ist-Vergleich
+T231|Produktivität
+T232|Wirtschaftlichkeit
+T233|Forecast
+T234|Retourenquote
+T235|Virtualisierung
+T236|RAID 5
+T237|USV
+T238|RPO
+T239|Container
+T240|RAID 0
+T241|Routine
+T242|Projekt
+T243|Magisches Dreieck
+T244|SMART
+T245|Meilenstein
+T246|Stakeholder
+T247|Crashing
+T248|Kritischer Pfad
+T249|Parallelisierung
+T250|Gesamtpuffer
+T251|Vorgänger
+T252|Gantt-Diagramm
+T253|Agilität
+T254|Wasserfallmodell
+T255|Scrum Master
+T256|Sprint Review
+T257|Daily Scrum
+T258|WIP-Limit
+T259|Testabdeckung
+T260|Negativtest
+T261|Regressionstest
+T262|Fehlerbericht
+T263|Black Box Test
+T264|Abnahmetest
+T265|Präsentation
+T266|Zielgruppenanalyse
+T267|Projektdokumentation
+T268|Lessons Learned
+T269|Benutzerhandbuch
+T270|Projektabgrenzung
+T271|Weisungsrecht
+T272|Berufsschule
+T273|Probezeit
+T274|Ausbildender
+T275|Ausbildungsnachweis
+T276|Arbeitsvertrag
+T277|Unfallversicherung
+T278|Unfallversicherung
+T279|Betriebsrat
+T280|Betriebsrat
+T281|Tarifautonomie
+T282|Ruhepause
+T283|Polypol
+T284|Angebotsüberhang
+T285|Inflation
+T286|Deflation
+T287|Oligopol
+T288|BIP
+T289|GmbH
+T290|Maximalprinzip
+T291|Minimalprinzip
+T292|Matrixorganisation
+T293|Zielharmonie
+T294|Genossenschaft
+T295|Unterweisung
+T296|Barrierefreiheit
+T297|Abfallhierarchie
+T298|Interessenkonflikt
+T299|Mediation
+T300|Gefährdungsbeurteilung
+U001|Rollout
+U002|Barrierefreiheit
+U003|Druckserver
+U004|Wissensdatenbank
+U005|Einweisung
+U006|IPv6
+U007|DNS
+U009|Restore
+U010|Datenpanne
+U012|Anwendungsfall
+U013|Muss-Kriterium
+U014|Durchlaufzeit
+U015|Paralleles Gateway
+U016|Idempotenz
+U018|HAVING
+U020|Datentyp
+U021|API-Dokumentation
+U022|Repräsentativität
+U023|Kennzahl
+U024|Deckungsbeitrag
+U025|Recall
+U026|Qualitative Forschung
+U027|Kundenakquisitionskosten
+U028|Roadmap
+U029|Wareneingangsprüfung
+U030|Rügepflicht
+U031|Gewährleistung
+U034|Meldebestand
+U035|Bilanzverkürzung
+U036|Deckungsbeitrag
+U037|Finanzierung
+U039|Kalkulationsfaktor
+U040|Abweichung
+U041|Least Privilege
+U042|Verfügbarkeit
+U044|Personentag
+U045|Change Request
+U046|Rollback
+U050|Ruhepause
+U051|Wegeunfall
+U052|Mitbestimmungsrecht
+U053|Gleichgewichtspreis
+U054|Zielkonflikt
+U055|Arbeitsschutz
+U056|Refurbishing
+U058|Elektrische Arbeit
+U061|Prozentpunkt
+U063|Kostenplan
+U064|Zielkonflikt
+U065|Incident
+U066|Change Request
+U067|Kommunikationsplan
+U068|Einweisung
+U069|Monitoring
+U070|Mandantentrennung
+U071|Notfallplan
+U072|Rollback
+U073|Projektziel
+U074|Alternativenvergleich
+U075|Projektantrag
+U076|Freier Puffer
+U077|Product Backlog
+U078|Änderungshistorie
+U079|Migration
+U080|Soll-Ist-Vergleich
+U081|Zielgruppenanalyse
+U082|Fachgespräch
+U083|Projektdokumentation
+U084|Fachgespräch
+U085|Berufsausbildungsvertrag
+U087|Geschäftsführer (GmbH)
+U088|TCO
+V00A|Kritischer Pfad
+V00B|Gesamtpuffer
+V01A|Verzweigung
+V01B|Schleife
+V02A|Bandbreite
+V02B|Auslastung
+V03A|Elektrische Arbeit
+V03B|Elektrische Arbeit
+V04A|SLA
+V04B|Lösungszeit
+V05A|Broadcastadresse
+V05B|Hostanteil
+V06A|Liegezeit
+V06B|Durchlaufzeit
+V07B|Mittelwert
+V08A|Wirtschaftlichkeit
+V08B|Amortisationsdauer
+V09A|Kurzfristige Preisuntergrenze
+V09B|Kurzfristige Preisuntergrenze
+V10A|Kostenstelle
+V11A|Skonto
+V11B|Bezugspreis
+V12A|RPO
+V12B|RTO
+V13A|Sales Funnel
+V13B|Conversion Rate
+V14A|Fremdschlüssel
+V15A|Methode
+V15B|Sichtbarkeit
+V17A|WHERE
+V17B|LIMIT
+V18A|COUNT
+V18B|AVG
+V19B|Paralleles Gateway
+V20A|Parallelisierung
+V20B|Aufwandsschätzung
+W01-T0|Betrieblicher Ausbildungsplan
+W01-T2|Duales System
+W01-T3|Ausbildungsnachweis
+W02-T0|JAV
+W02-T2|Betriebsvereinbarung
+W02-T3|Unfallversicherung
+W03-T0|Nachfrageüberhang
+W03-T2|Inflation
+W03-T3|Rezession
+W04-T0|Zielharmonie
+W04-T2|Minimalprinzip
+W04-T3|Mehrliniensystem
+W05-T0|Barrierefreiheit
+W05-T2|Ergonomie
+W05-T3|Interessenkonflikt
+W10|Nachhaltigkeit
+W11|Gleichgewichtspreis
+W13|Reales BIP
+W15|Frühindikator
+W16|Tarifvertrag
+W17|Magisches Viereck
+W18|Reallohn
+W19|Nachhaltigkeit
+Z01A|Priorität
+Z01B|Ticket
+Z02A|Inkrementelle Sicherung
+Z02B|Inkrementelle Sicherung
+Z03A|Auslastung
+Z03B|Prozentpunkt
+Z04A|Schreibtischtest
+Z04B|Schreibtischtest
+Z05A|Muss-Kriterium
+Z05B|Bezugspreis
+Z06A|Erstlösungsquote
+Z06B|Erstlösungsquote
+Z07B|n zu m
+Z08B|RPO
+Z09A|DMZ
+Z09B|Negativtest
+Z10A|Relative Häufigkeit
+Z10B|Datenqualität
+Z11A|AVG
+Z11B|COUNT
+Z12A|Marge
+Z12B|Deckungsbeitrag
+Z13A|Conversion Rate
+Z13B|Conversion Rate
+Z15A|Akzeptanzkriterium
+Z15B|Testfall
+Z16A|Kritischer Pfad
+Z16B|Gesamtpuffer
+Z17B|Bilanz
+Z18A|Gewinnschwelle
+Z18B|Gewinn
+Z19A|Verbraucherpreisindex
+Z19B|Verbraucherpreisindex
+Z20A|Zielkonflikt
+Z20B|Zielkonflikt
+Z21A|Fachgespräch
+Z21B|Stichprobe
+Z22A|Datenminimierung
+Z22B|Rechtsgrundlage

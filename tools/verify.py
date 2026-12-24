@@ -70,14 +70,20 @@ def tripled_until(limit):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5592
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5736
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
     # Levels 4 and 5 exist so that deep endless runs and the level filter find analysis and evaluation tasks.
     levels = Counter(r[9] for r in rows)
     assert set(levels) == {1, 2, 3, 4, 5} and levels[4] >= 40 and levels[5] >= 10, levels
-    assert Counter(row[10] for row in rows) == dict(single=3149, multi=645, term=423, number=473, text=602, truth=300)
+    assert Counter(row[10] for row in rows) == dict(single=3282, multi=646, term=423, number=482, text=603, truth=300)
+    # Every task names the glossary terms it asks for. The app shows their number instead of the number of tasks.
+    concepts = {r[7] for r in rows if '-G' in r[0]}
+    bundles = {r[0]: json.loads(r[14])['terms'] for r in rows}
+    assert len(concepts) == 2122 == len({terms[0] for terms in bundles.values()})
+    assert all(terms and set(terms) <= concepts and len(terms) == len(set(terms)) for terms in bundles.values())
+    assert all(r[7] in bundles[r[0]] for r in rows if r[7] in concepts)
     # A lean catalog: retired duplicates stay out, and no code shares a family with a calculation case.
     retired = dict(line.split('|', 1) for line in (root/'tools/retired.txt').read_text(encoding='utf8').splitlines()
                    if line.strip() and not line.startswith('#'))
@@ -96,7 +102,7 @@ def check(rows):
                         for f, codes in families.items() if re.fullmatch(r'[A-Z]\d\d\.\d+', f)}
     # Terms after the twelve core terms of a module complete the glossary with one recognition task each.
     glossary = {f for f in concept_families if int(f.split('.')[1]) >= 12}
-    assert len(glossary) == 1403 and all(concept_families.pop(f) == ['G'] for f in glossary)
+    assert len(glossary) == 1522 and all(concept_families.pop(f) == ['G'] for f in glossary)
     assert len(concept_families) == 600
     for f, kinds in concept_families.items():
         core = [k for k in kinds if k != 'Y']
@@ -258,7 +264,7 @@ def check(rows):
     # Tasks that close gaps against the training regulations: every option explains itself,
     # and each number is recomputed here from the premises in the prompt.
     syllabus=[r for r in rows if re.fullmatch(r'L\d{3}', r[0])]
-    assert len(syllabus)==640 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
+    assert len(syllabus)==665 and {r[5] for r in syllabus}=={'AP1','AP2','Projekt','WiSo'}
     for row in syllabus:
         meta=json.loads(row[14])
         if row[10] in ('single','multi'):
@@ -295,6 +301,8 @@ def check(rows):
         'L609':24/6*5,'L613':3000*(.146+.029)/2,'L614':min(9000,8850)*.093,'L615':100*14.60,
         'L619':(1-1/1.25)*100,'L620':next(p for p,(d,s) in {10:(90,20),20:(60,60),30:(30,100)}.items() if d==s),
         'L621':90-20,'L622':2.7/45*100,'L627':4000+(46000-4000-2000)/2,'L628':1.5/50*100,'L629':12000/4,
+        'L641':230*2,'L642':12/48,'L646':.9*.8*.95*100,'L651':30/40*100,'L652':(300-20+45)*12,
+        'L656':2000*(1-.3),'L657':6000*300/(300+100+200),'L658':660/1.10,'L662':1250*2.40,
     }
     found={r[0]:float(r[12]) for r in syllabus if r[10]=='number'}
     assert found.keys()==syllabus_numbers.keys()

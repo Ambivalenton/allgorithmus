@@ -83,14 +83,20 @@ private val light @Composable get()=Night.luminance()>.5f
     val marks=vm.state.marks
     val now=remember(mind) { System.currentTimeMillis() }
     val pool=remember(mind,f,marks) { f.pool(mind,marks) }
-    val total=pool.size
+    val total=remember(pool,f.mode) { if(f.mode==Mode.CASE)pool.size else pool.bundles() }
+    // A round never asks for an answer twice, so a small selection makes a shorter round.
+    val length=remember(pool,f.count) {
+        val showers=pool.count { it.kind==Kind.RUSH }
+        val n=if(showers==0)0 else min((f.count/5).coerceAtLeast(1),showers)
+        if(showers==pool.size)min(f.count,showers) else n+min((f.count-n).coerceAtLeast(0),Dealer(pool.filter { it.kind!=Kind.RUSH }).size)
+    }
     val counts=remember(mind,f,marks) {
-        f.copy(subjects=emptySet(),modules=emptySet(),topics=emptySet(),focus=null).pool(mind,marks).groupingBy { it.module }.eachCount()
+        f.copy(subjects=emptySet(),modules=emptySet(),topics=emptySet(),focus=null).pool(mind,marks).groupBy({ it.module },{ it.bundle }).mapValues { it.value.toSet() }
     }
     val modes=remember(mind,f,marks) {
         Mode.entries.associateWith { m->
             val rows=f.copy(mode=m,file="").pool(mind,marks)
-            if(m==Mode.CASE)rows.distinctBy { it.family }.size else rows.size
+            if(m==Mode.CASE)rows.distinctBy { it.family }.size else rows.bundles()
         }
     }
     val tree=remember(mind) { mind.atlas(now) }
@@ -99,7 +105,7 @@ private val light @Composable get()=Night.luminance()>.5f
     val dossiers=remember(mind,f,marks) { if(f.mode==Mode.CASE)f.copy(file="").pool(mind,marks).groupBy { it.family } else emptyMap() }
     val arcade=f.games.arcade && f.mode!=Mode.CASE
     val startLabel=if(arcade)(f.games.single?.title ?: "Minispiele")+" starten · ${minOf(f.count,f.games.cap)}"
-        else if(f.mode!=Mode.CASE)"Quiz starten · ${minOf(f.count,total)}"+if(f.games==Games.MIXED)" + "+counted(maxOf(1,minOf(f.count,total)/4),"Spiel","Spiele") else ""
+        else if(f.mode!=Mode.CASE)"Quiz starten · $length"+if(f.games==Games.MIXED)" + "+counted(maxOf(1,length/4),"Spiel","Spiele") else ""
         else dossiers[f.file]?.let { "Fallakte starten · ${it.roundSize(f.count)}" } ?: "Fallakte starten"
     var sheet by rememberSaveable { mutableIntStateOf(-1) }
     var order by rememberSaveable { mutableStateOf(Order.NEED) }
@@ -302,7 +308,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
 }
 
 /** Subjects as planets with a memory ring; each opens into its learning modules. */
-@Composable private fun Atlas(tree:List<Branch>,counts:Map<String,Int>,f:Filter,order:Order,opened:String,
+@Composable private fun Atlas(tree:List<Branch>,counts:Map<String,Set<String>>,f:Filter,order:Order,opened:String,
                               setOrder:(Order)->Unit,open:(String)->Unit,tune:(Filter)->Unit) {
     val fx=LocalSound.current
     val sorted=when(order) {
@@ -338,7 +344,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
     }
 }
 
-@Composable private fun BranchRow(b:Branch,counts:Map<String,Int>,f:Filter,open:Boolean,order:Order,expand:()->Unit,tune:(Filter)->Unit) {
+@Composable private fun BranchRow(b:Branch,counts:Map<String,Set<String>>,f:Filter,open:Boolean,order:Order,expand:()->Unit,tune:(Filter)->Unit) {
     val fx=LocalSound.current
     val tone=subjectTone(b.subject)
     val state=when {
@@ -346,7 +352,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
         b.modules.any { it.module in f.modules }->ToggleableState.Indeterminate
         else->ToggleableState.Off
     }
-    val count=b.modules.sumOf { counts[it.module] ?: 0 }
+    val count=b.modules.flatMapTo(hashSetOf()) { counts[it.module].orEmpty() }.size
     val shape=RoundedCornerShape(22.dp)
     val turn by animateFloatAsState(if(open)180f else 0f,spring(.7f,400f),label="Fachpfeil")
     Column(Modifier.fillMaxWidth().clip(shape).background(GlassFill)
@@ -358,7 +364,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
             Orb(b.subject,b.index,b.mastery,Modifier.size(46.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
                 Title(b.subject,16)
-                Text(counted(b.modules.size,"Modul","Module")+" · "+counted(count,"Frage","Fragen"),color=Haze,fontSize=12.sp,fontFamily=Prose,maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text(counted(b.modules.size,"Modul","Module")+" · "+counted(count,"Begriff","Begriffe"),color=Haze,fontSize=12.sp,fontFamily=Prose,maxLines=1,overflow=TextOverflow.Ellipsis)
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     MasteryBar(b.mastery,tone,Modifier.weight(1f))
                     Text("${(b.mastery.share*100).roundToInt()} % sicher",color=Haze,style=digits,fontSize=11.sp,maxLines=1)
@@ -376,7 +382,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
             Column(Modifier.padding(start=10.dp,end=6.dp,bottom=10.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 for(leaf in leaves) {
                     val on=b.subject in f.subjects || leaf.module in f.modules
-                    LeafRow(leaf,counts[leaf.module] ?: 0,on,tone) { tune(f.toggle(b,leaf.module)) }
+                    LeafRow(leaf,counts[leaf.module].orEmpty().size,on,tone) { tune(f.toggle(b,leaf.module)) }
                 }
             }
         }
@@ -486,7 +492,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
     }
 }
 
-@Composable private fun FilterSheet(vm:Cabin,section:Int,dossiers:Map<String,List<Exercise>>,total:Int,tree:List<Branch>,counts:Map<String,Int>,
+@Composable private fun FilterSheet(vm:Cabin,section:Int,dossiers:Map<String,List<Exercise>>,total:Int,tree:List<Branch>,counts:Map<String,Set<String>>,
                                     order:Order,opened:String,setOrder:(Order)->Unit,open:(String)->Unit,close:()->Unit) {
     val f=vm.filter
     val bank=vm.mind.bank
@@ -572,7 +578,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
                     }
                 }
             }
-            if(section<4)Action("Fertig · "+counted(total,"Frage","Fragen"),icon=5,click=close)
+            if(section<4)Action("Fertig · "+counted(total,if(f.mode==Mode.CASE)"Frage" else "Begriff",if(f.mode==Mode.CASE)"Fragen" else "Begriffe"),icon=5,click=close)
         }
     }
 }

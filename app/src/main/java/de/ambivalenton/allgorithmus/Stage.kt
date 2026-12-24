@@ -763,6 +763,9 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
     val vessel=remember { Vessel() }
     val works=remember { Clockwork(.4f+v.wake*TURNS) }
     val lean=rememberLean()
+    val hands=rememberHands()
+    val board=remember { Scoreboard() }
+    val tally=rememberTally("${v.id}:${v.placeKey(f)}",f.won)
     // A goal left far behind: once the world is full, it puts on sunglasses.
     val cool=remember { Animatable(0f) }
     LaunchedEffect(calm) { if(v.dazzling) { if(calm)cool.snapTo(1f) else { delay(2600);cool.animateTo(1f,spring(.55f,90f)) } } }
@@ -780,37 +783,50 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
         if(!calm)snapshotFlow { filling.pour.value>0f && filling.pour.value<1f }.collect { actor.send.animateTo(if(it)1f else 0f,tween(260)) }
     }
     val what=(arena?.name ?: rivalOf(rival)?.name ?: f.stop.title)
-    Canvas(modifier.semantics { contentDescription=if(f.won)"$what leuchtet in allen Farben" else "$what ist noch nicht ganz bunt" }) {
+    Canvas(modifier.semantics { contentDescription=if(f.won)"$what leuchtet in allen Farben, ${number(f.score)} von ${number(f.target)} Punkten" else "$what ist noch nicht ganz bunt, ${number(f.score)} von ${number(f.target)} Punkten" }) {
         val t=clock.value
         filling.flood.advance(t,lean.value,abs(filling.level.velocity).coerceAtMost(1f))
         val mood=if(f.won)Mood.CHEER else Mood.WORRY
-        val r=min(size.height*.36f,size.width*.27f)
-        val o=Offset(size.width/2,size.height-r*1.12f)
+        if(tally.cheering && tally.since.isNaN())tally.since=t
+        val age=if(tally.since.isNaN())-1f else t-tally.since
+        // The points stand on the world as they did during the landing, the goal below them.
+        fun score(o:Offset,r:Float,works:Boolean) {
+            val shown=f.score*tally.count.value
+            scoreOnBall(hands,board,o,r,worldly(shown),worldly(f.target),(shown/f.target.coerceAtLeast(1.0)).toFloat(),works,tally.hop.value,if(calm)0f else t)
+        }
+        val r=min(size.height*.36f,size.width*.31f)
+        val o=Offset(size.width/2,size.height*.6f)
         if(!star) {
+            if(f.won)triumph(o,r,colors,tally.light.value,age,t,v.fights+7,calm)
             if(kind==Stop.BIG)giantStage(v,arena,kind,tone,o,r,actor,mood,t,false,filling,vessel,colors,0f)
             else groundStage(v,arena,kind,tone,o,r,actor,mood,t,false,filling,vessel,colors,0f)
-            sunglasses(o,r,cool.value)
+            // Pushed up on the forehead, so the points stay free.
+            sunglasses(o-Offset(0f,r*.72f),r*.56f,cool.value)
+            score(o,r,false)
             return@Canvas
         }
-        val c=Offset(size.width*.56f,size.height*.54f)
-        val s=min(size.height*.33f,size.width*.22f)
+        val c=Offset(size.width*.5f,size.height*.52f)
+        val s=min(size.height*.32f,size.width*.29f)
+        val ball=s*(if(rival==SINGULARITY_ID).7f else .92f)
+        if(f.won)triumph(c,ball,colors,tally.light.value,age,t,v.fights+7,calm)
         // The planets of the system, all in colour, on one wide ring around their star.
         fun planets(front:Boolean) {
             for((i,b) in v.here.bodies.withIndex()) {
                 val a=t*.22f+i*2f*PI.toFloat()/v.here.bodies.size
                 if((sin(a)>=0f)!=front)continue
-                val p=c+Offset(cos(a)*size.width*.38f,sin(a)*s*(if(front)1.02f else .62f))
+                val p=c+Offset(cos(a)*size.width*.42f,sin(a)*s*(if(front)1.3f else .9f))
                 val l=(c-p)/(c-p).getDistance().coerceAtLeast(1f)
                 world(p,s*(.15f+.09f*b.size)*(1f+.15f*sin(a)),b.kind,b.subject.color,l,b.rings,t/40f,b.grain,v.tintOf(b.index),t,vessel)
             }
         }
         planets(false)
         if(nova)giant(c,s*.9f,t,core=false)
-        sunAt(v,rival,c,s*(if(rival==SINGULARITY_ID).7f else .92f),t,filling,vessel,colors,works,.62f)
+        sunAt(v,rival,c,ball,t,filling,vessel,colors,works,.62f)
         planets(true)
-        val figure=s*.8f
-        val centre=Offset(size.width*.15f+sin(t*.37f)*size.width*.015f,size.height*.34f+sin(t*.53f+1f)*size.height*.03f)
-        afloat(v,actor,mood,t,false,Offset(size.width*.09f,size.height*.8f),centre,figure)
+        score(c,ball,true)
+        val figure=s*.72f
+        val centre=Offset(size.width*.14f+sin(t*.37f)*size.width*.015f,size.height*.2f+sin(t*.53f+1f)*size.height*.03f)
+        afloat(v,actor,mood,t,false,Offset(size.width*.1f,size.height*.82f),centre,figure)
         val p=filling.pour.value
         if(p>0f)drop(centre-Offset(0f,figure*.6f),c-Offset(s*.2f,s*.74f),Offset(c.x,c.y+s*min(.9f,1.02f-2.2f*filling.level.value)),p,s*.14f,colors,t)
     }

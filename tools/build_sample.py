@@ -13,6 +13,7 @@ from figures import add_figures, add_diagrams
 from exam_practice import add_exam_practice
 from dossiers import add_dossiers
 from glossary import add_glossary
+from bundles import add_bundles
 from syllabus import add_syllabus
 from wording import load_scenarios, term_feedback
 from variants import add_variants
@@ -308,6 +309,7 @@ def build(target):
         add_words(db, units)
         added = (add_exam_practice(add, units) + add_dossiers(add, units) + add_syllabus(add, units)
                  + add_glossary(add, units, labels))
+        add_bundles(db)
         assert dropped == retired.keys(), retired.keys() - dropped
         assert not feedback, sorted(feedback)
         assert len(units)==50 and formats == Counter(single=1211, multi=611, text=512, term=412, number=299, truth=300) + added, formats

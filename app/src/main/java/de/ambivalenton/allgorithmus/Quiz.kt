@@ -128,7 +128,7 @@ import kotlin.math.roundToInt
                 }
                 Tile(pad=14) { ReminderSettings() }
                 AboutAllgorithmus()
-                Label("Allgorithmus ${androidx.compose.ui.res.stringResource(R.string.release_name)}  ·  ${mind.bank.size} Aufgaben")
+                Label("Allgorithmus ${androidx.compose.ui.res.stringResource(R.string.release_name)}  ·  ${remember(mind) { mind.bank.bundles() }} Begriffe")
             }
             }
           }

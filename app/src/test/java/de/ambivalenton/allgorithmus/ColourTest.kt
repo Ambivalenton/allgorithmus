@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -263,7 +265,7 @@ class ColourTest {
             "Stern" to flight(-1,3,1.1,Phase.RESULT),"Supernova" to flight(-1,5,1.1,Phase.RESULT,true))) {
             ui.runOnUiThread { ui.activity.setContent {
                 val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
-                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(look,true) { Box(Modifier.fillMaxSize().background(Night)) { Debrief(cabin,v) } } }
+                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(look,true) { Box(Modifier.fillMaxSize().background(Night)) { key(v) { Debrief(cabin,v) } } } }
             } }
             ui.waitForIdle()
             ui.onNodeWithText("Weiter").assertExists()
@@ -272,6 +274,53 @@ class ColourTest {
     }
     @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun theWorldShowsWhatItWonBack()=debrief("Danach",Look.DARK)
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theWorldShowsWhatItWonBackOnASmallScreen()=debrief("Danach-klein",Look.LIGHT)
+
+    /** In motion: the points climb, the goal is passed and the sky fills with colour. */
+    @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun aWinIsCelebrated() {
+        val cabin=androidx.lifecycle.ViewModelProvider(ui.activity)[Cabin::class.java]
+        for((what,v) in listOf("Sieg" to flight(0,-1,1.2,Phase.RESULT,look="fest"),"Verlust" to flight(1,-1,.46,Phase.RESULT,look="fest"))) {
+            ui.mainClock.autoAdvance=false
+            ui.runOnUiThread { ui.activity.setContent {
+                val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Box(Modifier.fillMaxSize().background(Night)) { key(v) { Debrief(cabin,v) } } } }
+            } }
+            for((i,step) in listOf(1300L,900L,500L,900L,2600L).withIndex()) {
+                ui.mainClock.advanceTimeBy(step)
+                ui.onNodeWithText("Weiter").assertIsDisplayed()
+                ui.runOnUiThread { File(File("build/screens").also { it.mkdirs() },"Feier-$what-$i.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+            }
+            ui.mainClock.autoAdvance=true
+        }
+    }
+
+    /** The caption of a new target fades in once: it never shows up in full before the reticle has left. */
+    @Test fun theCaptionOfANewTargetComesOnce() {
+        val sky=(1..200).firstNotNullOf { seed->starSystem(seed,1).takeIf { it.bodies.map { b->b.subject }.distinct().size==it.bodies.size && it.bodies.size>1 } }
+        val chosen=mutableStateOf(0)
+        // Grey worlds carry no pure colour, so only the caption is written in the tone of its subject.
+        val tone=sky.bodies[1].subject.color.toArgb()
+        fun ink():Int { var n=0;val p=picture();val row=IntArray(p.width);for(y in 0 until p.height){ p.getPixels(row,0,p.width,0,y,p.width,1);n+=row.count { it==tone } };return n }
+        var first=-1
+        ui.mainClock.autoAdvance=false
+        ui.runOnUiThread { ui.activity.setContent {
+            val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Box(Modifier.fillMaxSize().background(Night)) {
+                Orrery(sky,emptyList(),chosen.value,false,{},Modifier.fillMaxSize())
+                // What a phone draws between the new target and the start of its animation.
+                val now=chosen.value
+                androidx.compose.runtime.SideEffect { if(now==1 && first<0)first=ink() }
+            } } }
+        } }
+        fun look():Int { var n=0;ui.runOnUiThread { n=ink() };return n }
+        ui.mainClock.advanceTimeBy(1500)
+        val before=look()
+        ui.runOnUiThread { chosen.value=1 }
+        val seen=List(50) { ui.mainClock.advanceTimeByFrame();look()-before }
+        ui.mainClock.autoAdvance=true
+        check(first>=0 && first-before<=2) { "Beschriftung blitzt auf: $before, $first" }
+        check(seen.take(12).all { it<=2 }) { "Beschriftung kommt zu früh: $seen" }
+        check(seen.last()>20) { "Beschriftung fehlt: $seen" }
+    }
 
     /** In the light theme the numbers on a world stay readable. */
     @Test fun lightSkiesKeepTheNumbersReadable() {

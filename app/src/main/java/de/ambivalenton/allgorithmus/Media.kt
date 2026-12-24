@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -52,6 +54,8 @@ import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /*
  * Modules look like real storage media. The family decides the medium, so a glance at the rail shows what a module
@@ -213,17 +217,22 @@ internal fun mediumColors(tint:Color):List<Color> {
 /** Pale metal for plugs and shutters, tinted by rarity. */
 private fun metal(c:Color)=Brush.verticalGradient(listOf(lerp(Color(0xffe9edf5),c,.18f).copy(.62f),lerp(Color(0xff9aa3b5),c,.12f).copy(.5f)))
 
-/** The printed parts of a medium: contacts, plugs, shutters, holes and the dark label field the name sits on. */
+/** The printed parts of a medium: contacts, plugs, shutters, holes and the sunken label field the number is set into. */
 private fun DrawScope.details(m:Medium,w:Float,h:Float,c:List<Color>,e:Float,shade:Float) {
     val u=1.dp.toPx()
-    val field=Color(0xff0a0e1a).copy(shade)
-    val edge=Color.White.copy(.1f)
+    val field=lerp(Color(0xff0a0e1a),c[0],.16f).copy(shade)
+    // The field is pressed into the body: shadow falls in from its upper edge, light catches the lower one.
+    val fall=listOf(Color.Black.copy(.42f),Color.Transparent)
+    val edge=listOf(Color.Black.copy(.55f),lerp(c[0],Color.White,.4f).copy(.42f))
     val gold=lerp(c[1],Color.White,.55f).copy(.32f+.12f*e)
     fun sticker() {
         val l=m.label
         val r=CornerRadius(3.5f*u)
-        drawRoundRect(field,Offset(l.left*w,l.top*h),Size(l.width*w,l.height*h),r)
-        drawRoundRect(edge,Offset(l.left*w,l.top*h),Size(l.width*w,l.height*h),r,style=Stroke(.8f*u))
+        val at=Offset(l.left*w,l.top*h)
+        val area=Size(l.width*w,l.height*h)
+        drawRoundRect(field,at,area,r)
+        drawRoundRect(Brush.verticalGradient(fall,at.y,at.y+7*u),at,area,r)
+        drawRoundRect(Brush.verticalGradient(edge,at.y,at.y+area.height),at,area,r,style=Stroke(.9f*u))
     }
     fun contacts(count:Int,from:Float,to:Float,top:Float,tall:Float) {
         val step=(to-from)*w/count
@@ -240,7 +249,8 @@ private fun DrawScope.details(m:Medium,w:Float,h:Float,c:List<Color>,e:Float,sha
             // The label fills the middle, as on a record, so the number stands large in the centre. Fine grooves run round it.
             for(k in 0 until 3)drawCircle(Color.White.copy(.09f),w*(.4f+.03f*k),o,style=Stroke(.6f*u))
             drawCircle(field,w*.365f,o)
-            drawCircle(Color.White.copy(.2f),w*.365f,o,style=Stroke(.8f*u))
+            drawCircle(Brush.verticalGradient(fall,o.y-w*.365f,o.y-w*.365f+9*u),w*.365f,o)
+            drawCircle(Brush.verticalGradient(edge,o.y-w*.365f,o.y+w*.365f),w*.365f,o,style=Stroke(.9f*u))
         }
         Medium.STICK->{
             val pw=.55f*w;val px=(w-pw)/2;val ph=.21f*h
@@ -442,7 +452,7 @@ private fun DrawScope.rimLight(o:Contour,edition:Edition,upgrades:Long,c:List<Co
  * Draws a medium behind the content: a faint glow, the liquid outline filled with slow light in the family colours,
  * its printed details, a light that follows the finger, a ripple from the touch and a luminous rim.
  */
-private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,rarity:Rarity,edition:Edition,upgrades:Long,seed:Int,liquid:Liquid):Modifier=composed {
+private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,rarity:Rarity,edition:Edition,upgrades:Long,seed:Int,liquid:Liquid,buff:()->Float):Modifier=composed {
     val clock=LocalNebula.current
     // A reroll can replace a USB drive by a microSD at exactly the same measured size.
     val skin=remember(m,androidx.compose.ui.platform.LocalDensity.current.density) { Skin() }
@@ -464,6 +474,12 @@ private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,rarity:Rar
         val grey=Color(0xff6c7180)
         val c=colors.map { lerp(lerp(grey,it,.2f),it,awake) }
         val e=.35f+.65f*awake
+        val blaze=blaze(buff())
+        if(blaze>0f) {
+            val mid=Offset(size.width/2,size.height/2)
+            val r=max(w,h)*(.7f+.2f*blaze)
+            drawCircle(Brush.radialGradient(0f to lerp(c[0],Color.White,.3f).copy(.75f*blaze),.55f to c[0].copy(.4f*blaze),1f to Color.Transparent,center=mid,radius=r),r,mid)
+        }
         for((width,alpha) in listOf(8f to .05f,3.5f to .08f))drawPath(path,c[0].copy(alpha*e*awake),style=Stroke(width*u))
         clipPath(path) {
             val W=size.width;val H=size.height
@@ -479,13 +495,14 @@ private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,rarity:Rar
             }
             if(edition==Edition.NONE)sheen(rarity,c,t,e,seed) else surface(edition,c,t,e,seed)
             translate(left,top) { details(m,w,h,c,e,when {
-                // The dark label steps back where the finish behind it is dark enough to carry the sign.
-                edition==Edition.CHROME->.46f
-                edition!=Edition.NONE->.16f
-                rarity==Rarity.COMMON->.58f
-                else->.4f
+                // The number has the colour of the body, so the field has to be clearly darker. It steps back where the finish is dark itself.
+                edition==Edition.CHROME->.7f
+                edition!=Edition.NONE->.5f
+                rarity==Rarity.COMMON->.6f
+                else->.62f
             }) }
             drawRect(Brush.verticalGradient(listOf(Color.White.copy(.12f),Color.Transparent),0f,H*.28f))
+            if(blaze>0f)drawRect(Brush.verticalGradient(listOf(lerp(c[0],Color.White,.4f).copy(.06f*blaze),lerp(c[0],Color.White,.4f).copy(.42f*blaze))),blendMode=BlendMode.Screen)
             // A soft light gathers where the finger rests.
             val touch=liquid.touch.value
             if(touch>0f) {
@@ -508,6 +525,7 @@ private fun Modifier.medium(m:Medium,colors:List<Color>,ready:Boolean,rarity:Rar
             Offset(size.width*(.5f+.5f*sin(t*.25f)),0f),Offset(size.width*(.5f-.5f*sin(t*.25f)),size.height))
         drawPath(path,rim,style=Stroke(1.2f*u))
         rimLight(contour,edition,upgrades,c,t,e,seed)
+        if(blaze>0f)drawPath(path,lerp(c[0],Color.White,.7f).copy(blaze),style=Stroke(2.4f*u))
     }
 }
 
@@ -534,21 +552,91 @@ internal fun DrawScope.arcText(measurer:androidx.compose.ui.text.TextMeasurer,te
     }
 }
 
-/** The ink of a number: blue for colour, red for the multiplier, gold for Funken, as in the formula of the points. */
-private fun ink(m:Measure)=when(m) {
-    Measure.COLOUR->Color(0xff8fd0ff)
-    Measure.MULT,Measure.FACTOR->Color(0xffffa3a8)
-    Measure.SPARK->Color(0xffffd98a)
-    else->Color(0xffeef1f8)
+/** How brightly a module blazes at the moment [p] of its buff: up at once, down slowly. */
+private fun blaze(p:Float)=if(p<=0f || p>=1f)0f else smoothstep(0f,.14f,p)*(1f-smoothstep(.55f,1f,p))
+
+/**
+ * The arrows of a buff: a column of wide chevrons climbs through the module and out at the top, small ones run along
+ * on both sides. With reduced motion three of them only fade in and out.
+ */
+private fun DrawScope.chevrons(p:Float,tint:Color,m:Medium,calm:Boolean) {
+    val u=1.dp.toPx()
+    val w=m.body.first*u
+    val h=m.body.second*u
+    val low=(size.height+h)/2
+    val light=lerp(tint,Color.White,.75f)
+    val arrow=Path()
+    fun one(x:Float,y:Float,half:Float,a:Float) {
+        if(a<=0f)return
+        arrow.rewind()
+        arrow.moveTo(x-half,y+half*.62f);arrow.lineTo(x,y);arrow.lineTo(x+half,y+half*.62f)
+        val cap=androidx.compose.ui.graphics.StrokeCap.Round
+        val join=androidx.compose.ui.graphics.StrokeJoin.Round
+        val thick=max(2.2f*u,half*.3f)
+        // A dark seam keeps the arrows readable on a pale module.
+        drawPath(arrow,Color(0xff0a0e1a).copy(.6f*a),style=Stroke(thick+2.6f*u,cap=cap,join=join))
+        drawPath(arrow,light.copy(a),style=Stroke(thick,cap=cap,join=join))
+    }
+    if(calm) {
+        for(k in 0 until 3)one(size.width/2,low-h*(.28f+.24f*k),w*.27f,blaze(p))
+        return
+    }
+    fun column(count:Int,x:Float,half:Float,delay:Float,strength:Float) {
+        for(k in 0 until count) {
+            val q=(p-delay-k*.56f/count)/.4f
+            if(q<=0f || q>=1f)continue
+            one(x,low-7*u-(h+8*u)*q*(.7f+.3f*q),half*(.82f+.18f*q),strength*smoothstep(0f,.18f,q)*(1f-smoothstep(.62f,1f,q)))
+        }
+    }
+    column(5,size.width/2-w*.4f,w*.1f,.05f,.75f)
+    column(5,size.width/2+w*.4f,w*.1f,.02f,.75f)
+    column(8,size.width/2,w*.27f,0f,1f)
 }
+
+/** Modules that climbed a level. Kept outside the screens, so a level gained during a question shows on the table. */
+@androidx.compose.runtime.Stable class Buffs {
+    private var flight=""
+    private val seen=HashMap<Int,Long>()
+    /** The running buffs by module, each from 0 to 1. */
+    internal val running=androidx.compose.runtime.mutableStateMapOf<Int,androidx.compose.animation.core.Animatable<Float,androidx.compose.animation.core.AnimationVector1D>>()
+    /** Which modules rose since the last call. A module seen for the first time has not risen. */
+    internal fun climbed(v:Voyage):List<Int> {
+        if(flight!=v.id){ flight=v.id;seen.clear() }
+        return v.modules.filter { m->(seen.put(m.uid,m.upgrades) ?: m.upgrades)<m.upgrades }.map { it.uid }
+    }
+}
+/** Plays the buff on every module that climbed, once no bubble covers it any more. Belongs above the rail on a screen. */
+@Composable internal fun BuffWatch(buffs:Buffs,v:Voyage) {
+    val bubbles=LocalBubbles.current
+    val fx=LocalSound.current
+    val scope=androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.runtime.LaunchedEffect(v.id,v.modules.map { it.uid to it.upgrades }) {
+        val risen=buffs.climbed(v)
+        if(risen.isNotEmpty())scope.launch {
+            androidx.compose.runtime.snapshotFlow { bubbles?.spec==null }.first { it }
+            fx.cue(Cue.SPARK,haptic=false)
+            fx.tick(.7f,true)
+            for(uid in risen)launch {
+                val run=androidx.compose.animation.core.Animatable(0f)
+                buffs.running[uid]=run
+                try { run.animateTo(1f,androidx.compose.animation.core.tween(1700,easing=androidx.compose.animation.core.LinearEasing)) }
+                finally { if(buffs.running[uid]===run)buffs.running.remove(uid) }
+            }
+        }
+    }
+}
+
 /**
  * The number printed on a medium, as large as its label allows. One number stands above its sign; several stand in
  * rows, each with its sign beside it. Sizes are in dp: the label does not grow with the system font.
+ * The number has the colour of the module and is cut into the label: a dark edge above, a light one below.
  */
-@Composable private fun MediumNumber(readings:List<Reading>,modifier:Modifier=Modifier) {
+@Composable private fun MediumNumber(readings:List<Reading>,color:Color,modifier:Modifier=Modifier) {
     val measurer=rememberTextMeasurer()
     val calm=LocalCalm.current
-    val base=numerals.copy(fontWeight=FontWeight.Bold,shadow=NebulaShadow)
+    val base=numerals.copy(fontWeight=FontWeight.Bold)
+    val bright=lerp(color,Color.White,.68f)
+    val deep=lerp(color,Color.White,.16f)
     // A number that changes swells for a moment, so a growing module is seen to grow.
     val pop=remember { androidx.compose.animation.core.Animatable(0f) }
     val seen=remember { arrayOf(readings) }
@@ -583,16 +671,20 @@ private fun ink(m:Measure)=when(m) {
         var y=(size.height-tall(px))/2
         for((i,t) in rows.withIndex()) {
             val r=readings[i]
-            val tone=ink(r.measure)
             val s=sign(px)
             val beside=!stacked && r.measure.glyph>=0
             val x=(size.width-t.size.width-(if(beside)gap+s else 0f))/2
             // Digits stand on the base line and are about three quarters of the font size tall.
-            drawText(t,tone,Offset(x,y+px*.76f-t.firstBaseline))
+            val at=Offset(x,y+px*.76f-t.firstBaseline)
+            drawText(t,Color.White.copy(.3f),at+Offset(0f,.7f*u))
+            drawText(t,Color.Black.copy(.8f),at-Offset(0f,.7f*u))
+            drawText(t,Brush.verticalGradient(listOf(bright,deep),t.firstBaseline-px*.76f,t.firstBaseline),at)
             if(r.measure.glyph>=0) {
-                val at=if(beside)Offset(x+t.size.width+gap,y+(px*.76f-s)/2) else Offset((size.width-s)/2,y+px*.76f+gap*1.6f)
-                inset(at.x,at.y,size.width-at.x-s,size.height-at.y-s) {
-                    if(r.measure==Measure.SPARK)star(Offset(s/2,s/2),s/2,tone) else sign(r.measure.glyph,tone.copy(.85f))
+                val spot=if(beside)Offset(x+t.size.width+gap,y+(px*.76f-s)/2) else Offset((size.width-s)/2,y+px*.76f+gap*1.6f)
+                for((shift,tone) in listOf(-.6f to Color.Black.copy(.7f),0f to deep))translate(0f,shift*u) {
+                    inset(spot.x,spot.y,size.width-spot.x-s,size.height-spot.y-s) {
+                        if(r.measure==Measure.SPARK)star(Offset(s/2,s/2),s/2,tone) else sign(r.measure.glyph,tone)
+                    }
                 }
             }
             y+=px*1.1f
@@ -603,26 +695,35 @@ private fun ink(m:Measure)=when(m) {
 /**
  * A module as a storage medium. Where a real medium carries its label stands what the module brings right now
  * ([readings]): "+35" with a drop, "×2,5". The family's sign is in the bubble. The full name ("Taschenrechner-Modul")
- * is in the description for TalkBack and in the bubble. [status] is an optional small line.
+ * is in the description for TalkBack and in the bubble. [status] is an optional small line. [buff] runs from 0 to 1
+ * while the module shows that it climbed a level.
  */
 @Composable fun MediumTile(def:ModuleDef,modifier:Modifier=Modifier,off:Boolean=false,edition:Edition=Edition.NONE,
-    status:Pair<String,Color>?=null,upgrades:Long=0,readings:List<Reading> = remember(def) { readings(def) }) {
+    status:String?=null,upgrades:Long=0,readings:List<Reading> = remember(def) { readings(def) },buff:(()->Float)?=null) {
     val m=def.family.medium
     val color=tint(def)
     val colors=remember(color) { mediumColors(color) }
     val liquid=rememberLiquid()
+    val calm=LocalCalm.current
+    val rise=buff ?: { 0f }
+    val print=lerp(color,Color.White,.4f)
     Box(modifier.size(TileWidth,TileHeight).jelly(liquid,.55f).liquidTouch(liquid)
-        .medium(m,colors,!off,def.rarity,edition,upgrades,seedOf(def.key),liquid).graphicsLayer { alpha=if(off).55f else 1f }
-        .semantics { contentDescription=def.label+", "+readings.spoken()+", "+def.rarity.title+(if(edition!=Edition.NONE)", "+edition.title else "")+(if(upgrades>0)", Stufe $upgrades" else "")+(status?.let { ", "+it.first } ?: "") },contentAlignment=Alignment.Center) {
+        .graphicsLayer { val k=if(calm)1f else 1f+.13f*blaze(rise());scaleX=k;scaleY=k }
+        .drawWithContent { drawContent();rise().let { if(it>0f && it<1f)chevrons(it,color,m,calm) } }
+        .medium(m,colors,!off,def.rarity,edition,upgrades,seedOf(def.key),liquid,rise).graphicsLayer { alpha=if(off).55f else 1f }
+        .semantics {
+            // TalkBack reads the new level when the buff plays.
+            if(buff!=null)liveRegion=androidx.compose.ui.semantics.LiveRegionMode.Polite
+            contentDescription=def.label+", "+readings.spoken()+", "+def.rarity.title+(if(edition!=Edition.NONE)", "+edition.title else "")+(if(upgrades>0)", Stufe $upgrades" else "")+(status?.let { ", "+it } ?: "") },contentAlignment=Alignment.Center) {
         val (bw,bh)=m.body
         val l=m.label
         when(m) {
             Medium.DISC->{
-                MediumNumber(readings,Modifier.align(Alignment.Center).size((bw*.64f).dp,(bh*.34f).dp))
+                MediumNumber(readings,color,Modifier.align(Alignment.Center).size((bw*.64f).dp,(bh*.34f).dp))
                 if(status!=null) {
                     val measurer=rememberTextMeasurer()
-                    val small=LocalTextStyle.current.copy(color=status.second,fontFamily=Prose,fontSize=7.5.sp,fontWeight=FontWeight.Medium,shadow=NebulaShadow)
-                    Spacer(Modifier.matchParentSize().drawBehind { arcText(measurer,status.first,small,bw/2*.8f*1.dp.toPx(),false) })
+                    val small=LocalTextStyle.current.copy(color=print,fontFamily=Prose,fontSize=7.5.sp,fontWeight=FontWeight.Medium,shadow=NebulaShadow)
+                    Spacer(Modifier.matchParentSize().drawBehind { arcText(measurer,status,small,bw/2*.8f*1.dp.toPx(),false) })
                 }
             }
             else->{
@@ -632,8 +733,8 @@ private fun ink(m:Measure)=when(m) {
                 val tall=(l.height*bh).dp
                 Column(Modifier.align(Alignment.TopStart).offset(x,y).size(wide,tall),
                     horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
-                    MediumNumber(readings,Modifier.weight(1f).fillMaxWidth().padding(horizontal=1.5.dp,vertical=3.dp))
-                    if(status!=null)Text(status.first,color=status.second,fontSize=7.5.sp,lineHeight=9.sp,maxLines=1,
+                    MediumNumber(readings,color,Modifier.weight(1f).fillMaxWidth().padding(horizontal=1.5.dp,vertical=3.dp))
+                    if(status!=null)Text(status,color=print,fontSize=7.5.sp,lineHeight=9.sp,maxLines=1,
                         style=LocalTextStyle.current.copy(shadow=NebulaShadow),modifier=Modifier.padding(bottom=2.dp))
                 }
             }

@@ -189,14 +189,14 @@ internal fun Mind.report(now:Long,goals:Goals):Report {
     val calm=LocalCalm.current
     val all=report?.mastery ?: Mastery()
     val due=report?.due ?: 0
-    val fresh=all.families-all.sure-all.fading
+    val fresh=all.terms-all.sure-all.fading
     Tile {
-        Title(if(all.sure+all.fading==0)"Dein Gedächtnis" else counted(all.sure,"Thema sitzt","Themen sitzen"),22)
+        Title(if(all.sure+all.fading==0)"Dein Gedächtnis" else counted(all.sure,"Begriff sitzt","Begriffe sitzen"),22)
         val parts=listOf(Triple("sicher",all.sure,Sea),Triple("verblasst",all.fading,Honey),Triple("neu",fresh,Haze))
         Row(Modifier.fillMaxWidth().height(20.dp).clearAndSetSemantics { contentDescription=parts.joinToString { "${it.second} ${it.first}" } },
             horizontalArrangement=Arrangement.spacedBy(3.dp)) {
             parts.filter { it.second>0 }.forEachIndexed { i,(_,n,tone)->
-                val share by animateFloatAsState(n.toFloat().coerceAtLeast(all.families*.04f),if(calm)snap() else spring(.7f,120f),label="Anteil")
+                val share by animateFloatAsState(n.toFloat().coerceAtLeast(all.terms*.04f),if(calm)snap() else spring(.7f,120f),label="Anteil")
                 Box(Modifier.weight(share.coerceAtLeast(.01f)).fillMaxHeight()
                     .nebula(remember(tone) { mediumColors(tone) },true,if(tone==Haze).25f else .85f,veil=.12f,amp=.8.dp,corner=9.dp,glow=false,seed=i*7+5))
             }
