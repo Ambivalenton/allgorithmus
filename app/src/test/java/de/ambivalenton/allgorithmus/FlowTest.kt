@@ -459,20 +459,38 @@ class FlowTest {
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,mood.description))
         }
 
+        /**
+         * The mood lasts 3.6 seconds. Waiting for idle runs as long as the pilot keeps moving, which is random and can
+         * take longer, so the clock goes frame by frame until the table is there.
+         */
+        fun backToTheTable(mood:Mood,name:String) {
+            ui.mainClock.autoAdvance=false
+            try {
+                ui.onNodeWithText("Zurück zum Tisch").performClick()
+                var frames=0
+                while(ui.onAllNodesWithTag("table-pilot").fetchSemanticsNodes().isEmpty()) {
+                    check(frames++<120) { "Der Tisch erscheint nicht" }
+                    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+                    Thread.sleep(5)
+                    ui.mainClock.advanceTimeByFrame()
+                }
+                ui.mainClock.advanceTimeBy(500)
+                checkMood("table-pilot",mood)
+                render(name)
+            } finally { ui.mainClock.autoAdvance=true }
+            settle()
+        }
+
         val (wrong,_)=playShortCard()
         step { answer(wrong,"Keine passende Lösung",emptySet(),true,500L) }
         checkMood("feedback-pilot",Mood.SAD)
-        tap("Zurück zum Tisch")
-        checkMood("table-pilot",Mood.SAD)
-        render("Kartentisch-Enttaeuscht")
+        backToTheTable(Mood.SAD,"Kartentisch-Enttaeuscht")
 
         val (right,question)=playShortCard()
         val written=right.index in right.typed
         step { answer(right,if(written)question.solution else "",if(written)emptySet() else question.right.toSet(),written,500L) }
         checkMood("feedback-pilot",Mood.HAPPY)
-        tap("Zurück zum Tisch")
-        checkMood("table-pilot",Mood.HAPPY)
-        render("Kartentisch-Freude")
+        backToTheTable(Mood.HAPPY,"Kartentisch-Freude")
         check((1..3).map { answerMood(true,false,it) }.distinct().size==3)
         check(answerMood(false,false,2)==Mood.FRUSTRATED)
         check(answerMood(false,true,1)==Mood.FOCUS)
