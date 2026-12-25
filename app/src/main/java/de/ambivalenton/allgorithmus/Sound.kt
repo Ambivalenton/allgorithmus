@@ -26,6 +26,10 @@ enum class Cue(val resource:Int) {
     SOLVED(R.raw.solved), OPEN(R.raw.unfold), CLOSE(R.raw.fold), LINK(R.raw.link)
 }
 
+/** How loud the two tracks of the story are against each other. */
+private const val STORY_MUSIC=.80f
+private const val STORY_EFFECTS=.62f
+
 /** Independent rotations keep a long run of either outcome varied, including across screens. */
 internal class AnswerSounds {
     private val wins=listOf(Cue.HIT_A,Cue.HIT_B,Cue.HIT_C,Cue.HIT_D,Cue.HIT_E,Cue.HIT_F)
@@ -110,7 +114,7 @@ class SoundDeck(private val view:View) {
     private var registered=false
     private val headphones=object:BroadcastReceiver() {
         override fun onReceive(ctx:Context,intent:Intent) {
-            if(intent.action==AudioManager.ACTION_AUDIO_BECOMING_NOISY){muted=true;stopTrack()}
+            if(intent.action==AudioManager.ACTION_AUDIO_BECOMING_NOISY){muted=true;dropStory();stopTrack()}
         }
     }
     private val focus=AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -119,9 +123,11 @@ class SoundDeck(private val view:View) {
                 AudioManager.AUDIOFOCUS_GAIN->{
                     granted=true
                     if(prepared && resumed && music && !muted)track?.start()
+                    // The picture went on without sound, so it says itself where to come in.
+                    if(storyOpen && storyAsked!=null)stage++
                 }
-                AudioManager.AUDIOFOCUS_LOSS->{ muted=true;stopTrack() }
-                else->{granted=false;if(prepared)track?.pause()}
+                AudioManager.AUDIOFOCUS_LOSS->{ muted=true;dropStory();stopTrack() }
+                else->{granted=false;if(prepared)track?.pause();if(storyOpen)storyAsked=storyAt() ?: 0f;for(p in film)p.pauseQuietly()}
             }
         }.build()
 
@@ -227,7 +233,7 @@ class SoundDeck(private val view:View) {
         if(effects && !muted && (!music || granted))clips[event]?.let {pool?.play(it,.75f,.75f,1,0,1f)}
     }
     private fun startTrack() {
-        if(!resumed || !music || muted || track!=null)return
+        if(!resumed || !music || muted || track!=null || storyOpen)return
         granted=manager?.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         if(!granted)return
         try {
@@ -263,6 +269,99 @@ class SoundDeck(private val view:View) {
         if(old!=null || granted)manager?.abandonAudioFocusRequest(focus)
         granted=false
     }
+    // ---- the sound of the story ----
+    /** Music and effects of the story, each in a player of its own on the same clock. */
+    private var film=emptyList<MediaPlayer>()
+    private var filmReady=0
+    private var filmFade:ValueAnimator?=null
+    private var storyOpen=false
+    /** Where the story was when something interrupted it, or where it is to begin once the players are ready. */
+    private var storyAsked:Float?=null
+    /** Counts up when the sound has to be set up anew, so the story starts it again at its place. */
+    var stage by mutableIntStateOf(0)
+        private set
+    /** The picture may begin: everything that is to be heard is loaded, or there is nothing to hear. */
+    var storyReady by mutableStateOf(true)
+        private set
+    /**
+     * The story brings its own music. Whoever switched music on or off keeps that choice. Whoever never touched the
+     * switch hears it with the effects, unless the phone is set to silent.
+     */
+    private fun scored()=music || effects && !prefs.contains("music") && manager?.ringerMode==AudioManager.RINGER_MODE_NORMAL
+    private var withEffects=true
+    fun openStory(moving:Boolean) {
+        if(storyOpen)return
+        storyOpen=true;withEffects=moving
+        if(resumed)loadStory()
+    }
+    private fun loadStory() {
+        dropStory()
+        stopTrack()
+        if(muted)return
+        val files=buildList {
+            if(scored())add(R.raw.story_music to STORY_MUSIC)
+            if(effects && withEffects)add(R.raw.story_effects to STORY_EFFECTS)
+        }
+        if(files.isEmpty())return
+        granted=manager?.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if(!granted)return
+        filmReady=0
+        storyReady=false
+        try {
+            for((file,loud) in files) {
+                val player=MediaPlayer()
+                film=film+player
+                player.setAudioAttributes(attributes)
+                context.resources.openRawResourceFd(file).use { player.setDataSource(it.fileDescriptor,it.startOffset,it.length) }
+                player.setVolume(loud,loud)
+                player.setOnErrorListener { _,_,_->dropStory();true }
+                player.setOnPreparedListener { if(it in film && ++filmReady==film.size) { storyReady=true;storyAsked?.let { at->playStory(at) } } }
+                player.prepareAsync()
+            }
+        } catch(_:Exception) { dropStory() }
+    }
+    /** Plays from [at] seconds on. A jump comes in softly instead of with a click. */
+    fun playStory(at:Float) {
+        storyAsked=at
+        if(film.isEmpty() || !storyReady || !granted || !resumed)return
+        storyAsked=null
+        try {
+            fadeStory(0f,1f,if(at<.1f)1 else 240)
+            for(p in film) {
+                p.seekTo((at*1000).toLong(),MediaPlayer.SEEK_CLOSEST)
+                p.start()
+            }
+        } catch(_:IllegalStateException) { dropStory() }
+    }
+    /** The second that is being heard, or null while there is silence. */
+    fun storyAt():Float?=try { film.firstOrNull()?.takeIf { storyReady && it.isPlaying }?.let { it.currentPosition/1000f } } catch(_:IllegalStateException) { null }
+    private fun MediaPlayer.pauseQuietly() { try { if(isPlaying)pause() } catch(_:IllegalStateException) {} }
+    private fun fadeStory(from:Float,to:Float,millis:Long,done:()->Unit={}) {
+        filmFade?.removeAllListeners();filmFade?.cancel()
+        val players=film
+        val louds=if(players.size==2)listOf(STORY_MUSIC,STORY_EFFECTS) else listOf(if(scored())STORY_MUSIC else STORY_EFFECTS)
+        val animation=ValueAnimator.ofFloat(from,to)
+        filmFade=animation
+        animation.duration=millis
+        animation.addUpdateListener { step->for((i,p) in players.withIndex()) { val v=louds[i]*(step.animatedValue as Float);p.setVolume(v,v) } }
+        animation.doOnEnd { filmFade=null;done() }
+        animation.start()
+    }
+    /** Fades out, and the music of the orbit takes over if it is wanted. */
+    fun closeStory() {
+        if(!storyOpen)return
+        storyOpen=false;storyAsked=null
+        if(film.isEmpty() || !storyReady){ dropStory();startTrack();return }
+        try { fadeStory(1f,0f,650) { dropStory();startTrack() } } catch(_:IllegalStateException) { dropStory();startTrack() }
+    }
+    private fun dropStory() {
+        filmFade?.removeAllListeners();filmFade?.cancel();filmFade=null
+        val old=film
+        film=emptyList()
+        storyReady=true
+        for(p in old) { p.setOnPreparedListener(null);p.setOnErrorListener(null);p.release() }
+        if(old.isNotEmpty() && track==null){ manager?.abandonAudioFocusRequest(focus);granted=false }
+    }
     fun enter() {
         resumed=true;muted=false
         if(!registered) {
@@ -270,10 +369,11 @@ class SoundDeck(private val view:View) {
             registered=true
         }
         load()
-        startTrack()
+        if(storyOpen) { loadStory();stage++ } else startTrack()
     }
     fun leave() {
         resumed=false
+        dropStory()
         stopTrack()
         pool?.autoPause()
         if(registered){context.unregisterReceiver(headphones);registered=false}

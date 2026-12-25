@@ -4,7 +4,8 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 
 ## 1.2.0.13
 
-- **Neues Intro:** Die Geschichte beginnt jetzt mit einem Flug über eine leuchtende Spiralgalaxie, mitten hinein in ihre Sonne. Planeten schicken ihre Fragen dorthin und bekommen Farbe zurück, bis alles stehen bleibt. Der letzte Tropfen zerspringt in viele kleine, und jeder Held färbt ein Stück der eigenen kleinen Welt, bevor alle starten.
+- **Neues Intro:** Aus der Dunkelheit bricht eine leuchtende Spiralgalaxie hervor, und du tauchst mitten in ihre Sonne. Planeten schicken ihre Fragen dorthin und bekommen Farbe zurück, bis das Licht in sich zusammenfällt und alles grau wird. Der letzte Tropfen zerspringt in viele kleine, die Helden springen gemeinsam ins Licht, dann zünden sieben Raketen.
+- **Musik und Klang im Intro:** Streicher, Chor, Hörner, Klavier und Trommeln spielen genau zu den Bildern, dazu passt zu jedem Moment ein eigener Effekt. Beides richtet sich nach deinen Schaltern für Musik und Effekte. Hast du die Musik nie umgestellt, hörst du sie im Intro auch so, außer dein Handy ist stumm.
 - **Lebendige Sonnen:** Jeder Allgorithmus wohnt jetzt in einem flüssigen Fenster mit eigenem Nebel. Um ihn läuft sein Programm, und der Schritt, der gerade dran ist, leuchtet auf. In schlafenden Sonnen glimmt es unter der Asche, aus wachen steigen Bögen aus Plasma.
 - **Schwarzes Loch:** Glühendes Gas kreist in feinen Ringen um die Singularität, innen heißer und schneller als außen.
 - **Mehr Abwechslung im Quiz:** Viele Begriffe begegnen dir jetzt auch aus einem anderen Blickwinkel. So lernst du die Bedeutung statt der Frage.

@@ -25,6 +25,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule as JRule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -193,8 +195,9 @@ class ColourTest {
         } }
         val folder=File("build/film-prolog").also { it.mkdirs() }
         var n=0
-        fun run(seconds:Float) { repeat((seconds*(if(film)20 else 4)).toInt()) {
-            ui.mainClock.advanceTimeBy(if(film)50 else 250)
+        // Two frames of 16 ms make 31.25 pictures a second, the speed for ffmpeg.
+        fun run(seconds:Float) { repeat((seconds*(if(film)31.25f else 4f)).toInt()) {
+            ui.mainClock.advanceTimeBy(if(film)32 else 250)
             if(film)ui.runOnUiThread { File(folder,"P-%03d.jpg".format(n++)).outputStream().use { picture().compress(Bitmap.CompressFormat.JPEG,86,it) } }
         } }
         run(.5f)
@@ -206,6 +209,13 @@ class ColourTest {
         ui.onNodeWithTag("prologue-start").performClick()
         ui.mainClock.advanceTimeBy(500)
         check(told)
+    }
+
+    /** The music is composed to the picture. Whoever changes a length has to render it again, see tools/filmscore.py. */
+    @Test fun theMusicKnowsTheScenes() {
+        assertEquals(listOf(0f,9f,18f,28.5f,39f,48f),Scene.entries.map { it.begin })
+        val score=File("../tools/filmscore.py").readText()
+        for(s in Scene.entries)assertTrue(s.name,Regex("""\b${s.name}\b""").containsMatchIn(score))
     }
 
     @Test fun theStoryStandsStillOnRequest()=stills("Vorgeschichte",Pilot.LUNA)
