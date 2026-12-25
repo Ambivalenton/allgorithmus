@@ -122,7 +122,7 @@ private val light @Composable get()=Night.luminance()>.5f
         }
         // The middle gives way first when the text is large: descriptions, then the details of the quick round, then
         // the height of the rows. The filter keys and the start key always keep their full size.
-        Squeeze(6,Modifier.weight(1f).fillMaxWidth().clipToBounds()) { level->
+        Squeeze(6,listOf(f,mind,quick,due),Modifier.weight(1f).fillMaxWidth().clipToBounds()) { level->
           Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
             QuickCard(quick,due,f.pace,!vm.busy,compact=level>=2,minimal=level>=4) { vm.quick(quick.map { it.first.id }) }
             if(!tight && level<1)Label("Eigene Runde",Haze)

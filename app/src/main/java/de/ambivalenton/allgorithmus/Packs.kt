@@ -302,7 +302,7 @@ fun parseBundle(raw:String,bank:List<Exercise>):BundlePreview {
                 solution.replace(',','.').toDouble().toString()
             } else solution
             val tolerance=if(kind==Kind.NUMBER && obj.has("toleranz")) {
-                val raw=obj.opt("toleranz").toString().replace(',','.')
+                val raw=obj.get("toleranz").toString().replace(',','.')
                 raw.toDoubleOrNull()?.takeIf { it in 0.0..1e6 } ?: error("toleranz als Zahl angeben")
             } else 0.0
             val id="local-"+digest(signature(prompt)+"\n"+solution).take(32)

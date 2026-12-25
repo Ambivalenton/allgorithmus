@@ -56,8 +56,10 @@ data class Exercise(
     }
     /** One of the number sets by chance. Tasks without further sets stay as they are. */
     fun dealt(rng:Random)=if(takes.isEmpty())this else take(rng.nextInt(takes.size+1))
-    internal val promptStart=prompt.lineSequence().first().trim().split(Regex("\\s+"),limit=5)
-        .take(4).joinToString(" ").lowercase()
+    /** The first words of the question, to keep two alike from following each other. Worked out only when a round is dealt. */
+    internal val promptStart by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        prompt.lineSequence().first().trim().split(spaces,limit=5).take(4).joinToString(" ").lowercase()
+    }
     val choice get()=options.isNotEmpty()
     val open get()=kind==Kind.TEXT
     /** Statements and quick rounds are always tapped, everything without options is always typed. */
@@ -152,7 +154,8 @@ class Dealer(val pool:List<Exercise>) {
 
 private fun clean(s:String)=Normalizer.normalize(s,Normalizer.Form.NFKC).lowercase()
     .replace("ä","ae").replace("ö","oe").replace("ü","ue").replace("ß","ss").trim().trimEnd('.')
-fun signature(s:String)=clean(s).replace(Regex("""\s+"""),"")
+private val spaces=Regex("""\s+""")
+fun signature(s:String)=clean(s).replace(spaces,"")
 private val thousands=Regex("""[+-]?\d{1,3}(?:\.\d{3})+(?:,\d+)?""")
 private val numeric=Regex("""[+-]?(?:\d+[.,]?\d*|[.,]\d+)""")
 fun decimal(s:String,unit:String=""):Double? {

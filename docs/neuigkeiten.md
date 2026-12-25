@@ -11,6 +11,15 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Fairere Antworten:** Bei einigen Aufgaben verriet die Form der Antwort schon die Lösung. Das ist behoben.
 - **Luna schaut freundlicher:** Runde Augen mit großen Pupillen, weichere Fellflecken und eine helle Schnauze. Lacht, blinzelt oder gähnt sie, schließen sich ihre Augen zu sanften Bögen statt zu schmalen Schlitzen.
 - **Smiley statt Stern:** Haucht eine Figur im Raketenfenster an die Scheibe, malt sie jetzt mit dem Finger einen krakeligen Smiley und rückt dafür zur Seite. Jede Figur hat ihre eigene Handschrift.
+- **Spickzettel und Nachschlagewerk helfen wirklich:** Der Spickzettel schließt eine falsche Antwort aus oder zeigt den Anfang der Lösung. Das Nachschlagewerk legt dir die Erklärung schon vor der Antwort hin. Bisher blieb beides unsichtbar.
+- **Kein Werkzeug umsonst:** Kann ein Werkzeug bei einer Karte nichts bewirken, bleibt es an Bord.
+- **Revanche geht nicht verloren:** Eine Frage, die du im Kampf nicht mehr gespielt hast, kommt in der nächsten Landung wieder.
+- **Module im Bau warten:** Ein selbst gebautes Modul wirkt jetzt überall erst, wenn es fertig ist.
+- **Stichprobe würfelt neu:** Das Modul nimmt nach jeder Antwort eine neue Zahl.
+- **So geht's:** Die Anleitung erklärt jetzt auch Revanche und Monde und ist in Karten und Reise geteilt.
+- **Ruhigere Hand:** Ein verschobenes Modul gleitet an seinen neuen Platz, ohne zurückzuspringen. Bei zwei gesuchten Antworten ersetzt eine dritte Auswahl die älteste.
+- **Flüssiger:** Himmel, Knöpfe und Mondbahnen brauchen weniger Rechenzeit, und die App lädt den Katalog schneller.
+- **Fehler behoben:** Die Tagesreise zählt für den Tag, an dem du sie gestartet hast. Ein Lesezeichen oder eine Einstellung geht nicht mehr verloren, wenn du schnell hintereinander tippst.
 
 ## 1.2.0.11
 

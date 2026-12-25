@@ -171,7 +171,7 @@ class MediaTest {
             val lit=capture(if(calm)"Modul-Buff-ruhig" else "Modul-Buff")
             check(differs(still,lit)>4000) { "Der Aufstieg ist nicht zu sehen" }
         }
-        val before=voyage(7,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(modules=listOf(Owned(1,"checkliste",upgrades=2),Owned(2,"raid1")))
+        val before=voyage(7,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(modules=listOf(Owned(1,"checkliste",upgrades=2),Owned(2,"raid1")))
         val after=before.copy(modules=before.modules.map { it.copy(upgrades=it.upgrades+if(it.uid==2)1 else 0) })
         val buffs=Buffs()
         check(buffs.climbed(before).isEmpty() && buffs.climbed(after)==listOf(2) && buffs.climbed(after).isEmpty())

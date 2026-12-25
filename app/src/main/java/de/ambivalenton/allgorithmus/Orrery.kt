@@ -113,6 +113,21 @@ fun DrawScope.hole(o:Offset,r:Float,t:Float,alpha:Float=1f,face:Boolean=true,ope
     drawArc(warm.copy(.35f*alpha),20f,140f,false,o-Offset(r*1.3f,r*1.2f),Size(r*2.6f,r*2.4f),style=Stroke(r*.08f))
 }
 
+/** The drawn orbits with their lengths. They only change with the size of the map, not from frame to frame. */
+private class Tracks(private val outlines:List<List<Spot>>) {
+    private var size=Size.Unspecified
+    private var ready=emptyList<Pair<Path,Float>>()
+    fun at(size:Size,screen:(Spot)->Offset):List<Pair<Path,Float>> {
+        if(size!=this.size) {
+            this.size=size
+            ready=outlines.map { line->
+                val path=Path().apply { line.forEachIndexed { i,s->val p=screen(s);if(i==0)moveTo(p.x,p.y) else lineTo(p.x,p.y) } }
+                path to PathMeasure().apply { setPath(path,false) }.length
+            }
+        }
+        return ready
+    }
+}
 private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Float)
 
 /**
@@ -140,6 +155,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         if(sky.belt<=0f)emptyList() else List(120) { Mote(sky.belt*(.92f+r.nextFloat()*.16f),r.nextFloat()*TAU,.5f+r.nextFloat()*.9f,(r.nextFloat()-.5f)*.03f) }
     }
     val outlines=remember(sky) { sky.bodies.map { b->List(97) { b.point(it*TAU/96) } } }
+    val tracks=remember(outlines) { Tracks(outlines) }
     val bounds=remember(sky,outlines) {
         val spots=outlines.flatten()+(if(sky.center==Center.TRINARY)List(36) { project(cos(it*TAU/36)*FAR_STAR,sin(it*TAU/36)*FAR_STAR) } else emptyList())
         Rect(spots.minOf { it.x },spots.minOf { it.y },spots.maxOf { it.x },spots.maxOf { it.y })
@@ -189,8 +205,9 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         feastSky(Feasts.now,time,glass.luminance()>.5f)
         constellation(Eggs.signs.days,milk,time)
         // Orbits first: faint for grey bodies, in colour for those that shine again, golden for the target.
+        val lines=tracks.at(size,::screen)
         for(b in sky.bodies) {
-            val path=Path().apply { outlines[b.index].forEachIndexed { i,s->val p=screen(s);if(i==0)moveTo(p.x,p.y) else lineTo(p.x,p.y) } }
+            val (path,length)=lines[b.index]
             // The golden orbit fades from the old target to the new one.
             val lit=when { star->0f; b.index==to && b.index==from->1f; b.index==to->glide; b.index==from->1f-glide; else->0f }
             when {
@@ -209,7 +226,6 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                 else->{
                     drawPath(path,milk.copy(.17f),style=Stroke(1.dp.toPx()))
                     // A glint runs along every open orbit, slower on the outer ones, like light on a wire.
-                    val length=PathMeasure().apply { setPath(path,false) }.length
                     if(length>0f) {
                         val glint=length*.09f
                         val speed=length/(26f+b.index*9f)

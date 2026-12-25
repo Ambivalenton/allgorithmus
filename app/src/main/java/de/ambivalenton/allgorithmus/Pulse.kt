@@ -128,7 +128,7 @@ internal fun echoWave(x:Float,phase:Float)=cos(.69f*x-2f*phase)
             rocket(ride,-.1f+(if(calm)0f else cos(time)*.12f)-leap*.5f+(1f-calmWave)*.9f,time,(h/13.dp.toPx())*.82f,.35f+.65f*leap,rider)
         } else rotate(11f*sin(time)+120*strength,end){ star(end,h*(.6f+strength*.3f),high) }
         if(strength>0f)for(i in 0..6) {
-            val a=i*2.39f+time*.2f
+            val a=i*2.39f+time
             val point=end+Offset(cos(a),sin(a))*h*(2.4f-1.6f*strength)
             star(point,h*.2f*strength,lerp(high,Color.White,.3f).copy(strength))
         }
@@ -275,22 +275,6 @@ internal fun Ignition.thrustAt(k:Int):Double {
     if(k<0 || !correct)return 0.0
     val s=steps[k]
     return if(s.kind==StepKind.RESULT)gain else max(0.0,s.energy*s.focus)
-}
-
-/**
- * What a step changed, as short tags: energy ("+15", second = false) and focus ("+3" or "×2", second = true).
- * Tags the label already shows, such as "Lernfokus ×2", stay out.
- */
-internal fun stepChanges(prev:Step?,s:Step):List<Pair<String,Boolean>> {
-    if(prev==null || s.kind==StepKind.RESULT || s.kind==StepKind.PENALTY || s.kind==StepKind.SHIELD)return emptyList()
-    val out=ArrayList<Pair<String,Boolean>>()
-    val de=s.energy-prev.energy
-    if(abs(de)>=.5)out+=(if(de>0)"+"+fmt(de) else "−"+fmt(-de)) to false
-    val times=if(s.times>0)s.times else 1.0
-    val added=s.focus/times-prev.focus
-    if(abs(added)>=.05)out+=(if(added>0)"+"+fmt(added) else "−"+fmt(-added)) to true
-    if(abs(times-1)>1e-9)out+=("×"+factorText(times)) to true
-    return out.filter { it.first !in s.label }
 }
 
 /** The pop of a step: bigger jumps kick harder, a loss shrinks for a moment. */

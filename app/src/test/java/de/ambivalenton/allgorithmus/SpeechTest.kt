@@ -31,8 +31,8 @@ import org.robolectric.annotation.GraphicsMode
 class SpeechTest {
     @get:JRule val ui=createAndroidComposeRule<MainActivity>()
 
-    private val rock=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).here.bodies.first { it.kind!=Stop.BIG }.index
-    private fun flight(pilot:Pilot,f:Fight,id:String="s")=voyage(5,pilot,Tour.ENDLESS,0,emptySet(),0L,id).copy(fight=f,phase=Phase.FIGHT)
+    private val rock=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).here.bodies.first { it.kind!=Stop.BIG }.index
+    private fun flight(pilot:Pilot,f:Fight,id:String="s")=voyage(5,pilot,Tour.ENDLESS,emptySet(),0L,id).copy(fight=f,phase=Phase.FIGHT)
     private fun landing(turns:Int=4)=Fight(Stop.SMALL,300.0,turns,4,2,emptyList(),emptyList(),subject=Subject.BWL.title,site=rock)
     private fun answered(f:Fight,ok:Boolean,shield:Boolean=false)=f.copy(turns=f.turns-1,score=f.score+if(ok)60.0 else 0.0,
         played=f.played+Played("x",1,Format.CHOICE,ok,false,60.0,Seal.NONE,"BWL"),
@@ -204,7 +204,7 @@ class SpeechTest {
 
     /** The bubble in every theme, on a gas giant, before a star and over a world that shines again. */
     @Test fun bubblesInEveryPlace() {
-        val gas=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).here.bodies.firstOrNull { it.kind==Stop.BIG }?.index ?: rock
+        val gas=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).here.bodies.firstOrNull { it.kind==Stop.BIG }?.index ?: rock
         for((i,p) in Pilot.entries.withIndex()) {
             val f=when(i%3) { 0->landing();1->landing().copy(stop=Stop.BIG,site=gas,score=160.0);else->landing().copy(stop=Stop.SUN,site=-1,rival=i,score=90.0) }
             show("Sprechblase-${p.title}",if(i==3)Look.LIGHT else if(i==4)Look.POP else Look.DARK) { FightStage(flight(p,f,"b$i"),f,StageFrame(379.dp,385.dp,1.3f)) }

@@ -42,9 +42,7 @@ import kotlin.math.*
 class Concept(val family:String,val term:String,val meaning:String,val example:String,val module:String,val subject:String) {
     private val key=fold(term)
     private val words=fold("$meaning $example")
-    /** Smaller fits better, null does not fit. */
-    fun rank(query:String):Int?=match(fold(query))
-    /** The same for a query that is folded already, so a search through all terms folds it only once. */
+    /** How well a folded query fits: smaller is better, null does not fit. A search through all terms folds it only once. */
     internal fun match(q:String):Int?=when { q.isEmpty()->null;key==q->0;key.startsWith(q)->1;key.split(' ').any { it.startsWith(q) }->2;q in key->3;q.length>2 && q in words->4;else->null }
     internal companion object {
         fun fold(s:String)=s.lowercase().replace("ä","ae").replace("ö","oe").replace("ü","ue").replace("ß","ss").trim()

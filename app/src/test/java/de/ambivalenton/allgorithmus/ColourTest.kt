@@ -119,7 +119,7 @@ class ColourTest {
         val film=System.getenv("STAGE_FILM")!=null
         ui.mainClock.autoAdvance=false
         for(kind in listOf(Stop.SMALL,Stop.BIG,Stop.ICE,Stop.DWARF,Stop.SUN)) {
-            val v=(1..60).map { voyage(it,Pilot.entries[it%7],Tour.ENDLESS,0,emptySet(),0L,"c$it$kind") }.first { x->kind==Stop.SUN || x.here.bodies.any { it.kind==kind } }
+            val v=(1..60).map { voyage(it,Pilot.entries[it%7],Tour.ENDLESS,emptySet(),0L,"c$it$kind") }.first { x->kind==Stop.SUN || x.here.bodies.any { it.kind==kind } }
             val body=v.here.bodies.firstOrNull { it.kind==kind }
             val fight=mutableStateOf(Fight(kind,200.0,4,4,3,emptyList(),emptyList(),rival=if(body==null)4 else -1,subject=body?.subject?.title ?: "",site=body?.index ?: -1,score=50.0))
             var from=0
@@ -291,13 +291,13 @@ class ColourTest {
     }
 
     private fun flight(site:Int,rival:Int,share:Double,phase:Phase,nova:Boolean=false,look:String=""):Voyage {
-        val v=voyage(5,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L,"farbe$site$rival$share$look")
+        val v=voyage(5,Pilot.VEGA,Tour.ENDLESS,emptySet(),0L,"farbe$site$rival$share$look")
         val body=v.here.bodies.getOrNull(site)
         val stop=body?.kind ?: Stop.SUN
         val won=share>=1.0
         return v.copy(phase=phase,site=site,stop=if(rival>=0)2 else 0,
             fight=Fight(stop,1200.0,3,4,3,emptyList(),emptyList(),rival=rival,subject=body?.subject?.title.orEmpty(),site=site,score=1200*share),
-            outcome=Outcome(won,stop,listOf(Item("Sieg",4),Item("Zinsen",2)).takeIf { won }.orEmpty(),0.0,!won,false,!won,rival,3,1200*share,1200.0,nova=nova))
+            outcome=Outcome(won,stop,listOf(Item("Sieg",4),Item("Zinsen",2)).takeIf { won }.orEmpty(),0.0,!won,false,!won,rival,1200*share,1200.0,nova=nova))
     }
     /** After the fight the world shows what it has won back: all of it, or a part that stays. */
     private fun debrief(name:String,look:Look) {
