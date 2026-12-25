@@ -11,9 +11,12 @@ FIRST = 1000
 HOTFIXES = {1008: '1.1.8.1'}
 
 # After 1.1.10 (serial 1011) came 1.1.9.1 to 1.1.9.6 (serials 1012 to 1017). The next release is 1.2,
-# and the count goes on as 1.2.0.1, 1.2.0.2 ... (Erik, 22.12.2026). Serial 2000 is above every earlier one,
-# so Android installs 1.2 as an update over all of them.
+# and the count went on as 1.2.0.1 to 1.2.0.14 with serials 2001 to 2014 (Erik, 22.12.2026). Serial 2000 is
+# above every earlier one, so Android installs 1.2 as an update over all of them.
 V_1_2 = 2000
+
+# 1.2.0.14 is followed by 1.2.1, and that by 1.2.1.1, 1.2.1.2 ... (Erik, 25.12.2026).
+V_1_2_1 = 2100
 
 
 def name_of(serial):
@@ -23,10 +26,12 @@ def name_of(serial):
 
 def next_release(tags):
     tags = {tag.strip() for tag in tags}
-    if 'allgorithmus-1.2' in tags:
-        done = [int(m[1]) for m in (re.fullmatch(r'allgorithmus-1\.2\.0\.([1-9]\d*)', t) for t in tags) if m]
+    if 'allgorithmus-1.2.1' in tags:
+        done = [int(m[1]) for m in (re.fullmatch(r'allgorithmus-1\.2\.1\.([1-9]\d*)', t) for t in tags) if m]
         n = max(done, default=0) + 1
-        return V_1_2 + n, f'1.2.0.{n}'
+        return V_1_2_1 + n, f'1.2.1.{n}'
+    if 'allgorithmus-1.2' in tags:
+        return V_1_2_1, '1.2.1'
     if 'allgorithmus-1.1.10' in tags:
         return V_1_2, '1.2'
     used = [FIRST - 1]

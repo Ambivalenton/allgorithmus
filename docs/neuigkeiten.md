@@ -2,8 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
-## 1.2.0.15
+## 1.2.1
 
+- **Dreizehn neue Welten:** Jedes Fach hat jetzt eine eigene Landschaft: Panzerplatten für Sicherheit, Dünen für BWL, leuchtende Schluchten für Netzwerke, Kristalle für Software. Mit der Farbe kommt das Leben zurück. Wolken ziehen auf, auf der Nachtseite gehen Lichter an, und über Gasriesen und Eiswelten tanzen Polarlichter.
+- **Gasriesen in Bewegung:** Ihre Bänder strömen aneinander vorbei, ein großer Sturm dreht sich darin, und die Ringe bestehen aus vielen feinen Spuren.
+- **Dreißig Allgorithmen mit Charakter:** Jeder hat sein eigenes Gesicht, zwei Hände und Gegenstände aus seinem Beruf. Schlafend träumen sie vor sich hin. Wach schauen sie sich um, winken, jubeln und jonglieren: Graf Skonto mit Münzen, der Abschreibär mit Honigtöpfen, der Abnahmegeist mit kleinen Geistern.
 - **Neue Hilfe „So geht's“:** Eine kleine Himmelskarte führt zu zehn Themen, und jedes spielt dir seine Regel vor: Luna füllt einen Planeten, Kernel hüpft durch die Serie, Otta jongliert mit Funken. Antippen spielt den nächsten Schritt, beim Wischen und Neigen bewegt sich der Himmel in mehreren Ebenen. Du findest sie auf der Startseite, im Bordcomputer und in den Einstellungen.
 - **Die richtige Antwort bleibt im Blick:** Reicht der Platz nach einem Fehler nicht für alles, verschwinden die übrigen Antworten. Deine, die richtige und die Erklärung stehen dann zusammen auf dem Bildschirm.
 - **Angebote als Tabelle:** In den Anlagen der Fallakten stehen Preise und Punkte jetzt in Spalten untereinander.

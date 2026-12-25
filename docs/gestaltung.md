@@ -150,9 +150,14 @@ Auf jedem Planeten und vor jeder Sonne spricht die Figur (`Speech.kt`, Texte in 
 
 ## Planeten
 
-Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`): Krater, Gebirge und Schluchten, Meere mit Wolken, Risse im Eis, helle Ebenen auf Zwergplaneten. Ein großes Herz trägt ein Zwergplanet nur in dem Fach, das bisher am besten sitzt. Kleine Gasriesen haben gemalte Bänder, große bewegen sie langsam (`jets` in `Colours.kt`). Aufgeklebte Kugeln, Kreise oder Glanzpunkte gibt es nicht.
+Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`). Aufgeklebte Kugeln, Kreise oder Glanzpunkte gibt es nicht.
+- **Landschaft je Fach (`lands`):** Gesteinsplaneten zeigen, worum es geht, bleiben aber Geologie. Sicherheit: Panzerplatten, BWL: Dünen, Beschaffung: Terrassen, Prozesse: Flüsse, Digitalisierung: Wälder, Datenanalyse: Höhenlinien, Projekte: Atolle, Arbeitsplatz: Meere, Netzwerke: Schluchten, die sich an leuchtenden Knoten treffen, Software: Kristalle, Datenbanken: geschichtete Becken, Marketing: Marmor, WiSo: Felder.
+- **Gasriesen:** verwirbelte Bänder mit großem Sturm. Zwei Bilder werden vom Wind (`wind`) auseinandergezogen und lösen sich weich ab, so strömen sie ohne Ende.
+- **Eis und Zwerge:** lange Doppelgrate, treibende Schollen und Geysire; helle Ebenen. Ein großes Herz trägt ein Zwergplanet nur in dem Fach, das bisher am besten sitzt.
+- **Leben kehrt zurück:** Wolken ziehen nur dort, wo schon Farbe ist. Ab einem guten Drittel gehen auf der Nachtseite Lichter an, fast volle Gasriesen und Eiswelten bekommen Polarlichter.
+- **Ringe:** viele feine Spuren mit Lücken. Planet und Ringe werfen Schatten aufeinander.
 - **Farben:** nur Verwandte der Fachfarbe (`family`), bei Rot etwa Rotorange und Weinrot. Sieben Töne, hell bis dunkel, damit die Struktur zu sehen ist. Der volle Regenbogen gehört allein den Sonnen (`spectrum`).
-- **Leistung:** Jede Karte wird einmal im Hintergrund gemalt und danach nur noch über die Kugel gezogen. Grau, blass und bunt sind eigene Karten.
+- **Leistung:** Jede Karte wird einmal im Hintergrund gemalt, erst grob, dann fein, und danach nur noch über die Kugel gezogen. Grau, blass und bunt sind eigene Karten.
 
 ## Feiertage
 
@@ -169,6 +174,8 @@ Kleine Überraschungen (`Eggs.kt`), die davon abhängen, wie jemand spielt. Alle
 ## Sonnen
 
 In der Mitte jeder Sonne sitzt ihr Allgorithmus (`Suns.kt`): ein Zahnrad mit Visier in einem flüssigen Fenster ins All, gebaut wie die Knöpfe der App (`nebulaOf` aus der Farbe des Berufs). Am Rand läuft sein Programm aus Start, Schritt, Entscheidung und Eingabe, und der Schritt, der gerade ausgeführt wird, leuchtet auf. Licht kommt von links oben, auch auf Hut und Zahnkranz. Zahnkranz, Gesicht, Zeichen und ein Stück, das zum Namen passt (Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake), unterscheiden die 31. Keine schaut böse.
+- **Eigenes Wesen (`Trades.kt`):** Jeder hat eigene Augen und einen eigenen Mund (`natures`), dazu Gegenstände seines Berufs, die durchs Fenster ziehen (`thing`). Schlafend ruhen die Hände auf dem Bauch und kleine „z“ steigen auf. Wach schaut er sich um, blinzelt, winkt, jubelt oder wirft seinen Gegenstand von Hand zu Hand. Die Augen bleiben immer freundlich.
+- **Eigene Glut:** Alle Farben brennen in jeder Sonne, die Farbe des Berufs am stärksten.
 - **Platz für Zahlen:** Mit Punkten auf der Sonne ist das Werk höchstens .47 ihres Radius groß, sonst stößt es an Punkte und Ziel.
 - **Schlafend:** grau, das Werk steht, die Augen sind zu. Unter der Asche glimmen blasse Adern (`Ground.EMBER`) und atmen mit.
 - **Plasmabögen (`arches`):** steigen aus der wachenden Sonne auf und sinken zurück. Anzahl, Breite und Farben hängen von der Sonne ab. Das Bild dazu wird einmal gemalt (`Ground.ARCH`) und nur gefärbt, gedreht und gestreckt.

@@ -47,6 +47,14 @@ class StageTest {
         check(bossLooks.map { listOf(it.corona,it.skin,it.wear,it.monocle) }.toSet().size==rivals.size)
         // What they wear repeats at most once, so even a small star on the map is told apart by its outline.
         check(bossLooks.groupingBy { it.wear }.eachCount().values.max()<=2 && bossLooks.none { it.wear==Wear.NONE })
+        // Neighbours in the list do not share a face, and nobody shares face and movement.
+        check(natures.size==rivals.size && natures.map { listOf(it.eyes,it.mouth,it.drift) }.toSet().size==rivals.size)
+        for((page,ids) in (0..29).chunked(12).withIndex())show("Allgorithmen-Nah-$page") {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                for((i,id) in ids.withIndex())
+                    sunny(Offset(size.width*(i%3+.5f)/3,size.height*(i/3+.5f)/4),size.width*.135f,id,1f,1f,7f+i*2.3f,3f+id,Vessel(),cog=.86f)
+            }
+        }
         show("Rivalen-Uebersicht") {
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize().padding(8.dp)) {
                 for(id in 0..rivals.size)
