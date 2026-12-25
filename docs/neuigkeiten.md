@@ -4,7 +4,7 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 
 ## 1.2.0.15
 
-- **Musik aus heißt aus:** Ist die Musik ausgeschaltet, bleibt auch das Intro ohne Musik. Schaltest du sie im Bordcomputer ein, spielt sie dort wieder.
+- **Neue Hilfe „So geht's“:** Eine kleine Himmelskarte führt zu zehn Themen, und jedes spielt dir seine Regel vor: Luna füllt einen Planeten, Kernel hüpft durch die Serie, Otta jongliert mit Funken. Antippen spielt den nächsten Schritt, beim Wischen und Neigen bewegt sich der Himmel in mehreren Ebenen. Du findest sie auf der Startseite, im Bordcomputer und in den Einstellungen.
 - **Die richtige Antwort bleibt im Blick:** Reicht der Platz nach einem Fehler nicht für alles, verschwinden die übrigen Antworten. Deine, die richtige und die Erklärung stehen dann zusammen auf dem Bildschirm.
 - **Angebote als Tabelle:** In den Anlagen der Fallakten stehen Preise und Punkte jetzt in Spalten untereinander.
 - **Wörter trennen sich richtig:** Lange Begriffe brechen an ihrer Naht um, also „Werkzeug-kiste“ und „Beziehungs-marketing“. Das gilt für Lexikon, Karten, Shop und Minispiele.
@@ -13,6 +13,7 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Minispiele aufgeräumt:** Bei einer Runde nur mit Spielen siehst du nur noch, was dafür zählt. Wählst du danach eine Fragenart, kommen wieder Fragen.
 - **Zahlen wie im Text:** Lösungen schreiben 1.560 statt 1560. Eigene Aufgaben mit sehr großen Zahlen werden richtig angezeigt.
 - **Ruhigeres Bild:** Beschriftungen in einer Reihe sind gleich groß, Listen laufen oben und unten weich aus, und in den hellen Farben sind Funken und Bahnen gut zu erkennen.
+- **Musik aus heißt aus:** Ist die Musik ausgeschaltet, bleibt auch das Intro ohne Musik. Schaltest du sie im Bordcomputer ein, spielt sie dort wieder.
 
 ## 1.2.0.13
 

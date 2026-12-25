@@ -34,11 +34,13 @@ internal val SheetGuard=object:NestedScrollConnection {
     override suspend fun onPostFling(consumed:Velocity,available:Velocity)=available
 }
 
-/** The on-board computer: equipment, rules of the run, sound and help, each on its own tab and without scrolling. */
+/** The on-board computer: equipment, rules of the run, and sound, each on its own tab and without scrolling. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun Board(vm:Cabin,v:Voyage,close:()->Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var help by rememberSaveable { mutableStateOf(false) }
     val calm=LocalCalm.current
+    if(help)Help(v.interestCap) { help=false }
     ModalBottomSheet(onDismissRequest=close,containerColor=Panel,
         sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) { BubbleLayer(fill=false) {
         Column(Modifier.fillMaxWidth().padding(horizontal=18.dp),horizontalAlignment=Alignment.CenterHorizontally,
@@ -49,8 +51,9 @@ internal val SheetGuard=object:NestedScrollConnection {
                     Title(v.pilot.title,20)
                     Copy(v.pilot.power,size=13)
                 }
+                Knob(22,"So geht's") { help=true }
             }
-            Segments(listOf(0,1,2),tab,{ listOf("Ausrüstung","So geht's","Optionen")[it] },Iris) { tab=it }
+            Segments(listOf(0,1),tab,{ listOf("Ausrüstung","Optionen")[it] },Iris) { tab=it }
             AnimatedContent(tab,Modifier.fillMaxWidth().weight(1f,false),transitionSpec={ sideways(if(targetState>initialState)1 else -1,calm) },
                 label="Bordcomputer") { page->
                 Column(Modifier.fillMaxWidth().nestedScroll(SheetGuard).verticalScroll(rememberScrollState()),
@@ -72,7 +75,6 @@ internal val SheetGuard=object:NestedScrollConnection {
                             if(v.vouchers.isNotEmpty())Copy("Gutscheine · "+v.vouchers.joinToString { it.title },Milk,13)
                             if(v.revenge.isNotEmpty())Copy("Revanche · ${v.revenge.size}",Rose,13)
                         }
-                        1->HowTo(v.interestCap)
                         else->{
                             AudioOptions()
                             Toggle("Weniger Bewegung",vm.state.calm){vm.opt(calm=it)}
@@ -141,86 +143,6 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
     }
 }
 
-/** One rule of the game: an icon in its colour, a short title, a sentence and a small picture of how it works. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable private fun HowRule(icon:Int,tint:Color,title:String,text:String,picture:@Composable FlowRowScope.()->Unit) {
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants=true) {},horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(38.dp).background(Brush.radialGradient(listOf(tint.copy(.34f),tint.copy(.08f))),CircleShape),contentAlignment=Alignment.Center) {
-            Glyph(icon,tint,Modifier.size(20.dp))
-        }
-        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-            Text(title,color=tint,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=15.sp,lineHeight=19.sp)
-            Text(text,color=Milk,fontSize=13.5.sp,lineHeight=19.sp)
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(4.dp),itemVerticalAlignment=Alignment.CenterVertically,content=picture)
-        }
-    }
-}
-
-@Composable private fun Token(text:String,tint:Color,icon:Int=-1) {
-    Row(Modifier.clip(RoundedCornerShape(9.dp)).background(tint.copy(.16f)).border(1.dp,tint.copy(.35f),RoundedCornerShape(9.dp))
-        .padding(horizontal=8.dp,vertical=3.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-        if(icon>=0)Glyph(icon,tint,Modifier.size(14.dp))
-        Text(text,color=tint,fontWeight=FontWeight.Bold,fontSize=12.5.sp,lineHeight=15.sp,maxLines=1)
-    }
-}
-@Composable private fun Sign(s:String)=Text(s,color=Haze,fontWeight=FontWeight.Bold,fontSize=13.sp)
-
-/** The rules of a flight, each with a picture, separated by fluid lines: first how a card counts, then the way through a system. */
-@Composable internal fun HowTo(interest:Int=5) {
-    var part by rememberSaveable { mutableIntStateOf(0) }
-    val calm=LocalCalm.current
-    Column(Modifier.testTag("rules"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Segments(listOf(0,1),part,{ listOf("Karten","Reise")[it] },Sea) { part=it }
-        AnimatedContent(part,Modifier.fillMaxWidth(),transitionSpec={ sideways(if(targetState>initialState)1 else -1,calm) },label="Regeln") { page->
-            Column(verticalArrangement=Arrangement.spacedBy(6.dp)) { if(page==0)PointRules() else FlightRules(interest) }
-        }
-    }
-}
-@Composable private fun PointRules() {
-    val volt=Volt
-    val flare=Flare
-    HowRule(G.DROP,volt,"Punkte","Schwere Fragen bringen mehr.") {
-        Token("Farbe",volt,G.DROP);Sign("×");Token("Multiplikator",flare);Sign("=");Token("Punkte",Honey)
-    }
-    FluidDivider(seed=1)
-    HowRule(G.SERIES,Chain,"Serie","Richtige Antworten in Folge zählen mehr.") {
-        Token("1.  ×1",Haze);Sign("→");Token("2.  ×1,5",Chain);Sign("→");Token("3.  ×2",Chain)
-    }
-    FluidDivider(seed=2)
-    HowRule(32,Sea,"Drei Fächer","Drei verschiedene Fächer in Folge richtig: Multiplikator +3.") {
-        for(sub in listOf(Subject.BWL,Subject.NETZWERKE,Subject.PROJEKTE))
-            Box(Modifier.size(14.dp).background(subjectTone(sub),CircleShape))
-        Sign("=");Token("+3",flare)
-    }
-    FluidDivider(seed=3)
-    HowRule(20,tint(Seal.REMATCH),"Revanche","Falsche Fragen kommen wieder. Dann zählen sie dreifach.") {
-        Token("Fehler",Haze,6);Sign("→");Token("Richtig  ×3",tint(Seal.REMATCH),5)
-    }
-}
-@Composable private fun FlightRules(interest:Int) {
-    HowRule(G.TARGET,Honey,"Ziel","Fülle den Planeten mit Farbe, bevor deine Versuche aufgebraucht sind. Sonst verlierst du ein Leben. Leuchten alle Planeten, weckst du den Allgorithmus in der Sonne.") {
-        val vessel=remember { Vessel() }
-        val clock=LocalNebula.current
-        Canvas(Modifier.size(150.dp,34.dp).clearAndSetSemantics {}) {
-            val r=15.dp.toPx()
-            for((i,l) in listOf(0f,.35f,.7f,1f).withIndex())
-                world(Offset(r*1.1f+i*r*2.55f,size.height/2),r,Stop.SMALL,Subject.PROJEKTE.color,Offset(-.62f,-.78f),false,0f,3,l,clock.value,vessel)
-        }
-    }
-    FluidDivider(seed=4)
-    HowRule(G.MOON,Sea,"Monde","Ein kurzes Spiel, eine Belohnung. Ohne Mond ist der Shop günstiger.") {
-        Token("Mond",Sea,G.MOON);Sign("oder");Token("−1 im Shop",Honey,G.COIN)
-    }
-    FluidDivider(seed=5)
-    HowRule(26,Iris,"Module","Sie wirken von links nach rechts. Form = Wirkung, Farbe = Seltenheit.") {
-        for(r in Rarity.entries)Token(r.title,rarityColor(r))
-    }
-    FluidDivider(seed=6)
-    HowRule(G.COIN,Honey,"Zinsen","Je 5 Funken bringen nach einem Sieg einen dazu, höchstens $interest.") {
-        Token("5",Honey,G.COIN);Sign("→");Token("+1",Honey,G.COIN)
-    }
-}
-
 /** A number with a small caption, without a box. */
 @Composable private fun Stat(label:String,value:String,tone:Color,modifier:Modifier=Modifier) {
     Column(modifier,verticalArrangement=Arrangement.spacedBy(2.dp)) {
@@ -255,11 +177,20 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
 @Composable fun AboutAllgorithmus() {
     var visible by rememberSaveable { mutableStateOf(false) }
     val sound=LocalSound.current
-    val title="Impressum & Hilfe"
+    var help by rememberSaveable { mutableStateOf(false) }
+    val title="Impressum"
+    if(help)Help { help=false }
+    Line(Modifier.clip(RoundedCornerShape(24.dp)).background(Sea.copy(.10f))
+        .clickable(role=Role.Button) { sound.cue(Cue.TAP);help=true }
+        .heightIn(min=56.dp).padding(horizontal=16.dp,vertical=10.dp)) {
+        Glyph(22,Sea)
+        Title("So geht's",17,modifier=Modifier.weight(1f))
+        Glyph(3,Sea)
+    }
     Line(Modifier.clip(RoundedCornerShape(24.dp)).background(Iris.copy(.10f))
         .clickable(role=Role.Button) { sound.cue(Cue.TAP);visible=true }
         .heightIn(min=56.dp).padding(horizontal=16.dp,vertical=10.dp)) {
-        Glyph(22,Iris)
+        Glyph(1,Iris)
         Title(title,17,modifier=Modifier.weight(1f))
         Glyph(3,Iris)
     }
@@ -279,13 +210,6 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
                     Wordmark()
                     Copy("Allgorithmus wurde vollständig mit künstlicher Intelligenz (KI) erstellt und dient ausschließlich als Lernhilfe.",Milk)
                     Copy("Aufgaben, Lösungen und Erklärungen können Fehler enthalten. Für die Richtigkeit und Vollständigkeit der Inhalte gibt es keine Garantie.")
-                    Tile(tint=Sea.copy(.08f),pad=14) {
-                        Line {
-                            Glyph(9,Sea,Modifier.size(18.dp))
-                            Label("Unsicher bei einer Lösung?",Sea,Modifier.weight(1f))
-                        }
-                        Copy("Tippe auf das Lesezeichen. Unter „Quiz“ → „Gemerkt“ findest du die Aufgabe wieder und kannst die Lösung mit deinen Unterrichtsunterlagen vergleichen.",Milk,14)
-                    }
                     Copy("Schriften: Atkinson Hyperlegible Next und Martian Mono, beide SIL Open Font License 1.1. Die Lizenzen liegen der App bei.",size=13)
                 }
                 Action("Verstanden",icon=5){visible=false}

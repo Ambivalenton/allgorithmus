@@ -54,7 +54,7 @@ private fun saturation(c:Color):Float {
 }
 
 /** Draws one golden spark filling the size. [t] is 0..1 of its loop, [lit] whether it glows. */
-private fun DrawScope.spark(t:Float,lit:Boolean,tint:Color,seed:Int) {
+internal fun DrawScope.spark(t:Float,lit:Boolean,tint:Color,seed:Int) {
     val s=size.minDimension
     val o=Offset(size.width/2,size.height/2)
     val r=s*.47f
