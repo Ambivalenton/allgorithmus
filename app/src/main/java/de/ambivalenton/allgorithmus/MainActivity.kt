@@ -272,7 +272,16 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
     NebulaKey(ready,colors,modifier,corner=30.dp,amp=2.2.dp,seed=seedOf(desc),minWidth=62.dp,
         pad=PaddingValues(horizontal=14.dp),gap=5.dp,
         semantics={ contentDescription=desc;role=Role.Button;if(!ready)disabled() },
-        onClick={ sound.cue(Cue.TAP);click() }) { ink->
+        onClick={
+            sound.cue(when(icon) {
+                G.SWAP->Cue.SWAP
+                G.DICE->Cue.REROLL
+                G.BACK->Cue.PAGE_BACK
+                21->Cue.HINT
+                else->Cue.TAP
+            })
+            click()
+        }) { ink->
         Glyph(icon,ink,Modifier.size(20.dp))
         if(badge!=null)Text(badge,color=ink,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Bold,fontSize=14.sp)
     }
@@ -355,7 +364,7 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
     NebulaKey(true,colors,Modifier.size(48.dp),energy=if(on)1f else .5f,veil=if(on).05f else .16f,corner=24.dp,amp=1.6.dp,glow=on,
         seed=seedOf(desc),minHeight=48.dp,pad=PaddingValues(0.dp),
         semantics={ contentDescription=desc;role=Role.Button;if(on)selected=true },
-        onClick={ sound.cue(Cue.TAP);click() }) { ink->
+        onClick={ sound.cue(if(i==9) { if(on)Cue.UNCHOOSE else Cue.BOOKMARK } else Cue.TAP);click() }) { ink->
         Glyph(i,ink,Modifier.size(22.dp).graphicsLayer { translationY=-9.dp.toPx()*hop.value;rotationZ=-14f*hop.value;scaleX=1f+.18f*hop.value;scaleY=scaleX })
     }
 }
@@ -436,7 +445,9 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     val dossierView=rememberSaveable(r?.seed,dossierId,saver=DossierViewState.Saver){DossierViewState()}
     val deck=LocalSound.current
     val v=s.voyage
-    val theme=v?.fight?.takeIf { v.phase==Phase.FIGHT && it.rival>=0 }?.rival ?: -1
+    // Keep the encounter under its last answer. Return to orbit with the summary.
+    val fighting=r?.game==true || (r==null && vm.page==0 && v?.phase==Phase.FIGHT)
+    val theme=if(fighting)v?.fight?.rival ?: -1 else -1
     LaunchedEffect(deck,theme){deck.selectTheme(theme)}
     BackHandler(lab || r!=null || vm.page>0) {
         when { lab->{lab=false;vm.profilePage=0};r!=null->leave=true;else->vm.resumeTrip() }
@@ -605,7 +616,7 @@ val LocalCurtain=staticCompositionLocalOf { Curtain() }
     val sound=LocalSound.current
     LaunchedEffect(Unit) {
         time.animateTo(1f,tween(900,easing=FastOutSlowInEasing))
-        sound.cue(Cue.BUY)
+        sound.cue(Cue.LOOT)
         done()
     }
     BoxWithConstraints(Modifier.fillMaxSize().clearAndSetSemantics {}) {
@@ -636,7 +647,7 @@ val LocalCurtain=staticCompositionLocalOf { Curtain() }
     val time=remember { Animatable(0f) }
     val sound=LocalSound.current
     LaunchedEffect(Unit) {
-        if(v.system>1)sound.cue(Cue.START)
+        if(v.system>1)sound.cue(Cue.JUMP)
         time.animateTo(1f,tween(if(calm)900 else 1700,easing=LinearEasing))
         done()
     }

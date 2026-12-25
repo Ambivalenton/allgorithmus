@@ -156,7 +156,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
     }
     Box(modifier.offset { IntOffset(shift.value.dp.roundToPx(),0) }
         .choice(state==CellState.SELECTED || state==CellState.LINKED || state==CellState.WRONG,color,16.dp,tag.hashCode() and 63)
-        .clickable(enabled=state==CellState.IDLE || state==CellState.SELECTED,role=Role.Button) { fx.cue(Cue.TAP);click() }
+        .clickable(enabled=state==CellState.IDLE || state==CellState.SELECTED,role=Role.Button) { fx.cue(if(state==CellState.SELECTED)Cue.UNCHOOSE else Cue.CHOOSE);click() }
         .semantics { selected=state==CellState.SELECTED || state==CellState.LINKED }
         .testTag(tag).padding(horizontal=10.dp,vertical=6.dp),contentAlignment=Alignment.Center) {
         if(term)FitWords(text,NebulaInk,16f,10f,2,weight=FontWeight.Bold,align=TextAlign.Center)
@@ -350,7 +350,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
     val back=Panel
     val haze=Haze
     Box(modifier.graphicsLayer { rotationY=turn;cameraDistance=12*density }
-        .clickable(enabled=!face,role=Role.Button) { fx.cue(Cue.TAP);click() }
+        .clickable(enabled=!face,role=Role.Button) { fx.cue(Cue.CARD_PICK);click() }
         .semantics { contentDescription=if(face)text else "Verdeckte Karte" }.testTag(tag)) {
         if(turn<90f) {
             Box(Modifier.fillMaxSize().clip(shape).background(back).border(1.dp,Hairline,shape).drawBehind {
@@ -432,7 +432,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
                     val own=placed.getOrNull(i)?.let { letters[it] }
                     val tint=if(missed && own==entry.term[i].uppercaseChar())Milk else slotTint
                     LetterSlot(own?.toString() ?: "",tint,cell,Modifier.testTag("slot-$i"),!frozen && state==CellState.IDLE && i<placed.size) {
-                        fx.cue(Cue.TAP);placed.removeAt(i)
+                        fx.cue(Cue.ERASE_KEY);placed.removeAt(i)
                     }
                 }
             }
@@ -470,7 +470,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
                 letters.forEachIndexed { i,c->
                     val used=i in placed
                     Box(Modifier.size(size).alpha(if(used).25f else 1f).choice(false,Honey,14.dp,i*13+word)
-                        .clickable(enabled=!frozen && !used && state==CellState.IDLE,role=Role.Button) { fx.cue(Cue.TAP);placed+=i }
+                        .clickable(enabled=!frozen && !used && state==CellState.IDLE,role=Role.Button) { fx.cue(Cue.WRITE_KEY);placed+=i }
                         .semantics { contentDescription="Buchstabe $c" }.testTag("letter-$i"),contentAlignment=Alignment.Center) {
                         Text(c.toString(),color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=(size.value*.43f).sp)
                     }
@@ -780,7 +780,7 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
                             Box(Modifier.weight(1f).fillMaxHeight().alpha(if(active)1f else .45f)
                                 .choice(index==0,tint,14.dp,k.hashCode() and 63)
                                 .clickable(enabled=active,role=Role.Button) {
-                                    fx.cue(Cue.TAP)
+                                    fx.cue(if(k=="⌫")Cue.ERASE_KEY else Cue.WRITE_KEY)
                                     text=enterFigure(text,k)
                                 }.semantics { contentDescription=keyNames[k] ?: k }.testTag("key-$k"),
                                 contentAlignment=Alignment.Center) {
@@ -812,7 +812,7 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
                     val bg by animateColorAsState(if(on)Iris else Panel,label="Bit")
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(bg).border(1.dp,Hairline,RoundedCornerShape(14.dp))
                         .semantics { selected=on;contentDescription="Bit $weight ${if(on)"an" else "aus"}" }
-                        .clickable(enabled=open) { fx.cue(Cue.TAP);value=value xor weight }.testTag("bit-$b").padding(vertical=10.dp),
+                        .clickable(enabled=open) { fx.cue(Cue.BINARY,rate=if(value and weight==0)1.1f else .88f);value=value xor weight }.testTag("bit-$b").padding(vertical=10.dp),
                         horizontalAlignment=Alignment.CenterHorizontally) {
                         Digit(if(on)"1" else "0",22,if(on)Ink else Milk)
                         Text("$weight",color=if(on)Ink else Haze,fontSize=10.sp,style=digits)
@@ -824,7 +824,7 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
                 for(i in input.digits-1 downTo 0) {
                     val place=(0 until i).fold(1) { a,_->a*base }
                     val digit=value/place%base
-                    fun turn(by:Int) { fx.cue(Cue.TAP);value+=(((digit+by)%base+base)%base-digit)*place }
+                    fun turn(by:Int) { fx.cue(Cue.BINARY,rate=if(by>0)1.06f else .94f);value+=(((digit+by)%base+base)%base-digit)*place }
                     Column(Modifier.width(68.dp).clip(RoundedCornerShape(18.dp)).background(Panel).border(1.dp,Hairline,RoundedCornerShape(18.dp)),
                         horizontalAlignment=Alignment.CenterHorizontally) {
                         Box(Modifier.fillMaxWidth().height(40.dp).clickable(enabled=open,role=Role.Button) { turn(1) }
@@ -869,7 +869,7 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
     fun put(t:Int) {
         if(frozen || marks!=null || t in placed)return
         val s=placed.indexOfFirst { it==null }
-        if(s>=0) { fx.cue(Cue.TAP);placed[s]=t }
+        if(s>=0) { fx.cue(Cue.INSTALL);placed[s]=t }
     }
     fun check() {
         val result=f.check(placed.map { it?.let { t->f.pool[t] } })
@@ -957,7 +957,7 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
                         val k=sp/16f
                         Box(Modifier.heightIn(min=(36*k).dp).widthIn(min=((if(op)36 else 64)*k).dp).clip(shape)
                             .background(Night.copy(.4f)).then(if(text.isEmpty())Modifier.dashed(edge,10.dp) else Modifier.border(1.5.dp,edge,shape))
-                            .clickable(enabled=!frozen && t!=null && marks==null,role=Role.Button) { fx.cue(Cue.TAP);placed[s]=null }
+                            .clickable(enabled=!frozen && t!=null && marks==null,role=Role.Button) { fx.cue(Cue.GRAB);placed[s]=null }
                             .semantics { contentDescription=if(text.isEmpty())"Lücke ${s+1}" else "Lücke ${s+1}: $text" }
                             .testTag("gap-$s").padding(horizontal=8.dp,vertical=4.dp),contentAlignment=Alignment.Center) {
                             Text(text,color=if(state==false)Rose else Milk,fontSize=(sp-1f).sp,fontWeight=FontWeight.SemiBold,lineHeight=(sp*1.15f).sp,

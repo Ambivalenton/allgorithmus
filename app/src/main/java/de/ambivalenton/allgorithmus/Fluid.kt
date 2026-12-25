@@ -211,7 +211,7 @@ private fun arrowPath(w:Float,h:Float,forward:Boolean):Path {
     Box(modifier.size(extent).springy(source).jelly(liquid).graphicsLayer {
         translationX=(if(forward)1f else -1f)*size.width*.09f*liquid.wobble.value
     }
-        .clickable(source,null,role=Role.Button) { fx.cue(Cue.TAP);click() }
+        .clickable(source,null,role=Role.Button) { fx.cue(if(forward)Cue.PAGE_NEXT else Cue.PAGE_BACK);click() }
         .clearAndSetSemantics { contentDescription=desc;role=Role.Button }
         .liquidTouch(liquid)
         .drawBehind {

@@ -66,17 +66,41 @@ class FeelTest {
     }
 
     @Test fun answersRotateSeparatelyWithoutRepeating() {
-        val sounds=AnswerSounds()
+        val sounds=AnswerSounds(kotlin.random.Random(91))
         val correct=mutableListOf<Cue>()
         val wrong=mutableListOf<Cue>()
-        repeat(12) {
+        repeat(112) {
             correct+=sounds.next(true)
             wrong+=sounds.next(false)
         }
-        check(correct.take(6).distinct().size==6 && wrong.take(5).distinct().size==5)
+        check(correct.all { it.role==CueRole.HIT } && wrong.all { it.role==CueRole.MISS })
+        check(correct.chunked(16).all { it.distinct().size==16 })
+        check(wrong.chunked(14).all { it.distinct().size==14 })
         check(correct.zipWithNext().none { it.first==it.second })
         check(wrong.zipWithNext().none { it.first==it.second })
         check(correct.intersect(wrong.toSet()).isEmpty())
+        check(Cue.entries.map { it.resource }.distinct().size==78)
+        check(Pilot.entries.map { it.signature }.distinct().size==7)
+    }
+
+    @Test fun everyEncounterAndTheOrbitHaveSeparateMusic() {
+        val ctx=Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        val files=(-1..SINGULARITY_ID).map { musicFor(it) }
+        check(files.distinct().size==33)
+        check(musicFor(-2)==R.raw.orbit_music && musicFor(32)==R.raw.orbit_music)
+        check(musicFor(COMMISSION_ID)==R.raw.rival_30 && musicFor(SINGULARITY_ID)==R.raw.rival_31)
+        val titles=ctx.resources.getStringArray(R.array.orbit_tracks)
+        check(titles.distinct().size==files.size && "7/4" in titles.first())
+        ctx.getSharedPreferences("sound",0).edit().clear().commit()
+        val deck=SoundDeck(ctx.window.decorView)
+        deck.selectTheme(4)
+        deck.previewTheme(COMMISSION_ID)
+        check(deck.resource==R.raw.rival_30)
+        deck.selectTheme(SINGULARITY_ID)
+        check(deck.resource==R.raw.rival_30)
+        deck.previewTheme(null)
+        check(deck.resource==R.raw.rival_31 && !deck.music)
+        deck.dispose()
     }
 
     /** Compounds break at their seam first, so names of goods and terms stay readable in narrow tiles. */

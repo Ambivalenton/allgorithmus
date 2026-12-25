@@ -16,37 +16,65 @@ from version import next_release
 from wording import load_scenarios
 
 
+def verify_score():
+    """Catch silent or shifted assignments when new opponents or interface sounds are added."""
+    from soundtrack import BATTLES, CUES, MUSIC, ORBIT, arrange
+    from effects import WINS, MISSES
+    folder = root / 'app/src/main/java/de/ambivalenton/allgorithmus'
+    names = re.findall(r'Rival\("([^"]+)"', (folder / 'Modules.kt').read_text(encoding='utf8'))
+    sound = (folder / 'Sound.kt').read_text(encoding='utf8')
+    assert [c.name for c in BATTLES] == names and len(names) == 32
+    assert len({c.melody for c in BATTLES}) == len({c.chords for c in BATTLES}) == len(BATTLES)
+    assert len({c.title for c in MUSIC.values()}) == 33
+    assert re.findall(r'R\.raw\.(rival_\d+)', sound) == [f'rival_{i:02}' for i in range(len(names))]
+    assert set(re.findall(r'R\.raw\.(\w+)', sound)) == set(MUSIC) | set(CUES) | {'story_music', 'story_effects'}
+    assert ORBIT.meter == 7 and ORBIT.bars == 32 and ORBIT.seconds == 140
+    assert all(44 < c.seconds <= 90 for c in BATTLES)
+    for chart in MUSIC.values():
+        events = arrange(chart)
+        assert events and all(-1 < at < chart.seconds + 2 and length > 0 and -1 <= pan <= 1
+                              for _, at, _, length, _, pan, _ in events), chart.name
+    assert len(WINS) == 16 and len(MISSES) == 14
+    for group, direction in ((WINS, 1), (MISSES, -1)):
+        for _, keys, times in group:
+            assert len(keys) == len(times) and times[0] == 0 and times[-1] < .25
+            assert all((b - a) * direction > 0 for a, b in zip(keys, keys[1:]))
+    print(f'{len(MUSIC)} original stereo scores, {len(CUES)} effects')
+
+
 def verify_audio(archive):
-    # Resource optimization may rename files. Inspect the encoded audio instead of relying on resource names.
-    from soundtrack import CUES, SR
+    # Resource optimization may rename files. Compare actual channel counts and sample lengths.
+    from soundtrack import MUSIC, SR, effects
+    expected = Counter((2, round(c.seconds * SR)) for c in MUSIC.values())
+    expected.update((1, round(duration * SR)) for _, duration, *_ in effects())
     tracks = [x for x in archive.namelist() if x.endswith(('.wav', '.ogg'))]
-    assert len(tracks) == 33 + len(CUES), tracks
+    assert len(tracks) == expected.total(), tracks
     assert len({archive.getinfo(t).CRC for t in tracks}) == len(tracks)
-    durations = []
+    actual = Counter()
     for name in tracks:
         assert archive.getinfo(name).compress_type == zipfile.ZIP_STORED
         data = archive.read(name)
         if name.endswith('.ogg'):
-            # Vorbis identification packet, mono and sample rate. The final page records the loop length in frames.
             header = data.index(b'\x01vorbis')
-            assert data.startswith(b'OggS') and data[header+11] == 1
+            channels = data[header+11]
+            assert data.startswith(b'OggS') and channels == 2
             assert int.from_bytes(data[header+12:header+16], 'little') == SR
             end = data.rindex(b'OggS')
             assert data[end+5] & 4
             frames = int.from_bytes(data[end+6:end+14], 'little')
         else:
             with wave.open(io.BytesIO(data)) as clip:
-                assert (clip.getnchannels(), clip.getsampwidth(), clip.getframerate()) == (1, 2, SR)
+                channels = clip.getnchannels()
+                assert (clip.getsampwidth(), clip.getframerate()) == (2, SR)
                 frames = clip.getnframes()
                 assert any(clip.readframes(SR//5))
-                if frames < 2*SR:
-                    clip.setpos(frames-1)
-                    assert clip.readframes(1) == b'\0\0'
-        durations.append(frames / SR)
-    assert sum(.1 < x < 2 for x in durations) == len(CUES)
-    assert sum(29 < x < 42 for x in durations) == 32
-    assert 45 < max(durations) < 46
-    print(f'Audio verified: orbit, 30 rivals, commission, singularity and {len(CUES)} cues')
+                if channels == 1:
+                    assert .1 < frames / SR < 2
+                clip.setpos(frames-1)
+                assert clip.readframes(1) == bytes(2 * channels)
+        actual[channels, frames] += 1
+    assert actual == expected, (actual - expected, expected - actual)
+    print(f'Audio verified: {sum(actual.values())} distinct clips, orbit, 30 rivals, commission and singularity')
 
 
 def snapshot(path):
@@ -398,6 +426,7 @@ cli = argparse.ArgumentParser(description=__doc__)
 cli.add_argument('apk', nargs='?', type=Path)
 cli.add_argument('--empty', action='store_true')
 args = cli.parse_args()
+verify_score()
 with tempfile.TemporaryDirectory() as work:
     fresh = Path(work) / 'new.db'
     build(fresh)

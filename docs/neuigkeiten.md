@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.4
+
+- **Lunas siebter Himmel** begleitet den Flug im 7/4-Takt. Jede der 31 Sonnen und das Schwarze Loch spielen ein eigenes Stück.
+- **Probehören** findest du im Bordcomputer unter Einstellungen → Klang und Haptik. Dort kannst du durch alle Stücke blättern und die Antworttöne testen.
+- **16 Treffer und 14 Fehlertöne** wechseln sich ab. Die Musik wird beim Antworten kurz leiser. Auch die Crew, das Kartendeck, der Shop und die Zündung haben neue Klänge.
+
 ## 1.2.1.3
 
 - **Fähigkeiten in einem Satz:** Jede Figur hat eine neue, einfache Regel, die du sofort verstehst.

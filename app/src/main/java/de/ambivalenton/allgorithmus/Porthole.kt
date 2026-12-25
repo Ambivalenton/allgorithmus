@@ -427,7 +427,9 @@ fun Modifier.spill(extra:Dp)=layout { measurable,constraints->
         }
         .pointerInput(p,calm) {
             detectTapGestures { at->
-                if(!calm && window[0].contains(at)) {
+                if(window[0].contains(at)) {
+                    fx.cue(p.signature,haptic=false)
+                    if(calm)return@detectTapGestures
                     fx.tick(.4f)
                     scope.launch {
                         try {

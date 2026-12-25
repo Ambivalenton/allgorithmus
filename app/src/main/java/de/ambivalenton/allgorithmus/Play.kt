@@ -159,7 +159,7 @@ private fun shapeOf(level:Int)=when(level) {
             manager.clearFocus()
             if(fresh) {
                 fresh=false
-                if(fight==null)sound.answer(answered)
+                if(fight==null && (r.expired || r.answer.isNotBlank()))sound.answer(answered)
                 if(r.newDay) {delay(970);sound.cue(Cue.DAY)}
             }
         }
@@ -314,7 +314,7 @@ private fun shapeOf(level:Int)=when(level) {
                     end->"Auswertung"
                     vm.relearns(r)->"Weiter · am Ende noch einmal"
                     else->"Weiter"
-                },!vm.busy,tone,3){vm.next()}
+                },!vm.busy,tone,3){sound.cue(Cue.PAGE_NEXT,haptic=false);vm.next()}
             }
         }
         }
@@ -404,7 +404,7 @@ private fun shapeOf(level:Int)=when(level) {
                 OptionTile(pos,optionText(q,i,removed),letterOf(q,i,pos),
                     if(i in removed)Pick.MUTED else if(chosen)Pick.CHOSEN else Pick.IDLE,variant,"","option-$i",false,
                     if(i in removed || i in hidden)null else {{
-                        sound.cue(Cue.TAP)
+                        sound.cue(if(chosen)Cue.UNCHOOSE else Cue.CHOOSE)
                         change(when {
                             i in picks->picks.filterNot { it==i }.toIntArray()
                             q.right.size==1->intArrayOf(i)
@@ -533,6 +533,7 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
     LaunchedEffect(left) {
         // The last five seconds tick, a little stronger each time.
         if(left in 1..5)fx.notch(.3f+.14f*(5-left))
+        if(left in 1..3)fx.cue(Cue.CLOCK,haptic=false,rate=1f+.07f*(3-left))
         if(urgent && !calm){ beat.snapTo(1.18f);beat.animateTo(1f,spring(.4f,500f)) }
     }
     Box(Modifier.size(46.dp).graphicsLayer { scaleX=beat.value;scaleY=beat.value }.drawBehind {
@@ -575,7 +576,7 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
         veil=.1f,amp=3.dp,seed=11,
         semantics={ text=androidx.compose.ui.text.AnnotatedString("Zünden");role=Role.Button;if(!ready)disabled() },
         onClick={
-            sound.cue(Cue.START)
+            sound.cue(Cue.IGNITE)
             if(!calm)scope.launch { recoil.snapTo(1f);recoil.animateTo(0f,spring(.32f,420f)) }
             click()
         }) { ink->
@@ -608,7 +609,7 @@ private val letterTints @Composable get()=listOf(Iris,Sea,Honey,Flare,Volt,Lime)
     NebulaKey(ready,Cool,Modifier.widthIn(min=96.dp,max=128.dp).testTag("skip"),energy=.6f,veil=.1f,corner=24.dp,amp=2.dp,glow=false,seed=23,
         pad=PaddingValues(horizontal=10.dp,vertical=6.dp),
         semantics={ contentDescription="Weiß ich nicht";role=Role.Button;if(!ready)disabled() },
-        onClick={ sound.cue(Cue.TAP);click() }) { ink->
+        onClick={ sound.cue(Cue.SKIP_CARD);click() }) { ink->
         Column(horizontalAlignment=Alignment.CenterHorizontally) {
             BasicText("Weiß ich nicht",style=TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp,
                 lineHeight=15.sp,textAlign=TextAlign.Center,shadow=NebulaShadow),maxLines=2,autoSize=TextAutoSize.StepBased(9.sp,13.sp,.5.sp))

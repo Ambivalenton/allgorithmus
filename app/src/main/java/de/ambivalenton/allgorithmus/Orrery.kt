@@ -190,10 +190,10 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
             if(star) {
                 val spots=sky.starSpots(clock.value)
                 if(spots.size>1)spots.indices.minByOrNull { (screen(spots[it])-tap).getDistance() }
-                    ?.takeIf { (screen(spots[it])-tap).getDistance()<44.dp.toPx() }?.let { fx.cue(Cue.TAP);select(it) }
+                    ?.takeIf { (screen(spots[it])-tap).getDistance()<44.dp.toPx() }?.let { fx.cue(Cue.SUN);select(it) }
             } else {
                 sky.bodies.filter { it.index !in visited }.minByOrNull { (screen(it.at(clock.value))-tap).getDistance() }
-                    ?.takeIf { (screen(it.at(clock.value))-tap).getDistance()<40.dp.toPx() }?.let { fx.cue(Cue.TAP);select(it.index) }
+                    ?.takeIf { (screen(it.at(clock.value))-tap).getDistance()<40.dp.toPx() }?.let { fx.cue(Cue.PLANET);select(it.index) }
             }
         }
     }) {

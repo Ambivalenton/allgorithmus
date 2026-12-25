@@ -104,9 +104,9 @@ private const val STAGGER=130
     }
     fun type(c:Char) {
         if(frozen || turning || entry.length>=CODE_LENGTH)return
-        fx.cue(Cue.TAP);notice="";entry+=c
+        fx.cue(Cue.WRITE_KEY);notice="";entry+=c
     }
-    fun erase() { if(!frozen && !turning && entry.isNotEmpty()) { fx.cue(Cue.TAP);notice="";entry=entry.dropLast(1) } }
+    fun erase() { if(!frozen && !turning && entry.isNotEmpty()) { fx.cue(Cue.ERASE_KEY);notice="";entry=entry.dropLast(1) } }
     fun submit() {
         if(frozen || turning || entry.length<CODE_LENGTH)return
         if(entry in guesses) { slips++;notice="Schon versucht";return }
@@ -272,7 +272,7 @@ private fun spoken(m:Mark)=when(m) { Mark.RIGHT->"richtig"; Mark.NEAR->"an ander
                 for(i in 0 until RACK_SIZE) {
                     val c=placed.getOrNull(i)?.let { play.letters[it] }
                     Box(Modifier.width(cell).height(cell*1.25f)
-                        .clickable(enabled=!over && c!=null,role=Role.Button) { fx.cue(Cue.TAP);notice="";placed.removeAt(i) }
+                        .clickable(enabled=!over && c!=null,role=Role.Button) { fx.cue(Cue.ERASE_KEY);notice="";placed.removeAt(i) }
                         .semantics { contentDescription=if(c==null)"Freier Platz ${i+1}" else "$c zurücklegen" }.testTag("rack-slot-$i")
                         .drop(if(c==null)Haze else Honey,if(c==null).06f else .4f,if(c!=null).85f else if(i==placed.size).5f else .22f,i*7,10.dp,live=c!=null),
                         contentAlignment=Alignment.Center) {
@@ -290,7 +290,7 @@ private fun spoken(m:Mark)=when(m) { Mark.RIGHT->"richtig"; Mark.NEAR->"an ander
                         val c=play.letters[i]
                         val used=i in placed
                         Box(Modifier.size(size).alpha(if(used).22f else 1f).choice(!used && !over,Honey,16.dp,i*13+3)
-                            .clickable(enabled=!over && !used,role=Role.Button) { fx.cue(Cue.TAP);notice="";placed+=i }
+                            .clickable(enabled=!over && !used,role=Role.Button) { fx.cue(Cue.WRITE_KEY);notice="";placed+=i }
                             .semantics { contentDescription="Buchstabe $c, Wert ${letterValue(c)}" }.testTag("rack-$i"),contentAlignment=Alignment.Center) {
                             Text("$c",color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=fixed(size*.44f),style=inkShadow,modifier=Modifier.clearAndSetSemantics {})
                             Text("${letterValue(c)}",color=NebulaInk.copy(.72f),fontSize=fixed(11.dp),lineHeight=fixed(12.dp),

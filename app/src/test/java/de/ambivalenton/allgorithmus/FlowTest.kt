@@ -1544,6 +1544,38 @@ class FlowTest {
         }
     }
 
+    @Test fun auditionRespectsBothSoundSwitchesAndWraps() {
+        settle()
+        ui.onNodeWithContentDescription("Bordcomputer").performClick()
+        settle()
+        tap("Probehören")
+        ui.onNodeWithContentDescription("Nächstes Stück").assertDoesNotExist()
+        tap("Richtig")
+        tap("Falsch")
+        tap("Musik")
+        ui.onNodeWithText("Hauptthema").assertExists()
+        fun arrow(name:String) {
+            val button=ui.onNodeWithContentDescription(name)
+            reach(button)
+            button.performClick()
+            settle()
+        }
+        arrow("Vorheriges Stück")
+        ui.onNodeWithText(singularity.name).assertExists()
+        arrow("Vorheriges Stück")
+        ui.onNodeWithText(commission.name).assertExists()
+        arrow("Nächstes Stück")
+        arrow("Nächstes Stück")
+        arrow("Nächstes Stück")
+        ui.onNodeWithText(rivals.first().name).assertExists()
+        render("Klangprobe")
+        tap("Musik")
+        tap("Effekttöne")
+        ui.onNodeWithText("Richtig").assertDoesNotExist()
+        ui.onNodeWithContentDescription("Nächstes Stück").assertDoesNotExist()
+        tap("Effekttöne")
+    }
+
     @Test fun alertsAreOptInAndHaveNoExactAlarmRequirement() {
         settle()
         val ctx=ui.activity

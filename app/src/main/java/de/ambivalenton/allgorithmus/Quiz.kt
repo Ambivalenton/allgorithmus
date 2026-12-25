@@ -125,6 +125,7 @@ import kotlin.math.roundToInt
                 Tile(pad=14) {
                     Label("Klang und Haptik")
                     AudioOptions()
+                    SoundCheck(fx)
                 }
                 Tile(pad=14) { ReminderSettings() }
                 AboutAllgorithmus()
@@ -133,6 +134,37 @@ import kotlin.math.roundToInt
             }
           }
         }
+    }
+}
+
+/** Audition a song without playing through a whole system. The app's two sound switches still apply. */
+@Composable private fun SoundCheck(fx:SoundDeck) {
+    Fold("Probehören","Musik und Antworttöne") {
+        if(fx.music) {
+            val titles=androidx.compose.ui.res.stringArrayResource(R.array.orbit_tracks)
+            var slot by rememberSaveable { mutableIntStateOf(fx.themeIndex+1) }
+            val name=rivalOf(slot-1)?.name ?: "Hauptthema"
+            DisposableEffect(fx) { onDispose { fx.previewTheme(null) } }
+            LaunchedEffect(fx,slot) { fx.previewTheme(slot-1) }
+            Line {
+                FluidArrow(false,Iris,"Vorheriges Stück",extent=46.dp) { slot=(slot-1).mod(titles.size) }
+                Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
+                    Label("${slot+1} / ${titles.size}",Iris)
+                    Title(name,16,align=androidx.compose.ui.text.style.TextAlign.Center)
+                }
+                FluidArrow(true,Iris,"Nächstes Stück",extent=46.dp) { slot=(slot+1)%titles.size }
+            }
+            Copy(titles[slot],Milk,14,Modifier.fillMaxWidth(),align=androidx.compose.ui.text.style.TextAlign.Center)
+        } else Copy("Schalte Musik ein, um die Stücke durchzuhören.",size=13)
+        if(fx.effects) {
+            Line {
+                for(ok in listOf(true,false))Box(Modifier.weight(1f)) {
+                    Action(if(ok)"Richtig" else "Falsch",tint=if(ok)Sea else Rose,icon=-1,centred=true) {
+                        fx.answer(ok)
+                    }
+                }
+            }
+        } else Copy("Schalte Effekttöne ein, um die Antworten zu hören.",size=13)
     }
 }
 

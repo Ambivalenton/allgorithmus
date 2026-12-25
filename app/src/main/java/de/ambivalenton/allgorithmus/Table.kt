@@ -234,13 +234,13 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
                             held=false
                             scope.launch {
                                 Animatable(offset).animateTo((to-i)*slot,tween(130)) { offset=value }
-                                if(to!=i) { vm.moveModule(i,to);delay(600) }
+                                if(to!=i) { fx.cue(Cue.INSTALL,haptic=false);vm.moveModule(i,to);delay(600) }
                                 // Nothing came of it: back to the old place.
                                 if(!held) { dragging=-1;offset=0f }
                             }
                         }
                         if(editable)detectDragGesturesAfterLongPress(
-                            onDragStart={ dragging=i;held=true;offset=0f;fx.cue(Cue.TAP) },
+                            onDragStart={ dragging=i;held=true;offset=0f;fx.cue(Cue.GRAB) },
                             onDrag={ change,amount->
                                 change.consume()
                                 val was=(offset/slot).roundToInt()
@@ -315,7 +315,7 @@ fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Compo
     }
     val value=v.sellValue(m)
     if(!v.canRemove(m))BubbleText("Verkaufe zuerst ein anderes Modul.",14)
-    Action(if(m.lease>0)"Zurückgeben" else "Verkaufen für $value Funken",canEdit && !vm.busy && v.canRemove(m),Rose,-1) { fx.cue(Cue.BUY);close();vm.sell(m.uid) }
+    Action(if(m.lease>0)"Zurückgeben" else "Verkaufen für $value Funken",canEdit && !vm.busy && v.canRemove(m),Rose,-1) { fx.cue(Cue.SELL);close();vm.sell(m.uid) }
 }
 
 /** A tool within reach during a fight: only its sign, a tap says what it does. */
@@ -342,12 +342,13 @@ fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Compo
             NebulaChip(t.title,Sea,Modifier.testTag("tool-$i")) { open=i }
         }
     }
+    val fx=LocalSound.current
     val tool=v.tools.getOrNull(open)
     if(tool!=null)AlertDialog(onDismissRequest={open=-1},icon={Glyph(tool.glyph,Sea,Modifier.size(28.dp))},
         title={Title(tool.title,22)},
         text={Copy(tool.text+if(tool.target)"\n\nGilt für die gewählte Handkarte." else "",Milk)},
-        dismissButton={TextButton({vm.discard(open);open=-1}){Text("Abwerfen",color=Rose)}},
-        confirmButton={TextButton({vm.use(open,selected);open=-1},enabled=fight && !vm.busy && (!tool.target || selected>=0)){
+        dismissButton={TextButton({fx.cue(Cue.SKIP_CARD);vm.discard(open);open=-1}){Text("Abwerfen",color=Rose)}},
+        confirmButton={TextButton({fx.cue(Cue.TOOL_USE);vm.use(open,selected);open=-1},enabled=fight && !vm.busy && (!tool.target || selected>=0)){
             Text(if(fight)"Einsetzen" else "Nur im Kampf")
         }})
 }
@@ -472,7 +473,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                         contentDescription="${card.format.title}, ${q?.subject}, Lernfeld ${q?.field}, ${q?.topic}, ${(printed.first*printed.second*gain).toInt()} Punkte"+
                             (if(card.seal!=Seal.NONE)", Siegel ${card.seal.title}" else "")+(if(locked)", gesperrt" else "")
                     }
-                    .clickable(enabled=!locked) { fx.cue(Cue.TAP);select(card.uid) })
+                    .clickable(enabled=!locked) { fx.cue(Cue.CARD_PICK);select(card.uid) })
             }
         }
     }
@@ -736,6 +737,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 
 @Composable fun Table(vm:Cabin,s:Save,v:Voyage,lab:()->Unit) {
     val f=v.fight ?: return
+    val fx=LocalSound.current
     var board by remember { mutableStateOf(false) }
     var chosen by rememberSaveable(v.id) { mutableIntStateOf(-1) }
     val project=Rule.PROJECT in f.rules
@@ -791,7 +793,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             }
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    Action("Karte spielen",card!=null && !vm.busy && f.turns>0,formatTint(card?.format ?: Format.CHOICE),3){vm.play(selected)}
+                    Action("Karte spielen",card!=null && !vm.busy && f.turns>0,formatTint(card?.format ?: Format.CHOICE),3){fx.cue(Cue.CARD_PLAY);vm.play(selected)}
                 }
                 KeyButton(G.SWAP,if(v.pilot==Pilot.VEGA && f.swaps>0)"Karte tauschen, so oft du willst" else "Karte tauschen, ${f.swaps} übrig",Iris,card!=null && f.swaps>0 && f.draw.isNotEmpty() && !vm.busy,if(v.pilot==Pilot.VEGA && f.swaps>0)"∞" else "${f.swaps}"){vm.swap(selected)}
             }
@@ -810,8 +812,8 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         else->f?.let { v.here.bodies.getOrNull(it.site) }?.name ?: "Der Planet"
     }
     val tint=if(o.won)1f else (o.score/o.target.coerceAtLeast(1.0)).coerceIn(0.0,KEPT).toFloat()
-    // The world itself answers a win with light and touch; a loss gets the short double buzz of a miss.
-    LaunchedEffect(v.id,v.system,o.won) { delay(260);if(!o.won)fx.answer(false) else if(f==null)fx.land(true) }
+    // A lost round gets a softer conclusion than an individual miss.
+    LaunchedEffect(v.id,v.system,o.won) { delay(260);if(!o.won)fx.cue(Cue.SETBACK) else if(f==null)fx.land(true) }
     // A sun that has just woken up shows it first, over the whole screen and once.
     val calm=LocalCalm.current
     var dawn by rememberSaveable(v.id,v.system) { mutableStateOf(o.won && o.rival>=0 && f!=null && !calm) }
@@ -884,7 +886,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     val colors=remember(tint) { nebulaOf(tint) }
     NebulaKey(true,colors,Modifier.fillMaxWidth().testTag(tag),energy=.7f,veil=.22f,corner=24.dp,amp=1.8.dp,glow=false,seed=seedOf(tag),
         minHeight=72.dp,pad=PaddingValues(16.dp),gap=14.dp,
-        semantics={ contentDescription="$title. $text";role=Role.Button },onClick={ fx.cue(Cue.TAP);click() }) { ink->
+        semantics={ contentDescription="$title. $text";role=Role.Button },onClick={ fx.cue(if(icon==G.SHOP)Cue.SHOP else Cue.MOON);click() }) { ink->
         Glyph(icon,ink,Modifier.size(26.dp))
         Column(Modifier.weight(1f)) {
             Text(title,color=ink,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=19.sp,lineHeight=23.sp,style=TextStyle(shadow=NebulaShadow))
@@ -981,7 +983,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     NebulaKey(ready,colors,Modifier.testTag("reroll"),corner=30.dp,amp=2.2.dp,seed=seedOf("reroll"),minWidth=62.dp,
         pad=PaddingValues(horizontal=12.dp),gap=4.dp,
         semantics={ contentDescription="Module neu würfeln, "+if(price==0)"gratis" else "kostet $price Funken";role=Role.Button;if(!ready)disabled() },
-        onClick={ sound.cue(Cue.TAP);click() }) { ink->
+        onClick={ sound.cue(Cue.REROLL);click() }) { ink->
         if(dizzy)DizzyDie(ink,Modifier.size(20.dp)) else Glyph(G.DICE,ink,Modifier.size(20.dp))
         if(price==0)Text("gratis",color=ink,fontWeight=FontWeight.Bold,fontSize=13.sp,style=TextStyle(shadow=NebulaShadow))
         else {
@@ -1164,7 +1166,7 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
                         }
                     }
                     BuyKey("Aufwerten für $price Funken",null,ready && (!choose || chosen!=null),tone,Modifier.fillMaxWidth().testTag("tune-buy")) {
-                        fx.cue(Cue.BUY);vm.buy(index,targetUid=chosen);close()
+                        fx.cue(Cue.UPGRADE);vm.buy(index,targetUid=chosen);close()
                     }
                 }
                 else BuyKey("Kaufen für $price Funken","$price",ready,tone,Modifier.fillMaxWidth()) { fx.cue(Cue.BUY);vm.buy(index);close() }
@@ -1179,6 +1181,8 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
 
 @Composable fun PackOverlay(vm:Cabin,v:Voyage) {
     val p=v.pack ?: return
+    val fx=LocalSound.current
+    LaunchedEffect(p){ fx.cue(Cue.PACK,haptic=false) }
     val calm=LocalCalm.current
     Dialog(onDismissRequest={},properties=DialogProperties(usePlatformDefaultWidth=false,dismissOnClickOutside=false,dismissOnBackPress=false)) {
         Column(Modifier.padding(14.dp).widthIn(max=560.dp).fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Panel)
@@ -1204,7 +1208,7 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
                 Row(Modifier.fillMaxWidth().graphicsLayer {
                     alpha=appear.value.coerceIn(0f,1f);rotationY=(1-appear.value)*70f;translationY=(1-appear.value)*40f
                 }.choice(enabled,color,22.dp,i*17+3)
-                    .clickable(enabled=enabled && !vm.busy){vm.pick(i)}.testTag("pick-$i").padding(14.dp),
+                    .clickable(enabled=enabled && !vm.busy){fx.cue(Cue.INSTALL);vm.pick(i)}.testTag("pick-$i").padding(14.dp),
                     horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
                     if(p.kind==PackKind.MODULES)Emblem(moduleByKey.getValue(key).family,color,Modifier.size(40.dp))
                     else Glyph(if(p.kind==PackKind.STARS)19 else Tool.valueOf(key).glyph,color,Modifier.size(30.dp))

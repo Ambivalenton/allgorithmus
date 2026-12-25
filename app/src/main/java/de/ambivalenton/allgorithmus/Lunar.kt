@@ -99,8 +99,8 @@ internal fun Body.orbitTint(index:Int):Color {
                 }.filter { it.second<34.dp.toPx() }
                 val moon=hits.minByOrNull { it.second }?.first
                 when {
-                    moon!=null->{ fx.cue(Cue.TAP);select(moon) }
-                    (c-tap).getDistance()<r+14.dp.toPx()->{ fx.cue(Cue.TAP);select(-1) }
+                    moon!=null->{ fx.cue(Cue.MOON);select(moon) }
+                    (c-tap).getDistance()<r+14.dp.toPx()->{ fx.cue(Cue.PLANET);select(-1) }
                 }
             }
         }) {
