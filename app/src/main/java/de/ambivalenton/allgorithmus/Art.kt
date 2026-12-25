@@ -724,7 +724,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
     }
 }
 
-private fun DrawScope.trader(mood:Mood,t:Float,pulse:Float) {
+internal fun DrawScope.trader(mood:Mood,t:Float,pulse:Float) {
     val brass=Color(0xffdda044)
     block(57f,8f,16f,20f,2.4f,artMilk)
     for(y in listOf(12f,16f,20f))block(60f,y,10f,1.25f,.6f,tealEnamel)

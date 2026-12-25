@@ -107,9 +107,10 @@ Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb
 ## Anleitung
 
 „So geht's“ (`Help.kt`, Szenen in `HelpScenes.kt`) steht hinter dem Fragezeichen der Startseite, im Bordcomputer und in den Einstellungen. Es gibt nur diese eine Hilfe. Sie liegt in einem eigenen Fenster über allem: Eine Frage oder ein Kampf wartet darunter unverändert.
-- **Himmelskarte:** Zehn Themen liegen an einem Weg aus Sternenstaub, alle auf einen Blick. Die Rakete wartet hinter dem Thema, das zuletzt offen war. Antippen fliegt hinein.
-- **Seite:** oben eine kleine Szene, darunter Titel, höchstens drei kurze Sätze und eine Merkformel. Wischen oder Pfeile führen weiter, der Kurs oben zeigt, wie weit man ist.
-- **Szenen spielen die Regel vor**, mit den echten Welten, Figuren, Raketen und Modulen. Jede ist eine Schleife aus wenigen Schritten (`Topic.steps`) und wird nur aus Schritt, Fortschritt und Uhr gezeichnet (`Shot`). Ein Tipp spielt sofort den nächsten Schritt. Die Zahlen darin stimmen mit der Wertung überein.
+- **Himmelskarte:** Zehn Themen liegen an einem Weg aus Sternenstaub, alle auf einen Blick. Die Rakete wartet hinter dem Thema, das zuletzt offen war. Gelesene Themen tragen einen Haken und färben ihren Teil des Himmels (`Log`, bleibt auf dem Gerät). Sind alle gelesen, feiert Luna am Rand der Karte einmal.
+- **Seite:** oben eine kleine Szene, darunter Titel, höchstens drei kurze Sätze und eine Merkformel. Wischen, Pfeile oder die Rakete im Kurs oben führen weiter. Jedes Thema hat sein eigenes Himmelslicht (`skyOf`), das beim Blättern überblendet.
+- **Farbige Wörter** nur für das, was im Spiel dieselbe Farbe hat: Farbe blau, Multiplikator rot, Funken und Shop golden.
+- **Szenen spielen jeden Satz der Seite vor**, mit den echten Welten, Figuren, Raketen und Modulen. Jede ist eine Schleife aus wenigen Schritten (`Topic.steps`) und wird nur aus Schritt, Fortschritt und Uhr gezeichnet (`Shot`). Die passende Marke der Merkformel leuchtet mit (`Topic.cues`). Ein Tipp spielt sofort den nächsten Schritt, und die Figur hüpft. Die Zahlen darin stimmen mit der Wertung überein.
 - **Tiefe (`depth`):** Jede Ebene hat einen Abstand von −1 (fern) bis 1 (nah). Beim Wischen und Neigen bewegen sich nahe Ebenen weiter als ferne.
 - Mit **Bewegung reduzieren** steht jede Szene bei ihrem aussagekräftigsten Schritt (`Topic.still`), ein Tipp blättert ohne Bewegung weiter.
 - Eine neue Regel ersetzt eine alte oder gehört an die Stelle im Spiel, an der man sie braucht. `HelpTest` prüft, dass bei 320 × 640 dp und bei 130 % Schrift nichts scrollt.
