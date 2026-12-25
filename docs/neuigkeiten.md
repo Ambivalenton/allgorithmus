@@ -8,6 +8,8 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Rechenspiele auf kleinen Handys:** Das Zahlenfeld bleibt auch mit großer Schrift gut zu treffen, und der Knopf zur nächsten Aufgabe ist immer sichtbar.
 - **IPv6-Adressen vollständig:** Lange Adressen in Aufgaben werden kleiner, statt am Ende abgeschnitten zu werden.
 - **Ruhiger Himmel in „So geht's“:** Beim Blättern tauchen im Hintergrund keine Planeten der Nachbarseite mehr auf.
+- **Lunas Schildpatt ist zurück:** Sie trägt wieder ihre Schildpattzeichnung. Die helle Wange, der dunkle Fleck am Kinn und die zweifarbige Nase begleiten sie vom Bullauge bis ins All. Wenn sie hochschaut, blitzt am Helm etwas weißes Fell auf.
+- **Sanfte Mimik:** Beim Blinzeln schließt Luna sanft die Augen. Zum Jubeln zeigt sie ihre Zungenspitze, zum Staunen behält sie ihr kleines Katzenlächeln.
 
 ## 1.2.1.1
 

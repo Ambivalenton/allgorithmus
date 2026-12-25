@@ -207,7 +207,6 @@ internal fun answerMood(correct:Boolean,skipped:Boolean,count:Int):Mood=when {
 }
 
 private val wing="M50 25C23 36 18 13 4 21Q3 46 24 61L48 88Q58 75 78 63Q99 46 96 20C79 12 72 35 50 25".shape()
-private val lunaMouth="M45 51.8Q47.6 55 50 51.8Q52.4 55 55 51.8".shape()
 private val bitMouth="M43 52H46V54H54V52H57".shape()
 private val kernelMouth="M46 51Q50 56 54 52".shape()
 private val pixelMouth="M44 53Q51 56 57 50".shape()
@@ -230,7 +229,7 @@ private fun DrawScope.block(x:Float,y:Float,w:Float,h:Float,r:Float,color:Color)
 private fun roundStroke(width:Float)=Stroke(width,cap=StrokeCap.Round,join=StrokeJoin.Round)
 
 private enum class Eye(val width:Float,val height:Float,val radius:Float) {
-    CAT(6f,10f,3f), LED(6.5f,7f,1.3f), RAY(5.5f,9f,3f), OWL(10f,11f,5f), DOT(5.5f,5.5f,3f),
+    LED(6.5f,7f,1.3f), RAY(5.5f,9f,3f), OWL(10f,11f,5f), DOT(5.5f,5.5f,3f),
     GECKO(10f,8f,4f), OTTER(6.3f,7f,3.3f), SENSOR(8.5f,8f,4f), TRADER(8f,9f,4f)
 }
 
@@ -249,28 +248,25 @@ private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye,pose:Pose?=null
     val gasp=pose?.gasp==true
     for(i in 0..1) {
         val side=if(i==0)1f else -1f
-        val gaze=when(eye) { Eye.OWL->.85f; Eye.CAT->1.45f; else->2.3f }
+        val gaze=if(eye==Eye.OWL).85f else 2.3f
         val x=38f+i*24f+(pose?.lookX ?: 0f)*gaze
-        val y=(if(eye==Eye.CAT)42.2f else 44.5f)+(pose?.lookY ?: 0f)*gaze*.75f
+        val y=44.5f+(pose?.lookY ?: 0f)*gaze*.75f
         translate(x,y) {
             val tilt=when(mood) {
-                Mood.FRUSTRATED->when(eye) { Eye.LED->0f;Eye.CAT->7f;else->16f }
+                Mood.FRUSTRATED->if(eye==Eye.LED)0f else 16f
                 Mood.SAD->-13f
                 Mood.WORRY->-7f
                 else->0f
             }
             val height=when {
-                gasp->if(eye==Eye.CAT)1.08f else 1.18f
-                eye==Eye.CAT->when(mood) { Mood.FOCUS->.84f;Mood.FRUSTRATED->.8f;Mood.SAD->.92f;else->1f }
+                gasp->1.18f
                 mood==Mood.FOCUS->if(eye==Eye.GECKO && i==0)1.1f else .56f
                 mood==Mood.FRUSTRATED->.66f
                 mood==Mood.SAD->.72f
                 else->1f
             }
             rotate(side*tilt,Offset.Zero) {
-                // Luna's round eyes would become glowing slits when squeezed flat, so her lids close instead.
-                if(eye==Eye.CAT && blink>.55f)lunaLid(!gasp && mood in joyful)
-                else scale(1f,(1f-(if(eye==Eye.CAT).6f else .87f)*blink)*height,Offset.Zero) {
+                scale(1f,(1f-.87f*blink)*height,Offset.Zero) {
                     faceEye(eye,if(gasp)Mood.CALM else mood,side,color,beat)
                 }
             }
@@ -278,8 +274,8 @@ private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye,pose:Pose?=null
                 val worried=mood==Mood.SAD || mood==Mood.WORRY
                 val angry=mood==Mood.FRUSTRATED
                 if((worried || angry) && eye!=Eye.LED && eye!=Eye.SENSOR) {
-                    val slope=if(angry)(if(eye==Eye.CAT)1.2f else 2f) else if(mood==Mood.SAD)-1.9f else -1.3f
-                    val top=when(eye) { Eye.OWL->-5.6f;Eye.CAT->-8.8f;else->-6.6f }
+                    val slope=if(angry)2f else if(mood==Mood.SAD)-1.9f else -1.3f
+                    val top=if(eye==Eye.OWL)-5.6f else -6.6f
                     drawLine(color,Offset(-3.6f*side,top-slope),Offset(3.6f*side,top+slope),
                         if(eye==Eye.DOT)1.2f else 1.65f,StrokeCap.Round)
                 }
@@ -290,8 +286,7 @@ private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye,pose:Pose?=null
     }
 }
 
-private val joyful=setOf(Mood.HAPPY,Mood.CHEER,Mood.DELIGHT)
-private val tearful=setOf(Eye.CAT,Eye.DOT,Eye.OTTER)
+private val tearful=setOf(Eye.DOT,Eye.OTTER)
 
 private fun DrawScope.faceEye(eye:Eye,mood:Mood,side:Float,color:Color,beat:Float) {
     val right=side<0
@@ -302,10 +297,6 @@ private fun DrawScope.faceEye(eye:Eye,mood:Mood,side:Float,color:Color,beat:Floa
     fun open()=block(-eye.width/2,-eye.height/2,eye.width,eye.height,eye.radius,color)
     fun shine()=drawCircle(artMilk,1.08f,Offset(-1.1f,-1.45f))
     when(eye) {
-        Eye.CAT->when {
-            mood==Mood.HAPPY || wink->lunaLid(true)
-            else->lunaEye(mood)
-        }
         Eye.LED->scale(side,1f,Offset.Zero) {
             when {
                 mood==Mood.HAPPY || mood==Mood.CHEER->drawPath(pixelArch,color,style=Stroke(2.4f))
@@ -396,10 +387,6 @@ private class Mouths(val calm:Path,happy:String,cheer:String,delight:String,focu
 }
 
 private val mouths=mapOf(
-    Eye.CAT to Mouths(lunaMouth,
-        happy="M43.6 51.4Q46.6 56.4 50 52.2Q53.4 56.4 56.4 51.4",cheer="M44.2 51.8Q50 53.4 55.8 51.8C56.2 56.4 53.6 60 50 60C46.4 60 43.8 56.4 44.2 51.8Z",
-        delight="M44.4 51.6Q50 58 55.6 51.6",focus="M47.2 53.6Q50 54.6 52.8 53",worry="M46.8 54.2Q48.6 52.6 50 53.6Q51.4 54.6 53.2 53.2",
-        sad="M46.4 55.2Q50 51.8 53.6 55.2",angry="M46.6 54.4Q50 52.2 53.4 54.4",surprise="M47.4 54.4C47.4 51.2 52.6 51.2 52.6 54.4C52.6 58.4 47.4 58.4 47.4 54.4Z"),
     Eye.LED to Mouths(bitMouth,
         happy="M42 51V53H45V55H55V53H58V51",cheer="M42 51H58V55H55V58H45V55H42Z",
         delight="M43 52V54H53V52H56V50",focus="M44 53H48M51 53H56",worry="M46 54V52H54V54",
@@ -458,13 +445,9 @@ private fun DrawScope.expressionMouth(mood:Mood,color:Color,eye:Eye,t:Float,gasp
             val stroke=if(eye==Eye.LED)Stroke(1.9f) else roundStroke(1.75f)
             if(!gasp && mood==Mood.CHEER) {
                 scale(1f,1f+.075f*pulse,Offset(50f,51f)) { drawPath(shape,color) }
-                if(eye==Eye.CAT)ellipse(46.8f,56.2f,6.4f,3f,artRose)
                 if(eye==Eye.OTTER)block(48.5f,53f,3f,2.2f,.6f,artMilk)
                 if(eye==Eye.LED)block(46f,53f,8f,2f,0f,artLoft)
-            } else if(gasp && eye==Eye.CAT) {
-                drawPath(shape,color)
-                ellipse(48.5f,55.4f,3f,1.5f,artRose)
-            } else drawPath(shape,color,style=if(eye==Eye.CAT)roundStroke(1.5f) else stroke)
+            } else drawPath(shape,color,style=stroke)
             if(eye==Eye.GECKO && mood==Mood.DELIGHT && !gasp)
                 block(51f,53.5f,3.4f,4.4f+.9f*pulse,1.7f,artRose)
         }
@@ -613,12 +596,12 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
 
     var eyeColor=artSea
     var mouthColor=artMilk
-    when(pilot) {
+    val eye=when(pilot) {
         Pilot.LUNA->{
             lunaEars(t,mood)
             bubbleHelmet(tint)
-            lunaCoat()
-            eyeColor=lunaGold
+            lunaFace(mood,t,pose)
+            return
         }
         Pilot.BIT->{
             block(47f,10f,6f,15f,3f,artMilk)
@@ -636,6 +619,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             for(x in listOf(6f,89f))block(x,35f,5f,2f,1f,Color.White.copy(.64f))
             for(i in 0..2)block(66f+i*3f,35f-i*1.6f,1.6f,1.8f+i*1.6f,.2f,artSea.copy(.65f))
             mouthColor=artSea
+            Eye.LED
         }
         Pilot.VEGA->{
             bubbleHelmet(tint,artPeach)
@@ -643,6 +627,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             star(Offset(50f,22f),9.5f,artHoney)
             star(Offset(50f,22f),4.3f,artMilk)
             eyeColor=artHoney
+            Eye.RAY
         }
         Pilot.NOVA->{
             drawPath(tufts,tint)
@@ -656,6 +641,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             }
             drawLine(artHoney,Offset(47f,43f),Offset(53f,43f),1.6f,StrokeCap.Round)
             eyeColor=artMilk
+            Eye.OWL
         }
         Pilot.KERNEL->{
             ellipse(22f,13f,13f,21f,tint)
@@ -664,6 +650,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             for(x in listOf(27f,48f,70f))ellipse(x-1f,if(x==48f)12f else 15f,4.2f,4.2f,artMilk.copy(.65f))
             bubbleHelmet(tint,artRose)
             eyeColor=artRose
+            Eye.DOT
         }
         Pilot.PIXEL->{
             drawPath(crest,tint)
@@ -671,6 +658,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             bubbleHelmet(tint,artLime)
             for((i,c) in listOf(artSky,artHoney,artRose).withIndex())drawCircle(c,2.5f,Offset(40f+i*10f,20f))
             eyeColor=artLime
+            Eye.GECKO
         }
         Pilot.OTTA->{
             for(x in listOf(23f,77f)) {
@@ -690,23 +678,13 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             if(pose==null)coin(Offset(80f,72f),8f)
             eyeColor=artInk
             mouthColor=artInk
+            Eye.OTTER
         }
     }
-    val eye=when(pilot) {
-        Pilot.LUNA->Eye.CAT
-        Pilot.BIT->Eye.LED
-        Pilot.VEGA->Eye.RAY
-        Pilot.NOVA->Eye.OWL
-        Pilot.KERNEL->Eye.DOT
-        Pilot.PIXEL->Eye.GECKO
-        Pilot.OTTA->Eye.OTTER
-    }
-    if(pilot!=Pilot.LUNA)cheeks(if(pilot==Pilot.KERNEL)artPeach else artRose)
+    cheeks(if(pilot==Pilot.KERNEL)artPeach else artRose)
     eyes(mood,t,eyeColor,eye,pose)
     if(pilot==Pilot.KERNEL)drawCircle(artPeach,1.35f,Offset(50f,48f))
-    if(pilot==Pilot.LUNA) {
-        translate(0f,2f) { expressionMouth(mood,Color(0xff291928),eye,t,pose?.gasp==true) }
-    } else translate(0f,if(pilot==Pilot.OTTA)3f else 0f){expressionMouth(mood,mouthColor,eye,t,pose?.gasp==true)}
+    translate(0f,if(pilot==Pilot.OTTA)3f else 0f){expressionMouth(mood,mouthColor,eye,t,pose?.gasp==true)}
 }
 
 @Composable fun Mascot(p:Pilot,modifier:Modifier,animate:Boolean=true,mood:Mood=Mood.CALM,event:Int=0) {
