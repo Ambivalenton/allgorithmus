@@ -66,8 +66,8 @@ data class Exercise(
         Kind.NUMBER->65; Kind.TEXT->105; Kind.MULTI->40; Kind.TERM->28; Kind.SINGLE->22; Kind.TRUTH->14; Kind.RUSH->RUSH_SECONDS
     }+prompt.length/6+4*(level-1)+(if(dossier!=null)40 else if(exhibit!=null)18 else 0)
     val calculation=kind==Kind.NUMBER || skill.startsWith("fall.") || (choice && decimal(solution)!=null)
-    /** A term of the glossary beyond the twelve core terms of its module: worth knowing, but one plain question only. */
-    val lookup="-G" in id && (family.substringAfterLast('.').toIntOrNull() ?: 0)>=12
+    /** A term of the glossary beyond the twelve core terms of its module: worth knowing, but only asked in plain questions. */
+    val lookup=("-G" in id || "-V" in id) && (family.substringAfterLast('.').toIntOrNull() ?: 0)>=12
     /**
      * What this task gives away: the glossary terms it asks for and, where the answer is a name, that name. Two tasks
      * that share an entry ask for the same answer in other words.
