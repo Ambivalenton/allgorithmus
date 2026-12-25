@@ -74,11 +74,11 @@ tasks.withType(Test).configureEach {
 // Synthesize a seamless original score and cues once at build time, including offline builds.
 def sounds = layout.buildDirectory.dir('generated/soundtrack')
 def renderScore = tasks.register('renderScore', Exec) {
-    inputs.file(rootProject.file('tools/soundtrack.py'))
-    inputs.file(rootProject.file('tools/encounters.py'))
+    inputs.files(rootProject.files(['soundtrack.py', 'score.py', 'encounters.py', 'effects.py', 'OrbitSynth.java']
+        .collect { "tools/$it" }))
     outputs.dir(sounds)
     workingDir rootDir
-    commandLine 'python3', 'tools/soundtrack.py', sounds.get().dir('raw').asFile
+    commandLine 'python3', 'tools/soundtrack.py', sounds.get().dir('raw').asFile, sounds.get().dir('values').asFile
 }
 android.sourceSets.main.res.srcDir(sounds)
 tasks.named('preBuild').configure { dependsOn(renderScore) }

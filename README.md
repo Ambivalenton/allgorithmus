@@ -41,6 +41,7 @@ Die Prüfungsfälle enthalten fiktive Betriebsdaten.
 - [Lokales Lernmodell und Auswertung](docs/lernen.md)
 - [Lokale Rangliste](docs/rangliste.md)
 - [Die Geschichte der grauen Galaxie](docs/geschichte.md)
+- [Soundtrack und Hörprobe](docs/klang.md)
 - [Gestaltung: Schrift, Farbe, Nebel-Knöpfe und Bewegung](docs/gestaltung.md)
 - [Easter Eggs und ihre Auslöser (Achtung, Spoiler)](docs/ostereier.md)
 - [Verzierungen an Feiertagen](docs/feiertage.md)

@@ -19,33 +19,80 @@ import androidx.core.content.edit
 import androidx.core.animation.doOnEnd
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
-enum class Cue(val resource:Int) {
-    HIT_A(R.raw.hit_a), HIT_B(R.raw.hit_b), HIT_C(R.raw.hit_c), HIT_D(R.raw.hit_d), HIT_E(R.raw.hit_e), HIT_F(R.raw.hit_f),
-    LEARN(R.raw.again), AGAIN_B(R.raw.again_b), AGAIN_C(R.raw.again_c), AGAIN_D(R.raw.again_d), AGAIN_E(R.raw.again_e),
-    TAP(R.raw.touch), BUY(R.raw.purchase), DAY(R.raw.star_day), START(R.raw.launch), SPARK(R.raw.spark),
-    SOLVED(R.raw.solved), OPEN(R.raw.unfold), CLOSE(R.raw.fold), LINK(R.raw.link)
+enum class CueRole { UI, HIT, MISS, RESULT, REJECT }
+
+enum class Cue(val resource:Int,val role:CueRole=CueRole.UI) {
+    HIT_A(R.raw.hit_a,CueRole.HIT), HIT_B(R.raw.hit_b,CueRole.HIT), HIT_C(R.raw.hit_c,CueRole.HIT),
+    HIT_D(R.raw.hit_d,CueRole.HIT), HIT_E(R.raw.hit_e,CueRole.HIT), HIT_F(R.raw.hit_f,CueRole.HIT),
+    HIT_G(R.raw.hit_g,CueRole.HIT), HIT_H(R.raw.hit_h,CueRole.HIT), HIT_I(R.raw.hit_i,CueRole.HIT),
+    HIT_J(R.raw.hit_j,CueRole.HIT), HIT_K(R.raw.hit_k,CueRole.HIT), HIT_L(R.raw.hit_l,CueRole.HIT),
+    HIT_M(R.raw.hit_m,CueRole.HIT), HIT_N(R.raw.hit_n,CueRole.HIT), HIT_O(R.raw.hit_o,CueRole.HIT),
+    HIT_P(R.raw.hit_p,CueRole.HIT), LEARN(R.raw.again,CueRole.MISS), AGAIN_B(R.raw.again_b,CueRole.MISS),
+    AGAIN_C(R.raw.again_c,CueRole.MISS), AGAIN_D(R.raw.again_d,CueRole.MISS), AGAIN_E(R.raw.again_e,CueRole.MISS),
+    AGAIN_F(R.raw.again_f,CueRole.MISS), AGAIN_G(R.raw.again_g,CueRole.MISS), AGAIN_H(R.raw.again_h,CueRole.MISS),
+    AGAIN_I(R.raw.again_i,CueRole.MISS), AGAIN_J(R.raw.again_j,CueRole.MISS), AGAIN_K(R.raw.again_k,CueRole.MISS),
+    AGAIN_L(R.raw.again_l,CueRole.MISS), AGAIN_M(R.raw.again_m,CueRole.MISS), AGAIN_N(R.raw.again_n,CueRole.MISS),
+    TAP(R.raw.touch), OPEN(R.raw.unfold), CLOSE(R.raw.fold),
+    PAGE_NEXT(R.raw.page_next), PAGE_BACK(R.raw.page_back), CHOOSE(R.raw.choose),
+    UNCHOOSE(R.raw.unchoose), HINT(R.raw.hint), BOOKMARK(R.raw.bookmark),
+    CLOCK(R.raw.clock), SKIP_CARD(R.raw.skip_card), WRITE_KEY(R.raw.write_key),
+    ERASE_KEY(R.raw.erase_key), BINARY(R.raw.binary), BUY(R.raw.purchase),
+    SELL(R.raw.sell), LOOT(R.raw.loot), UPGRADE(R.raw.upgrade),
+    GRAB(R.raw.grab), INSTALL(R.raw.install), TOOL_USE(R.raw.tool_use),
+    CARD_PICK(R.raw.card_pick), CARD_PLAY(R.raw.card_play), SWAP(R.raw.swap),
+    REROLL(R.raw.reroll), PACK(R.raw.pack), START(R.raw.launch),
+    JUMP(R.raw.jump), PLANET(R.raw.planet), MOON(R.raw.moon),
+    SUN(R.raw.sun), SHOP(R.raw.shop), LUNA(R.raw.luna),
+    BIT(R.raw.bit), VEGA(R.raw.vega), NOVA(R.raw.nova),
+    KERNEL(R.raw.kernel), PIXEL(R.raw.pixel), OTTA(R.raw.otta),
+    IGNITE(R.raw.ignite), COUNT_UP(R.raw.count_up), SPARK(R.raw.spark),
+    LINK(R.raw.link), TARGET_HIT(R.raw.target_hit,CueRole.RESULT), DAY(R.raw.star_day,CueRole.RESULT),
+    SOLVED(R.raw.solved,CueRole.RESULT), SUNRISE(R.raw.sunrise,CueRole.RESULT), SETBACK(R.raw.setback,CueRole.REJECT)
 }
+
+internal val Pilot.signature get()=when(this) {
+    Pilot.LUNA->Cue.LUNA
+    Pilot.BIT->Cue.BIT
+    Pilot.VEGA->Cue.VEGA
+    Pilot.NOVA->Cue.NOVA
+    Pilot.KERNEL->Cue.KERNEL
+    Pilot.PIXEL->Cue.PIXEL
+    Pilot.OTTA->Cue.OTTA
+}
+
+// Ordered like the charts in tools/encounters.py. The release check compares all three lists.
+private val battles=intArrayOf(
+    R.raw.rival_00,R.raw.rival_01,R.raw.rival_02,R.raw.rival_03,R.raw.rival_04,R.raw.rival_05,
+    R.raw.rival_06,R.raw.rival_07,R.raw.rival_08,R.raw.rival_09,R.raw.rival_10,R.raw.rival_11,
+    R.raw.rival_12,R.raw.rival_13,R.raw.rival_14,R.raw.rival_15,R.raw.rival_16,R.raw.rival_17,
+    R.raw.rival_18,R.raw.rival_19,R.raw.rival_20,R.raw.rival_21,R.raw.rival_22,R.raw.rival_23,
+    R.raw.rival_24,R.raw.rival_25,R.raw.rival_26,R.raw.rival_27,R.raw.rival_28,R.raw.rival_29,
+    R.raw.rival_30,R.raw.rival_31
+)
+internal fun musicFor(index:Int)=battles.getOrNull(index) ?: R.raw.orbit_music
 
 /** How loud the two tracks of the story are against each other. */
 private const val STORY_MUSIC=.80f
 private const val STORY_EFFECTS=.62f
 
-/** Independent rotations keep a long run of either outcome varied, including across screens. */
-internal class AnswerSounds {
-    private val wins=listOf(Cue.HIT_A,Cue.HIT_B,Cue.HIT_C,Cue.HIT_D,Cue.HIT_E,Cue.HIT_F)
-    private val misses=listOf(Cue.LEARN,Cue.AGAIN_B,Cue.AGAIN_C,Cue.AGAIN_D,Cue.AGAIN_E)
-    private var win=0
-    private var miss=0
-    fun next(correct:Boolean):Cue {
-        if(correct) {
-            val sound=wins[win]
-            win=(win+1)%wins.size
-            return sound
+/** Draw each variation once per bag, with no repeat where two shuffles meet. */
+internal class AnswerSounds(private val random:kotlin.random.Random=kotlin.random.Random.Default) {
+    private inner class Bag(role:CueRole) {
+        private val cues=Cue.entries.filter { it.role==role }.toMutableList()
+        private var position=cues.size
+        private var previous:Cue?=null
+        fun next():Cue {
+            if(position==cues.size) {
+                cues.shuffle(random)
+                if(cues.first()==previous)java.util.Collections.swap(cues,0,random.nextInt(1,cues.size))
+                position=0
+            }
+            return cues[position++].also { previous=it }
         }
-        val sound=misses[miss]
-        miss=(miss+1)%misses.size
-        return sound
     }
+    private val wins=Bag(CueRole.HIT)
+    private val misses=Bag(CueRole.MISS)
+    fun next(correct:Boolean)=(if(correct)wins else misses).next()
 }
 
 val LocalSound=staticCompositionLocalOf<SoundDeck> { error("Kein Audiokontext") }
@@ -66,76 +113,135 @@ class SoundDeck(private val view:View) {
     private var pool:SoundPool?=null
     private var clips=emptyMap<Cue,Int>()
     private val answers=AnswerSounds()
-    private var track:MediaPlayer?=null
-    private var fade:ValueAnimator?=null
-    private var volume=0f
-    private val battles=intArrayOf(
-        R.raw.rival_00,R.raw.rival_01,R.raw.rival_02,R.raw.rival_03,R.raw.rival_04,R.raw.rival_05,
-        R.raw.rival_06,R.raw.rival_07,R.raw.rival_08,R.raw.rival_09,R.raw.rival_10,R.raw.rival_11,
-        R.raw.rival_12,R.raw.rival_13,R.raw.rival_14,R.raw.rival_15,R.raw.rival_16,R.raw.rival_17,
-        R.raw.rival_18,R.raw.rival_19,R.raw.rival_20,R.raw.rival_21,R.raw.rival_22,R.raw.rival_23,
-        R.raw.rival_24,R.raw.rival_25,R.raw.rival_26,R.raw.rival_27,R.raw.rival_28,R.raw.rival_29,
-        R.raw.rival_30,R.raw.rival_31
-    )
-    private var resource=R.raw.orbit_music
-    fun selectTheme(index:Int) {
-        val next=battles.getOrNull(index) ?: R.raw.orbit_music
-        if(next==resource)return
-        resource=next
-        fun switch() {
-            stopTrack()
-            startTrack()
+    private class Song(val file:Int) {
+        val player=MediaPlayer()
+        var ready=false
+        var gain=0f
+        fun release() {
+            player.setOnPreparedListener(null)
+            player.setOnErrorListener(null)
+            player.release()
         }
-        if(prepared && granted)fadeTo(0f,360) { switch() } else switch()
     }
+    private var track:Song?=null
+    private var incoming:Song?=null
+    private var fade:ValueAnimator?=null
+    private var duck:ValueAnimator?=null
+    private var backing=1f
+    var themeIndex by mutableIntStateOf(-1)
+        private set
+    private var preview:Int?=null
+    internal val resource get()=musicFor(preview ?: themeIndex)
+    private var orbitPosition=0
 
+    fun selectTheme(index:Int) {
+        val previous=resource
+        themeIndex=if(index in battles.indices)index else -1
+        if(previous!=resource)startTrack()
+    }
+    /** Does not alter the flight, preferences or the destination of a return from Settings. */
+    internal fun previewTheme(index:Int?) {
+        val previous=resource
+        preview=index
+        if(previous!=resource)startTrack()
+    }
     private fun cancelFade() {
         fade?.removeAllListeners()
         fade?.cancel()
         fade=null
     }
-
-    private fun fadeTo(target:Float,millis:Long,done:()->Unit={}) {
-        cancelFade()
-        val animation=ValueAnimator.ofFloat(volume,target)
-        fade=animation
-        animation.duration=millis
-        animation.addUpdateListener {
-            volume=it.animatedValue as Float
-            track?.setVolume(volume,volume)
+    private fun Song.level(value:Float=gain) {
+        gain=value
+        if(ready) {
+            val volume=.28f*value*backing
+            player.setVolume(volume,volume)
         }
-        animation.doOnEnd { fade=null;done() }
+    }
+    /** The answer stays in front of both sides of a transition. Never change system volume. */
+    private fun duckMusic() {
+        if(track==null && incoming==null)return
+        duck?.cancel()
+        duck=ValueAnimator.ofFloat(backing,.51f,.51f,.72f,1f).apply {
+            duration=760
+            interpolator=android.view.animation.LinearInterpolator()
+            addUpdateListener {
+                backing=it.animatedValue as Float
+                track?.level()
+                incoming?.level()
+            }
+            start()
+        }
+    }
+    /** Start the fade only when the decoder for the new song is ready. */
+    private fun blend(next:Song) {
+        cancelFade()
+        val previous=track
+        val from=previous?.gain ?: 0f
+        val initial=next.gain
+        val animation=ValueAnimator.ofFloat(0f,1f)
+        fade=animation
+        animation.duration=if(previous==null)720 else 940
+        animation.addUpdateListener {
+            val t=it.animatedValue as Float
+            if(previous!==next)previous?.level(from*kotlin.math.sqrt(1f-t))
+            next.level(initial+(1f-initial)*kotlin.math.sqrt(t))
+        }
+        animation.doOnEnd {
+            if(previous!==next)previous?.let { retire(it) }
+            track=next
+            incoming=null
+            fade=null
+        }
         animation.start()
     }
-    private var prepared=false
+    private fun retire(song:Song) {
+        if(song.file==R.raw.orbit_music && song.ready) {
+            orbitPosition=runCatching { song.player.currentPosition }.getOrDefault(0)
+        }
+        song.release()
+    }
     private var resumed=false
     private var granted=false
     private var muted=false
     private var registered=false
     private val headphones=object:BroadcastReceiver() {
         override fun onReceive(ctx:Context,intent:Intent) {
-            if(intent.action==AudioManager.ACTION_AUDIO_BECOMING_NOISY){muted=true;dropStory();stopTrack()}
+            if(intent.action==AudioManager.ACTION_AUDIO_BECOMING_NOISY){muted=true;pool?.autoPause();dropStory();stopTrack()}
         }
     }
     private val focus=AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
         .setAudioAttributes(attributes).setOnAudioFocusChangeListener { change->
             when(change) {
                 AudioManager.AUDIOFOCUS_GAIN->{
+                    if(!resumed || muted)return@setOnAudioFocusChangeListener
                     granted=true
-                    if(prepared && resumed && music && !muted)track?.start()
+                    if(music)for(song in listOfNotNull(track,incoming))if(song.ready)song.player.start()
                     // The picture went on without sound, so it says itself where to come in.
                     if(storyOpen && storyAsked!=null)stage++
                 }
-                AudioManager.AUDIOFOCUS_LOSS->{ muted=true;dropStory();stopTrack() }
-                else->{granted=false;if(prepared)track?.pause();if(storyOpen)storyAsked=storyAt() ?: 0f;for(p in film)p.pauseQuietly()}
+                AudioManager.AUDIOFOCUS_LOSS->{ muted=true;pool?.autoPause();dropStory();stopTrack() }
+                else->{
+                    granted=false
+                    for(song in listOfNotNull(track,incoming))if(song.ready)song.player.pauseQuietly()
+                    if(storyOpen)storyAsked=storyAt() ?: 0f
+                    for(p in film)p.pauseQuietly()
+                    pool?.autoPause()
+                }
             }
         }.build()
 
-    private fun load() {
+    private fun load(preview:Boolean=false) {
         if(pool!=null || !effects)return
         val sounds=SoundPool.Builder().setMaxStreams(4).setAudioAttributes(AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build()
         pool=sounds
+        // Loading is asynchronous. Wait for the confirmation clip the first time effects are enabled.
+        if(preview)sounds.setOnLoadCompleteListener { source,id,status->
+            if(source===pool && id==clips[Cue.HIT_A]) {
+                source.setOnLoadCompleteListener(null)
+                if(status==0 && effects)cue(Cue.HIT_A,haptic=false)
+            }
+        }
         clips=Cue.entries.associateWith {sounds.load(context,it.resource,1)}
     }
     private val vibrator:Vibrator?=try {
@@ -205,7 +311,7 @@ class SoundDeck(private val view:View) {
     fun finishGame(won:Boolean) {
         if(!resumed)return
         if(!won) {
-            answer(false)
+            cue(Cue.SETBACK)
             return
         }
         cue(Cue.SOLVED,haptic=false)
@@ -217,41 +323,65 @@ class SoundDeck(private val view:View) {
             view.performHapticFeedback(if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
     }
 
+    /** A pentatonic climb as modules fire. Do not duplicate the separate haptics of the cascade. */
+    fun countStep(index:Int,total:Int,heavy:Boolean) {
+        val step=(index*countRates.lastIndex/(total-1).coerceAtLeast(1)).coerceIn(countRates.indices)
+        cue(if(heavy)Cue.SPARK else Cue.COUNT_UP,haptic=false,rate=countRates[step])
+    }
+    private val countRates=floatArrayOf(.75f,.842f,.944f,1.124f,1.262f,1.5f)
+
     /** Sound and, unless [haptic] is off, the matching system haptics of an event. */
-    fun cue(event:Cue,haptic:Boolean=true) {
+    fun cue(event:Cue,haptic:Boolean=true,rate:Float=1f) {
         if(!resumed)return
+        val reject=event.role==CueRole.MISS || event.role==CueRole.REJECT
+        val important=event.role!=CueRole.UI
         if(touch && haptic && event!=Cue.SPARK) {
-            val kind=when(event) {
-                // A wrong answer gets its own short double buzz where the phone knows it.
-                Cue.LEARN,Cue.AGAIN_B,Cue.AGAIN_C,Cue.AGAIN_D,Cue.AGAIN_E->if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.REJECT else HapticFeedbackConstants.CLOCK_TICK
-                Cue.TAP,Cue.OPEN,Cue.LINK->HapticFeedbackConstants.KEYBOARD_TAP
-                Cue.START,Cue.BUY->HapticFeedbackConstants.VIRTUAL_KEY
+            val kind=when {
+                reject->if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.REJECT else HapticFeedbackConstants.CLOCK_TICK
+                event==Cue.START || event==Cue.BUY->HapticFeedbackConstants.VIRTUAL_KEY
+                !important->HapticFeedbackConstants.KEYBOARD_TAP
                 else->if(Build.VERSION.SDK_INT>=30)HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY
             }
             view.performHapticFeedback(kind)
         }
-        if(effects && !muted && (!music || granted))clips[event]?.let {pool?.play(it,.75f,.75f,1,0,1f)}
+        if(!effects || muted || (music && !granted) || storyOpen)return
+        val clip=clips[event] ?: return
+        val stream=pool?.play(clip,.75f,.75f,if(important)3 else 1,0,rate.coerceIn(.5f,2f)) ?: 0
+        if(stream!=0 && important)duckMusic()
     }
+
     private fun startTrack() {
-        if(!resumed || !music || muted || track!=null || storyOpen)return
-        granted=manager?.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        if(!granted)return
+        if(!resumed || !music || muted || storyOpen || film.isNotEmpty())return
+        if(incoming?.file==resource)return
+        cancelFade()
+        // A fast back gesture may return to the still-playing song before the fade is over.
+        incoming?.release()
+        incoming=null
+        track?.takeIf { it.file==resource }?.let { blend(it);return }
+        if(track==null && !granted) {
+            granted=manager?.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            if(!granted)return
+        }
         try {
-            val player=MediaPlayer()
-            track=player
+            val next=Song(resource)
+            incoming=next
+            val player=next.player
             player.setAudioAttributes(attributes)
-            context.resources.openRawResourceFd(resource).use {
+            context.resources.openRawResourceFd(next.file).use {
                 player.setDataSource(it.fileDescriptor,it.startOffset,it.length)
             }
             player.isLooping=true
-            volume=0f
             player.setVolume(0f,0f)
-            player.setOnErrorListener { playing,_,_-> if(track===playing)stopTrack();true }
+            player.setOnErrorListener { playing,_,_->
+                if(playing===track?.player || playing===incoming?.player)stopTrack()
+                true
+            }
             player.setOnPreparedListener {
-                if(it===track) {
-                    prepared=true
+                if(incoming===next) {
+                    next.ready=true
+                    if(next.file==R.raw.orbit_music && orbitPosition>0)it.seekTo(orbitPosition)
                     if(resumed && granted && music && !muted)it.start()
-                    fadeTo(.30f,820)
+                    blend(next)
                 }
             }
             player.prepareAsync()
@@ -259,14 +389,15 @@ class SoundDeck(private val view:View) {
     }
     private fun stopTrack() {
         cancelFade()
-        val old=track
+        duck?.cancel()
+        duck=null
+        backing=1f
+        val active=track!=null || incoming!=null
+        track?.let { retire(it) }
         track=null
-        prepared=false
-        if(old!=null) {
-            old.setOnPreparedListener(null)
-            old.release()
-        }
-        if(old!=null || granted)manager?.abandonAudioFocusRequest(focus)
+        incoming?.release()
+        incoming=null
+        if(active || granted)manager?.abandonAudioFocusRequest(focus)
         granted=false
     }
     // ---- the sound of the story ----
@@ -381,7 +512,10 @@ class SoundDeck(private val view:View) {
     fun setEffectsOn(on:Boolean) {
         effects=on
         prefs.edit { putBoolean("effects",on) }
-        if(on){muted=false;load();cue(Cue.HIT_A)} else pool?.autoPause()
+        if(on) {
+            muted=false
+            if(pool==null)load(preview=true) else cue(Cue.HIT_A,haptic=false)
+        } else pool?.autoPause()
     }
     fun setTouchOn(on:Boolean) {
         touch=on;prefs.edit { putBoolean("touch",on) }
@@ -408,5 +542,5 @@ class SoundDeck(private val view:View) {
     val fx=LocalSound.current
     Toggle("Effekttöne",fx.effects,update=fx::setEffectsOn)
     Toggle("Haptik",fx.touch,update=fx::setTouchOn)
-    Toggle("Musik",fx.music,"Für Intro, Reise und Kämpfe",fx::setMusicOn)
+    Toggle("Musik",fx.music,"Intro, 7/4-Thema und eigene Musik für jede Sonne",fx::setMusicOn)
 }

@@ -414,10 +414,11 @@ private val SPEECH_ROOM=66.dp
             contentDescription=pilot.title
             if(mood!=Mood.CALM)stateDescription=mood.description
         }
-        .pointerInput(calm) {
+        .pointerInput(calm,pilot) {
             detectTapGestures { at->
                 if(actor.hit.inflate(12.dp.toPx()).contains(at)) {
                     fx.tick(.45f)
+                    fx.cue(pilot.signature,haptic=false)
                     poked()
                     if(!calm)scope.launch {
                         try {

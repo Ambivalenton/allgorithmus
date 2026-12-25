@@ -66,7 +66,7 @@ internal fun arrival(d:Float,far:Float)=WAKE+REACH*(d/far).coerceIn(0f,1f).pow(1
             // The colour rises in small steps, the works wakes with a knock, each planet answers with a touch.
             val now=(scene.level(t)*14).toInt()
             if(now>step){ step=now;fx.tick(.2f+.03f*now) }
-            while(felt<scene.touches.size && t>=scene.touches[felt].first) { val (_,power,firm)=scene.touches[felt++];fx.tick(power,firm);if(firm)fx.cue(Cue.SPARK,haptic=false) }
+            while(felt<scene.touches.size && t>=scene.touches[felt].first) { val (_,power,firm)=scene.touches[felt++];fx.tick(power,firm);if(firm)fx.cue(Cue.SUNRISE,haptic=false) }
             if(t>=DAWN)break
         }
         done()

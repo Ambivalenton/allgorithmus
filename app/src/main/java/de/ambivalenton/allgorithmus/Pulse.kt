@@ -312,8 +312,8 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
         if(landed)return
         landed=true
         when {
-            ig.correct->{ fx.land(crossing);if(crossing)fx.cue(Cue.DAY,haptic=false) else fx.answer(true,haptic=false) }
-            ig.skipped->fx.tick(.35f)
+            ig.correct->{ fx.land(crossing);if(crossing)fx.cue(Cue.TARGET_HIT,haptic=false) else fx.answer(true,haptic=false) }
+            ig.skipped->{ fx.tick(.35f);fx.cue(Cue.SKIP_CARD,haptic=false) }
             else->fx.answer(false)
         }
     }
@@ -333,7 +333,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
             val ratio=if(from>0)to/from else 2.0
             val heavy=k>0 && (steps[k].times>=1.5 || ratio>=1.8)
             fx.tick(.2f+.8f*k/(n-1).coerceAtLeast(1),heavy)
-            if(heavy)fx.cue(Cue.SPARK)
+            fx.countStep(k,n,heavy)
             launch { kick.snapTo(kickOf(ratio));kick.animateTo(0f,spring(.32f,420f)) }
             roll.animateTo(1f,tween((times[k]*.7).toInt().coerceAtLeast(40),easing=FastOutSlowInEasing))
             delay((times[k]*.3).toLong())

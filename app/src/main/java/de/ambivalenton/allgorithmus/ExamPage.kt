@@ -212,7 +212,7 @@ import kotlin.math.*
     val count=remember { Animatable(if(calm)total.toFloat() else 0f) }
     LaunchedEffect(Unit) {
         if(!calm)count.animateTo(total.toFloat(),tween(1500,easing=FastOutSlowInEasing))
-        fx.answer(passed)
+        fx.cue(if(passed)Cue.SOLVED else Cue.SETBACK)
     }
     val tone=if(passed)Sea else Rose
     Box(Modifier.fillMaxSize()) {

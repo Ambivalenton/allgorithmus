@@ -99,7 +99,7 @@ private val RocketSpill=88.dp
                 val ring=pilotTint[i]
                 Box(Modifier.weight(1f).aspectRatio(1f).widthIn(max=50.dp)
                     .semantics(mergeDescendants=true) {contentDescription=p.title+if(free)"" else ", gesperrt";selected=on}
-                    .clickable { fx.cue(Cue.TAP);current=i }.testTag("pilot-$i")) {
+                    .clickable { fx.cue(p.signature);current=i }.testTag("pilot-$i")) {
                     Box(Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp))
                         .background(if(on)SolidColor(ring.copy(.2f)) else GlassFill)
                         .border(if(on)2.dp else 1.dp,if(on)SolidColor(ring) else Hairline,RoundedCornerShape(14.dp))) {

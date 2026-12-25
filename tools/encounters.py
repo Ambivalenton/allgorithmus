@@ -1,148 +1,164 @@
-"""Original battle suites for the thirty rivals, the commission and the singularity."""
-from array import array
-from functools import lru_cache
-from math import sin, tau, exp, tanh
-from random import Random
+"""Original charts in the order of Modules.kt. One cell = an eighth. '-' sustains and '.' is silence.
+Each melodic line may leave space at the end of its bar. The two drum bars alternate.
+K = kick, S = brushed snare, R = wood rim, T = floor tom, k and r are ghost notes.
+"""
+from dataclasses import dataclass
 
-# Each suite has a progression, drum accents, a solo section and a tempo.
-# Degrees are zero-based. Negative degrees put the bass below the tonic.
-SUITES = (
-    ((0, -2, -1, 0, -2, 2, -1, -3), (0, 1.5, 3), 'horn', 108),
-    ((0, 3, -2, -1, 0, 2, 3, -3), (0, .75, 2.5), 'cello', 124),
-    ((0, -2, 2, -1, 3, -2, -1, 0), (0, 2, 2.75, 3.5), 'choir', 102),
-    ((0, -1, 3, -2, 0, 3, -1, -3), (0, 1.5, 2, 3.25), 'horn', 128),
-    ((0, 2, -1, 3, -2, -1, 0, -3), (0, 1.5, 2.75, 3.5), 'cello', 116),
-    ((0, 3, -2, -1, 2, 3, -2, -3), (0, 1, 2.5, 3.5), 'horn', 112),
-    ((0, 1, 0, -2, 3, 1, 0, -3), (0, .5, 2.5), 'choir', 94),
+
+@dataclass(frozen=True)
+class Chart:
+    name: str
+    title: str
+    bpm: int
+    groove: str
+    voices: str
+    chords: str
+    melody: str
+    gesture: str
+    swing: float = .04
+
+    @property
+    def meter(self):
+        return len(self.groove.split()[0]) // 2
+
+    @property
+    def bars(self):
+        if self.gesture == 'home':
+            return 32
+        return {3: 32, 4: 24, 5: 24, 6: 16, 7: 16}[self.meter]
+
+    @property
+    def seconds(self):
+        return self.bars * self.meter * 60 / self.bpm
+
+
+BATTLES = (
+    Chart('Graf Skonto', 'Zwei Prozent Swing', 107, 'K.Rk..S. K.R..kSr', 'pizz reed tine',
+          'Dm9 G13 Cmaj9 A7 Dm9 Em7 Fmaj7 A7',
+          'F4 A4 . C5 - A4 | B4 - A4 G4 . D4 | E4 G4 B4 - . G4 E4 | C#4 - . E4 G4 |'
+          '. D4 F4 A4 - C5 D5 | B4 G4 - . D5 | C5 - A4 G4 A4 - | . E4 G4 C#5 - A4', 'coins', .15),
+    Chart('Wünschdirwas', 'Eine Sternschnuppe mehr', 94, 'K..R.k K.kR.T', 'celesta whistle harp',
+          'Gmaj9 D6 Em9 Cmaj9 Am9 D13 Bm7 Dsus',
+          'D5 - B4 A4 G4 | A4 - - F#4 A4 | B4 - G5 F#5 E5 | D5 - - . B4 |'
+          'C5 E5 - . B4 A4 | F#4 - A4 B4 E5 | D5 - - B4 | . A4 D5 - E5', 'wish', .09),
+    Chart('Docktor Wackelkontakt', 'Einmal neu einstecken', 122, 'K..kS..R K.R.S.k.', 'pulse mallet guitar',
+          'Em9 Bm7 Cmaj9 D6 Em9 G6 Am7 B7',
+          'E4 E4 . B4 - . G4 | F#4 . F#4 D4 - B3 | E4 - . G4 B4 . E5 | D5 . . A4 F#4 |'
+          'B4 . E5 E5 - B4 | D5 B4 . G4 - A4 | C5 . A4 . E4 A4 C5 | B4 - . F#4 D#4 . B3', 'contact', .01),
+    Chart('Lizenzkrake', 'Acht Arme tief', 112, 'K..T..K..R.k K..R.kK.T..r', 'mallet vox harp',
+          'Cm9 Gm7 Abmaj7 Eb6 Fm9 Bb13 Abmaj7 G7',
+          'G4 - C5 Eb5 - D5 C5 - - . G4 | Bb4 - - G4 D4 - . F4 G4 | Ab4 C5 - Eb5 - C5 . G4 - - | Bb4 - G4 F4 Eb4 - - |'
+          'C4 F4 Ab4 C5 - - . Eb5 C5 - | D5 - Bb4 G4 F4 - . D4 F4 | G4 Ab4 C5 - Eb5 - - D5 C5 | B4 - - G4 . . D4 F4 G4 -', 'tentacles', .073),
+    Chart('Sub-Netti', 'Geteilte Galaxie', 115, 'K.R.K.S.r. K.R.k.S.K.', 'harp pulse mallet',
+          'F#m9 Amaj7 E6 Bm9 Dmaj9 A6 G#ø C#7',
+          'F#4 A4 C#5 . E5 - C#5 . G#4 | A4 E5 - C#5 . A4 - | G#4 B4 . E5 C#5 B4 - G#4 | F#4 - D4 F#4 A4 - C#5 |'
+          'D5 C#5 A4 . F#4 - A4 E5 | C#5 - B4 A4 . E4 - | B4 D5 . F#5 E5 D5 - B4 | G#4 - F4 G#4 . B4 C#5 -', 'packets', .015),
+    Chart('Lord Latenz', 'Späte Antwort', 82, 'K...S..k K..rS.K.', 'velvet bell tine',
+          'Bm9 Em9 A13 Dmaj9 Gmaj9 Em7 F#sus F#7',
+          '. B4 - . . F#4 | . . G4 B4 - . E4 | . C#5 - B4 G4 | . . F#4 A4 - - |'
+          'B4 - A4 G4 . . D4 | . . E4 G4 B4 | . C#5 - B4 . F#4 | . A#4 - . E4', 'latency', .13),
+    Chart('Ticketoni', 'Dringend, dringender', 128, 'K.S.KkR. K.Sr.kST', 'reed pizz guitar',
+          'Gm7 C9 Dm7 F6 Bbmaj9 A7 Dm9 D7',
+          'D5 D5 . Bb4 G4 - F4 | E4 G4 . Bb4 C5 - | A4 D5 F5 - E5 D5 | C5 A4 - . G4 A4 |'
+          'F4 Bb4 D5 . F5 - D5 | E5 C#5 . A4 G4 E4 | F4 - A4 C5 D5 . F5 | F#5 - D5 A4 C5', 'queue', .11),
+    Chart('Doppelmoppel', 'Zwei im Spiegel', 102, 'K..RS.k. K.k.S..R', 'mallet celesta pizz',
+          'Cmaj9 Em7 Dm9 G13 Am9 Em7 Fmaj9 Gsus',
+          'E4 G4 B4 - | G4 B4 D5 - | F4 A4 E5 - | D5 B4 A4 G4 |'
+          'E5 - C5 B4 | D5 - B4 G4 | A4 C5 G5 - | D5 C5 A4 -', 'twins', .08),
+    Chart('Jochen Join', 'Gemeinsamer Schlüssel', 108, 'K..S.K.R K.R.k.S.', 'guitar whistle tine',
+          'Am9 D9 Gmaj9 Cmaj9 F#m7 B7 Em9 E7',
+          'A4 . E5 C5 - B4 | . F#4 A4 C5 D5 - | B4 - D5 G5 - F#5 | E5 . B4 C5 G4 |'
+          'A4 C#5 - E5 . A4 | B4 D#5 - F#5 . D#5 | E5 B4 G4 . B4 E5 | . D5 B4 G#4 - E4', 'join', .096),
+    Chart('Gräfin NULL', 'Die fehlende Eins', 88, '...R.k ..K..T', 'bell strings celesta',
+          'Dm9 Bbmaj9 Fmaj9 C6 Gm9 Dm7 Em7b5 Asus',
+          '. . A4 - F4 | . D5 - - | . . C5 A4 G4 | . . E4 - |'
+          '. Bb4 D5 - A4 | . . F4 E4 D4 | . G4 - Bb4 | . . E5 - D5', 'null', 0),
+    Chart('Komma Kalle', 'Satzzeichen-Samba', 118, 'K.rK.S.r K.R.kR.S', 'whistle guitar mallet',
+          'Fmaj9 Gm7 Am7 D7 Gm9 C13 Am7 C9',
+          'A4 . C5 D5 . C5 A4 | . G4 Bb4 D5 - G4 | C5 . E5 D5 C5 - | . A4 F#4 A4 C5 . A4 |'
+          'Bb4 D5 . A5 G5 - F5 | E5 . D5 C5 Bb4 G4 | A4 C5 - . E5 C5 | D5 . G4 E4 G4 -', 'comma', .034),
+    Chart('Schleifenheinz', 'Einmal um den Ring', 119, 'K..R.K..S.K.R. K..R.K.rS..kR.', 'pulse harp tine',
+          'Em9 Cmaj9 Am7 D13 Gmaj9 Am9 Bm7 B7',
+          'E4 B4 G4 E4 B4 G4 F#4 - . B4 G4 | E4 B4 G4 E4 B4 G4 E5 - D5 C5 - | A4 E5 C5 A4 E5 C5 G4 - . A4 B4 | A4 D5 F#4 A4 D5 F#4 E5 - - D5 |'
+          'B4 G4 D5 B4 G4 D5 F#5 - E5 D5 B4 | C5 A4 E5 C5 A4 E5 G5 - . E5 C5 | B4 F#4 D5 B4 F#4 D5 A4 - G4 F#4 - | B4 F#4 D#5 B4 . D#5 F#5 - - . B4', 'ring', .025),
+    Chart('Frau Freigabe', 'Siegel im Sternenstaub', 98, 'K..RS..R K.k.S.T.', 'harp brass pizz',
+          'Cm7 Fm7 Bb9 Ebmaj9 Abmaj7 Dø Gsus G7',
+          'G4 - Eb4 . C4 G4 | Ab4 - C5 . F4 Ab4 | Bb4 D5 - . F5 D5 | G4 - - Bb4 G4 |'
+          'C5 Eb5 - G5 F5 - Eb5 | D5 - Ab4 C5 F4 | G4 C5 D5 - F5 - | D5 B4 - . G4 B4', 'seal', .066),
+    Chart('Bilanzakrobatin', 'Auf dem Drahtseil', 110, 'K.R.k.S.R. K.k.R.T..R', 'celesta guitar harp',
+          'Dmaj9 F#m7 Gmaj9 A13 Bm9 Em9 G6 A9',
+          'F#4 A4 C#5 E5 - C#5 A4 F#4 | A4 C#5 E5 . F#5 E5 C#5 A4 | B4 D5 F#5 - A5 F#5 D5 B4 | A4 - G4 E4 C#4 E4 G4 - |'
+          'D5 . B4 F#4 D4 F#4 B4 D5 | E4 G4 B4 D5 - B4 G4 E4 | G4 B4 . E5 D5 B4 G4 - | C#5 B4 A4 G4 - A4 B4 C#5', 'balance', .105),
+    Chart('Rudi Rendite', 'Steile Kurve', 126, 'K.S.K.Sk K.S.KkS.', 'brass pulse guitar',
+          'Am7 Bm7 Cmaj9 D6 Em9 G6 Fmaj7 E7',
+          'E4 - A4 C5 - . A4 | F#4 - B4 D5 - . B4 | G4 - C5 E5 - . C5 | A4 - D5 F#5 - E5 D5 |'
+          'B4 E5 G5 - . E5 | D5 B4 . G4 B4 D5 | C5 A4 . E4 F4 A4 | B4 G#4 B4 D5 E5 -', 'rise', .012),
+    Chart('Deckungsbeiträger', 'Über der Schwelle', 96, 'K.k.S..R K..kS.T.', 'velvet brass mallet',
+          'Fm9 Dbmaj9 Ab6 Eb9 Bbm9 Cm7 Dbmaj7 C7',
+          'F4 - C5 - . Ab4 | F4 - C5 - . Db5 | C5 - Bb4 Ab4 . F4 | G4 Bb4 F5 - - |'
+          'Db5 - Bb4 F4 Db4 - | G4 - Eb4 C4 . C5 | Db5 - F5 Ab5 - F5 | E5 - G4 Bb4 C5', 'threshold', .099),
+    Chart('Abschreibär', 'Kleine schwere Schritte', 85, 'K..T.R K.T..r', 'reed mallet pizz',
+          'Em7 D6 Cmaj7 B7 Am9 G6 F#ø B7',
+          'B4 - G4 E4 | A4 - F#4 D4 | G4 - E4 C4 | F#4 - D#4 B3 |'
+          'E4 - C4 . E4 | D4 - B3 D4 G4 | C4 - A3 E4 | B3 - F#4 D#4 -', 'bear', .105),
+    Chart('Leasingsirene', 'Die fünfte Welle', 101, 'K..R..k..S.. K.T..rK..R..', 'vox harp bell',
+          'Bm9 Gmaj9 Dmaj9 A6 Em9 F#m7 Gmaj9 F#sus',
+          'F#4 - - A4 B4 - C#5 - - D5 - | B4 - - G4 D4 - F#4 - - . A4 | A4 - D5 F#5 - - E5 C#5 - - | B4 - - C#5 A4 - F#4 - - |'
+          'G4 - - B4 E5 - F#5 - G5 - | E5 - C#5 - - A4 C#5 - - | B4 D5 - F#5 - - A5 G5 F#5 - | E5 - - B4 - C#5 F#4 - - A4', 'tide', .047),
+    Chart('Faximilian', 'Papierflieger', 116, 'K.rRS.kR K..kSr.T', 'pulse whistle pizz',
+          'Dm7 Am7 Gm9 A7 Bbmaj9 F6 Em7b5 A7',
+          'A4 D5 A4 . D5 . F5 | E5 E5 . C5 . A4 | Bb4 D5 . A4 G4 . D4 | E4 C#5 . A4 G4 - |'
+          'F4 F4 Bb4 D5 . C5 | A4 . C5 . A4 F4 | G4 Bb4 . D5 Bb4 . G4 | E4 G4 . C#5 A4', 'fax', .02),
+    Chart('Else ERP', 'Alles greift ineinander', 112, 'K..RS.K. K.R.S.kR', 'tine guitar mallet',
+          'Gmaj9 Am7 Bm9 Em9 Cmaj9 Am9 Dsus D13',
+          'G4 A4 B4 - D5 . F#5 | E5 - C5 B4 A4 . E4 | F#4 B4 - C#5 D5 F#5 | G5 - E5 B4 G4 - |'
+          'E4 G4 B4 D5 - E5 | C5 - A4 E4 G4 B4 | A4 D5 - G5 E5 - | F#5 E5 C5 B4 A4 F#4', 'handoff', .055),
+    Chart('Flaschenhals', 'Nadelöhr', 99, 'K.r.S..k K..rS..T', 'whistle velvet mallet',
+          'Cm9 Bb6 Abmaj9 Gsus Fm9 Abmaj7 Dø G7',
+          'C4 G4 C5 Eb5 G5 - | D4 F4 Bb4 D5 F5 - | Eb4 G4 C5 Eb5 - | F4 G4 C5 - |'
+          'Ab4 C5 - - | C5 - - | . . C5 Ab4 F4 D4 | G4 B4 D5 F5 - G5', 'bottle', .085),
+    Chart('Käpt’n Kritischer Pfad', 'Kein Tag Puffer', 124, 'K..T.RK..T.S K..T.rK..S.T', 'brass strings harp',
+          'Dm9 Fmaj9 C6 Bbmaj9 Gm9 Dm7 Em7b5 A7',
+          'D4 - A4 D5 - - C5 - A4 F4 - | A4 - C5 F5 - - E5 - D5 C5 - | G4 - E4 G4 - A4 C5 - - E5 | D5 - A4 F4 - - Bb4 - C5 D5 |'
+          'G4 - D5 G5 - - F5 D5 - Bb4 | A4 - F4 D4 - F4 A4 - - | E4 G4 Bb4 D5 - - C5 Bb4 - G4 | A4 - - C#5 - E5 A5 - - E5 C#5', 'voyage', .045),
+    Chart('Frau Änderungswunsch', 'Kleine Planänderung', 113, 'K.R..K.S.r K.R.K..S.T', 'guitar celesta tine',
+          'Cmaj9 Am9 Fmaj9 G13 Cmaj9 Cm9 Abmaj7 G7',
+          'E4 G4 B4 . D5 - C5 G4 | E4 G4 A4 . C5 - B4 G4 | F4 A4 C5 . E5 - D5 C5 | B4 G4 A4 B4 - E5 D5 - |'
+          'E4 G4 B4 . D5 - C5 G4 | Eb4 G4 Bb4 . D5 - C5 G4 | Eb4 G4 Ab4 . C5 - Bb4 Ab4 | G4 . B4 D5 F5 E5 D5 B4', 'change', .097),
+    Chart('Abnahmegeist', 'Spuren im Nebel', 87, 'K..r.. ..T..R', 'vox bell pad',
+          'F#m9 Dmaj9 Bm9 C#sus F#m7 Amaj7 Gmaj9 C#7',
+          'C#5 - - A4 | . E5 - - | D5 - B4 F#4 - | . G#4 - - |'
+          'A4 - C#5 F#5 - | E5 - - C#5 | B4 A4 - G4 D4 | . G#4 B4 G#4 -', 'ghost', .035),
+    Chart('Abo-Kadabra', 'Immer zum Ersten', 118, 'K..R.K.S K.Rk.S.R', 'bell pizz harp',
+          'Am9 E7 Am9 G6 Fmaj9 Dm9 Em7 E7',
+          'A4 . E5 C5 A4 - B4 | G#4 B4 D5 . E5 - | A4 . E5 C5 A4 - B4 | D5 G5 . D5 B4 - |'
+          'A4 . E5 C5 G5 F5 E5 | F4 A4 C5 E5 - D5 | B4 G4 E4 . G4 B4 D5 | E5 - B4 G#4 - E4', 'magic', .103),
+    Chart('Professor Stichprobe', 'Jede dritte Note', 104, 'K.r.K.S.R. K.R.S.k.R.', 'pizz reed mallet',
+          'Em9 Am9 D13 Gmaj9 Cmaj9 F#ø Bsus B7',
+          'B4 . . G4 . . E4 . . B3 | C4 . . E4 . . A4 B4 C5 | D5 . . A4 . . F#4 . E4 | G4 B4 D5 F#5 - . B4 |'
+          'E5 . . C5 . . G4 . B4 | A4 . . C5 . . E5 - C5 | F#4 B4 E5 . F#5 E5 - B4 | D#5 . . B4 . . F#4 -', 'sample', .082),
+    Chart('Datenelster', 'Glänzende Fundstücke', 129, 'K.k.S.rK K.RkS..r', 'celesta pulse guitar',
+          'C#m9 E6 Amaj9 B6 F#m9 C#m7 Amaj7 G#7',
+          'G#4 C#5 . E5 G#5 . C#5 | B4 E5 . G#5 F#5 E5 | A4 . C#5 E5 . B5 A5 | F#5 D#5 . B4 G#4 |'
+          'C#5 A4 F#4 . A4 C#5 E5 | D#5 E5 . G#5 E5 . C#5 | B4 . E5 C#5 A4 . G#4 | C5 D#5 F#5 D#5 . G#4', 'glints', .012),
+    Chart('Baron Backup', 'Sicherer Hafen', 93, 'K..TS..R K.T.S.K.', 'brass guitar tine',
+          'Bbmaj9 F6 Gm9 Ebmaj9 Cm9 Gm7 Eb6 F13',
+          'F4 - Bb4 D5 - C5 Bb4 | A4 - - F4 . C5 | Bb4 D5 F5 - A5 G5 | G4 - F4 Eb4 - . Bb4 |'
+          'G4 - C5 Eb5 - D5 C5 | D5 - . G4 Bb4 D5 | F4 - G4 Bb4 C5 - G4 | A4 C5 D5 - C5 A4 F4', 'restore', .071),
+    Chart('Tarif Tanja', 'Geben und Nehmen', 110, 'K.R.k.S. K..RS.kR', 'reed whistle guitar',
+          'Gm9 Ebmaj7 F9 Dm7 Cm9 F13 Bbmaj9 D7',
+          'Bb4 D5 - F5 . D5 | . G4 Bb4 G4 Eb4 - | A4 C5 - Eb5 . C5 | . F4 A4 F4 D4 - |'
+          'Eb4 G4 Bb4 D5 . G4 | A4 C5 Eb5 - D5 C5 | Bb4 F4 D4 . F4 Bb4 D5 | F#4 A4 C5 A4 - F#4', 'debate', .126),
+    Chart('Geschäftsführung', 'Drei Sätze', 117, 'K..R.K..S..K.T K..S.T..R.kS..', 'strings brass tine',
+          'Bm9 A6 Gmaj9 F#7 Em9 Dmaj9 C#ø F#7',
+          'B3 F#4 B4 - - . B4 D5 F#5 - - . C#5 | A4 E5 C#5 - - . F#4 A4 C#5 - | B4 D5 G5 - - . F#5 D5 B4 - - . A4 | A#4 C#5 F#5 - - . E5 C#5 A#4 - |'
+          'E4 G4 B4 - - F#5 E5 B4 G4 - - | F#4 A4 D5 - - A4 C#5 E5 F#5 - - | E5 B4 G4 - - E4 G4 B4 C#5 - - B4 | A#4 - C#5 F#5 - - E5 C#5 A#4 - . F#4', 'three', .02),
+    Chart('Prüfungskommission', 'Die letzte Frage', 101, 'K..T.K.R.S..T. K..S.K.T..K.R.', 'brass tine strings',
+          'Dm9 Bbmaj9 Fmaj9 C6 Gm9 Dm9 Bbmaj7 A7',
+          'A4 - D5 F5 - - E5 - . A4 C5 D5 - | F4 - A4 Bb4 - - D5 - C5 A4 - - | A4 - C5 F5 - - G5 - . E5 C5 A4 - | G4 - - C5 E5 - D5 - C5 G4 - |'
+          'Bb4 - D5 A5 - - G5 F5 D5 - - . A4 | F4 - A4 D5 - - E5 A4 C5 D5 - - | F4 - Bb4 D5 - - F5 - A5 G5 F5 D5 - | E5 - C#5 A4 - E4 G4 - A4 C#5 - . E5', 'exam', .039),
+    Chart('Singularität', 'Hinter dem Licht', 80, 'K...T..r.. K..T...K..', 'velvet vox bell',
+          'Dm9 Ebmaj7 Dm9 Cm9 Bbmaj9 Gm9 Ebmaj9 Asus',
+          'D5 - - A4 - F4 - E4 | Eb4 - - G4 - D5 - - | A4 - F4 - E4 - D4 - | G4 - - . Eb4 D4 - |'
+          'Bb3 F4 - A4 - - C5 D5 | D5 - Bb4 - A4 - - G4 | G4 - F4 Eb4 - - D4 | E4 - A4 - - . E5 - D5', 'horizon', 0),
 )
-
-# A two-bar call and response per rival within a suite. Long values leave air between the pulses.
-CALLS = (
-    ((0, 0, 1.5), (1.5, 4, .75), (2.5, 7, 2), (5, 6, 1), (6.25, 4, 1.4)),
-    ((.5, 7, 1), (1.5, 6, .5), (2, 4, 1.6), (4, 2, 2.6), (7, 3, .7)),
-    ((0, 0, 2.4), (2.5, 2, .5), (3, 4, 1.5), (5.5, 5, .8), (6.5, 4, 1.3)),
-    ((0, 4, .8), (1, 4, .5), (1.5, 5, .9), (2.5, 7, 1.5), (4.5, 9, 2.5)),
-    ((.5, 2, 1.25), (2, 0, 1), (3, 2, .75), (4, 4, 2.4), (6.5, 3, .9)),
-    ((0, 7, 1.6), (2, 4, 1), (3.5, 0, 1.5), (5.5, 2, .7), (6.5, 4, 1.3)),
-    ((0, 0, .7), (1, 4, .7), (2, 7, 1.8), (4, 9, 1.5), (5.5, 7, .8), (6.5, 6, 1.3)),
-    ((0, 7, 2.8), (3, 8, .7), (4, 7, 1.2), (5.5, 4, .7), (6.5, 0, 1.5)),
-)
-
-
-@lru_cache(maxsize=384)
-def section(key, length, instrument, rate):
-    """Detuned desks, bowed attacks and a little breath, synthesized once per pitch and articulation."""
-    rng = Random(71 + key)
-    step = tau * 440 * 2**((key-69)/12) / rate
-    out = array('f')
-    noise = 0.
-    for j in range(length):
-        t = j / rate
-        phase = j * step
-        age = j / length
-        remaining = (length-j-1) / rate
-        if instrument == 'drum':
-            # Falling skin tension, low shell resonance and a damped beater.
-            noise = .68*noise + .32*rng.uniform(-1, 1)
-            tone = sin(phase+15*(1-exp(-34*t))) + .42*sin(1.51*phase) + .21*sin(2.07*phase)
-            tone += (.64*noise + .23*sin(4.3*phase))*exp(-34*t)
-            env = min(1, t*220, remaining*20)*exp(-5.3*t)
-        elif instrument == 'swell':
-            noise = .90*noise + .10*rng.uniform(-1, 1)
-            tone = 2.7*noise + .09*sin(phase)
-            env = sin(tau*.5*age**3)**1.5
-        elif instrument == 'bow':
-            tone = .65*sin(phase) + .23*sin(2.006*phase) + .15*sin(3*phase) + .09*sin(4.99*phase)
-            env = min(1, t*51, remaining*19)*exp(-2.2*age)
-        elif instrument == 'bass':
-            tone = .66*sin(phase) + .28*sin(2*phase) + .19*sin(3.003*phase)
-            env = min(1, t*18, remaining*6)*exp(-1.55*age)
-        else:
-            vibrato = .095*sin(tau*4.8*t)*min(1, t*2)
-            a = phase + vibrato
-            body = .46*sin(a) + .27*sin(phase*.996) + .27*sin(phase*1.005)
-            if instrument == 'horn':
-                bloom = min(1, t*3.4)
-                tone = body + bloom*(.46*sin(2*a) + .28*sin(3.001*a) + .12*sin(4*a) + .055*sin(5*a))
-                env = min(1, t*8, remaining*5)*(.65 + .35*sin(tau*.5*age))
-            elif instrument == 'choir':
-                tone = .72*body + .19*sin(2.007*a) + .17*sin(2.996*a) + .06*sin(4.01*a)
-                env = sin(tau*.5*age)**.85
-            else:
-                tone = body + .34*sin(2.01*a) + .22*sin(3*a) + .095*sin(4.994*a)
-                env = min(1, t*10, remaining*4)*(.72 + .28*sin(tau*.5*age))
-        out.append(tone*env)
-    return out
-
-
-def hall(samples, rate):
-    """Early reflections and a diffuse tail, with circular delays so the loop joins cleanly."""
-    for seconds, gain in ((.043, .22), (.081, .19), (.147, .16), (.263, .14), (.397, .09)):
-        delay = round(seconds*rate)
-        reflection = samples[-delay:] + samples[:-delay]
-        for i, x in enumerate(reflection):
-            samples[i] += x*gain
-    for i, x in enumerate(samples):
-        samples[i] = tanh(.93*x)
-
-
-def battles(folder, mix, rate):
-    for boss in range(32):
-        suite, player = divmod(boss, 6)
-        if boss == 31:
-            suite = 6
-        progression, accents, solo, bpm = SUITES[suite]
-        call = CALLS[player if boss < 30 else boss-24]
-        beat = 60 / bpm
-        tonic = (38, 35, 40, 36, 41, 38)[player]
-        intervals = (0, 1 if boss == 31 else 2, 3, 5, 7, 8, 10)
-        track = mix(64*beat)
-        samples = track.data
-
-        def add(at, degree, beats, gain, instrument):
-            key = tonic + 12*(degree//7) + intervals[degree%7]
-            start = round(at*beat*rate) % len(samples)
-            for x in section(key, round(beats*beat*rate), instrument, rate):
-                samples[start] += x*gain
-                start += 1
-                if start == len(samples):
-                    start = 0
-
-        # Four phrases: low strings, the first answer, a full orchestral crest and a suspended return.
-        for bar in range(16):
-            chord = progression[bar % 8]
-            pos = bar*4
-            weight = (.66, .84, 1., .86)[bar//4]
-            if bar == 15:
-                weight = .53
-            add(pos, chord, 4.2, .33*weight, 'bass')
-            for i, degree in enumerate((0, 4, 9)):
-                add(pos-.35+.055*i, chord+7+degree, 5, .133*weight, 'choir')
-            for i, offset in enumerate(accents):
-                if (bar < 2 and i > 0) or (bar == 15 and offset > 1):
-                    continue
-                add(pos+offset, -2 if i == 0 else 0, 1.8, (.68 if i == 0 else .39)*weight, 'drum')
-                add(pos+offset, chord+7, .88, .18*weight, 'bass')
-            if bar in (3, 7, 11):
-                add(pos+.66, 14, 3.7, .155, 'swell')
-                add(pos+3.68, 2, 1.8, .28, 'drum')
-            pattern = (0, 4, 7, 4, 2, 4, 7, 9)
-            for i in range(0, 8, 2 if bar in (0, 1, 14, 15) else 1):
-                degree = pattern[(i+player) % 8]
-                add(pos+i*.5, chord+7+degree, .55, (.17 if i%2 else .25)*weight, 'bow')
-                if 8 <= bar < 12 and i%2 == 0:
-                    add(pos+i*.5+.022, chord+14+degree, .55, .077, 'bow')
-            if bar%2 == 0:
-                for offset, degree, length in call:
-                    # Follow the change at the midpoint. The last response clears space for the first downbeat.
-                    if bar == 14 and offset >= 4:
-                        break
-                    root = progression[(bar+int(offset//4)) % 8]
-                    pitch = root + 7 + degree
-                    add(pos+offset, pitch, length+.22, .29*weight, solo)
-                    if 4 <= bar < 14:
-                        add(pos+offset+.038, pitch+7, length+.36, .135*weight, 'cello')
-                    if 8 <= bar < 12:
-                        add(pos+offset+.085, pitch+11, length+.38, .11, 'choir')
-        hall(samples, rate)
-        track.write(folder, f'rival_{boss:02}', .73, music=True)
