@@ -81,7 +81,7 @@ class StageTest {
                 painting.forEachIndexed { i,a->
                     val k=size.width/2/190f
                     withTransform({ translate(size.width*(i%2+.5f)/2-50*k,size.height*(i/2+.6f)/3-50*k);scale(k,k,Offset.Zero) }) {
-                        performer(Pilot.entries[i*2+1],a,a.expression ?: Mood.CALM,1.2f,a.pose(1.2f,0f,0f,false,false),false)
+                        performer(Pilot.entries[i*2+1],a,a.expression ?: Mood.CALM,1.2f,a.pose(1.2f,0f,0f,false,false),null)
                     }
                 }
             }
@@ -91,7 +91,24 @@ class StageTest {
                 (own+shared).forEachIndexed { i,a->
                     val k=size.width/3/170f
                     withTransform({ translate(size.width*(i%3+.5f)/3-50*k,size.height*(i/3+.55f)/5-50*k);scale(k,k,Offset.Zero);translate(0f,9f*a.sit.value) }) {
-                        performer(Pilot.entries[i%7],a,a.expression ?: Mood.CALM,1.2f,a.pose(1.2f,0f,0f,false,false),i==7)
+                        performer(Pilot.entries[i%7],a,a.expression ?: Mood.CALM,1.2f,a.pose(1.2f,0f,0f,false,false),null)
+                    }
+                }
+            }
+        }
+    }
+
+    /** Every power at the beginning and in full swing. */
+    @Test fun powersAroundTheCrew() {
+        val rich=listOf(Aura(9),Aura(on=true),Aura(on=true),Aura(6),Aura(glyphs=Tool.entries.take(4).map { it.glyph }),Aura(colors=listOf(artRose,artHoney,artSea,artSky)),Aura(3))
+        val poor=listOf(Aura(2),Aura(),Aura(),Aura(1),Aura(glyphs=listOf(Tool.STAMP.glyph)),Aura(colors=listOf(artRose)),Aura(1))
+        show("Crew-Kraefte") {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                for((side,auras) in listOf(poor,rich).withIndex())for((i,p) in Pilot.entries.withIndex()) {
+                    val a=Actor()
+                    val k=size.height/7/185f
+                    withTransform({ translate(size.width*(side+.5f)/2-50*k,size.height*(i+.55f)/7-50*k);scale(k,k,Offset.Zero) }) {
+                        performer(p,a,Mood.CALM,1.2f,a.pose(1.2f,0f,0f,false,false),auras[i])
                     }
                 }
             }
@@ -183,7 +200,7 @@ class StageTest {
     /** Idle life, right and wrong answers and taps for every pilot, on the ground and on the cable. */
     @Test fun crewPlaysWithoutAPause() {
         val pilot=mutableStateOf(Pilot.LUNA)
-        val fight=mutableStateOf(Fight(Stop.SMALL,180.0,4,4,3,emptyList(),emptyList(),shields=listOf("Luna"),subject=Subject.BWL.title,site=0))
+        val fight=mutableStateOf(Fight(Stop.SMALL,180.0,4,4,3,emptyList(),emptyList(),subject=Subject.BWL.title,site=0))
         lateinit var actor:Actor
         ui.mainClock.autoAdvance=false
         ui.runOnUiThread { ui.activity.setContent {
@@ -213,7 +230,7 @@ class StageTest {
         val rock=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).here.bodies.first { it.kind!=Stop.BIG }.index
         for(p in Pilot.entries)for(floating in listOf(false,true)) {
             val f=Fight(if(floating)Stop.SUN else Stop.SMALL,180.0,4,4,3,emptyList(),emptyList(),rival=if(floating)p.ordinal else -1,
-                shields=if(p==Pilot.LUNA)listOf("Luna") else emptyList(),subject=Subject.BWL.title,site=if(floating)-1 else rock)
+                subject=Subject.BWL.title,site=if(floating)-1 else rock)
             set { pilot.value=p;fight.value=f }
             val name=p.title+if(floating)"-Kabel" else ""
             run("$name-a",if(film)2500 else 30000)
@@ -222,7 +239,7 @@ class StageTest {
             fun result(ok:Boolean,shield:Boolean=false)=Ignition(listOf(Step(p.title+" · Test",1.0,1.0,StepKind.BASE)),60.0,0.0,60.0,ok,0,card,false,if(ok)100 else 0,shield=shield)
             set { fight.value=f.copy(turns=3,score=60.0,played=listOf(played(true)),last=result(true)) }
             run("$name-b",5000)
-            set { fight.value=f.copy(turns=2,score=60.0,played=listOf(played(true),played(false)),last=result(false,p==Pilot.LUNA),shields=emptyList()) }
+            set { fight.value=f.copy(turns=2,score=60.0,played=listOf(played(true),played(false)),last=result(false,p==Pilot.LUNA)) }
             run("$name-c",5000)
             repeat(4) {
                 ui.onNodeWithTag("table-pilot").performTouchInput { click(actor.hit.center) }

@@ -240,7 +240,7 @@ class VoyageTest {
             val v=voyage(7,p,Tour.ENDLESS,emptySet(),0L,"a")
             check(v.hulls==2 && v.hullsMax==2 && v.funds==4)
             check(v.modules.size==1)
-            check(v.tools.size==when(p){Pilot.KERNEL->2;Pilot.PIXEL->1;else->0})
+            check(v.tools.size==if(p==Pilot.KERNEL)2 else 0)
             check(v.order.size==30 && v.order.toSet().size==30 && v.order.take(2).all { it in earlyRivals })
             check(v.rivalAt(1) in earlyRivals && v.rivalAt(1,0)==-1)
             // The examination board waits in every fourth system, forever.
@@ -334,16 +334,16 @@ class VoyageTest {
         check(miss.stats.miss==1 && miss.revenge.single().due==miss.fights+2)
         // New cards and shields keep the series. A shield waits while there is nothing to protect.
         check(table(v.copy(streak=3),card(single,Format.CHOICE,seal=Seal.NEW),card(single,Format.CHOICE,2)).answer(0).streak==3)
-        fun luna(streak:Int)=table(fresh(Pilot.LUNA).copy(streak=streak),card(single,Format.CHOICE),card(single,Format.CHOICE,2))
-            .let { it.copy(fight=it.fight!!.copy(shields=listOf("Luna"))) }
-        val caught=luna(3).answer(0)
+        fun walled(streak:Int)=table(v.copy(streak=streak),card(single,Format.CHOICE),card(single,Format.CHOICE,2))
+            .let { it.copy(fight=it.fight!!.copy(shields=listOf("Firewall"))) }
+        val caught=walled(3).answer(0)
         check(caught.fight!!.last!!.shield && caught.fight!!.shields.isEmpty() && caught.streak==3 && caught.stats.caught==1)
-        check(luna(0).answer(0).fight!!.shields==listOf("Luna"))
+        check(walled(0).answer(0).fight!!.shields==listOf("Firewall"))
         // The auditor takes a quarter of the fight score for a mistake, never for an honest "Weiß ich nicht".
         val audit=table(v,card(single,Format.CHOICE),card(single,Format.CHOICE,2),rules=listOf(Rule.AUDIT)).let { it.copy(fight=it.fight!!.copy(score=400.0)) }
         check(audit.answer(0).fight!!.let { it.score==300.0 && it.last!!.penalty==100.0 })
         check(audit.answer(0,skip=true).fight!!.score==400.0)
-        check(luna(0).copy(fight=audit.fight!!.copy(shields=listOf("Luna"))).answer(0).fight!!.score==400.0)
+        check(walled(0).copy(fight=audit.fight!!.copy(shields=listOf("Firewall"))).answer(0).fight!!.score==400.0)
         // Open answers count from half the points with proportional energy.
         val text=q(Kind.TEXT)
         check(table(v,card(text,Format.FREE)).answer(50).fight!!.last!!.gain==160.0)
@@ -863,9 +863,10 @@ class VoyageTest {
                     if(handy && v.fight!!.active<0)v=prepare(v,mind,now)
                     val f=v.fight!!
                     if(f.active<0) {
-                        val best=if(Rule.PROJECT in f.rules)f.hand.first() else
-                            f.hand.maxBy { c-> v.printed(c,mind.byId.getValue(c.id),0).let { (e,x)->e.toDouble()*x }*(if(handy)v.crewFactor(c,mind.byId.getValue(c.id)) else 1.0) }
-                        v.play(best.uid)
+                        fun worth(c:Card)=v.printed(c,mind.byId.getValue(c.id),0).let { (e,x)->e.toDouble()*x }*(if(handy)v.crewFactor(c,f) else 1.0)
+                        // Between the beats Bit gets rid of the weakest card and saves the strong ones.
+                        val best=if(Rule.PROJECT in f.rules)f.hand.first() else if(handy && pilot==Pilot.BIT && !f.onBeat)f.hand.minBy(::worth) else f.hand.maxBy(::worth)
+                        (if(handy && pilot==Pilot.OTTA)v.bet(OTTA_STAKE) else v).play(best.uid)
                     } else {
                         val c=f.activeCard!!
                         val q=mind.byId.getValue(c.id)
@@ -952,46 +953,63 @@ class VoyageTest {
                 Tool.CRIB,Tool.COPIER,Tool.CASEFILE->null
                 else->hand.first()
             }
-            if(card==null)slot++ else v=v.use(slot,card.uid,mind,now)
+            // Kernel finds so many that a tool nobody needs now only blocks the belt.
+            if(card!=null)v=v.use(slot,card.uid,mind,now) else if(v.pilot==Pilot.KERNEL && v.tools.size==v.toolSlots)v=v.discard(slot) else slot++
         }
         while(v.fight!!.swaps>0 && v.fight!!.draw.isNotEmpty() && v.fight!!.hand.size>1)v=v.swap(v.fight!!.hand.minBy(::worth).uid)
         return v
     }
+    /** Every pilot changes a rule of the game; here each of them does what its line on the start page says. */
     @Test fun crewPowersActAsDescribed() {
         val single=q(Kind.SINGLE)
-        fun gain(v:Voyage)=v.answer(100).fight!!.last!!.gain
-        val plain=gain(table(fresh(Pilot.LUNA),card(single,Format.CHOICE)))
-        check(plain==30.0)
-        // Bit: a card taken in exchange carries +3, printed and scored.
-        val traded=card(single,Format.CHOICE).copy(traded=true)
-        check(gain(table(fresh(Pilot.BIT),traded))==120.0 && gain(table(fresh(Pilot.LUNA),traded))==30.0)
-        check(fresh(Pilot.BIT).printed(traded,single,0)==30 to 4)
-        // Vega and Pixel: only a change of subject or format pays, never the first card of a flight.
-        check(gain(table(fresh(Pilot.VEGA),card(single,Format.CHOICE)))==30.0)
-        check(gain(table(fresh(Pilot.VEGA).copy(lastSubject=single.subject),card(single,Format.CHOICE)))==30.0)
-        check(gain(table(fresh(Pilot.VEGA).copy(lastSubject="Anderes"),card(single,Format.CHOICE)))==45.0)
-        check(gain(table(fresh(Pilot.PIXEL).copy(lastFormat=Format.CHOICE),card(single,Format.CHOICE)))==30.0)
-        check(gain(table(fresh(Pilot.PIXEL).copy(lastFormat=Format.GAP),card(single,Format.CHOICE)))==60.0)
-        // Nova: every typed format.
-        check(gain(table(fresh(Pilot.NOVA),card(single,Format.TYPED)))==360.0)
-        // Otta earns more interest and does so on top of the vouchers.
-        check(fresh(Pilot.OTTA).interestCap==10 && fresh(Pilot.OTTA).copy(vouchers=setOf(Voucher.INTEREST)).interestCap==15)
-        fun won(p:Pilot)=table(fresh(p),card(single,Format.CHOICE)).let { it.copy(fight=it.fight!!.copy(target=10.0)) }.answer(100)
-        check(won(Pilot.OTTA).outcome!!.items.any { it.label=="Otta" && it.value==OTTA_WIN })
-        // Kernel finds a tool after a win while there is room.
-        val kernel=won(Pilot.KERNEL)
-        check(kernel.tools.size==3 && kernel.outcome!!.tool==kernel.tools.last() && won(Pilot.LUNA).outcome!!.tool==null)
+        val typed=card(single,Format.TYPED)
+        fun hand(p:Pilot,vararg formats:Format)=table(fresh(p),*formats.mapIndexed { i,f->card(single,f,i+1) }.toTypedArray())
+        fun gain(v:Voyage)=v.fight!!.last!!.gain
+        // Luna: a mistake costs one of nine lives, but neither the try nor the series nor a firewall.
+        val cat=hand(Pilot.LUNA,Format.CHOICE,Format.CHOICE).let { it.copy(streak=2,fight=it.fight!!.copy(shields=listOf("Firewall"))) }
+        val landed=cat.answer(0)
+        check(landed.lives==CAT_LIVES-1 && landed.streak==2 && landed.fight!!.turns==4 && landed.fight!!.shields.size==1 && landed.fight!!.last!!.saved)
+        check(cat.copy(lives=0).answer(0).let { it.lives==0 && it.fight!!.turns==3 && it.fight!!.shields.isEmpty() })
+        // Bit: double, half, double, half. A mistake does not lose the beat.
+        var beat=hand(Pilot.BIT,Format.CHOICE,Format.CHOICE,Format.CHOICE)
+        beat=beat.answer(100);check(gain(beat)==60.0 && !beat.fight!!.onBeat && !beat.answer(0).fight!!.onBeat)
+        beat=beat.answer(100);check(gain(beat) in 22.0..23.0 && beat.fight!!.onBeat)
+        // Vega: what is above the goal starts the next place, but never more than a part of it.
+        val wave=hand(Pilot.VEGA,Format.CHOICE).let { it.copy(fight=it.fight!!.copy(target=10.0)) }.answer(100)
+        check(wave.flow==20.0 && wave.outcome!!.flow==20.0)
+        val mind=Mind(bank,emptyList())
+        val next=fresh(Pilot.VEGA).copy(flow=20.0).enter(mind,0L)
+        check(next.fight!!.score==20.0 && next.fight!!.flowed==20.0 && next.flow==0.0)
+        val flood=fresh(Pilot.VEGA).copy(flow=1e9).enter(mind,0L).fight!!
+        check(flood.score<=flood.target*VEGA_FLOW && flood.score>0)
+        // Nova: typed answers write pages, also when she types although there are options. Every page lifts every card.
+        val book=table(fresh(Pilot.NOVA),typed,card(single,Format.CHOICE,2)).answer(100)
+        check(book.pages==1 && gain(book.copy(streak=0).answer(100))==30.0+NOVA_PAGE)
+        check(hand(Pilot.NOVA,Format.CHOICE).let { it.play(it.fight!!.hand.first().uid).resolve(single,100,written=true) }.pages==1)
+        check(hand(Pilot.NOVA,Format.CHOICE).answer(100).pages==0 && table(fresh(Pilot.NOVA),typed).answer(0).pages==0)
+        // Kernel: a tool for every right answer while there is room, and less room for modules.
+        val belt=hand(Pilot.KERNEL,Format.CHOICE,Format.CHOICE).copy(tools=emptyList()).answer(100)
+        check(belt.tools.single()==belt.fight!!.last!!.tool && belt.slots==KERNEL_SLOTS && belt.answer(0).tools.size==1)
+        // Pixel: every new format counts more (twice, three times), a repeated one counts once, and a series brings nothing.
+        var bow=hand(Pilot.PIXEL,Format.CHOICE,Format.TRUTH,Format.CHOICE)
+        bow=bow.answer(100);check(gain(bow)==60.0)
+        bow=bow.answer(100);check(gain(bow)==60.0)
+        bow=bow.answer(100);check(gain(bow)==30.0)
+        // Otta: the stake comes back twice or not at all, and never exceeds what is there.
+        val coin=hand(Pilot.OTTA,Format.CHOICE,Format.CHOICE)
+        check(coin.bet(3).answer(100).funds==coin.funds+3 && coin.bet(3).answer(0).funds==coin.funds-3)
+        check(coin.bet(99).fight!!.stake==OTTA_STAKE && coin.copy(funds=1).bet(3).answer(0).funds==0)
     }
     /** Every pilot flies about equally far: the powers differ in style, none is a trap and none a must. A rare legendary
      * module carries a single flight very far, so the means need many flights. */
     @Test fun pilotsFlyAboutEquallyFar() {
         val n=(System.getenv("PILOT_RUNS") ?: "120").toInt()
-        for(skill in listOf(.75,.92)) {
+        for(skill in listOf(.75,.92).filter { System.getenv("PILOT_SKILL")?.toDouble()?.equals(it) ?: true }) {
             val runs=Pilot.entries.flatMap { p->List(n) { p to it } }.parallelStream()
                 .map { (p,i)->p to simulate(6000+i,Tour.ENDLESS,skill,pilot=p,handy=true) }.toList().groupBy({ it.first },{ it.second })
             val means=runs.mapValues { (p,r)->report("${p.title} · ${(skill*100).toInt()} %",r).mean }
             println("Balance Crew ${(skill*100).toInt()} %: "+means.entries.joinToString { it.key.title+" %.2f".format(it.value) })
-            check(means.values.min()>=.68*means.values.max()) { "Eine Figur fällt zurück: $means" }
+            if(System.getenv("PILOT_RUNS")==null)check(means.values.min()>=.68*means.values.max()) { "Eine Figur fällt zurück: $means" }
         }
     }
     /** Buys the modules that fit the build best and sells the weakest one when all slots are taken. */

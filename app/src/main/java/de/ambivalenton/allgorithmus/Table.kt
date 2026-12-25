@@ -129,7 +129,7 @@ private val SparkTone @Composable get()=if(Night.luminance()>.5f)artHoney else H
             WorldRow(v,Modifier.padding(vertical=2.dp))
             Text("System ${v.system}",color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=18.sp,lineHeight=22.sp,maxLines=1)
         }
-        if(v.streak>0)StreakBadge(v.streak)
+        if(v.streak>0 && v.pilot!=Pilot.PIXEL)StreakBadge(v.streak)
         Hulls(v)
         Funds(v.funds,v)
     }
@@ -318,11 +318,24 @@ fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Compo
     Action(if(m.lease>0)"Zurückgeben" else "Verkaufen für $value Funken",canEdit && !vm.busy && v.canRemove(m),Rose,-1) { fx.cue(Cue.BUY);close();vm.sell(m.uid) }
 }
 
+/** A tool within reach during a fight: only its sign, a tap says what it does. */
+@Composable private fun ToolKey(t:Tool,modifier:Modifier,click:()->Unit) {
+    val sound=LocalSound.current
+    val tint=Sea
+    val colors=remember(tint) { nebulaOf(tint) }
+    NebulaKey(true,colors,modifier.size(42.dp),energy=.6f,veil=.12f,corner=21.dp,amp=1.4.dp,glow=false,seed=seedOf(t.title),minHeight=42.dp,pad=PaddingValues(0.dp),
+        semantics={ contentDescription=t.title;role=Role.Button },onClick={ sound.cue(Cue.TAP);click() }) { ink->Glyph(t.glyph,ink,Modifier.size(20.dp)) }
+}
 @Composable fun ToolShelf(vm:Cabin,v:Voyage,selected:Int,fight:Boolean) {
     var open by remember { mutableIntStateOf(-1) }
     // Empty slots say nothing worth the room; the shelf appears with the first tool.
     if(v.tools.isEmpty())return
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp),
+    // On the table the tools stand beside the modules, two above each other: a line of their own would push them off the screen.
+    if(fight)Row(horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+        v.tools.withIndex().chunked(2).forEach { pair->
+            Column(verticalArrangement=Arrangement.spacedBy(4.dp)) { pair.forEach { (i,t)->ToolKey(t,Modifier.testTag("tool-$i")) { open=i } } }
+        }
+    } else Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp),
         verticalAlignment=Alignment.CenterVertically) {
         Label("Werkzeug ${v.tools.size}/${v.toolSlots}",Haze)
         v.tools.forEachIndexed { i,t->
@@ -437,8 +450,8 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 val x by animateDpAsState(start+step*i,spring(.8f,380f),label="Lage")
                 val printed=remember(card,v.stars,q) { if(q==null)0 to 0 else v.printed(card,q,vm.stars[q.field] ?: 0) }
                 // Points the pilot's power lifts are printed in the pilot's colour.
-                val gain=if(q==null)1.0 else v.crewFactor(card,q)
-                val lifted=if(q!=null && v.crewLifts(card,q))pilotTint[v.pilot.ordinal] else null
+                val gain=v.crewFactor(card,f)
+                val lifted=if(gain>1 || v.pilot==Pilot.NOVA && v.pages>0)pilotTint[v.pilot.ordinal] else null
                 val locked=project && i>0
                 // A card lies under its right neighbour; only its left strip shows. The chosen and the last card are whole.
                 val room=if(active || i==n-1)width else min(width,step)
@@ -525,6 +538,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 },color=Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
         }
+        if(v.flow>0)Text("Die Strömung bringt bis zu ${number(v.flow)} Farbe mit.",color=pilotTint[Pilot.VEGA.ordinal],fontWeight=FontWeight.SemiBold,fontSize=13.sp)
         if(due>0)Text(if(due==1)"1 Wiederholung fällig" else "$due Wiederholungen fällig",color=Rose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
         Readouts {
             Readout(G.TARGET,"Ziel",landingText(vm,v,b.index),Honey,Modifier.weight(1f).testTag("landing-goal"))
@@ -742,11 +756,12 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
           StageColumn(viewport,frame.foot,{ FightStage(v,f,frame,selected,guide=hinting(s,v,"table")) { vm.hint("table") } }) {
             // In a fight only the modules that act are shown; free slots matter in the shop.
-            if(v.modules.isNotEmpty() || f.shields.isNotEmpty())Line {
+            Line {
                 Box(Modifier.weight(1f)) { if(v.modules.isNotEmpty())ModuleRail(vm,v,f.active<0,empty=false) }
                 if(f.shields.isNotEmpty())ShieldBadge(f.shields)
+                ToolShelf(vm,v,selected,true)
+                CrewBadge(v,f)
             }
-            ToolShelf(vm,v,selected,true)
           }
         }
         }
@@ -778,6 +793,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Box(Modifier.weight(1f)) {
                     Action("Karte spielen",card!=null && !vm.busy && f.turns>0,formatTint(card?.format ?: Format.CHOICE),3){vm.play(selected)}
                 }
+                if(v.pilot==Pilot.OTTA)StakeKey(v,f,!vm.busy && f.turns>0) { vm.bet(it) }
                 KeyButton(G.SWAP,"Karte tauschen, ${f.swaps} übrig",Iris,card!=null && f.swaps>0 && f.draw.isNotEmpty() && !vm.busy,"${f.swaps}"){vm.swap(selected)}
             }
         }
@@ -845,9 +861,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 }
             }
         }
-        o.tool?.let { tool->
-            Line { Glyph(tool.glyph,Sea); Copy("Kernel hat etwas gefunden: ${tool.title}",Milk,modifier=Modifier.weight(1f)) }
-        }
+        if(o.flow>0)Aside(G.DROP,pilotTint[Pilot.VEGA.ordinal],"${number(o.flow)} Farbe fließt weiter zum nächsten Ziel.")
         if(o.items.isNotEmpty())Tile {
             o.items.forEachIndexed { i,item-> Rising(i) { Line {
                 Copy(item.label,Milk,15,Modifier.weight(1f))

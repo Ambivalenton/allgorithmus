@@ -128,7 +128,14 @@ Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem d
 - **Gasriese und Sonne:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme, die Figur treibt an einem Kabel außerhalb der Rakete.
 - **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur einen Regenbogen malen, mit Farbtropfen jonglieren, winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
 - **Reaktionen:** Freude und Enttäuschung haben je mehrere Varianten, die sich abwechseln. Antippen bringt jedes Mal etwas anderes, beim vierten Mal die eigene Nummer. Wird eine andere Karte gewählt, schaut die Figur kurz zur Hand.
-- **Die Fähigkeit ist zu sehen:** Lunas Schild ist eine dünne Blase, die beim abgefangenen Fehler platzt. Bei den anderen leuchtet die Figur in ihrer Farbe auf, wenn ihre Fähigkeit gewirkt hat, und Karten, die davon profitieren, zeigen ihre Punkte in dieser Farbe.
+- **Jede Figur hat ihre eigene Spielregel** und zeigt sie um sich herum (`Crew.kt`), das Zeichen neben den Modulen nennt den genauen Stand:
+  - Luna: neun kreisende Lichter, eins je Katzenleben. Ein Fehler lässt eins davon platzen, Versuch und Serie bleiben. Jede geweckte Sonne gibt eins zurück.
+  - Bit: Schallringe, solange die nächste richtige Antwort doppelt zählt. Dazwischen ruht ein einzelner Ring.
+  - Vega: Bänder der Strömung, kräftig auf Welten, zu denen sie Farbe mitgebracht hat (höchstens ein Viertel des Ziels).
+  - Nova: die geschriebenen Seiten kreisen um sie. Jede Seite gibt allen Karten 5 Farbe mehr, bis zum Ende der Reise.
+  - Kernel: seine Werkzeuge kreisen um die Figur.
+  - Pixel: ein Regenbogen, der mit jeder neuen Fragenart ein Band in ihrer Farbe bekommt.
+  - Otta: der Einsatz schwebt als Münzen über dem Kopf. Die Taste mit der Münze zählt ihn von 0 bis 3.
 - **Der Planet ist die Anzeige:** Er hängt als ganze Kugel in der Mitte und ist am Anfang grau. Bei einer richtigen Antwort schickt die Figur einen Tropfen, der eintaucht, spritzt und den Pegel hebt (`Colours.kt`). Die Farbe ist zäh wie Öl: Beim Neigen läuft oben eine Welle, darunter bewegt sich fast nichts. Unter dem Pegel liegt die echte Oberfläche des Planeten in Farbe, darüber dieselbe in Grau.
 - **Licht und Haptik beim Füllen:** Der Einschlag gibt einen Lichtblitz und Strahlen, der steigende Pegel immer kräftigere Ticks, das volle Rund zwei Lichtringe und einen schweren Schlag. Das ist die eine Stelle, an der etwas leuchten darf. Mit **Bewegung reduzieren** springt der Pegel ohne Schwappen auf seinen Stand.
 - **Große Zahlen:** bis 999.999 ausgeschrieben, dann Mio., Mrd., Bio., Brd., Trill., danach wissenschaftlich, etwa 3,4 × 10²¹ (`worldly`). Es wird immer abgerundet.

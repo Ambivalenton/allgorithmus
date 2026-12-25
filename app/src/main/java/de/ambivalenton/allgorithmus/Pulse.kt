@@ -251,7 +251,7 @@ private fun energyText(x:Double)=if(x==kotlin.math.floor(x))number(x) else fmt(x
 
 private fun icon(kind:StepKind)=when(kind) {
     StepKind.BASE->19; StepKind.CHAIN->2; StepKind.SEAL->9; StepKind.STREAK->G.SERIES; StepKind.MODULE->15
-    StepKind.EDITION->8; StepKind.PENALTY->6; StepKind.SHIELD->G.SHIELD; StepKind.MONEY->G.COIN; StepKind.RESULT->25
+    StepKind.EDITION->8; StepKind.PENALTY->6; StepKind.SHIELD->G.SHIELD; StepKind.MONEY->G.COIN; StepKind.RESULT->25; StepKind.FIND->15
 }
 @Composable private fun stepColor(kind:StepKind)=when(kind) {
     StepKind.MODULE->Volt; StepKind.SEAL->Flare; StepKind.PENALTY->Rose; StepKind.EDITION->Iris; StepKind.STREAK->Chain
@@ -292,7 +292,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
  * faster and faster, with a tick that grows stronger. The last step lands with a knock; crossing the target flashes.
  * A tap during the count jumps to the end, a tap afterwards opens the steps. Reduced motion shows the result at once.
  */
-@Composable fun IgnitionCascade(ig:Ignition,target:Double,speed:Int=1,modifier:Modifier=Modifier) {
+@Composable fun IgnitionCascade(ig:Ignition,target:Double,speed:Int=1,modifier:Modifier=Modifier,pilot:Pilot?=null) {
     val calm=LocalCalm.current
     val fx=LocalSound.current
     val steps=ig.steps
@@ -352,7 +352,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
     val spoken=when {
         ig.correct && done->"Plus ${number(ig.gain)} Punkte. Ziel ${number(ig.after)} von ${number(target)}"
         ig.correct->"Punkte werden gezählt"
-        else->"${missTitle(ig,fresh)}. ${missText(ig,fresh)} Ziel ${number(score)} von ${number(target)}"
+        else->"${missTitle(ig,fresh)}. ${missText(ig,fresh,pilot)} Ziel ${number(score)} von ${number(target)}"
     }
     val frame=RoundedCornerShape(20.dp)
     Column(modifier.fillMaxWidth().clip(frame).background(Panel.copy(.82f)).border(1.dp,tone.copy(.3f),frame),
@@ -401,7 +401,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
                     Glyph(when { ig.skipped->22; ig.shield || fresh->G.SHIELD; else->6 },tone,Modifier.size(22.dp))
                     Column(Modifier.weight(1f)) {
                         Text(missTitle(ig,fresh),color=tone,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp)
-                        Copy(missText(ig,fresh),Milk.copy(.78f),13)
+                        Copy(missText(ig,fresh,pilot),Milk.copy(.78f),13)
                     }
                     if(ig.penalty>0)Digit("−"+number(ig.penalty),20,Rose)
                 }
@@ -423,15 +423,19 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
 }
 private fun missTitle(ig:Ignition,fresh:Boolean)=when {
     ig.skipped->"Weiß ich nicht"
+    ig.saved->"Auf den Pfoten gelandet"
     ig.shield->"Abgefangen"
     fresh->"Neue Karte"
     ig.penalty>0->"Abzug"
     else->"Keine Punkte"
 }
-private fun missText(ig:Ignition,fresh:Boolean)=when {
+private fun missText(ig:Ignition,fresh:Boolean,pilot:Pilot?)=when {
     ig.skipped->"Deine Serie bleibt."
+    ig.saved->"Ein Katzenleben weniger. Versuch und Serie bleiben."
+    ig.funds<0->"Dein Einsatz ist weg: "+ig.funds.toString().replace('-','−')+" Funken."
     ig.shield->ig.steps.first { it.kind==StepKind.SHIELD }.label.substringBefore(" · ")+". Deine Serie bleibt."
     fresh->"Deine Serie bleibt."
     ig.penalty>0->"Die Auditorin nimmt ein Viertel deiner Punkte."
+    pilot==Pilot.PIXEL->"Dein Regenbogen bleibt."
     else->"Deine Serie beginnt von vorn."
 }

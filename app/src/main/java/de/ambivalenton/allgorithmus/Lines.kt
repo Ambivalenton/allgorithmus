@@ -705,7 +705,7 @@ internal object Script {
             Lass dich treiben. Aber lies die Frage.
             Sternenwind unter den Flossen. Herrlich.
             Ruhig bleiben, weit schauen. So flieg ich.
-            Jedes Fach ist eine andere Strömung. Wechsel ruhig!
+            Die Strömung nimmt immer etwas mit. Auch uns!
             Von oben sieht jedes Problem kleiner aus.
         """),
         Pilot.NOVA to lines("""
@@ -747,27 +747,32 @@ internal object Script {
         """))
     val powers=mapOf(
         Pilot.BIT to lines("""
-            Tausch eine Karte! Bei mir gibt das *Multiplikator +3*.
-            Eingetauschte Karten mag ich: *Multiplikator +3*.
+            Eins, null, eins, null: Mal zählt es *doppelt*, mal *halb*.
+            Auf den Takt die große Karte, dazwischen eine kleine.
         """),
         Pilot.VEGA to lines("""
-            Anderes Fach als eben? Bei mir zählt das *×1,5*.
+            Zu viel Farbe? Gibt es nicht! Der Rest *fließt weiter*.
+            Am Ende eine große Karte: Die *Strömung* nimmt sie mit.
         """),
         Pilot.NOVA to lines("""
-            Tipp die Antwort selbst: Bei mir gibt das *Multiplikator +3*.
+            Tipp die Antwort selbst, dann schreib ich eine *neue Seite*.
+            Jede Seite im Buch macht *alle Karten* stärker.
         """),
         Pilot.KERNEL to lines("""
-            Wenn es hier leuchtet, find ich bestimmt ein *Werkzeug*.
+            Richtig geantwortet? Dann find ich gleich ein *Werkzeug*.
+            Werkzeug ist zum *Benutzen* da. Ich find schon neues!
         """),
         Pilot.PIXEL to lines("""
-            Andere Fragenart als eben? Bei mir zählt das *doppelt*.
+            Eine neue Fragenart gibt meinem *Regenbogen* eine Farbe.
+            Lauter gleiche Fragen? Lieber *bunt mischen*!
         """),
         Pilot.OTTA to lines("""
-            Leuchtet es hier, gibt es von mir *2 Funken* extra.
+            Weißt du es sicher? Dann *setz Funken* darauf!
+            Lieber unsicher? Dann bleibt die Münze *in der Tasche*.
         """))
     val shielded=lines("""
-        Mein Schild steht: *Ein Fehler* ist frei.
-        Keine Angst, den ersten Fehler fang *ich* ab.
+        Trau dich! Ein Fehler kostet nur ein *Katzenleben*.
+        Katzen landen auf den Pfoten. Dein *Versuch* bleibt dir.
     """)
     val pilotRight=mapOf(
         Pilot.LUNA to lines("Schnurrr! Richtig!\nGefangen! Die Antwort gehört uns.\nMiau heißt übrigens: Bravo!"),
@@ -995,7 +1000,7 @@ class Chatter(private val rnd:Random=Random.Default,private val feast:()->Feast?
         val share=f.score/f.target.coerceAtLeast(1.0)
         if(share>=.75)add(Script.nearGoal) else if(share in 0.45..0.6)add(Script.halfway)
         if(f.swaps>0)add(Script.swap)
-        when { v.streak==1->add(Script.chainOne);v.streak==2->add(Script.chainTwo);v.streak>2->add(Script.chainMore) }
+        if(v.pilot!=Pilot.PIXEL)when { v.streak==1->add(Script.chainOne);v.streak==2->add(Script.chainTwo);v.streak>2->add(Script.chainMore) }
         if(Seal.REMATCH in seals)add(Script.sealRematch)
         if(Seal.FOCUS in seals)add(Script.sealFocus)
         if(Seal.DUE in seals)add(Script.sealDue)
@@ -1003,13 +1008,11 @@ class Chatter(private val rnd:Random=Random.Default,private val feast:()->Feast?
         if(v.tools.isNotEmpty())add(Script.toolbox)
         if(v.modules.size>1)add(Script.order)
         if(v.hulls==1)add(Script.fragile)
-        if(v.pilot==Pilot.LUNA) { if(v.pilot.title in f.shields)add(Script.shielded) }
+        if(v.pilot==Pilot.LUNA) { if(v.lives>0)add(Script.shielded) }
         else if(when(v.pilot) {
-                Pilot.BIT->f.swaps>0
-                Pilot.NOVA->f.hand.any { it.format.typed }
-                Pilot.PIXEL->v.lastFormat!=null && f.hand.any { it.format!=v.lastFormat }
-                // On a planet every card has the same subject, so another one is only to be had for the first card.
-                Pilot.VEGA->v.lastSubject.isNotEmpty() && f.played.isEmpty() && v.lastSubject!=f.subject
+                Pilot.OTTA->v.funds>0
+                Pilot.PIXEL->f.hand.any { it.format !in f.rainbow }
+                Pilot.VEGA->f.score>=f.target/2
                 else->true
             })add(Script.powers.getValue(v.pilot))
     }

@@ -193,13 +193,13 @@ private fun shapeOf(level:Int)=when(level) {
                 },Haze)
                 // Shrinks instead of cutting off when the badges on the right need room.
                 BasicText(when {
-                    fight!=null->"Versuch ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
+                    fight!=null->"Versuch ${(fight.turnsMax-fight.turns+(if(r.feedback && fight.last?.saved!=true)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
                     r.index>=r.planned->"Fehler ${r.index-r.planned+1} von ${r.extra}"
                     else->"Frage ${r.index+1} von ${r.planned}"
                 },style=TextStyle(color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp),
                     maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(10.sp,16.sp,.5.sp))
             }
-            if(v!=null && v.streak>0)StreakBadge(v.streak)
+            if(v!=null && v.streak>0 && v.pilot!=Pilot.PIXEL)StreakBadge(v.streak)
             if(v!=null)Funds(v.funds,v)
             if(!r.game && run>1)RunBadge(run)
             if(r.clock>0 && !r.feedback)ClockRing(left,r.clock)
@@ -207,7 +207,7 @@ private fun shapeOf(level:Int)=when(level) {
         }
         val last=fight?.last?.takeIf { r.feedback && it.card.id==q.id.task }
         when {
-            last!=null->IgnitionCascade(last,fight.target,s.meta.speed)
+            last!=null->IgnitionCascade(last,fight.target,s.meta.speed,pilot=v?.pilot)
             fight!=null->TargetGauge(fight.score,fight.target)
             else->WaveTrack(progress,signal=if(answered)1 else if(r.feedback)-1 else 0,slots=r.planned,
                 marks=r.results.take(r.planned),height=28.dp,rider=rider)
@@ -268,7 +268,7 @@ private fun shapeOf(level:Int)=when(level) {
                     TextButton({ sound.cue(Cue.TAP);type=!type;picks=intArrayOf();value="" },Modifier.heightIn(min=40.dp)) {
                         Glyph(if(type)1 else 18,Iris,Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if(type)"Auswahl zeigen" else "Selbst schreiben",color=Iris,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
+                        Text(if(type)"Auswahl zeigen" else if(r.game && v?.pilot==Pilot.NOVA)"Selbst schreiben · neue Seite" else "Selbst schreiben",color=Iris,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
                     }
                 }
             }

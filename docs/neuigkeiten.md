@@ -2,6 +2,18 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1
+
+- **Jede Figur spielt sich anders:** Alle sieben haben eine neue Fähigkeit, die eine Grundregel des Spiels ändert.
+  - **Luna** hat neun Leben. Ein Fehler kostet eins davon, dein Versuch und deine Serie bleiben. Jede geweckte Sonne gibt ein Leben zurück.
+  - **Bit** spielt im Takt. Deine richtigen Antworten zählen abwechselnd doppelt und halb.
+  - **Vega** nimmt die Strömung mit. Farbe über dem Ziel fließt weiter zum nächsten Planeten.
+  - **Nova** schreibt ein Buch. Jede richtige Antwort, die du selbst tippst, macht für den Rest der Reise alle Karten stärker, auch wenn es eine Auswahl gab.
+  - **Kernel** findet bei jeder richtigen Antwort ein Werkzeug, hat aber nur vier Modulplätze.
+  - **Pixel** malt einen Regenbogen statt einer Serie. Jede neue Fragenart im Kampf zählt mehr: ×2, ×3, ×4 und weiter.
+  - **Otta** setzt Funken auf deine nächste Antwort. Ist sie richtig, kommt der Einsatz doppelt zurück, sonst ist er weg.
+- **Fähigkeiten zum Anschauen:** Um Luna kreisen ihre Leben, um Nova die Seiten, um Kernel die Werkzeuge. Bei Bit pulsiert der Takt, bei Vega fließt die Strömung, Pixel trägt den Regenbogen und über Otta schweben die Münzen.
+
 ## 1.2.0.15
 
 - **Neue Hilfe „So geht's“:** Eine kleine Himmelskarte führt zu zehn Themen, und jedes spielt dir seine Regel vor: Luna füllt einen Planeten, Kernel hüpft durch die Serie, Otta jongliert mit Funken. Antippen spielt den nächsten Schritt, beim Wischen und Neigen bewegt sich der Himmel in mehreren Ebenen. Du findest sie auf der Startseite, im Bordcomputer und in den Einstellungen.

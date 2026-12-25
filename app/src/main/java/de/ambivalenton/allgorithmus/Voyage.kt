@@ -6,21 +6,33 @@ import kotlin.random.Random
 
 /** Thrust = energy × focus. Knowledge provides the energy, decisions and modules provide the focus. */
 @Serializable enum class Pilot(val title:String,val species:String,val power:String,val unlock:Unlock?=null) {
-    LUNA("Luna","Raumkatze","Fängt in jedem Kampf den ersten Fehler ab. Deine Serie bleibt."),
-    BIT("Bit","Taktroboter","+1 Tausch in jedem Kampf. Eingetauschte Karten: Multiplikator +3."),
-    VEGA("Vega","Sternenrochen","+1 Handkarte. Anderes Fach als zuvor: Multiplikator ×1,5."),
-    NOVA("Nova","Eule mit Lesebrille","Freitext kommt häufiger. Getippte Antworten: Multiplikator +3.",
+    LUNA("Luna","Raumkatze","Neun Leben: Ein Fehler kostet ein Katzenleben statt Versuch und Serie."),
+    BIT("Bit","Taktroboter","Im Takt: Richtige Antworten zählen abwechselnd doppelt und halb."),
+    VEGA("Vega","Sternenrochen","Strömung: Farbe über dem Ziel fließt weiter zum nächsten Planeten."),
+    NOVA("Nova","Eule mit Lesebrille","Ihr Buch wächst: Jede getippte Antwort macht alle Karten stärker.",
         Unlock("30 Aufgaben ohne Optionen richtig getippt",typed=30)),
-    KERNEL("Kernel","Bärtierchen im Schutzanzug","Findet nach jedem Sieg ein Werkzeug. Startet mit zwei und hat Platz für vier.",Unlock("System 3 erreicht",system=3)),
-    PIXEL("Pixel","Chamäleon","Andere Fragenart als zuvor: Multiplikator ×2. Startet mit einem Umwandler.",Unlock("150 verschiedene Aufgaben gesehen",seen=150)),
-    OTTA("Otta","Otter mit Münze","Jeder Sieg bringt 2 Funken extra. Bis zu 5 Funken mehr Zinsen.",Unlock("An 5 Tagen gelernt",days=5))
+    KERNEL("Kernel","Bärtierchen im Schutzanzug","Jede richtige Antwort bringt ein Werkzeug. Dafür nur 4 Modulplätze.",Unlock("System 3 erreicht",system=3)),
+    PIXEL("Pixel","Chamäleon","Regenbogen statt Serie: Jede neue Fragenart zählt ×2, ×3, ×4 …",Unlock("150 verschiedene Aufgaben gesehen",seen=150)),
+    OTTA("Otta","Otter mit Münze","Setz Funken auf deine Antwort. Richtig: doppelt zurück. Falsch: weg.",Unlock("An 5 Tagen gelernt",days=5))
 }
-/** What the powers of the crew are worth. Measured in VoyageTest.pilotsFlyAboutEquallyFar. */
-internal const val BIT_TRADED=3
-internal const val VEGA_CHANGE=1.5
-internal const val NOVA_TYPED=3
-internal const val PIXEL_CHANGE=2.0
-internal const val OTTA_WIN=2
+/*
+ * Every pilot changes a rule of the game instead of a number: what a mistake costs, which card comes when, what is
+ * left after a fight. What the powers are worth is measured in VoyageTest.pilotsFlyAboutEquallyFar.
+ */
+/** Luna's lives, and how many of them a sun that wakes up gives back. */
+const val CAT_LIVES=9
+const val CAT_REST=1
+/** Bit: right answers are on and off the beat in turn, the first one on it. */
+internal const val BIT_BEAT=2.0
+internal const val BIT_REST=.5
+/** Vega: the most of the next goal that may already be there when the current arrives. */
+internal const val VEGA_FLOW=.25
+/** Nova: colour every card gains per page in the book. */
+internal const val NOVA_PAGE=5
+/** Kernel: a full tool belt leaves less room for modules. */
+internal const val KERNEL_SLOTS=4
+/** Otta: the most Funken on one answer. */
+const val OTTA_STAKE=3
 /** Every flight is endless: systems keep coming until the last hull is gone. Only the start differs. */
 @Serializable enum class Tour(val title:String) {
     ENDLESS("Endlosreise"),
@@ -69,14 +81,14 @@ const val EXAM_EVERY=4
  * fuel reaches one of its moons ([moon], its index in the planet's list), before or after the landing.
  */
 @Serializable data class Orbit(val planet:Int,val landed:Boolean=false,val moon:Int=-1)
-@Serializable enum class StepKind { BASE, CHAIN, SEAL, STREAK, MODULE, EDITION, PENALTY, SHIELD, MONEY, RESULT }
+@Serializable enum class StepKind { BASE, CHAIN, SEAL, STREAK, MODULE, EDITION, PENALTY, SHIELD, MONEY, RESULT,
+    /** Kernel picks something up, Nova writes a page. */
+    FIND }
 
 @Serializable data class Card(val uid:Int,val id:String,val format:Format,val seal:Seal=Seal.NONE,val edition:Edition=Edition.NONE,
                               val aided:Boolean=false,val peek:Boolean=false,val case:Boolean=false,
                               /** Right answers of a played quick round, −1 before that. */
-                              val hits:Int=-1,
-                              /** Drawn in exchange for another card; Bit gets more out of these. */
-                              val traded:Boolean=false) {
+                              val hits:Int=-1) {
     val energy get()=if(format==Format.RUSH)format.energy*(if(hits>=0)hits else RUSH_PAR) else format.energy
 }
 @Serializable data class Owned(val uid:Int,val key:String,val edition:Edition=Edition.NONE,val counter:Int=0,
@@ -90,7 +102,11 @@ const val EXAM_EVERY=4
 @Serializable data class Step(val label:String,val energy:Double,val focus:Double,val kind:StepKind,val module:Int=-1,val times:Double=1.0)
 @Serializable data class Ignition(val steps:List<Step>,val gain:Double,val before:Double,val after:Double,val correct:Boolean,
                                   val funds:Int,val card:Card,val skipped:Boolean,val points:Int,val penalty:Double=0.0,
-                                  val base:Double=0.0,val shield:Boolean=false,val streak:Int=0) {
+                                  val base:Double=0.0,val shield:Boolean=false,val streak:Int=0,
+                                  /** One of Luna's lives paid for this mistake: the try is not used up either. */
+                                  val saved:Boolean=false,
+                                  /** The tool Kernel found with this answer. */
+                                  val tool:Tool?=null) {
     val modules get()=steps.filter { it.kind==StepKind.MODULE }.map { it.label }.distinct()
 }
 @Serializable data class Fight(val stop:Stop,val target:Double,val turns:Int,val turnsMax:Int,val swaps:Int,val hand:List<Card>,val draw:List<Card>,
@@ -100,7 +116,11 @@ const val EXAM_EVERY=4
                                // Set on a new deal. A miss, hint or partial answer ends eligibility for this fight.
                                val perfect:Boolean=false,
                                /** Points the place still held from an earlier attempt: its colour never runs out again. */
-                               val kept:Double=0.0) {
+                               val kept:Double=0.0,
+                               /** The part of [kept] that Vega's current brought from the last place. */
+                               val flowed:Double=0.0,
+                               /** Otta's Funken on the next answer. */
+                               val stake:Int=0) {
     /** How much of the place has its colours back, 0 to 1. */
     val tint get()=if(target<=0)1f else (score/target).coerceIn(0.0,1.0).toFloat()
     val activeCard get()=hand.firstOrNull { it.uid==active }
@@ -116,8 +136,8 @@ const val EXAM_EVERY=4
 @Serializable data class Outcome(val won:Boolean,val stop:Stop,val items:List<Item>,val missing:Double,val hull:Boolean,val backup:Boolean,
                                  val retry:Boolean,val rival:Int,val score:Double,val target:Double,
                                  val exam:Boolean=false,val repaired:Boolean=false,val prize:PackKind?=null,val nova:Boolean=false,
-                                 /** The tool Kernel brings back from a won fight. */
-                                 val tool:Tool?=null)
+                                 /** Colour above the goal that Vega takes along to the next place. */
+                                 val flow:Double=0.0)
 @Serializable data class Finale(val victory:Boolean,val system:Int,val stop:Int)
 /** Answers of a run: right, wrong and "Weiß ich nicht", the longest series and the best single ignition. */
 @Serializable data class Stats(val right:Int=0,val miss:Int=0,val won:Int=0,val lost:Int=0,val typed:Int=0,val due:Int=0,val fresh:Int=0,
@@ -224,7 +244,9 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     /** Bodies whose moon was already used: the fuel reaches one moon per planet, also on a second attempt. */
     val mooned:Set<Int> = emptySet(),
     /** Planets of this system coloured without a mistake, and those that took a second attempt. Only drawn on the map. */
-    val flawless:Set<Int> = emptySet(),val patched:Set<Int> = emptySet()
+    val flawless:Set<Int> = emptySet(),val patched:Set<Int> = emptySet(),
+    /** What the powers carry from fight to fight: Luna's lives, the pages in Nova's book, the colour in Vega's current. */
+    val lives:Int=CAT_LIVES,val pages:Int=0,val flow:Double=0.0
 ) {
     val over get()=phase==Phase.OVER
     /** The planetary system of the current stage. */
@@ -277,23 +299,23 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     fun has(key:String)=modules.any { it.key==key && it.idle==0 }
     fun count(key:String)=modules.count { it.key==key && it.idle==0 }
     // The subscription brings its slot along at once, otherwise it could not be built on a full ship.
-    val slots get()=5+2*modules.count { it.key=="cloudabo" }+modules.count { it.edition==Edition.ANTIMATTER }
+    val slots get()=(if(pilot==Pilot.KERNEL)KERNEL_SLOTS else 5)+2*modules.count { it.key=="cloudabo" }+modules.count { it.edition==Edition.ANTIMATTER }
     // A subscription supplies its own slot and one usable slot, even on a full ship.
     fun canInstall(key:String,edition:Edition=Edition.NONE)=modules.size<slots || modules.size==slots && (key=="cloudabo" || edition==Edition.ANTIMATTER)
     fun canRemove(m:Owned)=m.key!="cloudabo" || modules.size-1<=slots-2-(if(m.edition==Edition.ANTIMATTER)1 else 0)
     val freeSlots get()=(slots-modules.size).coerceAtLeast(0)
     val toolSlots get()=2+(if(pilot==Pilot.KERNEL)2 else 0)+(if(Voucher.TOOLBELT in vouchers)1 else 0)
-    val interestCap get()=(if(Voucher.INTEREST2 in vouchers)20 else if(Voucher.INTEREST in vouchers)10 else 5)+(if(pilot==Pilot.OTTA)5 else 0)+
+    val interestCap get()=(if(Voucher.INTEREST2 in vouchers)20 else if(Voucher.INTEREST in vouchers)10 else 5)+
         modules.filter { it.key=="zinseszins" && it.idle==0 }.sumOf { it.counter }
     val revengeDelay get()=if(Voucher.REMATCH in vouchers)1 else 2
     val ping get()=has("ping")
     fun handSize(rules:List<Rule>):Int {
         if(Rule.COMMISSION in rules)return 3
-        val n=5+(if(pilot==Pilot.VEGA)1 else 0)+count("homeoffice")+(if(Voucher.HAND in vouchers)1 else 0)-count("kanban")
+        val n=5+count("homeoffice")+(if(Voucher.HAND in vouchers)1 else 0)-count("kanban")
         return (if(Rule.LEGACY in rules)min(n,4) else n).coerceIn(2,8)
     }
     fun swapsFor(rules:List<Rule>)=if(Rule.PROJECT in rules || Rule.COMMISSION in rules)0 else
-        (3+(if(pilot==Pilot.BIT)1 else 0)+count("loadbalancer")+(if(Voucher.SWAP in vouchers)1 else 0))
+        (3+count("loadbalancer")+(if(Voucher.SWAP in vouchers)1 else 0))
     fun turnsFor(rules:List<Rule>)=(if(Rule.COMMISSION in rules)3 else 4)+count("ueberstunden")+(if(Voucher.TURN in vouchers)1 else 0)+
         (if(Signal.DOUBLE_SHIFT in signals)1 else 0)
     /**
@@ -378,6 +400,9 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     val activeRules get()=fight?.rules.orEmpty()
 }
 
+/** What Kernel can pick up along the way. A whole case file does not lie around. */
+private val finds=Tool.entries.filter { it!=Tool.CASEFILE }
+
 /** A new run. [locked] modules stay out of shops until the learner unlocks them. */
 fun voyage(seed:Int,pilot:Pilot,mode:Tour,locked:Set<String>,now:Long,id:String=java.util.UUID.randomUUID().toString()):Voyage {
     val r=Random(seed*7L+1)
@@ -385,11 +410,7 @@ fun voyage(seed:Int,pilot:Pilot,mode:Tour,locked:Set<String>,now:Long,id:String=
     val later=rivals.indices.filter { it !in earlyRivals }.shuffled(r)
     val order=early.take(2)+(later+early.drop(2)).shuffled(r)
     val start=listOf(Owned(1,starters.filter { it !in locked }.random(r),paid=4))
-    val tools=when(pilot) {
-        Pilot.KERNEL->Tool.entries.filter { it!=Tool.CASEFILE }.shuffled(r).take(2)
-        Pilot.PIXEL->listOf(Tool.CONVERTER)
-        else->emptyList()
-    }
+    val tools=if(pilot==Pilot.KERNEL)finds.shuffled(r).take(2) else emptyList()
     return Voyage(id,seed,pilot,mode,modules=start,tools=tools,order=order,locked=locked,nextUid=2,started=now,
         tutorial=mode==Tour.TRIAL,discovered=start.map { it.key }.toSet())
 }
@@ -510,7 +531,7 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
     }
     if(lowest>=0 && cards[lowest].seal!=Seal.REMATCH)cards[lowest]=cards[lowest].copy(seal=Seal.FOCUS)
     val size=handSize(rules)
-    val shields=buildList { if(pilot==Pilot.LUNA)add("Luna"); repeat(count("firewall")){add("Firewall")} }
+    val shields=List(count("firewall")) { "Firewall" }
     // A dwarf planet is a short skirmish: one turn less.
     val turns=turnsFor(rules)-(if(kind==Stop.DWARF)1 else 0)
     // The goal never exceeds what the dealt cards can reach with every answer right.
@@ -534,8 +555,10 @@ fun Voyage.enter(mind:Mind,now:Long,goals:Goals=Goals()):Voyage {
         (0 until min(turns,cards.size)).minOf { dealt.trialScore(mind,it) } else reliable
     val aim=min(adjusted,lowerGoal(safe))
     // What was coloured before stays coloured: a second attempt only has to fill the rest.
-    val kept=floor(aim*(if(landing!=null)tintOf(landing.index) else starTint()))
-    return dealt.copy(fight=fight.copy(target=aim,score=kept,kept=kept))
+    val old=floor(aim*(if(landing!=null)tintOf(landing.index) else starTint()))
+    // Vega's current brings along what the last place had no room for. It never fills a place on its own.
+    val flowed=floor(min(flow,aim*VEGA_FLOW).coerceAtMost(aim*KEPT-old)).coerceAtLeast(0.0)
+    return dealt.copy(fight=fight.copy(target=aim,score=old+flowed,kept=old+flowed,flowed=flowed),flow=0.0)
 }
 
 private fun lowerGoal(value:Double)=max(1.0,if(value<100)floor(value) else floor(value/10)*10)
@@ -562,7 +585,7 @@ internal fun Voyage.trialScore(mind:Mind,miss:Int=-1):Double {
         val f=trial.fight!!
         if(f.hand.isEmpty())return f.score
         val c=if(Rule.PROJECT in f.rules)f.hand.first() else f.hand.maxBy { card->
-            trial.printed(card,mind.byId.getValue(card.id),0).let { (e,x)->e.toDouble()*x }
+            trial.printed(card,mind.byId.getValue(card.id),0).let { (e,x)->e.toDouble()*x*trial.crewFactor(card,f) }
         }
         val q=mind.byId.getValue(c.id)
         val points=if(f.played.size==miss)0 else 100
@@ -594,7 +617,7 @@ fun Voyage.swap(uid:Int):Voyage {
     // Without a card to draw the swap would only cost the hand a question.
     require(f.draw.isNotEmpty()){"Der Stapel ist leer."}
     val hand=f.hand.toMutableList()
-    hand[i]=f.draw.first().copy(traded=true)
+    hand[i]=f.draw.first()
     return copy(fight=f.copy(hand=hand,draw=f.draw.drop(1),swaps=f.swaps-1))
 }
 
@@ -765,17 +788,24 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     if(lfStar>0){e+=5.0*lfStar;step("LF ${q.field} · "+"★".repeat(lfStar),StepKind.BASE)}
     if(card.edition==Edition.CHROME){e+=50;step("Chrom",StepKind.EDITION)}
     if(card.edition==Edition.NEBULA){x+=10;step("Nebel",StepKind.EDITION)}
-    if(pilot==Pilot.NOVA && fmt.typed){x+=NOVA_TYPED;step("Nova · getippt",StepKind.BASE)}
-    if(pilot==Pilot.BIT && card.traded){x+=BIT_TRADED;step("Bit · eingetauscht",StepKind.BASE)}
+    if(pilot==Pilot.NOVA && pages>0){e+=NOVA_PAGE*pages;step("Nova · "+counted(pages,"Seite","Seiten"),StepKind.BASE)}
     if(card.aided){e/=2;step("Tipp · Farbe halbiert",StepKind.BASE)}
     val base=e
     val correct=if(fmt==Format.FREE)points>=50 else points>=100
     val before=f.score
     if(skipped) {
         steps+=Step("Weiß ich nicht · Serie bleibt",0.0,0.0,StepKind.RESULT)
-        return Ignition(steps,0.0,before,before,false,0,card,true,points,base=base,streak=streak)
+        return Ignition(steps,0.0,before,before,false,-stakeOn(f),card,true,points,base=base,streak=streak)
     }
     if(!correct) {
+        // One of Luna's lives pays for everything: series, points and the try itself.
+        val lost=stakeOn(f)
+        if(lost>0)steps+=Step("Otta · Einsatz verloren · −$lost Funken",0.0,0.0,StepKind.MONEY)
+        if(pilot==Pilot.LUNA && lives>0) {
+            steps+=Step("Luna · auf den Pfoten gelandet",0.0,0.0,StepKind.SHIELD)
+            steps+=Step("Keine Punkte",0.0,0.0,StepKind.RESULT)
+            return Ignition(steps,0.0,before,before,false,0,card,false,points,base=base,shield=true,streak=streak,saved=true)
+        }
         // A new card or a shield keeps the series. The auditor takes a share of the fight score for a mistake.
         val fresh=card.seal==Seal.NEW
         val audit=Rule.AUDIT in f.rules && before>0
@@ -786,7 +816,7 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
         if(penalty>0)steps+=Step("Auditorin · −25 % der Punkte",-penalty,0.0,StepKind.PENALTY)
         steps+=Step("Keine Punkte",0.0,0.0,StepKind.RESULT)
         val kept=if(fresh || shield)streak else 0
-        return Ignition(steps,0.0,before,before-penalty,false,0,card,false,points,penalty,base,shield,kept)
+        return Ignition(steps,0.0,before,before-penalty,false,-lost,card,false,points,penalty,base,shield,kept)
     }
     // Mixing is visible: three hits in a row in three subject colours.
     val colours=(mix+q.subject).takeLast(3)
@@ -802,12 +832,15 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     }
     if(card.case){x*=2;step("Fallakte ×2",StepKind.SEAL,times=2.0)}
     if(Rule.NOVA in f.rules){x*=2;step("Supernova ×2",StepKind.SEAL,times=2.0)}
-    val crew=crewFactor(card,q)
-    if(crew>1.0){x*=crew;step((if(pilot==Pilot.VEGA)"Vega · anderes Fach ×" else "Pixel · andere Fragenart ×")+factorText(crew),StepKind.CHAIN,times=crew)}
+    val crew=crewFactor(card,f)
+    if(pilot==Pilot.PIXEL && crew>1){x*=crew;step("Pixel · neue Fragenart ×"+factorText(crew),StepKind.CHAIN,times=crew)}
     val series=streak+1
-    if(series>=2){x*=streakFactor(series);step("Serie $series · ×"+factorText(streakFactor(series)),StepKind.STREAK,times=streakFactor(series))}
+    val chain=seriesFactor(series)
+    if(chain>1){x*=chain;step("Serie $series · ×"+factorText(chain),StepKind.STREAK,times=chain)}
     var funds=if(card.seal==Seal.DUE)2 else 0
     if(funds>0)steps+=Step("Fällig gelöst · +2 Funken",e,x,StepKind.MONEY)
+    val stake=stakeOn(f)
+    if(stake>0){funds+=stake;steps+=Step("Otta · Einsatz verdoppelt · +$stake Funken",e,x,StepKind.MONEY)}
     // Every answer rolls its own dice, so a Stichprobe is not the same number all fight long.
     val ctx=Ctx(this,f,card,q,forecast,series,rng(97+1009*cards))
     val raw=modules.indices.map { resolveEffect(it,ctx) }
@@ -837,6 +870,8 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     }
     if(card.edition==Edition.AURORA){x*=1.5;step("Polarlicht ×1,5",StepKind.EDITION,times=1.5)}
     x=max(1.0,x)
+    // Bit's beat comes last: it doubles or halves everything the modules have built up before.
+    if(pilot==Pilot.BIT){x*=crew;step((if(crew>1)"Bit · im Takt ×" else "Bit · zwischen den Takten ×")+factorText(crew),StepKind.CHAIN,times=crew)}
     e=max(0.0,e)
     // A player may answer the weakest cards first or move/sell a module after landing.
     // A completely correct round must still pass. This bonus never feeds into trialScore.
@@ -858,26 +893,33 @@ fun factorText(x:Double):String {
     return "%.2f".format(java.util.Locale.GERMANY,x).trimEnd('0').trimEnd(',')
 }
 
-/** Resolves the active card. [points] is 0 to 100; [skipped] means "Weiß ich nicht": the turn is used, the series stays. */
-fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-1.0,lfStar:Int=0):Voyage {
+/**
+ * Resolves the active card. [points] is 0 to 100; [skipped] means "Weiß ich nicht": the turn is used, the series stays.
+ * [written] marks an answer the learner typed although there were options.
+ */
+fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-1.0,lfStar:Int=0,written:Boolean=false):Voyage {
     val f=fight!!
     val card=f.activeCard ?: error("Keine Karte gespielt")
     require(phase==Phase.FIGHT && card.id==q.id.task)
-    val ig=ignite(f,card,q,points,skipped,forecast,lfStar)
+    val scored=ignite(f,card,q,points,skipped,forecast,lfStar)
+    val found=if(scored.correct && pilot==Pilot.KERNEL && tools.size<toolSlots)finds.random(rng(53+211*cards)) else null
+    val page=scored.correct && pilot==Pilot.NOVA && (card.format.typed || written)
+    val note=if(found!=null)"Kernel · ${found.title} gefunden" else if(page)"Nova · neue Seite im Buch" else null
+    val ig=if(note==null)scored else scored.copy(tool=found,steps=scored.steps.dropLast(1).let { it+it.last().copy(label=note,kind=StepKind.FIND,module=-1,times=1.0) }+scored.steps.last())
     val hand=f.hand.toMutableList()
     val index=hand.indexOfFirst { it.uid==card.uid }
     hand.removeAt(index)
     val draw=f.draw.toMutableList()
     if(draw.isNotEmpty())hand.add(index.coerceAtMost(hand.size),draw.removeAt(0))
     val ok=ig.correct
-    val shields=if(ig.shield)f.shields.drop(1) else f.shields
+    val shields=if(ig.shield && !ig.saved)f.shields.drop(1) else f.shields
     var disabled=f.disabled
     if(!ok && !skipped)for((i,m) in modules.withIndex())if(m.key=="raid0" && isActive(m,f))
         disabled=disabled+listOf(i-1,i+1).filter { it in modules.indices }.map { modules[it].uid }
     val played=Played(q.id.task,q.field,card.format,ok,skipped,ig.gain,card.seal,q.subject)
-    val next=f.copy(hand=hand,draw=draw,turns=f.turns-1,score=ig.after,active=-1,played=f.played+played,last=ig,
+    val next=f.copy(hand=hand,draw=draw,turns=if(ig.saved)f.turns else f.turns-1,score=ig.after,active=-1,played=f.played+played,last=ig,
         shields=shields,disabled=disabled,perfect=f.perfect && ok && points==100 && !card.aided)
-    val note=ig.modules.take(3).joinToString(" + ")
+    val built=ig.modules.take(3).joinToString(" + ")
     val kept=skipped || ok || ig.shield || card.seal==Seal.NEW
     var s=stats.copy(right=stats.right+(if(ok)1 else 0),miss=stats.miss+(if(!ok && !skipped)1 else 0),
         unknown=stats.unknown+(if(skipped)1 else 0),caught=stats.caught+(if(ig.shield)1 else 0),typed=stats.typed+(if(ok && card.format.typed)1 else 0),
@@ -886,7 +928,7 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
         wrong=if(!ok && q.kind!=Kind.RUSH)(stats.wrong+q.id.task).distinct().takeLast(40) else stats.wrong,
         solid=if(ok && (card.seal==Seal.DUE || card.seal==Seal.REMATCH))(stats.solid+q.id.task).distinct().takeLast(40) else stats.solid)
     if(ig.streak>s.bestStreak)s=s.copy(bestStreak=ig.streak)
-    if(ig.gain>s.bestGain)s=s.copy(bestGain=ig.gain,bestNote=if(note.isBlank())card.format.title else note)
+    if(ig.gain>s.bestGain)s=s.copy(bestGain=ig.gain,bestNote=if(built.isBlank())card.format.title else built)
     val grown=modules.map { m->
         if(!ok || !isActive(m,f))return@map m
         when(m.key) {
@@ -903,11 +945,14 @@ fun Voyage.resolve(q:Exercise,points:Int,skipped:Boolean=false,forecast:Double=-
         if(others.isNotEmpty())others.random(rng(613+cards)).let { grown[it]=grown[it].copy(upgrades=grown[it].upgrades+1) }
     }
     val returns=if(ok || q.kind==Kind.RUSH)revenge else revenge.filter { it.id!=q.id.task }+Revenge(q.id.task,fights+revengeDelay)
-    var v=copy(fight=next,funds=funds+ig.funds,modules=grown,stats=s,revenge=returns,
+    var v=copy(fight=next,funds=max(0,funds+ig.funds),modules=grown,stats=s,revenge=returns,
         mix=if(ok)(mix+q.subject).takeLast(3) else if(kept)mix else emptyList(),
         lastFormat=if(skipped)lastFormat else card.format,lastSubject=if(skipped)lastSubject else q.subject,streak=ig.streak,
         lastEnergy=if(ok)ig.base else lastEnergy,
-        cards=cards+1,score=score+ig.gain)
+        cards=cards+1,score=score+ig.gain,
+        lives=if(ig.saved)lives-1 else lives,
+        pages=if(page)pages+1 else pages,
+        tools=if(found!=null)tools+found else tools)
     if(next.won)v=v.finish(true)
     else if(next.turns<=0 || next.hand.isEmpty())v=v.finish(false)
     return v
@@ -932,7 +977,6 @@ private fun Voyage.finish(won:Boolean):Voyage {
             else->null
         }
         if(f.turns>0)items+=Item("Übrige Versuche",f.turns)
-        if(pilot==Pilot.OTTA)items+=Item("Otta",OTTA_WIN)
         val interest=min(funds/5,interestCap)
         if(interest>0)items+=Item("Zinsen",interest)
     }
@@ -993,9 +1037,8 @@ private fun Voyage.finish(won:Boolean):Voyage {
     // Nothing is left grey: a lost place waits for the next attempt.
     val retry=!won && hulls>0
     val nova=won && Rule.NOVA in f.rules
-    val found=if(won && pilot==Pilot.KERNEL && tools.size<toolSlots)
-        Tool.entries.filter { it!=Tool.CASEFILE }.random(rng(53)) else null
-    val outcome=Outcome(won,f.stop,items,max(0.0,f.target-f.score),lost,backup,retry,f.rival,f.score,f.target,exam,repaired,prize,nova,found)
+    val flow=if(won && pilot==Pilot.VEGA)max(0.0,f.score-f.target) else 0.0
+    val outcome=Outcome(won,f.stop,items,max(0.0,f.target-f.score),lost,backup,retry,f.rival,f.score,f.target,exam,repaired,prize,nova,flow)
     // The prize waits until the shop: the singularity leaves a legendary module, a dwarf planet a pack.
     val reward=prize?.let { kind->
         val r2=rng(47)
@@ -1006,7 +1049,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
         } else packFor(kind,r2)
     }?.takeIf { it.choices.isNotEmpty() }
     return copy(phase=Phase.RESULT,funds=money,modules=leased,stars=starsNow,hulls=hulls,outcome=outcome,fights=fights+1,revenge=revenge+missed.filter { m->revenge.none { it.id==m.id } },pack=reward ?: pack,
-        tools=if(found!=null)tools+found else tools,
+        flow=flow,lives=if(won && f.stop==Stop.SUN)min(CAT_LIVES,lives+CAT_REST) else lives,
         visited=if(f.site<0)visited else if(won)(visited+f.site).distinct() else visited-f.site,
         tints=(if(f.site>=0)f.site else -1-sun).let { if(won)tints-it else tints+(it to min(KEPT,f.tint.toDouble())) },
         flawless=if(won && f.site>=0 && clean && f.played.size>=2)flawless+f.site else flawless,
@@ -1345,22 +1388,33 @@ fun Voyage.use(slot:Int,target:Int,mind:Mind,now:Long):Voyage {
 }
 fun Voyage.discard(slot:Int)=copy(tools=tools.filterIndexed { i,_->i!=slot })
 
-/** What Vega and Pixel make of a change of subject or format since the last card: the factor on the multiplier. */
-fun Voyage.crewFactor(card:Card,q:Exercise)=when {
-    pilot==Pilot.VEGA && lastSubject.isNotEmpty() && lastSubject!=q.subject->VEGA_CHANGE
-    pilot==Pilot.PIXEL && lastFormat!=null && lastFormat!=card.format->PIXEL_CHANGE
+/** The task formats solved in this fight, in order: the colours of Pixel's rainbow. */
+val Fight.rainbow get()=played.filter { it.correct }.map { it.format }.distinct()
+/** Whether the next right answer is on Bit's beat. A mistake does not lose it. */
+val Fight.onBeat get()=played.count { it.correct }%2==0
+/** What Bit's beat or Pixel's rainbow makes of a card played now: the factor on the multiplier. */
+fun Voyage.crewFactor(card:Card,f:Fight)=when(pilot) {
+    Pilot.BIT->if(f.onBeat)BIT_BEAT else BIT_REST
+    Pilot.PIXEL->if(card.format in f.rainbow)1.0 else f.rainbow.size+2.0
     else->1.0
 }
-/** The power of the pilot raises the points of this very card. */
-fun Voyage.crewLifts(card:Card,q:Exercise)=crewFactor(card,q)>1.0 || pilot==Pilot.NOVA && card.format.typed || pilot==Pilot.BIT && card.traded
+/** The factor of a series. Pixel collects colours instead. */
+fun Voyage.seriesFactor(series:Int)=if(pilot==Pilot.PIXEL)1.0 else streakFactor(series)
+/** The Funken Otta really has on the answer: never more than there are. */
+fun Voyage.stakeOn(f:Fight)=if(pilot==Pilot.OTTA)min(f.stake,funds).coerceAtLeast(0) else 0
+/** Puts [stake] Funken on the next answer. It stays until it is changed or the fight ends. */
+fun Voyage.bet(stake:Int):Voyage {
+    val f=fight!!
+    require(phase==Phase.FIGHT && f.active<0 && pilot==Pilot.OTTA)
+    return copy(fight=f.copy(stake=stake.coerceIn(0,min(OTTA_STAKE,funds))))
+}
 
 /** Energy and focus of a card before certainty and modules, as printed on the card. */
 fun Voyage.printed(card:Card,q:Exercise,lfStar:Int):Pair<Int,Int> {
     val star=stars[card.format] ?: 0
     var e=card.energy+star*card.format.starEnergy+15*(q.level-1)+5*lfStar+(if(card.edition==Edition.CHROME)50 else 0)
     var x=card.format.focus+star*card.format.starFocus+(if(card.edition==Edition.NEBULA)10 else 0)
-    if(pilot==Pilot.NOVA && card.format.typed)x+=NOVA_TYPED
-    if(pilot==Pilot.BIT && card.traded)x+=BIT_TRADED
+    if(pilot==Pilot.NOVA)e+=NOVA_PAGE*pages
     if(card.aided)e/=2
     // The seals that are certain go on the card, so the printed points match a correct answer without a series.
     if(card.seal==Seal.NEW)x+=1
