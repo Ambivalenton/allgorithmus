@@ -2,6 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.2
+
+- **Luna** hat ihre Schildpattzeichnung zurück. Die helle Wange, der dunkle Fleck am Kinn und die zweifarbige Nase begleiten sie vom Bullauge bis ins All. Wenn sie hochschaut, blitzt am Helm etwas weißes Fell auf.
+- Beim Blinzeln schließt Luna sanft die Augen. Zum Jubeln zeigt sie ihre Zungenspitze, zum Staunen behält sie ihr kleines Katzenlächeln.
+
 ## 1.2.1.1
 
 - **Lunas Anzug sitzt:** Ihr weißes Brustfell steckt jetzt unter dem Anzug und hängt nicht mehr wie ein Bart aus dem Helm.

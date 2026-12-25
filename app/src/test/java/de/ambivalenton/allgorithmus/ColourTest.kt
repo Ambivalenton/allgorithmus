@@ -177,15 +177,19 @@ class ColourTest {
         check(greetings.toSet().size==Pilot.entries.size)
     }
 
+    private fun lunaPortrait(px:Int,mood:Mood,pose:Pose,t:Float=.1f):ImageBitmap {
+        val image=ImageBitmap(px,px)
+        CanvasDrawScope().draw(androidx.compose.ui.unit.Density(1f),androidx.compose.ui.unit.LayoutDirection.Ltr,
+            androidx.compose.ui.graphics.Canvas(image),androidx.compose.ui.geometry.Size(px.toFloat(),px.toFloat())) {
+            scale(px/100f,Offset.Zero) { pilotFigure(Pilot.LUNA,mood,t,pose) }
+        }
+        return image
+    }
+
     /** Test the actual drawing even at avatar size. The mask belongs on the viewer's right. */
     @Test fun lunaKeepsHerMarkingsAtBothSizes() {
         for(px in listOf(72,320)) {
-            val image=ImageBitmap(px,px)
-            CanvasDrawScope().draw(androidx.compose.ui.unit.Density(1f),androidx.compose.ui.unit.LayoutDirection.Ltr,
-                androidx.compose.ui.graphics.Canvas(image),androidx.compose.ui.geometry.Size(px.toFloat(),px.toFloat())) {
-                scale(px/100f,Offset.Zero) { pilotFigure(Pilot.LUNA,Mood.CALM,.1f,Pose()) }
-            }
-            val pixels=image.toPixelMap()
+            val pixels=lunaPortrait(px,Mood.CALM,Pose()).toPixelMap()
             fun count(left:Int,right:Int,top:Int,bottom:Int,matches:(androidx.compose.ui.graphics.Color)->Boolean):Int {
                 var n=0
                 for(y in top*px/100 until bottom*px/100)for(x in left*px/100 until right*px/100) {
@@ -196,8 +200,39 @@ class ColourTest {
             }
             fun shadow(left:Int,right:Int)=count(left,right,48,57) { it.red<.3f && it.green<.27f }
             check(shadow(53,63)>shadow(37,47)) { "Lunas dunkle Schnauzenhälfte fehlt bei $px px" }
+            if(px>=200) {
+                check(count(53,58,59,62) { it.red<.3f && it.green<.27f }>10) { "Lunas Kinnfleck fehlt" }
+                check(count(47,50,49,51) { it.red>.8f && it.green<.68f && it.blue>.42f }>4)
+                check(count(50,53,49,51) { it.red<.3f && it.green<.27f }>4)
+            }
             for(x in listOf(38,62))check(count(x-7,x+7,36,48) { it.green>.68f && it.red>.53f && it.blue<.64f }>2)
             check(count(42,58,72,75) { it.red>.8f && it.green>.8f && it.blue>.8f }==0) { "Lunas Brustfell liegt über dem Anzug bei $px px" }
+        }
+    }
+
+    @Test fun lunaKeepsHerBibInsideTheHelmetWhenSheLooksUp() {
+        val tucked=lunaPortrait(200,Mood.CALM,Pose()).toPixelMap()
+        val lifted=lunaPortrait(200,Mood.CALM,Pose().apply { lookY=-1f },.7f).toPixelMap()
+        for(y in 134..151)for(x in 85..114)check(tucked[x,y]==lifted[x,y])
+        check((124..131).any { y->tucked[100,y]!=lifted[100,y] })
+    }
+
+    /** Sample the awkward in-between frames as well as a blink held by the porthole animation. */
+    @Test fun lunaClosesHerLidsBeforeTheIrisBecomesASlit() {
+        for(blink in listOf(0f,.48f,.52f,1f))for(gasp in listOf(false,true)) {
+            val pose=Pose().also { it.blink=blink;it.gasp=gasp }
+            val pixels=lunaPortrait(200,Mood.FOCUS,pose).toPixelMap()
+            for(cx in listOf(76,124)) {
+                val rows=(73..93).count { y->
+                    (cx-11..cx+11).any { x->
+                        val c=pixels[x,y]
+                        c.red>.67f && c.green>.69f && c.blue<.53f && c.green-c.blue>.30f
+                    }
+                }
+                check(if(blink<.5f) rows>=11 else rows<=2) { "Luna blinzelt bei $blink mit $rows Iriszeilen" }
+            }
+            // Surprise and yawning keep the little curved muzzle. No ring under the nose.
+            if(gasp)for(y in 114..116)for(x in 96..103)check(pixels[x,y].red>.7f)
         }
     }
 
