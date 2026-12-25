@@ -56,7 +56,7 @@ class FeastTest {
 
     /** The crew mentions the holiday now and then, and only while it lasts. */
     @Test fun theCrewKnowsTheDay() {
-        val v=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)
+        val v=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L)
         val f=Fight(Stop.SMALL,300.0,4,4,2,emptyList(),emptyList(),subject=Subject.BWL.title,site=v.here.bodies.first().index)
         fun heard(feast:Feast?)=(0 until 60).flatMap { val c=Chatter(Random(it)) { feast };listOf(c.hello(v,f))+List(8) { c.aside(v,f) } }.map { it.text }
         val fixed={ x:Feast->Script.byFeast.getValue(x).filter { '{' !in it } }
@@ -91,7 +91,7 @@ class FeastTest {
         val y=IntArray(width*height).also { b.getPixels(it,0,width,left,top,width,height) }
         return x.indices.count { x[it]!=y[it] }
     }
-    private val home=(1..80).map { voyage(it,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"fest") }.first { x->x.here.center==Center.SINGLE && x.here.bodies.any { it.kind==Stop.BIG } && x.here.bodies.any { it.kind!=Stop.BIG } }
+    private val home=(1..80).map { voyage(it,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L,"fest") }.first { x->x.here.center==Center.SINGLE && x.here.bodies.any { it.kind==Stop.BIG } && x.here.bodies.any { it.kind!=Stop.BIG } }
     @Composable private fun Start(window:Int=330,map:Int=270) {
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.padding(20.dp),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {

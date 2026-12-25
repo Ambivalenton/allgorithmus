@@ -55,6 +55,16 @@ class StageTest {
         }
     }
 
+    /** Close up: asleep, half awake and awake. The works stays clear of the rows where the points stand. */
+    @Test fun sunsWakeUpInThreeSteps() {
+        show("Sonnen-Nah") {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                for((row,id) in listOf(9,18,3,24).withIndex())for((col,wake) in listOf(0f,.6f,1f).withIndex())
+                    sunny(Offset(size.width*(col+.5f)/3,size.height*(row+.5f)/4),size.width*.112f,id,wake,if(col==2)1f else 0f,4f+3*row,1f+id,Vessel())
+            }
+        }
+    }
+
     /** Every pilot has a number of their own; the sheet shows each in the middle of it, and the shared turns below. */
     @Test fun actsOfTheCrew() {
         fun actor(act:Act,p:Float,g:Gesture,mood:Mood?=null,sit:Float=0f,fade:Float=0f,shut:Boolean=false,turn:Float=0f)=Actor().also { a->
@@ -109,7 +119,7 @@ class StageTest {
                 CompositionLocalProvider(LocalSound provides deck,androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d,scale)) {
                     val f=Fight(if(star)Stop.SUN else Stop.SMALL,1250.0,4,4,3,emptyList(),emptyList(),rival=if(star)4 else -1,subject=Subject.BWL.title,site=if(star)-1 else 0,score=376.0)
                     Box(Modifier.padding(16.dp)) {
-                        FightStage(voyage(5,Pilot.PIXEL,Tour.ENDLESS,0,emptySet(),0L,"m$w$h$scale$star").copy(fight=f,phase=Phase.FIGHT),f,StageFrame(w.dp,h.dp,scale).also { frame=it })
+                        FightStage(voyage(5,Pilot.PIXEL,Tour.ENDLESS,emptySet(),0L,"m$w$h$scale$star").copy(fight=f,phase=Phase.FIGHT),f,StageFrame(w.dp,h.dp,scale).also { frame=it })
                     }
                 }
             }
@@ -180,7 +190,7 @@ class StageTest {
             val deck=androidx.compose.ui.platform.LocalView.current.let { v->remember { SoundDeck(v) } }
             CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Box(Modifier.fillMaxSize().background(Night).padding(16.dp)) {
                 key(pilot.value,fight.value.site) {
-                    FightStage(voyage(5,pilot.value,Tour.ENDLESS,0,emptySet(),0L,"t${pilot.value}").copy(fight=fight.value,phase=Phase.FIGHT),fight.value,StageFrame(358.dp,436.dp,1f),
+                    FightStage(voyage(5,pilot.value,Tour.ENDLESS,emptySet(),0L,"t${pilot.value}").copy(fight=fight.value,phase=Phase.FIGHT),fight.value,StageFrame(358.dp,436.dp,1f),
                         actor=remember { Actor() }.also { actor=it })
                 }
             } } }
@@ -200,7 +210,7 @@ class StageTest {
             }
         }
         fun set(block:()->Unit) { ui.runOnUiThread { block();androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications() } }
-        val rock=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).here.bodies.first { it.kind!=Stop.BIG }.index
+        val rock=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).here.bodies.first { it.kind!=Stop.BIG }.index
         for(p in Pilot.entries)for(floating in listOf(false,true)) {
             val f=Fight(if(floating)Stop.SUN else Stop.SMALL,180.0,4,4,3,emptyList(),emptyList(),rival=if(floating)p.ordinal else -1,
                 shields=if(p==Pilot.LUNA)listOf("Luna") else emptyList(),subject=Subject.BWL.title,site=if(floating)-1 else rock)

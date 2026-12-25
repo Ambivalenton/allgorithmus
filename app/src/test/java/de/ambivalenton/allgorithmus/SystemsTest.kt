@@ -8,7 +8,7 @@ class SystemsTest {
     private val bank=VoyageTest.bank
     private val byId=VoyageTest.byId
     private val mind=Mind(bank,emptyList())
-    private fun run(seed:Int=5)=voyage(seed,Pilot.BIT,Tour.ENDLESS,0,emptySet(),0L,"sys").copy(modules=emptyList())
+    private fun run(seed:Int=5)=voyage(seed,Pilot.BIT,Tour.ENDLESS,emptySet(),0L,"sys").copy(modules=emptyList())
     /** Seed and system of the first stage whose centre is [center]. */
     private fun find(center:Center):Pair<Int,Int> {
         for(seed in 1..2000)for(system in 3..24)if(starSystem(seed,system).center==center)return seed to system

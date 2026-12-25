@@ -2,6 +2,26 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.13
+
+- **Neues Intro:** Aus der Dunkelheit bricht eine leuchtende Spiralgalaxie hervor, und du tauchst mitten in ihre Sonne. Planeten schicken ihre Fragen dorthin und bekommen Farbe zurück, bis das Licht in sich zusammenfällt und alles grau wird. Der letzte Tropfen zerspringt in viele kleine, die Helden springen gemeinsam ins Licht, dann zünden sieben Raketen.
+- **Musik und Klang im Intro:** Streicher, Chor, Hörner, Klavier und Trommeln spielen genau zu den Bildern, dazu passt zu jedem Moment ein eigener Effekt. Beides richtet sich nach deinen Schaltern für Musik und Effekte. Hast du die Musik nie umgestellt, hörst du sie im Intro auch so, außer dein Handy ist stumm.
+- **Lebendige Sonnen:** Jeder Allgorithmus wohnt jetzt in einem flüssigen Fenster mit eigenem Nebel. Um ihn läuft sein Programm, und der Schritt, der gerade dran ist, leuchtet auf. In schlafenden Sonnen glimmt es unter der Asche, aus wachen steigen Bögen aus Plasma.
+- **Schwarzes Loch:** Glühendes Gas kreist in feinen Ringen um die Singularität, innen heißer und schneller als außen.
+- **Mehr Abwechslung im Quiz:** Viele Begriffe begegnen dir jetzt auch aus einem anderen Blickwinkel. So lernst du die Bedeutung statt der Frage.
+- **Fairere Antworten:** Bei einigen Aufgaben verriet die Form der Antwort schon die Lösung. Das ist behoben.
+- **Luna schaut freundlicher:** Runde Augen mit großen Pupillen, weichere Fellflecken und eine helle Schnauze. Lacht, blinzelt oder gähnt sie, schließen sich ihre Augen zu sanften Bögen statt zu schmalen Schlitzen.
+- **Smiley statt Stern:** Haucht eine Figur im Raketenfenster an die Scheibe, malt sie jetzt mit dem Finger einen krakeligen Smiley und rückt dafür zur Seite. Jede Figur hat ihre eigene Handschrift.
+- **Spickzettel und Nachschlagewerk helfen wirklich:** Der Spickzettel schließt eine falsche Antwort aus oder zeigt den Anfang der Lösung. Das Nachschlagewerk legt dir die Erklärung schon vor der Antwort hin. Bisher blieb beides unsichtbar.
+- **Kein Werkzeug umsonst:** Kann ein Werkzeug bei einer Karte nichts bewirken, bleibt es an Bord.
+- **Revanche geht nicht verloren:** Eine Frage, die du im Kampf nicht mehr gespielt hast, kommt in der nächsten Landung wieder.
+- **Module im Bau warten:** Ein selbst gebautes Modul wirkt jetzt überall erst, wenn es fertig ist.
+- **Stichprobe würfelt neu:** Das Modul nimmt nach jeder Antwort eine neue Zahl.
+- **So geht's:** Die Anleitung erklärt jetzt auch Revanche und Monde und ist in Karten und Reise geteilt.
+- **Ruhigere Hand:** Ein verschobenes Modul gleitet an seinen neuen Platz, ohne zurückzuspringen. Bei zwei gesuchten Antworten ersetzt eine dritte Auswahl die älteste.
+- **Flüssiger:** Himmel, Knöpfe und Mondbahnen brauchen weniger Rechenzeit, und die App lädt den Katalog schneller.
+- **Fehler behoben:** Die Tagesreise zählt für den Tag, an dem du sie gestartet hast. Ein Lesezeichen oder eine Einstellung geht nicht mehr verloren, wenn du schnell hintereinander tippst.
+
 ## 1.2.0.11
 
 - Luna trägt jetzt ihr eigenes Fellmuster unter dem Helm. Sie hat goldgrüne Augen, lange Ohrpinsel, eine helle und eine dunkle Schnauzenhälfte, einen weißen Brustkragen und einen buschigen Schwanz.

@@ -94,19 +94,19 @@ Grenzen: Das ist der Beleg aus einem Modell, keine Studie mit Menschen. Die Ante
 
 ## Wiederspielwert
 
-[VoyageTest](../app/src/test/java/de/ambivalenton/allgorithmus/VoyageTest.kt) lässt simulierte Piloten durch den Endlosflug spielen. Für 30 gleich starke Flüge (90 Prozent Wissen, alle Piloten im Wechsel) ergab sich:
+[VoyageTest](../app/src/test/java/de/ambivalenton/allgorithmus/VoyageTest.kt) lässt simulierte Figuren die Endlosreise spielen. Für 30 gleich starke Reisen (90 Prozent Wissen, alle Figuren im Wechsel) ergab sich:
 
-- Zwei Endbauten teilen im Schnitt nur 24 Prozent ihrer Module. Kein Endbau kam doppelt vor. 30 der 63 Module landeten in mindestens einem Endbau, alle 63 tauchten im Laden auf. Der simulierte Pilot folgt dabei immer derselben festen Modulrangliste. Echte Spielende bauen also vielfältiger.
-- Von 360 Sternsystemen (30 Flüge, je zwölf Systeme) waren 358 verschieden. Nur die kleinen Startsysteme wiederholen sich selten. Ein Flug sieht in zwölf Systemen im Schnitt drei verschiedene Zentren: Einzelstern, Doppel- und Dreifachstern, Schwarzes Loch oder Supernova.
-- Zehn verschiedene Rivalen eröffneten die Flüge. Zwei Flüge teilen in den ersten sieben Systemen im Schnitt nur 23 Prozent ihrer Rivalen.
-- Wie weit ein Flug geht, entscheidet das Wissen: Mit 60 Prozent endet ein Flug im Schnitt in System 5, mit 80 Prozent in System 9 bis 10, mit 95 Prozent in System 14. Der beste simulierte Flug kam bis System 40.
+- Am Ende einer Reise teilen zwei Schiffe im Schnitt nur 17 Prozent ihrer Module. Keine Ausrüstung kam doppelt vor. 37 der 80 Module waren am Ende auf mindestens einem Schiff, alle 80 tauchten im Shop auf. Die simulierte Figur folgt dabei immer derselben festen Modulrangliste. Echte Spielende bauen also vielfältiger.
+- Von 360 Sternsystemen (30 Reisen, je zwölf Systeme) waren 354 verschieden. Nur die kleinen Startsysteme wiederholen sich selten. Eine Reise sieht in zwölf Systemen im Schnitt drei verschiedene Zentren: Einzelstern, Doppel- und Dreifachstern, Schwarzes Loch oder Supernova.
+- Zehn verschiedene Allgorithmen eröffneten die Reisen. Zwei Reisen teilen in den ersten sieben Systemen im Schnitt nur 23 Prozent ihrer Allgorithmen.
+- Wie weit eine Reise geht, entscheidet das Wissen: Mit 60 Prozent endet sie im Schnitt in System 3 bis 4, mit 80 Prozent in System 5 bis 6, mit 95 Prozent in System 10. Die beste dieser simulierten Reisen kam bis System 19.
 
 ## Fragenpakete
 
 1. Im Bordcomputer unter **Fragenpakete** Fächer und Anzahl wählen. Der Text für die KI verbindet den Fachkontext mit den Schwachpunkten und einer Formatvorgabe.
 2. Den Text kopieren und in der gewählten KI verwenden. Der Nutzer entscheidet über die externe Weitergabe. Das Gerät lädt kein Sprachmodell und versendet keine Daten.
 3. Die Antwort als UTF-8-Markdown öffnen oder als Text einfügen. [beispiel.md](beispiel.md) ist eine vollständige Testdatei.
-4. Die App akzeptiert maximal 512 KiB und 100 Aufgaben pro Paket. Sie prüft Felder, Musterlösung, Optionsbezug und Dubletten. Bei Formatfehlern bleibt der Import gesperrt. Doppelte Aufgaben werden ausgefiltert. Das Dateiformat erlaubt keine Ausführung von Skripten.
+4. Die App akzeptiert maximal 512 KiB, bis zu 100 Aufgaben je Block und 200 auf einmal. Sie prüft Felder, Musterlösung, Optionsbezug und Dubletten. Bei Formatfehlern bleibt der Import gesperrt. Doppelte Aufgaben werden ausgefiltert. Das Dateiformat erlaubt keine Ausführung von Skripten.
 5. Inhalt und Lösungsweg in der Vorschau prüfen. Eine technisch konsistente Musterlösung kann fachlich falsch sein. Erst nach Freigabe wird das Paket im Quiz aktiv. Abschalten entfernt seine Versuche aus dem aktiven Modell. Die Daten bleiben lokal für eine spätere Aktivierung erhalten.
 
 ## Prompt-Baukasten fürs Fachgespräch

@@ -22,6 +22,17 @@ class BundleTest {
         // The memory on the results page counts the same terms.
         check(mind.mastery(DAY).values.sumOf { it.terms }==terms.size)
     }
+    @Test fun aSecondQuestionIsAVariantOfTheFirst() {
+        val byId=mind.bank.associateBy { it.id }
+        val variants=mind.bank.filter { "-V" in it.id }
+        check(variants.isNotEmpty())
+        for(q in variants) {
+            val first=byId.getValue(q.id.replace("-V","-G"))
+            check(q.prompt!=first.prompt && q.solution==first.solution && q.options.toSet()==first.options.toSet()) { q.id }
+            // One unit of learning: shared history, shared term, and just as absent from the exam rehearsal.
+            check(q.family==first.family && q.bundle==first.bundle && q.lookup && first.lookup) { q.id }
+        }
+    }
     @Test fun noRoundAsksForAnAnswerTwice() {
         val free=mind.bank.filter { it.dossier==null }
         val pools=listOf(free,free.filter { it.module=="C02" },free.filter { it.module=="B06" },free.filter { it.module=="C02" && it.kind==Kind.MULTI })+

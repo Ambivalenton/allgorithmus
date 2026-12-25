@@ -107,10 +107,10 @@ def build(target):
             elif '-' in code:
                 prefix,detail=code.split('-',1)
                 family=prefix+'.'+str(int(detail[1:]))
-                if detail[0] in 'GFLHYXU': skill=family
+                if detail[0] in 'GVFLHYXU': skill=family
                 if detail[0] in 'MT': family=code
                 if detail[0]=='Y': activity='anwenden'
-                if detail[0]=='G': activity='benennen'
+                if detail[0] in 'GV': activity='benennen'
             elif code in ('K000','K002','K300','K301','K302','K303','K312'):
                 skill='bwl.bezugskalkulation.basis'
                 family=code[:3] if code.startswith('K0') else code

@@ -87,8 +87,9 @@ private fun shapeOf(level:Int)=when(level) {
     val q=vm.mind.byId[r.current] ?: return
     if(q.kind==Kind.RUSH) { ShowerPage(vm,s,r,q,exit);return }
     val v=s.voyage?.takeIf { r.game }
-    val fight=v?.fight?.takeIf { !r.moon }
+    val fight=v?.fight
     val playing=fight?.activeCard ?: fight?.last?.card?.takeIf { r.feedback && it.id==q.id.task }
+    val peeked=playing?.peek==true && !r.feedback
     var board by remember { mutableStateOf(false) }
     val mark=q.id.task in s.marks
     val focus=r.index in r.typed
@@ -158,7 +159,7 @@ private fun shapeOf(level:Int)=when(level) {
     val message=when {
         r.expired->"Zeit abgelaufen"
         q.open->"Selbstbewertung · ${r.results.lastOrNull() ?: 0} %"
-        answered->listOf("Richtig!","Volltreffer!","Genau richtig!")[variant.mod(3)]
+        answered->listOf("Richtig!","Stimmt genau!","Genau richtig!")[variant.mod(3)]
         r.answer.isBlank()->"Nicht beantwortet"
         else->"Antwort falsch"
     }
@@ -176,7 +177,6 @@ private fun shapeOf(level:Int)=when(level) {
             else Knob(6,"Quiz beenden",click=exit)
             Column(Modifier.weight(1f)) {
                 Label(when {
-                    r.moon->"Mond · "+r.place
                     r.game->r.place
                     r.index>=r.planned->r.label.ifBlank { "Quiz" }+" · Zweiter Versuch"
                     else->r.label.ifBlank { "Quiz" }
@@ -184,13 +184,12 @@ private fun shapeOf(level:Int)=when(level) {
                 // Shrinks instead of cutting off when the badges on the right need room.
                 BasicText(when {
                     fight!=null->"Versuch ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
-                    r.moon->"Mondaufgabe"
                     r.index>=r.planned->"Fehler ${r.index-r.planned+1} von ${r.extra}"
                     else->"Frage ${r.index+1} von ${r.planned}"
                 },style=TextStyle(color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp),
                     maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(10.sp,16.sp,.5.sp))
             }
-            if(v!=null && !r.moon && v.streak>0)StreakBadge(v.streak)
+            if(v!=null && v.streak>0)StreakBadge(v.streak)
             if(v!=null)Funds(v.funds,v)
             if(!r.game && run>1)RunBadge(run)
             if(r.clock>0 && !r.feedback)ClockRing(left,r.clock)
@@ -219,6 +218,11 @@ private fun shapeOf(level:Int)=when(level) {
                 }
                 Prompt(parts.first(),q,r,variant)
                 Documents(q,parts.getOrNull(1),dossierView,!r.feedback)
+                // The reference book: the explanation lies open before the answer.
+                if(peeked)Row(Modifier.testTag("peek"),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Glyph(Tool.LOOKUP.glyph,Sea,Modifier.size(18.dp))
+                    Copy(q.why.substringBefore('\n'),Milk,14)
+                }
             }
             if(r.rating) {
                 SelfRating(q,r,vm.busy){vm.rate(it)}
@@ -262,8 +266,8 @@ private fun shapeOf(level:Int)=when(level) {
             // The rating buttons sit inside the panel above.
         } else if(!r.feedback) {
             // One row: pass honestly, answer, or buy a tip. The game's tip costs three sparks.
-            val paid=r.game && !r.moon
-            val tipShown=!r.aid && q.kind!=Kind.TRUTH && (r.options>2 || type) && !(r.game && Rule.COMMISSION in rules)
+            val paid=r.game
+            val tipShown=!r.aid && !peeked && q.kind!=Kind.TRUTH && (r.options>2 || type) && !(r.game && Rule.COMMISSION in rules)
             if(certaintyOn) {
                 Label("Wie sicher bist du?",Haze)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -292,7 +296,6 @@ private fun shapeOf(level:Int)=when(level) {
             val reaction=answerMood(correct,skipped,count)
             FeedbackDock(message,tone,answered,q.open,r,q,v?.pilot?.takeIf { r.game },reaction,if(r.newDay)s else null) {
                 Action(when {
-                    r.moon->"Zum Shop"
                     r.game && v?.phase==Phase.RESULT->"Zur Auswertung"
                     r.game->"Zurück zum Tisch"
                     end->"Auswertung"
@@ -372,8 +375,8 @@ private fun shapeOf(level:Int)=when(level) {
                         change(when {
                             i in picks->picks.filterNot { it==i }.toIntArray()
                             q.right.size==1->intArrayOf(i)
-                            picks.size<q.right.size->picks+i
-                            else->picks
+                            // With all places taken the oldest choice makes room.
+                            else->(picks.toList()+i).takeLast(q.right.size).toIntArray()
                         })
                     }})
             }

@@ -346,9 +346,6 @@ private val SPEECH_ROOM=66.dp
     }
 }
 
-/** Keeps the numbers readable whatever colour flows behind them. */
-internal val ScoreShadow=androidx.compose.ui.graphics.Shadow(Color(0xe6060912),Offset(0f,1.5f),18f)
-
 /** Seconds on the shared nebula clock; still with reduced motion. */
 @Composable private fun stageClock()=LocalNebula.current
 
@@ -690,7 +687,7 @@ private fun DrawScope.farSun(v:Voyage,f:Fight,works:Clockwork,t:Float,o:Offset,r
 private fun DrawScope.starStage(v:Voyage,rival:Int,a:Actor,mood:Mood,t:Float,o:Offset,r:Float,shield:Boolean,f:Filling,vessel:Vessel,colors:List<Color>,works:Clockwork) {
     val u=1.dp.toPx()
     val rr=r*(1f+.05f*sin(PI.toFloat()*f.bloom.value.coerceIn(0f,1f))*(1f-f.bloom.value))
-    sunAt(v,rival,o,rr,t,f,vessel,colors,works,.42f)
+    sunAt(v,rival,o,rr,t,f,vessel,colors,works,.47f)
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.62f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.42f+sin(t*.53f+1f)*r*.05f,figure*.62f))
     afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.48f,size.width-20*u),o.y-r*.72f),centre,figure)
@@ -821,7 +818,7 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
         }
         planets(false)
         if(nova)giant(c,s*.9f,t,core=false)
-        sunAt(v,rival,c,ball,t,filling,vessel,colors,works,.62f)
+        sunAt(v,rival,c,ball,t,filling,vessel,colors,works,.47f)
         planets(true)
         score(c,ball,true)
         val figure=s*.72f
@@ -846,24 +843,4 @@ private fun DrawScope.tether(from:Offset,to:Offset,t:Float) {
     drawPath(path,Color(0xffffdc86).copy(.55f),style=Stroke(.7f*u,cap=StrokeCap.Round,
         pathEffect=androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(2f*u,5f*u),-t*14f*u)))
     drawCircle(Color(0xffffdc86),1.8f*u,to)
-}
-
-/** A round skin whose radius moves in three uneven waves; closes without a seam. */
-private fun blob(path:Path,o:Offset,r:Float,amp:Float,t:Float,seed:Int) {
-    val n=48
-    val xs=FloatArray(n)
-    val ys=FloatArray(n)
-    for(i in 0 until n) {
-        val a=(2*PI*i/n).toFloat()
-        val d=r+amp*(.55f*sin(3*a+t*1.1f+seed)+.3f*sin(5*a-t*.9f+seed*1.7f)+.15f*sin(2*a+t*1.7f))
-        xs[i]=o.x+cos(a)*d
-        ys[i]=o.y+sin(a)*d
-    }
-    path.rewind()
-    path.moveTo((xs[n-1]+xs[0])/2,(ys[n-1]+ys[0])/2)
-    for(i in 0 until n) {
-        val j=(i+1)%n
-        path.quadraticTo(xs[i],ys[i],(xs[i]+xs[j])/2,(ys[i]+ys[j])/2)
-    }
-    path.close()
 }

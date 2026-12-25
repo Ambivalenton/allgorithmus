@@ -157,9 +157,9 @@ private fun breathe(u:Float,t:Float,seed:Int)=.55f*sin(3*u+t*1.05f+seed*.7f)+.3f
 internal fun smoothstep(a:Float,b:Float,x:Float):Float { val k=((x-a)/(b-a)).coerceIn(0f,1f);return k*k*(3-2*k) }
 
 /** The glow, gas and rim of a nebula around any closed [path]. */
-internal fun DrawScope.fluidBody(path:Path,colors:List<Color>,t:Float,energy:Float,veil:Float,seed:Int,liquid:Liquid?,core:Boolean,glow:Boolean=true) {
+internal fun DrawScope.fluidBody(path:Path,colors:List<Color>,t:Float,energy:Float,veil:Float,seed:Int,liquid:Liquid?,core:Boolean,glow:Boolean=true,gas:Gas=Gas()) {
     if(glow)for((width,alpha) in listOf(14f to .05f,7f to .08f,3f to .12f))drawPath(path,colors[0].copy(alpha*energy),style=Stroke(width.dp.toPx()))
-    clouds(path,colors,t,energy,veil,seed,liquid,core)
+    clouds(path,colors,t,energy,veil,seed,liquid,core,gas)
     val rim=androidx.compose.ui.graphics.Brush.linearGradient(listOf(colors[0].copy(.95f*energy),colors[1].copy(.5f*energy),colors[2].copy(.9f*energy),colors[3].copy(.45f*energy)),
         Offset(size.width*(.5f+.5f*sin(t*.3f)),0f),Offset(size.width*(.5f-.5f*sin(t*.3f)),size.height))
     drawPath(path,rim,style=Stroke(1.4.dp.toPx()))
@@ -206,6 +206,7 @@ private fun arrowPath(w:Float,h:Float,forward:Boolean):Path {
     val seed=if(forward)17 else 53
     val cache=remember { arrayOfNulls<Any>(2) }
     val path=remember { Path() }
+    val gas=remember { Gas() }
     val pts=remember { FloatArray(2*SAMPLES) }
     Box(modifier.size(extent).springy(source).jelly(liquid).graphicsLayer {
         translationX=(if(forward)1f else -1f)*size.width*.09f*liquid.wobble.value
@@ -228,7 +229,7 @@ private fun arrowPath(w:Float,h:Float,forward:Boolean):Path {
                 d
             }
             val shades=colors.value
-            fluidBody(path,shades,t,1f,.1f,seed,liquid,core=false)
+            fluidBody(path,shades,t,1f,.1f,seed,liquid,core=false,gas=gas)
             // Preserve a coloured centre even in front of pale metal or a bright nebula.
             drawPath(path,shades[0].copy(alpha=.18f))
         })
@@ -389,6 +390,7 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
                 Outline(FloatArray(o.n) { o.x[(it+best)%o.n]/w },FloatArray(o.n) { o.y[(it+best)%o.n]/h })
             }
             val path=remember { Path() }
+            val gas=remember { Gas() }
             val pts=remember { FloatArray(2*SAMPLES) }
             val mx=remember { FloatArray(SAMPLES) }
             val my=remember { FloatArray(SAMPLES) }
@@ -413,7 +415,7 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
                 val ripple=transit*2.6.dp.toPx()
                 path.skin(mx,my,pts) { _,u-> amp*breathe(u,t+transit*.4f,seed)+ripple*sin(2*u-4f*k) }
                 inset(r.left,r.top,size.width-r.right,size.height-r.bottom) {
-                    fluidBody(path,spec.colors,t,.88f,.5f*s,seed,null,core=true)
+                    fluidBody(path,spec.colors,t,.88f,.5f*s,seed,null,core=true,gas=gas)
                     spec.backdrop?.let { draw-> clipPath(path) { draw(smoothstep(.6f,1f,k)) } }
                 }
             })

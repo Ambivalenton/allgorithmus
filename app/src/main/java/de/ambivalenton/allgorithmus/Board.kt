@@ -165,42 +165,59 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
 }
 @Composable private fun Sign(s:String)=Text(s,color=Haze,fontWeight=FontWeight.Bold,fontSize=13.sp)
 
-/** The rules of a flight, each with a picture, separated by fluid lines. */
+/** The rules of a flight, each with a picture, separated by fluid lines: first how a card counts, then the way through a system. */
 @Composable internal fun HowTo(interest:Int=5) {
+    var part by rememberSaveable { mutableIntStateOf(0) }
+    val calm=LocalCalm.current
+    Column(Modifier.testTag("rules"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Segments(listOf(0,1),part,{ listOf("Karten","Reise")[it] },Sea) { part=it }
+        AnimatedContent(part,Modifier.fillMaxWidth(),transitionSpec={ sideways(if(targetState>initialState)1 else -1,calm) },label="Regeln") { page->
+            Column(verticalArrangement=Arrangement.spacedBy(6.dp)) { if(page==0)PointRules() else FlightRules(interest) }
+        }
+    }
+}
+@Composable private fun PointRules() {
     val volt=Volt
     val flare=Flare
-    Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        HowRule(G.DROP,volt,"Punkte","Schwere Fragen bringen mehr.") {
-            Token("Farbe",volt,G.DROP);Sign("×");Token("Multiplikator",flare);Sign("=");Token("Punkte",Honey)
+    HowRule(G.DROP,volt,"Punkte","Schwere Fragen bringen mehr.") {
+        Token("Farbe",volt,G.DROP);Sign("×");Token("Multiplikator",flare);Sign("=");Token("Punkte",Honey)
+    }
+    FluidDivider(seed=1)
+    HowRule(G.SERIES,Chain,"Serie","Richtige Antworten in Folge zählen mehr.") {
+        Token("1.  ×1",Haze);Sign("→");Token("2.  ×1,5",Chain);Sign("→");Token("3.  ×2",Chain)
+    }
+    FluidDivider(seed=2)
+    HowRule(32,Sea,"Drei Fächer","Drei verschiedene Fächer in Folge richtig: Multiplikator +3.") {
+        for(sub in listOf(Subject.BWL,Subject.NETZWERKE,Subject.PROJEKTE))
+            Box(Modifier.size(14.dp).background(subjectTone(sub),CircleShape))
+        Sign("=");Token("+3",flare)
+    }
+    FluidDivider(seed=3)
+    HowRule(20,tint(Seal.REMATCH),"Revanche","Falsche Fragen kommen wieder. Dann zählen sie dreifach.") {
+        Token("Fehler",Haze,6);Sign("→");Token("Richtig  ×3",tint(Seal.REMATCH),5)
+    }
+}
+@Composable private fun FlightRules(interest:Int) {
+    HowRule(G.TARGET,Honey,"Ziel","Fülle den Planeten mit Farbe, bevor deine Versuche aufgebraucht sind. Sonst verlierst du ein Leben. Leuchten alle Planeten, weckst du den Allgorithmus in der Sonne.") {
+        val vessel=remember { Vessel() }
+        val clock=LocalNebula.current
+        Canvas(Modifier.size(150.dp,34.dp).clearAndSetSemantics {}) {
+            val r=15.dp.toPx()
+            for((i,l) in listOf(0f,.35f,.7f,1f).withIndex())
+                world(Offset(r*1.1f+i*r*2.55f,size.height/2),r,Stop.SMALL,Subject.PROJEKTE.color,Offset(-.62f,-.78f),false,0f,3,l,clock.value,vessel)
         }
-        FluidDivider(seed=1)
-        HowRule(G.SERIES,Chain,"Serie","Richtige Antworten in Folge zählen mehr.") {
-            Token("1.  ×1",Haze);Sign("→");Token("2.  ×1,5",Chain);Sign("→");Token("3.  ×2",Chain)
-        }
-        FluidDivider(seed=2)
-        HowRule(32,Sea,"Drei Fächer","Drei verschiedene Fächer in Folge richtig: Multiplikator +3.") {
-            for(sub in listOf(Subject.BWL,Subject.NETZWERKE,Subject.PROJEKTE))
-                Box(Modifier.size(14.dp).background(subjectTone(sub),CircleShape))
-            Sign("=");Token("+3",flare)
-        }
-        FluidDivider(seed=3)
-        HowRule(G.TARGET,Honey,"Ziel","Fülle den Planeten mit Farbe, bevor deine Versuche aufgebraucht sind. Sonst verlierst du ein Leben. Leuchten alle Planeten, weckst du den Allgorithmus in der Sonne.") {
-            val vessel=remember { Vessel() }
-            val clock=LocalNebula.current
-            Canvas(Modifier.size(150.dp,34.dp).clearAndSetSemantics {}) {
-                val r=15.dp.toPx()
-                for((i,l) in listOf(0f,.35f,.7f,1f).withIndex())
-                    world(Offset(r*1.1f+i*r*2.55f,size.height/2),r,Stop.SMALL,Subject.PROJEKTE.color,Offset(-.62f,-.78f),false,0f,3,l,clock.value,vessel)
-            }
-        }
-        FluidDivider(seed=4)
-        HowRule(26,Iris,"Module","Sie wirken von links nach rechts. Form = Wirkung, Farbe = Seltenheit.") {
-            for(r in Rarity.entries)Token(r.title,rarityColor(r))
-        }
-        FluidDivider(seed=5)
-        HowRule(G.COIN,Honey,"Zinsen","Nach jedem Sieg. Höchstens $interest.") {
-            Token("5",Honey,G.COIN);Sign("→");Token("+1",Honey,G.COIN)
-        }
+    }
+    FluidDivider(seed=4)
+    HowRule(G.MOON,Sea,"Monde","Ein kurzes Spiel, eine Belohnung. Ohne Mond ist der Shop günstiger.") {
+        Token("Mond",Sea,G.MOON);Sign("oder");Token("−1 im Shop",Honey,G.COIN)
+    }
+    FluidDivider(seed=5)
+    HowRule(26,Iris,"Module","Sie wirken von links nach rechts. Form = Wirkung, Farbe = Seltenheit.") {
+        for(r in Rarity.entries)Token(r.title,rarityColor(r))
+    }
+    FluidDivider(seed=6)
+    HowRule(G.COIN,Honey,"Zinsen","Je 5 Funken bringen nach einem Sieg einen dazu, höchstens $interest.") {
+        Token("5",Honey,G.COIN);Sign("→");Token("+1",Honey,G.COIN)
     }
 }
 

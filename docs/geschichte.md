@@ -35,3 +35,9 @@ Ein Modul heißt wie ein Begriff aus der Ausbildung und wirkt so, wie der Begrif
 - „Farbe“ ist immer etwas Gewonnenes. Falsche Antworten nehmen keine weg, außer die Auditorin schaut zu.
 
 Das Intro liegt in `Prologue.kt`, die flüssige Farbe in `Colours.kt`. Das Intro läuft beim Start jeder Reise, mit der gewählten Figur. Beim ersten Mal steht oben rechts klein „Überspringen“. Wer es kennt, hat stattdessen vom ersten Bild an unten rechts den großen Knopf „Insta-Skip“, der ohne Übergang zur Reise führt. Außerdem steht es auf der Startseite unter dem Fragezeichen.
+
+Die sechs Bilder des Intros hängen zusammen: Der Flug über die Galaxie taucht in ihren Kern, dort liegt die Sonne mit ihren Planeten auf Bahnen. Fragen kommen von den Planeten, Farbe geht dorthin zurück. Danach hängt dieselbe Galaxie grau über der Crew, bis der Start in ihrer Mitte wieder Farbe anfacht. Die Galaxie ist ein einmal gemaltes Bild (`Ground.GALAXY` in `Globes.kt`), das im Hintergrund entsteht und dann weich erscheint. Unter den Worten bleibt es dunkel und ruhig.
+
+Musik und Effekte des Intros sind eigens komponiert und liegen als `story_music.m4a` und `story_effects.m4a` in `res/raw`. Das Skript `tools/filmscore.py` erzeugt beide aus Rechenformeln, ohne fremde Aufnahmen. Es braucht numpy und ffmpeg und läuft nicht beim Bauen, sondern nur, wenn sich etwas ändert: `python3 tools/filmscore.py app/src/main/res/raw`. Das Tempo ist 80 Schläge in der Minute. Alle großen Momente (`BURST`, `WAVE`, `HIT`, `LEAP`, `LIFT`, `TITLE` in `Prologue.kt`) liegen auf einem Schlag. Wer eine Szene länger oder kürzer macht, muss die Zeiten in beiden Dateien ändern und den Ton neu erzeugen. Der Test `theMusicKnowsTheScenes` erinnert daran.
+
+Beim Tippen springt der Ton mit zur nächsten Szene. Bei reduzierter Bewegung stehen die Bilder still, und nur die Musik läuft.
