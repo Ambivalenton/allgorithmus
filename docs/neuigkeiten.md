@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.5
+
+- Jede Figur trägt ihr eigenes Abzeichen. Auf der Rakete findest du es wieder.
+- Die Feiertage bringen neue Kränze, Laternen und Wimpel mit. Auch die kleinen Überraschungen im All haben neue Details bekommen.
+- Die Einstellungen sind kürzer. Beim Probehören siehst du die Namen der Stücke ohne technische Angaben.
+
 ## 1.2.1.4
 
 - **Lunas siebter Himmel** begleitet den Flug im 7/4-Takt. Jede der 31 Sonnen und das Schwarze Loch spielen ein eigenes Stück.

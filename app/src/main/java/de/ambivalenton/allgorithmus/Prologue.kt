@@ -269,9 +269,10 @@ private fun headline(t:Float)=buildAnnotatedString {
 @Composable private fun InstaSkip(skip:()->Unit) {
     val fx=LocalSound.current
     val colors=remember { nebulaOf(Color(0xff5ef0c0)) }
-    NebulaKey(true,colors,Modifier.testTag("prologue-insta"),seed=seedOf("Insta-Skip"),
-        semantics={ text=AnnotatedString("Insta-Skip");role=Role.Button },onClick={ fx.notch();skip() }) { ink->
-        BasicText("Insta-Skip",style=TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.ExtraBold,fontSize=18.sp,letterSpacing=.1.sp,shadow=NebulaShadow),maxLines=1,softWrap=false)
+    val label="Direkt los"
+    NebulaKey(true,colors,Modifier.testTag("prologue-insta"),seed=seedOf(label),
+        semantics={ text=AnnotatedString(label);role=Role.Button },onClick={ fx.notch();skip() }) { ink->
+        BasicText(label,style=TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.ExtraBold,fontSize=18.sp,letterSpacing=.1.sp,shadow=NebulaShadow),maxLines=1,softWrap=false)
         Glyph(G.SKIP,ink)
     }
 }

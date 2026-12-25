@@ -70,7 +70,7 @@ import kotlin.math.roundToInt
             1->{
                 Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Title("Neue Aufgaben von einer KI",22)
-                    Copy("Text kopieren, einer KI geben, Antwort hier einfügen.",size=14)
+                    Copy("Kopiere den Text in deinen KI-Chat und füge die Antwort hier ein.",size=14)
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(7.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                         Chip("Alle Fächer",picked.isEmpty(),Honey){ picked=emptyList();copied=false }
                         for(s in subjects)Chip(s,s in picked,Honey){ picked=if(s in picked)picked-s else picked+s;copied=false }
@@ -111,16 +111,16 @@ import kotlin.math.roundToInt
                         Action("Geprüft übernehmen",check.exercises.isNotEmpty() && check.problems.isEmpty() && !vm.busy){vm.adopt();raw=""}
                         TextButton({vm.preview=null}){Text("Verwerfen")}
                     }
-                    vm.packs.forEach { pack->
-                        Toggle(pack.rows.firstOrNull()?.topic ?: "Paket",pack.active,"${pack.rows.size} Aufgaben · ${pack.key.take(6)}"){vm.toggle(pack)}
+                    vm.packs.forEachIndexed { index,pack->
+                        val count=if(pack.rows.size==1)"1 Aufgabe" else "${pack.rows.size} Aufgaben"
+                        Toggle(pack.rows.firstOrNull()?.topic ?: "Fragenpaket",pack.active,"Paket ${index+1} · $count"){vm.toggle(pack)}
                     }
                 }
             }
             else->{
                 ThemeChooser(vm)
                 Tile(pad=14) {
-                    Label("Punkte zählen")
-                    Toggle("Doppelt so schnell",meta.speed>=2){on->vm.meta { it.copy(speed=if(on)2 else 1) }}
+                    Toggle("Punkte doppelt so schnell zählen",meta.speed>=2){on->vm.meta { it.copy(speed=if(on)2 else 1) }}
                 }
                 Tile(pad=14) {
                     Label("Klang und Haptik")
@@ -129,7 +129,6 @@ import kotlin.math.roundToInt
                 }
                 Tile(pad=14) { ReminderSettings() }
                 AboutAllgorithmus()
-                Label("Allgorithmus ${androidx.compose.ui.res.stringResource(R.string.release_name)}  ·  ${remember(mind) { mind.bank.bundles() }} Begriffe")
             }
             }
           }
@@ -139,7 +138,8 @@ import kotlin.math.roundToInt
 
 /** Audition a song without playing through a whole system. The app's two sound switches still apply. */
 @Composable private fun SoundCheck(fx:SoundDeck) {
-    Fold("Probehören","Musik und Antworttöne") {
+    Fold("Probehören") {
+        if(!fx.music && !fx.effects)Copy("Schalte Musik oder Effekttöne ein.",size=13)
         if(fx.music) {
             val titles=androidx.compose.ui.res.stringArrayResource(R.array.orbit_tracks)
             var slot by rememberSaveable { mutableIntStateOf(fx.themeIndex+1) }
@@ -155,7 +155,7 @@ import kotlin.math.roundToInt
                 FluidArrow(true,Iris,"Nächstes Stück",extent=46.dp) { slot=(slot+1)%titles.size }
             }
             Copy(titles[slot],Milk,14,Modifier.fillMaxWidth(),align=androidx.compose.ui.text.style.TextAlign.Center)
-        } else Copy("Schalte Musik ein, um die Stücke durchzuhören.",size=13)
+        }
         if(fx.effects) {
             Line {
                 for(ok in listOf(true,false))Box(Modifier.weight(1f)) {
@@ -164,7 +164,7 @@ import kotlin.math.roundToInt
                     }
                 }
             }
-        } else Copy("Schalte Effekttöne ein, um die Antworten zu hören.",size=13)
+        }
     }
 }
 

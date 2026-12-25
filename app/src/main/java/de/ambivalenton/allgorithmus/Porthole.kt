@@ -448,7 +448,9 @@ fun Modifier.spill(extra:Dp)=layout { measurable,constraints->
         val w=size.width
         val full=size.height
         val h=full-spill.toPx()
-        val k=min(w*.25f,h*.31f)/WINDOW
+        // Preserve the arrow lanes beside the widest ornaments, including on narrow screens.
+        val decorated=Feasts.now!=null || Eggs.signs.week
+        val k=min(w*(if(decorated).222f else .25f),h*(if(decorated).287f else .31f))/WINDOW
         val drift=if(calm)0f else 1f
         val c=Offset(w/2,h*.56f+sin(t*.9f)*2.dp.toPx()*drift)
         window[0]=Rect(c,GLASS*k)
@@ -470,9 +472,12 @@ fun Modifier.spill(extra:Dp)=layout { measurable,constraints->
                 if(Eggs.signs.dawn)mug(t)
                 if(Eggs.signs.away)cobweb(t)
             }
-            feastWindow(Feasts.now,t)
-            if(Eggs.signs.week)garland(t)
+            windowTrim(Feasts.now,Eggs.signs.week,t)
         }
+        // Dim only the hull under the two arrows. Keep the pilot and the centre of the frame untouched.
+        val shade=artInk.copy(.54f)
+        drawRect(Brush.horizontalGradient(0f to shade,.21f to Color.Transparent,.79f to Color.Transparent,1f to shade),
+            blendMode=BlendMode.SrcAtop)
         // The nose fades into the sky at the top; below, the hull fades out behind the description.
         // Ease the mask through a quarter of the visible hull. The glass starts below this transition.
         val fade=h*.25f/full
@@ -485,6 +490,11 @@ fun Modifier.spill(extra:Dp)=layout { measurable,constraints->
         drawRect(Brush.verticalGradient(listOf(Color.Transparent,Color(0xff0d1022).copy(.7f)),h*.76f,full),Offset(0f,h*.76f),Size(w,full-h*.76f),
             blendMode=BlendMode.SrcAtop)
     }
+}
+
+internal fun DrawScope.windowTrim(feast:Feast?,week:Boolean,t:Float) {
+    feastWindow(feast,t)
+    if(week)garland(t,festive=feast!=null)
 }
 
 /** The pilot floating behind the glass, plus mist and knocks on the glass. */

@@ -191,7 +191,11 @@ In der Mitte jeder Sonne sitzt ihr Allgorithmus (`Suns.kt`): ein Zahnrad mit Vis
 - **Der letzte Schub:** An der Sonne steigen kräftige Farben wie auf einem Planeten.
 - **Das Finale (`Dawn.kt`):** Ist sie voll, fährt der Blick in einer einzigen Bewegung zurück, bis das ganze System zu sehen ist. Der Allgorithmus öffnet die Augen, die Sonne strahlt, und ihr Licht läuft als Ring nach außen. Jeder Planet leuchtet auf, wenn es ihn erreicht, mit einem spürbaren Tick. Ein Tipp überspringt, mit **Bewegung reduzieren** entfällt es.
 
-## Raketen
+## Crew und Raketen
+
+Auf Anzug und Rumpf sitzt dasselbe Abzeichen. Luna trägt eine Pfote, Bit einen Takt aus drei Balken, Vega einen Stern, Nova eine Feder, Kernel eine Sechskantmutter, Pixel vier Quadrate und Otta eine Münze. Die Akzentfarbe der Figur verbindet die Auswahl, die Beschriftung im Hangar und den Steckbrief im Lexikon. Auf hellem Grund ist die Schrift dunkler.
+
+Die Oberflächen von Helm, Anzug, Flossen und Festschmuck fangen Licht von links oben ein. In der kleinen Kartenansicht bleiben Silhouette, Farbbänder und Fenster erkennbar. Filigrane Muster und Abzeichen erscheinen in der Nahansicht.
 
 Jede Figur hat ihre eigene Rakete (`Rockets.kt`), mit eigener Form, eigenen Flossen, eigenem Fensterrahmen und eigenen Zeichen, nicht nur eigener Farbe. Dieselbe Zeichnung dient klein im Spiel (Sternenkarte, Umlaufbahn, Mond, Kampfbühne) und groß auf der Startseite (`Porthole.kt`). Nur die Nahansicht zeigt Nähte mit Nieten, Kratzer, abgeplatzten Lack, Dellen und einen langsam wandernden Glanz. Licht kommt immer von links oben. Auf der Startseite ist nur ein Stück der Rakete zu sehen: Die Nase verjüngt sich oben, ohne dass die Spitze erscheint, unten blendet der Rumpf hinter der Beschreibung aus und ist bei den Figurenknöpfen verschwunden. Die Figuren im Fenster behalten ihr Aussehen; nur Haltung und Mimik wechseln. Auf die beschlagene Scheibe malen sie einen Smiley, nie einen Stern, sichtbar von Hand (wacklige Linie, Enden treffen sich nicht, jede Figur etwas anders), und rücken dafür zur Seite, damit nichts über ihrem Gesicht liegt.
 

@@ -92,17 +92,18 @@ internal object Feasts { var now by mutableStateOf<Feast?>(null) }
 }
 
 private const val TAU=(2*PI).toFloat()
-private val Edge=Color(0xff1e1937)
+private val Edge=artInk
 private val Cream=Color(0xfffff6e2)
-private val Gold=Color(0xffffc94d)
-private val Red=Color(0xffe5484d)
-private val Green=Color(0xff3f9d5a)
-private val Fir=Color(0xff1f6b45)
+private val Gold=Color(0xffffce62)
+private val Red=Color(0xffe75766)
+private val Green=Color(0xff469b78)
+private val Fir=Color(0xff196353)
 private val Wood=Color(0xff8a5a3c)
-private val Blossom=Color(0xffff9dbb)
-private val Pumpkin=Color(0xffff8b2c)
-private val Party=listOf(Color(0xffff6476),Gold,Color(0xff4fd18b),Color(0xff5cb8ff),Color(0xffc58bff))
-private val Flag=listOf(Color(0xff24242c),Color(0xffdd2f36),Gold)
+private val Blossom=Color(0xffffacc7)
+private val Pumpkin=Color(0xffff964c)
+private val Party=listOf(Color(0xffff8294),Gold,Color(0xff69dfbb),artSky,artIris)
+private val Flag=listOf(Color(0xff24242c),Color(0xffdd2f36),Color(0xffffc94d))
+private val baubles=listOf(Red,Gold,artMilk)
 
 /** A fixed chance between 0 and 1 for the [k]th property of thing [i]. */
 private fun lot(i:Int,k:Int):Float { val x=sin(i*12.9898+k*78.233)*43758.5453;return (x-floor(x)).toFloat() }
@@ -120,9 +121,14 @@ private fun DrawScope.starlet(o:Offset,r:Float,c:Color,turn:Float=0f) {
     },c)
 }
 private fun DrawScope.flower(o:Offset,r:Float,c:Color,turn:Float=0f) {
-    for(i in 0 until 6) { val a=turn+i*TAU/6;drawCircle(c,r*.46f,o+Offset(sin(a),-cos(a))*(r*.56f)) }
+    for(i in 0 until 6) {
+        val a=turn+i*TAU/6
+        val petal=o+Offset(sin(a),-cos(a))*(r*.56f)
+        drawCircle(lerp(c,Edge,.28f),r*.48f,petal+Offset(0f,r*.06f))
+        drawCircle(c,r*.43f,petal)
+    }
     for(i in 0 until 5) { val a=turn+.4f+i*TAU/5;drawCircle(lerp(c,Color.White,.35f),r*.30f,o+Offset(sin(a),-cos(a))*(r*.30f)) }
-    drawCircle(Gold,r*.24f,o)
+    bead(o,r*.27f,Gold)
 }
 /** An egg of height 2 [r], painted in stripes, waves or dots. */
 private fun DrawScope.egg(o:Offset,r:Float,i:Int) {
@@ -132,7 +138,8 @@ private fun DrawScope.egg(o:Offset,r:Float,i:Int) {
         cubicTo(o.x+r*.74f,o.y+r*1.25f,o.x-r*.74f,o.y+r*1.25f,o.x-r*.78f,o.y+r*.25f)
         cubicTo(o.x-r*.80f,o.y-r*.05f,o.x-r*.55f,o.y-r,o.x,o.y-r);close()
     }
-    drawPath(egg,Party[i%Party.size])
+    drawPath(egg,Edge.copy(.55f),style=Stroke(r*.15f))
+    drawPath(egg,enamel(Party[i%Party.size],o-Offset(.35f,.86f)*r,o+Offset(.28f,1f)*r))
     clipPath(egg) {
         val light=Cream.copy(.92f)
         when(i%3) {
@@ -149,6 +156,7 @@ private fun DrawScope.pumpkin(o:Offset,r:Float,face:Boolean,glow:Float=1f) {
         val half=Size(r*1.0f,r*1.64f)
         drawOval(lerp(Pumpkin,Color(0xffa8430f),c*2.2f),Offset(o.x+x*r-half.width/2,o.y-half.height/2),half)
     }
+    drawArc(Cream.copy(.56f),211f,41f,false,o-Offset(.86f,.76f)*r,Size(r*1.35f,r*1.42f),style=Stroke(r*.09f,cap=StrokeCap.Round))
     if(!face)return
     val light=lerp(Color(0xffffb52e),Color(0xfffff0a0),glow)
     for(s in listOf(-1f,1f))drawPath(poly(o.x+s*r*.16f,o.y-r*.06f,o.x+s*r*.58f,o.y-r*.06f,o.x+s*r*.40f,o.y-r*.42f),light)
@@ -162,10 +170,13 @@ private fun DrawScope.pumpkin(o:Offset,r:Float,face:Boolean,glow:Float=1f) {
 private fun DrawScope.lampion(o:Offset,r:Float,c:Color,glow:Float) {
     val m=o+Offset(0f,r*1.25f)
     drawCircle(c.copy(.20f*glow),r*1.55f,m)
+    drawCircle(Edge.copy(.57f),r*1.07f,m)
     drawCircle(lerp(c,Color(0xfffff3b8),.25f+.2f*glow),r,m)
+    drawCircle(Cream.copy(.24f*glow),r*.68f,m-Offset(.06f,.08f)*r)
     for(k in listOf(.36f,.76f))drawOval(c.copy(.75f),m-Offset(r*k,r),Size(2*r*k,2*r),style=Stroke(r*.09f))
     for(y in listOf(-1f,1f))drawLine(Edge,m+Offset(-r*.36f,y*r*.95f),m+Offset(r*.36f,y*r*.95f),r*.22f,StrokeCap.Round)
     drawLine(Edge,o,m-Offset(0f,r),r*.1f)
+    drawLine(Gold,m+Offset(0f,r),m+Offset(0f,r*1.31f),r*.16f,StrokeCap.Round)
 }
 /** Snow, or white petals: pale on dark, bluish on a light background. */
 private fun snowTone(light:Boolean)=if(light)Color(0xff8fb0d6) else Color.White
@@ -269,6 +280,8 @@ private fun DrawScope.balloon(o:Offset,r:Float,i:Int) {
         drawOval(Cream,Offset(o.x-r*.62f,o.y-r*1.1f),Size(r*1.24f,r*2.7f))
         drawOval(a,Offset(o.x-r*.26f,o.y-r*1.1f),Size(r*.52f,r*2.7f))
     }
+    drawPath(hull,Edge.copy(.48f),style=Stroke(r*.075f))
+    drawCircle(Cream.copy(.76f),r*.13f,o-Offset(.45f,.48f)*r)
     for(s in listOf(-1f,1f))drawLine(Wood,o+Offset(s*r*.26f,r*1.35f),o+Offset(s*r*.22f,r*1.72f),r*.06f)
     drawRoundRect(Wood,o+Offset(-r*.28f,r*1.68f),Size(r*.56f,r*.40f),CornerRadius(r*.1f))
 }
@@ -290,15 +303,21 @@ private fun DrawScope.bat(o:Offset,s:Float,beat:Float,c:Color) {
 private inline fun DrawScope.ring(n:Int,r:Float,shift:Float=.5f,draw:DrawScope.(Int,Offset,Float)->Unit) {
     for(i in 0 until n) { val a=(i+shift)*TAU/n;draw(i,Offset(sin(a),-cos(a))*r,a) }
 }
-/** Needles or leaves all around, in three tones so the wreath has depth. */
-private fun DrawScope.greens(tone:Color,r:Float,long:Float,wide:Float,n:Int) {
-    drawCircle(lerp(tone,Color.Black,.45f),r,Offset.Zero,style=Stroke(long*.8f))
-    for(layer in 0..2)ring(n,r,layer*.33f) { i,p,a->
-        val out=Offset(sin(a),-cos(a))
-        val on=Offset(cos(a),sin(a))
-        val side=(if((i+layer)%2==0)1f else -1f)*(.45f+.5f*lot(i,layer))
-        val d=(on*.8f+out*side)
-        drawLine(lerp(tone,if(layer==2)Color(0xffb8f0b0) else Color.Black,if(layer==0).22f else if(layer==1)0f else .28f),p-d*(long*.35f),p+d*(long*.65f),wide,StrokeCap.Round)
+// Two curved leaves growing from the same stem, laid along the tangent of the wreath.
+private val sprig="M-1 0Q-.3 -1.26 1.24 -1.05Q.74 -.12 -1 0ZM-.72 .06Q.44 .02 1.14 .85Q-.18 1.03 -.72 .06Z".shape()
+private val vein="M-.72 0Q.06 -.51 .76 -.78M-.64 .08Q.08 .25 .71 .64".shape()
+
+private fun DrawScope.greens(tone:Color,r:Float,n:Int) {
+    val shade=lerp(tone,Edge,.42f)
+    val gleam=lerp(tone,artSea,.45f)
+    drawCircle(shade,r,Offset.Zero,style=Stroke(1.38f))
+    ring(n,r) { i,p,a->
+        val k=1.12f+.25f*lot(i,3)
+        withTransform({ translate(p.x,p.y);rotate(a*360f/TAU,Offset.Zero);scale(k,k,Offset.Zero) }) {
+            drawPath(sprig,shade,style=Stroke(.13f,join=StrokeJoin.Round))
+            drawPath(sprig,if(i%2==0)tone else lerp(tone,gleam,.4f))
+            drawPath(vein,gleam,style=Stroke(.09f,cap=StrokeCap.Round))
+        }
     }
 }
 private fun DrawScope.bow(o:Offset,s:Float,c:Color) {
@@ -308,15 +327,17 @@ private fun DrawScope.bow(o:Offset,s:Float,c:Color) {
         drawPath(shape { moveTo(o.x,o.y);cubicTo(o.x+k*s*.5f,o.y-s*1.0f,o.x+k*s*1.5f,o.y-s*.75f,o.x+k*s*1.3f,o.y);cubicTo(o.x+k*s*1.4f,o.y+s*.6f,o.x+k*s*.5f,o.y+s*.5f,o.x,o.y);close() },c)
         drawPath(shape { moveTo(o.x+k*s*.25f,o.y-s*.04f);quadraticTo(o.x+k*s*.7f,o.y-s*.4f,o.x+k*s*.95f,o.y-s*.1f) },dark,style=Stroke(s*.09f,cap=StrokeCap.Round))
     }
-    drawCircle(c,s*.30f,o)
-    drawCircle(dark,s*.30f,o,style=Stroke(s*.08f))
+    bead(o,s*.34f,c)
 }
 private fun DrawScope.pennants(n:Int,r:Float,colors:List<Color>,t:Float) {
     drawCircle(Cream,r,Offset.Zero,style=Stroke(.22f))
     ring(n,r) { i,p,a->
         rotate(Math.toDegrees(a.toDouble()).toFloat()+180f+5f*sin(t*1.6f+i),p) {
-            drawPath(poly(p.x-1.35f,p.y,p.x+1.35f,p.y,p.x,p.y+2.9f),colors[i%colors.size])
-            drawPath(poly(p.x-1.35f,p.y,p.x+1.35f,p.y,p.x,p.y+2.9f),Edge.copy(.3f),style=Stroke(.12f))
+            val flag=poly(p.x-1.35f,p.y,p.x+1.35f,p.y,p.x,p.y+2.7f)
+            drawPath(flag,colors[i%colors.size])
+            drawPath(poly(p.x,p.y,p.x+1.35f,p.y,p.x,p.y+2.7f),Edge.copy(.19f))
+            drawPath(flag,Edge.copy(.5f),style=Stroke(.12f,join=StrokeJoin.Round))
+            drawLine(Cream.copy(.7f),p-Offset(1.05f,-.2f),p+Offset(1.05f,.2f),.13f,StrokeCap.Round)
         }
     }
 }
@@ -326,20 +347,20 @@ internal fun DrawScope.feastWindow(f:Feast?,t:Float) {
     when(f) {
         null->Unit
         Feast.CHRISTMAS->{
-            greens(Fir,r,2.5f,.34f,64)
+            greens(Fir,r,36)
             ring(12,r) { i,p,_->
-                val c=listOf(Red,Gold,Color(0xffd7e3f2))[i%3]
-                drawCircle(lerp(c,Color.Black,.35f),.98f,p+Offset(.1f,.14f))
-                drawCircle(c,.88f,p)
-                drawCircle(Color.White.copy(.65f+.3f*sin(t*1.4f+i*2f)),.24f,p+Offset(-.28f,-.32f))
+                bead(p,.94f,baubles[i%3],.72f+.24f*sin(t*1.4f+i*2f))
             }
-            bow(Offset(0f,r+.2f),2.5f,Red)
+            bow(Offset(0f,r+.2f),2.15f,Red)
         }
         Feast.SILVESTER,Feast.NEWYEAR->{
+            drawCircle(Edge.copy(.52f),r,Offset.Zero,style=Stroke(.42f))
             drawCircle(Gold,r,Offset.Zero,style=Stroke(.2f))
             ring(16,r) { i,p,a->
                 val big=i%2==0
-                starlet(p,if(big)1.5f else .95f,if(big)Gold else Color(0xffdde6f5),a+.12f*sin(t*1.3f+i))
+                val turn=a+.12f*sin(t*1.3f+i)
+                starlet(p+Offset(.04f,.09f),if(big)1.68f else 1.12f,Edge.copy(.64f),turn)
+                starlet(p,if(big)1.5f else .95f,if(big)Gold else artMilk,turn)
                 drawCircle(Color.White.copy((.5f+.5f*sin(t*2.1f+i*1.9f))*.9f),.26f,p)
             }
             if(f==Feast.NEWYEAR) {
@@ -361,14 +382,14 @@ internal fun DrawScope.feastWindow(f:Feast?,t:Float) {
             for(k in 0..2)drawPath(shape {
                 for(i in 0..96) { val a=i*TAU/96;val q=Offset(sin(a),-cos(a))*(r+.85f*sin(a*9+k*TAU/3+.3f*sin(t*.7f)));if(i==0)moveTo(q.x,q.y) else lineTo(q.x,q.y) }
             },Party[k*2%Party.size],style=Stroke(.55f,cap=StrokeCap.Round,join=StrokeJoin.Round))
-            ring(18,r+.2f) { i,p,_->drawCircle(Party[(i*3+1)%Party.size],.55f,p*(1f+.09f*(lot(i,2)-.5f))) }
+            ring(18,r+.2f) { i,p,_->bead(p*(1f+.09f*(lot(i,2)-.5f)),.66f,Party[(i*3+1)%Party.size]) }
         }
         Feast.EASTER->{
-            greens(Color(0xff6fb84e),r,1.9f,.42f,34)
+            greens(Color(0xff59b47f),r,32)
             ring(10,r) { i,p,a-> rotate(Math.toDegrees(a.toDouble()).toFloat()+4f*sin(t*1.1f+i),p) { egg(p,1.45f,i) } }
         }
         Feast.MAYDAY->{
-            greens(Color(0xff63c552),r,2.2f,.50f,36)
+            greens(Color(0xff67ba73),r,32)
             for((k,c) in Party.withIndex()) {
                 val x=(k-2)*.9f
                 drawPath(shape { moveTo(x*.4f,r);cubicTo(x*1.4f,r+2f,x*2.2f+.8f*sin(t*1.2f+k),r+3.4f,x*1.9f+.9f*sin(t*1.2f+k+.8f),r+5.6f) },c,style=Stroke(.55f,cap=StrokeCap.Round))
@@ -377,18 +398,22 @@ internal fun DrawScope.feastWindow(f:Feast?,t:Float) {
         }
         Feast.ASCENSION->pennants(18,r-.6f,listOf(Color(0xff5cb8ff),Cream),t)
         Feast.PENTECOST->{
-            greens(Green,r,2.2f,.5f,32)
+            greens(Green,r,32)
             ring(11,r) { i,p,_->flower(p,if(i%2==0)1.75f else 1.25f,if(i%2==0)Color(0xffef5f8f) else Blossom,i+.05f*sin(t+i)) }
         }
         Feast.UNITY->pennants(18,r-.6f,Flag,t)
         Feast.HALLOWEEN->{
             drawPath(shape { for(i in 0..96) { val a=i*TAU/96;val q=Offset(sin(a),-cos(a))*(r+.4f*sin(a*11));if(i==0)moveTo(q.x,q.y) else lineTo(q.x,q.y) } },Color(0xff4a3a2c),style=Stroke(.5f))
-            ring(24,r+.2f) { i,p,a->if(i%3!=1)drawOval(Color(0xff5d8a3c),p-Offset(.7f,.4f)+Offset(sin(a),-cos(a))*.5f,Size(1.4f,.8f)) }
+            ring(16,r) { i,p,a->
+                withTransform({ translate(p.x,p.y);rotate(a*360f/TAU,Offset.Zero) }) {
+                    drawPath(sprig,if(i%2==0)Green else Fir)
+                }
+            }
             ring(8,r) { i,p,_->pumpkin(p,1.35f,true,.5f+.5f*sin(t*3f+i*2.1f)) }
         }
         Feast.MARTIN->{
             drawCircle(Wood,r-.4f,Offset.Zero,style=Stroke(.3f))
-            ring(12,r-.4f) { i,p,_->rotate(6f*sin(t*1.2f+i),p) { lampion(p-Offset(0f,.3f),1.05f,Party[i%Party.size],.6f+.4f*sin(t*2f+i*1.7f)) } }
+            ring(12,r-.4f) { i,p,_->rotate(6f*sin(t*1.2f+i),p) { lampion(p-Offset(0f,.72f),.98f,Party[i%Party.size],.6f+.4f*sin(t*2f+i*1.7f)) } }
         }
     }
 }
@@ -468,6 +493,7 @@ internal fun DrawScope.feastPlanet(f:Feast?,o:Offset,r:Float,t:Float,i:Int) {
             close()
         }
         drawPath(snow,Color(0xfff4f9ff))
+        drawPath(snow,artSky.copy(.6f),style=Stroke(r*.046f))
         return
     }
     val lean=-16f+32f*lot(i,8)
@@ -528,7 +554,7 @@ internal fun DrawScope.feastProp(f:Feast,foot:Offset,s:Float,t:Float) {
                 for((k,p) in listOf(Offset(-.22f,-.16f),Offset(.05f,-.20f),Offset(.25f,-.17f),Offset(-.12f,-.42f),Offset(.15f,-.44f),Offset(-.02f,-.66f)).withIndex()) {
                     val lit=.5f+.5f*sin(t*2.2f+k*1.9f)
                     drawCircle(Party[k%4].copy(.28f*lit),.085f,p)
-                    drawCircle(lerp(Party[k%4],Color.White,.4f*lit),.042f,p)
+                    bead(p,.05f,lerp(baubles[k%3],Color.White,.3f*lit))
                 }
                 starlet(Offset(0f,-1.02f),.12f,Gold,.08f*sin(t))
                 drawRoundRect(Color(0xff5cb8ff),Offset(.20f,-.20f),Size(.26f,.21f),CornerRadius(.02f))
@@ -556,7 +582,7 @@ internal fun DrawScope.feastProp(f:Feast,foot:Offset,s:Float,t:Float) {
                 val dark=Color(0xffd86f8b)
                 for(x in listOf(-.24f,-.10f,.12f,.25f))drawLine(dark,Offset(x,-.16f),Offset(x,-.03f),.09f,StrokeCap.Round)
                 drawPath(shape { moveTo(.36f,-.42f);cubicTo(.52f,-.44f,.44f,-.62f,.38f,-.52f);cubicTo(.36f,-.44f,.5f,-.42f,.52f,-.54f) },dark,style=Stroke(.03f,cap=StrokeCap.Round))
-                drawOval(pink,Offset(-.38f,-.62f),Size(.78f,.54f))
+                drawOval(enamel(pink,Offset(-.2f,-.62f),Offset(.1f,-.03f)),Offset(-.38f,-.62f),Size(.78f,.54f))
                 val nod=.012f*sin(t*1.6f)
                 translate(0f,nod) {
                     for(s in listOf(-1f,1f))drawPath(poly(-.30f+s*.17f-.07f,-.70f,-.30f+s*.17f+.07f,-.70f,-.30f+s*.21f,-.86f),dark)
@@ -572,7 +598,7 @@ internal fun DrawScope.feastProp(f:Feast,foot:Offset,s:Float,t:Float) {
             Feast.CARNIVAL->{
                 rotate(16f,Offset(0f,-.1f)) {
                     val tube=poly(-.12f,-.04f,.12f,-.04f,.22f,-.58f,-.22f,-.58f)
-                    drawPath(tube,Party[4])
+                    drawPath(tube,enamel(Party[4],Offset(-.19f,-.48f),Offset(.14f,-.03f)))
                     clipPath(tube) { for(k in 0..3)drawLine(Gold,Offset(-.3f,-.1f-.17f*k),Offset(.3f,-.22f-.17f*k),.05f) }
                     drawOval(Edge,Offset(-.22f,-.63f),Size(.44f,.11f))
                     for(k in 0 until 18) {

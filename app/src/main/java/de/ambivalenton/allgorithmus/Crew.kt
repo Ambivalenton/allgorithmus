@@ -117,7 +117,7 @@ internal fun DrawScope.power(pilot:Pilot,aura:Aura,t:Float,front:Boolean) {
 
 private val toes=listOf(Offset(2.5f,7.7f),Offset(7.1f,3.1f),Offset(12.7f,3.1f),Offset(17.3f,7.7f))
 /** The paw in its 24-unit box. */
-private fun DrawScope.paw(color:Color) {
+internal fun DrawScope.paw(color:Color) {
     drawOval(color,Offset(6.4f,11.6f),Size(11.2f,9.4f))
     for(at in toes)drawOval(color,at,Size(4.2f,5.4f))
 }

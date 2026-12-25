@@ -69,7 +69,7 @@ def write_titles(values):
     root = ET.Element('resources')
     titles = ET.SubElement(root, 'string-array', name='orbit_tracks', translatable='false')
     for song in MUSIC.values():
-        ET.SubElement(titles, 'item').text = f'{song.title} · {song.meter}/4 · {song.bpm} BPM'
+        ET.SubElement(titles, 'item').text = song.title
     values.mkdir(exist_ok=True, parents=True)
     ET.ElementTree(root).write(values / 'score.xml', encoding='utf-8', xml_declaration=True)
 
