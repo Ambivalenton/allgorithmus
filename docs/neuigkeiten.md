@@ -2,7 +2,7 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
-## 1.2.0.12
+## 1.2.0.13
 
 - **Mehr Abwechslung im Quiz:** Viele Begriffe begegnen dir jetzt auch aus einem anderen Blickwinkel. So lernst du die Bedeutung statt der Frage.
 - **Fairere Antworten:** Bei einigen Aufgaben verriet die Form der Antwort schon die Lösung. Das ist behoben.
