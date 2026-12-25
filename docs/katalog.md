@@ -1,19 +1,19 @@
 # Übungskatalog für Digitalisierungsmanagement
 
-Allgorithmus enthält 5.736 einzeln gespeicherte Übungsaufgaben zu 2.122 Fachbegriffen, in 3.951 Aufgabenfamilien mit 3.359 feineren Kompetenzkennungen. Eine Familie fasst die Varianten zusammen, die dieselbe Fähigkeit abfragen. Der Lernkern behandelt sie als eine Lerneinheit und zeigt höchstens eine Variante pro Runde. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
+Allgorithmus enthält 6.676 einzeln gespeicherte Übungsaufgaben zu 2.122 Fachbegriffen, in 3.951 Aufgabenfamilien mit 3.359 feineren Kompetenzkennungen. Eine Familie fasst die Varianten zusammen, die dieselbe Fähigkeit abfragen. Der Lernkern behandelt sie als eine Lerneinheit und zeigt höchstens eine Variante pro Runde. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
 
 | Aufgabenformat | Anzahl | Anteil |
 | --- | ---: | ---: |
-| Einzelwahl | 3.282 | 57,22 % |
-| Mehrfachwahl | 646 | 11,26 % |
-| Lückentext | 423 | 7,37 % |
-| Zahlenwert | 482 | 8,40 % |
-| Offener Fall | 603 | 10,51 % |
-| Wahr oder falsch | 300 | 5,23 % |
+| Einzelwahl | 4.222 | 63,24 % |
+| Mehrfachwahl | 646 | 9,68 % |
+| Lückentext | 423 | 6,34 % |
+| Zahlenwert | 482 | 7,22 % |
+| Offener Fall | 603 | 9,03 % |
+| Wahr oder falsch | 300 | 4,49 % |
 
 Dazu kommen 2.748 kurze Fragen für den **Fragenhagel**, mindestens 205 je Fach, in [blitz.txt](../tools/blitz.txt). Sie haben zwei Antworten und stehen in einer eigenen Tabelle. Ihr Ergebnis fließt nicht in den Lernstand ein, weil man bei zwei Antworten zu oft richtig rät. Die Aussagen für **Wahr oder falsch** stehen in [truth.txt](../tools/truth.txt), je Thema drei wahre und drei falsche.
 
-Die 3.928 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Zu jeder Antwortoption gibt es eine eigene Erklärung: Wer daneben liegt, liest, warum genau die gewählte Option nicht passt. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+Die 4.868 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Zu jeder Antwortoption gibt es eine eigene Erklärung: Wer daneben liegt, liest, warum genau die gewählte Option nicht passt. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
 
 ## Viele Fragen, ein Begriff
 
@@ -23,10 +23,10 @@ In einer Quizrunde, der Blitzrunde und den Einzelaufgaben einer Prüfungsprobe k
 
 ## Schlank, aber mit Abwechslung
 
-Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet und danach gezielt um 84 Fallaufgaben auf 3.456 erweitert. Danach kamen 434 Aufgaben dazu: 76 Umkehrungen in [variants.py](../tools/variants.py), 58 aus dem zweiten Rahmenplanabgleich und 300 Aussagen. In Version 1.1.9.3 folgten 179 weitere: 95 zu Themen aus den Prüfungen seit 2021, 48 Rechenaufgaben und 36 Teilaufgaben in sechs neuen Fallakten. Bei 77 Aufgaben war die richtige Antwort auffällig länger als die falschen. Sie ist jetzt kürzer. In Version 1.1.9.4 kamen 1.403 weitere Lexikonbegriffe mit je einer kurzen Frage und 120 Prüfungsaufgaben dazu, in Version 1.2.0.10 weitere 119 Begriffe und 25 Aufgaben. Weggefallen sind Aufgaben, die denselben Begriff mit demselben Hinweis nur anders formuliert noch einmal abfragen, und Zahlenklone derselben Formel. Abwechslung bleibt dort, wo sie beim Verstehen hilft:
+Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet und danach gezielt um 84 Fallaufgaben auf 3.456 erweitert. Danach kamen 434 Aufgaben dazu: 76 Umkehrungen in [variants.py](../tools/variants.py), 58 aus dem zweiten Rahmenplanabgleich und 300 Aussagen. In Version 1.1.9.3 folgten 179 weitere: 95 zu Themen aus den Prüfungen seit 2021, 48 Rechenaufgaben und 36 Teilaufgaben in sechs neuen Fallakten. Bei 77 Aufgaben war die richtige Antwort auffällig länger als die falschen. Sie ist jetzt kürzer. In Version 1.1.9.4 kamen 1.403 weitere Lexikonbegriffe mit je einer kurzen Frage und 120 Prüfungsaufgaben dazu, in Version 1.2.0.10 weitere 119 Begriffe und 25 Aufgaben. Für 940 Begriffe gab es bis dahin nur eine einzige Frage. Sie haben jetzt eine zweite aus einem anderen Blickwinkel. Weggefallen sind Aufgaben, die denselben Begriff mit demselben Hinweis nur anders formuliert noch einmal abfragen, und Zahlenklone derselben Formel. Abwechslung bleibt dort, wo sie beim Verstehen hilft:
 
 - Jeder der 600 Kernbegriffe hat drei Zugänge. Eine kurze Frage oder ein Beispiel führt zum Begriff (G). Bei der Mehrfachwahl (X) hat jeder der beiden gesuchten Begriffe einen eigenen Hinweis. In den Lücken (H, L) ergänzt man den Begriff im Kontext, im offenen Fall (U) erklärt man die Rolle zweier Begriffe in der Praxis. Für 166 Begriffe kommt ein eigens geschriebener Transferfall (Y) dazu.
-- 1.522 weitere Begriffe in [lexikon.txt](../tools/lexikon.txt) ergänzen das Lexikon mit Bedeutung, Beispiel und einer Frage. Der Lernplan stellt sie hinter die anderen neuen Aufgaben zurück. In Prüfungsproben und in der Prognose kommen sie nicht vor, weil sie leichter sind als eine Prüfung.
+- 1.522 weitere Begriffe in [lexikon.txt](../tools/lexikon.txt) ergänzen das Lexikon mit Bedeutung, Beispiel und einer Frage (G). 940 davon haben eine zweite (V) mit denselben Antworten, weil sonst keine andere Aufgabe nach ihnen fragt. Beide teilen sich den Lernverlauf. Der Lernplan stellt sie hinter die anderen neuen Aufgaben zurück. In Prüfungsproben und in der Prognose kommen sie nicht vor, weil sie leichter sind als eine Prüfung.
 - Jedes der 30 betrieblichen Rechenmodelle hat vier Aufgaben: zwei Rechnungen mit verschiedenen Zahlen, einen Soll-Ist-Vergleich und eine Planfortschreibung.
 - 130 Rechenaufgaben haben bis zu acht weitere Zahlensätze. Die App teilt jedes Mal einen anderen aus, mit eigener Lösung und eigenem Rechenweg.
 - Die 65 Grundrechnungen erscheinen mit je zwei Aufgaben, einer zum Lernen und einer zur Kontrolle. Grundrechnungen, die ein Rechenmodell schon abdeckt, entfallen.
@@ -41,6 +41,8 @@ Der [Abgleich mit dem Rahmenplan](rahmenplan.md) dokumentiert Lernfeldabdeckung,
 [scenarios.txt](../tools/scenarios.txt) und [pair_notes.txt](../tools/pair_notes.txt) folgen der Reihenfolge der 50 Themen und ihrer jeweils zwölf Begriffe in [kdm.txt](../tools/kdm.txt). Die erste Datei enthält je Thema einen Arbeitsauftrag und einen Erklärfall sowie je Begriff die Einstiegsfrage und gegebenenfalls den Vergleichsbegriff und die offene Aufgabe oder Lücke. In der zweiten Datei stehen die Begriffspaare der Mehrfachwahl, sechs je Thema. Ein Paar besteht immer aus zwei Begriffen, die man zusammen lernt, etwa Aktiva und Passiva. Jedes Paar hat eine Frage und zwei Hinweise je Begriff. Die übrigen Lücken stehen in [gaps.txt](../tools/gaps.txt).
 
 Weitere Begriffe stehen in [lexikon.txt](../tools/lexikon.txt), eine Zeile je Begriff mit Synonymen, Bedeutung, Beispiel, Frage und drei Ablenkern aus demselben Modul. Neue Zeilen kommen ans Ende des Moduls, weil die Reihenfolge die Kennung bestimmt. [glossary.py](../tools/glossary.py) prüft, dass kein Begriff doppelt vorkommt, jeder Ablenker im Lexikon steht und die Frage die Lösung nicht verrät.
+
+Die zweiten Fragen stehen in [varianten.txt](../tools/varianten.txt), je Zeile Begriff und Frage unter der Kennung des Moduls. Antworten und Erklärungen kommen aus dem Lexikon. Die zweite Frage soll nicht dieselbe Beschreibung umformulieren, sondern eine andere Situation, Folge oder Abgrenzung zeigen.
 
 Der Generator prüft die Begriffe und ihre Zuordnung zu den bestehenden Antwortgruppen. Die Katalogprüfung sucht außerdem nach verräterischen Antwortvarianten im Text und nach wiederkehrenden alten Formulierungen. Bei Änderungen an Aufgabentexten bleiben die Kennungen für den Lernverlauf erhalten.
 
@@ -66,15 +68,15 @@ Zwei Aufgaben hängen an Regeln, die sich ändern können. Die GWG-Grenze liegt 
 
 ## Prüfungsschwerpunkte
 
-| Prüfungsbereich | Anteil an der Abschlussprüfung | Übungen | Aus dem Rahmenplanabgleich |
-| --- | ---: | ---: | ---: |
-| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 1.577 | 132 |
-| AP2 · Digitale Entwicklung von Prozessen | 50 % | 507 | 39 |
-| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 1.582 | 153 |
-| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 1.191 | 150 |
-| AP2 · Wirtschafts- und Sozialkunde | 10 % | 735 | 166 |
+| Prüfungsbereich | Anteil an der Abschlussprüfung | Aus dem Rahmenplanabgleich |
+| --- | ---: | ---: |
+| AP1 · Einrichten eines IT-gestützten Arbeitsplatzes | 20 % | 132 |
+| AP2 · Digitale Entwicklung von Prozessen | 50 % | 39 |
+| AP2 · Entwicklung eines digitalen Geschäftsmodells | 10 % | 153 |
+| AP2 · Kaufmännische Unterstützungsprozesse | 10 % | 150 |
+| AP2 · Wirtschafts- und Sozialkunde | 10 % | 166 |
 
-Die letzte Spalte zählt die Aufgaben L001 bis L640, die beim Abgleich mit Ausbildungsrahmenplan, Rahmenlehrplan und Prüfungsanforderungen für bis dahin fehlende Inhalte entstanden sind. Die Prozentwerte sind die offiziellen Prüfungsgewichte. Die Übungszahl richtet sich nach der Breite der Inhalte und den verfügbaren Aufgabenformaten. Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Allgorithmus übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
+Die letzte Spalte zählt die Aufgaben L001 bis L640, die beim Abgleich mit Ausbildungsrahmenplan, Rahmenlehrplan und Prüfungsanforderungen für bis dahin fehlende Inhalte entstanden sind. Die Prozentwerte sind die offiziellen Prüfungsgewichte. Wie viele Aufgaben es je Prüfungsbereich gibt, steht im [Rahmenplanabgleich](rahmenplan.md). Der Projektbereich umfasst eine betriebliche Projektarbeit mit Dokumentation sowie Präsentation und Fachgespräch. In Allgorithmus übst du dafür Prozessanalyse, Variantenentscheidung, Messung, Abnahme und frei formulierte Begründungen. [Ausbildungsordnung §§ 11 und 15](https://www.gesetze-im-internet.de/digimankflausbv/inhalts_bersicht.html)
 
 Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilung auf alle zwölf Lernfelder. Für eine schriftliche Übungsrunde kannst du im Quiz Prüfungsschwerpunkt und Lernfeld wählen und anschließend beim Format Rechnen oder Offener Fall einstellen. Mit der Freitext-Option entfallen die Antwortvorgaben bei Auswahlaufgaben. [AkA-Prüfungsübersicht](https://www.ihk-aka.de/pruefungen/ap/berufe/detail/b6480)
 
@@ -85,6 +87,7 @@ Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilu
 | 67 | Grundlagen zu Netzwerken, Datenbanken, Wirtschaft und Prozessen, soweit kein Fachbegriff sie schon abdeckt |
 | 1.966 | 600 Kernbegriffe aus 50 Modulen: Definition, Praxisfall-Paar, Eingabe ohne Vorgaben und 166 Transferfälle |
 | 1.522 | [Weitere Lexikonbegriffe](../tools/lexikon.txt) mit je einer Frage |
+| 940 | [Zweite Fragen](../tools/varianten.txt) zu diesen Begriffen aus einem anderen Blickwinkel |
 | 200 | Vier offene Arbeitsaufträge je Modul: drei betriebliche Entscheidungen und eine Erklärung für neue Kolleginnen |
 | 94 | 30 Rivalenfälle mit bis zu drei Schritten und Aufgaben zur digitalen Entsorgung |
 | 120 | 30 betriebliche Rechenmodelle mit je vier Arbeitsaufträgen |

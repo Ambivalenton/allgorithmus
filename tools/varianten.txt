@@ -1,0 +1,993 @@
+# Zweite Frage zu Begriffen aus lexikon.txt, für die es sonst nur die Erkennungsfrage gäbe.
+# Begriff|Frage
+# Ablenker und Erklärung kommen aus lexikon.txt. Die Frage zeigt den Begriff aus einem anderen Blickwinkel und nennt ihn nicht.
+@A01
+BIOS|Welche alte Startsoftware auf dem Mainboard kann nicht von Platten über 2 TB starten und wurde von UEFI abgelöst?
+Secure Boot|Ein Schadprogramm will sich noch vor dem Betriebssystem laden. Welche Einstellung im UEFI hält es auf?
+TPM|Windows 11 lässt sich nicht installieren, weil ein Sicherheitsbaustein auf der Platine fehlt. Welcher?
+NVMe|Zwei SSDs passen in denselben Steckplatz, eine ist rund sechsmal so schnell. Welches Protokoll nutzt sie?
+M.2|Im Notebook ist kein Platz für ein Laufwerk mit Kabel. In welchen schmalen Steckplatz kommt die SSD?
+SATA|Eine ältere SSD schafft höchstens rund 550 MB pro Sekunde. Welcher Anschluss bremst sie aus?
+PCIe|Im Datenblatt steht „x16“ mit 16 parallelen Leitungen. Zu welchem Steckplatz gehört die Angabe?
+Taktfrequenz|Welcher Wert steigt kurzzeitig, wenn ein Prozessor in den Turbomodus wechselt?
+TDP|Ein Lüfter schafft 65 Watt, der Prozessor braucht Kühlung für 125 Watt. Welche Angabe hast du verglichen?
+All-in-One-PC|Bei welcher Bauform musst du oft das ganze Gerät einschicken, wenn nur der Bildschirm defekt ist?
+Workstation|Eine Architektin rendert Gebäude und braucht viel RAM und eine Profi-Grafikkarte. Was beschaffst du?
+Tablet|Der Außendienst will Verträge mit dem Stift direkt auf dem Bildschirm unterschreiben lassen. Was passt?
+Formfaktor|Ein neues Netzteil hat genug Watt, lässt sich aber nicht ins Gehäuse schrauben. Worauf wurde nicht geachtet?
+Plug and Play|Früher musste man für jede neue Karte Schalter setzen und Treiber laden. Welches Prinzip machte das überflüssig?
+Von-Neumann-Architektur|Bei welchem Rechneraufbau teilen sich Befehle und Daten denselben Weg, was zum Engpass werden kann?
+Bussystem|Adressen, Daten und Steuersignale brauchen im Rechner einen Weg. Wie heißt dieses gemeinsame Leitungsnetz?
+@A02
+Bluetooth|Das kabellose Headset wird gekoppelt, reicht aber nur ein paar Meter weit. Welche Funktechnik nutzt es?
+NFC|Der Mitarbeiterausweis öffnet die Tür erst, wenn er sie fast berührt. Welche Nahfunktechnik ist das?
+Barcode|Ein Etikett speichert nur eine kurze Artikelnummer und wird mit einem Lichtstrahl quer gelesen. Was ist es?
+Laserdrucker|Die Ausdrucke sollen sofort wischfest sein, das Büro druckt 3.000 Seiten im Monat. Was empfiehlst du?
+Tintenstrahldrucker|Nach drei Wochen Urlaub sind die Druckköpfe eingetrocknet. Um welche Druckerart geht es?
+Multifunktionsgerät|Fällt ein einziges Gerät im Flur aus, kann niemand mehr drucken, scannen oder kopieren. Was steht dort?
+Webcam|Im Videoanruf hören dich alle, sehen aber nur ein schwarzes Bild. Welches Gerät prüfst du?
+Touchscreen|Bei welchem Eingabegerät sind Anzeige und Bedienung dieselbe Fläche?
+KVM-Switch|Per Knopfdruck wechselst du mit derselben Tastatur vom Server 1 auf Server 2. Was steht dazwischen?
+Sensor|Das Licht geht an, sobald jemand den Flur betritt. Welches Bauteil hat die Bewegung bemerkt?
+Aktuator|Ein Fühler meldet 28 Grad, daraufhin öffnet sich das Fenster. Welches Bauteil bewegt das Fenster?
+Panel-Typ|Ein Grafiker will gleiche Farben auch beim Blick von der Seite und verlangt IPS. Worauf achtet er?
+Braillezeile|Ein blinder Kollege möchte Quelltext mit den Fingern lesen statt vorlesen lassen. Was bestellst du?
+CE-Kennzeichnung|Ein Ladegerät aus Fernost trägt gar kein Zeichen. Welches muss drauf sein, bevor es in der EU verkauft wird?
+@A03
+FAT32|Welches alte Format lesen fast alle Geräte, es nimmt aber keine Datei über 4 GB auf?
+ext4|Du steckst eine Platte aus einem Ubuntu-Rechner an Windows, und Windows kann sie nicht lesen. Welches Format ist typisch?
+APFS|Mit welchem Dateisystem formatiert Apple seine SSDs seit einigen Jahren?
+Kommandozeile|Ein Server hat keine grafische Oberfläche. Womit verwaltest du ihn trotzdem?
+Taskmanager|Der PC ist plötzlich langsam. Wo siehst du in Windows, welches Programm den Prozessor auslastet?
+Registry|Wo in Windows kann ein falsch geänderter Schlüssel das ganze System beschädigen?
+Softwareverteilung|Alle PCs sollen am Montag dieselbe Version des Virenschutzes haben. Was erspart dir den Gang zu jedem Gerät?
+MDM|Auf allen Firmenhandys soll eine sechsstellige PIN Pflicht sein. Womit setzt du das zentral durch?
+BYOD|Bei welchem Modell spart die Firma Geräte, muss aber private und dienstliche Daten auf fremden Handys trennen?
+COPE|Das Handy gehört dem Betrieb, private Fotos sind trotzdem erlaubt. Welche Abkürzung passt?
+Refresh|Die Garantie der PCs endet nach vier Jahren, deshalb kommen dann planmäßig neue. Wie heißt der Vorgang?
+Remote Desktop|Eine Kollegin braucht im Homeoffice ein Programm, das nur auf ihrem Büro-PC läuft. Was richtest du ein?
+End of Life|Windows 10 bekam im Oktober 2025 seine letzten regulären Updates. Welchen Punkt hatte es damit erreicht?
+Hintergrunddienst|Niemand ist angemeldet, trotzdem nimmt der Server Druckaufträge an. Welche Art Programm arbeitet da?
+@A04
+DaaS|Saisonkräfte brauchen drei Monate lang einen kompletten Windows-Arbeitsplatz zur Miete. Welches Cloudmodell passt?
+Virtueller Desktop|Ein Notebook wird gestohlen, aber die Daten lagen nie darauf, nur das Bild kam an. Was wurde genutzt?
+Community Cloud|Mehrere Gemeinden betreiben zusammen eine Cloud, die sonst niemand nutzen darf. Welche Form ist das?
+Multi-Cloud|E-Mail läuft bei Anbieter A, das Backup bei B und die Datenanalyse bei C. Wie heißt diese Strategie?
+Vendor Lock-in|Der Anbieter speichert Daten nur in seinem eigenen Format. Welches Risiko gehst du damit ein?
+Serverless|Bezahlt wird nur die Rechenzeit jedes einzelnen Funktionsaufrufs. Welches Cloudmodell ist das?
+Proprietäre Software|Du darfst das Programm nutzen, aber weder den Code ansehen noch ändern. Welche Art Software ist das?
+Shareware|Erst testen, dann bezahlen: Welches Vertriebsmodell für Software beschreibt das?
+Public Domain|70 Jahre nach dem Tod des Autors erlischt der Schutz seines Textes. Wie heißt der Zustand danach?
+Wartungsvertrag|Die Software ist gekauft, neue Versionen gibt es aber nur gegen eine laufende Gebühr. Was fehlt dir noch?
+XaaS|Speicher, Software, Desktops, Plattformen: Welche Abkürzung fasst alle Mietdienste aus dem Netz zusammen?
+@A05
+First-Level-Support|Welche Supportstufe erfasst das Ticket und löst einfache, häufige Probleme sofort?
+Second-Level-Support|Der Drucker druckt trotz Neustart nicht, jetzt übernimmt ein Kollege mit Fachwissen zu Druckservern. Welche Stufe ist er?
+Third-Level-Support|Die Fachleute im Haus kommen nicht weiter, nun hilft der Softwareentwickler. Welche Stufe ist das?
+Service Desk|Mitarbeitende rufen bei Problemen wahllos irgendwen aus der IT an. Welche zentrale Stelle fehlt?
+ITIL|Ein Betrieb will seine IT-Abläufe nach bewährten Praktiken ordnen, ohne alles selbst zu erfinden. Woran orientiert er sich?
+Known Error|Das Team weiß, warum die Software abstürzt, und kennt einen Umweg. Als was wird das festgehalten?
+OLA|Damit der Kunde sein SLA bekommt, müssen auch die eigenen Teams pünktlich liefern. Welche interne Absprache regelt das?
+Servicezeit|Ein Ticket kommt am Sonntag, die Frist läuft aber erst ab Montag 8 Uhr. Welche Vereinbarung ist der Grund?
+Kundenzufriedenheit|Tickets werden schnell gelöst, trotzdem beschweren sich viele. Welche Kennzahl fehlt im Bericht?
+NPS|Du ziehst den Anteil der Kritiker vom Anteil der Fans ab. Welche Kennzahl erhältst du?
+Self-Service|Der Support soll weniger Routineanfragen bekommen. Was bietest du an, damit Nutzer einfache Dinge selbst erledigen?
+FAQ|Zehnmal pro Woche wird gefragt, wie man das WLAN einrichtet. Wo veröffentlichst du die Antwort am besten?
+Fernwartung|Die Filiale liegt 300 km entfernt, das Problem ist nur eine falsche Einstellung. Wie hilfst du ohne Anreise?
+Eisbergmodell|Im Streit geht es offiziell um einen Termin, in Wahrheit um verletzten Stolz. Welches Modell erklärt das?
+Sender-Empfänger-Modell|Lärm im Raum stört, und beim Gegenüber kommt etwas anderes an. Welches Modell zeigt diese Störung im Kanal?
+Train the Trainer|300 Leute brauchen eine Schulung, es gibt aber nur eine Dozentin. Welches Konzept verteilt die Arbeit?
+E-Learning|Das Schichtteam findet keinen gemeinsamen Termin. Mit welcher Lernform lernt jeder, wann er will?
+Blended Learning|Theorie zu Hause am Bildschirm, Praxis gemeinsam vor Ort. Welche Lernform verbindet beides?
+LMS|Die Leitung will wissen, wer die Pflichtschulung noch nicht beendet hat. In welchem System sieht sie nach?
+COBIT|Der Schwerpunkt liegt nicht auf dem Tagesgeschäft im Support, sondern auf Führung und Kontrolle der IT. Welches Rahmenwerk ist das?
+ISO 20000|Ein Kunde verlangt ein Zertifikat für gutes IT-Service-Management. Nach welcher Norm lässt du dich prüfen?
+Computer Based Training|Im Lager gibt es kein Internet, der Kurs kommt per USB-Stick. Um welche Lernform handelt es sich?
+Web Based Training|Kursinhalte werden zentral geändert, und alle sehen sofort die neue Fassung im Browser. Welche Lernform ist das?
+@A06
+Modem|Im Büro funktioniert das lokale Netz, aber das Signal vom Anbieter kommt nicht an. Welches Gerät übersetzt es?
+Hub|Alle Rechner sehen den Verkehr der anderen mit. Welches alte Gerät wurde statt eines Switch eingebaut?
+MAN|Größer als ein Firmengelände, kleiner als ein Land: Wie heißt ein Netz über das Gebiet einer Stadt?
+PAN|Welches kleinste Netz reicht nur wenige Meter um eine Person herum?
+Bus-Topologie|Bricht das eine Hauptkabel, steht das ganze Netz. Welche Topologie hat diesen Nachteil?
+Ring-Topologie|Die Daten wandern reihum von Gerät zu Gerät, bis sie wieder am Anfang sind. Welche Topologie ist das?
+Baum-Topologie|Mehrere Sterne hängen stufenweise untereinander, wie Äste an einem Stamm. Welche Topologie ist das?
+Vermaschtes Netz|Welche Topologie ist besonders ausfallsicher, braucht aber die meisten Leitungen?
+Mesh-WLAN|Du läufst vom Keller bis zum Dachboden, das Handy wechselt unbemerkt zur nächsten Station. Welche Technik steckt dahinter?
+Ethernet|1000BASE-T und Stecker vom Typ RJ45 gehören zu welchem Netzwerkstandard?
+Patchpanel|Du willst wissen, welches Kabel zu Dose 14 im zweiten Stock führt. Wo sind die Ports beschriftet?
+Patchkabel|Der PC hat kein Netz, die Dose funktioniert. Welches kurze Verbindungsstück tauschst du zuerst?
+Mobilfunk|Der Internetanschluss der Filiale fällt aus. Welche Verbindung über Sendemasten taugt als Reserve?
+Hotspot|Im Café loggst du dich in ein öffentliches Funknetz ein. Wie heißt so ein Zugangspunkt für Gäste?
+Bluetooth-Funk|Ein Thermometer sendet jahrelang mit einer Knopfzelle ans Handy daneben. Welche Funktechnik schafft das?
+@A07
+OSI-Modell|Du suchst einen Netzwerkfehler systematisch vom Kabel bis zur Anwendung. Welches Modell mit sieben Stufen hilft?
+Bitübertragungsschicht|Auf welcher OSI-Schicht geht es nur um Strom, Licht und Funk, noch nicht um Adressen?
+Sicherungsschicht|Welche OSI-Schicht prüft Rahmen auf Übertragungsfehler und nutzt MAC-Adressen?
+ICMP|Eine Firewall blockt „Zielrechner nicht erreichbar“ und Echo-Anfragen. Zu welchem Protokoll gehören diese Meldungen?
+Öffentliche IP-Adresse|Welche Adresse ist weltweit eindeutig und wird vom Internetanbieter vergeben?
+Netzanteil|Zwei PCs erreichen sich ohne Router, weil der vordere Teil ihrer Adressen gleich ist. Wie heißt der Teil?
+CIDR|Was bedeutet das /26 hinter einer IP-Adresse, um welche Schreibweise geht es?
+Link-Local-Adresse|Ein Gerät gibt sich selbst eine IPv6-Adresse, die kein Router weiterleitet. Welche Art ist das?
+Multicast|Internetfernsehen im Firmennetz soll nur an die Zuschauer gehen, aber nur einmal gesendet werden. Welche Zustellung passt?
+ipconfig|Du vermutest eine falsche IP-Adresse an deinem Windows-PC. Welchen Befehl tippst du zuerst?
+traceroute|Eine Webseite in Übersee ist langsam. Welcher Befehl listet alle Router auf dem Weg samt Zeiten auf?
+TCP/IP-Modell|Netzzugang, Internet, Transport, Anwendung: Zu welchem Modell gehören diese Schichten?
+@A08
+FTP|Ein Prüfer beanstandet, dass Zugangsdaten beim Dateiupload über Port 21 lesbar sind. Welches Protokoll läuft da?
+SFTP|Du ersetzt einen unsicheren Dateiupload und nutzt nun Port 22. Welches Protokoll ist das?
+POP3|Eine Mail erscheint am PC, aber nicht mehr am Handy, weil sie abgeholt wurde. Welches Protokoll ist eingestellt?
+SNMP|Du willst Toner, Temperatur und Ports aller Netzwerkgeräte zentral ablesen. Welches Protokoll fragt sie ab?
+LDAP|Die neue Software soll Konten aus dem Active Directory lesen. Welches Protokoll trägst du ein?
+Telnet|Ein alter Switch lässt sich nur über Port 23 fernsteuern. Welches unsichere Protokoll benutzt er?
+TLS|Der Browser zeigt ein Schlosssymbol. Welches Protokoll verschlüsselt die Verbindung?
+Domain|Bevor die Firma ins Internet geht, lässt sie ihren Wunschnamen bei DENIC eintragen. Was reserviert sie?
+Subdomain|Das Karriereportal soll unter jobs.firma.de laufen. Was legst du vor dem Firmennamen an?
+Top-Level-Domain|Eine Firma sichert sich ihren Namen mit .de, .com und .eu. Worin unterscheiden sich die Adressen?
+Browser|Eine Seite wird falsch angezeigt, nach dem Leeren des Zwischenspeichers stimmt alles. In welchem Programm hast du ihn geleert?
+Webserver|Apache und nginx liefern auf Anfrage HTML-Seiten aus. Welche Aufgabe hat so ein Rechner?
+Mailserver|Alle Postfächer sind nicht erreichbar, Webseiten gehen aber noch. Welcher Server ist wohl ausgefallen?
+Client-Server-Modell|Fällt der zentrale Rechner aus, kann niemand mehr arbeiten. Bei welchem Netzmodell ist das so?
+Peer-to-Peer|Drei Bürorechner teilen Ordner direkt untereinander, ganz ohne zentrale Verwaltung. Welches Modell ist das?
+VoIP|Nach dem Ausfall des Internets sind auch alle Telefone tot. Welche Technik nutzt die Firma?
+Jitter|Die mittlere Laufzeit ist gut, aber mal kommt ein Paket früh und mal spät. Welcher Messwert ist zu hoch?
+QoS|Sobald jemand große Dateien lädt, ruckeln Videokonferenzen. Welche Einstellung im Router hilft?
+Reverse Proxy|Besucher sollen die internen Webserver nie direkt erreichen. Was stellst du als Vermittler davor?
+CDN|Kunden in Australien warten lange auf Produktbilder vom Server in Frankfurt. Welches verteilte Netz verkürzt den Weg?
+@A09
+Schutzbedarf|Bevor du Maßnahmen planst, fragst du: Wie schlimm wäre es, wenn diese Daten bekannt würden? Was ermittelst du?
+Schwachstelle|Das Fenster zum Serverraum schließt nicht richtig. Was ist das offene Fenster in der Risikoanalyse?
+Bedrohung|Ein Hochwasser könnte den Keller mit den Servern treffen. Was ist das Hochwasser in der Risikoanalyse?
+Restrisiko|Die Geschäftsführung unterschreibt, dass sie die verbleibende Gefahr trägt. Was hat sie akzeptiert?
+Kumulationseffekt|Einzeln sind die Dienste unwichtig, aber zusammen auf einer Maschine steigt deren Schutzbedarf. Welcher Effekt ist das?
+Verteilungseffekt|Weil die Last auf viele Rechner aufgeteilt ist, braucht der einzelne weniger Schutz. Welcher Effekt ist das?
+BSI|Wer gibt in Deutschland das IT-Grundschutz-Kompendium heraus?
+ISMS|Sicherheit soll kein einmaliges Projekt sein, sondern laufend geplant, geprüft und verbessert werden. Was baust du auf?
+Passwort-Manager|Eine Kollegin nutzt überall dasselbe Kennwort, weil sie sich keine 40 merken kann. Was empfiehlst du?
+Einmalpasswort|Der Code aus der App ist nach einer halben Minute ungültig. Was macht ihn für Diebe fast wertlos?
+Biometrie|Welches Merkmal kannst du nicht vergessen, nach einem Diebstahl aber auch nicht einfach ändern?
+Token (Anmeldung)|Neben dem Wissen brauchst du zum Einloggen einen Gegenstand am Schlüsselbund. Welcher ist gemeint?
+IDS|Das System meldet nachts einen Angriff, der Verkehr läuft aber weiter. Welches System war es?
+IPS|Ein Fehlalarm hat echten Kundenverkehr automatisch gesperrt. Welches System greift so aktiv ein?
+SOC|Eine Firma mietet Fachleute, die ihre Systeme rund um die Uhr auf Angriffe beobachten. Was mietet sie?
+KRITIS|Fällt der Stromversorger aus, leidet die ganze Bevölkerung. Zu welcher besonders geschützten Gruppe zählt er?
+@A10
+Snapshot|Das Update der virtuellen Maschine geht schief, in Sekunden ist der alte Stand zurück. Was hattest du angelegt?
+Archivierung|Alte Verträge braucht im Alltag niemand, das Gesetz verlangt sie trotzdem noch jahrelang. Was tust du mit ihnen?
+Business Continuity|Nach dem Brand arbeitet das Team am nächsten Tag im Ausweichbüro weiter. Welche Vorsorge hat gegriffen?
+Business-Impact-Analyse|Du willst wissen, welcher Ausfall am schnellsten teuer wird und was zuerst wieder laufen muss. Was führst du durch?
+Malware|Ransomware und Keylogger sind zwei Beispiele. Wofür?
+Virus|Welches Schadprogramm braucht eine Wirtsdatei und jemanden, der sie startet?
+Wurm|Innerhalb einer Stunde sind alle PCs im Netz befallen, obwohl niemand etwas geöffnet hat. Was war es wohl?
+Trojaner|Das vermeintliche Rechnungsprogramm tut, was es soll, und spioniert nebenbei. Welche Schadsoftware ist das?
+Spyware|Ein Programm zerstört nichts und fordert kein Geld, es sammelt nur unbemerkt Daten. Was ist es?
+Keylogger|Trotz langem Kennwort wurde das Konto geknackt, denn jeder Tastendruck ging mit. Was war installiert?
+Adware|Welche lästige Software verdient ihr Geld mit ungefragten Anzeigen auf deinem Bildschirm?
+Rootkit|Der Virenscanner findet nichts, erst der Start von einem sauberen Stick zeigt den Befall. Was steckte im System?
+Botnetz|Dein PC ist gekapert und verschickt mit vielen anderen Spam, ohne dass du es merkst. Wozu gehört er?
+Credential Stuffing|Warum ist dasselbe Kennwort für mehrere Konten gefährlich? Welcher Angriff nutzt genau das aus?
+Spoofing|Auf dem Display steht die Nummer deiner Bank, am Telefon ist aber ein Betrüger. Welche Technik wurde benutzt?
+Spear-Phishing|Der Täter hat vorher das Profil der Buchhalterin gelesen und schreibt ihr passend. Welcher Angriff ist das?
+Smishing|„Ihr Konto wird gesperrt, tippen Sie hier“ kommt als Kurznachricht aufs Handy. Welcher Betrug ist das?
+Quishing|Welche Betrugsform umgeht Mailfilter, weil der schädliche Link in einem Bild zum Abscannen steckt?
+Zero-Day-Lücke|Alle Updates sind installiert, trotzdem gelingt der Angriff, denn niemand kannte den Fehler. Was wurde ausgenutzt?
+Virenscanner|Welches Programm braucht täglich neue Signaturen, damit es aktuelle Schädlinge erkennt?
+Sandbox|Du willst sehen, was eine unbekannte Datei tut, ohne den PC zu gefährden. Wo führst du sie aus?
+Honeypot|Die IT stellt absichtlich ein leicht angreifbares System auf und beobachtet, wer kommt. Was ist es?
+Positivliste|Auf dem Kassen-PC dürfen nur drei Programme laufen, alles andere ist verboten. Was pflegst du?
+Sperrliste|Welche Methode schützt schlecht vor neuen Gefahren, weil sie nur bekannte Einträge blockiert?
+Shoulder Surfing|Eine Blickschutzfolie am Notebook hilft unterwegs. Gegen welchen Angriff?
+Clean Desk|Der Reinigungsdienst könnte abends Kundenverträge lesen. Welche Regel verhindert das?
+Vereinzelungsanlage|Unbefugte schlüpfen hinter Kollegen mit durch die Tür. Welche bauliche Lösung hilft dagegen?
+Sniffer|In einem offenen WLAN liest jemand unverschlüsselte Passwörter mit. Welches Werkzeug nutzt er?
+Schwachstellenscanner|Jeden Montag bekommt die IT eine Liste aller Server mit fehlenden Updates. Welches Werkzeug erstellt sie?
+@A11
+DSGVO|Bei schweren Verstößen drohen bis zu 20 Millionen Euro oder 4 % des Jahresumsatzes. Nach welchen Regeln?
+BDSG|Die EU-Verordnung lässt den Staaten einige Punkte offen. Welches deutsche Gesetz regelt sie?
+Widerspruchsrecht|Ein Kunde schreibt: „Verwenden Sie meine Adresse nicht mehr für Werbung.“ Auf welches Recht beruft er sich?
+Einschränkung der Verarbeitung|Daten werden nicht gelöscht, sondern markiert und vorerst nicht mehr genutzt. Welches Recht wurde ausgeübt?
+Berechtigtes Interesse|Es gibt weder Vertrag noch Einwilligung. Welche Rechtsgrundlage verlangt eine Abwägung mit den Rechten der Betroffenen?
+Rechenschaftspflicht|Die Behörde fragt nach Belegen, und „Wir machen das schon richtig“ genügt nicht. Welcher Grundsatz gilt?
+Informationelle Selbstbestimmung|Jeder soll selbst entscheiden, wer was über ihn weiß. Welches Grundrecht drückt das aus?
+Angemessenheitsbeschluss|Daten sollen in die Schweiz, und zusätzliche Vertragsklauseln sind nicht nötig. Was macht das möglich?
+Profiling|Ein Onlinehändler errechnet, wer vermutlich bald umzieht. Wie nennt die DSGVO so eine automatische Auswertung?
+Tracking|Ein unsichtbares Bild in der Mail verrät, wann du sie geöffnet hast. Wie nennt man dieses Verfolgen?
+Datenschutzerklärung|Dein Kontaktformular ist fertig. Welchen Text verlinkst du, damit Nutzer wissen, was mit ihren Angaben passiert?
+@A12
+Algorithmus|Ein Kochrezept mit klaren Schritten und einem Ende ist ein gutes Beispiel. Wofür?
+Float|0,1 plus 0,2 ergibt im Programm 0,30000000000000004. Welcher Datentyp wurde benutzt?
+Char|Du speicherst nur „M“, „W“ oder „D“. Welcher Datentyp für ein einzelnes Symbol genügt?
+Operator|Was verbindet in „preis * menge“ die beiden Variablen?
+Zuweisung|In „x = x + 1“ steht kein mathematischer Vergleich. Was passiert hier mit dem neuen Wert?
+Rückgabewert|Eine Funktion rechnet richtig, aber der Aufrufer bekommt nichts zurück. Was fehlt?
+Kopfgesteuerte Schleife|„Solange Tickets offen sind, bearbeite eines“: Bei null Tickets passiert nichts. Welche Schleife ist das?
+Rekursion|Ein Programm durchsucht einen Ordner und ruft sich für jeden Unterordner selbst auf. Welche Technik nutzt es?
+Syntaxfehler|Welcher Fehler fällt schon auf, bevor das Programm überhaupt startet?
+Debugger|Das Ergebnis ist falsch, und du willst Zeile für Zeile zusehen. Womit gehst du vor?
+Kommentar (Code)|Ein Jahr später versteht niemand mehr, warum die Formel so aussieht. Was hätte im Quelltext geholfen?
+Byte|In welcher Einheit mit 256 möglichen Werten wird die Größe von Dateien angegeben?
+ASCII|Ein altes System kann weder ä noch ß darstellen. Welche Zeichentabelle nutzt es vermutlich?
+Unicode|Aus „Müller“ wird beim Import „MÃ¼ller“. Welchen gemeinsamen Zeichenstandard sollten beide Systeme verwenden?
+Festkommazahl|Bei 10.000 Buchungen fehlen am Ende 3 Cent, weil gerundet wurde. Welcher Zahlentyp vermeidet das?
+@A13
+UML|Entwicklerinnen aus drei Ländern verstehen dasselbe Klassenbild sofort. Welche gemeinsame Bildsprache nutzen sie?
+Sequenzdiagramm|Shop, Zahlungsdienst und Bank rufen sich gegenseitig auf. Welches Diagramm zeigt die zeitliche Reihenfolge?
+Zustandsdiagramm|Welches Diagramm klärt, ob ein stornierter Auftrag noch einmal auf „bezahlt“ wechseln darf?
+Assoziation|Kunde und Bestellung sind im Klassendiagramm mit einer einfachen Linie verbunden. Wie heißt diese Beziehung?
+Aggregation|Ein Diagramm zeigt eine leere Raute: Die Teile können auch ohne das Ganze leben. Welche Beziehung ist das?
+Komposition|Ein Diagramm zeigt eine gefüllte Raute: Räume gibt es nicht ohne ihr Gebäude. Welche Beziehung ist das?
+Polymorphie|Rechnung, Brief und Foto kennen alle „drucken“, jedes tut es auf seine Art. Welches Prinzip der Objektorientierung ist das?
+Konstruktor|Jedes neue Kundenobjekt soll sofort eine Nummer haben. In welcher Methode vergibst du sie?
+Quellcode|Du willst einen Programmfehler beheben, hast aber nur die fertige EXE-Datei. Was fehlt dir?
+Maschinencode|Was entsteht am Ende, wenn ein Compiler ein C-Programm vollständig übersetzt?
+Skriptsprache|Mit wenigen Zeilen benennst du 500 Dateien um, ein Interpreter führt sie sofort aus. Welche Art Sprache nutzt du?
+IDE|Beim Tippen schlägt dir das Programm Befehle vor und markiert Fehler rot. Womit schreibst du den Code?
+Bibliothek|Du brauchst nur eine fertige PDF-Funktion und entscheidest selbst, wann du sie aufrufst. Was bindest du ein?
+Framework|Ordnerstruktur, Anmeldung und Seitenaufruf sind schon vorgegeben, du füllst nur die Lücken. Womit arbeitest du?
+Repository|Eine neue Entwicklerin braucht den gesamten Projektstand mit allen früheren Versionen. Was klont sie?
+Merge|Zwei Leute änderten dieselbe Zeile, nun meldet Git einen Konflikt. Bei welchem Schritt passiert das?
+Pull Request|Nichts soll ungelesen in den Hauptzweig gelangen. Womit stellst du deine Änderung zur Prüfung?
+CI/CD|Fehler sollen Minuten nach dem Hochladen auffallen und nicht erst beim Kunden. Was richtest du ein?
+Refactoring|Der Kunde merkt nichts davon, aber der Code ist danach kürzer und verständlicher. Was wurde gemacht?
+Frontend|Der Knopf ist zu klein und falsch gefärbt. In welchem Teil der Webanwendung behebst du das?
+Backend|Preise dürfen nicht im Browser geprüft werden, weil man sie dort manipulieren kann. Wo gehört die Prüfung hin?
+JavaScript|HTML liefert den Inhalt und CSS das Aussehen. Welche Sprache sorgt im Browser für Verhalten?
+Low-Code|Die Entwickler sind ausgelastet, ein Urlaubsantrag soll trotzdem schnell digital werden. Welcher Baukastenansatz hilft?
+Standardsoftware|Schnell verfügbar und günstig, dafür muss sich der Betrieb an das Programm anpassen. Welche Softwareart ist das?
+Individualsoftware|Welche Softwareart passt genau zum eigenen Ablauf, ist aber teuer und dauert lange?
+Branchensoftware|Ein Friseurbetrieb sucht ein Programm mit Terminbuch und Farbrezepten von der Stange. Welche Softwareart ist das?
+Systemsoftware|Textprogramme brauchen eine Grundlage, die Speicher und Geräte verwaltet. Welche Softwareart leistet das?
+Customizing|Mandanten, Steuersätze und Formulare werden eingestellt, der Programmcode bleibt unverändert. Was passiert hier?
+Mockup|Farben, Logo und Schrift stimmen schon, klicken kann man noch nichts. Welche Entwurfsstufe liegt vor?
+Wireframe|Zuerst soll nur geklärt werden, wo Menü und Suchfeld sitzen, ohne Farben. Was zeichnest du?
+User Experience|Die App ist fehlerfrei, aber die Nutzer sind genervt und kommen nicht wieder. Was muss besser werden?
+Responsive Design|Auf dem Handy muss man seitlich scrollen, um alles zu lesen. Was fehlt der Webseite?
+Programmierparadigma|Eine Sprache beschreibt nur das Ergebnis, eine andere jeden Schritt. Worin unterscheiden sie sich?
+Objektorientierung|Klassen, Vererbung und Kapselung sind Merkmale welches Programmierstils?
+@A14
+Datenbank|Kundendaten liegen in zwölf Excel-Dateien, und niemand weiß, welche stimmt. Was ersetzt sie sinnvoll?
+DBMS|Welche Software sorgt dafür, dass 50 Personen gleichzeitig auf denselben Datenbestand zugreifen können?
+Relationale Datenbank|Kunden und Bestellungen stehen in eigenen Tabellen und sind über die Kundennummer verknüpft. Welche Datenbankart ist das?
+Zusammengesetzter Schlüssel|Ein Raum ist täglich mehrfach gebucht. Erst Raum, Tag und Uhrzeit bestimmen die Buchung. Was bilden die drei Felder?
+Künstlicher Schlüssel|Namen und Adressen ändern sich, deshalb vergibt das System selbst eine laufende Nummer. Was ist sie?
+Schlüsselkandidat|Zwei Felder kämen als Primärschlüssel infrage, eines wirst du auswählen. Was sind beide?
+Datenredundanz|Nach dem Umzug hat ein Kunde plötzlich zwei verschiedene Adressen im System. Welches Problem ist die Ursache?
+Standardwert|Wird nichts eingegeben, trägt die Datenbank automatisch die Menge 1 ein. Was hast du festgelegt?
+Tabellenkalkulation|Du willst drei Preisangebote vergleichen und die Summen automatisch berechnen. Welches Programm reicht?
+SVERWEIS|Zwei Listen sollen über die Kundennummer verbunden werden, ganz ohne Datenbank. Welche Excel-Funktion hilft?
+Zellbezug|Beim Kopieren der Formel wandert B1 nach B2, das Ergebnis wird falsch. Was hättest du mit Dollarzeichen festhalten sollen?
+Makro|Eine Excel-Datei aus einer fremden Mail will aktive Inhalte ausführen. Was könnte Schaden anrichten?
+@A15
+Kaufmotiv|„Warum möchten Sie das Gerät wechseln?“ Was willst du damit herausfinden, um passend zu beraten?
+Alternativfrage|Der Kunde kann sich nicht entscheiden, du bietest ihm zwei passende Möglichkeiten zur Wahl. Welche Frageart nutzt du?
+Rhetorische Frage|Du stellst im Vortrag eine Frage und sprichst sofort weiter, ohne auf Antwort zu warten. Welche Art war das?
+Sandwich-Methode|Der Preis soll nicht als letzter Eindruck hängen bleiben. Wie verpackst du ihn im Gespräch?
+Kundenabschluss|Der Kunde nickt und fragt schon nach dem Liefertermin. Welchen Schritt gehst du jetzt an?
+Leistungsverzeichnis|Fünf Angebote sollen Position für Position vergleichbar sein. Was gibst du allen Anbietern vor?
+MoSCoW-Methode|Das Budget reicht nicht für alle Wünsche. Mit welcher Methode trennst du Pflicht, Wunsch und „diesmal nicht“?
+Fragebogen|Die Befragten sollen anonym bleiben und die Antworten sich leicht auszählen lassen. Was setzt du ein?
+@B01
+Geschäftsprozess|Er hat einen Auslöser, mehrere Schritte und ein Ergebnis für den Kunden. Was wird hier beschrieben?
+Aufbauorganisation|Das Organigramm hängt im Flur. Welche Seite des Unternehmens zeigt es?
+Prozessorientierung|Jede Abteilung optimiert nur sich selbst, der Kunde wartet trotzdem. Welche Sichtweise fehlt?
+Interner Kunde|Auch Kolleginnen haben Erwartungen an deine Arbeit, weil sie damit weiterarbeiten. Als was solltest du sie sehen?
+Reifegrad|Vor der Digitalisierung willst du wissen, wie gut ein Ablauf schon beherrscht wird. Was bestimmst du?
+Business Process Management|Nicht einmalig, sondern ständig: erfassen, messen, verbessern. Welche Daueraufgabe rund um Abläufe ist das?
+Business Process Reengineering|Statt das Formular zu kürzen, schafft die Firma den ganzen Ablauf ab und beginnt neu. Welcher radikale Ansatz ist das?
+SIPOC|Zu Beginn eines Verbesserungsprojekts willst du auf einer Seite klären, wer liefert und wer das Ergebnis bekommt. Was erstellst du?
+Prozesssteckbrief|Eine neue Kollegin fragt, wer für die Reklamation zuständig ist und woran Erfolg gemessen wird. Welches Blatt gibst du ihr?
+@B02
+Automatisierungspotenzial|Seltene Einzelfälle mit viel Ermessen lohnen sich nicht, häufige Routine dagegen schon. Was hast du bewertet?
+Rüstzeit|Große Lose lohnen sich, weil die Vorbereitung der Maschine nur einmal anfällt. Welche Zeit wird gespart?
+Transportzeit|Statt der Hauspost gehen Akten nun digital weiter. Welche Zeit fällt fast ganz weg?
+Schwachstellenanalyse|Warum dauert der Ablauf so lange, und wo passieren Fehler? Wie heißt die Untersuchung des Istzustands?
+Lean Management|Welche Denkweise aus der Autoindustrie will Verschwendung dauerhaft vermeiden?
+Dunkelverarbeitung|85 % der Anträge laufen komplett maschinell durch, nur der Rest landet bei Menschen. Wie heißt diese Verarbeitung?
+Gemba|Statt Berichte zu lesen, geht die Chefin in die Halle und sieht selbst hin. Welcher japanische Begriff passt?
+@B03
+BPMN|Ein Prozessmodell soll gut lesbar sein und sich direkt in einer Workflow-Software ausführen lassen. Welche Notation wählst du?
+Benutzeraufgabe|Im Modell trägt die Aufgabe ein kleines Personensymbol, sie wird mit Software erledigt. Welcher Typ ist das?
+Serviceaufgabe|Im Modell trägt die Aufgabe ein Zahnrad, ein System erledigt sie allein. Welcher Typ ist das?
+Manuelle Aufgabe|Im Modell trägt die Aufgabe ein Handsymbol, keine Software ist beteiligt. Welcher Typ ist das?
+Skriptaufgabe|Die Workflow-Engine ruft keinen fremden Dienst auf, sie arbeitet selbst ein paar Codezeilen ab. Welcher Aufgabentyp ist das?
+Zwischenereignis|Ein Kreis mit doppeltem Rand steht mitten im BPMN-Modell. Was bedeutet er?
+Nachrichtenereignis|Der Ablauf geht erst weiter, wenn die Antwort des Lieferanten da ist. Welches BPMN-Ereignis modelliert das?
+Fehlerereignis|Der Bonitätsdienst stürzt ab, und der Prozess soll dann einen Ersatzweg nehmen. Was klebst du an die Aufgabe?
+Ereignisbasiertes Gateway|Nicht Daten entscheiden über den Weg, sondern was zuerst eintritt. Welches Gateway passt dazu?
+Unterprozess|Das Modell wird zu groß, also fasst du fünf Schritte in einem Kasten zusammen. Was entsteht?
+Datenspeicher|Zwei Prozesse greifen auf denselben dauerhaften Kundenbestand zu. Mit welchem Zylindersymbol zeigst du ihn?
+Textannotation|Du willst einen Hinweis ins Modell schreiben, der den Ablauf nicht verändert. Was nutzt du?
+Kollaborationsdiagramm|Du willst zeigen, wie zwei Firmen über gestrichelte Pfeile zusammenarbeiten. Welches Diagramm zeichnest du?
+Token (BPMN)|Am parallelen Gateway verdoppelt sich die gedachte Spielmarke, später verschmilzt sie wieder. Wie nennt man sie?
+@B04
+CMS|Texte und Bilder der Homepage sollen vom Design getrennt gepflegt werden. Welches System führst du ein?
+PIM|Im Shop steht eine andere Farbe als im Katalog, weil Artikeltexte doppelt gepflegt werden. Welches System hilft?
+MES|Das ERP plant die Woche, aber wer sagt der Maschine, was sie jetzt tun soll? Welches System schließt die Lücke?
+PLM|Welche Konstruktionsversion steckt in dem Gerät von 2019? Welches System kennt alle Stände eines Produkts?
+Kassensystem|Es scannt Artikel, druckt Bons und braucht eine technische Sicherheitseinrichtung. Was ist es?
+XRechnung|Du öffnest die Rechnungsdatei und siehst nur Code, kein lesbares Blatt. Welcher Standard ist das wohl?
+ZUGFeRD|Kunden wollen die Rechnung ansehen, die Software will sie automatisch einlesen. Welches Format kann beides?
+Qualifizierte elektronische Signatur|Ein Vertrag verlangt gesetzlich Schriftform, du willst ihn digital schließen. Was brauchst du?
+Eingescannte Unterschrift|Jeder könnte sie aus einem PDF herauskopieren und woanders einfügen. Welche Art der Unterzeichnung ist so unsicher?
+Revisionssicherheit|Ein Prüfer will sicher sein, dass alte Rechnungen nie nachträglich verändert wurden. Was muss das Archiv bieten?
+E-Procurement|Statt Fax und Zettel läuft der gesamte Einkauf über ein Onlinesystem. Wie heißt diese Form der Beschaffung?
+Middleware|Fünf Programme sollen nicht jedes mit jedem verbunden werden. Welche Software stellst du als Vermittler dazwischen?
+Microservice|Suche, Warenkorb und Bezahlung laufen als eigene kleine Programme. Wie heißt eines davon?
+Monolith|Suche, Warenkorb und Bezahlung stecken in einem einzigen großen Programm. Wie heißt diese Bauweise?
+Intranet|Der Speiseplan und die Urlaubsregeln gehen Außenstehende nichts an. Wo veröffentlichst du sie?
+Extranet|Ein Händler darf in eurem Netz nur seine Lieferdaten einsehen. Welchen geschützten Bereich nutzt er?
+Wiki|Wissen steckt nur in den Köpfen, jeder soll es einfach aufschreiben und verbessern können. Was setzt du auf?
+Digitaler Posteingang|Seit der Umstellung liegt Post schon um acht Uhr am Bildschirm, auch im Homeoffice. Was wurde eingeführt?
+eIDAS|Worauf stützt sich, dass du dich mit deinem Personalausweis auch bei Behörden anderer EU-Staaten online ausweisen kannst?
+@B05
+Qualitätsplanung|Noch läuft keine Maschine. Du bestimmst Merkmale, Grenzwerte und Prüfungen. Welche Phase ist das?
+Qualitätslenkung|Eine Messung weicht ab, du greifst sofort ein und korrigierst den Ablauf. Welche Aufgabe erfüllst du?
+TQM|Nicht nur die Prüfabteilung, sondern vom Azubi bis zur Chefin achten alle auf Qualität. Welche Philosophie ist das?
+EFQM-Modell|Ein Betrieb will sich um einen europäischen Qualitätspreis bewerben. Nach welchem Modell richtet er sich?
+Kaizen|Jede Woche eine winzige Verbesserung statt einmal ein großer Umbau. Welche Denkweise ist das?
+5S|In der Werkstatt sucht jeder ständig Werkzeug. Welche Methode bringt mit fünf Schritten Ordnung an den Platz?
+8D-Report|Ein Kunde will Sofortmaßnahme, Ursache und dauerhafte Abhilfe schriftlich. Welches Dokument aus acht Teilen lieferst du?
+Fehlersammelkarte|Bevor du Ursachen suchst, willst du nur zählen, welcher Mangel wie oft vorkommt. Was legst du an den Platz?
+Qualitätsregelkarte|Die Werte liegen noch in der Toleranz, steigen aber seit sieben Messungen. Welches Werkzeug zeigt das früh?
+Poka Yoke|Das Formular lässt sich erst absenden, wenn die Postleitzahl fünf Ziffern hat. Welches Prinzip steckt dahinter?
+Qualitätszirkel|Die besten Ideen haben oft die Leute an der Maschine. In welcher Runde sammeln sie regelmäßig Lösungen?
+Akkreditierung|Wer prüft eigentlich die Prüfer? Wie heißt die amtliche Bestätigung, dass eine Prüfstelle fachlich geeignet ist?
+Selbstbewertung|Vor dem teuren Audit klärt ihr im eigenen Haus, wie gut ihr die Kriterien erfüllt. Was macht ihr?
+Beschwerdemanagement|Ein verärgerter Kunde wird schnell zufriedengestellt und kauft danach wieder. Welcher Bereich hat gut gearbeitet?
+Acht-Stufen-Modell|Führungskoalition bilden, Vision entwickeln, kurzfristige Erfolge zeigen: Aus welchem Modell stammen diese Schritte?
+Veränderungskurve|Das Team ist nach der neuen Software erst entsetzt, dann wütend, später zufrieden. Welches Modell beschreibt diesen Verlauf?
+Messsystemanalyse|Drei Personen messen dasselbe Teil und erhalten drei Ergebnisse. Welche Prüfung hätte das vorher gezeigt?
+@B06
+CREATE TABLE|Die Datenbank ist leer. Welcher Befehl kommt, bevor du den ersten Datensatz einfügen kannst?
+ALTER TABLE|Ein Feld ist mit 20 Zeichen zu kurz, die Daten sollen aber bleiben. Welcher Befehl ändert den Aufbau?
+DROP TABLE|Nach diesem Befehl meldet jede Abfrage, dass es die Tabelle nicht gibt. Welcher war es?
+DDL|Welcher Teil von SQL beschreibt den Aufbau der Datenbank, nicht ihren Inhalt?
+DML|Welcher Teil von SQL ändert die Zeilen, lässt den Aufbau der Tabellen aber unberührt?
+DCL|Welcher Teil von SQL regelt, wer was darf?
+TCL|Welcher Teil von SQL bestimmt, ob eine Folge von Änderungen gilt oder zurückgenommen wird?
+GRANT|Die neue Kollegin bekommt „Zugriff verweigert“, obwohl ihr Konto existiert. Welcher Befehl fehlt noch?
+REVOKE|Ein Mitarbeiter wechselt die Abteilung und soll Gehälter nicht mehr sehen. Welcher Befehl passt?
+Unterabfrage|Du suchst Artikel, die teurer sind als der Durchschnitt. Der Durchschnitt wird in derselben Anweisung vorher ermittelt. Wodurch?
+View|Eine komplizierte Abfrage brauchst du jeden Tag. Als was speicherst du sie, um sie wie eine Tabelle zu nutzen?
+Trigger|Niemand ruft es auf, es läuft von selbst nach jedem INSERT. Was ist es?
+Stored Procedure|Der Monatsabschluss besteht aus zehn Befehlen, die du mit CALL auf einmal startest. Was hast du angelegt?
+Aggregatfunktion|Du willst keine Liste, sondern nur eine Summe oder einen Durchschnitt. Welche Art Funktion brauchst du?
+AND und OR|Die Abfrage liefert zu viele Treffer, weil eine Bedingung genügt, statt dass beide gelten. Was hast du verwechselt?
+@B07
+RIGHT JOIN|Statt „A LEFT JOIN B“ schreibst du „B … A“ und bekommst dasselbe Ergebnis. Welcher Verbund gehört in die Lücke?
+FULL JOIN|Kunden ohne Auftrag und Aufträge ohne Kunden sollen beide auffallen. Welcher Verbund zeigt alles?
+Self Join|Eine Tabelle taucht in der Abfrage zweimal auf, einmal als „a“ und einmal als „b“. Wie heißt das?
+UNION|Alte und neue Kunden stehen in zwei Tabellen mit gleichen Spalten. Womit entsteht eine Liste ohne Doppelte?
+IN (SQL)|Du willst alle Bestellungen mit Status „offen“, „bezahlt“ oder „verpackt“. Welcher Operator prüft gegen mehrere Werte?
+Platzhalter (SQL)|Du kennst nur den Anfang des Namens. Was setzt du bei LIKE für den unbekannten Rest ein?
+NULL|Die Abfrage „telefon = ''“ findet nichts, obwohl Nummern fehlen. Welcher besondere Wert steht dort?
+ROUND|Der Durchschnittspreis erscheint mit acht Nachkommastellen. Welche Funktion macht ihn lesbar?
+CAP-Theorem|Rechenzentrum A und B sind getrennt: lieber antworten oder lieber richtig antworten? Welcher Satz beschreibt diese Wahl?
+@B08
+Objektivität|Das Ergebnis hängt davon ab, wer misst. Welches Gütekriterium fehlt?
+Datenanreicherung|Eure Kundenliste ist dünn, also kaufst du Branche und Firmengröße dazu. Was machst du mit den Daten?
+Data Governance|Jeder benennt Kunden anders, und keiner darf es entscheiden. Welches Regelwerk fehlt dem Betrieb?
+Data Owner|Wer entscheidet, ob die Marketingabteilung Zugriff auf Kundendaten bekommt?
+Data Steward|Jemand findet täglich Dubletten und korrigiert sie, entscheidet aber nicht über Zugriffe. Welche Rolle ist das?
+Stammdatenmanagement|Drei Systeme kennen drei Schreibweisen desselben Lieferanten. Welche Daueraufgabe beseitigt das?
+Strukturierte Daten|Welche Daten passen ohne Umwege in eine SQL-Tabelle?
+Halbstrukturierte Daten|XML und JSON liegen zwischen Freitext und Tabelle. Zu welcher Art Daten zählen sie?
+Data Mart|Das große Warenlager der Daten ist für die Abteilung zu unübersichtlich. Welche kleine, fachliche Auswahl bekommt sie?
+OLAP|Die Leitung stellt wechselnde Fragen an Millionen alter Verkäufe. Welche Verarbeitung ist dafür gebaut?
+OLTP|Jede Bestellung muss sofort sicher gespeichert sein, lange Auswertungen sind unwichtig. Welche Verarbeitung ist das?
+Open Data|Ein Entwickler baut eine App aus Wetterdaten des Staates, ohne zu fragen oder zu zahlen. Was nutzt er?
+Datensilo|Der Kundendienst weiß nichts von der offenen Rechnung, weil nur die Buchhaltung sie sieht. Welches Problem ist das?
+Datenkatalog|Analysten verbringen die halbe Zeit damit, die richtige Tabelle zu finden. Welches Nachschlagewerk fehlt?
+Datenlebenszyklus|Von welcher Betrachtung leitest du ab, wann Bewerbungsunterlagen gelöscht werden müssen?
+@B09
+SOAP|Ein altes Banksystem liefert Antworten mit Envelope, Header und Body. Welches Protokoll spricht es?
+PUT|Schickst du dieselbe Änderung zweimal, bleibt das Ergebnis gleich, weil der ganze Datensatz ersetzt wird. Welche Methode ist das?
+DELETE (HTTP)|Die Schnittstelle antwortet mit 204, danach gibt es den Datensatz nicht mehr. Welche Methode hast du gesendet?
+Webhook|Statt alle fünf Minuten zu fragen, ob es etwas Neues gibt, lässt du dich benachrichtigen. Was richtest du ein?
+API-Schlüssel|Er stand versehentlich im öffentlichen Quellcode, nun nutzen Fremde euren Dienst. Was musst du austauschen?
+OAuth|„Mit einem anderen Konto anmelden“: Welches Verfahren gibt der App nur ein Zugriffstoken statt deines Kennworts?
+Zeichensatz|Beim CSV-Export wählst du UTF-8, damit Umlaute richtig ankommen. Welche Einstellung ist das?
+Wohlgeformtheit|Der Parser bricht ab, weil sich zwei Tags überkreuzen. Was fehlt der XML-Datei?
+XML-Schema|Die Datei ist korrekt geklammert, aber ein Pflichtfeld fehlt. Wogegen musst du sie prüfen, um das zu merken?
+Parser|„Unerwartetes Zeichen in Zeile 3“: Welcher Programmteil meldet das beim Einlesen?
+YAML|Ein falsches Leerzeichen am Zeilenanfang macht die Konfiguration ungültig. Welches Format ist so empfindlich?
+Echtzeitverarbeitung|Eine Betrugsprüfung muss vor der Zahlung fertig sein, nicht erst in der Nacht. Welche Verarbeitung brauchst du?
+Web Scraping|Die Seite bietet keine Schnittstelle, also liest dein Programm den HTML-Code aus. Wie heißt das?
+Datenquelle|Der Bericht ist falsch, obwohl jede Formel stimmt. Wo könnte der Fehler noch liegen, ganz am Anfang der Kette?
+Archivierung (Daten)|Das Projekt ist seit Jahren beendet, die Messwerte sollen trotzdem lesbar bleiben. Was planst du?
+Komprimierung|Der Anhang ist mit 40 MB zu groß, als ZIP hat er 9 MB. Was wurde gemacht?
+@B10
+Standardabweichung|Der Durchschnitt ist gleich, aber einmal liegen alle Werte eng beieinander. Welche Kennzahl in derselben Einheit zeigt es?
+Varianz|Die Abweichungen vom Mittelwert werden quadriert und gemittelt. Was kommt heraus?
+Quartil|75 % der Gehälter liegen unter 4.200 €. Welche Art Lagewert ist diese Grenze?
+Boxplot|Du willst die Lieferzeiten von sechs Lieferanten mit Ausreißern nebeneinander vergleichen. Welches Diagramm ist am besten?
+Histogramm|Wie verteilen sich 500 Bestellwerte auf die Bereiche 0–50, 50–100 und 100–150 €? Welches Diagramm zeigt es?
+Streudiagramm|Die Punkte bilden eine Wolke, die nach rechts oben zieht. In welchem Diagramm siehst du das?
+Heatmap|Auf der Webseite zeigen rote Flächen, wohin Besucher am häufigsten klicken. Welche Darstellung ist das?
+Infografik|Die Kundschaft soll das Thema in zehn Sekunden verstehen, mit Bildern statt Tabellen. Was gestaltest du?
+Absolute Häufigkeit|„30 %“ klingt viel, es waren aber nur drei Leute. Welche Angabe hast du dir ergänzend geben lassen?
+Trend|Du blendest kurze Ausschläge aus und achtest nur auf die langfristige Richtung. Wonach suchst du?
+Zeitreihe|Welche Art von Daten brauchst du, um ein Liniendiagramm mit Monaten auf der x-Achse zu zeichnen?
+Indexzahl|Preise von Milch und Strom lassen sich schlecht vergleichen. Welche Zahl setzt beide im Startjahr auf 100?
+Skalenniveau|Ein Kollege berechnet den Mittelwert von Postleitzahlen, das ist Unsinn. Was hat er nicht beachtet?
+Deskriptive Analyse|Der Monatsbericht zeigt nur, wie viel verkauft wurde. Welche Analyseart ist das?
+Diagnostische Analyse|Der Umsatz brach im Mai ein, du suchst nach Gründen in den Daten. Welche Analyseart nutzt du?
+Prädiktive Analyse|Aus alten Verkäufen schätzt ein Modell die Nachfrage im Dezember. Welche Analyseart ist das?
+Präskriptive Analyse|Das System schlägt vor, 200 Stück nachzubestellen und den Preis zu senken. Welche Analyseart geht so weit?
+Roll-up|Der Bericht ist zu detailliert, du gehst von Filialen auf Regionen hoch. Wie heißt dieser Schritt?
+Data Storytelling|Zwanzig Diagramme haben niemanden überzeugt. Womit führst du die Leitung durch die Zahlen bis zur Entscheidung?
+Stetige Daten|Körpergröße lässt sich beliebig genau messen. Zu welchen Daten gehört sie?
+Diskrete Daten|Die Anzahl der Kinder ist 0, 1, 2 oder 3. Zu welchen Daten gehört sie?
+@B11
+Kundenbeziehung|Premiumkunden bekommen einen festen Ansprechpartner, alle anderen ein Hilfeforum. Welches Canvas-Feld füllst du aus?
+Schlüsselaktivität|Was muss ein Lieferdienst jeden Tag selbst tun, damit sein Modell funktioniert? In welches Canvas-Feld gehört es?
+Flatrate|Vielnutzer lieben das Modell, Wenignutzer zahlen drauf. Um welches Preismodell geht es?
+Werbefinanzierung|Die Nutzer zahlen mit Aufmerksamkeit statt mit Geld. Welches Erlösmodell ist das?
+Affiliate-Marketing|Du zahlst nur, wenn ein Partner dir über seine Webseite wirklich einen Käufer bringt. Welches Modell ist das?
+In-App-Kauf|Eltern wundern sich über 50 € auf der Handyrechnung für virtuelle Münzen. Wodurch entstanden sie?
+Dropshipping|Ein Onlinehändler hat kein eigenes Lager und fasst die Ware nie an. Welches Modell nutzt er?
+Mass Customization|Das Müsli wird nach deinen Wünschen gemischt und kostet trotzdem kaum mehr. Welches Konzept macht das möglich?
+Sharing Economy|Eine Bohrmaschine wird im Schnitt nur Minuten genutzt, also verleiht man sie per App. Zu welcher Wirtschaftsform gehört das?
+Franchising|Schnell viele Filialen eröffnen, aber mit dem Geld selbstständiger Partner. Welches Modell wählt die Kette?
+Servitization|Statt Triebwerke zu kaufen, zahlt die Fluglinie pro Flugstunde, der Hersteller wartet sie. Wie heißt der Trend?
+Skaleneffekt|1.000 Flyer kosten 100 €, 10.000 Flyer nur 300 €. Welcher Vorteil zeigt sich?
+Lock-in-Effekt|Drucker und Patronen passen nur vom selben Hersteller zusammen. Welcher Effekt bindet die Kunden?
+Zweiseitiger Markt|Ohne Vermieter keine Gäste, ohne Gäste keine Vermieter. Welche Marktform hat eine Buchungsplattform?
+Kontaktpunkt|Die Hotline ist unfreundlich, das trübt den guten Eindruck aus dem Shop. An welcher Stelle hakt es?
+Business Case|Die Leitung fragt: Lohnt sich die Einführung überhaupt? Welche Unterlage beantwortet das?
+Businessplan|Was schreibst du, bevor du ein Unternehmen gründest, um Idee, Markt und Finanzierung zu ordnen?
+Digitales Ökosystem|Uhr, Handy, Musikdienst und Apps fremder Anbieter funktionieren nur zusammen richtig gut. Was hat die Firma aufgebaut?
+Datenmonetarisierung|Ein Landmaschinenhersteller verkauft Bodenwerte, die seine Traktoren nebenbei messen. Was betreibt er?
+@B12
+Neuronales Netz|Welches Modell ist grob dem Gehirn nachempfunden und lernt über Gewichte zwischen Knoten?
+Deep Learning|Für Bilderkennung braucht das System riesige Datenmengen und viele verborgene Schichten. Welche Methode ist das?
+Generative KI|Diese KI sortiert nicht nur, sie schafft neue Texte, Bilder und Musik. Welche Art ist gemeint?
+Sprachmodell|Das System sagt Wort für Wort voraus, was am wahrscheinlichsten folgt. Was ist es?
+KI-Agent|Es antwortet nicht nur, sondern erledigt Aufgaben in mehreren Programmen selbstständig. Was setzt du ein?
+Unüberwachtes Lernen|Du hast tausend Datensätze, aber keine einzige richtige Antwort dazu. Welche Lernform kommt infrage?
+Bestärkendes Lernen|Ein Schachprogramm spielt millionenfach gegen sich selbst, Siege werden belohnt. Welche Lernform ist das?
+Clustering|Das Ergebnis sind fünf Gruppen, die Namen dafür musst du selbst finden. Welches Verfahren lief?
+Erklärbare KI|„Der Computer hat es so entschieden“ reicht dem Kunden nicht. Welche Art von KI brauchst du?
+Smart Contract|Geht die Ware ein, wird die Zahlung ohne Bank und Notar automatisch ausgelöst. Was steckt in der Blockchain?
+Virtual Reality|Die echte Umgebung ist komplett ausgeblendet, du siehst nur die simulierte. Welche Technik ist das?
+Lean Startup|Lieber nach zwei Wochen echte Kunden fragen als zwei Jahre heimlich entwickeln. Welcher Ansatz ist das?
+Proof of Concept|Kann die Kamera den Barcode im dunklen Lager überhaupt lesen? Womit klärst du genau diese eine Frage?
+Brainstorming|Kritik ist verboten, Menge geht vor Güte. Bei welcher Kreativitätstechnik gelten diese Regeln?
+Mindmap|Du willst deine Gedanken zum Referat bunt und verzweigt auf ein Blatt bringen. Was zeichnest du?
+6-3-5-Methode|Im Team reden immer dieselben zwei. Bei welcher Technik schreibt jeder still Ideen auf und reicht das Blatt weiter?
+Morphologischer Kasten|Form, Material, Antrieb: Aus jeder Zeile wählst du eine Möglichkeit und verbindest sie. Welche Technik ist das?
+Open Innovation|Ein Hersteller schreibt online einen Wettbewerb für Produktideen aus, jeder darf mitmachen. Wie heißt das Prinzip?
+Digitale Reife|Bevor ihr eine Roadmap plant, fragt ihr: Wie weit sind wir überhaupt schon? Was messt ihr?
+@B13
+Marktanalyse|Du machst sozusagen ein Foto des Marktes an einem Stichtag. Welche Form der Marktforschung ist das?
+Marktbeobachtung|Du drehst sozusagen einen Film statt eines Fotos, um Veränderungen am Markt zu sehen. Was betreibst du?
+Marktprognose|Wie viele E-Bikes werden wohl 2030 verkauft? Welche Form der Marktforschung liefert die Schätzung?
+Vollerhebung|Welche Befragung hat keinen Stichprobenfehler, ist bei vielen Kunden aber zu teuer?
+Teilerhebung|Alle zu fragen wäre zu teuer, deshalb genügt eine gute Auswahl. Welche Art der Befragung machst du?
+Fokusgruppe|Du willst Meinungen und Gefühle im Gespräch erleben, nicht nur Kreuzchen zählen. Welche Methode wählst du?
+Conjoint-Analyse|Was ist Kunden mehr wert: längerer Akku oder besseres Display? Welche Methode ermittelt das aus Kaufentscheidungen?
+Käufermarkt|Wer hat die stärkere Verhandlungsposition, wenn Lager überquellen? Wie heißt so eine Marktlage?
+Verkäufermarkt|In der Stadt bewerben sich 200 Leute auf eine Wohnung. Welche Marktlage herrscht?
+Marktnische|Die Großen ignorieren eine kleine Kundengruppe, genau dort steigt ihr ein. Was habt ihr gefunden?
+Marktführer|Wettbewerber orientieren sich an seinen Preisen, denn er hat den größten Anteil. Wer ist gemeint?
+Demografische Merkmale|Geschlecht, Beruf und Familienstand stehen im Fragebogen. Welche Art von Merkmalen fragst du ab?
+Psychografische Merkmale|Zwei gleich alte Kunden mit gleichem Einkommen kaufen völlig anders, einer liebt Abenteuer. Welche Merkmale erklären das?
+@B14
+Absprungrate|Die Anzeige verspricht Rabatt, die Seite zeigt ihn nicht, und alle klicken weg. Welche Kennzahl schießt hoch?
+Retargeting|Du sahst gestern Schuhe an, heute begegnen sie dir auf der Nachrichtenseite. Welche Werbeform ist das?
+Content-Marketing|Ein Baumarkt dreht Videos zum Fliesenlegen, Werbung kommt kaum vor. Welche Strategie verfolgt er?
+Influencer-Marketing|Junge Leute glauben eher einem Gesicht, dem sie täglich folgen, als einem Plakat. Welche Werbeform nutzt das?
+Newsletter|Er braucht eine bestätigte Anmeldung und einen Link zum Abmelden. Welches Werbemittel ist das?
+Öffentlichkeitsarbeit|Nach einer Panne informiert die Firma offen die Zeitungen, um Vertrauen zurückzugewinnen. Was betreibt sie?
+Verkaufsförderung|„Drei zum Preis von zwei, nur bis Samstag!“ Zu welchem Instrument gehört die Aktion?
+Sponsoring|Geld gegen Logo auf dem Stadtfest: Wie heißt dieses Geschäft auf Gegenseitigkeit?
+Corporate Identity|Das neue Logo ist schön, aber der Service passt nicht dazu. Was muss die Firma als Ganzes stimmig machen?
+Lead|Auf der Messe gibt dir jemand seine Karte und bittet um Rückruf. Was notiert der Vertrieb?
+Kaltakquise|Bei Privatpersonen ist sie am Telefon ohne Einwilligung verboten. Welche Art der Kundengewinnung?
+After-Sales-Service|Der Kunde hat längst bezahlt, trotzdem hilfst du bei der Einrichtung. Welche Leistung ist das?
+Handelsvertreter|Er ist sein eigener Chef, bekommt Provision und verkauft im Namen einer anderen Firma. Wer ist das?
+Reisender|Er bekommt Gehalt, hat Urlaub und muss Weisungen der Firma befolgen. Welcher Verkäufer ist gemeint?
+Omnichannel|Der Verkäufer im Laden sieht deinen Online-Warenkorb und hilft dort weiter. Welches Vertriebskonzept ist das?
+Multichannel|Den Gutschein aus der App nimmt die Filiale nicht an, obwohl es dieselbe Firma ist. Welches Konzept liegt vor?
+E-Commerce|Ein Buchladen verkauft nun rund um die Uhr per Warenkorb und PayPal. In welchen Bereich ist er eingestiegen?
+C2C|Auf einem Onlineflohmarkt handeln nur Privatleute miteinander. Welche Abkürzung beschreibt das?
+B2G|Der Auftrag läuft über eine öffentliche Ausschreibung des Landes. Welche Geschäftsbeziehung entsteht?
+Abschöpfungsstrategie|Fans zahlen am ersten Tag fast jeden Preis, alle anderen warten. Welche Preisstrategie nutzt das aus?
+Penetrationsstrategie|Der Neuling nimmt anfangs Verluste in Kauf, um Marktanteile zu erobern. Welche Preisstrategie fährt er?
+Psychologischer Preis|Kunden lesen die 19 und übersehen die 99 Cent. Welcher Trick steckt im Preisschild?
+Dynamische Preise|Das Hotel kostet zur Messe das Doppelte und am Tag danach wieder normal. Welche Preisgestaltung ist das?
+Produktbündelung|Ein Ladenhüter verkauft sich plötzlich, seit er im Paket mit dem Bestseller liegt. Was hast du eingesetzt?
+Sortimentspolitik|Wie viele Warengruppen führst du, und wie viele Varianten je Gruppe? Welcher Bereich entscheidet das?
+Kundenbindung|Einen Stammkunden zu halten ist billiger, als einen neuen zu gewinnen. Worin investierst du also?
+Kundenrückgewinnung|„Wir vermissen dich!“ steht in der Mail nach einem Jahr Funkstille. Wozu dient sie?
+UWG|Ein Händler wirbt mit einem erfundenen Testsieg, der Mitbewerber mahnt ihn ab. Worauf beruft er sich?
+Social-Media-Marketing|Kunden fragen in Kommentaren nach, der Betrieb antwortet öffentlich. In welcher Werbeform passiert das?
+Marketing-Automation|Zum Geburtstag bekommt jeder Kunde pünktlich eine Mail, ohne dass jemand daran denkt. Was macht das möglich?
+Beziehungsmarketing|Lieber zehn Jahre Vertrauen als ein schneller Abschluss heute. Welche Ausrichtung beschreibt das?
+Point of Sale|Die meisten Spontankäufe entscheiden sich direkt am Regal oder an der Kasse. Welchen Ort meint man damit?
+@B15
+PESTEL-Analyse|Vor dem Eintritt in ein neues Land prüfst du Gesetze, Klima, Technik und Kaufkraft. Welche Umfeldanalyse nutzt du?
+Five-Forces-Modell|Wie hart ist der Wettbewerb in einer Branche, und wer hat dort Macht? Welches Modell untersucht das?
+Ansoff-Matrix|Neues Produkt oder neues Land? Welches Schema ordnet deine Möglichkeiten zu wachsen?
+Kostenführerschaft|Große Mengen, wenig Auswahl, schlanke Läden: Auf welche Strategie nach Porter deutet das?
+Differenzierungsstrategie|Kunden zahlen gern mehr, weil es nichts Vergleichbares gibt. Welche Strategie nach Porter gelingt hier?
+Nischenstrategie|Statt aller Kunden bedient ihr nur Zahnarztpraxen, die aber besser als jeder andere. Welche Strategie ist das?
+Vision|Welches Leitbild beschreibt ein fernes Wunschziel, das Mitarbeitende begeistern soll?
+Mission|„Warum gibt es uns, und für wen arbeiten wir heute?“ Was beantwortet diese Fragen?
+Digitalstrategie|Jede Abteilung kauft eigene Tools, nichts passt zusammen. Welcher übergeordnete Plan fehlt?
+OKR|„Kunden lieben unseren Support“, gemessen an Wartezeit, Bewertung und Lösungsquote. Welche Zielmethode ist das?
+CSR|Bäume pflanzen, Praktika für Geflüchtete, faire Löhne über das Gesetz hinaus: Unter welche Abkürzung fällt das?
+ESG|Ein Fonds nimmt nur Firmen auf, die bei Klima, Arbeitsbedingungen und Führung gut abschneiden. Welche Kriterien nutzt er?
+Greenwashing|Das Blatt auf der Verpackung ist grün, das Produkt ist es nicht. Welche Täuschung ist das?
+Lieferkettengesetz|Beim Zulieferer in Übersee arbeiten Kinder, und die deutsche Firma muss handeln. Woraus folgt die Pflicht?
+Ökobilanz|Ist Papier wirklich besser als Plastik? Welche Untersuchung vergleicht den ganzen Lebensweg?
+PUE|Je näher der Wert an 1 liegt, desto weniger Strom geht für Kühlung drauf. Welche Kennzahl ist das?
+Digitale Spaltung|Die Oma kann ihre Fahrkarte nicht mehr am Schalter kaufen und hat kein Smartphone. Wovon ist sie betroffen?
+Digitale Souveränität|Offene Standards und ein eigener Betrieb sollen verhindern, dass andere über eure Systeme bestimmen. Was strebt ihr an?
+Digitaler Produktpass|Die Werkstatt scannt den Akku und erfährt, wie er zerlegt wird. Was wurde abgerufen?
+@C01
+Bedarfsermittlung|Es wurden 50 Bildschirme gekauft, 20 stehen unbenutzt im Keller. Welcher Schritt war schlampig?
+Lieferantenauswahl|Drei Angebote sind geprüft und bewertet, nun fällt die Entscheidung. Welcher Schritt im Einkauf ist das?
+Freizeichnungsklausel|Der Händler will nicht an sein Angebot gebunden sein. Was schreibt er dazu?
+Rahmenvertrag|Ihr braucht das ganze Jahr Papier, wollt aber nicht jedes Mal neu verhandeln. Was schließt ihr ab?
+Kauf auf Probe|Der Vertrag gilt erst endgültig, wenn dir die Ware gefällt. Welche Kaufart ist das?
+Terminkauf|Der Lieferant ist zu spät, du musst ihm in der Regel erst eine Nachfrist setzen. Welche Kaufart mit Lieferfrist liegt vor?
+Ratenkauf|Am Ende kostet das Sofa 60 € mehr, dafür verteilt sich die Zahlung auf ein Jahr. Welche Kaufart ist das?
+Vorkasse|Für den Verkäufer am sichersten, für den Käufer am riskantesten: Welche Zahlungsbedingung ist gemeint?
+Rechnungskauf|Welche Zahlungsart mögen Kunden besonders, weil sie die Ware vorher ansehen können?
+SEPA-Lastschrift|Du hast ein Mandat unterschrieben und kannst eine Abbuchung acht Wochen lang zurückholen. Welche Zahlungsart ist das?
+Incoterms|Verkäufer in China und Käuferin in Bremen brauchen eine gemeinsame Kurzregel zu Transportkosten. Worauf greifen sie zurück?
+Erfüllungsort|Wo muss der Verkäufer die Ware bereitstellen, damit er seine Pflicht getan hat? Wie heißt dieser Ort?
+Gerichtsstand|Zwei Firmen streiten, eine sitzt in Kiel und eine in Ulm. Welche Klausel klärt, wo verhandelt wird?
+Insourcing|Der externe Dienstleister war teuer und langsam, jetzt macht ihr es wieder selbst. Wie heißt der Schritt?
+Nearshoring|Auslagern ja, aber mit gleicher Zeitzone und kurzer Anreise. Welche Form passt?
+Offshoring|Sehr niedrige Löhne, dafür sechs Stunden Zeitverschiebung. Welche Form der Auslagerung ist das?
+Kreditor|Auf wessen Konto buchst du die Eingangsrechnung für neues Büromaterial?
+Debitor|Auf wessen Konto buchst du eine Ausgangsrechnung, die noch nicht bezahlt ist?
+Gefahrübergang|Das Paket ist verschwunden, wer muss jetzt zahlen? Welchen Zeitpunkt musst du dafür kennen?
+@C02
+Vorwärtskalkulation|Einkaufspreis, Kosten, Gewinn, Steuer: Du rechnest von oben nach unten. Welche Rechnung ist das?
+Handlungskosten|Der Laden muss beheizt und das Personal bezahlt werden, auch wenn niemand kauft. Welcher Zuschlag deckt das?
+Treuerabatt|Nicht die Menge zählt, sondern dass ihr schon ewig Kunde seid. Welchen Nachlass bekommt ihr?
+Naturalrabatt|Der Preis bleibt gleich, aber es liegt mehr Ware im Paket. Welcher Nachlass ist das?
+Sonderrabatt|Der Lieferant räumt sein Lager und gewährt nur diese Woche 15 %. Welcher Nachlass ist das?
+Skontofrist|Du überweist einen Tag zu spät und darfst die 2 % nicht mehr abziehen. Was hast du verpasst?
+Reverse Charge|Nicht der Verkäufer, sondern der Käufer führt die Umsatzsteuer ans Finanzamt ab. Wie heißt das Verfahren?
+Mehrquellenbeschaffung|Ein Lieferant brennt ab, bei euch läuft trotzdem alles weiter. Welche Einkaufsstrategie hat sich ausgezahlt?
+Global Sourcing|Günstige Preise und große Auswahl, aber lange Transporte und Zollrisiken. Welche Strategie ist das?
+Local Sourcing|Kurze Wege, schnelle Lieferung, oft höhere Preise: Welche Einkaufsstrategie ist gemeint?
+@C03
+Bestellkosten|Wer selten und viel bestellt, spart genau diese Kosten. Welche sind es?
+Lagerkosten|Wer oft und wenig bestellt, spart genau diese Kosten. Welche sind es?
+Fehlmengenkosten|Der Kunde kauft bei der Konkurrenz, weil euer Regal leer war. Wie heißt dieser Verlust?
+Lieferbereitschaftsgrad|Kunden ärgern sich über „derzeit nicht verfügbar“. Welche Kennzahl ist zu niedrig?
+Bestellpunktverfahren|Der Verbrauch schwankt stark, und der Bestand löst die Bestellung aus, nicht der Kalender. Welches Verfahren ist das?
+Bestellrhythmusverfahren|Der Lieferant kommt nur alle zwei Wochen, deshalb bestellst du nach Kalender. Welches Verfahren nutzt du?
+LIFO|Im engen Regal kommst du nur an die vorderste, neueste Kiste. In welcher Reihenfolge wird entnommen?
+Chaotische Lagerung|Fällt die Lagersoftware aus, findet niemand mehr etwas, dafür wird jeder Platz genutzt. Welches System ist das?
+Festplatzsystem|Neue Leute finden sich sofort zurecht, aber viele Fächer stehen halb leer. Welches Lagersystem ist das?
+Konsignationslager|Du bezahlst die Schrauben erst, wenn du sie aus dem Regal in deiner Halle nimmst. Welches Lager ist das?
+Schwund|Diebstahl, Bruch und Verderb sind typische Ursachen. Wofür?
+Stichtagsinventur|Am 31. Dezember bleibt der Laden zu, alle zählen. Welche Inventurart ist so aufwendig?
+Verlegte Inventur|Zum Jahreswechsel ist zu viel los, also zählt ihr im Januar und rechnet zurück. Welche Inventurart ist das?
+Just in Sequence|Pünktlich reicht nicht, auch die Abfolge muss stimmen: erst rot, dann blau, dann rot. Welches Lieferkonzept ist das?
+@C04
+Natürliche Person|Als was handelt eine Einzelunternehmerin rechtlich, wenn sie mit ihrem Privatvermögen haftet?
+Juristische Person|Auch Vereine und Aktiengesellschaften haben eigene Rechte, obwohl sie keine Menschen sind. Was sind sie?
+Eigentum|Du leihst dein Rad einem Freund, es bleibt aber rechtlich deins. Was behältst du daran?
+Vertragsfreiheit|Der Händler darf einen Kunden ablehnen, und beide dürfen den Preis frei aushandeln. Welcher Grundsatz erlaubt das?
+Verpflichtungsgeschäft|Bestellt und bestätigt ist, geliefert und bezahlt noch nicht. Welches Rechtsgeschäft liegt schon vor?
+Erfüllungsgeschäft|Erst jetzt wechselt das Handy den Eigentümer, der Vertrag stand schon gestern. Welches Geschäft passiert jetzt?
+Nichtigkeit|Ein Fünfjähriger „kauft“ ein Auto. Was gilt für diese Willenserklärung?
+Vollmacht|Du holst für deine Chefin ein Paket ab, der Bote verlangt einen Nachweis. Was zeigst du ihm?
+Fernabsatzvertrag|Der Kunde bestellt telefonisch und darf deshalb 14 Tage lang widerrufen. Welche Vertragsart liegt vor?
+Sachmangel|Statt der zugesagten 512 GB sind nur 256 GB eingebaut. Was für ein Mangel ist das?
+Rechtsmangel|Du kaufst Software, doch der Verkäufer hatte gar keine Rechte daran. Was für ein Mangel ist das?
+Minderung|Der Schrank hat einen Kratzer, die Nachbesserung scheiterte. Du willst ihn behalten, aber günstiger. Was verlangst du?
+Rücktritt|Der Vertrag wird rückgängig gemacht, beide geben zurück, was sie bekommen haben. Welches Recht wurde genutzt?
+Schadensersatz|Wegen des kaputten Servers musstest du für 900 € ein Ersatzgerät mieten. Was forderst du vom Lieferanten?
+Kulanz|„Eigentlich sind wir nicht verpflichtet, aber wir helfen Ihnen gern.“ Wie nennt man dieses Entgegenkommen?
+Produkthaftung|Ein Akku explodiert und verletzt jemanden, der ihn nicht einmal gekauft hat. Welche Haftung trifft den Hersteller?
+Schlechtleistung|Pünktlich, vollständig, aber kaputt. Welche Störung des Kaufvertrags beschreibt das?
+Vertragsstrafe|Der Lieferant soll einen Anreiz haben, pünktlich zu sein, ohne dass ihr einen Schaden beweisen müsst. Was vereinbart ihr?
+Pachtvertrag|Der Bauer nutzt das Feld eines anderen und verkauft die Ernte. Welchen Vertrag hat er?
+Leihvertrag|Umgangssprachlich „leiht“ man Autos gegen Geld. Bei welchem Vertrag ist die Überlassung wirklich kostenlos?
+Darlehensvertrag|Du bekommst Geld und musst später genauso viel zurückgeben, meist plus Zinsen. Was unterschreibst du?
+Servicevertrag|Ihr habt kein IT-Personal, wollt aber monatlich feste Betreuung. Was schließt ihr mit dem Systemhaus ab?
+Geheimhaltungsvereinbarung|Ihr zeigt einem möglichen Partner einen unveröffentlichten Prototyp. Was unterschreibt ihr vorher beide?
+Eingetragenes Design|Nicht die Technik, sondern das Aussehen des Stuhls ist neu. Welches Schutzrecht meldest du an?
+Zweiseitiger Handelskauf|Verkäufer und Käufer sind beide Kaufleute und schließen den Vertrag für ihr Geschäft. Welche Art Kauf ist das?
+Verbrauchsgüterkauf|Ein Unternehmen verkauft an eine Privatperson, die besonders geschützt ist. Welche Art Kauf ist das?
+Geschäftsgeheimnis|Ein Mitarbeiter nimmt die Kundenkalkulation zur Konkurrenz mit. Was hat er verraten?
+Holschuld|Der Laden hat seine Pflicht erfüllt, sobald die Ware zur Abholung bereitliegt. Welche Schuld ist das?
+Bringschuld|„Lieferung frei Haus, Risiko trägt der Händler bis zur Tür.“ Welche Schuld wurde vereinbart?
+Öffentliches Recht|Das Bauamt lehnt deinen Antrag ab. In welchem Rechtsgebiet stehen sich Amt und Bürger gegenüber?
+Privatrecht|Du streitest mit deiner Vermieterin über die Kaution. Welches Rechtsgebiet gilt?
+@C05
+GoB|Ein fremder Fachmann soll sich in angemessener Zeit in den Büchern zurechtfinden. Welche Regeln verlangen das?
+Kontenrahmen|Eine Steuerberaterin findet sich in fast jedem Betrieb sofort zurecht, weil alle dieselbe Vorlage nutzen. Welche?
+Kontenplan|Ihr legt ein eigenes Konto „Hosting“ an, das es im Muster nicht gibt. Wo ergänzt ihr es?
+T-Konto|Im Unterricht zeichnest du ein Kreuz aus zwei Strichen und trägst Buchungen ein. Was hast du gezeichnet?
+Soll|Die Kasse nimmt zu. Auf welcher Seite des aktiven Bestandskontos buchst du?
+Haben|Du bezahlst per Bank, der Kontostand sinkt. Auf welcher Seite des Bankkontos buchst du?
+Bestandskonto|Sein Wert vom 31. Dezember geht am 1. Januar unverändert ins neue Jahr über. Welche Kontoart ist das?
+Erfolgskonto|Es startet jedes Jahr bei null und verändert über den Gewinn das Eigenkapital. Welche Kontoart ist das?
+Ertrag|Ihr vermietet einen ungenutzten Büroraum. Als was buchst du die Miete, die ihr bekommt?
+Grundbuch|Was wurde am 14. März alles gebucht? Wo schaust du nach?
+Hauptbuch|Welche Beträge stehen auf dem Konto Büromaterial? Wo schaust du nach?
+Kassenbuch|Am Abend zählst du das Bargeld und vergleichst es mit den Eintragungen. Womit?
+Einnahmenüberschussrechnung|Ein Fotograf mit wenig Umsatz muss keine doppelte Buchführung machen. Womit ermittelt er den Gewinn?
+Passivtausch|Nur auf der rechten Bilanzseite ändert sich etwas: Ein Posten sinkt, ein anderer steigt. Welcher Fall ist das?
+Bilanzverlängerung|Du nimmst ein Darlehen auf, das Geld liegt nun auf dem Bankkonto. Was passiert mit der Bilanz?
+Rücklage|Sie gehört den Eigentümern und ist für schlechte Zeiten gedacht, nicht für eine bestimmte Schuld. Was ist es?
+Jahresabschluss|Was müssen viele Kapitalgesellschaften im Unternehmensregister offenlegen, damit Banken und Partner hineinsehen können?
+Anhang (Abschluss)|Nach welcher Methode wurde abgeschrieben? Wo erklärt eine GmbH das in ihrem Abschluss?
+Lagebericht|Die Bilanz zeigt die Vergangenheit. Wo beschreibt der Konzern auch die erwartete Entwicklung?
+Niederstwertprinzip|Kaufleute sollen ihr Vermögen lieber zu niedrig als zu hoch ansetzen. Welche Regel für Vorräte folgt daraus?
+Internes Rechnungswesen|Es gibt kaum gesetzliche Vorschriften, denn die Zahlen dienen nur der eigenen Planung. Welcher Bereich ist das?
+Storno|Du hast 540 € statt 450 € gebucht. Welche Gegenbuchung machst du, bevor du neu buchst?
+Nebenbuch|Das Konto „Forderungen“ zeigt nur eine Summe. Wo siehst du, wie viel Firma Krause davon schuldet?
+Kontierung|Die Praktikantin soll die Belege vorbereiten, damit du sie nur noch eintippen musst. Was macht sie?
+Eigenbeleg|Der Kassenbon ist verloren, die Ausgabe war aber betrieblich. Was hilft ausnahmsweise?
+Eröffnungsbilanz|Was erstellt eine Gründerin am ersten Tag ihres Unternehmens über Vermögen und Kapital?
+Schlussbilanz|Aus welcher Übersicht übernimmst du am 1. Januar alle Bestände unverändert?
+@C06
+Kostenartenrechnung|Womit beginnt die Kostenrechnung, bevor Kosten auf Abteilungen und Produkte verteilt werden?
+Kostenträgerrechnung|Welche Stufe liefert dir die Grundlage für den Preis eines einzelnen Produkts?
+Vollkostenrechnung|Ein Produkt sieht nur deshalb schlecht aus, weil es viel Verwaltung mittragen muss. Welche Rechnung wurde benutzt?
+Teilkostenrechnung|Soll der Zusatzauftrag angenommen werden, obwohl er nicht alle Kosten deckt? Welche Rechnung hilft?
+Sprungfixe Kosten|Ab dem 21. Mitarbeiter braucht ihr eine weitere Etage. Wie heißen Kosten, die so stufenweise steigen?
+Kalkulatorische Kosten|Für das eigene Gebäude zahlt ihr keine Miete, setzt sie aber trotzdem an. Welche Kosten sind das?
+Neutraler Aufwand|Ein Sturmschaden soll den Preis eurer Produkte nicht verfälschen. Was für ein Aufwand ist er?
+Grundkosten|Aufwand und Kosten sind hier genau dasselbe, etwa beim Materialverbrauch. Wie heißt dieser Teil der Kosten?
+Istkosten|Welche Kosten kennst du erst sicher, wenn der Monat vorbei ist?
+Normalkosten|Zufällige Preissprünge sollen die Kalkulation nicht stören, daher nimmst du Durchschnitte. Welche Kosten sind das?
+Plankosten|Welche Kosten dienen als Messlatte und stehen schon vor Beginn des Zeitraums fest?
+Plankostenrechnung|War der Preis höher oder der Verbrauch? Welche Rechnung trennt Preis- und Verbrauchsabweichung?
+Kuppelkalkulation|Beim Sägen von Brettern fallen zwangsläufig Späne an, die ebenfalls verkauft werden. Welche Kalkulation passt?
+Kostenunterdeckung|Die Zuschlagssätze waren zu niedrig, am Ende blieben Gemeinkosten übrig. Was ist entstanden?
+Betriebsergebnis|Ein Lottogewinn der Firma zählt nicht mit. Welches Ergebnis zeigt nur den Erfolg des Kerngeschäfts?
+Profitcenter|Die Leiterin der Sparte wird am erzielten Gewinn gemessen. Als was wird ihre Sparte geführt?
+Cost-Center|Der Leiter der Personalabteilung wird nur daran gemessen, ob er sein Budget einhält. Als was wird sie geführt?
+Interne Leistungsverrechnung|Seit jeder Druckauftrag die eigene Abteilung etwas kostet, wird weniger gedruckt. Was wurde eingeführt?
+@C07
+Eigenfinanzierung|Der Geldgeber haftet mit und bekommt keine festen Zinsen, sondern Anteil am Gewinn. Welche Finanzierung ist das?
+Fremdfinanzierung|Der Geldgeber hat kein Mitspracherecht, will aber pünktlich Zinsen und Tilgung. Welche Finanzierung ist das?
+Beteiligungsfinanzierung|Eine AG gibt neue Aktien aus. Welche Form der Finanzierung nutzt sie?
+Nominalzins|Mit welchem Satz wird die reine Zinszahlung berechnet, bevor Nebenkosten dazukommen?
+Disagio|Der Zinssatz ist niedriger, dafür behält die Bank gleich zu Beginn einen Teil ein. Wie heißt der Abzug?
+Bonität|Ein neuer Kunde bestellt für 30.000 € auf Rechnung. Was prüfst du bei einer Auskunftei?
+Grundschuld|Der Kredit ist längst abbezahlt, der Eintrag im Grundbuch besteht aber weiter. Welche Sicherheit ist das?
+Hypothek|Ist der Kredit getilgt, erlischt auch diese Sicherheit am Haus. Welche ist es?
+Risikokapital|Keine Sicherheiten, keine Gewinne, nur eine gute Idee: Welches Geld kommt für das Startup infrage?
+Fördermittel|Welches Geld musst du meist beantragen, bevor das Projekt startet, und oft nicht zurückzahlen?
+Operating Leasing|Ihr wollt alle zwei Jahre neue Geräte und kein Risiko beim Wiederverkauf. Welche Vertragsform passt?
+Gewinnvergleichsrechnung|Die teurere Anlage bringt auch bessere, teurer verkäufliche Ware. Warum reicht der Kostenvergleich nicht, was nimmst du?
+Interner Zinsfuß|Die Investition verzinst sich mit 9 %, das ist mehr als der geforderte Satz. Welche Kennzahl hast du berechnet?
+CAPEX|Welche Ausgaben stehen danach als Anlagevermögen in der Bilanz und werden abgeschrieben?
+OPEX|Wer vom eigenen Server in die Cloud wechselt, verschiebt Ausgaben. Welche nehmen zu?
+Ersatzinvestition|Die Menge bleibt gleich, nur das alte Auto ist nicht mehr zu retten. Welche Investition ist das?
+Erweiterungsinvestition|Aufträge müssen abgelehnt werden, weil die Kapazität fehlt. Welche Investition hilft?
+Rationalisierungsinvestition|Gleiche Menge, weniger Aufwand: Mit welcher Investition senkt ihr die Stückkosten?
+Umschuldung|Die Zinsen sind stark gefallen, dein Vertrag ist kündbar. Was prüfst du?
+Nutzungsdauer|Durch welche Zahl teilst du die Anschaffungskosten, um linear abzuschreiben?
+Liquiditätsplan|Im August zahlen kaum Kunden, die Löhne werden trotzdem fällig. Wo siehst du die Lücke vorher?
+Kapitalbedarf|Wie viel Geld musst du insgesamt auftreiben, bevor das Geschäft läuft? Welche Größe ist gefragt?
+Desinvestition|Ein nicht mehr benötigter Lkw wird verkauft, das Geld fließt zurück. Wie heißt der Vorgang?
+@C08
+Vertreterprovision|Je teurer verkauft wird, desto mehr verdient der Vermittler. Welchen Posten musst du im Preis berücksichtigen?
+Verkaufspreis je Stück|Du teilst den Gesamterlös durch die Menge. Welchen Wert erhältst du?
+Maschinenstundensatz|Ein Auftrag belegt die Fräse drei Stunden. Mit welchem Wert malnimmst du?
+Vorkalkulation|Der Kunde will heute wissen, was der Umbau kosten wird. Welche Kalkulation machst du?
+Nachkalkulation|Haben wir an dem Auftrag wirklich verdient? Welche Kalkulation beantwortet das?
+Mischkalkulation|Der Drucker ist spottbillig, die Patronen sind teuer. Welche Preisüberlegung steckt dahinter?
+Reingewinn|Was bleibt der Händlerin wirklich übrig, nachdem auch Miete, Löhne und Steuern bezahlt sind?
+Rohgewinn|Einkauf und Verkauf sind verrechnet, Miete und Löhne noch nicht. Wie heißt der Zwischenwert?
+Wareneinsatz|Du bewertest die verkauften Artikel mit ihrem Bezugspreis. Welchen Wert erhältst du?
+Preisangabenverordnung|Ein Laden wirbt mit „ab 99 € zzgl. MwSt.“ bei Privatkunden. Wogegen verstößt er?
+@C09
+Controlling|Der Kapitän gibt den Kurs vor, wer liefert ihm laufend Position und Abweichung? Welche Betriebsfunktion ist das im Bild?
+Reporting|Entscheider wollen keine Rohdaten, sondern regelmäßig aufbereitete Zahlen. Wer liefert sie, welche Aufgabe ist das?
+Fremdkapitalquote|Welcher Prozentsatz zeigt, wie stark eine Firma von ihren Gläubigern abhängt, gemessen am Gesamtkapital?
+Verschuldungsgrad|Du teilst Schulden durch eigenes Kapital. Welche Kennzahl erhältst du?
+EBITDA|Zwei Firmen schreiben unterschiedlich ab, du willst ihr laufendes Geschäft trotzdem vergleichen. Welche Kennzahl hilft?
+Working Capital|Reicht das kurzfristige Vermögen, um die kurzfristigen Schulden zu decken, und was bleibt übrig? Welche Größe zeigt das?
+Krankenquote|In einer Abteilung fallen doppelt so viele Tage aus wie sonst. Welche Kennzahl ist auffällig?
+Spätindikator|Wenn er sich verschlechtert, ist das Problem längst passiert. Welche Art Kennzahl ist das?
+Zeitvergleich|War es dieses Jahr besser als letztes? Welche Vergleichsart brauchst du?
+Branchenvergleich|3 % Gewinn klingt wenig, die Konkurrenz schafft aber nur 2 %. Welche Vergleichsart hilft hier?
+Rolling Forecast|Ihr blickt immer zwölf Monate voraus, egal welcher Monat gerade ist. Welche Planungsform ist das?
+@C10
+RAID 10|Schnell und sicher, aber die Hälfte der Kapazität geht verloren, mindestens vier Platten. Welches Level ist das?
+Hot Spare|Nachts fällt eine Platte aus, die Wiederherstellung startet ohne Techniker. Was war schon eingebaut?
+Hot Swap|Der Techniker zieht das Netzteil im laufenden Betrieb heraus. Was muss der Server unterstützen?
+SAN|Für den Server sehen die entfernten Platten aus wie eingebaute. Welches Speichernetz macht das möglich?
+DAS (Speicher)|Einfach und billig, aber andere Server kommen nur über diesen einen Rechner an die Daten. Welche Speicherart ist das?
+Hochverfügbarkeit|99,99 % im Vertrag, doppelte Netzteile, zweiter Standort. Welches Ziel verfolgt das?
+Cluster|Ein Knoten fällt aus, die anderen übernehmen seine Arbeit. In welchem Verbund läuft der Dienst?
+Single Point of Failure|Zwei Server, zwei Leitungen, aber nur ein Netzteil für alles. Was ist das Netzteil?
+MTBF|Je höher der Wert in Stunden, desto zuverlässiger das Gerät. Welche Kennzahl ist gemeint?
+Snapshot (VM)|Er ersetzt keine Datensicherung, bringt die virtuelle Maschine aber in Sekunden auf den alten Stand. Was ist es?
+Live-Migration|Du musst den Host warten, die Nutzer sollen nichts merken. Was machst du mit den laufenden VMs?
+Orchestrierung|Bei viel Andrang sollen automatisch mehr Container starten. Was übernimmt das für dich?
+Vertikale Skalierung|Irgendwann ist die größte Maschine erreicht, mehr geht nicht. Welche Art der Skalierung hat diese Grenze?
+Horizontale Skalierung|Am Black Friday schaltet ihr zehn gleiche Server zu und danach wieder ab. Welche Art der Skalierung ist das?
+CMDB|Du willst Server 7 abschalten. Wo siehst du, welche Dienste dann betroffen sind?
+Asset Management|Wie viele Notebooks haben wir, und wann läuft ihre Garantie ab? Welche Aufgabe hält das aktuell?
+Infrastruktur als Code|Die Testumgebung soll jederzeit identisch neu entstehen, ohne Klickerei. Welcher Ansatz hilft?
+SQL-Injection|Prepared Statements schützen davor, dass Eingaben als Datenbankbefehl laufen. Welchen Angriff verhindern sie?
+Cross-Site-Scripting|Eingaben werden vor der Anzeige maskiert, damit kein fremdes JavaScript im Browser läuft. Wogegen hilft das?
+@D01
+Projektmanagement|Ein Umzug mit 80 Leuten, festem Termin und Budget klappt nicht nebenbei. Welche Disziplin brauchst du?
+Projektportfolio|Zwei Vorhaben brauchen dieselben Leute, eines muss warten. Auf welcher Ebene wird das entschieden?
+Lenkungsausschuss|Das Projekt braucht 20.000 € mehr, die Projektleiterin darf das nicht allein entscheiden. Wen fragt sie?
+Projektteam|Wer setzt die geplanten Aufgaben tatsächlich um?
+Einflussprojektorganisation|Die Projektleiterin hat Verantwortung, aber keine Macht und muss überzeugen. In welcher Organisationsform steckt sie?
+Risikoregister|„Lieferant fällt aus, mittel wahrscheinlich, Ersatz suchen“: Wo trägst du das ein?
+Schadenshöhe|Mit welcher Größe malnimmst du die Eintrittswahrscheinlichkeit, um den Risikowert zu erhalten?
+Projekthandbuch|Ein neues Mitglied fragt, wie Dateien heißen und wer Änderungen freigibt. Wo steht es?
+Projektabschluss|Das Ergebnis ist übergeben, jetzt sammelt ihr Erfahrungen und feiert. In welcher Phase seid ihr?
+Abschlussbericht|Zwei Jahre später plant jemand etwas Ähnliches. Welches Dokument zeigt schnell, wie es damals ausging?
+Teamphasen|Streit in der dritten Woche ist normal und geht vorbei. Welches Modell beruhigt die Leiterin?
+Forming|Alle tasten sich ab, niemand widerspricht. In welcher Phase braucht das Team besonders viel Orientierung?
+Norming|Aus „ich“ wird „wir“, Rollen und Umgangsformen stehen fest. Welche Teamphase ist erreicht?
+Performing|Die Leitung kann sich zurückziehen, es läuft von allein. Welche Teamphase ist erreicht?
+Zeitmanagement|Am Abend ist die Hälfte liegen geblieben, weil dich jede Mail abgelenkt hat. Woran solltest du arbeiten?
+Pareto-Prinzip|Zwei von zehn Kunden bringen fast den ganzen Umsatz. Welche Faustregel zeigt sich?
+ALPEN-Methode|Welche Tagesplanung rät, nur etwa 60 % der Zeit zu verplanen und abends zu prüfen, was fertig ist?
+Pomodoro-Technik|Ein Küchenwecker in Tomatenform gab ihr den Namen. Welche Lernmethode ist das?
+@D02
+Vorgang|Im Gantt-Diagramm ist er ein Balken, im Netzplan ein Kasten. Was ist es?
+Vorgangsliste|Nummer, Tätigkeit, Dauer, Vorgänger: Wo stehen diese vier Spalten?
+Vorwärtsrechnung|Wann kann das Projekt frühestens fertig sein? Welche Rechnung im Netzplan liefert das?
+Rückwärtsrechnung|Wann muss ein Schritt spätestens beginnen, damit das Ende hält? Welche Rechnung im Netzplan liefert das?
+Anordnungsbeziehung|Der Pfeil zwischen „Streichen“ und „Möbel stellen“ sagt: Ende zuerst, dann Anfang. Was stellt er dar?
+Ressourcenplan|Alle Termine passen, aber der einzige Techniker müsste an zwei Orten sein. Welcher Plan fehlte?
+Expertenschätzung|Niemand soll sich von der Meinung der Chefin beeinflussen lassen, daher antworten Fachleute getrennt. Welche Methode ist das?
+Analogieschätzung|„Der letzte Umzug dauerte sechs Wochen, dieser ist etwas größer.“ Wie schätzt du hier?
+Planning Poker|Einer zeigt die 3, eine die 13, darüber wird jetzt geredet. Welche Schätzmethode ist das?
+Fast Tracking|Kein Euro mehr, aber höheres Risiko: Du überlappst Entwurf und Umsetzung. Welche Verkürzung ist das?
+Top-down-Planung|Vom Großen ins Kleine: Welche Planung ist schnell, aber oft ungenau, weil das Team nicht gefragt wird?
+Bottom-up-Planung|Vom Kleinen ins Große: Welche Planung ist genauer, kostet aber viel Zeit?
+@D03
+Spiralmodell|Großprojekt, viel Unsicherheit: In jeder Schleife gibt es Ziel, Risikoanalyse, Bau und Bewertung. Welches Modell ist das?
+Hybrides Vorgehen|Der Auftraggeber will feste Meilensteine, das Team will flexibel arbeiten. Was verbindet beides?
+Sprint Planning|Montag, 9 Uhr, ein neuer Zyklus beginnt: Was ist das Ziel, und welche Einträge nehmen wir? Welcher Termin ist das?
+Inkrement|Nach jedem Sprint kommt ein nutzbares Stück Produkt dazu. Wie heißt es?
+Developer (Scrum)|Auch Testerinnen und Designer gehören in Scrum zu dieser Verantwortung. Welche ist gemeint?
+Epic|Sie steht grob ganz unten in der Liste und wird später in viele User Stories zerlegt. Was ist es?
+Story Points|Doppelt so schwierig, aber niemand sagt „zwei Tage“. In welcher Einheit schätzt das Team?
+Backlog Refinement|Im Planning ist jede Anforderung unklar, und alles dauert ewig. Was hätte das Team vorher tun sollen?
+Impediment|Der Scrum Master telefoniert, damit die Testserver endlich freigeschaltet werden. Was räumt er aus dem Weg?
+Agiles Manifest|Vier Leitsätze und zwölf Prinzipien: Welches Dokument begründete die moderne Art der Softwareentwicklung?
+Extreme Programming|Tests zuerst, ständige Integration, zu zweit am Code: Zu welchem Vorgehen gehören diese Praktiken?
+Pair Programming|Zwei Gehälter für eine Tastatur, dafür weniger Fehler und geteiltes Wissen. Welche Praktik ist das?
+Kanban-Board|Auf einen Blick siehst du, dass sich in der Spalte „Test“ alles staut. Worauf schaust du?
+Pull-Prinzip|Niemand bekommt Arbeit auf den Tisch geschoben. Nach welchem Prinzip kommt sie ins Team?
+Timebox|Nicht „bis wir fertig sind“, sondern „genau eine Stunde“. Womit begrenzt du das Treffen?
+DevOps|Früher warf man fertigen Code über den Zaun, und der Betrieb musste sehen, wie er klarkommt. Welche Kultur ändert das?
+@D04
+Testprotokoll|Der Kunde behauptet, der Export sei nie geprüft worden. Womit beweist du das Gegenteil?
+Testumgebung|Sie ist eine Kopie des echten Systems mit erfundenen Daten. Was ist gemeint?
+Produktivsystem|Ein Fehler dort kostet sofort Geld, deshalb wird hier nie ausprobiert. Welches System ist das?
+Smoke-Test|Fünf Minuten reichen: Startet es, lässt es sich öffnen, kann man sich anmelden? Welcher Test ist das?
+Stresstest|Was passiert bei zehnmal so vielen Nutzern wie erwartet, und erholt sich das System danach? Welcher Test zeigt das?
+Statischer Test|Ein Werkzeug findet ungenutzte Variablen, ohne eine einzige Zeile auszuführen. Welche Testart ist das?
+Dynamischer Test|Welche Testart findet Fehler, die sich erst zur Laufzeit zeigen?
+Code Review|Vier Augen sehen mehr, und das Wissen verteilt sich im Team. Welche Prüfung ist gemeint?
+Testautomatisierung|Bei jeder Änderung dieselben 200 Klicks von Hand, das macht niemand lange. Was schafft Abhilfe?
+Testgetriebene Entwicklung|Rot, grün, aufräumen: Welches Vorgehen arbeitet in diesem Takt?
+Alpha-Test|Noch dürfen keine Kunden heran, Kolleginnen aus dem Vertrieb spielen Nutzer. Welcher Test läuft?
+Beta-Test|Freiwillige benutzen die App daheim auf ihren eigenen Handys und melden Fehler. Welcher Test läuft?
+Fehlerklasse|Ein Tippfehler und ein Datenverlust sollen nicht gleich dringend behandelt werden. Was ordnest du ihnen zu?
+Verifikation|Alle Punkte der Spezifikation sind erfüllt. Ob der Kunde glücklich ist, weißt du noch nicht. Was hast du durchgeführt?
+Validierung (Test)|Das Programm entspricht genau der Vorgabe, hilft dem Kunden aber nicht. Welche Prüfung hätte das gezeigt?
+Release|Neue Funktionen werden gesammelt und unter einer Nummer herausgegeben. Was entsteht?
+Go-live|Um Mitternacht wird umgeschaltet, ab dann zählt jede Bestellung echt. Welcher Zeitpunkt ist das?
+Hypercare|Das Projektteam bleibt nach dem Start noch erreichbar und löst Probleme sofort. Welche Phase ist das?
+Parallelbetrieb|Sicher, aber doppelte Arbeit, weil alles in zwei Systeme eingegeben wird. Welche Einführungsart ist das?
+End-to-End-Test|Jedes Modul funktioniert für sich, trotzdem kommt beim Kunden keine Rechnung an. Welcher Test deckt das auf?
+ISO 25010|Ihr streitet, was „gute Qualität“ bei Software überhaupt heißt. Welche Norm liefert eine gemeinsame Liste?
+@D05
+Deckblatt|Welche Seite trägt keine Seitenzahl und wird vom Prüfer als erste gesehen?
+Quellenangabe|Autor, Titel, Jahr, Seite: Was schreibst du damit unter ein Zitat?
+Plagiat|Eine Software findet drei Seiten, die wortgleich im Netz stehen. Was wird dem Prüfling vorgeworfen?
+Glossar|Der Kunde ist kein Techniker und stolpert über jede zweite Abkürzung. Welche Liste fügst du an?
+Anhang (Dokumentation)|Der Haupttext ist auf wenige Seiten begrenzt, der große Netzplan passt nicht hinein. Wohin damit?
+Fazit|„Das Ziel wurde erreicht, der Zeitplan um zwei Stunden überschritten.“ In welchen Teil der Dokumentation passt das?
+Ausblick|Nicht was war, sondern was noch kommen könnte: Welcher Teil steht oft ganz am Ende?
+Zeitplan (Projekt)|Die Prüfer wollen sehen, wie du deine 40 Stunden aufgeteilt hast. Was legst du vor?
+Kosten-Nutzen-Analyse|Hat sich das Projekt für den Betrieb gelohnt? Welcher Teil belegt es mit Euro-Beträgen?
+Kundendokumentation|Du bist längst wieder weg, der Kunde muss allein zurechtkommen. Was lässt du ihm da?
+Technische Dokumentation|Nach deinem Urlaub muss jemand anders den Server neu aufsetzen. Welche Unterlage braucht die Person?
+Prozessbeschreibung|Drei Leute bearbeiten Retouren auf drei verschiedene Arten. Welches Dokument schafft Einheitlichkeit?
+Verfahrensdokumentation|Welche Unterlage verlangen die GoBD, damit ein Prüfer eure digitale Buchführung nachvollziehen kann?
+Handout|Alle schreiben mit, statt dir zuzuhören. Was verteilst du beim nächsten Vortrag?
+Körpersprache beim Vortrag|Der Inhalt war gut, aber du hast mit verschränkten Armen zur Wand gesprochen. Woran arbeitest du?
+Elevator Pitch|60 Sekunden, ein Problem, eine Lösung, ein Nutzen. Was übst du da?
+Protokoll|Eine Woche später erinnert sich jeder an etwas anderes. Was hätte bei der Sitzung jemand schreiben sollen?
+Ergebnisprotokoll|Die Chefin will auf einer halben Seite nur wissen, was gilt und wer es macht. Was schreibst du?
+Verlaufsprotokoll|Später soll nachvollziehbar sein, wie es zu der Entscheidung kam. Welche Protokollart wählst du?
+Eigenständigkeitserklärung|Welche unterschriebene Seite kann dir zum Verhängnis werden, wenn du heimlich abgeschrieben hast?
+@W01
+HWK|Eine Tischlerin hat Fragen zu ihrer Gesellenprüfung. Welche Kammer ist zuständig?
+Gestreckte Abschlussprüfung|Wer den ersten Teil verpatzt, startet mit einem Nachteil in den zweiten. Welche Prüfungsform ist das?
+Zwischenprüfung|Eine schlechte Note ärgert, hat aber keine Folgen für das Abschlusszeugnis. Welche Prüfung war es?
+Ausbildungsberater|Dein Betrieb lässt dich seit Monaten nur putzen. Welche Person bei der IHK hilft dir weiter?
+Elterngeld|Eine Mutter arbeitet zwölf Monate nicht. Welche Leistung ersetzt rund 65 % des Einkommens?
+Befristung|Nach zwei Jahren läuft der Vertrag einfach aus, sofern niemand ihn verlängert. Was wurde vereinbart?
+Teilzeit|Ein Vater möchte nachmittags beim Kind sein und verkürzt seine Wochenstunden dauerhaft. Was beantragt er?
+Minijob|Eine Studentin hilft samstags im Café und bleibt unter der monatlichen Verdienstgrenze. Was hat sie?
+Leiharbeit|Auf der Gehaltsabrechnung steht eine andere Firma als am Werkstor. In welchem Verhältnis arbeitest du?
+Fürsorgepflicht|Der Chef weiß von Mobbing und tut nichts. Welche Pflicht verletzt er?
+Treuepflicht|Ein Mitarbeiter erfindet öffentlich schlimme Geschichten über seine Firma. Welche Pflicht verletzt er?
+Verschwiegenheitspflicht|In der Bahn sprichst du laut über das geheime neue Produkt. Welche Pflicht verletzt du?
+Wettbewerbsverbot|Ein Entwickler verkauft abends dieselbe Software auf eigene Rechnung an Kunden seines Chefs. Was missachtet er?
+Lernpflicht|Du führst den Ausbildungsnachweis, übst und strengst dich an. Welche Pflicht aus dem Vertrag erfüllst du?
+Ordentliche Kündigung|Sie braucht keinen wichtigen Grund, aber Zeit bis zum letzten Arbeitstag. Welche Kündigungsart ist das?
+Abfindung|Der Betrieb will einen langen Prozess vermeiden und bietet Geld fürs Gehen. Wie heißt die Zahlung?
+Einfaches Zeugnis|Du fürchtest eine schlechte Bewertung und willst nur eine Bestätigung deiner Tätigkeit. Was verlangst du?
+Europass|Du bewirbst dich in Dänemark, und der Betrieb soll deine Abschlüsse sofort verstehen. Welche Vorlage nutzt du?
+Erasmus+|Drei Wochen Auslandspraktikum in der Ausbildung, die EU zahlt mit. Welches Programm steckt dahinter?
+Personalbeschaffung|Zwei Leute gehen in Rente, passende Bewerber fehlen. Welcher Teil des Personalwesens ist jetzt gefragt?
+Personalentwicklung|Statt Fachleute von außen zu holen, qualifiziert ihr eure eigenen. Welcher Teil des Personalwesens kümmert sich darum?
+Assessment-Center|Zeugnisse sagen wenig über Teamverhalten. In welchem Verfahren beobachtet ihr mehrere Bewerber bei Übungen?
+Onboarding|Viele neue Leute kündigen schon in den ersten Wochen, weil sich niemand kümmert. Was muss besser werden?
+Überstunden|Das Projekt muss fertig werden, also bleibst du auf Anweisung bis 20 Uhr. Was leistest du?
+Verhaltensbedingte Kündigung|Der Mitarbeiter könnte sich richtig verhalten, will aber nicht. Welche Kündigung kommt nach der Abmahnung infrage?
+Personenbedingte Kündigung|Der Mitarbeiter würde gern arbeiten, kann es aber auf Dauer nicht mehr. Welche Kündigung kommt infrage?
+Betriebsübergang|Neue Chefin, neuer Firmenname, aber deine Betriebszugehörigkeit zählt weiter. Was ist rechtlich passiert?
+@W02
+BetrVG|Ab fünf ständigen wahlberechtigten Beschäftigten kann eine Vertretung gewählt werden. Welches Gesetz sagt das?
+Informationsrecht|Der Betriebsrat erfährt rechtzeitig vom geplanten Umbau, kann ihn aber nicht verhindern. Welches Recht hat er hier?
+Einigungsstelle|Beide Seiten blockieren sich beim Dienstplan. Welche betriebliche Stelle fällt einen verbindlichen Spruch?
+Personalrat|Eine Angestellte im Finanzamt sucht ihre Interessenvertretung. An wen wendet sie sich?
+Schwerbehindertenvertretung|Ein Kollege im Rollstuhl braucht einen anderen Arbeitsplatz. Welche gewählte Person setzt sich speziell dafür ein?
+Unternehmensmitbestimmung|Nicht im Betriebsrat, sondern ganz oben im Kontrollgremium reden Beschäftigte mit. Wie heißt das?
+Aufsichtsrat|Der Vorstand will eine riesige Übernahme. Wer in der AG überwacht ihn dabei?
+Warnstreik|Kurz und ohne Urabstimmung will die Gewerkschaft Druck machen. Wozu ruft sie auf?
+Flächentarifvertrag|Nicht eine einzelne Firma, sondern ihr Arbeitgeberverband hat unterschrieben. Welche Art Tarifvertrag ist das?
+Haustarifvertrag|Die Fluglinie verhandelt selbst, ganz ohne Arbeitgeberverband. Welche Art Tarifvertrag entsteht?
+Tarifbindung|Ein Betrieb zahlt weniger als der Tarif und darf das, weil er in keinem Verband ist. Was fehlt ihm?
+Allgemeinverbindlichkeit|Auch eine Firma ohne Verband muss den Tariflohn der Branche zahlen. Was wurde festgestellt?
+Werbungskosten|Homeoffice-Tage, Arbeitsmittel, Pendelweg: Was senkt dein zu versteuerndes Einkommen als Angestellter?
+Einkommensteuererklärung|Du hast nur vier Monate gearbeitet und trotzdem Lohnsteuer gezahlt. Was gibst du freiwillig ab?
+Versicherungspflichtgrenze|Dein Gehalt steigt stark, plötzlich darfst du die gesetzliche Krankenkasse verlassen. Was hast du überschritten?
+Zusatzbeitrag|Deine Krankenkasse erhöht ihren eigenen Satz, du darfst deshalb außerordentlich wechseln. Was wurde teurer?
+Solidaritätsprinzip|Gesunde zahlen für Kranke mit, Junge für Alte. Welcher Grundsatz der gesetzlichen Krankenversicherung ist das?
+Generationenvertrag|Weniger Beitragszahler, mehr Rentner: Welche Vereinbarung ohne Papier gerät dadurch unter Druck?
+Vermögenswirksame Leistungen|Dein Chef gibt etwas dazu, wenn du in einen Bausparvertrag einzahlst. Was beantragst du?
+Berufsgenossenschaft|Nur der Arbeitgeber zahlt den Beitrag, je gefährlicher die Branche, desto mehr. An wen?
+Arbeitsunfall|Du stürzt auf der Treppe im Büro und brichst dir den Arm. Was meldet dein Betrieb der Unfallversicherung?
+Berufskrankheit|Kein plötzliches Ereignis, sondern jahrelanger Staub hat die Lunge geschädigt. Welcher Versicherungsfall ist das?
+Krankengeld|In der siebten Krankheitswoche zahlt dein Betrieb nicht mehr. Welche Leistung springt ein?
+Arbeitslosengeld|Wer genug Beiträge gezahlt hat, bekommt es unabhängig vom Ersparten. Welche Leistung nach der Kündigung ist das?
+Grundsicherungsgeld|Der Versicherungsanspruch ist aufgebraucht, das Vermögen auch. Welche Leistung sichert jetzt das Existenzminimum?
+Zeitlohn|Bei Büroarbeit lässt sich die Menge kaum messen. Welche Lohnform ist deshalb üblich?
+Prämienlohn|Wer Material spart, bekommt zum festen Lohn etwas dazu. Welche Lohnform setzt diesen Anreiz?
+Kurzarbeit|Statt 30 Leute zu entlassen, arbeiten alle für ein halbes Jahr nur drei Tage. Welche Lösung nutzt der Betrieb?
+Insolvenzgeld|Das Gericht eröffnet das Verfahren, das letzte Gehalt kam nie an. Was beantragst du bei der Agentur für Arbeit?
+Geldwerter Vorteil|Der Betrieb schenkt dir ein E-Bike zur freien Nutzung. Als was taucht es in der Abrechnung auf?
+@W03
+Markt|Käufer und Verkäufer handeln, dabei entsteht ein Preis. Wie heißt der Ort, auch wenn er nur digital ist?
+Angebot (Markt)|Eine gute Ernte bringt viel mehr Äpfel in den Handel, der Preis sinkt. Welche Seite hat sich verändert?
+Nachfrage|Ein Promi trägt die Mütze, plötzlich wollen sie alle kaufen. Welche Seite des Marktes ist gestiegen?
+Bedürfnis|Schlaf, Sicherheit, Anerkennung: Nach Maslow bauen sie aufeinander auf. Wovon ist die Rede?
+Bedarf|Ein Wunsch wird erst durch Kaufkraft wirtschaftlich wichtig. Wie heißt der bezahlbare Wunsch?
+Vollkommener Markt|Die Börse kommt ihm nahe, der Supermarkt überhaupt nicht. Welches gedachte Modell ist gemeint?
+Substitutionsgut|Wird die Bahn teurer, fahren mehr Leute Fernbus. Was ist der Bus im Verhältnis zur Bahn?
+Komplementärgut|Es werden mehr E-Autos verkauft, also auch mehr Ladestationen. Was sind die Stationen im Verhältnis zum Auto?
+Freies Gut|Sand in der Wüste hat keinen Preis, auf der Baustelle schon. Was ist er in der Wüste?
+Wirtschaftliches Gut|Sauberes Trinkwasser muss gefördert und bezahlt werden. Zu welchen Gütern zählt es deshalb?
+Konsumgut|Der Kaffeeautomat steht in deiner Küche und nicht in einer Cafeteria. Welche Güterart ist er dann?
+Investitionsgut|Der Kaffeeautomat steht im Café und bringt Umsatz. Welche Güterart ist er dann?
+Volkswirtschaftliche Produktionsfaktoren|Ohne Menschen, Natur und Maschinen entsteht kein Produkt. Wie heißen diese drei Grundlagen?
+Wirtschaftssektoren|Früher arbeiteten die meisten auf dem Feld, dann in Fabriken, heute im Service. Welche Gliederung steckt dahinter?
+Arbeitsteilung|Länder und Menschen tun das, was sie am besten können, und tauschen. Welches Prinzip steigert so den Wohlstand?
+Strukturwandel|Der Arbeitsplatz kommt auch im nächsten Aufschwung nicht zurück, die ganze Branche verschwindet. Was ist die Ursache?
+Digitaler Wandel|Streaming verdrängt die Videothek, Software das Aktenregal. Welche Entwicklung treibt das an?
+Demografischer Wandel|Bald gehen viele geburtenstarke Jahrgänge in Rente. Welche Entwicklung trifft Betriebe und Sozialkassen?
+Fachkräftemangel|Ein Handwerksbetrieb lehnt Aufträge ab, weil er keine ausgebildeten Leute findet. Worunter leidet er?
+Kartell|Eine Behörde verhängt Millionenstrafen gegen Firmen, die sich Gebiete aufgeteilt haben. Was hatten sie gebildet?
+Fusion|Danach gibt es nur noch einen Firmennamen und eine Leitung statt zwei. Was ist passiert?
+Konzern|Die Töchter bleiben rechtlich selbstständig, die Mutter bestimmt aber den Kurs. Wie heißt so ein Verbund?
+Joint Venture|Eine deutsche und eine indische Firma teilen sich Risiko und Leitung eines neuen Werks. Welche Form wählen sie?
+Freie Marktwirtschaft|Kein Mindestlohn, keine Sozialversicherung, kein Kartellamt: Zu welcher Wirtschaftsordnung passt das?
+Zentralverwaltungswirtschaft|In der DDR bestimmten Behörden die Produktion für Jahre im Voraus. Welche Wirtschaftsordnung war das?
+Stabilitätsgesetz|Worauf geht das magische Viereck in Deutschland zurück?
+Preisniveaustabilität|Welches Ziel verfolgt die EZB vorrangig?
+Außenwirtschaftliches Gleichgewicht|Einfuhren und Ausfuhren sollen sich auf Dauer ungefähr decken. Welches Ziel des magischen Vierecks ist das?
+Wirtschaftswachstum|Mehr Güter und Dienste als im Vorjahr, stetig und angemessen: Welches Ziel des magischen Vierecks ist das?
+Konjunkturzyklus|Auf fette Jahre folgen magere, dann geht es wieder aufwärts. Welches Modell zeigt diese Wellen?
+Depression|Tiefer geht es kaum: Fabriken stehen leer, niemand investiert. In welcher Konjunkturphase steckt das Land?
+Warenkorb|Streaming kam dazu, die Schreibmaschine flog raus. Welche Liste passt das Statistische Bundesamt so an?
+Nominallohn|Welche Zahl steht auf dem Gehaltszettel, sagt aber noch nichts über deine Kaufkraft?
+Stagflation|Normalerweise bremst eine Flaute die Preise. Wie heißt der seltene Fall, in dem beides schlecht läuft?
+Konjunkturelle Arbeitslosigkeit|Sobald die Wirtschaft wieder anzieht, werden die Leute zurückgeholt. Welche Arbeitslosigkeit war es?
+Saisonale Arbeitslosigkeit|Skilehrer im Sommer, Erntehelfer im Winter: Welche Arbeitslosigkeit trifft sie jedes Jahr?
+Export|Der Euro wird schwächer, deutsche Autos sind im Ausland billiger. Was nimmt dadurch zu?
+Import|Der Euro wird stärker, Waren aus den USA werden günstiger. Was nimmt dadurch zu?
+Zoll|Das Paket aus China kostet plötzlich extra, bevor du es bekommst. Welche Abgabe wurde an der Grenze erhoben?
+Wechselkurs|Die Reise nach Japan ist billiger als letztes Jahr, obwohl dort nichts günstiger wurde. Was hat sich verändert?
+Globalisierung|Ein Schiff steckt im Suezkanal fest, und in Deutschland fehlen Teile. Welche Verflechtung zeigt sich?
+Europäischer Binnenmarkt|Waren, Personen, Dienstleistungen und Kapital bewegen sich frei. Wie heißt dieser gemeinsame Raum?
+Subvention|Ohne Geld vom Staat würde sich das Windrad nicht rechnen. Was erhält der Betreiber?
+Nominales BIP|Die Wirtschaftsleistung wuchs um 5 %, davon waren 4 % bloß höhere Preise. Welcher Wert zeigt die 5 %?
+Offenmarktgeschäft|Kauft die Zentralbank Anleihen, kommt mehr Geld in Umlauf. Welches Instrument benutzt sie dabei?
+Mindestreserve|Geschäftsbanken dürfen nicht jeden Euro verleihen, ein Pflichtanteil liegt bei der Zentralbank. Wie heißt er?
+Digital Services Act|Ein Netzwerk löscht dein Video und muss dir den Grund nennen. Welche EU-Regeln verlangen das?
+@W04
+Gewerbeanmeldung|Du willst nebenbei Handyhüllen verkaufen. Was erledigst du zuerst beim Ordnungsamt?
+Istkaufmann|Nicht der Registereintrag macht ihn dazu, sondern Art und Umfang seines Geschäfts. Welche Kaufmannsart ist das?
+Formkaufmann|Allein wegen der Rechtsform gilt das Handelsrecht, egal wie klein die Firma ist. Welche Kaufmannsart ist das?
+Freiberufler|Ärztin, Anwalt und Journalistin melden kein Gewerbe an. Zu welcher Gruppe Selbstständiger gehören sie?
+Personengesellschaft|Kein Mindestkapital, dafür haftet mindestens einer mit allem, was er hat. Welche Gruppe von Rechtsformen ist das?
+Kapitalgesellschaft|Eigene Rechtspersönlichkeit, Haftung nur mit dem Firmenvermögen. Welche Gruppe von Rechtsformen ist das?
+GmbH & Co. KG|Niemand haftet als Mensch unbeschränkt, obwohl es eine Personengesellschaft ist. Welche Konstruktion macht das möglich?
+Komplementär|Die KG kann nicht zahlen, nun geht es an sein privates Haus. Wer ist er in der Gesellschaft?
+Gesellschafterversammlung|Die drei Inhaber der GmbH wollen den Geschäftsführer austauschen. Wo fassen sie den Beschluss?
+Vorstand|Er führt die Geschäfte der AG in eigener Verantwortung. Wer ist gemeint?
+Aktie|Sie steigt und fällt an der Börse und gibt dir eine Stimme auf der Hauptversammlung. Was hast du gekauft?
+Aktionär|Er haftet nicht, darf abstimmen und hofft auf eine Gewinnausschüttung. Wer ist das?
+Grundkapital|Für die Gründung einer AG reichen 25.000 € nicht. Wie heißt das Kapital, das doppelt so hoch sein muss?
+Satzung|Darf die GmbH auch mit Fahrrädern handeln? In welchem Papier steht ihr Unternehmenszweck?
+Einzelvollmacht|Nach diesem einen Botengang zur Bank ist die Befugnis erloschen. Welche Vollmacht war das?
+Stelle|Mehrere Aufgaben werden so gebündelt, dass eine Person sie schafft. Was entsteht im Organigramm?
+Abteilung|Der Betrieb wächst, die drei Buchhalter bekommen eine Leiterin. Welche Einheit wird gegründet?
+Instanz (Organisation)|Welche Art Stelle hat neben Aufgaben auch Entscheidungs- und Weisungsbefugnis?
+Stabliniensystem|Die Rechtsabteilung berät die Geschäftsführung, darf aber niemandem etwas befehlen. Welches Leitungssystem ist das?
+Funktionale Organisation|Alle, die einkaufen, sitzen zusammen, egal für welches Produkt. Nach welchem Aufbau ist die Firma gegliedert?
+Führungsstil|Bei Chefin A dürfen alle mitreden, bei Chef B niemand. Worin unterscheiden sich die beiden?
+Laissez-faire-Führungsstil|Volle Freiheit, aber auch kein Feedback, und manche fühlen sich alleingelassen. Welcher Führungsstil führt dazu?
+Management by Delegation|Nicht nur die Arbeit, auch die Verantwortung wandert zu dir. Welche Führungstechnik nutzt deine Chefin?
+Management by Exception|Solange alles normal läuft, hört die Leitung nichts. Welche Führungstechnik ist das?
+Ökonomisches Prinzip|Mittel sind knapp, also soll man sie vernünftig einsetzen. Welcher Grundsatz drückt das aus?
+Zielneutralität|Ob die Kantine besser wird, hat mit dem neuen Logo nichts zu tun. Welche Beziehung haben diese Ziele?
+Formalziel|Gewinn, Umsatz, Rentabilität: Welche Zielart wird in Zahlen des Erfolgs gemessen?
+Sachziel|Nicht wie viel verdient wird, sondern was angeboten wird: Welche Zielart ist das?
+Leitbild|Der Text hängt am Eingang und beschreibt Werte und Umgang, ist aber kein Vertrag. Was ist es?
+Unternehmenskultur|„So machen wir das hier eben.“ Welche ungeschriebenen Werte drückt der Satz aus?
+Non-Profit-Organisation|Überschüsse werden nicht ausgeschüttet, sondern fließen in den guten Zweck. Welche Organisation ist das?
+Standortfaktor|Die Autobahn ist nah, die Gewerbesteuer niedrig. Welche Merkmale vergleichst du bei der Ortswahl?
+@W05
+Gewerbeaufsicht|Eine Baustelle wird wegen fehlender Absturzsicherung sofort stillgelegt. Welches Amt kann das anordnen?
+Arbeitsstättenverordnung|Im Büro sind es 15 Grad, und es gibt keine Fenster. Welche Verordnung wird wohl verletzt?
+Sicherheitsbeauftragter|Wer hilft ehrenamtlich mit offenen Augen, hat aber keine Weisungsbefugnis und haftet nicht?
+Fachkraft für Arbeitssicherheit|Neue Maschine, neue Gefahren: Welche geschulte Person zieht der Chef schon bei der Planung hinzu?
+Brandschutzhelfer|Wer im Betrieb hat gelernt, einen Feuerlöscher sicher zu bedienen, und greift beim Entstehungsbrand ein?
+Rettungskette|Sie ist nur so stark wie ihr schwächstes Glied, und du bist das erste. Wovon ist die Rede?
+Sammelstelle|Ein grünes Schild zeigt vier Pfeile auf eine Gruppe von Menschen. Wohin führt es?
+Schaumlöscher|Holz und Papier brennen im Archiv, Strom ist nicht im Spiel. Welches Gerät holst du eher als Kohlendioxid?
+Verbotszeichen|„Kein Zutritt für Unbefugte“: Welche Zeichenart mit roter Umrandung hängt an der Tür?
+Warnzeichen|„Vorsicht, rutschig!“ Welche gelbe, dreieckige Zeichenart stellst du auf?
+Persönliche Schutzausrüstung|Technik und Organisation reichen nicht aus. Was trägt man als letzte Stufe direkt am Körper?
+Gefahrstoff|Zu ihm gehört ein Sicherheitsdatenblatt, und er darf nie in eine Trinkflasche. Was ist es?
+Bildschirmpause|Deine Augen brennen nach drei Stunden Tabellen. Was solltest du regelmäßig einlegen?
+Burnout|Erst übermäßiger Einsatz, dann Zynismus, dann gar nichts mehr. Welche Folge von Dauerstress ist das?
+Resilienz|Nach der Absage atmet sie durch und fängt neu an. Welche innere Kraft hilft ihr dabei?
+Betriebliches Gesundheitsmanagement|Einzelne Aktionen verpuffen. Welcher planvolle Ansatz senkt den Krankenstand auf Dauer?
+Interkulturelle Kompetenz|Das Team sitzt in Berlin, Delhi und São Paulo. Welche Fähigkeit verhindert Missverständnisse zwischen den Ländern?
+Empathie|„Ich kann verstehen, dass Sie das ärgert.“ Welche Fähigkeit zeigt dieser Satz an der Hotline?
+Teamfähigkeit|Fachlich brillant, aber er macht alles allein und informiert niemanden. Was fehlt ihm?
+Konfliktfähigkeit|Du hältst andere Meinungen aus und suchst sachlich nach einer Lösung. Welche Fähigkeit hilft dir im Streit?
+Konflikt|Unterschiedliche Interessen prallen aufeinander, noch ist nichts gelöst. Was besteht zwischen den beiden?
+Kompromiss|Niemand ist ganz zufrieden, aber alle können damit leben. Welche Art der Einigung ist das?
+Win-win-Situation|Ihr sucht so lange nach den echten Interessen, bis niemand verzichten muss. Was habt ihr erreicht?
+Feedback-Regeln|Konkret, zeitnah, als Ich-Botschaft und nicht verletzend: Wofür gilt das?
+Kritikgespräch|Nicht vor allen, nicht im Zorn, sondern sachlich und mit klarer Vereinbarung. Welches Gespräch führt die Leiterin so?
+Desk Sharing|Durch Homeoffice ist das Büro halb leer, die Firma mietet weniger Fläche. Wie teilen sich die Leute die Plätze?
+Synergie|1 + 1 = 3: Welcher Effekt wird bei Firmenzusammenschlüssen gern versprochen?
+Drei-Säulen-Modell (Nachhaltigkeit)|Ein Projekt schont das Klima, vernichtet aber alle Jobs im Ort. Welches Modell zeigt, dass da etwas fehlt?
+SDGs|Keine Armut, sauberes Wasser, Klimaschutz: Zu welcher Zielliste der UN gehören diese Punkte?
+Umweltmanagement|Strom, Abfall und Wasser werden nicht zufällig, sondern nach System verringert. Was betreibt die Firma?
+Grüner Punkt|Zwei verschlungene Pfeile stehen auf dem Joghurtbecher. Welches bekannte Lizenzzeichen ist das?
+Emissionshandel|Die Gesamtmenge an CO2 ist gedeckelt, einzelne Rechte sind frei verkäuflich. Welches Klimainstrument ist das?
+BITV|Ein Blinder kann das Onlineformular einer Bundesbehörde nicht bedienen. Welche Verordnung ist verletzt?
+Leichte Sprache|„Sie müssen Steuern zahlen. Steuern sind Geld für den Staat.“ In welcher geregelten Textform ist das geschrieben?
+Verhaltenskodex|Was darf ich, was nicht? Ein Heft fasst Regeln zu Geschenken, Daten und Respekt zusammen. Wie heißt es?
+Korruption|Ein Beamter nimmt Geld und erteilt dafür die Genehmigung. Welches Delikt liegt vor?
+Hinweisgeberschutz|Firmen ab 50 Beschäftigten brauchen eine interne Meldestelle. Welchem Zweck dient sie?
+New Work|Sinn, Freiheit und Selbstbestimmung statt Stechuhr und Befehl: Welche Idee von Arbeit ist gemeint?
+Betriebssicherheitsverordnung|Der Gabelstapler ist seit drei Jahren ungeprüft in Betrieb. Gegen welche Vorschrift verstößt das?
+Immissionsschutz|Anwohner beschweren sich über Staub und Nachtlärm der neuen Halle. Welches Umweltrecht ist betroffen?
+Extrinsische Motivation|Er lernt nur, weil sein Vater ihm ein Auto verspricht. Welche Art Antrieb ist das?

@@ -70,14 +70,14 @@ def tripled_until(limit):
 
 
 def check(rows):
-    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 5736
+    assert len(rows) == len(set(r[0] for r in rows)) == len(set(r[11] for r in rows)) == 6676
     assert {r[4] for r in rows} == set(range(1, 13))
     assert len({r[3] for r in rows}) == 50
     assert len({r[6] for r in rows}) > 600
     # Levels 4 and 5 exist so that deep endless runs and the level filter find analysis and evaluation tasks.
     levels = Counter(r[9] for r in rows)
     assert set(levels) == {1, 2, 3, 4, 5} and levels[4] >= 40 and levels[5] >= 10, levels
-    assert Counter(row[10] for row in rows) == dict(single=3282, multi=646, term=423, number=482, text=603, truth=300)
+    assert Counter(row[10] for row in rows) == dict(single=4222, multi=646, term=423, number=482, text=603, truth=300)
     # Every task names the glossary terms it asks for. The app shows their number instead of the number of tasks.
     concepts = {r[7] for r in rows if '-G' in r[0]}
     bundles = {r[0]: json.loads(r[14])['terms'] for r in rows}
@@ -100,9 +100,11 @@ def check(rows):
     # Per workplace concept: definition G, pair X, one answer without options, optional authored Y.
     concept_families = {f: sorted(re.sub(r'\d', '', c.split('-')[1]) for c in codes)
                         for f, codes in families.items() if re.fullmatch(r'[A-Z]\d\d\.\d+', f)}
-    # Terms after the twelve core terms of a module complete the glossary with one recognition task each.
+    # Terms after the twelve core terms of a module complete the glossary with a recognition task, and
+    # a second one from another angle where no other task asks for them.
     glossary = {f for f in concept_families if int(f.split('.')[1]) >= 12}
-    assert len(glossary) == 1522 and all(concept_families.pop(f) == ['G'] for f in glossary)
+    glossary_kinds = Counter(''.join(concept_families.pop(f)) for f in glossary)
+    assert glossary_kinds == dict(G=582, GV=940), glossary_kinds
     assert len(concept_families) == 600
     for f, kinds in concept_families.items():
         core = [k for k in kinds if k != 'Y']
@@ -159,7 +161,7 @@ def check(rows):
             # Every option explains itself, whichever answer was chosen.
             assert len(data['options']) == len(data['optionFeedback']) == 4, code
             assert all(data['optionFeedback']),code
-        if re.fullmatch(r'[A-Z]\d{2}-[GHULX]\d+', code):
+        if re.fullmatch(r'[A-Z]\d{2}-[GVHULX]\d+', code):
             # In written comparisons the other term may be supplied. The target must still be inferred.
             groups = data['criteria'][:1 if kind == 'text' else 2]
             for alias in data['aliases'] + [name for group in groups for name in group]:

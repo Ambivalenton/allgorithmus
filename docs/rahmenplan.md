@@ -1,15 +1,15 @@
 # Abgleich von Allgorithmus mit Ausbildungsordnung und Rahmenlehrplan
 
-## Befund am 24. Dezember 2026
+## Befund am 25. Dezember 2026
 
-Die Übungsbank umfasst 5.736 Aufgaben zu 2.122 Fachbegriffen in 3.951 Aufgabenfamilien. Der Katalog enthält 83 Einzelaufgaben mit 42 Schaubildern. Dazu kommen 72 Teilaufgaben in zwölf vollständigen Prüfungsfällen mit 39 gemeinsamen Anlagen. Die Prüfungsfälle stehen im Quiz unter **Fallakte**.
+Die Übungsbank umfasst 6.676 Aufgaben zu 2.122 Fachbegriffen in 3.951 Aufgabenfamilien. Der Katalog enthält 83 Einzelaufgaben mit 42 Schaubildern. Dazu kommen 72 Teilaufgaben in zwölf vollständigen Prüfungsfällen mit 39 gemeinsamen Anlagen. Die Prüfungsfälle stehen im Quiz unter **Fallakte**.
 
 | Prüfungsschwerpunkt | Aufgaben | Auswahl einer Antwort | Auswahl zweier Antworten | Lücke | Rechnen | Offene Antwort | Wahr oder falsch |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| AP1 | 1.610 | 902 | 195 | 140 | 111 | 172 | 90 |
-| AP2 schriftliche Fachaufgaben | 2.842 | 1.564 | 319 | 202 | 302 | 305 | 150 |
-| Projekt | 511 | 276 | 62 | 42 | 30 | 71 | 30 |
-| WiSo | 773 | 540 | 70 | 39 | 39 | 55 | 30 |
+| AP1 | 1.860 | 1.152 | 195 | 140 | 111 | 172 | 90 |
+| AP2 schriftliche Fachaufgaben | 3.268 | 1.990 | 319 | 202 | 302 | 305 | 150 |
+| Projekt | 598 | 363 | 62 | 42 | 30 | 71 | 30 |
+| WiSo | 950 | 717 | 70 | 39 | 39 | 55 | 30 |
 
 Die Bank trennt Projekt und WiSo als eigene Filter vom übrigen zweiten Prüfungsteil. Bei AP1 richtet sich die Zuordnung nach den Kompetenzen der ersten 18 Monate aus den Berufsbildpositionen A1 bis A7 und dem entsprechenden Schulstoff. Die Nummer des Lernfelds allein entscheidet nicht über den Prüfungsteil. Ein Beispiel ist die Planung von Tätigkeiten für einen neuen Arbeitsplatz. Sie kann trotz des späteren Projektschwerpunkts bereits in AP1 relevant sein.
 
@@ -26,6 +26,8 @@ Ein vierter Durchgang hat die öffentlichen Themenrückblicke zur AP1 von 2021 b
 Ein fünfter Durchgang hat rund 1.500 Begriffe aus Ausbildungsordnung, Rahmenlehrplan, [BIBB-Umsetzungshilfe](https://www.bibb.de/dienst/publikationen/de/16667), Prüfungsrückblicken und mehreren Lernportalen mit Lexikon und Katalog verglichen. 1.403 davon fehlten im Lexikon und stehen jetzt darin. Wo der Katalog zu einem prüfungsrelevanten Begriff keine oder kaum Anwendung hatte, entstanden 120 Aufgaben (L521 bis L640): Handelskalkulation rückwärts und als Differenz, Liquidität in drei Graden, Anlagendeckung, Darlehensarten, Abschreibungsarten, Zuschlagskalkulation, Buchungssätze, Bilanzveränderungen, Beweislastumkehr, Mängel nach dem Recht auf Reparatur, Widerrufsschaltfläche, Werbekennzahlen, Prompts, Projektorganisation, Abmahnung und Aufhebungsvertrag, Beiträge, Kaufkraft, Gewinnverteilung, Sicherheitszeichen und Verpackungsgesetz. Die 57 Rechenaufgaben darunter rechnet [verify.py](../tools/verify.py) unabhängig nach.
 
 Ein sechster Durchgang hat den Katalog noch einmal mit Ausbildungsordnung, Rahmenlehrplan, BIBB-Umsetzungshilfe, dem Arbeitsmaterial des Landes Sachsen, mehreren Lernportalen und den AP1-Themen bis Herbst 2026 verglichen. 119 fehlende Begriffe stehen jetzt im Lexikon. Dazu kamen 25 Anwendungsaufgaben (L641 bis L665). Dazu gehören Ohmsches Gesetz und elektrische Leistung, TCP/IP-Modell, Drei-Ebenen-Modell, BASE, Sternschema, Data Lineage, TIMWOOD und OEE, COBIT, Recall und Precision, White Label, Gefahrübergang und Rügepflicht, Hol-, Bring- und Schickschuld, Data Act, Cyber Resilience Act, eIDAS, Digital Markets Act, Lohnformen, Kündigungsgründe und Sozialauswahl, reales und nominales BIP sowie Motivation.
+
+Ein siebter Durchgang hat die Begriffe gesucht, nach denen nur eine einzige Aufgabe fragt. Diese 940 Begriffe haben jetzt eine zweite Frage aus einem anderen Blickwinkel. Sechs ältere Aufgaben sind überarbeitet, weil sich zwei Fragen fast glichen oder die Form der Antwort die Lösung verriet.
 
 Danach wurden Fragen, Antworten und Erklärungen auf IHK-Niveau überarbeitet. Ablenker, die fachlich ebenfalls zutreffen könnten, sind in [overlaps.txt](../tools/overlaps.txt) als Konfliktpaare hinterlegt und erscheinen nie zusammen mit der Lösung. Jede Antwortoption einer Auswahlaufgabe hat eine eigene Erklärung. Doppelte Aufgaben wurden ausgemustert, wie im [Katalog](katalog.md#schlank-aber-mit-abwechslung) beschrieben. Auch nach dieser Verdichtung ist jede Position mit Aufgaben belegt.
 
