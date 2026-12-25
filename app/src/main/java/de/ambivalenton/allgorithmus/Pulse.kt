@@ -386,7 +386,7 @@ private fun kickOf(ratio:Double)=if(ratio<.999)-.07f else (.04+.22*(ln(ratio)/ln
                         val st=steps[k]
                         BasicText(if(st.kind==StepKind.RESULT)"Punkte" else st.label,Modifier.fillMaxWidth(),
                             TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=18.sp),
-                            maxLines=1,autoSize=TextAutoSize.StepBased(10.sp,14.sp,.5.sp))
+                            maxLines=1,autoSize=TextAutoSize.StepBased(7.sp,14.sp,.5.sp))
                     }
                     Channel(energyText(max(0.0,e)),Volt,changedE,if(changedE)1f+kick.value else 1f)
                     Text("×",color=Haze,fontSize=15.sp,fontWeight=FontWeight.Bold)

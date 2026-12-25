@@ -127,7 +127,7 @@ private val SparkTone @Composable get()=if(Night.luminance()>.5f)artHoney else H
         Knob(17,"Bordcomputer",click=board)
         Column(Modifier.weight(1f)) {
             WorldRow(v,Modifier.padding(vertical=2.dp))
-            Text("System ${v.system}",color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=18.sp,lineHeight=22.sp,maxLines=1)
+            OneLine("System ${v.system}",18f,Milk,weight=FontWeight.Bold,style=TextStyle(fontFamily=Display))
         }
         if(v.streak>0 && v.pilot!=Pilot.PIXEL)StreakBadge(v.streak)
         Hulls(v)
@@ -398,12 +398,12 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 if(q!=null && !strip)BasicText(Subject.of(q.subject)?.short ?: q.subject,
                     Modifier.weight(1f,false).padding(end=if(card.seal!=Seal.NONE)22.dp else 0.dp),
                     TextStyle(color=subjectTone(q.subject),fontSize=8.5.sp,fontFamily=Prose,fontWeight=FontWeight.Bold),
-                    maxLines=1,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(6.5.sp,8.5.sp,.5.sp))
+                    maxLines=1,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(5.sp,8.5.sp,.25.sp))
             }
             // Shrinks instead of cutting the word when the system font is large or only a strip shows.
             BasicText(card.format.title,style=TextStyle(color=color,fontSize=9.sp,lineHeight=11.sp,fontFamily=Prose,fontWeight=FontWeight.Bold),
                 maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(5.sp,9.sp,.25.sp))
-            FitWords(q?.let { if(it.kind==Kind.RUSH)it.subject else it.topic } ?: "",Milk,14.5f,8.5f,if(narrow)6 else 5,Modifier.fillMaxWidth().weight(1f))
+            FitWords(q?.let { if(it.kind==Kind.RUSH)it.subject else it.topic } ?: "",Milk,14.5f,7f,if(narrow)6 else 5,Modifier.fillMaxWidth().weight(1f))
             Box(Modifier.fillMaxWidth()) {
                 // Only the points the card is worth, energy times multiplier already worked out. The raised card names the unit.
                 val rush=card.format==Format.RUSH
@@ -485,9 +485,9 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
     Column(modifier.semantics(mergeDescendants=true) {},verticalArrangement=Arrangement.spacedBy(1.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
             Glyph(icon,tint.copy(.8f),Modifier.size(12.dp))
-            Text(label,color=Haze,fontWeight=FontWeight.Medium,fontSize=12.sp,maxLines=1)
+            OneLine(label,12f,Haze)
         }
-        Text(value,color=tint,style=numerals,fontWeight=FontWeight.Bold,fontSize=18.sp,maxLines=1)
+        OneLine(value,18f,tint,weight=FontWeight.Bold,style=numerals)
     }
 }
 /** A row of readouts, divided by thin rules like the gauges of a cockpit. */
@@ -1060,7 +1060,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
             FitWords(d.name,Milk,16f,11f,2,Modifier.fillMaxWidth(),FontWeight.Bold)
             if(!o.sold && !fits)Text("Alle Plätze belegt",color=Rose,fontSize=11.sp,lineHeight=14.sp,maxLines=1)
             // The whole effect in sight: a long one gets smaller or a fourth line instead of three dots.
-            FitWords(d.effect,Milk,13f,9f,when { level>=4->2;tight->3;else->4 },Modifier.fillMaxWidth(),FontWeight.SemiBold)
+            FitWords(d.effect,Milk,13f,8f,when { level>=4->2;tight->3;else->4 },Modifier.fillMaxWidth(),FontWeight.SemiBold)
         }
         if(!o.sold)Column(horizontalAlignment=Alignment.End,verticalArrangement=Arrangement.spacedBy(6.dp)) {
             BuyKey(if(price==0)"Gratis nehmen" else "Kaufen für $price Funken",if(price==0)null else "$price",ready,color) { buy() }
@@ -1304,7 +1304,7 @@ private fun lit(worlds:Int)=if(worlds==1)"Eine Welt leuchtet wieder" else "$worl
         for(row in figures.chunked(3))Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             for((label,value,tone) in row)Column(Modifier.weight(1f).semantics(mergeDescendants=true) {}) {
                 Digit(value,20,tone)
-                Text(label,color=Haze,fontSize=12.sp,maxLines=1)
+                OneLine(label,12f,Haze)
             }
         }
         // The ship as it flew last, and what made its best card.

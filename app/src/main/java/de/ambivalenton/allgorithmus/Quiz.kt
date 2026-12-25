@@ -145,8 +145,8 @@ import kotlin.math.roundToInt
         for(t in plan.topics.take(5))Line {
             Text("${t.count}",Modifier.widthIn(min=30.dp),color=Honey,style=numerals,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold,fontSize=16.sp)
             Column(Modifier.weight(1f)) {
-                Text(t.topic,color=Milk,fontFamily=Prose,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold,fontSize=14.sp,
-                    maxLines=1,overflow=TextOverflow.Ellipsis)
+                Text(t.topic,color=Milk,fontFamily=Prose,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold,fontSize=14.sp,lineHeight=18.sp,
+                    maxLines=2,overflow=TextOverflow.Ellipsis)
                 Text(t.subject+" · "+t.reason.title,color=Haze,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
             }
         }

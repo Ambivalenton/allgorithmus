@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.2
+
+- **Große Schrift, ganze Wörter:** Nach einer Antwort steht „Antwort falsch“ oder „Genau richtig!“ immer vollständig da. Zeit, Gewissheit und Lerntag rücken in eine eigene Zeile, wenn es eng wird. Auch Karten, Shop, Umlaufbahn und Ergebnisse verlieren keine Buchstaben mehr.
+- **Rechenspiele auf kleinen Handys:** Das Zahlenfeld bleibt auch mit großer Schrift gut zu treffen, und der Knopf zur nächsten Aufgabe ist immer sichtbar.
+- **IPv6-Adressen vollständig:** Lange Adressen in Aufgaben werden kleiner, statt am Ende abgeschnitten zu werden.
+
 ## 1.2.1.1
 
 - **Lunas Anzug sitzt:** Ihr weißes Brustfell steckt jetzt unter dem Anzug und hängt nicht mehr wie ein Bart aus dem Helm.

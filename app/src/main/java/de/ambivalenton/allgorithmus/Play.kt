@@ -197,7 +197,7 @@ private fun shapeOf(level:Int)=when(level) {
                     r.index>=r.planned->"Fehler ${r.index-r.planned+1} von ${r.extra}"
                     else->"Frage ${r.index+1} von ${r.planned}"
                 },style=TextStyle(color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp),
-                    maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(10.sp,16.sp,.5.sp))
+                    maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(7.sp,16.sp,.5.sp))
             }
             if(v!=null && v.streak>0 && v.pilot!=Pilot.PIXEL)StreakBadge(v.streak)
             if(v!=null)Funds(v.funds,v)
@@ -328,7 +328,7 @@ private fun shapeOf(level:Int)=when(level) {
             else Glyph(q.kind.symbol(),Deep,Modifier.size(16.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+            FitWords(q.topic,Milk,14f,9f,2,weight=FontWeight.Bold)
             WholeParts(listOfNotNull(q.subject.takeUnless { it==q.topic },q.levelName),12f)
         }
         corner()
@@ -364,7 +364,7 @@ private fun shapeOf(level:Int)=when(level) {
     Row(modifier.fillMaxWidth().semantics(mergeDescendants=true) {},verticalAlignment=if(head)Alignment.Bottom else Alignment.CenterVertically) {
         cells.forEachIndexed { i,cell->
             Box(Modifier.weight(if(i==0).45f else 1f).padding(horizontal=3.dp),contentAlignment=Alignment.Center) {
-                if(cell.isNotEmpty())FitWords(cell,color,if(head)9.5f else 14f,if(head)8f else 10f,if(head)4 else 1,
+                if(cell.isNotEmpty())FitWords(cell,color,if(head)9.5f else 14f,if(head)8f else 10f,if(head)5 else 1,
                     weight=if(head || i==0)FontWeight.SemiBold else FontWeight.Medium,align=TextAlign.Center)
             }
         }
@@ -616,6 +616,7 @@ private val Cool=listOf(Color(0xff5d7bd8),Color(0xff8a6ee0),Color(0xff3fb3c4),Co
  * After the check: verdict, explanation and the way on stay together at the bottom, always in view. Nobody has to
  * scroll to learn why an answer was right or wrong.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable private fun FeedbackDock(message:String,tone:Color,ok:Boolean,open:Boolean,r:Round,q:Exercise,pilot:Pilot?,mood:Mood,day:Save?,action:@Composable ()->Unit) {
     val calm=LocalCalm.current
     val rise=remember(r.seed,r.index) { Animatable(if(calm)1f else 0f) }
@@ -630,12 +631,16 @@ private val Cool=listOf(Color(0xff5d7bd8),Color(0xff8a6ee0),Color(0xff3fb3c4),Co
             } else Box(Modifier.size(28.dp).background(tone,CircleShape),contentAlignment=Alignment.Center) {
                 Glyph(if(open)18 else if(ok)5 else 6,Ink,Modifier.size(16.dp))
             }
-            Text(message,Modifier.weight(1f),color=tone,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=18.sp,maxLines=1)
-            Text(listOfNotNull(
+            // The verdict comes first and stays whole. What does not fit beside it moves to a line of its own.
+            val facts=listOfNotNull(
                 "${r.spent/1000} s",
                 Certainty.of(r.certainty)?.takeIf { !open }?.points(ok)?.let { "Gewissheit "+if(it>0)"+$it" else "$it" },
                 if(r.aid)"mit Tipp" else null,
-                day?.let { "+1 Lerntag" }).joinToString(" · "),color=Haze,fontSize=12.sp,maxLines=1)
+                day?.let { "+1 Lerntag" }).joinToString(" · ")
+            FlowRow(Modifier.weight(1f),horizontalArrangement=Arrangement.SpaceBetween,verticalArrangement=Arrangement.spacedBy(1.dp)) {
+                OneLine(message,18f,tone,Modifier.align(Alignment.CenterVertically).padding(end=10.dp),FontWeight.Bold,12f,TextStyle(fontFamily=Display))
+                OneLine(facts,12f,Haze,Modifier.align(Alignment.CenterVertically),FontWeight.Normal,9f)
+            }
         }
         if(q.why.isNotBlank() && !open) {
             Text(q.why,color=Milk,fontSize=15.sp,lineHeight=21.sp)

@@ -224,10 +224,14 @@ internal fun seam(word:String):String {
 @Composable fun Label(s:String,color:Color=Iris,modifier:Modifier=Modifier) {
     Text(s,modifier,color,fontWeight=FontWeight.SemiBold,fontSize=13.sp,lineHeight=17.sp,fontFamily=Prose)
 }
-/** Numbers keep their width while they count, so nothing jumps. */
+/** One line that gets smaller before it would lose a letter, for places whose width depends on what stands beside. */
+@Composable internal fun OneLine(s:String,size:Float,color:Color=Milk,modifier:Modifier=Modifier,weight:FontWeight=FontWeight.Medium,min:Float=size*.6f,
+    style:TextStyle=TextStyle(fontFamily=Prose))=
+    BasicText(s,modifier,LocalTextStyle.current.merge(style).merge(TextStyle(color=color,fontWeight=weight,fontSize=size.sp,lineHeight=(size*1.25f).sp)),
+        maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(min.sp,size.sp,.25.sp))
+/** Numbers keep their width while they count, so nothing jumps. A long one, such as an IPv6 address, shrinks to its line. */
 @Composable fun Digit(s:String,size:Int=20,color:Color=Milk,modifier:Modifier=Modifier)=
-    Text(s,modifier,color,style=numerals,fontSize=(size*.86f).sp,lineHeight=(size+4).sp,fontWeight=FontWeight.Bold,maxLines=1,
-        letterSpacing=(-size*.03f).sp)
+    OneLine(s,size*.86f,color,modifier,FontWeight.Bold,size*.4f,numerals.copy(letterSpacing=(-size*.03f).sp))
 @Composable fun Pill(s:String,color:Color,modifier:Modifier=Modifier,filled:Boolean=false) {
     val shape=RoundedCornerShape(8.dp)
     Text(s,modifier.clip(shape).background(if(filled)Brush.verticalGradient(listOf(lerp(color,Color.White,.18f),color))
@@ -257,7 +261,7 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
         semantics={ text=androidx.compose.ui.text.AnnotatedString(label);role=Role.Button;if(!ready)disabled() },
         onClick={ if(icon==23)sound.cue(Cue.START);click() }) { ink->
         BasicText(label,Modifier.weight(1f),TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.ExtraBold,
-            fontSize=18.sp,letterSpacing=.1.sp,shadow=NebulaShadow,textAlign=if(centred)TextAlign.Center else TextAlign.Start),maxLines=1,autoSize=TextAutoSize.StepBased(12.sp,18.sp,.5.sp))
+            fontSize=18.sp,letterSpacing=.1.sp,shadow=NebulaShadow,textAlign=if(centred)TextAlign.Center else TextAlign.Start),maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(9.sp,18.sp,.5.sp))
         if(icon>=0)Glyph(icon,ink)
     }
 }

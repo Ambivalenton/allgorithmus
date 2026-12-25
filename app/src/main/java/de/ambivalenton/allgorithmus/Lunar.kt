@@ -200,7 +200,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
 @Composable private fun FactLabel(icon:Int,label:String,tint:Color)=
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
         Glyph(icon,tint.copy(.8f),Modifier.size(12.dp))
-        Text(label,color=Haze,fontSize=12.sp,fontWeight=FontWeight.Medium,maxLines=1)
+        OneLine(label,12f,Haze)
     }
 
 /**
@@ -252,8 +252,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
         Line {
             OrbitArrow(false,b.orbitTint(back)) { if(!flight.isRunning)chosen=back }
             Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
-                Text(if(chosen<0)b.kind.title else "Mond · ${b.moons[chosen].title}",color=Milk,fontWeight=FontWeight.Bold,fontSize=17.sp,
-                    maxLines=1,overflow=TextOverflow.Ellipsis)
+                OneLine(if(chosen<0)b.kind.title else "Mond · ${b.moons[chosen].title}",17f,Milk,weight=FontWeight.Bold)
                 Text("${targets.indexOf(chosen)+1} von ${targets.size}",color=Haze,fontSize=12.sp)
             }
             OrbitArrow(true,b.orbitTint(next)) { if(!flight.isRunning)chosen=next }
