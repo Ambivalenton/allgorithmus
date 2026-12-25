@@ -2,6 +2,34 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.11
+
+- Luna trägt jetzt ihr eigenes Fellmuster unter dem Helm. Sie hat goldgrüne Augen, lange Ohrpinsel, eine helle und eine dunkle Schnauzenhälfte, einen weißen Brustkragen und einen buschigen Schwanz.
+- Die übrige Crew hat neue Details an den Anzügen und Gesichtern. Bit zeigt seine Signalstärke, Novas Brille fängt das Licht ein und Otta hat feine Schnurrhaare. Auch Ada, Mira und die Allgorithmen in den Sonnen haben neue Akzente.
+- Im Intro kommst du deiner gewählten Figur beim ersten „Warum?“ näher. Wenn der Farbtropfen sie berührt, blinzelt jede Figur kurz und begrüßt dich auf ihre eigene Art. Ihre Farbe begleitet sie bis zur Landung.
+
+## 1.2.0.10
+
+- **Feierlicher Abschluss:** Hast du einen Planeten geschafft, füllt er jetzt fast den ganzen Bildschirm. Deine Punkte zählen noch einmal hoch und stehen groß in der Mitte, das Ziel im Karomuster darunter. Beim Ziel schießen Strahlen, Farbwellen und Tropfen ins All. Auch an den Sonnen.
+- **Genau gezählt:** Bleiben am Ende Versuche übrig, sagt dir die Figur, wie viele es sind.
+- **Kein Flackern mehr:** Die Beschriftung am angepeilten Planeten blitzt beim Wechseln nicht mehr kurz auf.
+- **Module steigen sichtbar auf:** Wertest du ein Modul auf, leuchtet es, und viele Pfeile steigen darin nach oben. Der Text oben im Shop ist weg.
+- **Zahlen in Modulfarbe:** Die Beschriftung hat jetzt die Farbe ihres Moduls und ist ins Etikett eingelassen: Grau auf Grau, Gold auf Gold.
+- **Jede Antwort nur einmal:** In einer Quizrunde kommt keine Antwort mehr doppelt vor.
+- **119 neue Begriffe:** Der Katalog ist noch einmal mit Rahmenplan und Prüfungsthemen abgeglichen. Neu sind zum Beispiel Data Act, Sozialauswahl, Rügepflicht, Ohmsches Gesetz und Sternschema. Insgesamt sind es jetzt 2.122 Begriffe.
+
+## 1.2.0.9
+
+- **Zahlen wie an der Ziellinie:** Das Ziel steht jetzt groß und fett im schwarz-weißen Karomuster auf dem Planeten. Deine Punkte zeigen mit ihrer Farbe, wie nah du dran bist: von Rot über Orange und Gold bis Grün, sobald du es geschafft hast. Beide Zahlen schwimmen ganz leicht mit.
+- **Frohe Weihnachten:** Ein Tannenkranz schmückt das Raketenfenster, es schneit im All, und wo du landest, steht schon ein Tannenbaum. Auch Planeten und Leiste sind verschneit.
+- **Guten Rutsch:** Ab dem 29. Dezember gibt es Feuerwerk, Luftschlangen und eine Rakete in der Flasche, ab Neujahr Hufeisen und Glücksschwein.
+- **Das ganze Jahr über:** Auch Karneval, Ostern, 1. Mai, Himmelfahrt, Pfingsten, Tag der Deutschen Einheit, Halloween und St. Martin haben eigene Verzierungen. Sie kommen und gehen von selbst, und die Figuren haben dazu etwas zu sagen.
+- **Erst deine Antwort, dann das Ergebnis:** Ist die letzte Aufgabe eines Minispiels falsch, siehst du das jetzt sofort in Rot, mit Lösung, auch wenn das Spiel schon gewonnen ist. Das Gesamtergebnis kommt danach. Auch in der Blitzrunde und im Fragenhagel bleibt die Farbe der letzten Antwort kurz stehen, wenn die Zeit abläuft.
+- **Kleine Überraschungen:** Im ganzen Spiel sind 26 Easter Eggs versteckt. Sie tauchen auf, je nachdem, wie du spielst, wann du lernst und wie gut es läuft. Wo sie stecken, verraten wir nicht.
+- **Zwergplaneten:** Das Herz trägt nur noch ein Zwergplanet in dem Fach, das bei dir am besten sitzt. Alle anderen haben jetzt eigene helle Ebenen.
+- **Echte Weltraumfakten:** Die Figuren erzählen jetzt, was im All wirklich los ist, passend zum Ort: auf Gasriesen anderes als auf Eisriesen oder an der Sonne. Die Fakten stimmen, nur die Namen gehören zu unserem Universum. Auf der Venux dauert ein Tag länger als ein Jahr, und Plutoner trägt ein Herz aus Stickstoff.
+- **Für alle, die lernen:** Sprüche über Probezeit und Berufsschule sind weg. Ob Ausbildung oder Umschulung, die Prüfung ist dieselbe.
+
 ## 1.2.0.8
 
 - **Intro bei jeder Reise:** Die Geschichte läuft jetzt vor jedem Start, erzählt von der Figur, mit der du fliegst. Kennst du sie schon, bringt dich der große Knopf „Insta-Skip“ unten rechts sofort los.

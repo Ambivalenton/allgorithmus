@@ -98,7 +98,12 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
                 ""->GalaxyField(report?.clusters.orEmpty(),scroll) { s,at-> fx.cue(Cue.OPEN);entry=at;subject=s }
                 "?"->{
                     val hits=remember(query,all) { val q=Concept.fold(query);all.mapNotNull { c->c.match(q)?.let { c to it } }.sortedWith(compareBy({ it.second },{ it.first.term })).take(40).map { it.first } }
-                    if(hits.isEmpty() && query.isNotBlank())Copy("Nichts gefunden.",Haze,15,Modifier.padding(horizontal=18.dp)) else Terms(vm,hits,light)
+                    val friend=remember(query) { lookedUp(query) }
+                    Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                        if(friend!=null)CrewEntry(friend,vm.pilotOpen(friend))
+                        if(hits.isNotEmpty())Terms(vm,hits,light)
+                        else if(query.isNotBlank() && friend==null)Copy("Nichts gefunden.",Haze,15,Modifier.padding(horizontal=18.dp))
+                    }
                 }
                 else->{
                     val pages=remember(place,all) { all.filter { it.subject==place }.groupBy { it.module }.toList() }

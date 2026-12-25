@@ -61,7 +61,16 @@ private class Tones(val top:Color,val bottom:Color,val star:Color,val warm:Color
         StarLayer(11,70,.45f,1.1f,420_000,t,calm,.55f)
         StarLayer(23,42,.8f,1.7f,260_000,t,calm,.75f)
         StarLayer(37,14,1.3f,2.4f,150_000,t,calm,.95f)
-        if(!calm)Meteor(t)
+        if(!calm) {
+            Meteor(t)
+            // A long series draws shooting stars, and so does a wish.
+            if(Eggs.signs.series>=COMET_SERIES)repeat(2) { key(it) { Meteor(t,700,2600) } }
+            var wished by remember { mutableIntStateOf(Eggs.wishes) }
+            if(Eggs.wishes!=wished) {
+                repeat(7) { key(it) { Meteor(t,0,900) } }
+                LaunchedEffect(Eggs.wishes) { delay(12_000);wished=Eggs.wishes }
+            }
+        }
         Grain(if(t.top.luminance()>.5f).05f else .07f)
         // A soft vignette pulls the eye to the middle, where questions and the system live.
         Spacer(Modifier.fillMaxSize().drawWithCache {
@@ -153,19 +162,19 @@ private class Tones(val top:Color,val bottom:Color,val star:Color,val warm:Color
     })
 }
 
-/** Now and then a shooting star crosses the upper sky. */
-@Composable private fun Meteor(t:Tones) {
+/** Now and then a shooting star crosses the upper sky. The pauses last from [least] to [least] + [more] milliseconds. */
+@Composable private fun Meteor(t:Tones,least:Long=8000,more:Long=10_000) {
     val flight=remember { Animatable(0f) }
     var path by remember { mutableStateOf(floatArrayOf(.2f,.1f,.5f,1f)) }
     LaunchedEffect(Unit) {
         val r=Random(System.nanoTime())
-        delay(2500L+r.nextLong(4000))
+        delay(minOf(least,2500L)+r.nextLong(minOf(more,4000L)))
         while(true) {
             path=floatArrayOf(.1f+.75f*r.nextFloat(),.02f+.3f*r.nextFloat(),.32f+.38f*r.nextFloat(),if(r.nextBoolean())1f else -1f)
             flight.snapTo(0f)
             flight.animateTo(1f,tween(1050,easing=LinearOutSlowInEasing))
             flight.snapTo(0f)
-            delay(8000L+r.nextLong(10_000))
+            delay(least+r.nextLong(more))
         }
     }
     Spacer(Modifier.fillMaxSize().drawBehind {

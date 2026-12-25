@@ -226,10 +226,44 @@ private fun hopAt(i:Int)=.9f+i*.72f
     }
 }
 
+/** Stage directions follow the pilot, even when somebody else starts the story. */
+internal fun introCrew(teller:Pilot)=listOf(teller)+(Pilot.entries-teller)
+
+internal fun Pose.greeting(pilot:Pilot,since:Float) {
+    // Brace for the drop, then unfold in the jump. After landing, settle into a small wave.
+    val rise=smooth(since,.035f,.34f)
+    val wave=sin(since*10f)*exp(-.85f*since)
+    val ease=smooth(since,.8f,1.8f)
+    val a=when(pilot) {
+        Pilot.LUNA->53f+21f*wave
+        Pilot.BIT->88f-26f*wave
+        Pilot.VEGA->82f+17f*wave
+        Pilot.NOVA->126f-30f*wave
+        Pilot.KERNEL->35f+38f*wave
+        Pilot.PIXEL->27f+24f*wave
+        Pilot.OTTA->108f
+    }
+    val b=when(pilot) {
+        Pilot.LUNA->20f-24f*wave
+        Pilot.BIT->88f+26f*wave
+        Pilot.VEGA->82f+17f*wave
+        Pilot.NOVA->48f+16f*wave
+        Pilot.KERNEL->35f-38f*wave
+        Pilot.PIXEL->102f-30f*wave
+        Pilot.OTTA->25f-30f*wave
+    }
+    armL=155f+(a-155f)*rise+(143f-a)*ease
+    armR=155f+(b-155f)*rise+(43f-b)*ease
+    legL=13f*wave*rise
+    legR=-legL
+    if(since<.24f)blink=sin(PI.toFloat()*(since/.24f).coerceIn(0f,1f))
+}
+
 /** Everything the pictures need, laid out once. */
 internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
     /** Whoever asked is woken first, the others follow. */
-    private val crew=listOf(teller)+(Pilot.entries-teller)
+    private val crew=introCrew(teller)
+    private val tints=crew.map { pilotTint[it.ordinal] }
     private class Dot(val a:Float,val d:Float,val y:Float,val size:Float,val hue:Color,val beat:Float)
     private val rnd=Random(2027)
     /** Stars of a spiral with three arms: dense in the middle, frayed at the edge. */
@@ -426,17 +460,32 @@ internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
         radiance(o-Offset(0f,r*.4f),r,rainbow,x,flash,if(x<HIT)0f else glow,.35f*hit)
         world(o,r,Stop.SMALL,rainbow[0],light,false,0f,3,.62f*smooth(x,HIT+.3f,HIT+3.2f),x,vessels[0],colors=rainbow)
         val feet=o-Offset(0f,r*.985f)
-        val height=size.width*.27f
-        val happy=x>HIT+.35f
+        // Let the face fill a little more of the frame as the question emerges.
+        val close=smooth(x,.55f,1.7f)*(1f-smooth(x,HIT+.5f,HIT+1.6f))
+        val height=min(size.width*(.30f+.043f*close),size.height*.18f)
+        val since=x-HIT
+        val happy=since>.35f
         // Alone and looking up; the drop lifts the figure off the ground.
         val jump=if(!happy)0f else abs(sin((x-HIT-.35f)*4.6f))*exp(-.55f*(x-HIT-.35f))
         val pose=Pose().apply {
-            lookY=if(happy)-.3f else -.9f+.5f*(1f-smooth(x,.6f,1.6f))
-            lookX=if(happy)0f else .15f*sin(x*.9f)
-            if(happy) { armL=26f+12f*sin(x*12f);armR=26f-12f*sin(x*12f) } else { armL=164f;armR=if(x>1.3f)118f else 164f }
-            if(x in 1.3f..2f)gasp=true
+            lookY=-.4f-.58f*close+.92f*smooth(x,HIT-.22f,HIT+.25f)
+            lookX=.15f*sin(x*.9f)+.57f*smooth(since,1.9f,3.8f)
+            if(since>=0f)greeting(teller,since) else {
+                armR=155f-41f*smooth(x,1.2f,1.7f)*(1f-smooth(x,HIT-.44f,HIT))
+            }
+            gasp=x in 1.3f..2f || since in 0.15f..0.35f
         }
-        figure(teller,feet,height,if(x<HIT)0f else smooth(x,HIT,HIT+.75f),x,if(happy)Mood.CHEER else if(x<1.3f)Mood.SAD else Mood.FOCUS,pose,jump*height*.42f)
+        val mood=when {
+            x<1.3f->Mood.SAD
+            !happy->Mood.FOCUS
+            since<1.4f->Mood.CHEER
+            since<1.85f->Mood.DELIGHT
+            else->Mood.CALM
+        }
+        val lift=jump*height*.42f
+        val lean=close*(-6f+6f*smooth(x,3.7f,HIT))+3f*jump
+        figure(teller,feet,height,smooth(since,0f,.75f),x,mood,pose,lift,lean=lean)
+        motes(feet-Offset(0f,lift),height,since,tints.first())
         // "?" rises, begins to glow and rounds into a drop.
         val head=feet-Offset(0f,height*1.02f)
         val rise=smooth(x,1.3f,2.6f)
@@ -464,6 +513,19 @@ internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
     }
 
     // ---- 5: from one to the next ----
+    /** The last two flecks of a drop travel past the ears, clear of the eyes. */
+    private fun DrawScope.motes(at:Offset,h:Float,since:Float,tone:Color) {
+        if(since<=.12f || since>=1.12f)return
+        val phase=since-.12f
+        for(i in 0..1) {
+            val side=if(i==0)-1f else 1f
+            val p=at+Offset(side*h*(.42f+.18f*phase),-h*(.67f+.48f*phase+.13f*i))
+            val r=h*.067f*sin(phase*PI.toFloat())
+            star(p,r,tone)
+            star(p,r*.51f,Color.White)
+        }
+    }
+
     private fun DrawScope.crew(x:Float) {
         val lit=smooth(x,hopAt(0),hopAt(6)+.8f)
         sky(x,.4f+.4f*lit)
@@ -480,7 +542,7 @@ internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
         // The ground takes the colour of whoever was woken on it.
         for((i,s) in seats.withIndex()) {
             val k=smooth(x,hopAt(i),hopAt(i)+.7f)
-            if(k>0f)drawCircle(Brush.radialGradient(listOf(rainbow[i].copy(.5f*k),Color.Transparent),s.first,size.width*.3f),size.width*.3f,s.first)
+            if(k>0f)drawCircle(Brush.radialGradient(listOf(tints[i].copy(.5f*k),Color.Transparent),s.first,size.width*.3f),size.width*.3f,s.first)
         }
         drawCircle(Brush.verticalGradient(listOf(Color(0xff6f7380),Color(0xff2b2e3a),Color(0xff0b0e18)),ground,ground+size.height*.42f),big,o)
         vessels[7].disk.rewind();vessels[7].disk.addOval(Rect(o,big))
@@ -489,7 +551,7 @@ internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
                 val k=smooth(x,hopAt(i),hopAt(i)+1.3f)
                 if(k<=0f)continue
                 val rr=size.width*.42f*k
-                drawCircle(Brush.radialGradient(listOf(lerp(rainbow[i],Color.White,.2f).copy(.95f),rainbow[i].copy(.6f),Color.Transparent),s.first,rr),rr,s.first)
+                drawCircle(Brush.radialGradient(listOf(lerp(tints[i],Color.White,.2f).copy(.95f),tints[i].copy(.6f),Color.Transparent),s.first,rr),rr,s.first)
             }
         }
         drawCircle(Color.White.copy(.25f+.4f*lit),big,o,style=Stroke(1.6f*density))
@@ -503,11 +565,21 @@ internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
             if(flash>.02f)radiance(s.first-Offset(0f,height*.5f),height*.62f,rainbow,x,flash,((since)/1.1f).coerceIn(0f,.999f),.2f*flash)
             val pose=Pose().apply {
                 // Everybody follows the drop with their eyes.
-                lookX=if(awake)0f else -.9f;lookY=if(awake)-.2f else -.3f
-                if(awake) { val w=sin(x*11f+i);armL=30f+14f*w;armR=30f-14f*w }
+                lookX=-.9f+1.65f*smooth(since,-.32f,.46f)-.75f*smooth(x,hopAt(6),hopAt(6)+.85f)
+                lookY=-.3f-.56f*(1f-smooth(abs(since),0f,.65f))
+                if(awake)greeting(crew[i],since)
             }
-            figure(crew[i],s.first,height,if(i==0)1f else if(awake)smooth(since,0f,.45f) else 0f,x+i,if(awake)(if(i%2==0)Mood.CHEER else Mood.HAPPY) else if(i==0)Mood.HAPPY else Mood.SAD,pose,
-                hop*height*.5f,if(since in 0f..(.12f))1f-since/.12f else 0f,Math.toDegrees(s.second.toDouble()).toFloat())
+            val mood=when {
+                !awake->if(i==0)Mood.CALM else Mood.SAD
+                since<.95f->Mood.CHEER
+                since<1.4f->Mood.DELIGHT
+                i%2==1->Mood.HAPPY
+                else->Mood.CALM
+            }
+            val lift=hop*height*.5f
+            figure(crew[i],s.first,height,if(i==0)1f else smooth(since,0f,.45f),x+i,mood,pose,
+                lift,if(since in 0f..(.12f))1f-since/.12f else 0f,Math.toDegrees(s.second.toDouble()).toFloat())
+            motes(s.first-Offset(0f,lift),height,since,tints[i])
         }
         // The drop hops on in high arcs.
         if(now<6) {
@@ -550,8 +622,9 @@ internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
             for(j in 0 until n) {
                 val m0=k*j/n;val m1=k*(j+1)/n
                 val near=j/n.toFloat()
-                drawLine(rainbow[(i+j/4)%rainbow.size].copy(.16f*near*fade),at(m0),at(m1),size.width*.034f*(1f-.55f*m1))
-                drawLine(lerp(rainbow[(i+j/4)%rainbow.size],Color.White,.2f).copy(.9f*near*fade),at(m0),at(m1),size.width*.0115f*(1f-.6f*m1))
+                val plume=lerp(rainbow[(i+j/4)%rainbow.size],tints[i],smooth(near,.25f,.9f))
+                drawLine(plume.copy(.16f*near*fade),at(m0),at(m1),size.width*.034f*(1f-.55f*m1))
+                drawLine(lerp(plume,Color.White,.2f).copy(.9f*near*fade),at(m0),at(m1),size.width*.0115f*(1f-.6f*m1))
             }
             if(q<1f) {
                 val d=(b-a)*(2*(1-k))+(end-b)*(2*k)
@@ -561,7 +634,7 @@ internal class Stagecraft(private val teller:Pilot=Pilot.LUNA) {
                 val since=x-start-3.6f
                 val up=smooth(since,0f,.8f)
                 radiance(end,size.width*.034f*up+1f,rainbow,x+i,exp(-1.6f*since),(since/2f).coerceIn(0f,.999f),.3f)
-                world(end,size.width*.036f*up+.5f,listOf(Stop.SMALL,Stop.BIG,Stop.ICE,Stop.DWARF)[i%4],rainbow[i],light,i%3==1,x/20f,i*5+2,.34f*smooth(since,.2f,1.6f),x,vessels[i])
+                world(end,size.width*.036f*up+.5f,listOf(Stop.SMALL,Stop.BIG,Stop.ICE,Stop.DWARF)[i%4],tints[i],light,i%3==1,x/20f,i*5+2,.34f*smooth(since,.2f,1.6f),x,vessels[i])
             }
         }
     }

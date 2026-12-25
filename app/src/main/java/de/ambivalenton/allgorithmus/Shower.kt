@@ -82,14 +82,15 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
         if(!started || r.feedback)return@LaunchedEffect
         while(true) {
             left=(until-SystemClock.elapsedRealtime()).coerceIn(0L,span*1000L)
-            if(left==0L && !vm.busy) { vm.shower(current,result());break }
+            // The colours of the last answer stay for their moment before the result.
+            if(left==0L && chosen<0 && !vm.busy) { vm.shower(current,result());break }
             delay(50)
         }
     }
     LaunchedEffect(chosen) {
         if(chosen<0)return@LaunchedEffect
         delay(if(chosen==0)130 else 750)
-        index++
+        if(left>0L)index++
         chosen=-1
     }
     /** [side] 0 is the right answer, 1 the wrong one. */
@@ -174,7 +175,7 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
  * and what was known.
  */
 @OptIn(ExperimentalLayoutApi::class)
-@Composable private fun ShowerResult(sum:Shower,tone:Color,modifier:Modifier) {
+@Composable internal fun ShowerResult(sum:Shower,tone:Color,modifier:Modifier) {
     val calm=LocalCalm.current
     val fx=LocalSound.current
     // Right and wrong drops in turn, so the grey ones are spread over the rain.
@@ -215,6 +216,7 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
                         val drop=Path().apply { moveTo(x,y-d*2.3f);cubicTo(x+d*.3f,y-d,x+d,y-d*.6f,x+d,y);arcTo(Rect(Offset(x,y),d),0f,180f,false);cubicTo(x-d,y-d*.6f,x-d*.3f,y-d,x,y-d*2.3f);close() }
                         drawPath(drop,colour,alpha=fade)
                     }
+                    if(clean && sum.hits>=UMBRELLA_FROM)umbrella(Offset(c.x+r*1.12f,size.height),r*.95f)
                 }
                 Tank(if(sum.answered==0)0f else .94f*landed/sum.answered,tone,Modifier.size(orb),seed=sum.hits) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
@@ -273,6 +275,8 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
         }
     }
 }
+/** Right answers without a mistake that earn an umbrella. */
+private const val UMBRELLA_FROM=5
 /** Milliseconds a drop needs from the sky into the glass. */
 private const val FALL=460
 

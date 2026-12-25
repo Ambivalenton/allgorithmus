@@ -1,26 +1,32 @@
 # Übungskatalog für Digitalisierungsmanagement
 
-Allgorithmus enthält 5.592 einzeln gespeicherte Übungsaufgaben in 3.807 Aufgabenfamilien mit 3.215 feineren Kompetenzkennungen. Eine Familie fasst die Varianten zusammen, die dieselbe Fähigkeit abfragen. Der Lernkern behandelt sie als eine Lerneinheit und zeigt höchstens eine Variante pro Runde. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
+Allgorithmus enthält 5.736 einzeln gespeicherte Übungsaufgaben zu 2.122 Fachbegriffen, in 3.951 Aufgabenfamilien mit 3.359 feineren Kompetenzkennungen. Eine Familie fasst die Varianten zusammen, die dieselbe Fähigkeit abfragen. Der Lernkern behandelt sie als eine Lerneinheit und zeigt höchstens eine Variante pro Runde. Teile des Materials sind aus Vorlagen, gemeinsamen Situationen und variierten Datensätzen aufgebaut. Die fachliche Einzelabnahme mit Lehrkräften und ein Praxistest mit Auszubildenden stehen aus.
 
 | Aufgabenformat | Anzahl | Anteil |
 | --- | ---: | ---: |
-| Einzelwahl | 3.149 | 56,31 % |
-| Mehrfachwahl | 645 | 11,53 % |
-| Lückentext | 423 | 7,56 % |
-| Zahlenwert | 473 | 8,46 % |
-| Offener Fall | 602 | 10,77 % |
-| Wahr oder falsch | 300 | 5,36 % |
+| Einzelwahl | 3.282 | 57,22 % |
+| Mehrfachwahl | 646 | 11,26 % |
+| Lückentext | 423 | 7,37 % |
+| Zahlenwert | 482 | 8,40 % |
+| Offener Fall | 603 | 10,51 % |
+| Wahr oder falsch | 300 | 5,23 % |
 
 Dazu kommen 2.748 kurze Fragen für den **Fragenhagel**, mindestens 205 je Fach, in [blitz.txt](../tools/blitz.txt). Sie haben zwei Antworten und stehen in einer eigenen Tabelle. Ihr Ergebnis fließt nicht in den Lernstand ein, weil man bei zwei Antworten zu oft richtig rät. Die Aussagen für **Wahr oder falsch** stehen in [truth.txt](../tools/truth.txt), je Thema drei wahre und drei falsche.
 
-Die 3.794 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Zu jeder Antwortoption gibt es eine eigene Erklärung: Wer daneben liegt, liest, warum genau die gewählte Option nicht passt. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+Die 3.928 Auswahlaufgaben akzeptieren auch eine getippte Lösung. Für diese Umschaltung entsteht kein zusätzlicher Datensatz. Zu jeder Antwortoption gibt es eine eigene Erklärung: Wer daneben liegt, liest, warum genau die gewählte Option nicht passt. Kurzantworten benötigen eine bekannte Formulierung. Bei eigenständigen Begründungen sieht man die eigene Antwort, eine Musterlösung und den Abgleich einzelner Begriffe. Auch bei voller Punktzahl können sachliche Fehler im Text stecken. Diese Aufgaben erscheinen ausschließlich im Quiz.
+
+## Viele Fragen, ein Begriff
+
+Jede Aufgabe gehört zu einem der 2.122 Begriffe im Lexikon. Die App zeigt nur diese Zahl, nie die der Aufgaben im Hintergrund. Meist verrät schon Kennung, Lösung oder Thema den Begriff. Den Rest ordnet [bundles.txt](../tools/bundles.txt) von Hand zu, eine Zeile je Aufgabe. Fragt eine Aufgabe nach zwei Begriffen, trägt sie beide. Eine Aufgabe ohne Begriff bricht den Bau des Katalogs ab, neue Aufgaben brauchen also immer einen.
+
+In einer Quizrunde, der Blitzrunde und den Einzelaufgaben einer Prüfungsprobe kommt jede Antwort höchstens einmal vor. Gibt eine Auswahl weniger verschiedene Antworten her, wird die Runde kürzer, und der Startknopf nennt die echte Länge. Ausgenommen sind Fallakten, weil ihre Teilaufgaben zusammengehören. Die Regel steht in `Dealer` in [Learning.kt](../app/src/main/java/de/ambivalenton/allgorithmus/Learning.kt). Der Lernverlauf hängt weiter an der Aufgabenfamilie, alte Lernstände bleiben gültig.
 
 ## Schlank, aber mit Abwechslung
 
-Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet und danach gezielt um 84 Fallaufgaben auf 3.456 erweitert. Danach kamen 434 Aufgaben dazu: 76 Umkehrungen in [variants.py](../tools/variants.py), 58 aus dem zweiten Rahmenplanabgleich und 300 Aussagen. In Version 1.1.9.3 folgten 179 weitere: 95 zu Themen aus den Prüfungen seit 2021, 48 Rechenaufgaben und 36 Teilaufgaben in sechs neuen Fallakten. Bei 77 Aufgaben war die richtige Antwort auffällig länger als die falschen. Sie ist jetzt kürzer. In Version 1.1.9.4 kamen 1.403 weitere Lexikonbegriffe mit je einer kurzen Frage und 120 Prüfungsaufgaben dazu. Weggefallen sind Aufgaben, die denselben Begriff mit demselben Hinweis nur anders formuliert noch einmal abfragen, und Zahlenklone derselben Formel. Abwechslung bleibt dort, wo sie beim Verstehen hilft:
+Der Katalog wurde von 6.091 auf 3.372 Aufgaben verdichtet und danach gezielt um 84 Fallaufgaben auf 3.456 erweitert. Danach kamen 434 Aufgaben dazu: 76 Umkehrungen in [variants.py](../tools/variants.py), 58 aus dem zweiten Rahmenplanabgleich und 300 Aussagen. In Version 1.1.9.3 folgten 179 weitere: 95 zu Themen aus den Prüfungen seit 2021, 48 Rechenaufgaben und 36 Teilaufgaben in sechs neuen Fallakten. Bei 77 Aufgaben war die richtige Antwort auffällig länger als die falschen. Sie ist jetzt kürzer. In Version 1.1.9.4 kamen 1.403 weitere Lexikonbegriffe mit je einer kurzen Frage und 120 Prüfungsaufgaben dazu, in Version 1.2.0.10 weitere 119 Begriffe und 25 Aufgaben. Weggefallen sind Aufgaben, die denselben Begriff mit demselben Hinweis nur anders formuliert noch einmal abfragen, und Zahlenklone derselben Formel. Abwechslung bleibt dort, wo sie beim Verstehen hilft:
 
 - Jeder der 600 Kernbegriffe hat drei Zugänge. Eine kurze Frage oder ein Beispiel führt zum Begriff (G). Bei der Mehrfachwahl (X) hat jeder der beiden gesuchten Begriffe einen eigenen Hinweis. In den Lücken (H, L) ergänzt man den Begriff im Kontext, im offenen Fall (U) erklärt man die Rolle zweier Begriffe in der Praxis. Für 166 Begriffe kommt ein eigens geschriebener Transferfall (Y) dazu.
-- 1.403 weitere Begriffe in [lexikon.txt](../tools/lexikon.txt) ergänzen das Lexikon mit Bedeutung, Beispiel und einer Frage. Der Lernplan stellt sie hinter die anderen neuen Aufgaben zurück. In Prüfungsproben und in der Prognose kommen sie nicht vor, weil sie leichter sind als eine Prüfung.
+- 1.522 weitere Begriffe in [lexikon.txt](../tools/lexikon.txt) ergänzen das Lexikon mit Bedeutung, Beispiel und einer Frage. Der Lernplan stellt sie hinter die anderen neuen Aufgaben zurück. In Prüfungsproben und in der Prognose kommen sie nicht vor, weil sie leichter sind als eine Prüfung.
 - Jedes der 30 betrieblichen Rechenmodelle hat vier Aufgaben: zwei Rechnungen mit verschiedenen Zahlen, einen Soll-Ist-Vergleich und eine Planfortschreibung.
 - 130 Rechenaufgaben haben bis zu acht weitere Zahlensätze. Die App teilt jedes Mal einen anderen aus, mit eigener Lösung und eigenem Rechenweg.
 - Die 65 Grundrechnungen erscheinen mit je zwei Aufgaben, einer zum Lernen und einer zur Kontrolle. Grundrechnungen, die ein Rechenmodell schon abdeckt, entfallen.
@@ -78,7 +84,7 @@ Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilu
 | ---: | --- |
 | 67 | Grundlagen zu Netzwerken, Datenbanken, Wirtschaft und Prozessen, soweit kein Fachbegriff sie schon abdeckt |
 | 1.966 | 600 Kernbegriffe aus 50 Modulen: Definition, Praxisfall-Paar, Eingabe ohne Vorgaben und 166 Transferfälle |
-| 1.403 | [Weitere Lexikonbegriffe](../tools/lexikon.txt) mit je einer Frage |
+| 1.522 | [Weitere Lexikonbegriffe](../tools/lexikon.txt) mit je einer Frage |
 | 200 | Vier offene Arbeitsaufträge je Modul: drei betriebliche Entscheidungen und eine Erklärung für neue Kolleginnen |
 | 94 | 30 Rivalenfälle mit bis zu drei Schritten und Aufgaben zur digitalen Entsorgung |
 | 120 | 30 betriebliche Rechenmodelle mit je vier Arbeitsaufträgen |
@@ -92,7 +98,7 @@ Der [Rahmenplanabgleich](rahmenplan.md#schulische-lernfelder) zeigt die Verteilu
 | 72 | [Zwölf Prüfungsfälle](../tools/dossiers.py) mit 39 gemeinsamen Anlagen und 34 nachgerechneten Zahlenaufgaben |
 | 300 | [Aussagen](../tools/truth.txt) für Wahr oder falsch |
 | 76 | [Umkehraufgaben](../tools/variants.py): dieselbe Regel aus anderer Richtung |
-| 640 | [Rahmenplanabgleich](../tools/syllabus.txt) für Inhalte, die vorher fehlten, mit einer Erklärung zu jeder Option, darunter LF 9, englische Kundensituationen und Fallaufgaben der Stufen 4 und 5 |
+| 665 | [Rahmenplanabgleich](../tools/syllabus.txt) für Inhalte, die vorher fehlten, mit einer Erklärung zu jeder Option, darunter LF 9, englische Kundensituationen und Fallaufgaben der Stufen 4 und 5 |
 
 Die Fallakte „Sperrmüllportal“ beginnt mit vier Angeboten. Einzelne Angebote kommen wegen fehlender Pflichtfunktionen nicht infrage. Die Monatsrate und der Gesamtpreis können zu unterschiedlichen Entscheidungen führen. Im nächsten Schritt ändert die Gewichtung von Anmeldung und Disposition den Vergleich. Die letzte Frage behandelt die Wirksamkeit des digitalisierten Ablaufs.
 

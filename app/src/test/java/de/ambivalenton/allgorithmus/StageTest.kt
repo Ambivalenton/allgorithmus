@@ -128,7 +128,7 @@ class StageTest {
         val letters=forgeLetters(term,3)
         show("Schmiede-Start") {
             val deck=androidx.compose.ui.platform.LocalView.current.let { v->remember { SoundDeck(v) } }
-            CompositionLocalProvider(LocalSound provides deck) { Box(Modifier.padding(16.dp)) { ForgeGame(play,3,false,Pilot.LUNA) { _,_,_-> } } }
+            CompositionLocalProvider(LocalSound provides deck) { Box(Modifier.padding(16.dp)) { ForgeGame(play,3,false,Pilot.LUNA) {} } }
         }
         check(letters.joinToString("")!=term)
         repeat(2) {

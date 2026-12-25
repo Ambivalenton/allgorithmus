@@ -9,11 +9,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -139,6 +145,43 @@ class ColourTest {
         }
     }
 
+    @Test fun everyPilotCanLeadAndKeepsTheirOwnGreeting() {
+        val greetings=Pilot.entries.map { p->
+            val row=introCrew(p)
+            check(row.first()==p && row.size==Pilot.entries.size && row.toSet()==Pilot.entries.toSet())
+            check(Scene.ASK.text(p).contains(p.title))
+            val pose=Pose().apply { greeting(p,.36f) }
+            check(pose.armL in -15f..160f && pose.armR in -15f..160f)
+            check(Pose().apply { greeting(p,.12f) }.blink>.99f)
+            pose.armL to pose.armR
+        }
+        check(greetings.toSet().size==Pilot.entries.size)
+    }
+
+    /** Test the actual drawing even at avatar size. The mask belongs on the viewer's right. */
+    @Test fun lunaKeepsHerMarkingsAtBothSizes() {
+        for(px in listOf(72,320)) {
+            val image=ImageBitmap(px,px)
+            CanvasDrawScope().draw(androidx.compose.ui.unit.Density(1f),androidx.compose.ui.unit.LayoutDirection.Ltr,
+                androidx.compose.ui.graphics.Canvas(image),androidx.compose.ui.geometry.Size(px.toFloat(),px.toFloat())) {
+                scale(px/100f,Offset.Zero) { pilotFigure(Pilot.LUNA,Mood.CALM,.1f,Pose()) }
+            }
+            val pixels=image.toPixelMap()
+            fun count(left:Int,right:Int,top:Int,bottom:Int,matches:(androidx.compose.ui.graphics.Color)->Boolean):Int {
+                var n=0
+                for(y in top*px/100 until bottom*px/100)for(x in left*px/100 until right*px/100) {
+                    val c=pixels[x,y]
+                    if(c.alpha>.8f && matches(c))n++
+                }
+                return n
+            }
+            fun shadow(left:Int,right:Int)=count(left,right,48,57) { it.red<.3f && it.green<.27f }
+            check(shadow(53,63)>shadow(37,47)) { "Lunas dunkle Schnauzenhälfte fehlt bei $px px" }
+            for(x in listOf(38,62))check(count(x-7,x+7,36,48) { it.green>.68f && it.red>.53f && it.blue<.64f }>2)
+            check(count(42,58,65,72) { it.red>.9f && it.green>.9f && it.blue>.84f }>4)
+        }
+    }
+
     /** The story plays through all its pictures, a tap goes on, and it ends where the flight begins. */
     @Test fun theStoryIsTold() {
         val film=System.getenv("STAGE_FILM")!=null
@@ -222,19 +265,26 @@ class ColourTest {
         check(done)
     }
 
+    /** Green belongs to the goal alone; on the way there every step looks different from the one before. */
+    @Test fun pointsChangeColourOnTheWay() {
+        check(nearness(1f)==nearness(3f) && nearness(.99f)!=nearness(1f) && nearness(-.2f)==nearness(0f))
+        fun gap(a:androidx.compose.ui.graphics.Color,b:androidx.compose.ui.graphics.Color)=kotlin.math.abs(a.red-b.red)+kotlin.math.abs(a.green-b.green)+kotlin.math.abs(a.blue-b.blue)
+        for(i in 0..3)check(gap(nearness(i/4f),nearness((i+1)/4f))>.2f) { "Bei ${i*25} % ändert sich zu wenig" }
+    }
+
     /** Points and goal as they stand on the worlds. */
     @Test fun largeNumbersStayShort() {
         for((x,text) in listOf(0.0 to "0",999_999.0 to "999.999",1e6 to "1\u00a0Mio.",1_259_999.0 to "1,25\u00a0Mio.",12.34e6 to "12,3\u00a0Mio.",999.9e6 to "999\u00a0Mio.",
             4.5e9 to "4,5\u00a0Mrd.",7e12 to "7\u00a0Bio.",3e15 to "3\u00a0Brd.",2.5e18 to "2,5\u00a0Trill.",999e18 to "999\u00a0Trill.",3.4e21 to "3,4 × 10²¹",1e30 to "1 × 10³⁰"))
             check(worldly(x)==text) { "$x: ${worldly(x)} statt $text" }
         show("Zahlen-gewoelbt") {
-            val digits=rememberDigits()
+            val hands=rememberHands()
             Canvas(Modifier.fillMaxSize()) {
                 for((i,p) in listOf("180" to "300","12.400" to "15.000","1,25 Mio." to "2,4 Mio.","999 Trill." to "3,4 × 10²¹").withIndex())for(k in 0..1) {
                     val o=Offset(size.width*(k+.5f)/2,size.height*(i+.5f)/4);val r=size.width*.22f
                     if(k==0)world(o,r,listOf(Stop.SMALL,Stop.BIG,Stop.ICE,Stop.DWARF)[i],Subject.entries[i*3].color,light,i==1,.2f,i*7+3,.6f,4f,Vessel())
                     else sunny(o,r,i*6+1,.4f+.2f*i,i/3f,4f,1f,Vessel())
-                    scoreOnBall(digits,Scoreboard(),o,r,p.first,p.second,NebulaInk,androidx.compose.ui.graphics.Color(0xffffd47a),k==1,0f)
+                    scoreOnBall(hands,Scoreboard(),o,r,p.first,p.second,(i+.6f*k)/3.6f,k==1,0f,2f+i)
                 }
             }
         }
@@ -256,7 +306,7 @@ class ColourTest {
             "Stern" to flight(-1,3,1.1,Phase.RESULT),"Supernova" to flight(-1,5,1.1,Phase.RESULT,true))) {
             ui.runOnUiThread { ui.activity.setContent {
                 val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
-                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(look,true) { Box(Modifier.fillMaxSize().background(Night)) { Debrief(cabin,v) } } }
+                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(look,true) { Box(Modifier.fillMaxSize().background(Night)) { key(v) { Debrief(cabin,v) } } } }
             } }
             ui.waitForIdle()
             ui.onNodeWithText("Weiter").assertExists()
@@ -265,6 +315,53 @@ class ColourTest {
     }
     @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun theWorldShowsWhatItWonBack()=debrief("Danach",Look.DARK)
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theWorldShowsWhatItWonBackOnASmallScreen()=debrief("Danach-klein",Look.LIGHT)
+
+    /** In motion: the points climb, the goal is passed and the sky fills with colour. */
+    @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun aWinIsCelebrated() {
+        val cabin=androidx.lifecycle.ViewModelProvider(ui.activity)[Cabin::class.java]
+        for((what,v) in listOf("Sieg" to flight(0,-1,1.2,Phase.RESULT,look="fest"),"Verlust" to flight(1,-1,.46,Phase.RESULT,look="fest"))) {
+            ui.mainClock.autoAdvance=false
+            ui.runOnUiThread { ui.activity.setContent {
+                val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Box(Modifier.fillMaxSize().background(Night)) { key(v) { Debrief(cabin,v) } } } }
+            } }
+            for((i,step) in listOf(1300L,900L,500L,900L,2600L).withIndex()) {
+                ui.mainClock.advanceTimeBy(step)
+                ui.onNodeWithText("Weiter").assertIsDisplayed()
+                ui.runOnUiThread { File(File("build/screens").also { it.mkdirs() },"Feier-$what-$i.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+            }
+            ui.mainClock.autoAdvance=true
+        }
+    }
+
+    /** The caption of a new target fades in once: it never shows up in full before the reticle has left. */
+    @Test fun theCaptionOfANewTargetComesOnce() {
+        val sky=(1..200).firstNotNullOf { seed->starSystem(seed,1).takeIf { it.bodies.map { b->b.subject }.distinct().size==it.bodies.size && it.bodies.size>1 } }
+        val chosen=mutableStateOf(0)
+        // Grey worlds carry no pure colour, so only the caption is written in the tone of its subject.
+        val tone=sky.bodies[1].subject.color.toArgb()
+        fun ink():Int { var n=0;val p=picture();val row=IntArray(p.width);for(y in 0 until p.height){ p.getPixels(row,0,p.width,0,y,p.width,1);n+=row.count { it==tone } };return n }
+        var first=-1
+        ui.mainClock.autoAdvance=false
+        ui.runOnUiThread { ui.activity.setContent {
+            val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+            CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Box(Modifier.fillMaxSize().background(Night)) {
+                Orrery(sky,emptyList(),chosen.value,false,{},Modifier.fillMaxSize())
+                // What a phone draws between the new target and the start of its animation.
+                val now=chosen.value
+                androidx.compose.runtime.SideEffect { if(now==1 && first<0)first=ink() }
+            } } }
+        } }
+        fun look():Int { var n=0;ui.runOnUiThread { n=ink() };return n }
+        ui.mainClock.advanceTimeBy(1500)
+        val before=look()
+        ui.runOnUiThread { chosen.value=1 }
+        val seen=List(50) { ui.mainClock.advanceTimeByFrame();look()-before }
+        ui.mainClock.autoAdvance=true
+        check(first>=0 && first-before<=2) { "Beschriftung blitzt auf: $before, $first" }
+        check(seen.take(12).all { it<=2 }) { "Beschriftung kommt zu früh: $seen" }
+        check(seen.last()>20) { "Beschriftung fehlt: $seen" }
+    }
 
     /** In the light theme the numbers on a world stay readable. */
     @Test fun lightSkiesKeepTheNumbersReadable() {
@@ -286,6 +383,9 @@ class ColourTest {
         fun settle()=wait { cabin.ready && !cabin.busy }
         settle()
         if(!cabin.hasGame)return
+        // Tests in one process share the saved game, so an earlier one may have left a voyage behind.
+        ui.runOnIdle { cabin.ledger.write(Save());cabin.load() }
+        settle()
         ui.runOnIdle { cabin.opt(true,Look.DARK) }
         settle()
         check(cabin.story==null) { "Vor dem ersten Flug bleibt es still" }

@@ -9,9 +9,11 @@ import androidx.activity.compose.*
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.interaction.*
 import androidx.compose.ui.composed
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.pager.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
@@ -20,8 +22,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -156,18 +160,18 @@ internal fun syllables(word:String):String {
     }
 }
 
-@Composable fun Title(s:String,size:Int=30,color:Color=Milk,modifier:Modifier=Modifier,prose:Boolean=s.length>40) {
+@Composable fun Title(s:String,size:Int=30,color:Color=Milk,modifier:Modifier=Modifier,prose:Boolean=s.length>40,align:TextAlign=TextAlign.Start) {
     if(prose) {
-        Text(s,modifier,color,fontSize=size.sp,lineHeight=(size*1.25f).sp,fontWeight=FontWeight.Bold,letterSpacing=(-size*.008).sp,fontFamily=Prose)
+        Text(s,modifier,color,fontSize=size.sp,lineHeight=(size*1.25f).sp,fontWeight=FontWeight.Bold,letterSpacing=(-size*.008).sp,fontFamily=Prose,textAlign=align)
         return
     }
     val px=size*.96f
     BasicText(s,modifier,TextStyle(color=color,fontFamily=Display,fontWeight=if(size>=24)FontWeight.Bold else FontWeight.SemiBold,
-        fontSize=px.sp,lineHeight=(px*1.14f).sp,letterSpacing=(-px*.012f).sp),
+        fontSize=px.sp,lineHeight=(px*1.14f).sp,letterSpacing=(-px*.012f).sp,textAlign=align),
         maxLines=if(s.trim().contains(' '))2 else 1,autoSize=TextAutoSize.StepBased((px*.55f).sp,px.sp,.5.sp))
 }
-@Composable fun Copy(s:String,color:Color=Haze,size:Int=15,modifier:Modifier=Modifier)=
-    Text(s,modifier,color,fontSize=size.sp,lineHeight=(size+6).sp)
+@Composable fun Copy(s:String,color:Color=Haze,size:Int=15,modifier:Modifier=Modifier,align:TextAlign?=null)=
+    Text(s,modifier,color,fontSize=size.sp,lineHeight=(size+6).sp,textAlign=align)
 /** A small heading in the reading face, written as a sentence: no capitals, no monospace. */
 @Composable fun Label(s:String,color:Color=Iris,modifier:Modifier=Modifier) {
     Text(s,modifier,color,fontWeight=FontWeight.SemiBold,fontSize=13.sp,lineHeight=17.sp,fontFamily=Prose)
@@ -359,6 +363,8 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     val s=vm.state
     var lab by rememberSaveable { mutableStateOf(false) }
     var leave by rememberSaveable { mutableStateOf(false) }
+    WatchEggs(s,vm.mind)
+    WatchFeasts()
     LaunchedEffect(vm.settingsWanted) { if(vm.settingsWanted) { lab=true;vm.settingsWanted=false } }
     val r=s.round
     val dossierId=r?.current?.let { vm.mind.byId[it]?.dossier?.id }
@@ -604,5 +610,26 @@ val LocalCurtain=staticCompositionLocalOf { Curtain() }
     }
 }
 @Composable fun AllgorithmusMark() {
-    Image(androidx.compose.ui.res.painterResource(R.drawable.allgorithmus),null,Modifier.size(44.dp))
+    val calm=LocalCalm.current
+    val fx=LocalSound.current
+    val scope=rememberCoroutineScope()
+    val turn=remember { Animatable(0f) }
+    var taps by remember { mutableIntStateOf(0) }
+    val clock=LocalNebula.current
+    Image(androidx.compose.ui.res.painterResource(R.drawable.allgorithmus),null,Modifier.size(44.dp).testTag("sign")
+        .pointerInput(calm) {
+            detectTapGestures {
+                taps++
+                fx.tick(.1f*(taps%7+1))
+                // Each tap turns the works one tooth further, the seventh lets go a shower of shooting stars.
+                if(!calm)scope.launch { turn.animateTo(taps*360f/7,spring(.4f,200f)) }
+                if(taps%7==0)Eggs.wishes++
+            }
+        }
+        .graphicsLayer { rotationZ=turn.value }
+        .drawWithContent {
+            drawContent()
+            // A mortarboard was earned, so it goes before any hat of the season.
+            if(Eggs.signs.scholar)mortarboard() else Feasts.now?.let { Offset(size.width*.47f,size.height*.25f).let { brim-> withTransform({ rotate(-12f,brim) }) { feastHat(it,brim,size.width*.25f,clock.value) } } }
+        })
 }

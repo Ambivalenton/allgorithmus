@@ -116,6 +116,7 @@ private fun soft(x:Float,low:Float,high:Float)=if(x<0f)low*tanh(x/low) else high
     val calm=LocalCalm.current
     val clock=LocalNebula.current
     val body=rememberDockBody(aim,held)
+    val light=Night.luminance()>.5f
     val fill=GlassFill
     val shell=remember { Path() }
     val drop=remember { Path() }
@@ -164,6 +165,8 @@ private fun soft(x:Float,low:Float,high:Float)=if(x<0f)low*tanh(x/low) else high
                 }
                 fluidBody(drop,Sky,t,.95f,0f,7,null,core=true,glow=false)
             }
+            feastDock(Feasts.now,.5.dp.toPx(),light)
+            if(Eggs.signs.thorough)snail(.5.dp.toPx(),clock.value)
         }
         Row(Modifier.padding(5.dp)) {
             docks.forEachIndexed { index,(name,sign,share)->

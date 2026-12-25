@@ -93,8 +93,6 @@ private fun patch(path:Path,x0:Float,x1:Float,y0:Float,y1:Float) {
     path.close()
 }
 private val flagRim=Path().also { patch(it,0f,1f,0f,1f) }
-internal val flagFields get()=flagChecks
-internal val flagOutline by lazy { Path().apply { addPath(flagRim);moveTo(4f,2.5f);lineTo(4f,22.5f) } }
 private val flagChecks=Path().also { for(c in 0..3)for(r in 0..2)if((c+r)%2==0)patch(it,c/4f,(c+1)/4f,r/3f,(r+1)/3f) }
 object G {
     const val SWAP=29; const val SHIELD=30; const val COIN=31; const val CARDS=32; const val TIME=33; const val FLAG=34
@@ -206,8 +204,6 @@ internal fun answerMood(correct:Boolean,skipped:Boolean,count:Int):Mood=when {
     else->Mood.FRUSTRATED
 }
 
-private val ear="M19 48Q13 17 20 15Q26 13 43 29L55 29Q73 12 80 15Q87 18 81 49Z".shape()
-private val pink="M23 39L22 22L36 33M64 33L78 22L77 39".shape()
 private val wing="M50 25C23 36 18 13 4 21Q3 46 24 61L48 88Q58 75 78 63Q99 46 96 20C79 12 72 35 50 25".shape()
 private val lunaMouth="M44 51Q47 55 50 51Q53 55 56 51".shape()
 private val bitMouth="M43 52H46V54H54V52H57".shape()
@@ -218,6 +214,8 @@ private val happyBrow="M-4 1Q0 -6 4 1".shape()
 private val crescentWink="M-4 0Q0 3 4 0".shape()
 private val tailPath="M66 79Q91 86 87 69".shape()
 private val tufts="M18 30Q17 15 23 12Q28 11 38 25L62 25Q72 11 77 12Q83 15 82 30Z".shape()
+private val feather="M23 27Q21 20 24 16L32 24L28 23L28 26Z".shape()
+private val finLine="M10 26Q13 37 19 41".shape()
 private val crest="M28 29Q30 15 45 13Q58 11 73 22L72 30Z".shape()
 private val curl="M68 80Q92 84 90 68Q88 58 80 62Q75 66 80 70".shape()
 private val beak="M44 50Q50 47 56 50Q54 54 51 56Q50 57 49 56Q46 54 44 50Z".shape()
@@ -251,9 +249,9 @@ private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye,pose:Pose?=null
     val gasp=pose?.gasp==true
     for(i in 0..1) {
         val side=if(i==0)1f else -1f
-        val gaze=if(eye==Eye.OWL).85f else 2.3f
+        val gaze=when(eye) { Eye.OWL->.85f; Eye.CAT->1.45f; else->2.3f }
         val x=38f+i*24f+(pose?.lookX ?: 0f)*gaze
-        val y=44.5f+(pose?.lookY ?: 0f)*gaze*.75f
+        val y=(if(eye==Eye.CAT)42.2f else 44.5f)+(pose?.lookY ?: 0f)*gaze*.75f
         translate(x,y) {
             val tilt=when(mood) {
                 Mood.FRUSTRATED->if(eye==Eye.LED)0f else 16f
@@ -303,7 +301,7 @@ private fun DrawScope.faceEye(eye:Eye,mood:Mood,side:Float,color:Color,beat:Floa
         Eye.CAT->when {
             mood==Mood.HAPPY || (mood==Mood.CHEER && right)->lid(happyBrow,2.5f)
             wink->lid(crescentWink)
-            else->open()
+            else->lunaEye(side,mood)
         }
         Eye.LED->scale(side,1f,Offset.Zero) {
             when {
@@ -342,7 +340,7 @@ private fun DrawScope.faceEye(eye:Eye,mood:Mood,side:Float,color:Color,beat:Floa
         Eye.DOT->when {
             mood==Mood.CHEER->drawPath(heartEye,color)
             wink || mood==Mood.HAPPY->lid(squint,2f)
-            else->open()
+            else->{open();drawCircle(artMilk,.86f,Offset(-.85f,-.9f))}
         }
         Eye.GECKO->when {
             wink->lid(squint)
@@ -455,8 +453,12 @@ private fun DrawScope.expressionMouth(mood:Mood,color:Color,eye:Eye,t:Float,gasp
             val set=mouths.getValue(eye)
             val shape=if(gasp)set.gasp else set.shapes.getValue(mood)
             val stroke=if(eye==Eye.LED)Stroke(1.9f) else roundStroke(1.75f)
+            // Luna's smile crosses a dark patch on the right cheek. A cream edge preserves
+            // the entire expression on both halves, including during a gasp.
+            if(eye==Eye.CAT)drawPath(shape,Color(0xffffd6a1),style=roundStroke(3.2f))
             if(!gasp && mood==Mood.CHEER) {
                 scale(1f,1f+.075f*pulse,Offset(50f,51f)) { drawPath(shape,color) }
+                if(eye==Eye.CAT)ellipse(47f,56f,6f,2.4f,artRose)
                 if(eye==Eye.OTTER)block(48.5f,53f,3f,2.2f,.6f,artMilk)
                 if(eye==Eye.LED)block(46f,53f,8f,2f,0f,artLoft)
             } else drawPath(shape,color,style=stroke)
@@ -478,7 +480,7 @@ private fun DrawScope.expressionMouth(mood:Mood,color:Color,eye:Eye,t:Float,gasp
     return pulse.asState()
 }
 
-private fun DrawScope.portraitMotion(t:Float,pulse:Float,mood:Mood,draw:DrawScope.()->Unit) {
+private fun DrawScope.portraitMotion(t:Float,pulse:Float,mood:Mood,tallEars:Boolean=false,draw:DrawScope.()->Unit) {
     val phase=t*6.283f
     val lift=when(mood) { Mood.HAPPY,Mood.CHEER,Mood.DELIGHT->-4.5f;Mood.SAD,Mood.WORRY->3.8f;else->0f }
     val nod=when(mood) { Mood.SAD,Mood.WORRY->9f;Mood.CHEER,Mood.DELIGHT->-5f;else->0f }
@@ -486,9 +488,12 @@ private fun DrawScope.portraitMotion(t:Float,pulse:Float,mood:Mood,draw:DrawScop
     val unit=size.minDimension/100
     translate((size.width-100*unit)/2,(size.height-100*unit)/2) {
         scale(unit,Offset.Zero) {
-            translate(shake,3.6f*sin(phase)+lift*pulse) {
-                rotate(-6f+sin(phase)*4+nod*pulse,Offset(50f,50f)) {
-                    scale(1f+.045f*pulse,Offset(50f,50f),draw)
+            // The cat's ear tips extend above the helmet. Keep room for them as she tilts and jumps.
+            val bob=3.6f*sin(phase)+lift*pulse
+            val tilt=-6f+sin(phase)*4+nod*pulse
+            translate(shake,if(tallEars)1.5f+.55f*bob else bob) {
+                rotate(if(tallEars).65f*tilt else tilt,Offset(50f,50f)) {
+                    scale(if(tallEars).92f+.012f*pulse else 1f+.045f*pulse,Offset(50f,50f),draw)
                 }
             }
         }
@@ -501,46 +506,55 @@ private fun DrawScope.cheeks(tint:Color=artRose) {
 
 private fun DrawScope.bubbleHelmet(tint:Color,earpieces:Color=artHoney) {
     ellipse(14f,22f,72f,49f,tint)
+    drawArc(artInk.copy(.18f),18f,133f,false,Offset(14f,22f),Size(72f,49f),style=roundStroke(1.6f))
     ellipse(15f,20f,70f,47f,artMilk)
+    drawArc(Color.White,208f,80f,false,Offset(16f,21f),Size(68f,45f),style=roundStroke(2.1f))
+    ellipse(20f,25.5f,60f,38f,tint.copy(.54f))
     ellipse(21f,27f,58f,36f,artInk)
     ellipse(27f,31f,45f,23f,artLoft)
-    block(11f,40f,8f,15f,4f,earpieces)
-    block(81f,40f,8f,15f,4f,earpieces)
-    drawArc(artMilk.copy(.6f),210f,52f,false,Offset(25f,30f),Size(48f,26f),style=roundStroke(2.2f))
+    for(x in listOf(11f,81f)) {
+        block(x,40f,8f,15f,4f,earpieces)
+        block(x+1.6f,42.2f,2.1f,5.5f,1.05f,Color.White.copy(.65f))
+        block(x+2f,51f,4f,1.5f,.75f,artInk.copy(.22f))
+    }
+    drawArc(artMilk.copy(.6f),210f,43f,false,Offset(25f,30f),Size(48f,26f),style=roundStroke(2.2f))
+    drawCircle(artMilk.copy(.6f),1f,Offset(46.4f,30f))
+}
+
+/** The same seams, cuffs and controls in a portrait and on the moving suit. */
+private fun DrawScope.boot(x:Float,tint:Color) {
+    block(x,78f,13f,16f,6f,tint)
+    block(x,81f,13f,8f,3f,artInk.copy(.17f))
+    block(x,85f,13f,7f,3f,artMilk)
+    block(x+2f,86f,6f,2f,1f,Color.White)
+}
+
+private fun DrawScope.glove(x:Float,y:Float,w:Float,h:Float,tint:Color,up:Boolean) {
+    block(x,y,w,h,6f,artMilk)
+    val band=if(up)y+8f else y+h-11f
+    block(x,band,w,3f,1f,tint)
+    block(x,band+2f,w,1f,.5f,artInk.copy(.16f))
+    block(x+2f,if(up)y+2f else y+h-5f,3f,3f,1.5f,Color.White)
 }
 
 private fun DrawScope.crewSuit(tint:Color,wave:Float,pose:Pose?=null) {
-    if(pose!=null) {
-        posedSuit(tint,pose)
-        return
+    if(pose==null) {
+        boot(33f,tint)
+        boot(56f,tint)
+        rotate(32f,Offset(29f,71f)){glove(20f,61f,13f,22f,tint,false)}
+        rotate(wave,Offset(71f,71f)){glove(66f,48f,13f,24f,tint,true)}
+    } else {
+        rotate(pose.legL,Offset(39.5f,80f)) { boot(33f,tint) }
+        rotate(pose.legR,Offset(62.5f,80f)) { boot(56f,tint) }
+        rotate(-pose.armL,Offset(31f,64f)) { glove(25f,42f,12f,26f,tint,true) }
+        rotate(pose.armR,Offset(69f,64f)) { glove(63f,42f,12f,26f,tint,true) }
     }
-    for(x in listOf(33f,56f)){
-        block(x,78f,13f,16f,6f,tint)
-        block(x,85f,13f,7f,3f,artMilk)
-    }
-    rotate(32f,Offset(29f,71f)){block(20f,61f,13f,22f,6f,artMilk)}
-    rotate(wave,Offset(71f,71f)){block(66f,48f,13f,24f,6f,artMilk)}
     block(29f,56f,42f,29f,13f,tint)
+    drawArc(artInk.copy(.16f),13f,154f,false,Offset(30f,58f),Size(40f,26f),style=roundStroke(2f))
+    block(32f,68f,2.3f,7f,1.1f,Color.White.copy(.53f))
     block(39f,66f,22f,15f,5f,artInk)
-    block(43f,73f,9f,3f,1.5f,artSea)
-    drawCircle(artHoney,1.7f,Offset(56f,74f))
-}
-
-/**
- * A whole figure in motion: the legs swing from the hips and both arms turn at the shoulders. Angles in degrees;
- * an arm at 0 points straight up, at 160 it hangs down. The torso is the same as in the portrait.
- */
-private fun DrawScope.posedSuit(tint:Color,pose:Pose) {
-    for((x,a) in listOf(33f to pose.legL,56f to pose.legR))rotate(a,Offset(x+6.5f,80f)) {
-        block(x,78f,13f,16f,6f,tint)
-        block(x,85f,13f,7f,3f,artMilk)
-    }
-    rotate(-pose.armL,Offset(31f,64f)) { block(25f,42f,12f,26f,6f,artMilk) }
-    rotate(pose.armR,Offset(69f,64f)) { block(63f,42f,12f,26f,6f,artMilk) }
-    block(29f,56f,42f,29f,13f,tint)
-    block(39f,66f,22f,15f,5f,artInk)
-    block(43f,73f,9f,3f,1.5f,artSea)
-    drawCircle(artHoney,1.7f,Offset(56f,74f))
+    block(43f,75f,9f,2.8f,1.4f,artSea)
+    drawCircle(artHoney,1.7f,Offset(56f,76f))
 }
 
 /**
@@ -561,23 +575,34 @@ internal fun DrawScope.pilotFigure(pilot:Pilot,mood:Mood,t:Float,pose:Pose)=pilo
 private fun DrawScope.coin(at:Offset,r:Float) {
     drawCircle(artHoney,r,at)
     drawCircle(Color(0xff9b671c),r*.83f,at,style=Stroke(r*.15f))
+    drawArc(artMilk,205f,56f,false,Offset(at.x-r*.8f,at.y-r*.8f),Size(r*1.6f,r*1.6f),style=roundStroke(r*.18f))
     star(at,r*.52f,artMilk)
 }
 
 private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=null) {
     val tint=pilotTint[pilot.ordinal]
     when(pilot) {
-        Pilot.LUNA->drawPath(tailPath,tint,style=roundStroke(8f))
+        Pilot.LUNA->lunaTail(t)
         Pilot.VEGA->{
             drawPath(wing,tint)
             scale(.84f,.72f,Offset(50f,29f)){drawPath(wing,artPeach)}
+            for(i in 0..1)scale(if(i==0)1f else -1f,1f,Offset(50f,30f)) {
+                drawPath(finLine,artMilk.copy(.66f),style=roundStroke(1.8f))
+                drawCircle(artMilk,1.6f,Offset(15f,27f))
+                drawCircle(artMilk,.94f,Offset(19f,30f))
+            }
         }
-        Pilot.PIXEL->drawPath(curl,tint,style=roundStroke(7f))
+        Pilot.PIXEL->{
+            drawPath(curl,tint,style=roundStroke(7f))
+            drawLine(artSea,Offset(86.7f,71f),Offset(93.3f,71f),2.6f)
+            drawLine(artSky,Offset(84f,65f),Offset(84f,58.4f),2.6f)
+        }
         Pilot.OTTA->drawPath(tailPath,tint,style=roundStroke(10f))
         Pilot.KERNEL->{
             // Small extra mitts give the tardigrade a silhouette of its own.
             ellipse(22f,72f,12f,12f,tint)
             ellipse(66f,72f,12f,12f,tint)
+            for(x in listOf(26f,70f))ellipse(x,78f,4f,3f,artMilk.copy(.55f))
         }
         else->Unit
     }
@@ -587,30 +612,45 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
     var mouthColor=artMilk
     when(pilot) {
         Pilot.LUNA->{
-            drawPath(ear,tint)
-            drawPath(pink,artRose)
+            lunaEars(t,mood)
             bubbleHelmet(tint)
+            lunaCoat()
+            eyeColor=lunaGold
         }
         Pilot.BIT->{
             block(47f,10f,6f,15f,3f,artMilk)
             drawCircle(artHoney,5.5f,Offset(50f,10f))
+            drawCircle(artHoney.copy(.28f),8f,Offset(50f,10f))
+            drawCircle(artMilk,1.7f,Offset(48.5f,8.5f))
             block(10f,19f,80f,49f,14f,tint)
+            block(12f,22f,76f,45f,13f,artInk.copy(.16f))
+            block(22f,20.5f,23f,1.8f,.9f,Color.White.copy(.73f))
+            for(i in 0..2)block(68f+4f*i,21f,2f,2f,.4f,artInk.copy(.5f))
             block(15f,25f,70f,36f,11f,artInk)
             block(21f,29f,58f,23f,8f,artLoft)
             for(x in listOf(5f,88f))for(y in listOf(33f,46f))block(x,y,7f,9f,3f,tint)
             drawLine(artMilk.copy(.54f),Offset(25f,32f),Offset(43f,32f),2.2f,StrokeCap.Round)
+            for(x in listOf(6f,89f))block(x,35f,5f,2f,1f,Color.White.copy(.64f))
+            for(i in 0..2)block(66f+i*3f,35f-i*1.6f,1.6f,1.8f+i*1.6f,.2f,artSea.copy(.65f))
             mouthColor=artSea
         }
         Pilot.VEGA->{
             bubbleHelmet(tint,artPeach)
+            star(Offset(50f,22.7f),11f,Color(0xffc67441))
             star(Offset(50f,22f),9.5f,artHoney)
             star(Offset(50f,22f),4.3f,artMilk)
             eyeColor=artHoney
         }
         Pilot.NOVA->{
             drawPath(tufts,tint)
+            drawPath(feather,artMilk.copy(.66f))
+            scale(-1f,1f,Offset(50f,25f)){drawPath(feather,artMilk.copy(.66f))}
             bubbleHelmet(tint,artSky)
-            for(x in listOf(38f,62f))drawCircle(artHoney,9.5f,Offset(x,44f),style=roundStroke(2.3f))
+            for(x in listOf(38f,62f)) {
+                drawCircle(artSky.copy(.14f),9f,Offset(x,44f))
+                drawCircle(artHoney,9.5f,Offset(x,44f),style=roundStroke(2.3f))
+                drawArc(Color.White,211f,41f,false,Offset(x-9.5f,34.5f),Size(19f,19f),style=roundStroke(1.45f))
+            }
             drawLine(artHoney,Offset(47f,43f),Offset(53f,43f),1.6f,StrokeCap.Round)
             eyeColor=artMilk
         }
@@ -618,11 +658,13 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             ellipse(22f,13f,13f,21f,tint)
             ellipse(43.5f,10f,13f,22f,tint)
             ellipse(65f,13f,13f,21f,tint)
+            for(x in listOf(27f,48f,70f))ellipse(x-1f,if(x==48f)12f else 15f,4.2f,4.2f,artMilk.copy(.65f))
             bubbleHelmet(tint,artRose)
             eyeColor=artRose
         }
         Pilot.PIXEL->{
             drawPath(crest,tint)
+            drawArc(artMilk.copy(.72f),226f,56f,false,Offset(32f,14f),Size(34f,23f),style=roundStroke(1.55f))
             bubbleHelmet(tint,artLime)
             for((i,c) in listOf(artSky,artHoney,artRose).withIndex())drawCircle(c,2.5f,Offset(40f+i*10f,20f))
             eyeColor=artLime
@@ -634,7 +676,14 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             }
             bubbleHelmet(tint,artPeach)
             ellipse(23f,28f,54f,32f,Color(0xfffce4c5))
+            ellipse(27f,30f,46f,13f,artPeach.copy(.42f))
+            ellipse(38f,48f,24f,11.8f,Color(0xfffff4d8))
             ellipse(46f,49f,8f,4f,Color(0xff824e3f))
+            ellipse(47.6f,49.6f,3f,1.25f,artMilk.copy(.8f))
+            for(i in 0..1)scale(if(i==0)1f else -1f,1f,Offset(50f,50f)) {
+                drawLine(artInk.copy(.68f),Offset(36f,53f),Offset(29f,54.2f),1f,StrokeCap.Round)
+                drawLine(artInk.copy(.68f),Offset(36f,54.8f),Offset(32f,56.5f),1f,StrokeCap.Round)
+            }
             if(pose==null)coin(Offset(80f,72f),8f)
             eyeColor=artInk
             mouthColor=artInk
@@ -649,10 +698,12 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
         Pilot.PIXEL->Eye.GECKO
         Pilot.OTTA->Eye.OTTER
     }
-    cheeks(if(pilot==Pilot.KERNEL)artPeach else artRose)
+    if(pilot!=Pilot.LUNA)cheeks(if(pilot==Pilot.KERNEL)artPeach else artRose)
     eyes(mood,t,eyeColor,eye,pose)
     if(pilot==Pilot.KERNEL)drawCircle(artPeach,1.35f,Offset(50f,48f))
-    translate(0f,if(pilot==Pilot.OTTA)3f else 0f){expressionMouth(mood,mouthColor,eye,t,pose?.gasp==true)}
+    if(pilot==Pilot.LUNA) {
+        translate(0f,2f) { expressionMouth(mood,Color(0xff291928),eye,t,pose?.gasp==true) }
+    } else translate(0f,if(pilot==Pilot.OTTA)3f else 0f){expressionMouth(mood,mouthColor,eye,t,pose?.gasp==true)}
 }
 
 @Composable fun Mascot(p:Pilot,modifier:Modifier,animate:Boolean=true,mood:Mood=Mood.CALM,event:Int=0) {
@@ -664,9 +715,9 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
         if(mood!=Mood.CALM)stateDescription=mood.description
     }) {
         val a=t*6.283f
-        portraitMotion(if(moving)t else 0f,pulse,mood) {
+        portraitMotion(if(moving)t else 0f,pulse,mood,p==Pilot.LUNA) {
             pilotPortrait(p,mood,t)
-            star(Offset(84f,9f),5f+2f*cos(a),artMilk)
+            star(if(p==Pilot.LUNA)Offset(94f,21f) else Offset(84f,9f),5f+2f*cos(a),artMilk)
             if(mood==Mood.CHEER || mood==Mood.DELIGHT)star(Offset(14f,23f),3f+2f*pulse,artHoney)
         }
     }
@@ -686,6 +737,10 @@ private fun DrawScope.trader(mood:Mood,t:Float,pulse:Float) {
     block(15f,24f,70f,42f,16f,brass)
     block(19f,27f,62f,35f,13f,traderPorcelain)
     drawPath(traderCap,tealEnamel)
+    drawArc(artSea.copy(.5f),214f,44f,false,Offset(14f,19f),Size(45f,30f),style=roundStroke(1.8f))
+    star(Offset(68f,24f),5.2f,artHoney)
+    drawCircle(artMilk,1.45f,Offset(68f,24f))
+    for(x in listOf(29f,71f))drawCircle(artHoney,2f,Offset(x,73f))
     drawLine(artSea,Offset(23f,32f),Offset(78f,29f),1.6f,StrokeCap.Round)
     block(26f,50f,6f,2.4f,1.2f,artRose)
     block(68f,50f,6f,2.4f,1.2f,artRose)
@@ -717,7 +772,10 @@ enum class Guide(val title:String,val role:String) { ADA("Ada","Bordintelligenz"
                         for(x in listOf(35f,54f))block(x,76f,11f,8f,4f,artMilk)
                         drawCircle(artHoney,3f,Offset(50f,74f))
                         bubbleHelmet(artSea,artSea)
-                        star(Offset(50f,34f),2.1f,artHoney)
+                        star(Offset(50f,34f),3.2f,artHoney)
+                        drawCircle(artHoney,2.7f,Offset(89f,35f))
+                        drawCircle(artMilk,1.15f,Offset(88f,34.2f))
+                        drawArc(artSea.copy(.7f),18f,48f,false,Offset(25f,29f),Size(50f,31f),style=roundStroke(1.2f))
                         eyes(mood,t,artSea,Eye.SENSOR)
                         expressionMouth(mood,artSea,Eye.SENSOR,t)
                     }

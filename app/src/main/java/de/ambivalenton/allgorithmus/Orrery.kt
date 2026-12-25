@@ -33,6 +33,7 @@ fun DrawScope.moon(p:Offset,s:Float,tone:Color,light:Offset,alpha:Float=1f) {
     drawCircle(tone.copy(alpha),s,p)
     drawCircle(lerp(tone,ink,.5f).copy(.55f*alpha),s,p,style=Stroke(max(.8f,s*.22f)))
     drawCircle(Color.White.copy(.85f*alpha),s*.36f,p+light*s*.38f)
+    if(Eggs.signs.night)nightcap(p,s,alpha)
 }
 
 /**
@@ -111,7 +112,8 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
  */
 @Composable fun Orrery(sky:StarSystem,visited:List<Int>,chosen:Int,star:Boolean,select:(Int)->Unit,modifier:Modifier=Modifier,
                        rivals:List<Int> = emptyList(),pilot:Pilot=Pilot.LUNA,
-                       tint:(Int)->Float={ if(it in visited)1f else 0f },starTint:(Int)->Float={ 0f },wake:Float=0f,flight:()->Float={0f}) {
+                       tint:(Int)->Float={ if(it in visited)1f else 0f },starTint:(Int)->Float={ 0f },wake:Float=0f,
+                       flawless:Set<Int> = emptySet(),patched:Set<Int> = emptySet(),flight:()->Float={0f}) {
     val clock=orbitClock()
     val time by clock
     val fx=LocalSound.current
@@ -141,14 +143,16 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
     // Changing the target glides: the reticle, the course and the golden orbit move from the old target to the new
     // one instead of jumping, whether the change came from a tap or from the arrow keys.
     val calm=LocalCalm.current
+    val visitor=rememberVisitor(Triple(chosen,sky,star))
     val swap=remember(sky,star) { Animatable(1f) }
     var from by remember(sky,star) { mutableIntStateOf(chosen) }
     var to by remember(sky,star) { mutableIntStateOf(chosen) }
     LaunchedEffect(chosen,sky,star) {
         if(chosen!=to) {
+            if(!calm)swap.snapTo(0f)
             from=to
             to=chosen
-            if(calm)swap.snapTo(1f) else { swap.snapTo(0f);swap.animateTo(1f,tween(560,easing=FastOutSlowInEasing)) }
+            if(calm)swap.snapTo(1f) else { swap.animateTo(1f,tween(560,easing=FastOutSlowInEasing)) }
         }
     }
     val description="System ${sky.system} · ${sky.center.title} · ${sky.bodies.size} Himmelskörper, ${visited.size} leuchten"
@@ -171,6 +175,8 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         val glide=swap.value
         val stars=sky.starSpots(time)
         val starAt=stars.map(::screen)
+        feastSky(Feasts.now,time,glass.luminance()>.5f)
+        constellation(Eggs.signs.days,milk,time)
         // Orbits first: faint for grey bodies, in colour for those that shine again, golden for the target.
         for(b in sky.bodies) {
             val path=Path().apply { outlines[b.index].forEachIndexed { i,s->val p=screen(s);if(i==0)moveTo(p.x,p.y) else lineTo(p.x,p.y) } }
@@ -237,6 +243,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
         if(star && (sky.center==Center.HOLE || sky.center==Center.NOVA || sky.stars.size==1))
             items+=Item(.001f) { reticle(c,(if(sky.center==Center.NOVA)31 else if(sky.center==Center.HOLE)30 else 27).dp.toPx(),gold,time) }
         val nearest=starAt.firstOrNull() ?: c
+        for(front in listOf(false,true))items+=Item(if(front).002f else -.002f) { satellites(Eggs.signs.satellites,c,time,front) }
         // The caption of the target is drawn last, above every body and the rocket: no planet ever covers the text.
         var caption:(()->Unit)?=null
         for(b in sky.bodies) {
@@ -260,6 +267,10 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                 val moonTone=lerp(ashen(tone),lerp(tone,milk,.45f),level)
                 for((p,d) in moons)if(d<0)moon(p,moonSize,lerp(moonTone,haze,.3f),light,.85f)
                 world(o,r,b.kind,tone,light,b.rings,time/(34f+b.size*12f),b.grain,level,time,vessel)
+                if(b.index in patched)plaster(o,r)
+                // The pennant of a flawless planet needs the top for itself.
+                if(b.index !in flawless || Feasts.now==Feast.CHRISTMAS)feastPlanet(Feasts.now,o,r,time,b.index)
+                if(b.index in flawless)pennant(o,r,time)
                 for((p,d) in moons)if(d>=0)moon(p,moonSize,moonTone,light)
                 if(!star && b.index==chosen) {
                     // The subject, not the name: it tells at a glance what this landing trains.
@@ -272,7 +283,8 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                     val top=if(above)o.y-gap-h else o.y+gap
                     val left=(o.x-w/2).coerceIn(2.dp.toPx(),size.width-w-2.dp.toPx())
                     // The caption appears once the reticle has nearly arrived.
-                    val show=((glide-.55f)/.45f).coerceIn(0f,1f)
+                    // Until the glide has begun, the last one still stands at its end: that must not show the new caption.
+                    val show=if(b.index!=to)0f else ((glide-.55f)/.45f).coerceIn(0f,1f)
                     caption={
                         drawRoundRect(glass.copy(.88f*show),Offset(left,top),Size(w,h),CornerRadius(h/2))
                         drawRoundRect(tone.copy(.75f*show),Offset(left,top),Size(w,h),CornerRadius(h/2),style=Stroke(1.2.dp.toPx()))
@@ -311,6 +323,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
             course(from,goal,gold,time,flight(),pilot=pilot)
         }
         caption?.invoke()
+        saucer(visitor.value,time)
     }
 }
 

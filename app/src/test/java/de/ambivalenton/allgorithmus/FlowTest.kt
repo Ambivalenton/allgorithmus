@@ -195,7 +195,7 @@ class FlowTest {
                     letters[at]=null
                     tag("letter-$at")
                 }
-                if(w<play.words.lastIndex)tag("ask-solution")
+                tag("ask-solution")
             }
             is RushPlay->{
                 tag("blitz-start")
@@ -206,7 +206,7 @@ class FlowTest {
             is LadderPlay->for(k in play.items.indices)tag("ladder-item-$k")
             is BinsPlay->for((_,b) in play.items) { tag("bin-$b");ui.mainClock.advanceTimeBy(500);settle() }
             is FormulaPlay->for(f in play.formulas) { fillFormula(f);tag("check");ui.mainClock.advanceTimeBy(1000);settle() }
-            is SeriesPlay->play.asks.forEachIndexed { k,ask-> answer(ask);if(k<play.asks.lastIndex)tag("next") }
+            is SeriesPlay->for(ask in play.asks) { answer(ask);tag("next") }
             is CodePlay->guess(play.code.word)
             is RackPlay->{ lay(play,play.best);tag("rack-done") }
         }
@@ -254,8 +254,14 @@ class FlowTest {
         render("RAID-Richtig")
         tag("next")
         answer(play.asks[2])
+        // The last answer gets its own feedback before the verdict of the game.
+        ui.onNodeWithTag("moon-verdict").assertDoesNotExist()
+        ui.onNodeWithTag("ask-solution").assertHasClickAction().assert(hasContentDescription("Richtig!",substring=true))
+            .assert(hasContentDescription(play.asks[2].solution,substring=true))
+        ui.onNodeWithText("Ohne Belohnung weiter").assertDoesNotExist()
+        tag("ask-solution")
         ui.onNodeWithTag("ask-solution").assertDoesNotExist()
-        ui.onNodeWithTag("moon-verdict").assertHasClickAction().assert(hasContentDescription(play.asks[2].solution,substring=true))
+        ui.onNodeWithTag("moon-verdict").assertHasClickAction().assert(hasContentDescription("2 von 3 Aufgaben richtig.",substring=true))
         render("RAID-Abschluss")
         tag("moon-verdict")
         check(vm.state.voyage!!.funds==before.moonDone(true).funds)
@@ -263,11 +269,58 @@ class FlowTest {
         wrong()
         tag("next")
         wrong()
+        ui.onNodeWithTag("moon-verdict").assertDoesNotExist()
+        ui.onNodeWithTag("ask-solution").assert(hasContentDescription("Nicht ganz",substring=true))
+        tag("next")
         ui.onNodeWithTag("ask-solution").assertDoesNotExist()
         ui.onNodeWithTag("moon-verdict").assert(hasContentDescription("Nicht geschafft",substring=true))
         render("RAID-Nicht-geschafft")
         tag("moon-verdict")
         check(vm.state.voyage!!.funds==before.moonDone(false).funds)
+    }
+
+    /** A wrong last answer never looks right, even when the game is won: first the answer, then the verdict. */
+    @Test fun aWrongLastAnswerShowsBeforeTheWonGame() {
+        settle()
+        val lex=lexicon(vm.mind.bank)
+        fun lastWasWrong(solution:String,shot:String) {
+            ui.onNodeWithTag("moon-verdict").assertDoesNotExist()
+            ui.onNodeWithTag("ask-solution").assert(hasContentDescription("Nicht ganz",substring=true)).assert(hasContentDescription(solution,substring=true))
+            render("$shot-letzte-falsch")
+            tag("next")
+            ui.onNodeWithTag("moon-verdict").assert(hasContentDescription("richtig",substring=true))
+            ui.onAllNodes(hasContentDescription("Nicht geschafft",substring=true)).assertCountEquals(0)
+            render("$shot-danach-geschafft")
+        }
+        val percent=station(MoonGame.PERCENT,1,lex) as SeriesPlay
+        check(percent.need<percent.asks.size)
+        for(ask in percent.asks.dropLast(1)) { answer(ask);tag("next") }
+        tag("key-0");tag("check")
+        lastWasWrong(percent.asks.last().solution,"Prozente")
+
+        val bins=station(MoonGame.SORT,1,lex) as BinsPlay
+        check(bins.misses>0)
+        for((_,b) in bins.items.dropLast(1)) { tag("bin-$b");ui.mainClock.advanceTimeBy(500);settle() }
+        val (item,bin)=bins.items.last()
+        tag("bin-${(bin+1)%bins.bins.size}")
+        ui.mainClock.advanceTimeBy(1400);settle()
+        lastWasWrong("„$item“ gehört zu: ${bins.bins[bin]}","Einordnen")
+
+        val forge=(1..3).firstNotNullOfOrNull { l->(station(MoonGame.FORGE,l,lex) as? ForgePlay)?.takeIf { it.need<it.words.size } } ?: return
+        val seed=vm.state.voyage!!.moonSeed
+        forge.words.forEachIndexed { w,e->
+            val letters=forgeLetters(e.term,seed+w)
+            if(w<forge.words.lastIndex) {
+                val free=letters.toMutableList<Char?>()
+                for(c in e.term) { val at=free.indexOf(c.uppercaseChar());free[at]=null;tag("letter-$at") }
+                tag("next")
+            } else repeat(2) {
+                // The dealt order is never the solution. After the second attempt the word counts as missed.
+                for(i in letters.indices)tag("letter-$i")
+                ui.mainClock.advanceTimeBy(800);settle()
+            }
+        }
+        lastWasWrong("Gesucht war „${forge.words.last().term}“.","Schmiede")
     }
 
     @org.junit.After fun cleanup() {
@@ -279,7 +332,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)5592 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)5736 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.voyage==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -406,20 +459,38 @@ class FlowTest {
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,mood.description))
         }
 
+        /**
+         * The mood lasts 3.6 seconds. Waiting for idle runs as long as the pilot keeps moving, which is random and can
+         * take longer, so the clock goes frame by frame until the table is there.
+         */
+        fun backToTheTable(mood:Mood,name:String) {
+            ui.mainClock.autoAdvance=false
+            try {
+                ui.onNodeWithText("Zurück zum Tisch").performClick()
+                var frames=0
+                while(ui.onAllNodesWithTag("table-pilot").fetchSemanticsNodes().isEmpty()) {
+                    check(frames++<120) { "Der Tisch erscheint nicht" }
+                    org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+                    Thread.sleep(5)
+                    ui.mainClock.advanceTimeByFrame()
+                }
+                ui.mainClock.advanceTimeBy(500)
+                checkMood("table-pilot",mood)
+                render(name)
+            } finally { ui.mainClock.autoAdvance=true }
+            settle()
+        }
+
         val (wrong,_)=playShortCard()
         step { answer(wrong,"Keine passende Lösung",emptySet(),true,500L) }
         checkMood("feedback-pilot",Mood.SAD)
-        tap("Zurück zum Tisch")
-        checkMood("table-pilot",Mood.SAD)
-        render("Kartentisch-Enttaeuscht")
+        backToTheTable(Mood.SAD,"Kartentisch-Enttaeuscht")
 
         val (right,question)=playShortCard()
         val written=right.index in right.typed
         step { answer(right,if(written)question.solution else "",if(written)emptySet() else question.right.toSet(),written,500L) }
         checkMood("feedback-pilot",Mood.HAPPY)
-        tap("Zurück zum Tisch")
-        checkMood("table-pilot",Mood.HAPPY)
-        render("Kartentisch-Freude")
+        backToTheTable(Mood.HAPPY,"Kartentisch-Freude")
         check((1..3).map { answerMood(true,false,it) }.distinct().size==3)
         check(answerMood(false,false,2)==Mood.FRUSTRATED)
         check(answerMood(false,true,1)==Mood.FOCUS)
@@ -825,7 +896,10 @@ class FlowTest {
         check(vm.state.voyage!!.funds==28)
         tag("offer-3")
         tag("tune-2")
-        tag("tune-buy")
+        // The level shows on the module itself: it lights up and arrows climb through it, once the bubble has closed.
+        frames("Modul-Aufstieg",700,1000,1250,1500,1800,2300,4200) { ui.onNodeWithTag("tune-buy").performClick() }
+        check(vm.buffs.running.isEmpty())
+        ui.onNodeWithText("↑",substring=true).assertDoesNotExist()
         val v=vm.state.voyage!!
         check(v.modules.size==5 && v.modules[1].upgrades==1L && v.funds==19)
         render("Modul-Ausbau")
@@ -1657,7 +1731,7 @@ class FlowTest {
     @Test fun glossaryFindsEveryTerm() {
         settle()
         val terms=concepts(vm.mind.bank)
-        check(terms.size==2003 && terms.all { it.meaning.length in 8..120 && it.term !in it.meaning.take(it.term.length+3) })
+        check(terms.size==2122 && terms.all { it.meaning.length in 8..120 && it.term !in it.meaning.take(it.term.length+3) })
         check(terms.map { it.subject }.distinct().size==Subject.entries.size)
         // A few answers: these subjects come first, the ones without any answer follow from A to Z.
         step {

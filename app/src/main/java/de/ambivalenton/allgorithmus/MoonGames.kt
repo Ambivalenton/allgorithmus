@@ -35,19 +35,24 @@ import kotlin.random.Random
  * finish(success, score, verdict). Nothing here scrolls: rows share the height with weights.
  */
 
-private data class GameEnd(val success:Boolean,val score:Int,val detail:String)
+/** The answer that ended a game: whether it was right and what is worth knowing about it. */
+internal data class LastAnswer(val ok:Boolean,val solution:String,val count:Int)
+/**
+ * [last] is set when the end of the game does not say how the last answer was. Then the answer gets its own feedback
+ * first and the verdict follows with the next tap: a won game never makes a wrong answer look right.
+ */
+internal data class GameEnd(val success:Boolean,val score:Int,val detail:String,val last:LastAnswer?=null)
 
 /** Quiz and moon games share the same footer. Reserve its space so it never covers a solution. */
 @Composable internal fun ColumnScope.GameBoard(play:Play?,seed:Int,pilot:Pilot,tag:String,action:String,skip:String,
     ready:Boolean,rewards:(Int)->List<String> = { emptyList() },advance:(Boolean,Int)->Unit) {
     val fx=LocalSound.current
     var end by remember(seed,play) { mutableStateOf<GameEnd?>(null) }
-    val finish:(Boolean,Int,String)->Unit={ ok,score,detail->
-        if(end==null) {
-            end=GameEnd(ok,score,detail)
-            fx.finishGame(ok)
-        }
-    }
+    // The feedback on the last answer has been read; the verdict of the whole game may follow.
+    var read by remember(seed,play) { mutableStateOf(false) }
+    // A game that hands over its last answer has already sounded for it.
+    val close:(GameEnd)->Unit={ if(end==null) { end=it;if(it.last==null)fx.finishGame(it.success) } }
+    val finish:(Boolean,Int,String)->Unit={ ok,score,detail->close(GameEnd(ok,score,detail)) }
     val result=end
     Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
         val frozen=result!=null
@@ -56,12 +61,12 @@ private data class GameEnd(val success:Boolean,val score:Int,val detail:String)
                 null->Text("Dieses Spiel braucht den KDM-Katalog.",color=Milk,fontSize=15.sp)
                 is MatchPlay->MatchGame(play,frozen,finish)
                 is MemoryPlay->MemoryGame(play,seed,frozen,finish)
-                is ForgePlay->ForgeGame(play,seed,frozen,pilot,finish)
+                is ForgePlay->ForgeGame(play,seed,frozen,pilot,close)
                 is RushPlay->RushGame(play,frozen,finish)
                 is LadderPlay->LadderGame(play,seed,frozen,finish)
-                is SeriesPlay->SeriesGame(play,frozen,pilot,finish)
+                is SeriesPlay->SeriesGame(play,frozen,pilot,close)
                 is FormulaPlay->FormulaGame(play,frozen,finish)
-                is BinsPlay->BinsGame(play,frozen,finish)
+                is BinsPlay->BinsGame(play,frozen,close)
                 is CodePlay->CodeGame(play,frozen,finish)
                 is RackPlay->RackGame(play,frozen,finish)
             }
@@ -69,6 +74,17 @@ private data class GameEnd(val success:Boolean,val score:Int,val detail:String)
     }
     if(result==null && play!=null) {
         Ghost(skip,3,Haze,ready) { if(end==null)advance(false,-1) }
+        return
+    }
+    val last=result?.last
+    if(last!=null && !read) {
+        StepFeedback(last.ok,last.solution,pilot,last.count-1,"Zum Ergebnis") {
+            if(!read) {
+                read=true
+                // A lost game after a wrong answer has had its sound.
+                if(result.success || last.ok)fx.finishGame(result.success) else fx.cue(Cue.TAP)
+            }
+        }
         return
     }
     val next={ advance(result?.success==true,result?.score ?: -1) }
@@ -356,7 +372,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
  * The meaning is given, the term lies in shuffled letters. A letter goes into the next free slot, a slot gives
  * its letter back. Two attempts per word; [ForgePlay.need] solved words win.
  */
-@Composable fun ForgeGame(play:ForgePlay,seed:Int,frozen:Boolean,pilot:Pilot,finish:(Boolean,Int,String)->Unit) {
+@Composable internal fun ForgeGame(play:ForgePlay,seed:Int,frozen:Boolean,pilot:Pilot,finish:(GameEnd)->Unit) {
     val items=play.words
     var word by remember(play) { mutableIntStateOf(0) }
     var solved by remember(play) { mutableIntStateOf(0) }
@@ -382,11 +398,14 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
             delay(650)
             placed.clear()
             state=CellState.IDLE
-        } else if(word==items.lastIndex) {
+            return@LaunchedEffect
+        }
+        fx.answer(correct)
+        if(word==items.lastIndex) {
             val ok=solved>=play.need
             val summary=if(ok)"$solved von ${items.size} Begriffen richtig zusammengesetzt." else "$solved von ${items.size} Begriffen richtig. ${play.need} waren nötig."
-            finish(ok,solved,"$summary\nGesucht war „${entry.term}“.")
-        } else fx.answer(correct)
+            finish(GameEnd(ok,solved,summary,LastAnswer(correct,"Gesucht war „${entry.term}“.",word+1)))
+        }
     }
     val shift=remember { Animatable(0f) }
     LaunchedEffect(state) { if(state==CellState.WRONG)for(x in listOf(9f,-8f,6f,-3f,0f))shift.animateTo(x,tween(45)) }
@@ -484,10 +503,11 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
     LaunchedEffect(started) {
         if(!started)return@LaunchedEffect
         while(left>0 && !over) { delay(100);left-- }
-        stop()
+        // An answer given just before the end still shows whether it was right; the flash then ends the round.
+        if(flash==null)stop()
     }
     fun answer(says:Boolean) {
-        if(!started || over || frozen || flash!=null)return
+        if(!started || over || frozen || flash!=null || left<=0)return
         val ok=cards[index].third==says
         if(ok)right++
         flash=ok
@@ -497,7 +517,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
         if(flash==null)return@LaunchedEffect
         delay(380)
         flash=null
-        if(index>=cards.lastIndex)stop() else index++
+        if(index>=cards.lastIndex || left<=0)stop() else index++
     }
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Line {
@@ -619,9 +639,9 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
 
 /**
  * Tasks one after another: choose an answer, type a number or set bits and digits. After each answer the solution
- * path stays on screen. More mistakes than [SeriesPlay.asks] minus [SeriesPlay.need] end the game.
+ * path stays on screen, after the last one as well. More mistakes than [SeriesPlay.asks] minus [SeriesPlay.need] end the game.
  */
-@Composable fun SeriesGame(play:SeriesPlay,frozen:Boolean,pilot:Pilot,finish:(Boolean,Int,String)->Unit) {
+@Composable internal fun SeriesGame(play:SeriesPlay,frozen:Boolean,pilot:Pilot,finish:(GameEnd)->Unit) {
     val n=play.asks.size
     val allowed=n-play.need
     var index by remember(play) { mutableIntStateOf(0) }
@@ -634,14 +654,11 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
         if(verdict!=null || frozen)return
         verdict=ok
         if(ok)right++ else wrongs++
+        fx.answer(ok)
+        val last=LastAnswer(ok,ask.solution,index+1)
         when {
-            wrongs>allowed->finish(false,right,"Zu viele Fehler. $right von $n richtig.\n${ask.solution}")
-            index==n-1->{
-                val summary=if(right==n)"Alle $n Aufgaben richtig." else "$right von $n Aufgaben richtig."
-                val solution=if(ok)ask.solution else "Letzte Aufgabe falsch. ${ask.solution}"
-                finish(true,right,"$summary\n$solution")
-            }
-            else->fx.answer(ok)
+            wrongs>allowed->finish(GameEnd(false,right,"Zu viele Fehler. $right von $n richtig.",last))
+            index==n-1->finish(GameEnd(true,right,if(right==n)"Alle $n Aufgaben richtig." else "$right von $n Aufgaben richtig.",last))
         }
     }
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -966,7 +983,7 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
 // ---- Groups -----------------------------------------------------------------------------------
 
 /** One example after another, sorted into two or three groups. A wrong group shows where it belongs. */
-@Composable fun BinsGame(play:BinsPlay,frozen:Boolean,finish:(Boolean,Int,String)->Unit) {
+@Composable internal fun BinsGame(play:BinsPlay,frozen:Boolean,finish:(GameEnd)->Unit) {
     val n=play.items.size
     var index by remember(play) { mutableIntStateOf(0) }
     var misses by remember(play) { mutableIntStateOf(0) }
@@ -980,14 +997,15 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
         if(!ok)misses++
         counts[bin]++
         flash=b to ok
-        if(index<n-1) { if(ok)fx.cue(Cue.LINK) else fx.answer(false) }
+        if(ok)fx.cue(Cue.LINK) else fx.answer(false)
     }
     LaunchedEffect(flash) {
         val f=flash ?: return@LaunchedEffect
         delay(if(f.second)380 else 1200)
         if(index==n-1) {
             val ok=misses<=play.misses
-            finish(ok,n-misses,if(ok)"${n-misses} von $n richtig eingeordnet." else "$misses Fehler, höchstens ${play.misses} waren erlaubt.")
+            finish(GameEnd(ok,n-misses,if(ok)"${n-misses} von $n richtig eingeordnet." else "$misses Fehler, höchstens ${play.misses} waren erlaubt.",
+                if(ok==f.second)null else LastAnswer(f.second,"„$item“ gehört zu: ${play.bins[bin]}",n)))
         } else { index++;flash=null }
     }
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(10.dp)) {

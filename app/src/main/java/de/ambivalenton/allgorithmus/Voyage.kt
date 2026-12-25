@@ -109,7 +109,7 @@ const val EXAM_EVERY=4
 @Serializable enum class OfferKind { MODULE, PACK, VOUCHER, UPGRADE }
 @Serializable data class Offer(val kind:OfferKind,val key:String,val price:Int,val edition:Edition=Edition.NONE,val sold:Boolean=false)
 @Serializable data class Shop(val offers:List<Offer>,val rerolls:Int=0,val freeRerolls:Int=0,val freeModule:Boolean=false,
-                              val discount:Int=0,val skonto:Boolean=false,val purchases:Int=0,val upgradeNote:String="")
+                              val discount:Int=0,val skonto:Boolean=false,val purchases:Int=0)
 @Serializable data class PackOpen(val kind:PackKind,val choices:List<String>,val editions:List<Edition> = emptyList())
 @Serializable data class Revenge(val id:String,val due:Int)
 @Serializable data class Item(val label:String,val value:Int)
@@ -222,7 +222,9 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     /** Colour a lost place has kept, by body index; the star of rival n stands at −1−n. Coloured bodies are in [visited]. */
     val tints:Map<Int,Double> = emptyMap(),
     /** Bodies whose moon was already used: the fuel reaches one moon per planet, also on a second attempt. */
-    val mooned:Set<Int> = emptySet()
+    val mooned:Set<Int> = emptySet(),
+    /** Planets of this system coloured without a mistake, and those that took a second attempt. Only drawn on the map. */
+    val flawless:Set<Int> = emptySet(),val patched:Set<Int> = emptySet()
 ) {
     val over get()=phase==Phase.OVER
     /** The planetary system of the current stage. */
@@ -1006,6 +1008,8 @@ private fun Voyage.finish(won:Boolean):Voyage {
         tools=if(found!=null)tools+found else tools,
         visited=if(f.site<0)visited else if(won)(visited+f.site).distinct() else visited-f.site,
         tints=(if(f.site>=0)f.site else -1-sun).let { if(won)tints-it else tints+(it to min(KEPT,f.tint.toDouble())) },
+        flawless=if(won && f.site>=0 && clean && f.played.size>=2)flawless+f.site else flawless,
+        patched=if(won && f.site in tints)patched+f.site else patched,
         ease=adapt(ease,f.score,f.target,won,f.turnsMax-f.turns,f.turnsMax),
         stats=stats.copy(won=stats.won+(if(won)1 else 0),lost=stats.lost+(if(won)0 else 1),exams=stats.exams+(if(won && exam)1 else 0)),
         nonce=nonce+1)
@@ -1193,8 +1197,7 @@ fun Voyage.buy(index:Int,build:Boolean=false,targetUid:Int?=null):Voyage {
                 Upgrade.CHOICE->requireNotNull(modules.find { it.uid==targetUid }){"Wähle ein Modul an Bord."}
             }
             val tuned=target.copy(upgrades=target.upgrades+1)
-            copy(funds=funds-cost,shop=sold.copy(upgradeNote=tuned.def.name+" ↑"+tuned.upgrades+" · "+tuned.upgradeValue()),
-                modules=modules.map { if(it.uid==target.uid)tuned else it },nonce=nonce+1)
+            copy(funds=funds-cost,shop=sold,modules=modules.map { if(it.uid==target.uid)tuned else it },nonce=nonce+1)
         }
         OfferKind.MODULE->{
             require(canInstall(o.key,o.edition)){"Alle Modulplätze sind belegt."}
@@ -1264,7 +1267,8 @@ fun Voyage.leave():Voyage {
     val fresh=sys!=system
     return copy(phase=Phase.MAP,shop=null,outcome=null,system=sys,stop=st,site=-1,moons=emptyList(),orbit=null,
         visited=if(fresh)emptyList() else visited,sun=if(fresh)0 else sun,
-        tints=if(fresh)emptyMap() else tints,mooned=if(fresh)emptySet() else mooned)
+        tints=if(fresh)emptyMap() else tints,mooned=if(fresh)emptySet() else mooned,
+        flawless=if(fresh)emptySet() else flawless,patched=if(fresh)emptySet() else patched)
 }
 /** A run saved before every planet had to be coloured: planets left out come before the star, lost sites are let go. */
 fun Voyage.mended():Voyage {

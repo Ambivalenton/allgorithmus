@@ -80,7 +80,7 @@ import kotlinx.coroutines.delay
  */
 
 /** One memory for the whole app, so no line comes back soon, whichever planet is next. */
-private val chatter=Chatter()
+private val chatter=Chatter(feast={ Feasts.now })
 
 /** What the pilot is saying. Null while they keep quiet. */
 @Stable internal class Talk(first:Line?=null) {
