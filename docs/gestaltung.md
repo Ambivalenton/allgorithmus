@@ -15,7 +15,7 @@ Beide stehen unter der SIL Open Font License 1.1 und liegen als lateinische Teil
 
 Deutsche Komposita werden nie mitten im Wort abgeschnitten. Alle Textstile trennen mit der deutschen Silbentrennung des Systems. Wo der Platz sehr knapp ist (Handkarten, Module), schrumpft `FitWords` die Schrift, bis das längste Wort in eine Zeile passt. Reicht das nicht, setzt eine einfache Silbenregel weiche Trennstriche: Ta-schen-rech-ner, Ar-beits-platz, Ver-ord-nung.
 
-Beschriftungen in einer Reihe haben alle dieselbe Größe (`evenSize`): die größte, bei der auch die längste passt. Zusammengesetzte Wörter trennen zuerst an ihrer Naht (`seam`, neue Endungen in `compoundTails`). Aufzählungen mit Punkt zeigen nur ganze Teile (`WholeParts`). Wo Inhalt weiterläuft, blendet der Rand weich aus (`softScroll` statt `verticalScroll`).
+Beschriftungen in einer Reihe haben alle dieselbe Größe (`evenSize`): die größte, bei der auch die längste passt. Zusammengesetzte Wörter trennen zuerst an ihrer Naht (`seam`, neue Endungen in `compoundTails`). Aufzählungen mit Punkt zeigen nur ganze Teile (`WholeParts`). Wo Inhalt weiterläuft, blendet der Rand weich aus (`softScroll` statt `verticalScroll`). Eine Zeile, deren Platz vom Nachbarn abhängt, nutzt `OneLine`: Sie wird kleiner, bevor ein Buchstabe fehlt. `FlowTest` prüft das bei jedem Bild.
 
 ## Farbe
 
@@ -111,7 +111,7 @@ Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb
 - **Seite:** oben eine kleine Szene, darunter Titel, höchstens drei kurze Sätze und eine Merkformel. Wischen, Pfeile oder die Rakete im Kurs oben führen weiter. Jedes Thema hat sein eigenes Himmelslicht (`skyOf`), das beim Blättern überblendet.
 - **Farbige Wörter** nur für das, was im Spiel dieselbe Farbe hat: Farbe blau, Multiplikator rot, Funken und Shop golden.
 - **Szenen spielen jeden Satz der Seite vor**, mit den echten Welten, Figuren, Raketen und Modulen. Jede ist eine Schleife aus wenigen Schritten (`Topic.steps`) und wird nur aus Schritt, Fortschritt und Uhr gezeichnet (`Shot`). Die passende Marke der Merkformel leuchtet mit (`Topic.cues`). Ein Tipp spielt sofort den nächsten Schritt, und die Figur hüpft. Die Zahlen darin stimmen mit der Wertung überein.
-- **Tiefe (`depth`):** Jede Ebene hat einen Abstand von −1 (fern) bis 1 (nah). Beim Wischen und Neigen bewegen sich nahe Ebenen weiter als ferne.
+- **Tiefe (`depth`):** Jede Ebene hat einen Abstand von −1 (fern) bis 1 (nah). Beim Wischen und Neigen bewegen sich nahe Ebenen weiter als ferne. Am Ende des Wischens sind alle Ebenen mit ihrer Seite verschwunden, sonst stünden ferne Planeten der Nachbarseite noch im Bild und verschwänden schlagartig (`HelpTest.nothingStaysBehindWhenAPageIsTurned`).
 - Mit **Bewegung reduzieren** steht jede Szene bei ihrem aussagekräftigsten Schritt (`Topic.still`), ein Tipp blättert ohne Bewegung weiter.
 - Eine neue Regel ersetzt eine alte oder gehört an die Stelle im Spiel, an der man sie braucht. `HelpTest` prüft, dass bei 320 × 640 dp und bei 130 % Schrift nichts scrollt.
 

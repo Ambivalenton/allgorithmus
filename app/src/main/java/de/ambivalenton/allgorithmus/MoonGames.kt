@@ -100,9 +100,14 @@ internal data class GameEnd(val success:Boolean,val score:Int,val detail:String,
 
 /** Both taps advance the same step. The caller checks that the verdict is still current. */
 @Composable private fun StepFeedback(ok:Boolean,detail:String,pilot:Pilot,index:Int,action:String="Nächste Aufgabe",next:()->Unit) {
-    GameBubble(if(ok)"Richtig!" else "Nicht ganz",detail,ok,pilot,answerMood(ok,false,index+1),
-        action,Modifier.testTag("ask-solution"),advance=next)
-    Action(action,true,Sea,3,Modifier.testTag("next"),click=next)
+    // The button takes its room first: with a large font on a small screen the solution scrolls instead of pushing it away.
+    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.weight(1f,false).softScroll(rememberScrollState())) {
+            GameBubble(if(ok)"Richtig!" else "Nicht ganz",detail,ok,pilot,answerMood(ok,false,index+1),
+                action,Modifier.testTag("ask-solution"),advance=next)
+        }
+        Action(action,true,Sea,3,Modifier.testTag("next"),click=next)
+    }
 }
 
 /** The tasks a mini game of the quiz deals; null when a term game finds no catalog. */
@@ -155,7 +160,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
         .semantics { selected=state==CellState.SELECTED || state==CellState.LINKED }
         .testTag(tag).padding(horizontal=10.dp,vertical=6.dp),contentAlignment=Alignment.Center) {
         if(term)FitWords(text,NebulaInk,16f,10f,2,weight=FontWeight.Bold,align=TextAlign.Center)
-        else FitWords(text,NebulaInk,13.5f,9.5f,3,align=TextAlign.Center)
+        else FitWords(text,NebulaInk,13.5f,8f,3,align=TextAlign.Center)
     }
 }
 
@@ -360,7 +365,7 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
             Box(Modifier.fillMaxSize().graphicsLayer { rotationY=180f }.choice(true,if(matched)tint else Iris,16.dp,tag.hashCode() and 63)
                 .padding(horizontal=10.dp,vertical=4.dp),contentAlignment=Alignment.Center) {
                 if(term)FitWords(text,NebulaInk,16f,10f,2,weight=FontWeight.Bold,align=TextAlign.Center)
-                else FitWords(text,NebulaInk,13.5f,9.5f,3,align=TextAlign.Center)
+                else FitWords(text,NebulaInk,13.5f,8f,3,align=TextAlign.Center)
             }
         }
     }
@@ -668,12 +673,15 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
             Misses(wrongs,allowed)
         }
         Frame {
-            Text(ask.prompt,color=Milk,fontSize=14.sp,lineHeight=19.sp)
-            val big=when { ask.shown.length>14->24; ask.shown.length>8->28; else->34 }
+            // On a small screen a large system font grows less here, or no room is left for the number pad below.
+            val config=androidx.compose.ui.platform.LocalConfiguration.current
+            val k=if(config.screenHeightDp<720)min(1f,(if(ask is FigureAsk)1f else 1.1f)/config.fontScale) else 1f
+            Text(ask.prompt,color=Milk,fontSize=(14*k).sp,lineHeight=(19*k).sp)
+            val big=(when { ask.shown.length>14->24; ask.shown.length>8->28; else->34 })*k
             // Long addresses shrink to one line, sentences may take two.
             BasicText(glued(ask.shown),Modifier.fillMaxWidth().testTag("ask-shown"),numerals.copy(color=Honey,fontWeight=FontWeight.Bold,
                 fontSize=(big*.86f).sp,lineHeight=1.15.em,letterSpacing=(-big*.03f).sp),maxLines=if(' ' in ask.shown)2 else 1,
-                autoSize=TextAutoSize.StepBased(10.sp,(big*.86f).sp,.5.sp))
+                autoSize=TextAutoSize.StepBased(7.sp,(big*.86f).sp,.5.sp))
         }
         Box(Modifier.fillMaxWidth().weight(1f)) {
             key(index) {
@@ -712,7 +720,7 @@ private fun Modifier.dashed(color:Color,corner:Dp)=drawBehind {
                     Box(Modifier.weight(1f).fillMaxHeight().choice(on,tint,16.dp,i*17+3)
                         .clickable(enabled=!shown && !frozen,role=Role.Button) { chosen=i;choose(i) }
                         .semantics { selected=on }.testTag("option-$i").padding(horizontal=10.dp,vertical=4.dp),contentAlignment=Alignment.Center) {
-                        FitWords(ask.options[i],NebulaInk,18f,10f,2,weight=FontWeight.Bold,align=TextAlign.Center)
+                        FitWords(ask.options[i],NebulaInk,18f,8f,2,weight=FontWeight.Bold,align=TextAlign.Center)
                     }
                 }
             }
@@ -742,39 +750,49 @@ private val keyNames=mapOf("+" to "Plus","−" to "Minus","×" to "Mal","÷" to 
     LaunchedEffect(text,result,scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
     val invalid=value==null && text.isNotEmpty() && (text.last().isDigit() || text.last()==')') &&
         text.count { it=='(' }==text.count { it==')' }
-    Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(if(tight)4.dp else 6.dp)) {
-        val shape=RoundedCornerShape(14.dp)
-        val edge=when(verdict) { true->Sea; false->Rose; null->if(invalid)Rose else Honey }
-        Row(Modifier.fillMaxWidth().height(if(tight)38.dp else 46.dp).clip(shape).background(Night.copy(.45f))
-            .border(1.5.dp,edge.copy(.8f),shape).padding(horizontal=12.dp),
-            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f).horizontalScroll(scroll)) {
-                if(text.isEmpty())Text("Ergebnis oder Rechenweg",Modifier.testTag("figure"),color=Haze,fontSize=14.sp,maxLines=1)
-                else Digit(text+result,if(text.length>14)18 else 23,Milk,Modifier.testTag("figure"))
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Where a wide button would leave the keys too low to hit, checking moves beside the number.
+        val beside=open && maxHeight<230.dp
+        Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(if(beside)3.dp else if(tight)4.dp else 6.dp)) {
+            val shape=RoundedCornerShape(14.dp)
+            val edge=when(verdict) { true->Sea; false->Rose; null->if(invalid)Rose else Honey }
+            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.weight(1f).height(if(tight)38.dp else 46.dp).clip(shape).background(Night.copy(.45f))
+                    .border(1.5.dp,edge.copy(.8f),shape).padding(horizontal=12.dp),
+                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    if(text.isEmpty())OneLine("Ergebnis oder Rechenweg",14f,Haze,Modifier.weight(1f).testTag("figure"),FontWeight.Normal)
+                    else Box(Modifier.weight(1f).horizontalScroll(scroll)) {
+                        Digit(text+result,if(text.length>14)18 else 23,Milk,Modifier.testTag("figure"))
+                    }
+                    if(ask.unit.isNotEmpty())Text(ask.unit,color=Haze,fontSize=14.sp)
+                }
+                if(beside)Box(Modifier.width(56.dp).height(if(tight)38.dp else 46.dp).alpha(if(value!=null)1f else .45f)
+                    .choice(value!=null,Sea,14.dp,5).clickable(enabled=value!=null,role=Role.Button) { check(text) }
+                    .semantics { contentDescription=if(invalid)"Teilen durch null geht nicht" else "Prüfen" }.testTag("check"),
+                    contentAlignment=Alignment.Center) { Glyph(5,NebulaInk,Modifier.size(20.dp)) }
             }
-            if(ask.unit.isNotEmpty())Text(ask.unit,color=Haze,fontSize=14.sp)
-        }
-        if(open) {
-            numberRows.forEachIndexed { index,row->
-                Row(Modifier.fillMaxWidth().weight(1f).heightIn(max=52.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                    for(k in row) {
-                        val tint=when { index==0->Sea; k=="⌫"->Rose; else->Iris }
-                        val active=enterFigure(text,k)!=text
-                        Box(Modifier.weight(1f).fillMaxHeight().alpha(if(active)1f else .45f)
-                            .choice(index==0,tint,14.dp,k.hashCode() and 63)
-                            .clickable(enabled=active,role=Role.Button) {
-                                fx.cue(Cue.TAP)
-                                text=enterFigure(text,k)
-                            }.semantics { contentDescription=keyNames[k] ?: k }.testTag("key-$k"),
-                            contentAlignment=Alignment.Center) {
-                            if(k=="⌫")Glyph(3,NebulaInk,Modifier.size(18.dp).graphicsLayer { rotationZ=180f })
-                            else Text(k,color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=if(tight)17.sp else 20.sp,
-                                lineHeight=if(tight)19.sp else 22.sp,maxLines=1)
+            if(open) {
+                numberRows.forEachIndexed { index,row->
+                    Row(Modifier.fillMaxWidth().weight(1f).heightIn(max=52.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                        for(k in row) {
+                            val tint=when { index==0->Sea; k=="⌫"->Rose; else->Iris }
+                            val active=enterFigure(text,k)!=text
+                            Box(Modifier.weight(1f).fillMaxHeight().alpha(if(active)1f else .45f)
+                                .choice(index==0,tint,14.dp,k.hashCode() and 63)
+                                .clickable(enabled=active,role=Role.Button) {
+                                    fx.cue(Cue.TAP)
+                                    text=enterFigure(text,k)
+                                }.semantics { contentDescription=keyNames[k] ?: k }.testTag("key-$k"),
+                                contentAlignment=Alignment.Center) {
+                                if(k=="⌫")Glyph(3,NebulaInk,Modifier.size(18.dp).graphicsLayer { rotationZ=180f })
+                                else Text(k,color=NebulaInk,fontWeight=FontWeight.Bold,fontSize=if(tight)17.sp else 20.sp,
+                                    lineHeight=if(tight)19.sp else 22.sp,maxLines=1)
+                            }
                         }
                     }
                 }
+                if(!beside)Action(if(invalid)"Teilen durch null geht nicht" else "Prüfen",value!=null,Sea,5,Modifier.testTag("check")) { check(text) }
             }
-            Action(if(invalid)"Teilen durch null geht nicht" else "Prüfen",value!=null,Sea,5,Modifier.testTag("check")) { check(text) }
         }
     }
 }

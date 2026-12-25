@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.unit.dp
@@ -18,6 +19,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.lifecycle.ViewModelProvider
 import org.junit.Rule
 import org.junit.Test
@@ -77,8 +79,21 @@ class FlowTest {
         item.performClick()
         settle()
     }
+    /** No text on the screen loses letters. An ellipsis is a decision and stays allowed. */
+    private fun whole(name:String) {
+        for(node in ui.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult),useUnmergedTree=true).fetchSemanticsNodes()) {
+            val out=ArrayList<TextLayoutResult>()
+            node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(out)
+            val layout=out.firstOrNull() ?: continue
+            if((0 until layout.lineCount).any(layout::isLineEllipsized))continue
+            val text=layout.layoutInput.text.text
+            val end=layout.getLineEnd(layout.lineCount-1,true)
+            check(end>=text.trimEnd().length) { "$name: abgeschnitten: ${text.take(end)}|${text.drop(end)}" }
+        }
+    }
     private fun render(name:String) {
         settle()
+        if(name!="Namen")whole(name)
         ui.runOnIdle {
             val view=ui.activity.window.decorView
             val bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
@@ -88,6 +103,9 @@ class FlowTest {
             bitmap.recycle()
         }
     }
+    /** Every key of the number pad is high enough to hit. */
+    private fun keysAreHigh() { for(k in listOf("+","1","4","7"))
+        check(ui.onNodeWithTag("key-$k").fetchSemanticsNode().boundsInRoot.height>=28*ui.activity.resources.displayMetrics.density) { "Taste $k zu flach: ${ui.onNodeWithTag("key-$k").fetchSemanticsNode().boundsInRoot.height}" } }
     /** Saves the topmost window, such as an open bottom sheet, which lives outside the activity view. */
     private fun renderSheet(name:String) {
         settle()
@@ -719,7 +737,7 @@ class FlowTest {
         check(vm.state.voyage!!.phase==Phase.SHOP && vm.state.voyage!!.shop!!.discount==1)
     }
 
-    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f)
     fun orbitAndMoonGamesFitNarrowScreens() {
         settle()
         step { hint("orbit") }
@@ -766,7 +784,7 @@ class FlowTest {
     }
 
     /** The wordiest calculation of every game and level still fits a small phone, before and after the answer. */
-    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f)
     fun longestTasksFitNarrowScreens() {
         settle()
         val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(funds=3,hulls=1,modules=listOf(Owned(1,"taschenrechner")))
@@ -780,6 +798,7 @@ class FlowTest {
             tag("next")
             val ask=play.asks[1]
             ui.onNodeWithTag(if(ask is PickAsk)"option-${ask.options.lastIndex}" else "check").assertIsDisplayed()
+            if(ask is FigureAsk)keysAreHigh()
             render("AufgabeSchmal-${game.name}-$level")
             answer(ask)
             ui.onNodeWithTag("next").assertIsDisplayed()

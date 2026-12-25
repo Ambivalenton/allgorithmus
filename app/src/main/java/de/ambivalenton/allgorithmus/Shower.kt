@@ -314,7 +314,7 @@ private const val FALL=460
         Glyph(icon,tone,Modifier.size(19.dp))
         Column {
             Digit(value,18,Milk)
-            Text(caption,color=Haze,fontSize=12.sp,lineHeight=15.sp,maxLines=1)
+            OneLine(caption,12f,Haze)
         }
     }
 }

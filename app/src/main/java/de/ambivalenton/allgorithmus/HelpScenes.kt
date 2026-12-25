@@ -52,7 +52,8 @@ private val Cream=Color(0xfffff3dc)
 
 /** What one frame of a show depends on. [slide] is how far the page is from the middle, in pages, [lean] the tilt. */
 internal class Shot(val step:Int,val p:Float,val t:Float,val slide:Float,val lean:Float,
-    /** Runs from 1 to 0 after a tap: whoever is on stage jumps for joy. */ val joy:Float=0f)
+    /** Runs from 1 to 0 after a tap: whoever is on stage jumps for joy. */ val joy:Float=0f,
+    /** The very first run after the page was opened: nothing is left over from an earlier round that would have to leave. */ val fresh:Boolean=false)
 
 /** A drop of nebula that can be drawn anywhere on a canvas. */
 private class Blob {
@@ -102,8 +103,12 @@ private fun mix(a:Offset,b:Offset,k:Float)=a+(b-a)*k
 /** A throw from [a] to [b] that rises [lift] above the straight line. */
 private fun arc(a:Offset,b:Offset,k:Float,lift:Float)=mix(a,b,k)-Offset(0f,lift*4f*k*(1f-k))
 
-/** The shift of a layer: [z] is -1 far away, 0 with the page and 1 right in front of you. */
-private fun DrawScope.depth(z:Float,s:Shot)=Offset(s.slide*size.width*.55f*z+(s.lean*30f+3f*sin(s.t*.31f)).dp.toPx()*z,2.5f.dp.toPx()*sin(s.t*.43f+1f)*z)
+/**
+ * The shift of a layer: [z] is -1 far away, 0 with the page and 1 right in front of you. Far layers lag behind only while
+ * the page is on its way. When it has gone they have caught up and gone with it: a world that is still in the picture of
+ * the next page would vanish at once when the pager lets go of its page.
+ */
+private fun DrawScope.depth(z:Float,s:Shot)=Offset(s.slide*size.width*(.55f*z*(1f-s.slide*s.slide)+.35f*s.slide*s.slide)+(s.lean*30f+3f*sin(s.t*.31f)).dp.toPx()*z,2.5f.dp.toPx()*sin(s.t*.43f+1f)*z)
 
 /** Text in the face for numbers, its middle at [o]. [scale] grows it without measuring again. */
 private fun DrawScope.figures(measurer:TextMeasurer,text:String,o:Offset,px:Float,color:Color,scale:Float=1f,face:FontFamily=Mono,shade:Shadow?=NebulaShadow) {
@@ -325,22 +330,32 @@ internal fun skyOf(topic:Topic):Skylight {
     return Skylight(listOf(lerp(tone,Color(0xff16203a),.42f),other,Skylight.Calm.clouds[2]),1f)
 }
 
+private fun farTone(seed:Int,i:Int)=Subject.entries[(seed*5+i*4)%Subject.entries.size].color
+/** Has the far worlds of all pages ready, so that none of them starts as a bare disc. */
+internal fun warmDistance() { for(seed in Topic.entries.indices)for(i in 0..1) { val tone=farTone(seed,i);Globes.of(groundOf(Stop.SMALL,tone,seed+i),tone,seed+i,false) } }
 /** Small worlds and dust far behind the action, different on every page. */
 private fun DrawScope.distance(seed:Int,s:Shot,props:Props) {
     val far=depth(-.75f,s)
     val u=min(size.width,size.height)/100f
-    val tones=Subject.entries
     // Some shows need a corner of the sky for themselves.
     val taken=when(Topic.entries[seed]) { Topic.GOAL->3;Topic.MOONS,Topic.MODULES,Topic.FUNDS,Topic.SUN->2;else->0 }
     for(i in 0..1) {
         if(taken shr i and 1==1)continue
         val o=Offset(size.width*((if(i==0).06f else .80f)+.14f*hash(seed,30+i)),size.height*((if(i==0).08f else .12f)+.16f*hash(seed,32+i)))+far*(1f+.3f*i)
-        world(o,u*(3.2f+2.4f*hash(seed,34+i)),Stop.SMALL,tones[(seed*5+i*4)%tones.size].color,Daylight,i==1 && seed%2==0,s.t*.02f,seed+i,1f,s.t,props.vessels[4],alpha=.8f)
+        world(o,u*(3.2f+2.4f*hash(seed,34+i)),Stop.SMALL,farTone(seed,i),Daylight,i==1 && seed%2==0,s.t*.02f,seed+i,1f,s.t,props.vessels[4],alpha=.8f)
     }
 }
 
-/** Draws the show of [topic]. */
+/** Draws the show of [topic]. On its last way out it fades, so that no light reaches over into the page beside it. */
 internal fun DrawScope.show(topic:Topic,s:Shot,props:Props) {
+    val seen=(1f-kotlin.math.abs(s.slide))/.35f
+    if(seen<=0f)return
+    if(seen>=1f) { play(topic,s,props);return }
+    drawContext.canvas.saveLayer(Rect(-size.width,-size.height*.5f,size.width*2f,size.height*1.5f),Paint().apply { alpha=seen })
+    play(topic,s,props)
+    drawContext.canvas.restore()
+}
+private fun DrawScope.play(topic:Topic,s:Shot,props:Props) {
     val u=min(size.width,size.height)/100f
     lamp(Offset(size.width*.5f,size.height*.56f)+depth(-.4f,s),size.minDimension*.78f,hue(topic.ordinal),.17f+.02f*sin(s.t*.7f))
     distance(topic.ordinal,s,props)
@@ -375,7 +390,7 @@ private fun DrawScope.goal(s:Shot,props:Props,u:Float) {
     val party=s.step==4
     // The next world rolls in from the right while the old one leaves.
     val travels=s.step==0 || s.step==5
-    val move=if(travels)soft(s.p,0f,.66f) else 1f
+    val move=if(travels && !s.fresh)soft(s.p,0f,.66f) else 1f
     val o=mid+Offset(size.width*1.2f*(1f-move),0f)
     val was=if(s.step==0)0f else levels[s.step-1]
     val now=levels[s.step]
@@ -408,7 +423,7 @@ private fun DrawScope.goal(s:Shot,props:Props,u:Float) {
     for(i in 0..3) {
         val fails=s.step==6 && i==3
         val leaving=(hit && i==spent[s.step]-1)
-        val born=if(s.step==0)pop(part(s.p,.40f+.09f*i,.72f+.09f*i)) else 1f
+        val born=if(s.step==0 && !s.fresh)pop(part(s.p,.40f+.09f*i,.72f+.09f*i)) else 1f
         val k=if(leaving)soft(s.p,.16f,.46f) else if(i<spent[s.step] && !fails)1f else 0f
         if(k>=1f || born<=0f)continue
         var at=Offset(size.width*.5f+(5f+11.5f*i)*u,row+2f*u*(i-1.5f)*(i-1.5f)+.7f*u*sin(s.t*1.2f+i))+near
@@ -426,8 +441,8 @@ private fun DrawScope.goal(s:Shot,props:Props,u:Float) {
     }
     // Three lives beside them. The third one breaks when the attempts are used up.
     for(i in 0..2) {
-        val broken=if(i==2)when(s.step) { 6->part(s.p,.56f,.98f);0->1f;else->0f } else 0f
-        val back=if(i==2 && s.step==0)pop(part(s.p,.62f,.95f)) else 0f
+        val broken=if(i==2)when(s.step) { 6->part(s.p,.56f,.98f);0->if(s.fresh)0f else 1f;else->0f } else 0f
+        val back=if(i==2 && s.step==0 && !s.fresh)pop(part(s.p,.62f,.95f)) else 0f
         val beat=1f+.05f*sin(s.t*3.1f-i*.5f)
         val shiver=if(i==2 && s.step==6)1.1f*u*sin(s.t*47f)*part(s.p,.4f,.5f)*(1f-part(s.p,.56f,.6f)) else 0f
         val at=Offset(size.width*.5f+(-39f+10.5f*i)*u+shiver,row+.7f*u*sin(s.t*1.3f+i*1.4f))+near
@@ -443,7 +458,7 @@ private fun DrawScope.goal(s:Shot,props:Props,u:Float) {
     if(party)pose.cheer(s.t)
     val sorry=s.step==6 && s.p>.18f
     if(sorry) { pose.armL=174f;pose.armR=174f;pose.lookX=0f;pose.lookY=.5f }
-    val air=if(travels)sin(PI.toFloat()*part(s.p,.04f,.70f)) else 0f
+    val air=if(travels && !s.fresh)sin(PI.toFloat()*part(s.p,.04f,.70f)) else 0f
     if(air>0f) { pose.legL=-20f*air;pose.legR=20f*air;pose.armL=60f;pose.armR=60f }
     val leap=if(party)kotlin.math.abs(sin(part(s.p,0f,.8f)*TAU))*9f*u else 15f*u*air
     val feet=mid+n*(r+leap)
@@ -494,11 +509,11 @@ private fun DrawScope.points(s:Shot,props:Props,u:Float) {
     val tone=if(hard)tough else easy
     val mid=Offset(size.width*.5f,size.height*.5f-3f*u)+depth(.15f,s)
     val card=Offset(size.width*.5f,size.height*.5f-(32f+.12f*more)*u)+depth(-.25f,s)
-    val shown=if(merge)1f else pop(part(s.p,0f,.5f))
-    val turn=if(merge)0f else PI.toFloat()*(1f-soft(s.p,0f,.36f))
+    val shown=if(merge || s.fresh)1f else pop(part(s.p,0f,.5f))
+    val turn=if(merge || s.fresh)0f else PI.toFloat()*(1f-soft(s.p,0f,.36f))
     lamp(card,24f*u,tone,.30f*shown.coerceIn(0f,1f))
     // The card before this one makes room.
-    if(!merge && s.p<.3f) { val k=soft(s.p,0f,.3f);quizCard(card+Offset(-34f*u*k,3f*u*k),(26f-8f*k)*u,if(hard)easy else tough,if(hard)1 else 26,1f-k,-16f*k) }
+    if(!merge && !s.fresh && s.p<.3f) { val k=soft(s.p,0f,.3f);quizCard(card+Offset(-34f*u*k,3f*u*k),(26f-8f*k)*u,if(hard)easy else tough,if(hard)1 else 26,1f-k,-16f*k) }
     quizCard(card,26f*u*shown.coerceAtLeast(.01f),tone,if(hard)26 else 1,1f,3f*sin(s.t*.8f),turn)
     // Colour and multiplier fall out of the card, then run into each other.
     val out=if(merge)1f else pop(part(s.p,.30f,1f))
@@ -606,6 +621,8 @@ private fun DrawScope.series(s:Shot,props:Props,u:Float) {
     val to=stone(on)+top
     val from=if(s.step==0)Offset(-h*.7f,to.y+12f*u) else if(s.step<3)stone(on-1)+top else to
     val flying=hop>0f && hop<1f
+    // Until the show begins Kernel waits outside the picture.
+    if(s.step==0 && hop<=0f)return
     val at=if(s.step<3)arc(from,to,soft(hop)*.4f+hop*.6f,17f*u) else if(kept)to+Offset(1.3f*u*sin(s.p*80f)*part(s.p,.3f,.34f)*(1f-part(s.p,.34f,.6f)),0f)
         else to-Offset(0f,8f*u*kotlin.math.abs(sin(part(s.p,0f,.8f)*TAU)))
     val glad=!flying && s.p<.98f && s.p>land
@@ -640,8 +657,8 @@ private fun DrawScope.subjects(s:Shot,props:Props,u:Float) {
     val c=Offset(size.width*.5f,size.height*.57f)+depth(0f,s)
     val rx=min(33f*u,size.width*.38f)
     val ry=(18f+.14f*more)*u
-    fun lit(i:Int)=when { s.step==0->1f-soft(s.p,0f,.5f);s.step==i+1->pop(part(s.p,0f,.7f)).coerceIn(0f,1f);s.step>i+1->1f;else->0f }
-    val bond=when(s.step) { 3->soft(s.p,.45f,1f);4->1f;0->1f-soft(s.p,0f,.3f);else->0f }
+    fun lit(i:Int)=when { s.step==0->if(s.fresh)0f else 1f-soft(s.p,0f,.5f);s.step==i+1->pop(part(s.p,0f,.7f)).coerceIn(0f,1f);s.step>i+1->1f;else->0f }
+    val bond=when(s.step) { 3->soft(s.p,.45f,1f);4->1f;0->if(s.fresh)0f else 1f-soft(s.p,0f,.3f);else->0f }
     val angles=FloatArray(3) { s.t*.42f+it*TAU/3 }
     val spots=List(3) { c+Offset(cos(angles[it])*rx,sin(angles[it])*ry)+depth(.5f*sin(angles[it]),s) }
     withTransform({ rotate(-7f,c) }) { orbit(c,rx,ry,u,s.t,props.ink) }
@@ -683,7 +700,7 @@ private fun DrawScope.subjects(s:Shot,props:Props,u:Float) {
     if(s.step in 1..3) { pose.lookX=cos(angles[s.step-1]);pose.lookY=sin(angles[s.step-1])*.7f }
     crew(Pilot.VEGA,c+Offset(0f,9f*u+2.4f*u*sin(s.t*1.2f)),(32f+.1f*more)*u,s,if(s.step>=3 && (s.step==4 || s.p>.4f))Mood.HAPPY else Mood.CALM,pose,turn=5f*sin(s.t*.7f))
     for(i in back)if(sin(angles[i])>=0f)ball(i)
-    val gain=when(s.step) { 4->pop(part(s.p,0f,.7f));0->1f-soft(s.p,0f,.25f);else->0f }
+    val gain=when(s.step) { 4->pop(part(s.p,0f,.7f));0->if(s.fresh)0f else 1f-soft(s.p,0f,.25f);else->0f }
     if(gain>0f) {
         val o=Offset(c.x,size.height*.57f-ry-(23f+.03f*more)*u)+depth(.45f,s)
         lamp(o,24f*u*gain,Wrong,.34f)
@@ -764,7 +781,7 @@ private fun DrawScope.rematch(s:Shot,props:Props,u:Float) {
 private fun DrawScope.moons(s:Shot,props:Props,u:Float) {
     val more=spare(u)
     // Who leaves the moon out flies straight on: the view travels along until the shop comes in.
-    val pan=when(s.step) { 4->soft(s.p,.08f,.92f);5->1f;0->1f-soft(s.p,0f,.26f);else->0f }
+    val pan=when(s.step) { 4->soft(s.p,.08f,.92f);5->1f;0->if(s.fresh)0f else 1f-soft(s.p,0f,.26f);else->0f }
     val away=Offset(-size.width*1.35f*pan,0f)
     val planet=Offset(size.width*.5f-22f*u,size.height-(26f+.05f*more)*u)+depth(-.2f,s)+away
     val r=(25f+.08f*more)*u
@@ -929,10 +946,10 @@ private fun DrawScope.funds(s:Shot,props:Props,u:Float) {
     val pays=s.step==1 || s.step==3
     val buys=s.step==4
     // For the purchase the shop flies in and Otta makes a little room.
-    val visit=when(s.step) { 4->soft(s.p,0f,.24f);0->1f-soft(s.p,0f,.3f);else->0f }
+    val visit=when(s.step) { 4->soft(s.p,0f,.24f);0->if(s.fresh)0f else 1f-soft(s.p,0f,.3f);else->0f }
     val feet=Offset(size.width*.5f-14f*u*visit,size.height-(31f+.08f*more)*u)+depth(0f,s)
     val shop=Offset(size.width*.5f+28f*u+size.width*.8f*(1f-visit),size.height*.5f-(30f+.18f*more)*u+1.5f*u*sin(s.t*.9f))+depth(.2f,s)
-    val got=if(buys)pop(part(s.p,.58f,.8f)) else if(s.step==0)1f-soft(s.p,0f,.25f) else 0f
+    val got=if(buys)pop(part(s.p,.58f,.8f)) else if(s.step==0 && !s.fresh)1f-soft(s.p,0f,.25f) else 0f
     if(visit>0f)stand(shop,35f*u,s,if(got>.3f)Mood.CHEER else Mood.HAPPY)
     lamp(feet+Offset(0f,r*.95f),r*2.3f,Gold,.24f)
     world(feet+Offset(0f,r*.95f),r,Stop.SMALL,Subject.BESCHAFFUNG.color,Daylight,false,s.t*.02f,4,1f,s.t,props.vessels[0])
@@ -941,7 +958,7 @@ private fun DrawScope.funds(s:Shot,props:Props,u:Float) {
     if(buys && s.p>.16f) { pose.lookX=.8f;pose.lookY=-.5f;pose.armR=60f+10f*sin(s.t*5f);pose.armL=120f }
     if(got>.3f && buys)pose.cheer(s.t)
     crew(Pilot.OTTA,feet+Offset(0f,-.4f*u),h,s,if(pays || got>.3f)Mood.CHEER else Mood.HAPPY,pose,ground=true)
-    val joined=if(!pays && !buys)pop(part(s.p,if(s.step==0).2f else 0f,.8f)) else 1f
+    val joined=if(!pays && !buys && !s.fresh)pop(part(s.p,if(s.step==0).2f else 0f,.8f)) else 1f
     val n=if(many)10 else 5
     for(i in 0 until n) {
         val born=if(s.step==2 && i<5 || pays || buys)1f else joined
@@ -1073,8 +1090,8 @@ private fun DrawScope.practice(s:Shot,props:Props,u:Float) {
     label(props,"Gemerkt",pile+Offset(0f,17.5f*u),5f*u,props.words(Gold,calls),1f+.12f*calls)
     // A question that was solved leaves to the left, the next one falls into its place.
     val solved=s.step==3 && s.p>.62f
-    if(s.step==0 && s.p<.4f) { val k=soft(s.p,0f,.4f);quizCard(open-Offset(size.width*.7f*k,-6f*u*k),39f*u,Right,5,1f-k,-22f*k) }
-    val come=if(s.step==0)pop(part(s.p,.22f,.9f)) else 1f
+    if(s.step==0 && !s.fresh && s.p<.4f) { val k=soft(s.p,0f,.4f);quizCard(open-Offset(size.width*.7f*k,-6f*u*k),39f*u,Right,5,1f-k,-22f*k) }
+    val come=if(s.step==0 && !s.fresh)pop(part(s.p,.22f,.9f)) else 1f
     val at=arc(open,pile,away,16f*u)-Offset(0f,if(s.step==0)30f*u*(1f-come) else 0f)
     val h=(39f-14f*away)*u*come.coerceAtLeast(.01f)
     val sway=3f*sin(s.t*.8f)*(1f-away)+4f*away
