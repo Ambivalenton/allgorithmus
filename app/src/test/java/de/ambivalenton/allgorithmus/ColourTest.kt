@@ -64,6 +64,23 @@ class ColourTest {
         return sum/n
     }
 
+    /** Close up: every subject has a land of its own on its rocky worlds, and giants, ice worlds and dwarfs have their weather. */
+    @Test fun everySubjectHasItsOwnLand() {
+        assertEquals(Subject.entries.size,lands.size)
+        assertEquals(lands.size,lands.values.toSet().size)
+        for(s in Subject.entries)assertEquals(lands[s],groundOf(Stop.SMALL,s.color,5))
+        show("Welten-Nah") { Canvas(Modifier.fillMaxSize()) {
+            for((i,s) in Subject.entries.withIndex())world(Offset(size.width*(i%3+.5f)/3,size.height*(i/3+.5f)/6),size.width*.145f,Stop.SMALL,s.color,Offset(-.62f,-.72f),false,.4f,i+2,1f,6f,Vessel())
+            for((i,k) in listOf(Stop.ICE to Subject.NETZWERKE,Stop.DWARF to Subject.BWL).withIndex())world(Offset(size.width*(i+1.5f)/3,size.height*4.5f/6),size.width*.145f,k.first,k.second.color,Offset(-.62f,-.72f),false,.4f,i+4,1f,6f,Vessel())
+            for((i,k) in listOf(Subject.BWL to 1f,Subject.PROJEKTE to 1f).withIndex())world(Offset(size.width*(i*2+1f)/4,size.height*5.5f/6),size.width*.145f,Stop.BIG,k.first.color,Offset(-.62f,-.72f),true,.4f,i*3+4,k.second,6f,Vessel())
+        } }
+        show("Welten-Gross") { Canvas(Modifier.fillMaxSize()) {
+            world(Offset(size.width*.5f,size.height*.17f),size.width*.27f,Stop.BIG,Subject.BESCHAFFUNG.color,Offset(-.62f,-.72f),true,.4f,5,1f,6f,Vessel())
+            world(Offset(size.width*.5f,size.height*.5f),size.width*.27f,Stop.ICE,Subject.ARBEITSPLATZ.color,Offset(-.62f,-.72f),false,.4f,3,1f,6f,Vessel())
+            world(Offset(size.width*.5f,size.height*.83f),size.width*.27f,Stop.SMALL,Subject.NETZWERKE.color,Offset(-.62f,-.72f),false,.4f,8,.7f,6f,Vessel())
+        } }
+    }
+
     /** Every kind of world, from grey to full: colour stands only below the surface. */
     @Test fun worldsFillFromTheBottom() {
         val kinds=listOf(Stop.SMALL to Subject.BWL,Stop.BIG to Subject.PROJEKTE,Stop.ICE to Subject.NETZWERKE,Stop.DWARF to Subject.WISO)
@@ -216,6 +233,22 @@ class ColourTest {
         assertEquals(listOf(0f,9f,18f,28.5f,39f,48f),Scene.entries.map { it.begin })
         val score=File("../tools/filmscore.py").readText()
         for(s in Scene.entries)assertTrue(s.name,Regex("""\b${s.name}\b""").containsMatchIn(score))
+    }
+
+    /** Whoever sees the music switched off hears none in the story, also when the switch was never touched. */
+    @Test fun theStoryObeysTheSwitches() {
+        ui.runOnUiThread {
+            ui.activity.getSharedPreferences("sound",0).edit().clear().commit()
+            val deck=SoundDeck(ui.activity.window.decorView)
+            assertEquals(false,deck.music)
+            assertEquals(listOf(R.raw.story_effects),deck.score(true).map { it.first })
+            deck.setMusicOn(true)
+            assertEquals(listOf(R.raw.story_music,R.raw.story_effects),deck.score(true).map { it.first })
+            assertEquals(listOf(R.raw.story_music),deck.score(false).map { it.first })
+            deck.setMusicOn(false)
+            assertEquals(listOf(R.raw.story_effects),deck.score(true).map { it.first })
+            assertEquals(emptyList<Int>(),deck.score(false).map { it.first })
+        }
     }
 
     @Test fun theStoryStandsStillOnRequest()=stills("Vorgeschichte",Pilot.LUNA)

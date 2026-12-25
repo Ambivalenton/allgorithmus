@@ -95,14 +95,14 @@ internal data class GameEnd(val success:Boolean,val score:Int,val detail:String,
         GameBubble(title,result.detail,ok,pilot,if(ok)Mood.CHEER else Mood.SAD,action,
             Modifier.testTag("$tag-verdict"),chips,ready,next)
     }
-    Action(action,ready,if(tag=="moon")Iris else Sea,3,Modifier.testTag("$tag-next"),next)
+    Action(action,ready,if(tag=="moon")Iris else Sea,3,Modifier.testTag("$tag-next"),click=next)
 }
 
 /** Both taps advance the same step. The caller checks that the verdict is still current. */
 @Composable private fun StepFeedback(ok:Boolean,detail:String,pilot:Pilot,index:Int,action:String="Nächste Aufgabe",next:()->Unit) {
     GameBubble(if(ok)"Richtig!" else "Nicht ganz",detail,ok,pilot,answerMood(ok,false,index+1),
         action,Modifier.testTag("ask-solution"),advance=next)
-    Action(action,true,Sea,3,Modifier.testTag("next"),next)
+    Action(action,true,Sea,3,Modifier.testTag("next"),click=next)
 }
 
 /** The tasks a mini game of the quiz deals; null when a term game finds no catalog. */
@@ -460,7 +460,8 @@ private enum class CellState { IDLE, SELECTED, LINKED, WRONG, SHOWN }
             // Up to twelve letters in at most two rows.
             val perRow=if(letters.size<=6)letters.size else (letters.size+1)/2
             val size=minOf(46.dp,(maxWidth-8.dp*(perRow-1))/perRow)
-            FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.CenterHorizontally),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.CenterHorizontally),verticalArrangement=Arrangement.spacedBy(8.dp),
+                maxItemsInEachRow=perRow) {
                 letters.forEachIndexed { i,c->
                     val used=i in placed
                     Box(Modifier.size(size).alpha(if(used).25f else 1f).choice(false,Honey,14.dp,i*13+word)

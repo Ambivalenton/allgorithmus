@@ -107,7 +107,7 @@ import kotlin.math.*
         }
         Beads(filled,r.index,Modifier.anchor(map,"exam-map").testTag("exam-map")) { overview("exam-map",map) }
         val scroll=rememberScrollState()
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f).fillMaxWidth().softScroll(scroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             val parts=q.prompt.split("\n\nAnlage · ",limit=2)
             QuestionCard(accent) {
                 TopicLine(q,accent) { Text(counted(points.getOrElse(r.index){0},"Punkt","Punkte"),color=Honey,style=numerals,fontWeight=FontWeight.Bold,fontSize=13.sp) }
@@ -179,7 +179,7 @@ import kotlin.math.*
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Label("Abgegeben · Freitext ${open.indexOf(i)+1} von ${open.size}",Haze)
         WaveTrack((open.indexOf(i)+.4f)/open.size.coerceAtLeast(1))
-        Column(Modifier.weight(1f).verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f).softScroll(scroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             val accent=subjectTone(q.subject)
             QuestionCard(accent) {
                 TopicLine(q,accent) {}
@@ -217,7 +217,7 @@ import kotlin.math.*
     val tone=if(passed)Sea else Rose
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=22.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.weight(1f).softScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 Label(r.exam)
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(18.dp)) {
                     Tank(total/100f,tone,Modifier.size(128.dp),line=PASS/100f,seed=5,click={ fx.cue(Cue.TAP) }) {
@@ -248,7 +248,7 @@ import kotlin.math.*
     }
     if(shown>=0)rows.getOrNull(shown)?.let { q->
         ModalBottomSheet(onDismissRequest={ shown=-1 },containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-            Column(Modifier.fillMaxWidth().nestedScroll(SheetGuard).verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=22.dp),
+            Column(Modifier.fillMaxWidth().nestedScroll(SheetGuard).softScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=22.dp),
                 verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 val got=(points[shown]*r.results[shown].coerceAtLeast(0)/100.0).roundToInt()
                 Title("Aufgabe ${shown+1} · ${q.topic}",20)

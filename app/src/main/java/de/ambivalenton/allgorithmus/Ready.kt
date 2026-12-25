@@ -35,9 +35,12 @@ internal val Rehearsal.tone get()=Color(when(this) {
     val meta=vm.state.meta
     val day=countdown(meta,rememberToday())
     Label(if(day!=null)"Erwartete Punkte am Prüfungstag" else "Erwartete Punkte heute",Haze)
-    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { Rehearsal.entries.forEachIndexed { i,area->
-        Forecast(vm,area,report?.outlook?.firstOrNull { it.area==area },i,Modifier.weight(1f))
-    } }
+    BoxWithConstraints {
+        val size=evenSize(Rehearsal.entries.map { it.short },(maxWidth-24.dp)/4+4.dp,13f,5f)
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { Rehearsal.entries.forEachIndexed { i,area->
+            Forecast(vm,area,report?.outlook?.firstOrNull { it.area==area },i,size,Modifier.weight(1f))
+        } }
+    }
     Tile {
         ExamDate("AP1",meta.ap1){d->vm.meta { it.copy(ap1=d) }}
         ExamDate("AP2",meta.ap2){d->vm.meta { it.copy(ap2=d) }}
@@ -50,7 +53,7 @@ internal val Rehearsal.tone get()=Color(when(this) {
 }
 
 /** One glass. A tap lets it grow into a bubble with the weakest topics and the rehearsal. */
-@Composable private fun Forecast(vm:Cabin,area:Rehearsal,o:Outlook?,index:Int,modifier:Modifier) {
+@Composable private fun Forecast(vm:Cabin,area:Rehearsal,o:Outlook?,index:Int,size:TextUnit,modifier:Modifier) {
     val bubbles=LocalBubbles.current
     val anchor=rememberAnchor()
     val key="outlook-${area.name}"
@@ -81,8 +84,8 @@ internal val Rehearsal.tone get()=Color(when(this) {
                     Action("Probe · ${area.minutes} Min",!vm.busy,area.tone,23,Modifier.testTag("start-${area.name}")) { shut();vm.rehearse(area) }
                 }
             }) { label() }
-        androidx.compose.foundation.text.BasicText(area.short,style=TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp,textAlign=TextAlign.Center),
-            maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(5.sp,13.sp,.25.sp))
+        androidx.compose.foundation.text.BasicText(area.short,Modifier.wrapContentWidth(unbounded=true),TextStyle(color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=size,textAlign=TextAlign.Center),
+            maxLines=1,softWrap=false)
     }
 }
 /** A topic with what the learner knows of it as a thin liquid line. */

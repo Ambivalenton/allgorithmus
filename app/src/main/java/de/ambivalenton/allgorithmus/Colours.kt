@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -54,7 +55,7 @@ import kotlinx.coroutines.launch
  * The heart of the game: grey worlds that fill with liquid colour. A right answer becomes a drop that flies from the
  * pilot into the planet; the colour rises, sloshes, glows and settles. The liquid is thick as oil: its surface is a
  * row of columns on slow springs, the top leans with the phone, and what lies below follows late and hardly at all.
- * Under the colour as under the ash lies the same ground (Globes.kt), only a gas giant is all streams.
+ * Under the colour as under the ash lies the same ground (Globes.kt), and a gas giant streams.
  */
 
 private const val TURN=(2*PI).toFloat()
@@ -252,52 +253,87 @@ private const val STEPS=22
 
 // ---- Paint ----------------------------------------------------------------------------------
 
-/** Jet streams of a gas giant: neighbouring bands glide against each other, slowly, and a great storm turns between them. */
-private fun DrawScope.jets(o:Offset,r:Float,colors:List<Color>,t:Float,seed:Int) {
-    val m=colors.size
-    drawCircle(colors[2],r*1.02f,o)
-    rotate(-22f+(seed%7)*6f,o) {
-        val order=intArrayOf(0,4,2,1,3,5,0,6,1)
-        for(i in -4..4) {
-            val y=o.y+i*r*.235f
-            val way=(if(i%2==0)1f else -1f)*(.040f+.013f*abs(i))
-            val shift=(t*way+i*.37f)*r
-            val band=Path()
-            val half=r*.128f
-            fun edge(x:Float,side:Float)=y+side*half+r*.045f*sin(x/r*4.4f+t*way*6f+i*1.9f+side)
-            val s=16
-            for(j in 0..s) { val x=o.x-r*1.05f+2.1f*r*j/s;if(j==0)band.moveTo(x,edge(x,-1f)) else band.lineTo(x,edge(x,-1f)) }
-            for(j in s downTo 0) { val x=o.x-r*1.05f+2.1f*r*j/s;band.lineTo(x,edge(x,1f)) }
-            band.close()
-            val a=colors[order[(i+4+seed).mod(9)]%m];val b=colors[order[(i+5+seed).mod(9)]%m]
-            drawPath(band,Brush.linearGradient(listOf(a,lerp(a,b,.55f),a,lerp(a,colors[3],.28f),a),Offset(o.x+shift,0f),Offset(o.x+shift+r*2.6f,0f),TileMode.Repeated),alpha=.94f)
-            // Fine threads inside each band, as clouds are drawn out by the wind.
-            for(k in 0..1) {
-                val thread=Path()
-                val off=(k-.5f)*half*.95f
-                for(j in 0..s) { val x=o.x-r*1.05f+2.1f*r*j/s;val yy=(edge(x,-1f)+edge(x,1f))/2+off+r*.018f*sin(x/r*7.1f-t*way*9f+k*2f+i);if(j==0)thread.moveTo(x,yy) else thread.lineTo(x,yy) }
-                drawPath(thread,(if(k==0)Color.White else colors[3]).copy(.16f),style=Stroke(r*.022f))
-            }
-        }
-        val eye=o+Offset(r*.46f*sin(t*.02f+seed),r*.50f)
-        for(k in 0..4) {
-            val q=1f-k*.19f
-            rotate(6f*sin(t*.25f+k*.8f),eye) { drawOval(lerp(colors[2],colors[4],k*.22f),eye-Offset(r*.25f*q,r*.14f*q),Size(r*.5f*q,r*.28f*q)) }
-        }
-    }
-}
-/** The same colour with nothing but its brightness left. */
-private fun faded(c:Color):Color { val g=(.30f*c.red+.59f*c.green+.11f*c.blue)*.74f;return lerp(Color(g+.05f,g+.055f,g+.085f),c,.08f) }
-
+/** How far the winds of a giant carry each latitude in one breath. Around the great storm they pass on both sides, so it stays and turns. */
+private fun wind(lat:Float)=sin((lat-STORM_LAT)*7.6f)*.30f*cos(lat)
+private const val GUST=9f
 /** The ground of a world in its colours or as ash. [spin] in radians. */
-private fun DrawScope.ground(o:Offset,r:Float,kind:Stop,tone:Color,colors:List<Color>,spin:Float,t:Float,seed:Int,coat:Coat,fine:Boolean,drag:((Float)->Float)?=null) {
-    if(kind==Stop.BIG && fine) { jets(o,r,if(coat==Coat.FRESH)colors else colors.map(::faded),t,seed);return }
+private fun DrawScope.ground(o:Offset,r:Float,kind:Stop,tone:Color,spin:Float,t:Float,seed:Int,coat:Coat,fine:Boolean,drag:((Float)->Float)?=null) {
     val ground=groundOf(kind,tone,seed)
     val map=Globes.of(ground,tone,seed,fine,coat)
     if(map==null) { drawCircle(if(coat==Coat.FRESH)tone else ashen(tone),r,o);return }
     // A dwarf with a heart only sways, so that the heart never turns away.
     val heart=ground==Ground.HEART
-    globe(map,o,r,if(heart).32f*sin(spin*.9f) else spin+seed,(-.38f+(seed%7)*.105f)*(if(heart).4f else 1f),1f,drag)
+    val lean=leanOf(seed)*(if(heart).4f else 1f)
+    if(kind==Stop.BIG && fine) {
+        // The bands stream past each other for ever: two pictures are drawn out by the wind, and one takes over while the other begins again.
+        for(k in 0..1) {
+            val p=(t/GUST+.5f*k).mod(1f)
+            globe(map,o,r,spin*.6f+seed,lean,if(k==0)1f else 1f-abs(2f*((t/GUST).mod(1f))-1f).let { 1f-it },drag) { (p-.5f)*wind(it) }
+        }
+        return
+    }
+    globe(map,o,r,if(heart).32f*sin(spin*.9f) else spin+seed,lean,1f,drag)
+}
+/** How far the axis of a world leans over. */
+private fun leanOf(seed:Int)=-.38f+(seed%7)*.105f
+
+/** The weather of a rocky world: banks of cloud that run ahead of the ground. */
+private fun DrawScope.weather(o:Offset,r:Float,tone:Color,spin:Float,t:Float,seed:Int,drag:((Float)->Float)?) {
+    val at=spin+t*.014f+seed*1.7f;val lean=leanOf(seed)
+    Globes.clouds(seed,tone)?.let { globe(it,o,r,at,lean,1f,drag) }
+}
+/** On the night side of a world that has its colour back the lamps are lit again. */
+private fun DrawScope.lamps(o:Offset,r:Float,light:Offset,spin:Float,seed:Int,power:Float) {
+    val map=Globes.lights(seed) ?: return
+    val box=Rect(o,r*1.02f)
+    drawIntoCanvas { it.saveLayer(box,Paint()) }
+    globe(map,o,r,spin+seed,leanOf(seed),power)
+    drawRect(Brush.radialGradient(.48f to Color.Transparent,.72f to Color.Black,center=o+light*r*.46f,radius=r*1.50f),box.topLeft,box.size,blendMode=BlendMode.DstIn)
+    drawIntoCanvas { it.restore() }
+}
+/** Curtains of light that stand in a ring around the pole: the far side rises over the edge, the near one hangs above the ground. */
+private fun DrawScope.aurora(o:Offset,r:Float,tone:Color,t:Float,seed:Int,power:Float) {
+    val map=Globes.aurora(tone) ?: return
+    val lean=leanOf(seed)*.9f
+    val up=Offset(sin(lean),-cos(lean));val side=Offset(cos(lean),sin(lean))
+    for(k in 0..1) {
+        val far=k==0
+        hang(map,power*(if(far).95f else .80f)*(.85f+.15f*sin(t*.7f+k))) { p,foot->
+            val a=(if(far)PI.toFloat() else 0f)+PI.toFloat()*p
+            val sway=1f+.05f*sin(a*3f+t*.35f)+.025f*sin(a*7f-t*.6f)
+            val x=.50f*cos(a)*sway;val y=.80f-.135f*sin(a)*sway
+            val high=if(foot)0f else .30f+.05f*sin(a*4f+t*.5f)
+            // Rays point away from the middle of the world.
+            o+(side*x+up*y)*(r*(1f+high*(if(far)1f else .75f)))
+        }
+    }
+}
+/** Now and then lightning lights up a cloud from inside on the night side of a giant. */
+private fun DrawScope.lightning(o:Offset,r:Float,light:Offset,t:Float,seed:Int,power:Float) {
+    for(k in 0..1) {
+        val lap=(t/(2.3f+k)).toInt();val p=(t/(2.3f+k)).mod(1f)*(2.3f+k)
+        if(p>.42f)continue
+        val on=power*exp(-p*9f)*(.55f+.45f*sin(p*70f))
+        val a=((lap*37+seed*11+k*53)%100)/100f-.5f
+        val dir=light*-1f/light.getDistance().coerceAtLeast(.01f)
+        val at=o+Offset(dir.x*cos(a*2f)-dir.y*sin(a*2f),dir.x*sin(a*2f)+dir.y*cos(a*2f))*(r*(.62f+.2f*((lap*17+seed)%10)/10f))
+        drawCircle(Brush.radialGradient(0f to Color.White.copy(.9f*on.coerceIn(0f,1f)),.25f to Color(0xffcfe0ff).copy(.45f*on.coerceIn(0f,1f)),1f to Color.Transparent,center=at,radius=r*.26f),r*.26f,at,blendMode=BlendMode.Screen)
+    }
+}
+/** Fountains of ice that rise from the south of a frozen world and hang above it as a veil. */
+private fun DrawScope.geysers(o:Offset,r:Float,color:Color,t:Float,seed:Int,power:Float) {
+    val lean=leanOf(seed)+PI.toFloat()/2
+    for(i in 0..5) {
+        val a=lean+(i-2.5f)*.085f+.02f*sin(t*.3f+i)
+        val on=power*(.30f+.70f*(.5f+.5f*sin(t*(.5f+.11f*i)+i*2.1f)))
+        val foot=o+Offset(cos(a),sin(a))*(r*.975f);val tall=r*(.16f+.20f*on)
+        // A thin jet that widens into a veil. Two soft clouds of light, stretched along the way up.
+        rotate(a*180f/PI.toFloat(),foot) {
+            scale(1f,.11f,foot) { drawCircle(Brush.radialGradient(0f to Color.White.copy(.85f*on),1f to Color.Transparent,center=foot,radius=tall),tall,foot,blendMode=BlendMode.Screen) }
+            val top=foot+Offset(tall*.62f,0f)
+            scale(1f,.52f,top) { drawCircle(Brush.radialGradient(0f to lerp(color,Color.White,.6f).copy(.30f*on),1f to Color.Transparent,center=top,radius=tall*.72f),tall*.72f,top,blendMode=BlendMode.Screen) }
+        }
+    }
 }
 
 /** The outline of the liquid up to [level] and its [skin], the line of the surface. [deep] lies that far below it and moves less. */
@@ -342,9 +378,12 @@ internal fun DrawScope.oil(o:Offset,r:Float,level:Float,t:Float,vessel:Vessel,fl
 
 /** Day and night on a ball: the far side sinks into the dark, the air glows along the lit edge. */
 private fun DrawScope.ball(o:Offset,r:Float,light:Offset,air:Color) {
-    drawCircle(Brush.radialGradient(.40f to Color.Transparent,.76f to Deep.copy(.36f),1f to Deep.copy(.86f),center=o+light*r*.46f,radius=r*1.50f),r*1.02f,o)
+    drawCircle(Brush.radialGradient(.40f to Color.Transparent,.72f to Deep.copy(.46f),1f to Deep.copy(.93f),center=o+light*r*.46f,radius=r*1.50f),r*1.02f,o)
     drawCircle(Brush.radialGradient(listOf(Color.White.copy(.26f),Color.White.copy(.07f),Color.Transparent),o+light*r*.52f,r*.72f),r*1.02f,o)
-    drawCircle(Brush.radialGradient(.80f to Color.Transparent,.93f to air.copy(.20f),1f to air.copy(.62f),center=o,radius=r),r*1.01f,o)
+    drawCircle(Brush.radialGradient(.80f to Color.Transparent,.93f to air.copy(.12f),1f to air.copy(.38f),center=o,radius=r),r*1.01f,o)
+    // On the side of the sun the air itself shines, thinnest at the very edge.
+    val lit=o-light*r*.085f
+    drawCircle(Brush.radialGradient(.86f to Color.Transparent,.95f to lerp(air,Color.White,.35f).copy(.26f),1f to Color.White.copy(.55f),center=lit,radius=r*1.085f),r*1.01f,o)
 }
 
 /** Light that streams out from behind a world: beams, a bloom and a ring that runs outwards as [bloom] goes 0 to 1. */
@@ -392,45 +431,92 @@ internal fun DrawScope.world(o:Offset,r:Float,kind:Stop,tone:Color,light:Offset,
     val tilt=-22f+(seed%7)*6f
     val ring=if(level>=1f)tone else lerp(grey,tone,level*.7f)
     val turn=spin*1.25f
-    if(rings)worldRing(o,r,ring,colors,tilt,true,level,t,fine)
+    // The sky plays only over a world that has nearly all of its colour back.
+    val alive=((level-.55f)/.45f).coerceIn(0f,1f).let { it*it }*alpha
+    if(fine && alive>.01f && kind==Stop.ICE)geysers(o,r,colors[4],t,seed,alive)
+    if(rings)worldRing(o,r,ring,colors,tilt,true,level,t,fine,seed,light)
     vessel.disk.rewind()
     vessel.disk.addOval(Rect(o,r))
     // The air around it.
     val air=lerp(Color(0xffaab0c2),colors[1],level)
     drawCircle(Brush.radialGradient(.55f to air.copy((.10f+.34f*level)*alpha),1f to Color.Transparent,center=o,radius=r*(if(fine)1.22f else 1.9f)),r*(if(fine)1.22f else 1.9f),o)
     clipPath(vessel.disk) {
-        if(level<1f)ground(o,r,kind,tone,colors,turn,t,seed,Coat.ASH,fine)
+        if(level<1f)ground(o,r,kind,tone,turn,t,seed,Coat.ASH,fine)
         if(level>0f) {
             surface(vessel.body,vessel.skin,o,r,level,t,flood)
             clipPath(vessel.body) {
                 val top=1.02f-2.2f*level
-                ground(o,r,kind,tone,colors,turn,t,seed,Coat.FRESH,fine,if(flood==null || !fine)null else { y->flood.drag(y-top) })
+                val drag:((Float)->Float)?=if(flood==null || !fine)null else { y->flood.drag(y-top) }
+                ground(o,r,kind,tone,turn,t,seed,Coat.FRESH,fine,drag)
+                // With the colour the weather comes back.
+                if(fine && kind==Stop.SMALL)weather(o,r,tone,turn,t,seed,drag)
             }
         }
+        if(rings && fine)rotate(tilt*.5f,o) {
+            // The rings throw a thin shadow on the ground below them.
+            val c=o+Offset(0f,r*.115f)
+            for((k,w) in listOf(1.47f to .085f,1.32f to .05f))drawArc(Deep.copy(.42f),0f,180f,false,c-Offset(k*r,k*r*.56f),Size(2*k*r,2*k*r*.56f),style=Stroke(w*r))
+        }
         ball(o,r,light,air)
+        if(fine && level>.35f)clipPath(vessel.body) {
+            val power=((level-.35f)/.4f).coerceIn(0f,1f)
+            if(kind==Stop.SMALL)lamps(o,r,light,turn,seed,power) else if(kind==Stop.BIG)lightning(o,r,light,t,seed,power)
+        }
         if(level>0f)oil(o,r,level,t,vessel,flood,colors[4],flash)
         if(core>0f)drawCircle(Brush.radialGradient(0f to Deep.copy(.40f*core),.6f to Deep.copy(.26f*core),1f to Deep.copy(0f),center=o,radius=r),r,o)
     }
-    if(rings)worldRing(o,r,ring,colors,tilt,false,level,t,fine)
+    if(fine && alive>.01f && (kind==Stop.BIG || kind==Stop.ICE))aurora(o,r,tone,t,seed,alive)
+    if(rings)worldRing(o,r,ring,colors,tilt,false,level,t,fine,seed,light)
 }
 
-/** The rings of a world: grey dust, or bands of colour that run around it. On the stage they pass below the numbers. */
-private fun DrawScope.worldRing(o:Offset,r:Float,ring:Color,colors:List<Color>,tilt:Float,back:Boolean,level:Float,t:Float,fine:Boolean) {
-    val flat=if(fine).56f else .32f
-    rotate(if(fine)tilt*.5f else tilt,o) {
-        for((k,w,m) in if(fine)fineRings else smallRings) {
-            val box=Size(2*k*r,2*k*r*flat)
-            val corner=o-Offset(box.width/2,box.height/2)
-            val from=if(back)180f else 0f
-            val style=Stroke(w*r,cap=StrokeCap.Butt)
-            drawArc(lerp(ring,Color.White,m).copy(.9f),from,180f,false,corner,box,style=style)
-            if(level>0f)drawArc(Brush.linearGradient(colors+colors[0],Offset(o.x+t*r*.04f,o.y),Offset(o.x+t*r*.04f+r*2.4f,o.y),TileMode.Repeated),
-                from,180f,false,corner,box,alpha=level,style=style)
-        }
+/** The rings of a world: hundreds of fine tracks with gaps between them, grey dust or bands of colour. The world throws its shadow on them. */
+private fun DrawScope.worldRing(o:Offset,r:Float,ring:Color,colors:List<Color>,tilt:Float,back:Boolean,level:Float,t:Float,fine:Boolean,seed:Int,light:Offset) {
+    val from=if(back)180f else 0f
+    if(!fine) {
+        rotate(tilt,o) { for((k,w,m) in smallRings) {
+            val box=Size(2*k*r,2*k*r*.32f)
+            drawArc(if(level>0f)lerp(lerp(ring,Color.White,m),colors[if(m>.3f)4 else 0],level*.7f) else lerp(ring,Color.White,m).copy(.9f),from,180f,false,o-Offset(box.width/2,box.height/2),box,style=Stroke(w*r))
+        } }
+        return
     }
+    rotate(tilt*.5f,o) { scale(1f,.56f,o) {
+        val mid=(RING_IN+RING_OUT)/2*r;val box=Size(2*mid,2*mid);val corner=o-Offset(mid,mid)
+        val style=Stroke((RING_OUT-RING_IN)*r)
+        fun lay(brush:Brush,alpha:Float=1f)=drawArc(brush,from,180f,false,corner,box,alpha=alpha,style=style)
+        if(level<1f)lay(tracks(o,r,listOf(ring),seed))
+        if(level>0f)lay(tracks(o,r,colors,seed),level)
+        // Boulders of ice twinkle in them as they go round.
+        for(i in 0 until 40) {
+            val a=(i*2.399f+t*(.10f+.05f*((i*.37f)%1f))).mod(TURN)
+            if((a>PI.toFloat())!=back)continue
+            val d=r*(RING_IN+.03f+(RING_OUT-RING_IN-.06f)*((i*.618f)%1f))
+            val on=(.5f+.5f*sin(t*2f+i*1.9f)).let { it*it }
+            drawCircle(Color.White.copy(.75f*on*(.3f+.7f*level)),r*.009f,o+Offset(cos(a)*d,sin(a)*d))
+        }
+        if(back) {
+            // Behind the world, away from the light, they lie in its shadow.
+            val side=if(light.x<=0f)1f else -1f
+            val at=o+Offset(side*r*.78f,-r*1.15f)
+            drawArc(Brush.radialGradient(.45f to Deep.copy(.86f),1f to Color.Transparent,center=at,radius=r*.72f),from,180f,false,corner,box,style=style)
+        }
+    } }
 }
-
-private val fineRings=listOf(Triple(1.55f,.030f,.55f),Triple(1.47f,.075f,.30f),Triple(1.34f,.045f,.05f),Triple(1.27f,.018f,.40f))
+private const val RING_IN=1.24f
+private const val RING_OUT=1.62f
+/** The tracks from the inside out, their light and their gaps drawn by the seed. */
+private fun tracks(o:Offset,r:Float,colors:List<Color>,seed:Int):Brush {
+    val n=46
+    val stops=Array(n+1) { i->
+        val k=i/n.toFloat()
+        val wave=.5f+.28f*sin(k*31f+seed)+.22f*sin(k*83f+seed*2.3f)
+        // One wide gap and a narrow one, soft ends.
+        val gap=min(1f,min(abs(k-.68f)*16f,abs(k-.31f)*34f).let { it*it })
+        val end=min(1f,min(k*9f,(1f-k)*14f))
+        val c=if(colors.size==1)lerp(colors[0],Color.White,.10f+.40f*wave) else lerp(colors[(k*colors.size*1.6f).toInt()%colors.size],colors[4],.20f+.45f*wave)
+        ((RING_IN+(RING_OUT-RING_IN)*k)/RING_OUT) to c.copy((.28f+.68f*wave)*gap*end)
+    }
+    return Brush.radialGradient(*stops,center=o,radius=RING_OUT*r)
+}
 private val smallRings=listOf(Triple(2.15f,.2f,.45f),Triple(1.72f,.16f,.1f))
 
 /** Everything [draw] paints, without its colour. */

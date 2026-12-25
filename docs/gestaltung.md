@@ -15,6 +15,8 @@ Beide stehen unter der SIL Open Font License 1.1 und liegen als lateinische Teil
 
 Deutsche Komposita werden nie mitten im Wort abgeschnitten. Alle Textstile trennen mit der deutschen Silbentrennung des Systems. Wo der Platz sehr knapp ist (Handkarten, Module), schrumpft `FitWords` die Schrift, bis das längste Wort in eine Zeile passt. Reicht das nicht, setzt eine einfache Silbenregel weiche Trennstriche: Ta-schen-rech-ner, Ar-beits-platz, Ver-ord-nung.
 
+Beschriftungen in einer Reihe haben alle dieselbe Größe (`evenSize`): die größte, bei der auch die längste passt. Zusammengesetzte Wörter trennen zuerst an ihrer Naht (`seam`, neue Endungen in `compoundTails`). Aufzählungen mit Punkt zeigen nur ganze Teile (`WholeParts`). Wo Inhalt weiterläuft, blendet der Rand weich aus (`softScroll` statt `verticalScroll`).
+
 ## Farbe
 
 Der Rahmen bleibt neutral: Tinte und Mondlicht. Farbe trägt immer eine Bedeutung:
@@ -104,7 +106,14 @@ Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb
 
 ## Anleitung
 
-„So geht's“ steht hinter dem Fragezeichen der Startseite und im Bordcomputer (`HowTo`). Zwei Reiter mit je vier Regeln passen ohne Scrollen: **Karten** (Farbe × Multiplikator, Serie, drei Fächer, Revanche) und **Reise** (Ziel, Monde, Module, Zinsen). Jede Regel hat einen Titel, höchstens zwei kurze Sätze und ein kleines Bild. Eine neue Regel ersetzt eine alte oder gehört an die Stelle im Spiel, an der man sie braucht.
+„So geht's“ (`Help.kt`, Szenen in `HelpScenes.kt`) steht hinter dem Fragezeichen der Startseite, im Bordcomputer und in den Einstellungen. Es gibt nur diese eine Hilfe. Sie liegt in einem eigenen Fenster über allem: Eine Frage oder ein Kampf wartet darunter unverändert.
+- **Himmelskarte:** Zehn Themen liegen an einem Weg aus Sternenstaub, alle auf einen Blick. Die Rakete wartet hinter dem Thema, das zuletzt offen war. Gelesene Themen tragen einen Haken und färben ihren Teil des Himmels (`Log`, bleibt auf dem Gerät). Sind alle gelesen, feiert Luna am Rand der Karte einmal.
+- **Seite:** oben eine kleine Szene, darunter Titel, höchstens drei kurze Sätze und eine Merkformel. Wischen, Pfeile oder die Rakete im Kurs oben führen weiter. Jedes Thema hat sein eigenes Himmelslicht (`skyOf`), das beim Blättern überblendet.
+- **Farbige Wörter** nur für das, was im Spiel dieselbe Farbe hat: Farbe blau, Multiplikator rot, Funken und Shop golden.
+- **Szenen spielen jeden Satz der Seite vor**, mit den echten Welten, Figuren, Raketen und Modulen. Jede ist eine Schleife aus wenigen Schritten (`Topic.steps`) und wird nur aus Schritt, Fortschritt und Uhr gezeichnet (`Shot`). Die passende Marke der Merkformel leuchtet mit (`Topic.cues`). Ein Tipp spielt sofort den nächsten Schritt, und die Figur hüpft. Die Zahlen darin stimmen mit der Wertung überein.
+- **Tiefe (`depth`):** Jede Ebene hat einen Abstand von −1 (fern) bis 1 (nah). Beim Wischen und Neigen bewegen sich nahe Ebenen weiter als ferne.
+- Mit **Bewegung reduzieren** steht jede Szene bei ihrem aussagekräftigsten Schritt (`Topic.still`), ein Tipp blättert ohne Bewegung weiter.
+- Eine neue Regel ersetzt eine alte oder gehört an die Stelle im Spiel, an der man sie braucht. `HelpTest` prüft, dass bei 320 × 640 dp und bei 130 % Schrift nichts scrollt.
 
 ## Shop
 
@@ -120,7 +129,14 @@ Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem d
 - **Gasriese und Sonne:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme, die Figur treibt an einem Kabel außerhalb der Rakete.
 - **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur einen Regenbogen malen, mit Farbtropfen jonglieren, winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
 - **Reaktionen:** Freude und Enttäuschung haben je mehrere Varianten, die sich abwechseln. Antippen bringt jedes Mal etwas anderes, beim vierten Mal die eigene Nummer. Wird eine andere Karte gewählt, schaut die Figur kurz zur Hand.
-- **Die Fähigkeit ist zu sehen:** Lunas Schild ist eine dünne Blase, die beim abgefangenen Fehler platzt. Bei den anderen leuchtet die Figur in ihrer Farbe auf, wenn ihre Fähigkeit gewirkt hat, und Karten, die davon profitieren, zeigen ihre Punkte in dieser Farbe.
+- **Jede Figur hat ihre eigene Spielregel** und zeigt sie um sich herum (`Crew.kt`), das Zeichen neben den Modulen nennt den genauen Stand:
+  - Luna: kreisende Pfoten, eine je Katzenleben (höchstens drei). Ein Fehler kostet eins davon, Versuch und Serie bleiben. Jede geweckte Sonne gibt eins zurück.
+  - Bit: Schallringe, solange die nächste richtige Antwort doppelt zählt. Dazwischen ruht ein einzelner Ring.
+  - Vega: Bänder der Strömung, kräftig auf Welten, zu denen sie Farbe mitgebracht hat (höchstens ein Fünftel des Ziels).
+  - Nova: die geschriebenen Seiten kreisen um sie. Jede Seite gibt allen Karten 5 Farbe mehr, bis zum Ende der Reise.
+  - Kernel: seine Werkzeuge kreisen um die Figur.
+  - Pixel: ein Regenbogen, der mit jeder neuen Fragenart ein Band in ihrer Farbe bekommt.
+  - Otta: der Einsatz schwebt als Münzen über dem Kopf. Die Taste mit der Münze zählt ihn von 0 bis 3.
 - **Der Planet ist die Anzeige:** Er hängt als ganze Kugel in der Mitte und ist am Anfang grau. Bei einer richtigen Antwort schickt die Figur einen Tropfen, der eintaucht, spritzt und den Pegel hebt (`Colours.kt`). Die Farbe ist zäh wie Öl: Beim Neigen läuft oben eine Welle, darunter bewegt sich fast nichts. Unter dem Pegel liegt die echte Oberfläche des Planeten in Farbe, darüber dieselbe in Grau.
 - **Licht und Haptik beim Füllen:** Der Einschlag gibt einen Lichtblitz und Strahlen, der steigende Pegel immer kräftigere Ticks, das volle Rund zwei Lichtringe und einen schweren Schlag. Das ist die eine Stelle, an der etwas leuchten darf. Mit **Bewegung reduzieren** springt der Pegel ohne Schwappen auf seinen Stand.
 - **Große Zahlen:** bis 999.999 ausgeschrieben, dann Mio., Mrd., Bio., Brd., Trill., danach wissenschaftlich, etwa 3,4 × 10²¹ (`worldly`). Es wird immer abgerundet.
@@ -142,9 +158,14 @@ Auf jedem Planeten und vor jeder Sonne spricht die Figur (`Speech.kt`, Texte in 
 
 ## Planeten
 
-Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`): Krater, Gebirge und Schluchten, Meere mit Wolken, Risse im Eis, helle Ebenen auf Zwergplaneten. Ein großes Herz trägt ein Zwergplanet nur in dem Fach, das bisher am besten sitzt. Kleine Gasriesen haben gemalte Bänder, große bewegen sie langsam (`jets` in `Colours.kt`). Aufgeklebte Kugeln, Kreise oder Glanzpunkte gibt es nicht.
+Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`). Aufgeklebte Kugeln, Kreise oder Glanzpunkte gibt es nicht.
+- **Landschaft je Fach (`lands`):** Gesteinsplaneten zeigen, worum es geht, bleiben aber Geologie. Sicherheit: Panzerplatten, BWL: Dünen, Beschaffung: Terrassen, Prozesse: Flüsse, Digitalisierung: Wälder, Datenanalyse: Höhenlinien, Projekte: Atolle, Arbeitsplatz: Meere, Netzwerke: Schluchten, die sich an leuchtenden Knoten treffen, Software: Kristalle, Datenbanken: geschichtete Becken, Marketing: Marmor, WiSo: Felder.
+- **Gasriesen:** verwirbelte Bänder mit großem Sturm. Zwei Bilder werden vom Wind (`wind`) auseinandergezogen und lösen sich weich ab, so strömen sie ohne Ende.
+- **Eis und Zwerge:** lange Doppelgrate, treibende Schollen und Geysire; helle Ebenen. Ein großes Herz trägt ein Zwergplanet nur in dem Fach, das bisher am besten sitzt.
+- **Leben kehrt zurück:** Wolken ziehen nur dort, wo schon Farbe ist. Ab einem guten Drittel gehen auf der Nachtseite Lichter an, fast volle Gasriesen und Eiswelten bekommen Polarlichter.
+- **Ringe:** viele feine Spuren mit Lücken. Planet und Ringe werfen Schatten aufeinander.
 - **Farben:** nur Verwandte der Fachfarbe (`family`), bei Rot etwa Rotorange und Weinrot. Sieben Töne, hell bis dunkel, damit die Struktur zu sehen ist. Der volle Regenbogen gehört allein den Sonnen (`spectrum`).
-- **Leistung:** Jede Karte wird einmal im Hintergrund gemalt und danach nur noch über die Kugel gezogen. Grau, blass und bunt sind eigene Karten.
+- **Leistung:** Jede Karte wird einmal im Hintergrund gemalt, erst grob, dann fein, und danach nur noch über die Kugel gezogen. Grau, blass und bunt sind eigene Karten.
 
 ## Feiertage
 
@@ -161,6 +182,8 @@ Kleine Überraschungen (`Eggs.kt`), die davon abhängen, wie jemand spielt. Alle
 ## Sonnen
 
 In der Mitte jeder Sonne sitzt ihr Allgorithmus (`Suns.kt`): ein Zahnrad mit Visier in einem flüssigen Fenster ins All, gebaut wie die Knöpfe der App (`nebulaOf` aus der Farbe des Berufs). Am Rand läuft sein Programm aus Start, Schritt, Entscheidung und Eingabe, und der Schritt, der gerade ausgeführt wird, leuchtet auf. Licht kommt von links oben, auch auf Hut und Zahnkranz. Zahnkranz, Gesicht, Zeichen und ein Stück, das zum Namen passt (Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake), unterscheiden die 31. Keine schaut böse.
+- **Eigenes Wesen (`Trades.kt`):** Jeder hat eigene Augen und einen eigenen Mund (`natures`), dazu Gegenstände seines Berufs, die durchs Fenster ziehen (`thing`). Schlafend ruhen die Hände auf dem Bauch und kleine „z“ steigen auf. Wach schaut er sich um, blinzelt, winkt, jubelt oder wirft seinen Gegenstand von Hand zu Hand. Die Augen bleiben immer freundlich.
+- **Eigene Glut:** Alle Farben brennen in jeder Sonne, die Farbe des Berufs am stärksten.
 - **Platz für Zahlen:** Mit Punkten auf der Sonne ist das Werk höchstens .47 ihres Radius groß, sonst stößt es an Punkte und Ziel.
 - **Schlafend:** grau, das Werk steht, die Augen sind zu. Unter der Asche glimmen blasse Adern (`Ground.EMBER`) und atmen mit.
 - **Plasmabögen (`arches`):** steigen aus der wachenden Sonne auf und sinken zurück. Anzahl, Breite und Farben hängen von der Sonne ab. Das Bild dazu wird einmal gemalt (`Ground.ARCH`) und nur gefärbt, gedreht und gestreckt.

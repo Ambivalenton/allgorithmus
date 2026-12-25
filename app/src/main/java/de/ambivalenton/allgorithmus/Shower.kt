@@ -105,14 +105,14 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
             if(r.game)Knob(17,"Bordcomputer") { board=true } else Knob(6,"Quiz beenden",click=exit)
             Column(Modifier.weight(1f)) {
                 Label(if(r.game)r.place else r.label.ifBlank { "Quiz" },Haze)
-                Title(if(fight!=null)"Versuch ${(fight.turnsMax-fight.turns+(if(r.feedback)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
+                Title(if(fight!=null)"Versuch ${(fight.turnsMax-fight.turns+(if(r.feedback && fight.last?.saved!=true)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
                     else "Frage ${r.index+1} von ${r.planned}",16)
             }
-            if(v!=null && v.streak>0)StreakBadge(v.streak)
+            if(v!=null && v.streak>0 && v.pilot!=Pilot.PIXEL)StreakBadge(v.streak)
             if(v!=null)Funds(v.funds,v)
         }
         val last=fight?.last?.takeIf { r.feedback && it.card.id==q.id }
-        if(last!=null)IgnitionCascade(last,fight.target,s.meta.speed)
+        if(last!=null)IgnitionCascade(last,fight.target,s.meta.speed,pilot=v?.pilot)
         else if(fight!=null)TargetGauge(fight.score,fight.target)
         val shape=RoundedCornerShape(20.dp)
         val frame=Modifier.fillMaxWidth().weight(1f).clip(shape).background(Panel.copy(.82f)).border(1.dp,tint.copy(.28f),shape)
@@ -249,7 +249,7 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
                 }
             }
             if(sum.answered>0)FluidDivider(seed=sum.hits)
-            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().weight(1f).softScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 if(!clean) {
                     Label("Noch mal ansehen",Rose)
                     for((prompt,right) in sum.missed)Solved(prompt,right,Sea)

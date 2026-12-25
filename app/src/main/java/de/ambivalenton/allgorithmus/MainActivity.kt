@@ -126,6 +126,51 @@ internal fun syllables(word:String):String {
     return out.toString()
 }
 
+/** Second halves of the compounds that name modules, goods and terms. */
+private val compoundTails=listOf("diagramm","paradigma","prüfung","verwaltung","entwicklung","rechnung","sicherung","verarbeitung","forschung",
+    "wertung","paket","kiste","börse","vertrag","verträge","modell","system","analyse","management","marketing","verfahren","kosten","ermittlung",
+    "stellung","stellungen","software","preis","preise","leitung","prinzip","gesetz","protokoll","planung","vergleich","tabelle","programm","programmierung",
+    "programming","bericht","betrieb","zeichen","schluss","kalkulation","strategie","fähigkeit","organisation","ordnung","wirtschaft","gesellschaft",
+    "funktion","bereich","speicher","prozess","bedingungen","meldung","pflicht","leistung","kennung","gespräch","struktur","nummer","technik","bestand",
+    "verzeichnis","zahlung","konzept","adresse","schutz","auftrag","aufgabe","aufgaben","datenbank","betrag","bildung","nachweis","forderung","forderungen",
+    "wechsel","aufwand","ergebnis","kriterium","topologie","pyramide","matrix","gerechtigkeit","verteilung","beziehung","beziehungen","schreibung",
+    "erfassung","gestaltung","auswahl","bewertung","optimierung","automatisierung","virtualisierung","verschlüsselung","freigabe","schnittstelle",
+    "netzwerk","netzplan","dienste","kapital","finanzierung","abschreibung","lieferung","lieferant","versicherung","verordnung","vereinbarung","kontrolle",
+    "stelle","stellen","kredit","konto","dienst","daten","rahmen","portal","anlage","quote","dauer")
+    .sortedByDescending { it.length }
+/** A long compound breaks at its seam, "Werkzeug-kiste", before any of its syllables: that reads best. */
+internal fun seam(word:String):String {
+    val tail=compoundTails.firstOrNull { word.endsWith(it) && word.length-it.length>=2 } ?: return word
+    return word.dropLast(tail.length)+"\u00AD"+tail
+}
+
+/**
+ * One size for a row of labels: the largest at which each of them fits into [room]. Labels that belong together
+ * would look uneven if each one shrank on its own.
+ */
+@Composable fun evenSize(labels:List<String>,room:Dp,max:Float,min:Float,weight:FontWeight=FontWeight.SemiBold):androidx.compose.ui.unit.TextUnit {
+    val measurer=androidx.compose.ui.text.rememberTextMeasurer()
+    val width=with(androidx.compose.ui.platform.LocalDensity.current) { room.toPx() }
+    val density=androidx.compose.ui.platform.LocalDensity.current
+    return remember(labels,width,max,min,weight,density) {
+        var size=max
+        while(size>min && labels.any { measurer.measure(it,TextStyle(fontFamily=Prose,fontWeight=weight,fontSize=size.sp),softWrap=false,maxLines=1).size.width>width })size-=.25f
+        size.sp
+    }
+}
+
+/** As many of [parts] as fit on one line, joined by dots. Whole parts only: a cut word tells nothing. */
+@Composable fun WholeParts(parts:List<String>,size:Float,color:Color=Haze,modifier:Modifier=Modifier,lead:String="")=BoxWithConstraints(modifier) {
+    val measurer=androidx.compose.ui.text.rememberTextMeasurer()
+    val style=LocalTextStyle.current.merge(TextStyle(fontSize=size.sp,lineHeight=(size*1.3f).sp))
+    val shown=remember(parts,lead,constraints.maxWidth,style) {
+        (parts.size downTo 2).firstOrNull { n->
+            measurer.measure(lead+parts.take(n).joinToString(" · "),style,softWrap=false,maxLines=1).size.width<=constraints.maxWidth
+        } ?: 1
+    }
+    Text(lead+parts.take(shown).joinToString(" · "),color=color,style=style,maxLines=1,overflow=TextOverflow.Ellipsis)
+}
+
 /**
  * Text for narrow places that never cuts a word in the middle. It shrinks from [max] towards [min] until its longest
  * word fits on one line; a word that is still too long gets soft hyphens between its syllables.
@@ -140,7 +185,8 @@ internal fun syllables(word:String):String {
         val (size,shown)=remember(text,room,tall,max,min,weight,base,lines) {
             fun widest(t:String,sp:Float):Int {
                 val style=base.copy(fontSize=sp.sp)
-                return t.split(' ','\n','-','/','\u00AD').filter { it.isNotBlank() }
+                // Before a break stands a hyphen, and it needs room as well: otherwise the system tears the part apart once more.
+                return t.replace("\u00AD","-\u00AD").split(' ','\n','\u00AD').flatMap { it.split(Regex("(?<=[-/])")) }.filter { it.isNotBlank() }
                     .maxOfOrNull { measurer.measure(it,style,softWrap=false,maxLines=1).size.width } ?: 0
             }
             fun fits(t:String,sp:Float):Boolean {
@@ -149,11 +195,13 @@ internal fun syllables(word:String):String {
                 return r.lineCount<=lines && (constraints.maxHeight==androidx.compose.ui.unit.Constraints.Infinity || r.size.height<=constraints.maxHeight)
             }
             var sp=max
-            while(sp>min && widest(text,sp)>room)sp-=.5f
-            val shown=if(widest(text,sp)<=room)text else text.split(' ').joinToString(" ") { syllables(it) }
+            // With a second line to spare a compound may break at its seam and keep its size.
+            val soft=if(lines>1)text.split(' ').joinToString(" ") { if(widest(it,max)>room)seam(it) else it } else text
+            while(sp>min && widest(soft,sp)>room)sp-=.5f
+            val shown=if(widest(soft,sp)<=room)soft else text.split(' ').joinToString(" ") { syllables(it) }
             // Then the whole text has to fit its lines and its height; shrink a little more if it does not.
             while(sp>min && !fits(shown,sp))sp-=.5f
-            if(!fits(shown,sp) && shown==text)sp to text.split(' ').joinToString(" ") { syllables(it) } else sp to shown
+            if(!fits(shown,sp) && shown==soft)sp to text.split(' ').joinToString(" ") { syllables(it) } else sp to shown
         }
         Text(shown,Modifier.fillMaxWidth(),color=color,style=base.copy(fontSize=size.sp,lineHeight=(size*1.2f).sp,textAlign=align),
             maxLines=lines,overflow=TextOverflow.Ellipsis)
@@ -202,14 +250,14 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
  * The game button: a small living nebula. Its edge moves in slow waves, coloured gas drifts through it and a press
  * makes the liquid slosh. The label stays as written, light on a dark core: a calm sentence, no shouting capitals.
  */
-@Composable fun Action(label:String,ready:Boolean=true,tint:Color=Iris,icon:Int=3,modifier:Modifier=Modifier,click:()->Unit) {
+@Composable fun Action(label:String,ready:Boolean=true,tint:Color=Iris,icon:Int=3,modifier:Modifier=Modifier,centred:Boolean=false,click:()->Unit) {
     val sound=LocalSound.current
     val colors=remember(tint) { nebulaOf(tint) }
     NebulaKey(ready,colors,modifier.fillMaxWidth(),seed=seedOf(label),
         semantics={ text=androidx.compose.ui.text.AnnotatedString(label);role=Role.Button;if(!ready)disabled() },
         onClick={ if(icon==23)sound.cue(Cue.START);click() }) { ink->
         BasicText(label,Modifier.weight(1f),TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.ExtraBold,
-            fontSize=18.sp,letterSpacing=.1.sp,shadow=NebulaShadow),maxLines=1,autoSize=TextAutoSize.StepBased(12.sp,18.sp,.5.sp))
+            fontSize=18.sp,letterSpacing=.1.sp,shadow=NebulaShadow,textAlign=if(centred)TextAlign.Center else TextAlign.Start),maxLines=1,autoSize=TextAutoSize.StepBased(12.sp,18.sp,.5.sp))
         if(icon>=0)Glyph(icon,ink)
     }
 }
@@ -316,9 +364,22 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
         .padding(pad.dp),verticalArrangement=Arrangement.spacedBy(8.dp),content=content)
 }
 @Composable fun Screen(bottom:Int=28,content:@Composable ColumnScope.()->Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start=20.dp,end=20.dp,top=10.dp,bottom=bottom.dp),
+    Column(Modifier.fillMaxSize().softScroll(rememberScrollState()).padding(start=20.dp,end=20.dp,top=10.dp,bottom=bottom.dp),
         verticalArrangement=Arrangement.spacedBy(14.dp),content=content)
 }
+/**
+ * Scrolling content that fades out where it goes on, instead of being cut through the middle of a line. While
+ * everything fits, nothing is drawn differently.
+ */
+fun Modifier.softScroll(scroll:ScrollState,edge:Dp=22.dp)=graphicsLayer {
+    compositingStrategy=if(scroll.canScrollForward || scroll.canScrollBackward)CompositingStrategy.Offscreen else CompositingStrategy.Auto
+}.drawWithContent {
+    drawContent()
+    val e=minOf(edge.toPx(),size.height/4)
+    if(scroll.canScrollForward)drawRect(Brush.verticalGradient(listOf(Color.Black,Color.Transparent),size.height-e,size.height),
+        Offset(0f,size.height-e),Size(size.width,e),blendMode=BlendMode.DstIn)
+    if(scroll.canScrollBackward)drawRect(Brush.verticalGradient(listOf(Color.Transparent,Color.Black),0f,e),size=Size(size.width,e),blendMode=BlendMode.DstIn)
+}.verticalScroll(scroll)
 /** Lets a child reach past the side padding of its screen, for skies and maps that should run edge to edge. */
 fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     val extra=(2*x).roundToPx()

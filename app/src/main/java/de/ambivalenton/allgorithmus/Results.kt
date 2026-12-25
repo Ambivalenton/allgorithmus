@@ -61,7 +61,7 @@ internal fun Mind.report(now:Long,goals:Goals):Report {
         Box(Modifier.rise(1)) { Segments(listOf(0,1,2),part,{ listOf("Prüfung","Gedächtnis","Reisen")[it] },Iris,44.dp) { part=it } }
         AnimatedContent(part,Modifier.weight(1f).fillMaxWidth().rise(2),label="Ergebnisse",
             transitionSpec={ sideways(if(targetState>initialState)1 else -1,calm) }) { page->
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom=14.dp),
+            Column(Modifier.fillMaxSize().softScroll(rememberScrollState()).padding(bottom=14.dp),
                 verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 when(page) {
                     0->Readiness(vm,report)
@@ -176,7 +176,7 @@ internal fun Mind.report(now:Long,goals:Goals):Report {
         AlertDialog(onDismissRequest={shown=null},icon={Emblem(d.family,tint(d),Modifier.size(40.dp))},
             title={Title(if(seen)d.label else "Noch nicht entdeckt",21)},
             text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                if(seen){Copy(d.effect,Milk);Copy(d.term)} else Copy("Noch nicht entdeckt.")
+                if(seen){Copy(d.effect,Milk);Copy(d.term)} else if(d.key !in locked)Copy("Es taucht irgendwann auf deinen Reisen auf.")
                 d.unlock?.let { Copy((if(d.key in locked)"Freischalten: " else "Freigeschaltet: ")+it.text,Honey,13) }
             }},
             confirmButton={TextButton({shown=null}){Text("Schließen")}})

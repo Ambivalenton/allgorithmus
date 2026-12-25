@@ -2,6 +2,31 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1
+
+- **Jede Figur spielt sich anders:** Alle sieben haben eine neue Fähigkeit, die eine Grundregel des Spiels ändert.
+  - **Luna** hat drei Katzenleben für die ganze Reise. Ein Fehler kostet eins davon, dein Versuch und deine Serie bleiben. Jede geweckte Sonne gibt eins zurück.
+  - **Bit** spielt im Takt. Deine richtigen Antworten zählen abwechselnd doppelt und halb.
+  - **Vega** nimmt die Strömung mit. Farbe über dem Ziel fließt weiter zum nächsten Planeten.
+  - **Nova** schreibt ein Buch. Jede richtige Antwort, die du selbst tippst, macht für den Rest der Reise alle Karten stärker, auch wenn es eine Auswahl gab.
+  - **Kernel** findet bei jeder richtigen Antwort ein Werkzeug, hat aber nur vier Modulplätze.
+  - **Pixel** malt einen Regenbogen statt einer Serie. Jede neue Fragenart im Kampf zählt mehr: ×2, ×3, ×4 und weiter.
+  - **Otta** setzt Funken auf deine nächste Antwort. Ist sie richtig, kommt der Einsatz doppelt zurück, sonst ist er weg.
+- **Fähigkeiten zum Anschauen:** Um Luna kreisen ihre Leben, um Nova die Seiten, um Kernel die Werkzeuge. Bei Bit pulsiert der Takt, bei Vega fließt die Strömung, Pixel trägt den Regenbogen und über Otta schweben die Münzen.
+- **Dreizehn neue Welten:** Jedes Fach hat jetzt eine eigene Landschaft: Panzerplatten für Sicherheit, Dünen für BWL, leuchtende Schluchten für Netzwerke, Kristalle für Software. Mit der Farbe kommt das Leben zurück. Wolken ziehen auf, auf der Nachtseite gehen Lichter an, und über Gasriesen und Eiswelten tanzen Polarlichter.
+- **Gasriesen in Bewegung:** Ihre Bänder strömen aneinander vorbei, ein großer Sturm dreht sich darin, und die Ringe bestehen aus vielen feinen Spuren.
+- **Dreißig Allgorithmen mit Charakter:** Jeder hat sein eigenes Gesicht, zwei Hände und Gegenstände aus seinem Beruf. Schlafend träumen sie vor sich hin. Wach schauen sie sich um, winken, jubeln und jonglieren: Graf Skonto mit Münzen, der Abschreibär mit Honigtöpfen, der Abnahmegeist mit kleinen Geistern.
+- **Neue Hilfe „So geht's“:** Eine kleine Himmelskarte führt zu zehn Themen, und jedes spielt dir seine Regel vor: Luna füllt einen Planeten, Kernel hüpft durch die Serie, Otta jongliert mit Funken, und Mira kommt mit ihrem Stand vorbei. Tippst du in eine Szene, geht sie weiter und die Figur hüpft vor Freude. Beim Wischen und Neigen bewegt sich der Himmel in mehreren Ebenen. Die Karte merkt sich, was du gelesen hast. Du findest sie auf der Startseite, im Bordcomputer und in den Einstellungen.
+- **Die richtige Antwort bleibt im Blick:** Reicht der Platz nach einem Fehler nicht für alles, verschwinden die übrigen Antworten. Deine, die richtige und die Erklärung stehen dann zusammen auf dem Bildschirm.
+- **Angebote als Tabelle:** In den Anlagen der Fallakten stehen Preise und Punkte jetzt in Spalten untereinander.
+- **Wörter trennen sich richtig:** Lange Begriffe brechen an ihrer Naht um, also „Werkzeug-kiste“ und „Beziehungs-marketing“. Das gilt für Lexikon, Karten, Shop und Minispiele.
+- **Module ganz lesbar:** Die Wirkung eines Moduls steht im Shop immer vollständig da, auch mit großer Schrift.
+- **Laufbilanz:** Der Knopf zur Startseite ist immer sichtbar, und deine Module liegen als Kacheln darunter statt als langer Text.
+- **Minispiele aufgeräumt:** Bei einer Runde nur mit Spielen siehst du nur noch, was dafür zählt. Wählst du danach eine Fragenart, kommen wieder Fragen.
+- **Zahlen wie im Text:** Lösungen schreiben 1.560 statt 1560. Eigene Aufgaben mit sehr großen Zahlen werden richtig angezeigt.
+- **Ruhigeres Bild:** Beschriftungen in einer Reihe sind gleich groß, Listen laufen oben und unten weich aus, und in den hellen Farben sind Funken und Bahnen gut zu erkennen.
+- **Musik aus heißt aus:** Ist die Musik ausgeschaltet, bleibt auch das Intro ohne Musik. Schaltest du sie im Bordcomputer ein, spielt sie dort wieder.
+
 ## 1.2.0.13
 
 - **Neues Intro:** Aus der Dunkelheit bricht eine leuchtende Spiralgalaxie hervor, und du tauchst mitten in ihre Sonne. Planeten schicken ihre Fragen dorthin und bekommen Farbe zurück, bis das Licht in sich zusammenfällt und alles grau wird. Der letzte Tropfen zerspringt in viele kleine, die Helden springen gemeinsam ins Licht, dann zünden sieben Raketen.

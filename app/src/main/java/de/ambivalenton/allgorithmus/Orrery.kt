@@ -301,7 +301,8 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                 for((p,d) in moons)if(d>=0)moon(p,moonSize,moonTone,light)
                 if(!star && b.index==chosen) {
                     // The subject, not the name: it tells at a glance what this landing trains.
-                    val text=measurer.measure(b.subject.title,TextStyle(color=tone,fontFamily=Prose,fontWeight=FontWeight.Bold,
+                    val ink=if(glass.luminance()>.5f)lerp(tone,Color.Black,.45f) else tone
+                    val text=measurer.measure(b.subject.title,TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.Bold,
                         fontSize=11.sp,letterSpacing=.2.sp))
                     val w=text.size.width+14.dp.toPx()
                     val h=text.size.height+6.dp.toPx()
@@ -314,7 +315,7 @@ private class Mote(val radius:Float,val phase:Float,val size:Float,val lift:Floa
                     val show=if(b.index!=to)0f else ((glide-.55f)/.45f).coerceIn(0f,1f)
                     caption={
                         drawRoundRect(glass.copy(.88f*show),Offset(left,top),Size(w,h),CornerRadius(h/2))
-                        drawRoundRect(tone.copy(.75f*show),Offset(left,top),Size(w,h),CornerRadius(h/2),style=Stroke(1.2.dp.toPx()))
+                        drawRoundRect(ink.copy(.75f*show),Offset(left,top),Size(w,h),CornerRadius(h/2),style=Stroke(1.2.dp.toPx()))
                         drawText(text,topLeft=Offset(left+7.dp.toPx(),top+3.dp.toPx()),alpha=show)
                     }
                 }

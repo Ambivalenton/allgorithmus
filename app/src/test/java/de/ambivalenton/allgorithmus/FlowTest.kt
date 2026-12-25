@@ -440,6 +440,41 @@ class FlowTest {
         render("Raketen-Uebersicht")
     }
 
+    /** The table shows how much of the power is left, and Otta's key counts the stake through. */
+    @Test @Config(qualifiers="w379dp-h820dp-port-xhdpi",fontScale=1.3f) fun everyPowerStandsOnTheTable() {
+        settle()
+        val mind=vm.mind
+        for(i in Pilot.entries.indices)if(ui.onAllNodesWithTag("pilot-$i").fetchSemanticsNodes().isNotEmpty()) { tag("pilot-$i");render("Wahl-$i") }
+        for(p in Pilot.entries) {
+            val base=voyage(4,p,Tour.ENDLESS,emptySet(),0L).copy(lives=CAT_LIVES,pages=if(p==Pilot.NOVA)3 else 0,
+                flow=if(p==Pilot.VEGA)1e6 else 0.0,modules=listOf(Owned(1,"taschenrechner"),Owned(2,"pufferzeit"),Owned(3,"mehrkern")),
+                tools=if(p==Pilot.KERNEL)listOf(Tool.STAMP,Tool.LOOKUP,Tool.CONVERTER,Tool.CRIB) else if(p==Pilot.NOVA)listOf(Tool.STAMP) else emptyList()).enter(mind,0L)
+            step { travel(base.copy(fight=base.fight!!.copy(target=100_000.0,played=if(p==Pilot.PIXEL)listOf(Format.CHOICE,Format.TRUTH).map { Played("x",1,it,true,false,60.0,Seal.NONE,"IT") } else emptyList()))) }
+            if(p==Pilot.OTTA) {
+                for(n in listOf(1,2,3)) {
+                    ui.onNodeWithContentDescription("Einsatz:",substring=true).performClick();settle()
+                    check(vm.state.voyage!!.fight!!.stake==n)
+                }
+            } else if(p!=Pilot.KERNEL)ui.onNodeWithContentDescription("${p.title}: ",substring=true).assertIsDisplayed()
+            // Every tool stays on the screen without scrolling, also with a large font.
+            for(i in vm.state.voyage!!.tools.indices)check(ui.onNodeWithTag("tool-$i").fetchSemanticsNode().boundsInRoot.let { it.height>=40*ui.activity.resources.displayMetrics.density }) { "Werkzeug $i verdeckt" }
+            render("Kraft-${p.title}")
+        }
+        val otta=vm.state.voyage!!
+        step { play(otta.fight!!.hand.first { c->mind.byId.getValue(c.id).let { !it.open && it.kind!=Kind.RUSH } }.uid) }
+        val r=vm.state.round!!
+        step { answer(r,"daneben",emptySet(),true,1000L,2) }
+        render("Kraft-Otta-verloren")
+        // Luna lands on her feet: the try is still there.
+        val luna=voyage(4,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).enter(mind,0L)
+        step { travel(luna) }
+        step { play(luna.fight!!.hand.first { c->mind.byId.getValue(c.id).let { !it.open && it.kind!=Kind.RUSH } }.uid) }
+        val q=vm.state.round!!
+        step { answer(q,"daneben",emptySet(),true,1000L,2) }
+        render("Kraft-Luna-gerettet")
+        check(vm.state.voyage!!.lives==CAT_LIVES-1 && vm.state.voyage!!.fight!!.turns==luna.fight!!.turns)
+    }
+
     @Test fun pilotReactsToAnswersInFeedbackAndOnTheTable() {
         settle()
         tag("pilot-0")
@@ -811,21 +846,6 @@ class FlowTest {
         tag("give-up-yes")
         check(vm.state.voyage?.phase!=Phase.MAP)
     }
-
-    /** Both pages of the guide are complete without scrolling, also with large type. */
-    private fun guide(name:String,whole:Boolean) {
-        settle()
-        ui.onNodeWithContentDescription("So geht's").performClick()
-        settle()
-        renderSheet("$name-Karten")
-        if(whole)for(rule in listOf("Punkte","Drei Fächer","Revanche"))ui.onAllNodesWithText(rule,substring=true).onLast().assertIsDisplayed()
-        ui.onNode(hasText("Reise") and hasAnyAncestor(hasTestTag("rules"))).performClick()
-        settle()
-        renderSheet("$name-Reise")
-        if(whole)for(rule in listOf("Ziel","Monde","Zinsen"))ui.onAllNodesWithText(rule,substring=true).onLast().assertIsDisplayed()
-    }
-    @Test fun theGuideFitsOnePage()=guide("Anleitung",true)
-    @Test @Config(qualifiers="w411dp-h890dp-port-xxhdpi",fontScale=1.3f) fun theGuideWithLargeFont()=guide("Anleitung-gross",false)
 
     /** The crib and the reference book show what they promise, also after the screen was closed. */
     @Test fun cribAndReferenceBookHelpOnTheCard() {
@@ -1375,7 +1395,7 @@ class FlowTest {
         settle()
         ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
-        tap("Impressum & Hilfe")
+        tap("Impressum")
         ui.onNodeWithText("Ein Projekt von Erik").assertIsDisplayed()
         renderSheet("Impressum")
         // The logo leads to Erik's website and leaves the imprint open.
@@ -1385,28 +1405,35 @@ class FlowTest {
         check(visit?.action==android.content.Intent.ACTION_VIEW && visit.dataString=="https://ambivalenton.github.io/"){"$visit"}
         ui.onNodeWithText("vollständig mit künstlicher Intelligenz",substring=true).assertExists()
         ui.onNodeWithText("keine Garantie",substring=true).assertExists()
-        ui.onNodeWithText("Unter „Quiz“",substring=true).performScrollTo().assertIsDisplayed()
         tap("Verstanden")
+        tap("So geht's")
+        ui.onNodeWithTag("topic-PRACTICE").performClick()
+        settle()
+        ui.onNodeWithText("unter „Gemerkt“",substring=true).assertIsDisplayed()
+        ui.onNodeWithContentDescription("Hilfe schließen").performClick()
+        settle()
         ui.onNodeWithContentDescription("Bordcomputer schließen").performClick()
         settle()
         step { launch(Pilot.LUNA,Tour.ENDLESS) }
         val runId=vm.state.voyage!!.id
         ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
-        tap("So geht's")
-        renderSheet("Bordcomputer-SoGehts")
-        ui.onNodeWithText("Revanche").assertExists()
-        ui.onNode(hasText("Reise") and hasAnyAncestor(hasTestTag("rules"))).performClick()
+        // The help lies above the on-board computer and gives it back unchanged.
+        ui.onNodeWithContentDescription("So geht's").performClick()
         settle()
-        renderSheet("Bordcomputer-SoGehts-Reise")
-        ui.onNode(hasText("Monde") and hasAnyAncestor(hasTestTag("rules"))).assertExists()
+        ui.onNodeWithTag("topic-MOONS").performClick()
+        settle()
+        renderSheet("Bordcomputer-SoGehts")
+        ui.onNodeWithContentDescription("Hilfe schließen").performClick()
+        settle()
+        ui.onNodeWithTag("help").assertDoesNotExist()
         tap("Optionen")
         ui.onNodeWithTag("give-up").assertIsDisplayed()
         ui.onNodeWithText("Zum Quiz").assertDoesNotExist()
         renderSheet("Bordcomputer-Optionen")
         // "Alle Einstellungen" leads to the full settings, where help and imprint live.
         tag("all-settings")
-        tap("Impressum & Hilfe")
+        tap("Impressum")
         ui.onNodeWithText("Ein Projekt von Erik").assertIsDisplayed()
         tap("Verstanden")
         ui.onNodeWithContentDescription("Bordcomputer schließen").performClick()
@@ -1972,6 +1999,8 @@ class FlowTest {
             if(id=="U018") {
                 ui.onNodeWithText("WHERE filtert einzelne Zeilen vor der Gruppierung.").assertExists()
             }
+            // Every right answer is in sight together with the explanation, without any scrolling.
+            for(k in q.right)if(ui.onAllNodesWithTag("option-$k").fetchSemanticsNodes().isNotEmpty())ui.onNodeWithTag("option-$k").assertIsDisplayed()
             if(i==5 || i==6)render("Falsch$i")
             step {next()}
         }
