@@ -5,7 +5,7 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 ## 1.2.1
 
 - **Jede Figur spielt sich anders:** Alle sieben haben eine neue Fähigkeit, die eine Grundregel des Spiels ändert.
-  - **Luna** hat neun Leben. Ein Fehler kostet eins davon, dein Versuch und deine Serie bleiben. Jede geweckte Sonne gibt ein Leben zurück.
+  - **Luna** hat drei Katzenleben für die ganze Reise. Ein Fehler kostet eins davon, dein Versuch und deine Serie bleiben. Jede geweckte Sonne gibt eins zurück.
   - **Bit** spielt im Takt. Deine richtigen Antworten zählen abwechselnd doppelt und halb.
   - **Vega** nimmt die Strömung mit. Farbe über dem Ziel fließt weiter zum nächsten Planeten.
   - **Nova** schreibt ein Buch. Jede richtige Antwort, die du selbst tippst, macht für den Rest der Reise alle Karten stärker, auch wenn es eine Auswahl gab.

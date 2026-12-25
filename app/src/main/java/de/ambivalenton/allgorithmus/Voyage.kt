@@ -6,7 +6,7 @@ import kotlin.random.Random
 
 /** Thrust = energy × focus. Knowledge provides the energy, decisions and modules provide the focus. */
 @Serializable enum class Pilot(val title:String,val species:String,val power:String,val unlock:Unlock?=null) {
-    LUNA("Luna","Raumkatze","Neun Leben: Ein Fehler kostet ein Katzenleben statt Versuch und Serie."),
+    LUNA("Luna","Raumkatze","Drei Katzenleben: Ein Fehler kostet eins davon statt Versuch und Serie."),
     BIT("Bit","Taktroboter","Im Takt: Richtige Antworten zählen abwechselnd doppelt und halb."),
     VEGA("Vega","Sternenrochen","Strömung: Farbe über dem Ziel fließt weiter zum nächsten Planeten."),
     NOVA("Nova","Eule mit Lesebrille","Ihr Buch wächst: Jede getippte Antwort macht alle Karten stärker.",
@@ -20,13 +20,13 @@ import kotlin.random.Random
  * left after a fight. What the powers are worth is measured in VoyageTest.pilotsFlyAboutEquallyFar.
  */
 /** Luna's lives, and how many of them a sun that wakes up gives back. */
-const val CAT_LIVES=9
+const val CAT_LIVES=3
 const val CAT_REST=1
 /** Bit: right answers are on and off the beat in turn, the first one on it. */
 internal const val BIT_BEAT=2.0
 internal const val BIT_REST=.5
 /** Vega: the most of the next goal that may already be there when the current arrives. */
-internal const val VEGA_FLOW=.25
+internal const val VEGA_FLOW=.2
 /** Nova: colour every card gains per page in the book. */
 internal const val NOVA_PAGE=5
 /** Kernel: a full tool belt leaves less room for modules. */

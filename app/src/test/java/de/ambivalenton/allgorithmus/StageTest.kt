@@ -100,8 +100,8 @@ class StageTest {
 
     /** Every power at the beginning and in full swing. */
     @Test fun powersAroundTheCrew() {
-        val rich=listOf(Aura(9),Aura(on=true),Aura(on=true),Aura(6),Aura(glyphs=Tool.entries.take(4).map { it.glyph }),Aura(colors=listOf(artRose,artHoney,artSea,artSky)),Aura(3))
-        val poor=listOf(Aura(2),Aura(),Aura(),Aura(1),Aura(glyphs=listOf(Tool.STAMP.glyph)),Aura(colors=listOf(artRose)),Aura(1))
+        val rich=listOf(Aura(3),Aura(on=true),Aura(on=true),Aura(6),Aura(glyphs=Tool.entries.take(4).map { it.glyph }),Aura(colors=listOf(artRose,artHoney,artSea,artSky)),Aura(3))
+        val poor=listOf(Aura(1),Aura(),Aura(),Aura(1),Aura(glyphs=listOf(Tool.STAMP.glyph)),Aura(colors=listOf(artRose)),Aura(1))
         show("Crew-Kraefte") {
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                 for((side,auras) in listOf(poor,rich).withIndex())for((i,p) in Pilot.entries.withIndex()) {

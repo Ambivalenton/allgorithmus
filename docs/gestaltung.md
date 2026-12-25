@@ -129,9 +129,9 @@ Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem d
 - **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur einen Regenbogen malen, mit Farbtropfen jonglieren, winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
 - **Reaktionen:** Freude und Enttäuschung haben je mehrere Varianten, die sich abwechseln. Antippen bringt jedes Mal etwas anderes, beim vierten Mal die eigene Nummer. Wird eine andere Karte gewählt, schaut die Figur kurz zur Hand.
 - **Jede Figur hat ihre eigene Spielregel** und zeigt sie um sich herum (`Crew.kt`), das Zeichen neben den Modulen nennt den genauen Stand:
-  - Luna: neun kreisende Lichter, eins je Katzenleben. Ein Fehler lässt eins davon platzen, Versuch und Serie bleiben. Jede geweckte Sonne gibt eins zurück.
+  - Luna: kreisende Pfoten, eine je Katzenleben (höchstens drei). Ein Fehler kostet eins davon, Versuch und Serie bleiben. Jede geweckte Sonne gibt eins zurück.
   - Bit: Schallringe, solange die nächste richtige Antwort doppelt zählt. Dazwischen ruht ein einzelner Ring.
-  - Vega: Bänder der Strömung, kräftig auf Welten, zu denen sie Farbe mitgebracht hat (höchstens ein Viertel des Ziels).
+  - Vega: Bänder der Strömung, kräftig auf Welten, zu denen sie Farbe mitgebracht hat (höchstens ein Fünftel des Ziels).
   - Nova: die geschriebenen Seiten kreisen um sie. Jede Seite gibt allen Karten 5 Farbe mehr, bis zum Ende der Reise.
   - Kernel: seine Werkzeuge kreisen um die Figur.
   - Pixel: ein Regenbogen, der mit jeder neuen Fragenart ein Band in ihrer Farbe bekommt.

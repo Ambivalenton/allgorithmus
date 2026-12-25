@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,10 +55,11 @@ private inline fun orbit(n:Int,t:Float,front:Boolean,rx:Float,ry:Float,draw:(Int
 internal fun DrawScope.power(pilot:Pilot,aura:Aura,t:Float,front:Boolean) {
     val tint=pilotTint[pilot.ordinal]
     when(pilot) {
-        // One light for each life she has left.
+        // One paw for each life she has left.
         Pilot.LUNA->orbit(aura.count,t*.55f,front,63f,17f) { _,at,k->
-            drawCircle(tint.copy(.28f*k),8.5f*k,at)
-            drawCircle(lerp(tint,Color.White,.45f),4.4f*k,at)
+            drawCircle(tint.copy(.3f*k),12f*k,at)
+            val u=.72f*k
+            withTransform({ translate(at.x-12*u,at.y-13*u);scale(u,u,Offset.Zero) }) { paw(lerp(tint,Color.White,.55f)) }
         }
         // On the beat rings leave Bit like from a loudspeaker, off the beat there is one quiet ring.
         Pilot.BIT->if(!front) {
@@ -111,13 +113,15 @@ internal fun DrawScope.power(pilot:Pilot,aura:Aura,t:Float,front:Boolean) {
     }
 }
 
+private val toes=listOf(Offset(2.5f,7.7f),Offset(7.1f,3.1f),Offset(12.7f,3.1f),Offset(17.3f,7.7f))
+/** The paw in its 24-unit box. */
+private fun DrawScope.paw(color:Color) {
+    drawOval(color,Offset(6.4f,11.6f),Size(11.2f,9.4f))
+    for(at in toes)drawOval(color,at,Size(4.2f,5.4f))
+}
 /** A paw: Luna's sign for a life. */
 @Composable private fun Paw(color:Color,modifier:Modifier) {
-    Canvas(modifier) {
-        val u=size.minDimension/24
-        drawOval(color,Offset(6.4f*u,11.6f*u),Size(11.2f*u,9.4f*u))
-        for((x,y) in listOf(4.6f to 10.4f,9.2f to 5.8f,14.8f to 5.8f,19.4f to 10.4f))drawOval(color,Offset((x-2.1f)*u,(y-2.7f)*u),Size(4.2f*u,5.4f*u))
-    }
+    Canvas(modifier) { scale(size.minDimension/24,Offset.Zero) { paw(color) } }
 }
 /** Loud, soft, loud, soft; the bar that comes next stands out. */
 @Composable private fun Beat(color:Color,on:Boolean,modifier:Modifier) {
@@ -164,9 +168,9 @@ internal fun DrawScope.power(pilot:Pilot,aura:Aura,t:Float,front:Boolean) {
         else->"Die nächste neue Fragenart zählt ×${f.rainbow.size+2}."
     }
     val rule=when(v.pilot) {
-        Pilot.LUNA->"Ein Fehler kostet eins davon. Versuch und Serie bleiben. Jede geweckte Sonne gibt eins zurück."
+        Pilot.LUNA->"Ein Fehler kostet eins davon. Versuch und Serie bleiben. Jede geweckte Sonne gibt eins zurück, mehr als drei werden es nie."
         Pilot.BIT->"Der Takt wechselt mit jeder richtigen Antwort. Ein Fehler ändert ihn nicht."
-        Pilot.VEGA->"Alles über dem Ziel fließt weiter und füllt bis zu ein Viertel des nächsten."
+        Pilot.VEGA->"Alles über dem Ziel fließt weiter und füllt bis zu ein Fünftel des nächsten."
         Pilot.NOVA->"Tipp Antworten selbst, auch wenn es Auswahl gibt. Jede richtige schreibt eine Seite."
         else->"Schon gezeigte Fragenarten zählen einfach. Ein Fehler nimmt dir keine Farbe weg."
     }

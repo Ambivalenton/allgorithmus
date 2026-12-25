@@ -30,7 +30,8 @@ class VoyageTest {
         val showers=Subject.entries.map { shower(it.title) }
     }
 
-    private fun fresh(pilot:Pilot=Pilot.BIT,mode:Tour=Tour.ENDLESS,seed:Int=5)=
+    /** Without a stake Otta changes nothing about an answer, so the plain rules show. */
+    private fun fresh(pilot:Pilot=Pilot.OTTA,mode:Tour=Tour.ENDLESS,seed:Int=5)=
         voyage(seed,pilot,mode,emptySet(),0L,"test").copy(modules=emptyList())
     /** A fight with exactly the given cards in hand. */
     private fun table(v:Voyage,vararg cards:Card,turns:Int=4,target:Double=1e12,rules:List<Rule> = emptyList(),rival:Int=-1):Voyage {
@@ -112,8 +113,8 @@ class VoyageTest {
         check(forgiving(listOf(60,60,60,60),4,4,false,false)==210.0)
         val mind=Mind(bank,emptyList())
         var fights=0
-        for(seed in 1..20)for(system in 1..FORGIVING_SYSTEMS)for(miss in 0..3) {
-            val base=voyage(seed,Pilot.BIT,Tour.ENDLESS,emptySet(),0L,"miss").copy(modules=emptyList(),system=system,ease=1.5)
+        for(pilot in Pilot.entries)for(seed in 1..12)for(system in 1..FORGIVING_SYSTEMS)for(miss in 0..3) {
+            val base=voyage(seed,pilot,Tour.ENDLESS,emptySet(),0L,"miss").copy(modules=emptyList(),system=system,ease=1.5)
             for(body in base.open) {
                 var v=base.copy(site=body.index).enter(mind,0L)
                 val f0=v.fight!!
@@ -126,11 +127,13 @@ class VoyageTest {
                     val f=v.fight!!
                     val missing=chosen.size-f.hand.count { it.uid in chosen }-f.played.size
                     if(missing>0 && f.swaps>0 && f.hand.any { it.uid !in chosen }) { v=v.swap(f.hand.first { it.uid !in chosen }.uid);continue }
-                    val next=f.hand.filter { it.uid in chosen }.minByOrNull { value(it) } ?: f.hand.first()
+                    // Weak cards first, so the series lifts the strong ones; on Bit's beat the strong ones come first.
+                    val mine=f.hand.filter { it.uid in chosen }
+                    val next=(if(pilot==Pilot.BIT && f.onBeat)mine.maxByOrNull { value(it) } else mine.minByOrNull { value(it) }) ?: f.hand.first()
                     v=v.play(next.uid).resolve(byId.getValue(next.id),if(turn==miss)0 else 100)
                     turn++
                 }
-                check(v.outcome?.won==true) { "Seed $seed, System $system, ${body.kind}, Fehler in Zug ${miss+1}: ${v.outcome?.score} von ${f0.target}" }
+                check(v.outcome?.won==true) { "$pilot, Seed $seed, System $system, ${body.kind}, Fehler in Zug ${miss+1}: ${v.outcome?.score} von ${f0.target}" }
                 fights++
             }
         }
@@ -965,7 +968,7 @@ class VoyageTest {
         val typed=card(single,Format.TYPED)
         fun hand(p:Pilot,vararg formats:Format)=table(fresh(p),*formats.mapIndexed { i,f->card(single,f,i+1) }.toTypedArray())
         fun gain(v:Voyage)=v.fight!!.last!!.gain
-        // Luna: a mistake costs one of nine lives, but neither the try nor the series nor a firewall.
+        // Luna: a mistake costs one of her lives, but neither the try nor the series nor a firewall.
         val cat=hand(Pilot.LUNA,Format.CHOICE,Format.CHOICE).let { it.copy(streak=2,fight=it.fight!!.copy(shields=listOf("Firewall"))) }
         val landed=cat.answer(0)
         check(landed.lives==CAT_LIVES-1 && landed.streak==2 && landed.fight!!.turns==4 && landed.fight!!.shields.size==1 && landed.fight!!.last!!.saved)
@@ -1009,7 +1012,7 @@ class VoyageTest {
                 .map { (p,i)->p to simulate(6000+i,Tour.ENDLESS,skill,pilot=p,handy=true) }.toList().groupBy({ it.first },{ it.second })
             val means=runs.mapValues { (p,r)->report("${p.title} · ${(skill*100).toInt()} %",r).mean }
             println("Balance Crew ${(skill*100).toInt()} %: "+means.entries.joinToString { it.key.title+" %.2f".format(it.value) })
-            if(System.getenv("PILOT_RUNS")==null)check(means.values.min()>=.68*means.values.max()) { "Eine Figur fällt zurück: $means" }
+            if(System.getenv("PILOT_RUNS")==null)check(means.values.min()>=.75*means.values.max()) { "Eine Figur fällt zurück: $means" }
         }
     }
     /** Buys the modules that fit the build best and sells the weakest one when all slots are taken. */

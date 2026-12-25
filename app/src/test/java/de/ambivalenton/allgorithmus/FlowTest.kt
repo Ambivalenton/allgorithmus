@@ -444,8 +444,9 @@ class FlowTest {
     @Test @Config(qualifiers="w379dp-h820dp-port-xhdpi",fontScale=1.3f) fun everyPowerStandsOnTheTable() {
         settle()
         val mind=vm.mind
+        for(i in Pilot.entries.indices)if(ui.onAllNodesWithTag("pilot-$i").fetchSemanticsNodes().isNotEmpty()) { tag("pilot-$i");render("Wahl-$i") }
         for(p in Pilot.entries) {
-            val base=voyage(4,p,Tour.ENDLESS,emptySet(),0L).copy(lives=if(p==Pilot.LUNA)7 else 0,pages=if(p==Pilot.NOVA)3 else 0,
+            val base=voyage(4,p,Tour.ENDLESS,emptySet(),0L).copy(lives=CAT_LIVES,pages=if(p==Pilot.NOVA)3 else 0,
                 flow=if(p==Pilot.VEGA)1e6 else 0.0,modules=listOf(Owned(1,"taschenrechner"),Owned(2,"pufferzeit"),Owned(3,"mehrkern")),
                 tools=if(p==Pilot.KERNEL)listOf(Tool.STAMP,Tool.LOOKUP,Tool.CONVERTER,Tool.CRIB) else if(p==Pilot.NOVA)listOf(Tool.STAMP) else emptyList()).enter(mind,0L)
             step { travel(base.copy(fight=base.fight!!.copy(target=100_000.0,played=if(p==Pilot.PIXEL)listOf(Format.CHOICE,Format.TRUTH).map { Played("x",1,it,true,false,60.0,Seal.NONE,"IT") } else emptyList()))) }
