@@ -4,6 +4,15 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 
 ## 1.2.1
 
+- **Jede Figur spielt sich anders:** Alle sieben haben eine neue Fähigkeit, die eine Grundregel des Spiels ändert.
+  - **Luna** hat drei Katzenleben für die ganze Reise. Ein Fehler kostet eins davon, dein Versuch und deine Serie bleiben. Jede geweckte Sonne gibt eins zurück.
+  - **Bit** spielt im Takt. Deine richtigen Antworten zählen abwechselnd doppelt und halb.
+  - **Vega** nimmt die Strömung mit. Farbe über dem Ziel fließt weiter zum nächsten Planeten.
+  - **Nova** schreibt ein Buch. Jede richtige Antwort, die du selbst tippst, macht für den Rest der Reise alle Karten stärker, auch wenn es eine Auswahl gab.
+  - **Kernel** findet bei jeder richtigen Antwort ein Werkzeug, hat aber nur vier Modulplätze.
+  - **Pixel** malt einen Regenbogen statt einer Serie. Jede neue Fragenart im Kampf zählt mehr: ×2, ×3, ×4 und weiter.
+  - **Otta** setzt Funken auf deine nächste Antwort. Ist sie richtig, kommt der Einsatz doppelt zurück, sonst ist er weg.
+- **Fähigkeiten zum Anschauen:** Um Luna kreisen ihre Leben, um Nova die Seiten, um Kernel die Werkzeuge. Bei Bit pulsiert der Takt, bei Vega fließt die Strömung, Pixel trägt den Regenbogen und über Otta schweben die Münzen.
 - **Dreizehn neue Welten:** Jedes Fach hat jetzt eine eigene Landschaft: Panzerplatten für Sicherheit, Dünen für BWL, leuchtende Schluchten für Netzwerke, Kristalle für Software. Mit der Farbe kommt das Leben zurück. Wolken ziehen auf, auf der Nachtseite gehen Lichter an, und über Gasriesen und Eiswelten tanzen Polarlichter.
 - **Gasriesen in Bewegung:** Ihre Bänder strömen aneinander vorbei, ein großer Sturm dreht sich darin, und die Ringe bestehen aus vielen feinen Spuren.
 - **Dreißig Allgorithmen mit Charakter:** Jeder hat sein eigenes Gesicht, zwei Hände und Gegenstände aus seinem Beruf. Schlafend träumen sie vor sich hin. Wach schauen sie sich um, winken, jubeln und jonglieren: Graf Skonto mit Münzen, der Abschreibär mit Honigtöpfen, der Abnahmegeist mit kleinen Geistern.

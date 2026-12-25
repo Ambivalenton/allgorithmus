@@ -440,6 +440,41 @@ class FlowTest {
         render("Raketen-Uebersicht")
     }
 
+    /** The table shows how much of the power is left, and Otta's key counts the stake through. */
+    @Test @Config(qualifiers="w379dp-h820dp-port-xhdpi",fontScale=1.3f) fun everyPowerStandsOnTheTable() {
+        settle()
+        val mind=vm.mind
+        for(i in Pilot.entries.indices)if(ui.onAllNodesWithTag("pilot-$i").fetchSemanticsNodes().isNotEmpty()) { tag("pilot-$i");render("Wahl-$i") }
+        for(p in Pilot.entries) {
+            val base=voyage(4,p,Tour.ENDLESS,emptySet(),0L).copy(lives=CAT_LIVES,pages=if(p==Pilot.NOVA)3 else 0,
+                flow=if(p==Pilot.VEGA)1e6 else 0.0,modules=listOf(Owned(1,"taschenrechner"),Owned(2,"pufferzeit"),Owned(3,"mehrkern")),
+                tools=if(p==Pilot.KERNEL)listOf(Tool.STAMP,Tool.LOOKUP,Tool.CONVERTER,Tool.CRIB) else if(p==Pilot.NOVA)listOf(Tool.STAMP) else emptyList()).enter(mind,0L)
+            step { travel(base.copy(fight=base.fight!!.copy(target=100_000.0,played=if(p==Pilot.PIXEL)listOf(Format.CHOICE,Format.TRUTH).map { Played("x",1,it,true,false,60.0,Seal.NONE,"IT") } else emptyList()))) }
+            if(p==Pilot.OTTA) {
+                for(n in listOf(1,2,3)) {
+                    ui.onNodeWithContentDescription("Einsatz:",substring=true).performClick();settle()
+                    check(vm.state.voyage!!.fight!!.stake==n)
+                }
+            } else if(p!=Pilot.KERNEL)ui.onNodeWithContentDescription("${p.title}: ",substring=true).assertIsDisplayed()
+            // Every tool stays on the screen without scrolling, also with a large font.
+            for(i in vm.state.voyage!!.tools.indices)check(ui.onNodeWithTag("tool-$i").fetchSemanticsNode().boundsInRoot.let { it.height>=40*ui.activity.resources.displayMetrics.density }) { "Werkzeug $i verdeckt" }
+            render("Kraft-${p.title}")
+        }
+        val otta=vm.state.voyage!!
+        step { play(otta.fight!!.hand.first { c->mind.byId.getValue(c.id).let { !it.open && it.kind!=Kind.RUSH } }.uid) }
+        val r=vm.state.round!!
+        step { answer(r,"daneben",emptySet(),true,1000L,2) }
+        render("Kraft-Otta-verloren")
+        // Luna lands on her feet: the try is still there.
+        val luna=voyage(4,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).enter(mind,0L)
+        step { travel(luna) }
+        step { play(luna.fight!!.hand.first { c->mind.byId.getValue(c.id).let { !it.open && it.kind!=Kind.RUSH } }.uid) }
+        val q=vm.state.round!!
+        step { answer(q,"daneben",emptySet(),true,1000L,2) }
+        render("Kraft-Luna-gerettet")
+        check(vm.state.voyage!!.lives==CAT_LIVES-1 && vm.state.voyage!!.fight!!.turns==luna.fight!!.turns)
+    }
+
     @Test fun pilotReactsToAnswersInFeedbackAndOnTheTable() {
         settle()
         tag("pilot-0")

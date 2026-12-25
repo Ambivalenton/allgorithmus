@@ -109,6 +109,8 @@ object G {
     if(i==G.COIN){ Spark(modifier,color);return }
     Canvas(modifier) { sign(i,color) }
 }
+/** Sign [i] in its own 24-unit box, for scenes that scale it themselves. */
+internal fun DrawScope.emblem(i:Int,color:Color)=drawPath(icons[i],color,style=Stroke(2.2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
 /** The bare sign, for places whose colour changes from frame to frame. */
 internal fun DrawScope.sign(i:Int,color:Color)=scale(size.minDimension/24,Offset.Zero) {
     if(i==G.TARGET) {

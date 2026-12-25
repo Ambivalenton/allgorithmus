@@ -382,12 +382,12 @@ private val SPEECH_ROOM=66.dp
             ensureActive()
         }
     }
-    // The pilot's power shows on the pilot: a shield that bursts, or a glow when it lifted the last answer.
+    // The pilot's power shows on the pilot: a bubble that bursts, or a glow when it lifted the last answer.
     LaunchedEffect(actor,turn,react,calm) {
         val last=f.last
         if(calm || !react || last==null)return@LaunchedEffect
         if(last.shield)actor.burst.run { snapTo(0f);animateTo(1f,tween(900,easing=FastOutSlowInEasing));snapTo(0f) }
-        else if(last.correct && last.steps.any { it.label.startsWith(v.pilot.title+" ·") })
+        else if(last.correct && last.steps.any { it.label.startsWith(v.pilot.title+" ·") && it.times>=1 })
             actor.power.run { snapTo(1f);animateTo(0f,tween(1700,easing=FastOutSlowInEasing)) }
     }
     val first=remember(turn) { selected }
@@ -407,6 +407,7 @@ private val SPEECH_ROOM=66.dp
     val far=remember { Vessel() }
     val works=remember(v.id,v.system) { Clockwork(.4f+v.wake*TURNS) }
     val pilot=v.pilot
+    val aura=rememberAura(v,f)
     Canvas(modifier
         .testTag("table-pilot")
         .semantics {
@@ -427,16 +428,15 @@ private val SPEECH_ROOM=66.dp
             }
         }) {
         val t=clock.value
-        val shield=v.pilot.title in f.shields
         val level=filling.level.value
         filling.flood.advance(t,lean.value,abs(filling.level.velocity).coerceAtMost(1f))
         val o=Offset(size.width/2,frame.middle.toPx())
         val r=frame.globe.toPx()/2
         if(!starFight)farSun(v,f,works,t,Offset(size.width*.105f,o.y+r*.80f),r*.155f,far,filling.flash.value)
         when {
-            starFight->starStage(v,f.rival,actor,mood,t,o,r,shield,filling,vessel,colors,works)
-            floating->giantStage(v,arena,kind,tone,o,r,actor,mood,t,shield,filling,vessel,colors)
-            else->groundStage(v,arena,kind,tone,o,r,actor,mood,t,shield,filling,vessel,colors)
+            starFight->starStage(v,f.rival,actor,mood,t,o,r,aura,filling,vessel,colors,works)
+            floating->giantStage(v,arena,kind,tone,o,r,actor,mood,t,aura,filling,vessel,colors)
+            else->groundStage(v,arena,kind,tone,o,r,actor,mood,t,aura,filling,vessel,colors)
         }
     }
 }
@@ -533,7 +533,7 @@ private fun DrawScope.sending(f:Filling,from:Offset,o:Offset,r:Float,colors:List
 }
 
 /** Landed: the pilot walks on top of the little world, the rocket stands beside them. */
-private fun DrawScope.groundStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Offset,r:Float,a:Actor,mood:Mood,t:Float,shield:Boolean,
+private fun DrawScope.groundStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Offset,r:Float,a:Actor,mood:Mood,t:Float,aura:Aura?,
     f:Filling,vessel:Vessel,colors:List<Color>,core:Float=1f) {
     val u=1.dp.toPx()
     val level=f.level.value.coerceIn(0f,1f)
@@ -592,7 +592,7 @@ private fun DrawScope.groundStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Of
         rotate(Math.toDegrees(walk.toDouble()).toFloat()*.8f+sway,Offset.Zero)
         scale(k*a.width*(1f+.12f*sq),k*(1f-.16f*sq+.012f*sin(t*2.1f)),Offset.Zero)
         translate(-50f,-94f+9f*a.sit.value)
-    }) { performer(v.pilot,a,mood,t,pose,shield) }
+    }) { performer(v.pilot,a,mood,t,pose,aura) }
     val body=feet+pn*(lift+figure*.5f)
     a.hit=Rect(body-Offset(figure*.5f,figure*.5f),Size(figure,figure))
     moons(arena?.moonCount ?: 0,o,r,tone,t,level,true)
@@ -601,7 +601,7 @@ private fun DrawScope.groundStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Of
 }
 
 /** The figure in its 100-unit box with everything it holds, wears or conjures up. */
-internal fun DrawScope.performer(pilot:Pilot,a:Actor,mood:Mood,t:Float,pose:Pose,shield:Boolean) {
+internal fun DrawScope.performer(pilot:Pilot,a:Actor,mood:Mood,t:Float,pose:Pose,aura:Aura?) {
     val tint=pilotTint[pilot.ordinal]
     if(a.power.value>0f) {
         val p=a.power.value
@@ -611,6 +611,7 @@ internal fun DrawScope.performer(pilot:Pilot,a:Actor,mood:Mood,t:Float,pose:Pose
             star(Offset(50f+cos(ang)*(40f+44f*(1f-p)),50f+sin(ang)*(40f+44f*(1f-p))),6.5f*p,lerp(tint,Color.White,.4f))
         }
     }
+    if(aura!=null)power(pilot,aura,t,false)
     actBehind(a,t)
     val face=a.expression?.takeIf { mood==Mood.CALM || a.scene!=Act.NONE } ?: mood
     val draw:DrawScope.()->Unit={
@@ -626,14 +627,9 @@ internal fun DrawScope.performer(pilot:Pilot,a:Actor,mood:Mood,t:Float,pose:Pose
     } else draw()
     handInFront(a,t)
     actFront(a,pilot,t)
-    // Luna's shield: a thin bubble with a wandering highlight that bursts when it has caught a mistake.
+    if(aura!=null)power(pilot,aura,t,true)
+    // Something caught a mistake: a bubble bursts around the figure.
     val o=Offset(50f,52f)
-    if(shield) {
-        val rr=57f+1.2f*sin(t*1.7f)
-        drawCircle(Brush.radialGradient(.72f to Color.Transparent,1f to artSea.copy(.2f),center=o,radius=rr),rr,o)
-        drawCircle(artSea.copy(.4f),rr,o,style=Stroke(1.1f))
-        drawArc(Color.White.copy(.7f),200f+14f*sin(t*.8f),38f,false,o-Offset(rr-4f,rr-4f),Size(2*rr-8f,2*rr-8f),style=Stroke(2.2f,cap=StrokeCap.Round))
-    }
     val b=a.burst.value
     if(b>0f) {
         drawCircle(artSea.copy(.7f*(1f-b)),57f+22f*b,o,style=Stroke(3f*(1f-b)+.4f))
@@ -651,7 +647,7 @@ private fun DrawScope.shadow(at:Offset,angle:Float,width:Float) {
 }
 
 /** Over a gas giant: the rocket hovers beside it and the pilot floats above on a cable. */
-private fun DrawScope.giantStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Offset,r:Float,a:Actor,mood:Mood,t:Float,shield:Boolean,
+private fun DrawScope.giantStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Offset,r:Float,a:Actor,mood:Mood,t:Float,aura:Aura?,
     f:Filling,vessel:Vessel,colors:List<Color>,core:Float=1f) {
     val u=1.dp.toPx()
     val level=f.level.value.coerceIn(0f,1f)
@@ -663,7 +659,7 @@ private fun DrawScope.giantStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Off
     moons(arena?.moonCount ?: 2,o,r,tone,t,level,true)
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.42f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.5f+sin(t*.53f+1f)*r*.05f,figure*.62f))
-    afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.42f,size.width-20*u),o.y-r*.86f),centre,figure)
+    afloat(v,a,mood,t,aura,Offset(min(o.x+r*1.42f,size.width-20*u),o.y-r*.86f),centre,figure)
     Feasts.now?.let { feastRock(it,o+Offset(-r*1.30f,r*.34f),figure*.74f,t) }
     if(Eggs.signs.stuck)duck(o+Offset(r*1.36f,r*.50f),r*.17f,t)
     sending(f,centre-Offset(0f,figure*.6f),o,rr,colors,t)
@@ -684,13 +680,13 @@ private fun DrawScope.farSun(v:Voyage,f:Fight,works:Clockwork,t:Float,o:Offset,r
 }
 
 /** Before a sun: it hangs in the middle like any world, its Allgorithmus at work between the numbers. */
-private fun DrawScope.starStage(v:Voyage,rival:Int,a:Actor,mood:Mood,t:Float,o:Offset,r:Float,shield:Boolean,f:Filling,vessel:Vessel,colors:List<Color>,works:Clockwork) {
+private fun DrawScope.starStage(v:Voyage,rival:Int,a:Actor,mood:Mood,t:Float,o:Offset,r:Float,aura:Aura?,f:Filling,vessel:Vessel,colors:List<Color>,works:Clockwork) {
     val u=1.dp.toPx()
     val rr=r*(1f+.05f*sin(PI.toFloat()*f.bloom.value.coerceIn(0f,1f))*(1f-f.bloom.value))
     sunAt(v,rival,o,rr,t,f,vessel,colors,works,.47f)
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.62f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.42f+sin(t*.53f+1f)*r*.05f,figure*.62f))
-    afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.48f,size.width-20*u),o.y-r*.72f),centre,figure)
+    afloat(v,a,mood,t,aura,Offset(min(o.x+r*1.48f,size.width-20*u),o.y-r*.72f),centre,figure)
     Feasts.now?.let { feastRock(it,o+Offset(-r*1.36f,r*.40f),figure*.74f,t) }
     if(Eggs.signs.stuck)duck(o+Offset(r*1.40f,r*.62f),r*.17f,t)
     sending(f,centre-Offset(0f,figure*.6f),o,rr,colors,t)
@@ -710,7 +706,7 @@ private fun DrawScope.sunAt(v:Voyage,rival:Int,o:Offset,r:Float,t:Float,f:Fillin
 }
 
 /** The rocket hovers at [rocketAt] and the pilot floats around [centre] on a cable outside it. */
-private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,rocketAt:Offset,centre:Offset,figure:Float) {
+private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,aura:Aura?,rocketAt:Offset,centre:Offset,figure:Float) {
     val u=1.dp.toPx()
     // The rocket hovers on a calm flame, rocking gently.
     val rs=figure/(19f*u)*1.0f
@@ -737,7 +733,7 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
         rotate(tilt,Offset.Zero)
         scale(k*facing*(1f+.1f*sq),k*(1f-.12f*sq),Offset.Zero)
         translate(-50f,-60f)
-    }) { performer(v.pilot,a,mood,t,pose,shield) }
+    }) { performer(v.pilot,a,mood,t,pose,aura) }
     a.hit=Rect(centre-Offset(figure*.5f,figure*.6f),Size(figure,figure))
     a.radius=size.width
     a.unit=figure
@@ -795,8 +791,8 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
         val o=Offset(size.width/2,size.height*.6f)
         if(!star) {
             if(f.won)triumph(o,r,colors,tally.light.value,age,t,v.fights+7,calm)
-            if(kind==Stop.BIG)giantStage(v,arena,kind,tone,o,r,actor,mood,t,false,filling,vessel,colors,0f)
-            else groundStage(v,arena,kind,tone,o,r,actor,mood,t,false,filling,vessel,colors,0f)
+            if(kind==Stop.BIG)giantStage(v,arena,kind,tone,o,r,actor,mood,t,null,filling,vessel,colors,0f)
+            else groundStage(v,arena,kind,tone,o,r,actor,mood,t,null,filling,vessel,colors,0f)
             // Pushed up on the forehead, so the points stay free.
             sunglasses(o-Offset(0f,r*.72f),r*.56f,cool.value)
             score(o,r,false)
@@ -823,7 +819,7 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
         score(c,ball,true)
         val figure=s*.72f
         val centre=Offset(size.width*.14f+sin(t*.37f)*size.width*.015f,size.height*.2f+sin(t*.53f+1f)*size.height*.03f)
-        afloat(v,actor,mood,t,false,Offset(size.width*.1f,size.height*.82f),centre,figure)
+        afloat(v,actor,mood,t,null,Offset(size.width*.1f,size.height*.82f),centre,figure)
         val p=filling.pour.value
         if(p>0f)drop(centre-Offset(0f,figure*.6f),c-Offset(s*.2f,s*.74f),Offset(c.x,c.y+s*min(.9f,1.02f-2.2f*filling.level.value)),p,s*.14f,colors,t)
     }

@@ -293,6 +293,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     /** Places a prepared run on the table. Used by tests and for restoring a shared seed. */
     internal fun travel(v:Voyage)=work { commit(state.copy(voyage=v,round=null,parked=null)) }
     fun select(index:Int)=work { change { it.select(index) } }
+    fun bet(stake:Int)=work { change { it.bet(stake) } }
     fun swap(uid:Int)=work { change { it.swap(uid) } }
     fun moveModule(from:Int,to:Int)=work { change { it.move(from,to) } }
     fun weigh(uid:Int,format:Format)=work { change { it.weigh(uid,format) } }
@@ -562,7 +563,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         var v=state.voyage
         if(r.game && v!=null) {
             val lf=stars[q.field] ?: 0
-            v=v.resolve(q,if(expired)0 else grade.score,skipped,a.mix,lf)
+            v=v.resolve(q,if(expired)0 else grade.score,skipped,a.mix,lf,written)
         }
         val response=if(picks.isEmpty())raw else picks.sorted().joinToString(" · "){q.options[it]}
         val day=java.time.LocalDate.now().toEpochDay()
