@@ -431,11 +431,10 @@ private fun missTitle(ig:Ignition,fresh:Boolean)=when {
 }
 private fun missText(ig:Ignition,fresh:Boolean,pilot:Pilot?)=when {
     ig.skipped->"Deine Serie bleibt."
-    ig.saved->"Ein Katzenleben weniger. Versuch und Serie bleiben."
-    ig.funds<0->"Dein Einsatz ist weg: "+ig.funds.toString().replace('-','−')+" Funken."
+    ig.saved->"Dieser Fehler ist egal. Versuch und Serie bleiben."
+    ig.funds<0->"Wette verloren: "+ig.funds.toString().replace('-','−')+" Funken."
     ig.shield->ig.steps.first { it.kind==StepKind.SHIELD }.label.substringBefore(" · ")+". Deine Serie bleibt."
     fresh->"Deine Serie bleibt."
     ig.penalty>0->"Die Auditorin nimmt ein Viertel deiner Punkte."
-    pilot==Pilot.PIXEL->"Dein Regenbogen bleibt."
     else->"Deine Serie beginnt von vorn."
 }

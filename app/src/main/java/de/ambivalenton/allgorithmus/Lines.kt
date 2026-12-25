@@ -685,7 +685,7 @@ internal object Script {
             Miau! Äh, ich meine: Fokus!
             Ich lande immer auf den Pfoten. Meistens.
             Hast du den Lichtpunkt gesehen? Ich krieg ihn noch!
-            Neun Leben wären jetzt praktisch.
+            Neun Leben hab ich. Eins pro System, bitte nicht drängeln!
             Kartons sind auch nur Raketen ohne Antrieb.
             Ich schnurre nicht. Das ist das Triebwerk.
             Neugier hat noch keiner Katze geschadet. Nur dem Grau.
@@ -705,7 +705,7 @@ internal object Script {
             Lass dich treiben. Aber lies die Frage.
             Sternenwind unter den Flossen. Herrlich.
             Ruhig bleiben, weit schauen. So flieg ich.
-            Die Strömung nimmt immer etwas mit. Auch uns!
+            Jede Strömung bringt etwas Neues mit.
             Von oben sieht jedes Problem kleiner aus.
         """),
         Pilot.NOVA to lines("""
@@ -732,7 +732,7 @@ internal object Script {
             Grau kann ich auch. Will ich aber nicht!
             Ein Auge auf die Karten, eins auf dich.
             Heute trag ich Bunt. Morgen auch.
-            Abwechslung ist alles. Wechsel mal die Fragenart!
+            Jetzt siehst du es, jetzt nicht mehr. Mein bester Trick!
             Ich bin nicht verschwunden. Ich bin dekorativ.
             Zunge raus, Farbe rein!
         """),
@@ -747,32 +747,32 @@ internal object Script {
         """))
     val powers=mapOf(
         Pilot.BIT to lines("""
-            Eins, null, eins, null: Mal zählt es *doppelt*, mal *halb*.
-            Auf den Takt die große Karte, dazwischen eine kleine.
+            Jede zweite richtige Antwort zählt bei mir *doppelt*.
+            Steht hier *×2*? Dann spiel jetzt deine beste Karte!
         """),
         Pilot.VEGA to lines("""
-            Zu viel Farbe? Gibt es nicht! Der Rest *fließt weiter*.
-            Am Ende eine große Karte: Die *Strömung* nimmt sie mit.
+            Die Frage gefällt dir nicht? *Tausch sie*, so oft du willst!
+            Lass treiben, was nicht passt. Tauschen kostet *nichts*.
         """),
         Pilot.NOVA to lines("""
-            Tipp die Antwort selbst, dann schreib ich eine *neue Seite*.
-            Jede Seite im Buch macht *alle Karten* stärker.
+            Tipp die Antwort selbst: Dann zählt sie *doppelt*.
+            Auch bei Auswahl kannst du *selbst schreiben*. Lohnt sich!
         """),
         Pilot.KERNEL to lines("""
-            Richtig geantwortet? Dann find ich gleich ein *Werkzeug*.
+            Richtig geantwortet? Dann bekommst du ein *Werkzeug*.
             Werkzeug ist zum *Benutzen* da. Ich find schon neues!
         """),
         Pilot.PIXEL to lines("""
-            Eine neue Fragenart gibt meinem *Regenbogen* eine Farbe.
-            Lauter gleiche Fragen? Lieber *bunt mischen*!
+            Bei jeder Auswahl lass ich *zwei falsche* Antworten verschwinden.
+            Zwei falsche weg, *fifty-fifty*. Den Rest schaffst du!
         """),
         Pilot.OTTA to lines("""
-            Weißt du es sicher? Dann *setz Funken* darauf!
-            Lieber unsicher? Dann bleibt die Münze *in der Tasche*.
+            Weißt du es sicher? Dann *wette* darauf!
+            Unsicher? Dann wette lieber *nicht*.
         """))
     val shielded=lines("""
-        Trau dich! Ein Fehler kostet nur ein *Katzenleben*.
-        Katzen landen auf den Pfoten. Dein *Versuch* bleibt dir.
+        Trau dich! *Ein Fehler* in diesem System ist egal.
+        Katzen landen auf den Pfoten. Den *nächsten Fehler* fang ich ab.
     """)
     val pilotRight=mapOf(
         Pilot.LUNA to lines("Schnurrr! Richtig!\nGefangen! Die Antwort gehört uns.\nMiau heißt übrigens: Bravo!"),
@@ -999,8 +999,8 @@ class Chatter(private val rnd:Random=Random.Default,private val feast:()->Feast?
         val seals=f.hand.map { it.seal }
         val share=f.score/f.target.coerceAtLeast(1.0)
         if(share>=.75)add(Script.nearGoal) else if(share in 0.45..0.6)add(Script.halfway)
-        if(f.swaps>0)add(Script.swap)
-        if(v.pilot!=Pilot.PIXEL)when { v.streak==1->add(Script.chainOne);v.streak==2->add(Script.chainTwo);v.streak>2->add(Script.chainMore) }
+        if(f.swaps>0 && v.pilot!=Pilot.VEGA)add(Script.swap)
+        when { v.streak==1->add(Script.chainOne);v.streak==2->add(Script.chainTwo);v.streak>2->add(Script.chainMore) }
         if(Seal.REMATCH in seals)add(Script.sealRematch)
         if(Seal.FOCUS in seals)add(Script.sealFocus)
         if(Seal.DUE in seals)add(Script.sealDue)
@@ -1008,11 +1008,11 @@ class Chatter(private val rnd:Random=Random.Default,private val feast:()->Feast?
         if(v.tools.isNotEmpty())add(Script.toolbox)
         if(v.modules.size>1)add(Script.order)
         if(v.hulls==1)add(Script.fragile)
-        if(v.pilot==Pilot.LUNA) { if(v.lives>0)add(Script.shielded) }
+        if(v.pilot==Pilot.LUNA) { if(v.forgives)add(Script.shielded) }
         else if(when(v.pilot) {
                 Pilot.OTTA->v.funds>0
-                Pilot.PIXEL->f.hand.any { it.format !in f.rainbow }
-                Pilot.VEGA->f.score>=f.target/2
+                Pilot.PIXEL->f.hand.any { it.format==Format.CHOICE }
+                Pilot.VEGA->f.swaps>0
                 else->true
             })add(Script.powers.getValue(v.pilot))
     }

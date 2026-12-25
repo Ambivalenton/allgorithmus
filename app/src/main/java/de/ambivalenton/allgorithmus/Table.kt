@@ -129,7 +129,7 @@ private val SparkTone @Composable get()=if(Night.luminance()>.5f)artHoney else H
             WorldRow(v,Modifier.padding(vertical=2.dp))
             OneLine("System ${v.system}",18f,Milk,weight=FontWeight.Bold,style=TextStyle(fontFamily=Display))
         }
-        if(v.streak>0 && v.pilot!=Pilot.PIXEL)StreakBadge(v.streak)
+        if(v.streak>0)StreakBadge(v.streak)
         Hulls(v)
         Funds(v.funds,v)
     }
@@ -451,7 +451,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 val printed=remember(card,v.stars,q) { if(q==null)0 to 0 else v.printed(card,q,vm.stars[q.field] ?: 0) }
                 // Points the pilot's power lifts are printed in the pilot's colour.
                 val gain=v.crewFactor(card,f)
-                val lifted=if(gain>1 || v.pilot==Pilot.NOVA && v.pages>0)pilotTint[v.pilot.ordinal] else null
+                val lifted=if(gain>1)pilotTint[v.pilot.ordinal] else null
                 val locked=project && i>0
                 // A card lies under its right neighbour; only its left strip shows. The chosen and the last card are whole.
                 val room=if(active || i==n-1)width else min(width,step)
@@ -538,7 +538,6 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 },color=Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
         }
-        if(v.flow>0)Text("Die Strömung bringt bis zu ${number(v.flow)} Farbe mit.",color=pilotTint[Pilot.VEGA.ordinal],fontWeight=FontWeight.SemiBold,fontSize=13.sp)
         if(due>0)Text(if(due==1)"1 Wiederholung fällig" else "$due Wiederholungen fällig",color=Rose,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
         Readouts {
             Readout(G.TARGET,"Ziel",landingText(vm,v,b.index),Honey,Modifier.weight(1f).testTag("landing-goal"))
@@ -761,6 +760,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 if(f.shields.isNotEmpty())ShieldBadge(f.shields)
                 ToolShelf(vm,v,selected,true)
                 CrewBadge(v,f)
+                if(v.pilot==Pilot.OTTA)BetKey(v,f,!vm.busy && f.active<0 && f.turns>0) { vm.bet(it) }
             }
           }
         }
@@ -793,8 +793,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Box(Modifier.weight(1f)) {
                     Action("Karte spielen",card!=null && !vm.busy && f.turns>0,formatTint(card?.format ?: Format.CHOICE),3){vm.play(selected)}
                 }
-                if(v.pilot==Pilot.OTTA)StakeKey(v,f,!vm.busy && f.turns>0) { vm.bet(it) }
-                KeyButton(G.SWAP,"Karte tauschen, ${f.swaps} übrig",Iris,card!=null && f.swaps>0 && f.draw.isNotEmpty() && !vm.busy,"${f.swaps}"){vm.swap(selected)}
+                KeyButton(G.SWAP,if(v.pilot==Pilot.VEGA && f.swaps>0)"Karte tauschen, so oft du willst" else "Karte tauschen, ${f.swaps} übrig",Iris,card!=null && f.swaps>0 && f.draw.isNotEmpty() && !vm.busy,if(v.pilot==Pilot.VEGA && f.swaps>0)"∞" else "${f.swaps}"){vm.swap(selected)}
             }
         }
     }
@@ -861,7 +860,6 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 }
             }
         }
-        if(o.flow>0)Aside(G.DROP,pilotTint[Pilot.VEGA.ordinal],"${number(o.flow)} Farbe fließt weiter zum nächsten Ziel.")
         if(o.items.isNotEmpty())Tile {
             o.items.forEachIndexed { i,item-> Rising(i) { Line {
                 Copy(item.label,Milk,15,Modifier.weight(1f))

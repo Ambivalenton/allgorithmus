@@ -2,6 +2,17 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.3
+
+- **Fähigkeiten in einem Satz:** Jede Figur hat eine neue, einfache Regel, die du sofort verstehst.
+  - **Luna:** Ein Fehler pro System ist egal, Versuch und Serie bleiben. Das geht neun Mal, dann ist Schluss.
+  - **Bit:** Jede zweite richtige Antwort zählt doppelt.
+  - **Vega:** Du darfst Karten tauschen, so oft du willst.
+  - **Nova:** Antworten, die du selbst tippst, zählen doppelt. Das geht auch bei Fragen mit Auswahl.
+  - **Kernel:** Für jede richtige Antwort bekommst du ein Werkzeug, das dir hilft.
+  - **Pixel:** Bei jeder Auswahl verschwinden zwei falsche Antworten, wie beim Fifty-fifty-Joker.
+  - **Otta:** Wette auf deine Antwort. Ist sie richtig, bekommst du Funken, sonst verlierst du sie.
+
 ## 1.2.1.2
 
 - **Große Schrift, ganze Wörter:** Nach einer Antwort steht „Antwort falsch“ oder „Genau richtig!“ immer vollständig da. Zeit, Gewissheit und Lerntag rücken in eine eigene Zeile, wenn es eng wird. Auch Karten, Shop, Umlaufbahn und Ergebnisse verlieren keine Buchstaben mehr.

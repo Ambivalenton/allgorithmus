@@ -458,21 +458,20 @@ class FlowTest {
         render("Raketen-Uebersicht")
     }
 
-    /** The table shows how much of the power is left, and Otta's key counts the stake through. */
+    /** The table shows how much of the power is left, and Otta bets with one tap and takes it back with another. */
     @Test @Config(qualifiers="w379dp-h820dp-port-xhdpi",fontScale=1.3f) fun everyPowerStandsOnTheTable() {
         settle()
         val mind=vm.mind
         for(i in Pilot.entries.indices)if(ui.onAllNodesWithTag("pilot-$i").fetchSemanticsNodes().isNotEmpty()) { tag("pilot-$i");render("Wahl-$i") }
         for(p in Pilot.entries) {
-            val base=voyage(4,p,Tour.ENDLESS,emptySet(),0L).copy(lives=CAT_LIVES,pages=if(p==Pilot.NOVA)3 else 0,
-                flow=if(p==Pilot.VEGA)1e6 else 0.0,modules=listOf(Owned(1,"taschenrechner"),Owned(2,"pufferzeit"),Owned(3,"mehrkern")),
-                tools=if(p==Pilot.KERNEL)listOf(Tool.STAMP,Tool.LOOKUP,Tool.CONVERTER,Tool.CRIB) else if(p==Pilot.NOVA)listOf(Tool.STAMP) else emptyList()).enter(mind,0L)
-            step { travel(base.copy(fight=base.fight!!.copy(target=100_000.0,played=if(p==Pilot.PIXEL)listOf(Format.CHOICE,Format.TRUTH).map { Played("x",1,it,true,false,60.0,Seal.NONE,"IT") } else emptyList()))) }
+            val base=voyage(4,p,Tour.ENDLESS,emptySet(),0L).copy(modules=listOf(Owned(1,"taschenrechner"),Owned(2,"pufferzeit"),Owned(3,"mehrkern")),
+                tools=if(p==Pilot.KERNEL)listOf(Tool.STAMP,Tool.LOOKUP,Tool.CRIB) else if(p==Pilot.NOVA)listOf(Tool.STAMP) else emptyList()).enter(mind,0L)
+            step { travel(base.copy(fight=base.fight!!.copy(target=100_000.0,played=if(p==Pilot.BIT)listOf(Format.CHOICE).map { Played("x",1,it,true,false,60.0,Seal.NONE,"IT") } else emptyList()))) }
             if(p==Pilot.OTTA) {
-                for(n in listOf(1,2,3)) {
-                    ui.onNodeWithContentDescription("Einsatz:",substring=true).performClick();settle()
-                    check(vm.state.voyage!!.fight!!.stake==n)
-                }
+                for(n in listOf(OTTA_STAKE,0,OTTA_STAKE)) { tag("bet");check(vm.state.voyage!!.fight!!.stake==n) }
+            } else if(p==Pilot.VEGA) {
+                repeat(20) { ui.onNodeWithContentDescription("so oft du willst",substring=true).performClick();settle() }
+                check(vm.state.voyage!!.fight!!.let { it.turns==it.turnsMax && it.hand.size+it.draw.size==base.fight!!.hand.size+base.fight!!.draw.size })
             } else if(p!=Pilot.KERNEL)ui.onNodeWithContentDescription("${p.title}: ",substring=true).assertIsDisplayed()
             // Every tool stays on the screen without scrolling, also with a large font.
             for(i in vm.state.voyage!!.tools.indices)check(ui.onNodeWithTag("tool-$i").fetchSemanticsNode().boundsInRoot.let { it.height>=40*ui.activity.resources.displayMetrics.density }) { "Werkzeug $i verdeckt" }
@@ -483,6 +482,15 @@ class FlowTest {
         val r=vm.state.round!!
         step { answer(r,"daneben",emptySet(),true,1000L,2) }
         render("Kraft-Otta-verloren")
+        // Pixel lets two wrong options vanish; the right one and one wrong one stay.
+        val pixel=voyage(4,Pilot.PIXEL,Tour.ENDLESS,emptySet(),0L).enter(mind,0L)
+        step { travel(pixel) }
+        step { play(pixel.fight!!.hand.first { it.format==Format.CHOICE }.uid) }
+        ui.mainClock.advanceTimeBy(2000)
+        settle()
+        val left=(0..5).filter { ui.onAllNodesWithTag("option-$it").fetchSemanticsNodes().isNotEmpty() }
+        check(left.size==2 && mind.byId.getValue(vm.state.round!!.current!!).dealt(kotlin.random.Random(vm.state.round!!.seed)).right.any { it in left }) { "$left" }
+        render("Kraft-Pixel-Frage")
         // Luna lands on her feet: the try is still there.
         val luna=voyage(4,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).enter(mind,0L)
         step { travel(luna) }
@@ -490,7 +498,7 @@ class FlowTest {
         val q=vm.state.round!!
         step { answer(q,"daneben",emptySet(),true,1000L,2) }
         render("Kraft-Luna-gerettet")
-        check(vm.state.voyage!!.lives==CAT_LIVES-1 && vm.state.voyage!!.fight!!.turns==luna.fight!!.turns)
+        check(vm.state.voyage!!.paws==CAT_LIVES-1 && vm.state.voyage!!.fight!!.turns==luna.fight!!.turns)
     }
 
     @Test fun pilotReactsToAnswersInFeedbackAndOnTheTable() {

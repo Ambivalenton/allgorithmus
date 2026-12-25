@@ -108,7 +108,7 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
                 Title(if(fight!=null)"Versuch ${(fight.turnsMax-fight.turns+(if(r.feedback && fight.last?.saved!=true)0 else 1)).coerceAtMost(fight.turnsMax)} von ${fight.turnsMax}"
                     else "Frage ${r.index+1} von ${r.planned}",16)
             }
-            if(v!=null && v.streak>0 && v.pilot!=Pilot.PIXEL)StreakBadge(v.streak)
+            if(v!=null && v.streak>0)StreakBadge(v.streak)
             if(v!=null)Funds(v.funds,v)
         }
         val last=fight?.last?.takeIf { r.feedback && it.card.id==q.id }

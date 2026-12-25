@@ -243,7 +243,7 @@ class VoyageTest {
             val v=voyage(7,p,Tour.ENDLESS,emptySet(),0L,"a")
             check(v.hulls==2 && v.hullsMax==2 && v.funds==4)
             check(v.modules.size==1)
-            check(v.tools.size==if(p==Pilot.KERNEL)2 else 0)
+            check(v.tools.size==if(p==Pilot.KERNEL)1 else 0)
             check(v.order.size==30 && v.order.toSet().size==30 && v.order.take(2).all { it in earlyRivals })
             check(v.rivalAt(1) in earlyRivals && v.rivalAt(1,0)==-1)
             // The examination board waits in every fourth system, forever.
@@ -313,7 +313,7 @@ class VoyageTest {
         check(clocks.first()>=single.seconds)
         check((1..20).map { levelAt(it) }.zipWithNext().all { (a,b)->b>=a } && levelAt(1)==1 && levelAt(4)==2 && levelAt(13)==5)
         check((1..20).map { typedFrom(it) }.zipWithNext().all { (a,b)->b<=a } && typedFrom(1)==.8 && typedFrom(12)==0.0)
-        check(openCards(1,Pilot.LUNA)==0 && openCards(3,Pilot.LUNA)==1 && openCards(7,Pilot.LUNA)==5 && openCards(1,Pilot.NOVA)==3)
+        check(openCards(1)==0 && openCards(3)==1 && openCards(7)==5)
     }
 
     @Test fun ignitionFollowsThePrintedRules() {
@@ -867,8 +867,7 @@ class VoyageTest {
                     val f=v.fight!!
                     if(f.active<0) {
                         fun worth(c:Card)=v.printed(c,mind.byId.getValue(c.id),0).let { (e,x)->e.toDouble()*x }*(if(handy)v.crewFactor(c,f) else 1.0)
-                        // Between the beats Bit gets rid of the weakest card and saves the strong ones.
-                        val best=if(Rule.PROJECT in f.rules)f.hand.first() else if(handy && pilot==Pilot.BIT && !f.onBeat)f.hand.minBy(::worth) else f.hand.maxBy(::worth)
+                        val best=if(Rule.PROJECT in f.rules)f.hand.first() else f.hand.maxBy(::worth)
                         (if(handy && pilot==Pilot.OTTA)v.bet(OTTA_STAKE) else v).play(best.uid)
                     } else {
                         val c=f.activeCard!!
@@ -876,7 +875,7 @@ class VoyageTest {
                         val cost=when(c.format){Format.CHOICE,Format.TRUTH,Format.RUSH->0.0;Format.GAP->.06;Format.MULTI->.08;Format.NUMBER->.1;Format.TYPED->.12;Format.FREE->.15}
                         // Shorter clocks in later systems cost a little, even for answers the learner knows.
                         val knows=rnd.nextDouble()<skill-cost-.04*(q.level-1)-.006*(v.system-2).coerceIn(0,25)
-                        val lucky=!knows && rnd.nextDouble()<when(c.format){Format.CHOICE->.3;Format.TRUTH->.5;else->0.0}
+                        val lucky=!knows && rnd.nextDouble()<when(c.format){Format.CHOICE->if(pilot==Pilot.PIXEL)1.0/(q.right.size+1) else .3;Format.MULTI->if(pilot==Pilot.PIXEL).33 else 0.0;Format.TRUTH->.5;else->0.0}
                         // A known answer slips now and then. The game has no "Weiß ich nicht": every card is answered.
                         val slip=knows && rnd.nextDouble()<.04
                         val pass=false
@@ -959,7 +958,9 @@ class VoyageTest {
             // Kernel finds so many that a tool nobody needs now only blocks the belt.
             if(card!=null)v=v.use(slot,card.uid,mind,now) else if(v.pilot==Pilot.KERNEL && v.tools.size==v.toolSlots)v=v.discard(slot) else slot++
         }
-        while(v.fight!!.swaps>0 && v.fight!!.draw.isNotEmpty() && v.fight!!.hand.size>1)v=v.swap(v.fight!!.hand.minBy(::worth).uid)
+        // Vega may look through the whole pile once.
+        var looks=v.fight!!.draw.size
+        while(v.fight!!.swaps>0 && v.fight!!.draw.isNotEmpty() && v.fight!!.hand.size>1 && looks-->0)v=v.swap(v.fight!!.hand.minBy(::worth).uid)
         return v
     }
     /** Every pilot changes a rule of the game; here each of them does what its line on the start page says. */
@@ -968,39 +969,41 @@ class VoyageTest {
         val typed=card(single,Format.TYPED)
         fun hand(p:Pilot,vararg formats:Format)=table(fresh(p),*formats.mapIndexed { i,f->card(single,f,i+1) }.toTypedArray())
         fun gain(v:Voyage)=v.fight!!.last!!.gain
-        // Luna: a mistake costs one of her lives, but neither the try nor the series nor a firewall.
+        // Luna: one mistake in each system costs neither the try nor the series nor a firewall, nine times in all.
         val cat=hand(Pilot.LUNA,Format.CHOICE,Format.CHOICE).let { it.copy(streak=2,fight=it.fight!!.copy(shields=listOf("Firewall"))) }
         val landed=cat.answer(0)
-        check(landed.lives==CAT_LIVES-1 && landed.streak==2 && landed.fight!!.turns==4 && landed.fight!!.shields.size==1 && landed.fight!!.last!!.saved)
-        check(cat.copy(lives=0).answer(0).let { it.lives==0 && it.fight!!.turns==3 && it.fight!!.shields.isEmpty() })
-        // Bit: double, half, double, half. A mistake does not lose the beat.
-        var beat=hand(Pilot.BIT,Format.CHOICE,Format.CHOICE,Format.CHOICE)
-        beat=beat.answer(100);check(gain(beat)==60.0 && !beat.fight!!.onBeat && !beat.answer(0).fight!!.onBeat)
-        beat=beat.answer(100);check(gain(beat) in 22.0..23.0 && beat.fight!!.onBeat)
-        // Vega: what is above the goal starts the next place, but never more than a part of it.
-        val wave=hand(Pilot.VEGA,Format.CHOICE).let { it.copy(fight=it.fight!!.copy(target=10.0)) }.answer(100)
-        check(wave.flow==20.0 && wave.outcome!!.flow==20.0)
-        val mind=Mind(bank,emptyList())
-        val next=fresh(Pilot.VEGA).copy(flow=20.0).enter(mind,0L)
-        check(next.fight!!.score==20.0 && next.fight!!.flowed==20.0 && next.flow==0.0)
-        val flood=fresh(Pilot.VEGA).copy(flow=1e9).enter(mind,0L).fight!!
-        check(flood.score<=flood.target*VEGA_FLOW && flood.score>0)
-        // Nova: typed answers write pages, also when she types although there are options. Every page lifts every card.
-        val book=table(fresh(Pilot.NOVA),typed,card(single,Format.CHOICE,2)).answer(100)
-        check(book.pages==1 && gain(book.copy(streak=0).answer(100))==30.0+NOVA_PAGE)
-        check(hand(Pilot.NOVA,Format.CHOICE).let { it.play(it.fight!!.hand.first().uid).resolve(single,100,written=true) }.pages==1)
-        check(hand(Pilot.NOVA,Format.CHOICE).answer(100).pages==0 && table(fresh(Pilot.NOVA),typed).answer(0).pages==0)
-        // Kernel: a tool for every right answer while there is room, and less room for modules.
+        check(landed.paws==CAT_LIVES-1 && landed.streak==2 && landed.fight!!.turns==4 && landed.fight!!.shields.size==1 && landed.fight!!.last!!.saved)
+        check(!landed.forgives && landed.copy(system=landed.system+1).forgives)
+        check(landed.answer(0).let { it.paws==CAT_LIVES-1 && it.fight!!.turns==3 && it.fight!!.shields.isEmpty() })
+        check(cat.copy(paws=0).answer(0).let { it.paws==0 && it.fight!!.turns==3 && it.fight!!.shields.isEmpty() })
+        // Bit: every second right answer counts double. A mistake in between changes nothing.
+        var beat=hand(Pilot.BIT,Format.CHOICE,Format.CHOICE,Format.CHOICE,Format.CHOICE)
+        beat=beat.answer(100);check(gain(beat)==30.0 && beat.fight!!.onBeat)
+        beat=beat.answer(0);check(beat.fight!!.onBeat)
+        beat=beat.answer(100);check(gain(beat)==60.0 && !beat.fight!!.onBeat)
+        // Vega: swaps never run out, and neither does the pile.
+        var wave=hand(Pilot.VEGA,Format.CHOICE).let { it.copy(fight=it.fight!!.copy(draw=listOf(card(single,Format.CHOICE,8),card(single,Format.CHOICE,9)))) }
+        val seen=(1..9).map { wave=wave.swap(wave.fight!!.hand.single().uid);wave.fight!!.hand.single().uid }
+        check(seen==listOf(8,9,1,8,9,1,8,9,1) && wave.fight!!.swaps==3 && wave.fight!!.turns==4)
+        // Nova: what is typed counts double, also when she types although there are options.
+        check(gain(table(fresh(Pilot.NOVA),typed).answer(100))==2*gain(table(fresh(),typed).answer(100)))
+        check(gain(hand(Pilot.NOVA,Format.CHOICE).let { it.play(it.fight!!.hand.first().uid).resolve(single,100,written=true) })==60.0)
+        check(gain(hand(Pilot.NOVA,Format.CHOICE).answer(100))==30.0)
+        // Kernel: a tool for every right answer while there is room.
         val belt=hand(Pilot.KERNEL,Format.CHOICE,Format.CHOICE).copy(tools=emptyList()).answer(100)
-        check(belt.tools.single()==belt.fight!!.last!!.tool && belt.slots==KERNEL_SLOTS && belt.answer(0).tools.size==1)
-        // Pixel: every new format counts more (twice, three times), a repeated one counts once, and a series brings nothing.
-        var bow=hand(Pilot.PIXEL,Format.CHOICE,Format.TRUTH,Format.CHOICE)
-        bow=bow.answer(100);check(gain(bow)==60.0)
-        bow=bow.answer(100);check(gain(bow)==60.0)
-        bow=bow.answer(100);check(gain(bow)==30.0)
-        // Otta: the stake comes back twice or not at all, and never exceeds what is there.
+        check(belt.tools.single()==belt.fight!!.last!!.tool && belt.answer(0).tools.size==1)
+        // Pixel: two wrong options vanish, never a right one, and never the last wrong one.
+        val pixel=fresh(Pilot.PIXEL)
+        for(x in bank.filter { it.choice })choicesFor(x,3,4).let { order->
+            val gone=pixel.hides(x,order)
+            check(gone.none { it in x.right } && gone.size<=2 && order.size-gone.size>x.right.size) { x.id }
+            check(x.kind!=Kind.SINGLE || order.size<4 || gone.size==2)
+            check(fresh().hides(x,order).isEmpty())
+        }
+        // Otta: the bet comes back twice or not at all, never exceeds what is there and is over after one answer.
         val coin=hand(Pilot.OTTA,Format.CHOICE,Format.CHOICE)
         check(coin.bet(3).answer(100).funds==coin.funds+3 && coin.bet(3).answer(0).funds==coin.funds-3)
+        check(coin.bet(3).answer(100).fight!!.stake==0)
         check(coin.bet(99).fight!!.stake==OTTA_STAKE && coin.copy(funds=1).bet(3).answer(0).funds==0)
     }
     /** Every pilot flies about equally far: the powers differ in style, none is a trap and none a must. A rare legendary
