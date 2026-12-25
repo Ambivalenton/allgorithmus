@@ -15,8 +15,8 @@
   <meta property="og:image" content="https://ambivalenton.github.io/allgorithmus/assets/app/sternenkarte.webp">
   <link rel="preload" href="/assets/fonts/fraunces-soft.woff2" as="font" type="font/woff2" crossorigin>
   <script>document.documentElement.classList.add('js')</script>
-  <link rel="stylesheet" href="/site.css?v=b256e83335">
-  <script src="/site.js?v=648a9a5958" defer></script>
+  <link rel="stylesheet" href="/site.css?v=fcd6aff7b3">
+  <script src="/site.js?v=96f660dc20" defer></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -348,9 +348,9 @@
             <span class="line"><span>Auf jedem Modul</span></span>
             <span class="line"><span class="soft">steht seine Zahl.</span></span>
           </h2>
-          <p class="lede reveal">„+35“ mit einem Tropfen für Farbe oder „×2,5“: Wächst ein Modul, ändert sich die Zahl sofort. Sieben neue legendäre Module werfen die Regeln über den Haufen, der Fragenhagel dauert 20 Sekunden und endet mit einem Glas voller Tropfen. Und für die mündliche Prüfung baut dir Allgorithmus einen Prompt.</p>
+          <p class="lede reveal">„+35“ mit einem Tropfen für Farbe oder „×2,5“: Wächst ein Modul, ändert sich die Zahl sofort. Sieben neue legendäre Module werfen die Regeln über den Haufen, der Fragenhagel dauert 20 Sekunden und endet mit einem Glas voller Tropfen. Und für das Fachgespräch gibt es jetzt einen <a href="#prompts">Prompt-Baukasten</a>.</p>
         </div>
-        <div class="look-strip">
+        <div class="look-strip three">
           <figure class="look" data-depth="-20">
             <div class="reveal" style="--i:0"><a class="screen-link" href="/allgorithmus/assets/app/module.webp" data-caption="Module: Auf jedem Datenträger steht, was er bringt. Wird er aufgewertet, wächst die Zahl mit.">
               <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/module.webp" width="540" height="1169" alt="Shop mit fünf Modulen, auf denen +6, ×2,1, +1, +25 und +25 stehen, dazu Stichprobe und Cache zum Kaufen" loading="lazy"><span class="glare"></span></div>
@@ -368,12 +368,6 @@
               <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/fragenhagel.webp" width="540" height="1169" alt="Ergebnis im Fragenhagel: Glas mit 5 richtigen Antworten, beste Folge 5, Tempo 2,9 Sekunden, darunter Fragen zum Wiederholen" loading="lazy"><span class="glare"></span></div>
             </a></div>
             <figcaption class="reveal" style="--i:2"><b>Fragenhagel</b>20 Sekunden, jede richtige Antwort fällt als Tropfen ins Glas.</figcaption>
-          </figure>
-          <figure class="look" data-depth="32">
-            <div class="reveal" style="--i:3"><a class="screen-link" href="/allgorithmus/assets/app/fachgespraech.webp" data-caption="Fachgespräch: Stichworte zum Projekt rein, fertiger Prompt für die KI deiner Wahl raus.">
-              <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/fachgespraech.webp" width="540" height="1080" alt="Prompt-Baukasten fürs Fachgespräch: Probegespräch, 15 Minuten, sachlicher Ton, mit Präsentation und drei Prüfenden" loading="lazy"><span class="glare"></span></div>
-            </a></div>
-            <figcaption class="reveal" style="--i:3"><b>Fachgespräch</b>Stichworte zum Projekt rein, fertiger Prompt für die KI deiner Wahl raus.</figcaption>
           </figure>
         </div>
         <ul class="chips reveal" aria-label="Neue legendäre Module">
@@ -558,6 +552,73 @@
             <figcaption><b>Minispiele</b><span>Monde mit kleinen Aufgaben, hier: Begriffe andocken</span></figcaption>
           </figure>
         </div>
+      </div>
+    </section>
+
+    <section class="chapter prompts" id="prompts" data-mood="single" aria-labelledby="prompts-titel">
+      <div class="wrap">
+        <div class="look-intro">
+          <p class="kicker reveal">Prompt-Generatoren</p>
+          <h2 id="prompts-titel" class="chapter-title lines">
+            <span class="line"><span>Dein Lernstand</span></span>
+            <span class="line"><span class="soft">schreibt den Prompt.</span></span>
+          </h2>
+          <p class="lede reveal">Allgorithmus lädt keine KI und schickt nichts weg. Es schreibt dir einen fertigen Text für die KI deiner Wahl, zugeschnitten auf das, was bei dir noch nicht sitzt. Du kopierst ihn, und du entscheidest, wohin er geht. Zwei Generatoren gibt es: einen für neue Prüfungsfragen und einen für die Vorbereitung auf das Fachgespräch.</p>
+        </div>
+
+        <div class="gen gen-questions">
+          <div class="gen-shot reveal"><a class="screen-link" href="/allgorithmus/assets/app/pakete.webp" data-caption="Fragenpakete: Fächer, Anzahl und die Themen, die der Lernkern auswählt">
+            <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/pakete.webp" width="540" height="1169" alt="Bordcomputer, Fragenpakete: alle Fächer gewählt, Anzahl 20, darunter die Themen passend zu deinen Schwachpunkten, etwa Peripherie und Ergonomie mit 8 Aufgaben, Fehler noch offen" loading="lazy"><span class="glare"></span></div>
+          </a></div>
+          <div class="gen-copy">
+            <h3 class="reveal"><small>Generator 1 · im Bordcomputer</small>Neue Fragen, genau für dich</h3>
+            <p class="reveal">Du wählst Fächer und bis zu 100 Aufgaben. Der Lernkern verteilt sie: die meisten auf Themen mit offenen Fehlern oder wackligen Antworten, einige auf Wissen, das gerade verblasst, ein paar auf Neues. Der Prompt verlangt alle Aufgabentypen und alle fünf Stufen, von Auswahl und Lücke bis Rechnen und Freitext.</p>
+            <ul class="reason-tags reveal" aria-label="Warum ein Thema in den Prompt kommt">
+              <li class="r1">Fehler noch offen</li><li class="r2">noch unsicher</li><li class="r3">verblasst gerade</li><li class="r4">noch nicht geübt</li>
+            </ul>
+            <ol class="gen-flow reveal">
+              <li><b>Kopieren</b>Den Text in die KI deiner Wahl geben.</li>
+              <li><b>Einfügen</b>Die Antwort zurück in Allgorithmus. Format, Musterlösung und Dubletten werden geprüft.</li>
+              <li><b>Freigeben</b>Erst nach deiner Durchsicht landet das Paket im Quiz und trainiert denselben Lernkern.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="gen gen-talk" data-talk>
+          <div class="gen-copy">
+            <h3 class="reveal"><small>Generator 2 · unter Ergebnisse, Prüfung</small>Bereit fürs Fachgespräch</h3>
+            <p class="reveal">Am Ende der Ausbildung präsentierst du dein Projekt und sprichst mit der Kommission darüber. Der Baukasten macht aus deinem Projekt und deinem Lernstand einen Prompt, in drei Schritten:</p>
+            <ol class="talk-steps reveal" role="list">
+              <li><button type="button" data-shot="fg-projekt" aria-pressed="true"><i>1</i><b>Projekt</b><span>Neun Felder, alle freiwillig: Titel, Ausgangslage, Ziel, Vorgehen, Entscheidungen, Zahlen, Ergebnis, Schwierigkeiten und die Frage, vor der du Respekt hast. Stichworte genügen. Was fehlt, nennt der Prompt, und die KI darf es nicht erfinden.</span></button></li>
+              <li><button type="button" data-shot="fg-themen" aria-pressed="false"><i>2</i><b>Themen</b><span>Dein Lernstand ergänzt bis zu acht Zusatzthemen: zuerst, was du oft geübt hast und was trotzdem nicht läuft, dann, was du kaum geübt hast. Was zu deinem Projekt passt, rückt nach vorn. Ein Tipp nimmt ein Thema wieder heraus.</span></button></li>
+              <li><button type="button" data-shot="fg-gespraech" aria-pressed="false"><i>3</i><b>Auftrag</b><span>Mit dem Schieber wählst du, was die KI daraus macht.</span></button></li>
+            </ol>
+            <div class="talk-modes reveal">
+              <button type="button" data-shot="fg-lernen" aria-pressed="false"><b>Lernunterlage</b><span>Ein PDF mit 4 bis 20 Seiten, einfach bis tief. Dazu Spickzettel, Selbsttest, Karteikarten oder ein Lernplan bis zum Prüfungstermin.</span></button>
+              <button type="button" data-shot="fg-fragen" aria-pressed="false"><b>Fragen</b><span>10 bis 30 Fragen, wie sie die Kommission stellen könnte, freundlich, sachlich oder kritisch. Mit Musterantworten, Nachfragen, Fangfragen und Bewertung.</span></button>
+              <button type="button" data-shot="fg-gespraech" aria-pressed="false"><b>Probegespräch</b><span>Die KI wird zur Prüferin und führt 5, 10 oder 15 Minuten Gespräch mit dir, auf Wunsch mit Präsentation, drei Prüfenden oder per Sprache, und wertet danach aus.</span></button>
+            </div>
+          </div>
+          <div class="talk-stage reveal" aria-hidden="true">
+            <div class="phone tilt" data-tilt>
+              <img class="on" data-name="fg-projekt" src="/allgorithmus/assets/app/fg-projekt.webp" width="540" height="1171" alt="">
+              <img data-name="fg-themen" src="/allgorithmus/assets/app/fg-themen.webp" width="540" height="1171" alt="" loading="lazy">
+              <img data-name="fg-lernen" src="/allgorithmus/assets/app/fg-lernen.webp" width="540" height="1171" alt="" loading="lazy">
+              <img data-name="fg-fragen" src="/allgorithmus/assets/app/fg-fragen.webp" width="540" height="1171" alt="" loading="lazy">
+              <img data-name="fg-gespraech" src="/allgorithmus/assets/app/fg-gespraech.webp" width="540" height="1171" alt="" loading="lazy">
+              <span class="glare"></span>
+            </div>
+          </div>
+        </div>
+
+        <figure class="prompt-paper reveal">
+          <figcaption><span>Aus einem echten Prompt · Probegespräch</span><b class="num">1.112 Wörter</b></figcaption>
+          <blockquote>
+            <p>Führe mit mir ein realistisches Fachgespräch als Übung für meine Abschlussprüfung. Ab deiner nächsten Nachricht bist du in der Rolle und bleibst darin, bis das Gespräch zu Ende ist.</p>
+            <p><strong>Deine Rolle</strong><br>Du bist Prüferin oder Prüfer mit langer Erfahrung in Digitalisierungsprojekten. Du hast meine Dokumentation gelesen, kennst den Betrieb aber nicht von innen. Du willst herausfinden, ob ich mein Projekt selbst durchdacht habe.</p>
+          </blockquote>
+          <p class="paper-note">Dauer und Ablauf folgen § 11 der Ausbildungsordnung, bewertet wird wie bei den Kammern in drei Bereichen mit 33, 33 und 34 Punkten. Verbindlich bleibt dein Prüfungsausschuss, darauf weist der Prompt selbst hin.</p>
+        </figure>
       </div>
     </section>
 
