@@ -9,6 +9,8 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Schwarzes Loch:** Glühendes Gas kreist in feinen Ringen um die Singularität, innen heißer und schneller als außen.
 - **Mehr Abwechslung im Quiz:** Viele Begriffe begegnen dir jetzt auch aus einem anderen Blickwinkel. So lernst du die Bedeutung statt der Frage.
 - **Fairere Antworten:** Bei einigen Aufgaben verriet die Form der Antwort schon die Lösung. Das ist behoben.
+- **Luna schaut freundlicher:** Runde Augen mit großen Pupillen, weichere Fellflecken und eine helle Schnauze. Lacht, blinzelt oder gähnt sie, schließen sich ihre Augen zu sanften Bögen statt zu schmalen Schlitzen.
+- **Smiley statt Stern:** Haucht eine Figur im Raketenfenster an die Scheibe, malt sie jetzt mit dem Finger einen krakeligen Smiley und rückt dafür zur Seite. Jede Figur hat ihre eigene Handschrift.
 
 ## 1.2.0.11
 

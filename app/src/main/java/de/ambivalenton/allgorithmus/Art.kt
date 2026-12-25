@@ -205,13 +205,11 @@ internal fun answerMood(correct:Boolean,skipped:Boolean,count:Int):Mood=when {
 }
 
 private val wing="M50 25C23 36 18 13 4 21Q3 46 24 61L48 88Q58 75 78 63Q99 46 96 20C79 12 72 35 50 25".shape()
-private val lunaMouth="M44 51Q47 55 50 51Q53 55 56 51".shape()
+private val lunaMouth="M45 51.8Q47.6 55 50 51.8Q52.4 55 55 51.8".shape()
 private val bitMouth="M43 52H46V54H54V52H57".shape()
 private val kernelMouth="M46 51Q50 56 54 52".shape()
 private val pixelMouth="M44 53Q51 56 57 50".shape()
 private val softSmile="M44 51Q50 57 56 51".shape()
-private val happyBrow="M-4 1Q0 -6 4 1".shape()
-private val crescentWink="M-4 0Q0 3 4 0".shape()
 private val tailPath="M66 79Q91 86 87 69".shape()
 private val tufts="M18 30Q17 15 23 12Q28 11 38 25L62 25Q72 11 77 12Q83 15 82 30Z".shape()
 private val feather="M23 27Q21 20 24 16L32 24L28 23L28 26Z".shape()
@@ -254,20 +252,23 @@ private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye,pose:Pose?=null
         val y=(if(eye==Eye.CAT)42.2f else 44.5f)+(pose?.lookY ?: 0f)*gaze*.75f
         translate(x,y) {
             val tilt=when(mood) {
-                Mood.FRUSTRATED->if(eye==Eye.LED)0f else 16f
+                Mood.FRUSTRATED->when(eye) { Eye.LED->0f;Eye.CAT->7f;else->16f }
                 Mood.SAD->-13f
                 Mood.WORRY->-7f
                 else->0f
             }
             val height=when {
-                gasp->1.18f
+                gasp->if(eye==Eye.CAT)1.08f else 1.18f
+                eye==Eye.CAT->when(mood) { Mood.FOCUS->.84f;Mood.FRUSTRATED->.8f;Mood.SAD->.92f;else->1f }
                 mood==Mood.FOCUS->if(eye==Eye.GECKO && i==0)1.1f else .56f
                 mood==Mood.FRUSTRATED->.66f
                 mood==Mood.SAD->.72f
                 else->1f
             }
             rotate(side*tilt,Offset.Zero) {
-                scale(1f,(1f-.87f*blink)*height,Offset.Zero) {
+                // Luna's round eyes would become glowing slits when squeezed flat, so her lids close instead.
+                if(eye==Eye.CAT && blink>.55f)lunaLid(!gasp && mood in joyful)
+                else scale(1f,(1f-(if(eye==Eye.CAT).6f else .87f)*blink)*height,Offset.Zero) {
                     faceEye(eye,if(gasp)Mood.CALM else mood,side,color,beat)
                 }
             }
@@ -275,8 +276,8 @@ private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye,pose:Pose?=null
                 val worried=mood==Mood.SAD || mood==Mood.WORRY
                 val angry=mood==Mood.FRUSTRATED
                 if((worried || angry) && eye!=Eye.LED && eye!=Eye.SENSOR) {
-                    val slope=if(angry)2f else if(mood==Mood.SAD)-1.9f else -1.3f
-                    val top=if(eye==Eye.OWL)-5.6f else -6.6f
+                    val slope=if(angry)(if(eye==Eye.CAT)1.2f else 2f) else if(mood==Mood.SAD)-1.9f else -1.3f
+                    val top=when(eye) { Eye.OWL->-5.6f;Eye.CAT->-8.8f;else->-6.6f }
                     drawLine(color,Offset(-3.6f*side,top-slope),Offset(3.6f*side,top+slope),
                         if(eye==Eye.DOT)1.2f else 1.65f,StrokeCap.Round)
                 }
@@ -287,6 +288,7 @@ private fun DrawScope.eyes(mood:Mood,t:Float,color:Color,eye:Eye,pose:Pose?=null
     }
 }
 
+private val joyful=setOf(Mood.HAPPY,Mood.CHEER,Mood.DELIGHT)
 private val tearful=setOf(Eye.CAT,Eye.DOT,Eye.OTTER)
 
 private fun DrawScope.faceEye(eye:Eye,mood:Mood,side:Float,color:Color,beat:Float) {
@@ -299,9 +301,8 @@ private fun DrawScope.faceEye(eye:Eye,mood:Mood,side:Float,color:Color,beat:Floa
     fun shine()=drawCircle(artMilk,1.08f,Offset(-1.1f,-1.45f))
     when(eye) {
         Eye.CAT->when {
-            mood==Mood.HAPPY || (mood==Mood.CHEER && right)->lid(happyBrow,2.5f)
-            wink->lid(crescentWink)
-            else->lunaEye(side,mood)
+            mood==Mood.HAPPY || wink->lunaLid(true)
+            else->lunaEye(mood)
         }
         Eye.LED->scale(side,1f,Offset.Zero) {
             when {
@@ -394,9 +395,9 @@ private class Mouths(val calm:Path,happy:String,cheer:String,delight:String,focu
 
 private val mouths=mapOf(
     Eye.CAT to Mouths(lunaMouth,
-        happy="M41 51Q50 61 59 51",cheer="M42 51Q50 54 58 51Q57 59 50 60Q43 59 42 51Z",
-        delight="M44 51Q50 57 56 51",focus="M46 54H54",worry="M46 54Q50 51 54 54",
-        sad="M45 55Q50 50 55 55",angry="M44 54Q50 50 56 54",surprise="M47 54C47 49 53 49 53 54C53 59 47 59 47 54Z"),
+        happy="M43.6 51.4Q46.6 56.4 50 52.2Q53.4 56.4 56.4 51.4",cheer="M44.2 51.8Q50 53.4 55.8 51.8C56.2 56.4 53.6 60 50 60C46.4 60 43.8 56.4 44.2 51.8Z",
+        delight="M44.4 51.6Q50 58 55.6 51.6",focus="M47.2 53.6Q50 54.6 52.8 53",worry="M46.8 54.2Q48.6 52.6 50 53.6Q51.4 54.6 53.2 53.2",
+        sad="M46.4 55.2Q50 51.8 53.6 55.2",angry="M46.6 54.4Q50 52.2 53.4 54.4",surprise="M47.4 54.4C47.4 51.2 52.6 51.2 52.6 54.4C52.6 58.4 47.4 58.4 47.4 54.4Z"),
     Eye.LED to Mouths(bitMouth,
         happy="M42 51V53H45V55H55V53H58V51",cheer="M42 51H58V55H55V58H45V55H42Z",
         delight="M43 52V54H53V52H56V50",focus="M44 53H48M51 53H56",worry="M46 54V52H54V54",
@@ -453,15 +454,15 @@ private fun DrawScope.expressionMouth(mood:Mood,color:Color,eye:Eye,t:Float,gasp
             val set=mouths.getValue(eye)
             val shape=if(gasp)set.gasp else set.shapes.getValue(mood)
             val stroke=if(eye==Eye.LED)Stroke(1.9f) else roundStroke(1.75f)
-            // Luna's smile crosses a dark patch on the right cheek. A cream edge preserves
-            // the entire expression on both halves, including during a gasp.
-            if(eye==Eye.CAT)drawPath(shape,Color(0xffffd6a1),style=roundStroke(3.2f))
             if(!gasp && mood==Mood.CHEER) {
                 scale(1f,1f+.075f*pulse,Offset(50f,51f)) { drawPath(shape,color) }
-                if(eye==Eye.CAT)ellipse(47f,56f,6f,2.4f,artRose)
+                if(eye==Eye.CAT)ellipse(46.8f,56.2f,6.4f,3f,artRose)
                 if(eye==Eye.OTTER)block(48.5f,53f,3f,2.2f,.6f,artMilk)
                 if(eye==Eye.LED)block(46f,53f,8f,2f,0f,artLoft)
-            } else drawPath(shape,color,style=stroke)
+            } else if(gasp && eye==Eye.CAT) {
+                drawPath(shape,color)
+                ellipse(48.5f,55.4f,3f,1.5f,artRose)
+            } else drawPath(shape,color,style=if(eye==Eye.CAT)roundStroke(1.5f) else stroke)
             if(eye==Eye.GECKO && mood==Mood.DELIGHT && !gasp)
                 block(51f,53.5f,3.4f,4.4f+.9f*pulse,1.7f,artRose)
         }
