@@ -218,6 +218,22 @@ class ColourTest {
         for(s in Scene.entries)assertTrue(s.name,Regex("""\b${s.name}\b""").containsMatchIn(score))
     }
 
+    /** Whoever sees the music switched off hears none in the story, also when the switch was never touched. */
+    @Test fun theStoryObeysTheSwitches() {
+        ui.runOnUiThread {
+            ui.activity.getSharedPreferences("sound",0).edit().clear().commit()
+            val deck=SoundDeck(ui.activity.window.decorView)
+            assertEquals(false,deck.music)
+            assertEquals(listOf(R.raw.story_effects),deck.score(true).map { it.first })
+            deck.setMusicOn(true)
+            assertEquals(listOf(R.raw.story_music,R.raw.story_effects),deck.score(true).map { it.first })
+            assertEquals(listOf(R.raw.story_music),deck.score(false).map { it.first })
+            deck.setMusicOn(false)
+            assertEquals(listOf(R.raw.story_effects),deck.score(true).map { it.first })
+            assertEquals(emptyList<Int>(),deck.score(false).map { it.first })
+        }
+    }
+
     @Test fun theStoryStandsStillOnRequest()=stills("Vorgeschichte",Pilot.LUNA)
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theStoryFitsASmallScreen()=stills("Vorgeschichte-klein",Pilot.VEGA)
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun theKnownStoryFitsASmallScreen()=stills("Vorgeschichte-bekannt-klein",Pilot.VEGA,true)

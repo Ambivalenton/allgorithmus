@@ -272,6 +272,7 @@ class SoundDeck(private val view:View) {
     // ---- the sound of the story ----
     /** Music and effects of the story, each in a player of its own on the same clock. */
     private var film=emptyList<MediaPlayer>()
+    private var louds=emptyList<Float>()
     private var filmReady=0
     private var filmFade:ValueAnimator?=null
     private var storyOpen=false
@@ -283,11 +284,11 @@ class SoundDeck(private val view:View) {
     /** The picture may begin: everything that is to be heard is loaded, or there is nothing to hear. */
     var storyReady by mutableStateOf(true)
         private set
-    /**
-     * The story brings its own music. Whoever switched music on or off keeps that choice. Whoever never touched the
-     * switch hears it with the effects, unless the phone is set to silent.
-     */
-    private fun scored()=music || effects && !prefs.contains("music") && manager?.ringerMode==AudioManager.RINGER_MODE_NORMAL
+    /** What the story plays, with its loudness. It follows the two switches and nothing else: music off means no music here either. */
+    internal fun score(moving:Boolean)=buildList {
+        if(music)add(R.raw.story_music to STORY_MUSIC)
+        if(effects && moving)add(R.raw.story_effects to STORY_EFFECTS)
+    }
     private var withEffects=true
     fun openStory(moving:Boolean) {
         if(storyOpen)return
@@ -298,10 +299,8 @@ class SoundDeck(private val view:View) {
         dropStory()
         stopTrack()
         if(muted)return
-        val files=buildList {
-            if(scored())add(R.raw.story_music to STORY_MUSIC)
-            if(effects && withEffects)add(R.raw.story_effects to STORY_EFFECTS)
-        }
+        val files=score(withEffects)
+        louds=files.map { it.second }
         if(files.isEmpty())return
         granted=manager?.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         if(!granted)return
@@ -339,7 +338,7 @@ class SoundDeck(private val view:View) {
     private fun fadeStory(from:Float,to:Float,millis:Long,done:()->Unit={}) {
         filmFade?.removeAllListeners();filmFade?.cancel()
         val players=film
-        val louds=if(players.size==2)listOf(STORY_MUSIC,STORY_EFFECTS) else listOf(if(scored())STORY_MUSIC else STORY_EFFECTS)
+        val louds=louds
         val animation=ValueAnimator.ofFloat(from,to)
         filmFade=animation
         animation.duration=millis
@@ -409,5 +408,5 @@ class SoundDeck(private val view:View) {
     val fx=LocalSound.current
     Toggle("Effekttöne",fx.effects,update=fx::setEffectsOn)
     Toggle("Haptik",fx.touch,update=fx::setTouchOn)
-    Toggle("Musik",fx.music,"Sternenpost und 32 Kampfstücke",fx::setMusicOn)
+    Toggle("Musik",fx.music,"Für Intro, Reise und Kämpfe",fx::setMusicOn)
 }

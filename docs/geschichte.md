@@ -40,4 +40,4 @@ Die sechs Bilder des Intros hängen zusammen: Der Flug über die Galaxie taucht 
 
 Musik und Effekte des Intros sind eigens komponiert und liegen als `story_music.m4a` und `story_effects.m4a` in `res/raw`. Das Skript `tools/filmscore.py` erzeugt beide aus Rechenformeln, ohne fremde Aufnahmen. Es braucht numpy und ffmpeg und läuft nicht beim Bauen, sondern nur, wenn sich etwas ändert: `python3 tools/filmscore.py app/src/main/res/raw`. Das Tempo ist 80 Schläge in der Minute. Alle großen Momente (`BURST`, `WAVE`, `HIT`, `LEAP`, `LIFT`, `TITLE` in `Prologue.kt`) liegen auf einem Schlag. Wer eine Szene länger oder kürzer macht, muss die Zeiten in beiden Dateien ändern und den Ton neu erzeugen. Der Test `theMusicKnowsTheScenes` erinnert daran.
 
-Beim Tippen springt der Ton mit zur nächsten Szene. Bei reduzierter Bewegung stehen die Bilder still, und nur die Musik läuft.
+Das Intro hält sich an die beiden Schalter: Steht „Musik“ auf aus, was die Voreinstellung ist, laufen nur die Effekte. Beim Tippen springt der Ton mit zur nächsten Szene. Bei reduzierter Bewegung stehen die Bilder still, und es läuft höchstens die Musik.
