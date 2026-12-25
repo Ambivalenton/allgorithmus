@@ -70,7 +70,7 @@ import kotlinx.coroutines.launch
 internal enum class Topic(val title:String,val text:String,val steps:Int,val pace:Int,val still:Int,vararg val cues:Int) {
     GOAL("Ziel","Richtige Antworten füllen den Planeten mit Farbe. Wird er nicht voll, bevor deine Versuche aufgebraucht sind, verlierst du ein Leben.",7,1900,2, 0,3,3,3,0,0,0),
     POINTS("Punkte","Jede Karte bringt Farbe und einen Multiplikator. Schwere Fragen bringen von beidem mehr.",5,1600,4, 3,4,3,4,4),
-    SERIES("Serie","Richtige Antworten in Folge zählen mehr. Ein Fehler beendet die Serie, bei neuen Fragen bleibt sie.",6,1500,2, 1,2,4,4,4,1),
+    SERIES("Serie","Richtige Antworten in Folge zählen mehr. Ein Fehler beendet die Serie, bei neuen Fragen bleibt sie. Für Luna und Pixel gelten eigene Regeln.",6,1500,2, 1,2,4,4,4,1),
     SUBJECTS("Drei Fächer","Drei richtige Antworten in Folge aus drei verschiedenen Fächern erhöhen den Multiplikator.",5,1600,4, 0,1,1,1,3),
     REMATCH("Revanche","Falsch beantwortete Fragen kommen wieder. Dann zählen sie dreifach.",4,1800,3, 1,0,0,2),
     MOONS("Monde","Auf einem Mond wartet ein kurzes Spiel mit einer Belohnung. Lässt du ihn aus, ist der Shop günstiger.",6,2100,2, 0,1,1,0,0,2),
