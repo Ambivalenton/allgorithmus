@@ -2,6 +2,10 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.14
+
+- **Neue Hilfe „So geht's“:** Eine kleine Himmelskarte führt zu zehn Themen, und jedes spielt dir seine Regel vor: Luna füllt einen Planeten, Kernel hüpft durch die Serie, Otta jongliert mit Funken. Antippen spielt den nächsten Schritt, beim Wischen und Neigen bewegt sich der Himmel in mehreren Ebenen. Du findest sie auf der Startseite, im Bordcomputer und in den Einstellungen.
+
 ## 1.2.0.13
 
 - **Neues Intro:** Aus der Dunkelheit bricht eine leuchtende Spiralgalaxie hervor, und du tauchst mitten in ihre Sonne. Planeten schicken ihre Fragen dorthin und bekommen Farbe zurück, bis das Licht in sich zusammenfällt und alles grau wird. Der letzte Tropfen zerspringt in viele kleine, die Helden springen gemeinsam ins Licht, dann zünden sieben Raketen.

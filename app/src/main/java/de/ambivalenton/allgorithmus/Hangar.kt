@@ -19,7 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.geometry.*
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import kotlin.math.*
 
 /** Days until the next exam, if the learner entered one. */
@@ -45,7 +44,7 @@ private val RocketSpill=88.dp
     val back=(current-1).mod(Pilot.entries.size)
     val next=(current+1)%Pilot.entries.size
     var guide by rememberSaveable { mutableStateOf(false) }
-    if(guide)Guide({ guide=false }) { guide=false;vm.tellStory(if(open)pilot else Pilot.LUNA) }
+    if(guide)Help(story={ vm.tellStory(if(open)pilot else Pilot.LUNA) }) { guide=false }
     // One screen: crew on the stage, choice of crew and flight below, the start key at the bottom.
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Line {
@@ -128,18 +127,6 @@ private val RocketSpill=88.dp
         }
         Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy && open,accent,23){vm.launch(pilot,tour)}
         if(!vm.hasGame)Copy("In diesem Build kannst du über den Bordcomputer eigene Pakete ins Quiz laden.",size=12)
-    }
-}
-
-/** The guide to the journey. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun Guide(close:()->Unit,story:()->Unit) {
-    ModalBottomSheet(onDismissRequest=close,containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).padding(bottom=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Title("So geht's",22)
-            Column(Modifier.fillMaxWidth().weight(1f,false).nestedScroll(SheetGuard).verticalScroll(rememberScrollState())) { HowTo() }
-            Ghost("Die Vorgeschichte",19,Sea,modifier=Modifier.testTag("story"),click=story)
-        }
     }
 }
 

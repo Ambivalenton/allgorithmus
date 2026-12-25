@@ -812,21 +812,6 @@ class FlowTest {
         check(vm.state.voyage?.phase!=Phase.MAP)
     }
 
-    /** Both pages of the guide are complete without scrolling, also with large type. */
-    private fun guide(name:String,whole:Boolean) {
-        settle()
-        ui.onNodeWithContentDescription("So geht's").performClick()
-        settle()
-        renderSheet("$name-Karten")
-        if(whole)for(rule in listOf("Punkte","Drei Fächer","Revanche"))ui.onAllNodesWithText(rule,substring=true).onLast().assertIsDisplayed()
-        ui.onNode(hasText("Reise") and hasAnyAncestor(hasTestTag("rules"))).performClick()
-        settle()
-        renderSheet("$name-Reise")
-        if(whole)for(rule in listOf("Ziel","Monde","Zinsen"))ui.onAllNodesWithText(rule,substring=true).onLast().assertIsDisplayed()
-    }
-    @Test fun theGuideFitsOnePage()=guide("Anleitung",true)
-    @Test @Config(qualifiers="w411dp-h890dp-port-xxhdpi",fontScale=1.3f) fun theGuideWithLargeFont()=guide("Anleitung-gross",false)
-
     /** The crib and the reference book show what they promise, also after the screen was closed. */
     @Test fun cribAndReferenceBookHelpOnTheCard() {
         settle()
@@ -1375,7 +1360,7 @@ class FlowTest {
         settle()
         ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
-        tap("Impressum & Hilfe")
+        tap("Impressum")
         ui.onNodeWithText("Ein Projekt von Erik").assertIsDisplayed()
         renderSheet("Impressum")
         // The logo leads to Erik's website and leaves the imprint open.
@@ -1385,28 +1370,35 @@ class FlowTest {
         check(visit?.action==android.content.Intent.ACTION_VIEW && visit.dataString=="https://ambivalenton.github.io/"){"$visit"}
         ui.onNodeWithText("vollständig mit künstlicher Intelligenz",substring=true).assertExists()
         ui.onNodeWithText("keine Garantie",substring=true).assertExists()
-        ui.onNodeWithText("Unter „Quiz“",substring=true).performScrollTo().assertIsDisplayed()
         tap("Verstanden")
+        tap("So geht's")
+        ui.onNodeWithTag("topic-PRACTICE").performClick()
+        settle()
+        ui.onNodeWithText("unter „Gemerkt“",substring=true).assertIsDisplayed()
+        ui.onNodeWithContentDescription("Hilfe schließen").performClick()
+        settle()
         ui.onNodeWithContentDescription("Bordcomputer schließen").performClick()
         settle()
         step { launch(Pilot.LUNA,Tour.ENDLESS) }
         val runId=vm.state.voyage!!.id
         ui.onNodeWithContentDescription("Bordcomputer").performClick()
         settle()
-        tap("So geht's")
-        renderSheet("Bordcomputer-SoGehts")
-        ui.onNodeWithText("Revanche").assertExists()
-        ui.onNode(hasText("Reise") and hasAnyAncestor(hasTestTag("rules"))).performClick()
+        // The help lies above the on-board computer and gives it back unchanged.
+        ui.onNodeWithContentDescription("So geht's").performClick()
         settle()
-        renderSheet("Bordcomputer-SoGehts-Reise")
-        ui.onNode(hasText("Monde") and hasAnyAncestor(hasTestTag("rules"))).assertExists()
+        ui.onNodeWithTag("topic-MOONS").performClick()
+        settle()
+        renderSheet("Bordcomputer-SoGehts")
+        ui.onNodeWithContentDescription("Hilfe schließen").performClick()
+        settle()
+        ui.onNodeWithTag("help").assertDoesNotExist()
         tap("Optionen")
         ui.onNodeWithTag("give-up").assertIsDisplayed()
         ui.onNodeWithText("Zum Quiz").assertDoesNotExist()
         renderSheet("Bordcomputer-Optionen")
         // "Alle Einstellungen" leads to the full settings, where help and imprint live.
         tag("all-settings")
-        tap("Impressum & Hilfe")
+        tap("Impressum")
         ui.onNodeWithText("Ein Projekt von Erik").assertIsDisplayed()
         tap("Verstanden")
         ui.onNodeWithContentDescription("Bordcomputer schließen").performClick()
