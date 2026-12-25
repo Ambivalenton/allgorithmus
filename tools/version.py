@@ -11,11 +11,11 @@ FIRST = 1000
 HOTFIXES = {1008: '1.1.8.1'}
 
 # After 1.1.10 (serial 1011) came 1.1.9.1 to 1.1.9.6 (serials 1012 to 1017). The next release is 1.2,
-# and the count went on as 1.2.0.1 to 1.2.0.14 with serials 2001 to 2014 (Erik, 22.12.2026). Serial 2000 is
+# and the count went on as 1.2.0.1 to 1.2.0.15 with serials 2001 to 2015 (Erik, 22.12.2026). Serial 2000 is
 # above every earlier one, so Android installs 1.2 as an update over all of them.
 V_1_2 = 2000
 
-# 1.2.0.14 is followed by 1.2.1, and that by 1.2.1.1, 1.2.1.2 ... (Erik, 25.12.2026).
+# 1.2.0.15 is followed by 1.2.1, and that by 1.2.1.1, 1.2.1.2 ... (Erik, 25.12.2026).
 V_1_2_1 = 2100
 
 
