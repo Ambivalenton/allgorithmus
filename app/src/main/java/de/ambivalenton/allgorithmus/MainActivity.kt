@@ -185,7 +185,8 @@ internal fun seam(word:String):String {
         val (size,shown)=remember(text,room,tall,max,min,weight,base,lines) {
             fun widest(t:String,sp:Float):Int {
                 val style=base.copy(fontSize=sp.sp)
-                return t.split(' ','\n','-','/','\u00AD').filter { it.isNotBlank() }
+                // Before a break stands a hyphen, and it needs room as well: otherwise the system tears the part apart once more.
+                return t.replace("\u00AD","-\u00AD").split(' ','\n','\u00AD').flatMap { it.split(Regex("(?<=[-/])")) }.filter { it.isNotBlank() }
                     .maxOfOrNull { measurer.measure(it,style,softWrap=false,maxLines=1).size.width } ?: 0
             }
             fun fits(t:String,sp:Float):Boolean {
