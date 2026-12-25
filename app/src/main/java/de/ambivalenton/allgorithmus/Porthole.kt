@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -40,6 +40,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
@@ -512,7 +515,7 @@ internal fun DrawScope.cabin(p:Pilot,crew:Crew,t:Float,open:Boolean) {
     if(fog>0f) {
         drawCircle(Brush.radialGradient(0f to Color.White.copy(.92f*fog),.62f to Color.White.copy(.8f*fog),1f to Color.Transparent,
             center=MIST,radius=4.7f),4.7f,MIST)
-        smiley(MIST,2.6f,crew.doodle.value,Color(0xff2b2a52).copy(.85f*fog))
+        smiley(MIST,2.6f,crew.doodle.value,Color(0xff2b2a52).copy(.85f*fog),p.ordinal)
     }
     val knock=crew.knock.value
     if(knock>0f && knock<1f) {
@@ -522,17 +525,49 @@ internal fun DrawScope.cabin(p:Pilot,crew:Crew,t:Float,open:Boolean) {
     }
 }
 
-/** A smiley as a fingertip draws it: first the round face, then both eyes, last the smile. [drawn] runs from 0 to 1. */
-internal fun DrawScope.smiley(at:Offset,r:Float,drawn:Float,color:Color) {
+/**
+ * A smiley as a fingertip draws it: first the face, then both eyes, last the smile. [drawn] runs from 0 to 1.
+ * Nothing is exact: the round face wobbles and its end misses its beginning, the eyes differ, the smile sits crooked
+ * and the finger presses unevenly. [hand] gives every pilot a handwriting of their own.
+ */
+internal fun DrawScope.smiley(at:Offset,r:Float,drawn:Float,color:Color,hand:Int=0) {
     if(drawn<=0f)return
+    val u=hand*1.7f
+    val ink=Path()
     fun part(from:Float,to:Float)=((drawn-from)/(to-from)).coerceIn(0f,1f)
-    val line=Stroke(r*.17f,cap=StrokeCap.Round)
-    val box=Offset(r,r)
-    drawArc(color,-80f,360f*part(0f,.5f),false,at-box,Size(2*r,2*r),style=line)
-    for(i in 0..1) {
-        val q=part(.55f+.1f*i,.63f+.1f*i)
-        if(q>0f)drawOval(color,at+Offset(r*(.7f*i-.35f)-r*.12f*q,-r*.27f-r*.19f*q),Size(r*.24f*q,r*.38f*q))
+    fun stroke(done:Float,steps:Int,width:Float,point:(Float)->Offset) {
+        if(done<=0f)return
+        val n=(steps*done).toInt().coerceAtLeast(2)
+        ink.fingerStroke(List(n+1) { at+point(done*it/n)*r }) { k->
+            val q=done*k/n
+            r*width*(1.1f-.24f*q+.09f*sin(q*7f+u))
+        }
     }
-    val smile=part(.76f,1f)
-    if(smile>0f)drawArc(color,160f,-140f*smile,false,at-box*.58f,Size(r*1.16f,r*1.16f),style=line)
+    stroke(part(0f,.5f),72,.09f) { q->
+        val a=-1.95f+.12f*sin(u)+q*6.72f
+        val d=1.03f-.11f*q+.035f*sin(2f*a+u)+.022f*sin(3f*a+1.3f+u)+.008f*sin(9f*a)
+        Offset(cos(a)*d*1.03f,sin(a)*d*.97f)
+    }
+    val lean=.05f*sin(u+1f)
+    stroke(part(.55f,.63f),8,.105f) { q-> Offset(-.35f+lean+.05f*q+.02f*sin(q*3f),-.42f+.31f*q) }
+    stroke(part(.65f,.73f),8,.1f) { q-> Offset(.33f+lean-.03f*q,-.47f+.25f*q-lean) }
+    stroke(part(.76f,1f),28,.09f) { q->
+        val x=-.56f+1.13f*q
+        Offset(x,.17f-.09f*q+1.72f*q*(1f-q)*(1f+.14f*sin(q*3.1f+u))*.98f+.012f*sin(q*10f+u)-lean*x)
+    }
+    drawPath(ink,color)
+}
+
+/** One pull of the finger as a closed outline with round ends. Crossing itself does not make the line darker. */
+private fun Path.fingerStroke(p:List<Offset>,half:(Int)->Float) {
+    fun heading(i:Int):Float { val d=p[minOf(i+1,p.lastIndex)]-p[maxOf(i-1,0)];return atan2(d.y,d.x) }
+    fun edge(i:Int,turn:Float)=heading(i).let { a-> p[i]+Offset(cos(a+turn),sin(a+turn))*half(i) }
+    val right=PI.toFloat()/2
+    val first=edge(0,-right)
+    moveTo(first.x,first.y)
+    for(i in 1..p.lastIndex)edge(i,-right).let { lineTo(it.x,it.y) }
+    for(k in 1..7)edge(p.lastIndex,-right+k*PI.toFloat()/8).let { lineTo(it.x,it.y) }
+    for(i in p.lastIndex downTo 0)edge(i,right).let { lineTo(it.x,it.y) }
+    for(k in 1..7)edge(0,right+k*PI.toFloat()/8).let { lineTo(it.x,it.y) }
+    close()
 }

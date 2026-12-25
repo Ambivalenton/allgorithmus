@@ -82,7 +82,7 @@ class FaceTest {
         fun ink(drawn:Float)=paint(200,200) { drawRect(Color.White);smiley(Offset(100f,100f),80f,drawn,Color.Black) }
         fun dark(b:Bitmap,x:IntRange,y:IntRange)=b.count(x,y) { r,_,_-> r<100 }
         val eyes=60..140 to 55..95
-        val smile=60..140 to 120..160
+        val smile=60..140 to 118..145
         check(dark(ink(0f),0..199,0..199)==0)
         val face=ink(.52f)
         check(dark(face,0..199,0..199)>2000 && dark(face,eyes.first,eyes.second)==0 && dark(face,smile.first,smile.second)==0)
