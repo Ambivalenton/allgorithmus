@@ -126,10 +126,12 @@ private val light @Composable get()=Night.luminance()>.5f
           Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
             QuickCard(quick,due,f.pace,!vm.busy,compact=level>=2,minimal=level>=4) { vm.quick(quick.map { it.first.id }) }
             if(!tight && level<1)Label("Eigene Runde",Haze)
-            ModeGrid(f.mode,modes,slim=level>=5) { m-> vm.tune(f.copy(mode=m,focus=null,file="")) }
+            // Whoever picks a kind of question wants questions again, not another round of games only.
+            ModeGrid(f.mode.takeUnless { arcade },modes,slim=level>=5) { m-> vm.tune(f.copy(mode=m,focus=null,file="",games=if(arcade)Games.OFF else f.games)) }
             val focus=f.focus?.label ?: f.topics.takeIf { it.isNotEmpty() }?.joinToString()
-            if(!tight && level<1)AnimatedContent(f.mode to focus,transitionSpec={ fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },label="Spielart") { (mode,aim)->
+            if(!tight && level<1)AnimatedContent(f.mode.takeUnless { arcade } to focus,transitionSpec={ fadeIn(tween(200)) togetherWith fadeOut(tween(120)) },label="Spielart") { (mode,aim)->
                 Text(when {
+                    mode==null->"Nur Spiele, ohne Fragen"
                     aim!=null->"Schwachpunkt · $aim"
                     mode==Mode.ADAPT->"Was du gerade üben solltest"
                     mode==Mode.RANDOM->"Bunt gemischt"
@@ -137,7 +139,7 @@ private val light @Composable get()=Night.luminance()>.5f
                     mode==Mode.ERRORS->"Was zuletzt falsch war"
                     mode==Mode.OWN->"Deine Fragenpakete"
                     else->"Mehrere Fragen zu einem Fall"
-                },color=if(aim!=null)Flare else Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                },color=if(aim!=null && mode!=null)Flare else Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
             Settings(f,if(level>=5)28.dp else if(tight || level>=3)32.dp else 36.dp,vm::tune)
           }
@@ -235,20 +237,23 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
                     }
                 }
             }
-            if(focus.isNotEmpty() && !tight)Text("Zielt auf: "+focus.joinToString(" · "),color=Haze,fontSize=12.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+            if(focus.isNotEmpty() && !tight)WholeParts(focus,12f,lead="Zielt auf: ")
         } else if(!minimal)Copy("Der Fragenkatalog wird geladen.",size=13)
     }
 }
 
 /** The six ways to put a round together, as a grid of three by two: all visible, nothing to scroll sideways. */
-@Composable private fun ModeGrid(active:Mode,counts:Map<Mode,Int>,slim:Boolean=false,pick:(Mode)->Unit) {
-    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        for(row in Mode.entries.chunked(3))Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            for(m in row)Cartridge(m,m==active,counts[m] ?: 0,Modifier.weight(1f),slim) { pick(m) }
+@Composable private fun ModeGrid(active:Mode?,counts:Map<Mode,Int>,slim:Boolean=false,pick:(Mode)->Unit) {
+    BoxWithConstraints {
+        val size=evenSize(Mode.entries.map { it.label },(maxWidth-16.dp)/3-44.dp,14f,6f,FontWeight.Bold)
+        Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            for(row in Mode.entries.chunked(3))Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                for(m in row)Cartridge(m,m==active,counts[m] ?: 0,size,Modifier.weight(1f),slim) { pick(m) }
+            }
         }
     }
 }
-@Composable private fun Cartridge(m:Mode,on:Boolean,count:Int,modifier:Modifier=Modifier,slim:Boolean=false,click:()->Unit) {
+@Composable private fun Cartridge(m:Mode,on:Boolean,count:Int,size:androidx.compose.ui.unit.TextUnit,modifier:Modifier=Modifier,slim:Boolean=false,click:()->Unit) {
     val fx=LocalSound.current
     val tone=modeTone(m)
     val source=remember { MutableInteractionSource() }
@@ -258,8 +263,8 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
         .padding(horizontal=9.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         Glyph(modeGlyphs.getValue(m),if(on)NebulaInk else lerp(tone,Color.White,.25f),Modifier.size(18.dp))
         Column {
-            BasicText(m.label,style=TextStyle(color=NebulaInk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,shadow=NebulaShadow),maxLines=1,
-                softWrap=false,autoSize=TextAutoSize.StepBased(6.sp,14.sp,.25.sp))
+            BasicText(m.label,style=TextStyle(color=NebulaInk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=size,shadow=NebulaShadow),maxLines=1,
+                softWrap=false)
             if(!slim)Text("$count",color=NebulaInk.copy(.72f),style=numerals,fontSize=11.sp,maxLines=1)
         }
     }
@@ -267,8 +272,12 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
 
 /** Count, clock and answer form: the three choices that shape a round the most, one row each. */
 @Composable private fun Settings(f:Filter,h:Dp,tune:(Filter)->Unit) {
+    // A round of games has its own pace and its own answers, so only the number stays.
+    val arcade=f.games.arcade && f.mode!=Mode.CASE
+    val counts=listOf(5,10,15,20,30,50).let { all->if(arcade)all.filter { it<=f.games.cap } else all }
     Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        Setting("Fragen") { Segments(listOf(5,10,15,20,30,50),f.count,{ it.toString() },Iris,h) { tune(f.copy(count=it)) } }
+        if(arcade) { if(counts.size>1)Setting("Spiele") { Segments(counts,minOf(f.count,f.games.cap),{ it.toString() },Iris,h) { tune(f.copy(count=it)) } };return@Column }
+        Setting("Fragen") { Segments(counts,f.count,{ it.toString() },Iris,h) { tune(f.copy(count=it)) } }
         Setting("Zeit") { Segments(Pace.entries,f.pace,{ it.title },Honey,h) { tune(f.copy(pace=it)) } }
         Setting("Antwort") { Segments(listOf(false,true),f.recall,{ if(it)"Freitext" else "Auswahl" },Sea,h) { tune(f.copy(recall=it)) } }
     }
@@ -291,6 +300,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
     val colors=remember(tone) { nebulaOf(tone) }
     BoxWithConstraints(Modifier.fillMaxWidth().height(height).clip(shape).background(Haze.copy(.10f)).selectableGroup()) {
         val w=maxWidth/items.size
+        val size=evenSize(items.map(name),w-12.dp,13f,8f)
         Box(Modifier.offset { IntOffset((w.toPx()*slide).roundToInt(),0) }.width(w).fillMaxHeight().padding(3.dp)
             .nebula(colors,true,.95f,amp=1.3.dp,corner=13.dp,glow=false,seed=items.size*11))
         Row(Modifier.fillMaxSize()) {
@@ -299,8 +309,8 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
                 val ink by animateColorAsState(if(on)NebulaInk else Milk,tween(if(calm)0 else 160),label="Segmentfarbe")
                 Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp))
                     .selectable(on,role=Role.RadioButton) { if(!on){fx.cue(Cue.TAP);pick(item)} },contentAlignment=Alignment.Center) {
-                    BasicText(name(item),Modifier.padding(horizontal=4.dp),TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=13.sp),
-                        maxLines=1,autoSize=TextAutoSize.StepBased(8.sp,13.sp,.5.sp))
+                    BasicText(name(item),Modifier.padding(horizontal=4.dp),TextStyle(color=ink,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=size),
+                        maxLines=1,softWrap=false)
                 }
             }
         }
@@ -507,7 +517,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
                     else->f.copy(file="")
                 }) }) { Text("Alle",color=Iris) }
             }
-            Column(Modifier.weight(1f,fill=false).nestedScroll(SheetGuard).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f,fill=false).nestedScroll(SheetGuard).softScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 when(section) {
                     0->{
                         Label("Prüfungsbezug",Haze)
@@ -563,7 +573,7 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
                                 Games.CODE->"Fachwort mit fünf Buchstaben erraten"
                                 Games.RACK->"Aus neun Buchstaben das beste Wort bauen"
                             }
-                            Ghost(g.title+"\n"+text,if(g==Games.OFF)G.CARDS else G.MOON,if(g==Games.OFF)Iris else Flare,
+                            Ghost(g.title+"\n"+text,when(g) { Games.OFF->G.CARDS;Games.CODE->G.TARGET;Games.RACK->G.DICE;else->G.MOON },if(g==Games.OFF)Iris else Flare,
                                 modifier=Modifier.testTag("games-${g.name}"),trail=if(f.games==g)"✓" else null) { vm.tune(f.copy(games=g));close() }
                         }
                     }
@@ -633,8 +643,10 @@ private fun soon(due:Long,now:Long):String {
         Label(r.label.ifBlank { "Quiz" }+" · Auswertung")
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             Tank(percent/100f,tone,Modifier.size(104.dp).semantics { contentDescription="$percent Prozent" },seed=r.seed) {
-                Text("${count.value.roundToInt()} %",Modifier.clearAndSetSemantics {},color=NebulaInk,
-                    style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Black,fontSize=26.sp)
+                Row(Modifier.clearAndSetSemantics {}) {
+                    Text("${count.value.roundToInt()}",Modifier.alignByBaseline(),color=NebulaInk,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Black,fontSize=28.sp)
+                    Text("%",Modifier.alignByBaseline().padding(start=3.dp),color=NebulaInk,style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Bold,fontSize=17.sp)
+                }
             }
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 Title("$right von ${first.size} richtig",24)

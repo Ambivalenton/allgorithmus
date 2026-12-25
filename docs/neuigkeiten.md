@@ -2,6 +2,17 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.15
+
+- **Die richtige Antwort bleibt im Blick:** Reicht der Platz nach einem Fehler nicht für alles, verschwinden die übrigen Antworten. Deine, die richtige und die Erklärung stehen dann zusammen auf dem Bildschirm.
+- **Angebote als Tabelle:** In den Anlagen der Fallakten stehen Preise und Punkte jetzt in Spalten untereinander.
+- **Wörter trennen sich richtig:** Lange Begriffe brechen an ihrer Naht um, also „Werkzeug-kiste“ und „Beziehungs-marketing“. Das gilt für Lexikon, Karten, Shop und Minispiele.
+- **Module ganz lesbar:** Die Wirkung eines Moduls steht im Shop immer vollständig da, auch mit großer Schrift.
+- **Laufbilanz:** Der Knopf zur Startseite ist immer sichtbar, und deine Module liegen als Kacheln darunter statt als langer Text.
+- **Minispiele aufgeräumt:** Bei einer Runde nur mit Spielen siehst du nur noch, was dafür zählt. Wählst du danach eine Fragenart, kommen wieder Fragen.
+- **Zahlen wie im Text:** Lösungen schreiben 1.560 statt 1560. Eigene Aufgaben mit sehr großen Zahlen werden richtig angezeigt.
+- **Ruhigeres Bild:** Beschriftungen in einer Reihe sind gleich groß, Listen laufen oben und unten weich aus, und in den hellen Farben sind Funken und Bahnen gut zu erkennen.
+
 ## 1.2.0.13
 
 - **Neues Intro:** Aus der Dunkelheit bricht eine leuchtende Spiralgalaxie hervor, und du tauchst mitten in ihre Sonne. Planeten schicken ihre Fragen dorthin und bekommen Farbe zurück, bis das Licht in sich zusammenfällt und alles grau wird. Der letzte Tropfen zerspringt in viele kleine, die Helden springen gemeinsam ins Licht, dann zünden sieben Raketen.

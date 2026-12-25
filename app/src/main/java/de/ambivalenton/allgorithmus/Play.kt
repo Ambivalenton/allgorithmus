@@ -140,10 +140,20 @@ private fun shapeOf(level:Int)=when(level) {
     var fresh by remember(id){mutableStateOf(!r.feedback)}
     val scroll=rememberScrollState()
     val variant=r.seed xor q.id.hashCode() xor r.index
+    // Set when question, answers and explanation do not fit together: then only the answers that matter stay.
+    val calm=LocalCalm.current
+    var crowded by remember(id) { mutableStateOf(false) }
     val answered=r.results.lastOrNull()?.let { it==100 || (q.open && it>=50) }==true && r.feedback
     LaunchedEffect(id,r.feedback,r.rating) {
         if(r.feedback || r.rating || q.dossier!=null)scroll.scrollTo(0)
         if(r.feedback) {
+            // The right answer has to be in sight: first the other options leave, then the page moves up to it.
+            repeat(2) { withFrameNanos {} }
+            if(scroll.maxValue>0) {
+                crowded=true
+                repeat(2) { withFrameNanos {} }
+                if(scroll.maxValue>0)launch { if(calm)scroll.scrollTo(scroll.maxValue) else scroll.animateScrollTo(scroll.maxValue,tween(420)) }
+            }
             manager.clearFocus()
             if(fresh) {
                 fresh=false
@@ -203,7 +213,7 @@ private fun shapeOf(level:Int)=when(level) {
                 marks=r.results.take(r.planned),height=28.dp,rider=rider)
         }
         // The middle holds the question and the answers. It is laid out to fit; only a very long case scrolls.
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.weight(1f).fillMaxWidth().softScroll(scroll),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             QuestionCard(accent) {
                 TopicLine(q,accent,playing?.format?.title?.take(1)) {
                     if(playing!=null && !r.feedback && v!=null) {
@@ -232,6 +242,7 @@ private fun shapeOf(level:Int)=when(level) {
                     for((pos,i) in order.withIndex()) {
                         val right=i in q.right
                         val chose=i in picks
+                        if(crowded && !right && !chose)continue
                         val reason=if(chose && !right)q.optionFeedback.getOrNull(i).orEmpty() else ""
                         OptionTile(pos,optionText(q,i,removed),letterOf(q,i,pos),
                             when { right->Pick.RIGHT;chose->Pick.WRONG;else->Pick.MUTED },variant,reason,"option-$i",true,null)
@@ -318,8 +329,7 @@ private fun shapeOf(level:Int)=when(level) {
         }
         Column(Modifier.weight(1f)) {
             Text(q.topic,color=Milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=14.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
-            Text(listOf(q.subject.takeUnless { it==q.topic },q.levelName).filterNotNull().joinToString(" · "),
-                color=Haze,fontSize=12.sp,lineHeight=15.sp,maxLines=1,overflow=TextOverflow.Ellipsis)
+            WholeParts(listOfNotNull(q.subject.takeUnless { it==q.topic },q.levelName),12f)
         }
         corner()
     }
@@ -331,17 +341,34 @@ private fun shapeOf(level:Int)=when(level) {
     if(attachment!=null)key(open) {
         val lines=attachment.lines()
         Fold("Anlage",lines.first(),initial=open) {
-            Copy(lines.getOrElse(1){""},size=14)
-            lines.drop(2).forEach { line->
+            val head=lines.getOrElse(1){""}.split(" · ").map { it.trim().replaceFirstChar(Char::uppercase) }
+            val rows=lines.drop(2).map { line->line.split(" · ").map { it.trim() } }
+            // Offers side by side: one column for each criterion, so the numbers can be compared at a glance.
+            val table=rows.isNotEmpty() && rows.all { it.size==head.size+1 }
+            if(table)OfferRow(listOf("")+head,true)
+            else Copy(lines.getOrElse(1){""},size=14)
+            rows.forEachIndexed { i,row->
                 var highlight by rememberSaveable {mutableStateOf(false)}
-                Copy(line,if(highlight)Honey else Milk,14,Modifier.fillMaxWidth()
+                val frame=Modifier.fillMaxWidth()
                     .background(if(highlight)Honey.copy(.14f) else Loft.copy(.6f),RoundedCornerShape(10.dp))
-                    .clickable { highlight=!highlight }.padding(9.dp))
+                    .clickable { highlight=!highlight }
+                if(table)OfferRow(row,false,frame.padding(vertical=9.dp),if(highlight)Honey else Milk)
+                else Copy(lines[i+2],if(highlight)Honey else Milk,14,frame.padding(9.dp))
             }
             Copy("Zeile antippen, um sie hervorzuheben.",size=12)
         }
     }
 }
+/** One line of the table of offers. The first column holds the letter of the offer. */
+@Composable private fun OfferRow(cells:List<String>,head:Boolean,modifier:Modifier=Modifier,color:Color=Haze)=
+    Row(modifier.fillMaxWidth().semantics(mergeDescendants=true) {},verticalAlignment=if(head)Alignment.Bottom else Alignment.CenterVertically) {
+        cells.forEachIndexed { i,cell->
+            Box(Modifier.weight(if(i==0).45f else 1f).padding(horizontal=3.dp),contentAlignment=Alignment.Center) {
+                if(cell.isNotEmpty())FitWords(cell,color,if(head)9.5f else 14f,if(head)8f else 10f,if(head)4 else 1,
+                    weight=if(head || i==0)FontWeight.SemiBold else FontWeight.Medium,align=TextAlign.Center)
+            }
+        }
+    }
 /** The text field for a written answer, with the keyboard that fits the task. */
 @Composable internal fun WriteField(q:Exercise,value:String,accent:Color,done:()->Unit,change:(String)->Unit) {
     val label=when(q.kind) {

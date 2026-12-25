@@ -24,7 +24,14 @@ import kotlin.random.Random
 internal fun Kind.symbol()=when(this) {
     Kind.TERM->27; Kind.NUMBER->26; Kind.TEXT->18; Kind.SINGLE->1; Kind.MULTI->28; Kind.TRUTH->5; Kind.RUSH->G.TIME
 }
-internal fun actual(q:Exercise)=if(q.kind==Kind.NUMBER)q.solution.replace('.',',')+" "+q.unit else q.solution
+internal fun actual(q:Exercise)=if(q.kind==Kind.NUMBER)(german(q.solution)+" "+q.unit).trim() else q.solution
+/** A stored number the way the tasks write it: 1560.5 becomes 1.560,5. */
+internal fun german(number:String):String {
+    if(number.startsWith("-"))return "-"+german(number.drop(1))
+    val whole=number.substringBefore('.')
+    val grouped=if(whole.length<4 || !whole.all { it.isDigit() })whole else whole.reversed().chunked(3).joinToString(".").reversed()
+    return grouped+number.substringAfter('.',"").let { if(it.isEmpty())"" else ",$it" }
+}
 
 @Composable fun Arrival(variant:Int,delay:Int=0,content:@Composable ()->Unit) {
     val calm=LocalCalm.current
@@ -140,6 +147,15 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                 Copy(parts[i].drop(4),Milk,16,Modifier.weight(1f))
             }
         }
+    } else if(parts.any { it.startsWith("• ") })Arrival(variant) {
+        // Points of a list hang on their dot, the question itself stands apart below.
+        val size=when { text.length>200->17;text.length>130->19;else->21 }
+        Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            for(line in parts)if(line.startsWith("• "))Row {
+                Title("•",size,prose=true,modifier=Modifier.width(16.dp))
+                Title(line.drop(2),size,prose=true,modifier=Modifier.weight(1f))
+            } else if(line.isNotBlank())Title(line,size,prose=true)
+        }
     } else Arrival(variant){Title(text,when { text.length>200->17;text.length>130->19;else->21 },prose=true)}
 }
 
@@ -251,7 +267,7 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
                 if(missing.isNotEmpty()) {
                     Label("Diese Stichworte fehlen",Honey)
                     FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        for(word in missing)Label(word,Honey,Modifier.background(Honey.copy(.12f),CircleShape)
+                        for(word in missing)Label(keyword(word,q.solution),Honey,Modifier.background(Honey.copy(.12f),CircleShape)
                             .padding(horizontal=11.dp,vertical=5.dp))
                     }
                 }
@@ -262,6 +278,11 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
     }
 }
 
+/** Keywords are stored in lower case. Shown, they are written as in the model solution, if it uses the word. */
+internal fun keyword(word:String,solution:String):String {
+    val at=solution.indexOf(word,ignoreCase=true)
+    return if(at>=0)solution.substring(at,at+word.length) else word
+}
 /** Open answers: the learner compares with the model solution and rates the answer. The missing keywords are only a hint. */
 @Composable fun SelfRating(q:Exercise,r:Round,busy:Boolean,rate:(Int)->Unit) {
     val missing=remember(q,r.answer){ evaluate(q,r.answer).missing }
@@ -275,12 +296,12 @@ private fun fragments(value:String,measure:TextMeasurer,style:TextStyle):List<Fr
         if(q.why.isNotBlank())Copy(q.why,size=14)
         Label(if(missing.isEmpty())"Alle Stichworte gefunden" else "Diese Stichworte fehlen",if(missing.isEmpty())Sea else Honey)
         if(missing.isNotEmpty())FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-            for(word in missing)Label(word,Honey,Modifier.background(Honey.copy(.12f),CircleShape).padding(horizontal=11.dp,vertical=5.dp))
+            for(word in missing)Label(keyword(word,q.solution),Honey,Modifier.background(Honey.copy(.12f),CircleShape).padding(horizontal=11.dp,vertical=5.dp))
         }
         Title("Wie vollständig war deine Antwort?",18)
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             for((label,points,tone) in listOf(Triple("Kaum",0,Rose),Triple("Teils",50,Honey),Triple("Ganz",100,Sea))) {
-                Box(Modifier.weight(1f)) { Action(label,!busy,tone,-1,Modifier.testTag("rate-$points")){rate(points)} }
+                Box(Modifier.weight(1f)) { Action(label,!busy,tone,-1,Modifier.testTag("rate-$points"),centred=true){rate(points)} }
             }
         }
     }

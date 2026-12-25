@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,6 +25,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
@@ -148,10 +148,12 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
 @Composable private fun Terms(vm:Cabin,rows:List<Concept>,light:Map<String,Float>) {
     val list=rememberLazyListState()
     val pairs=remember(rows) { rows.chunked(2) }
+    // Room for two lines of the term, whatever font size the phone uses.
+    val tall=with(LocalDensity.current) { 34.sp.toDp() }.coerceAtLeast(34.dp)+18.dp
     CompositionLocalProvider(LocalNebula provides rememberRestingClock(list)) {
         LazyColumn(Modifier.fillMaxSize(),list,PaddingValues(start=18.dp,end=18.dp,bottom=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             items(pairs,{ it[0].family },{ "terms" }) { pair->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().height(tall),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     for(c in pair)key(c.family) { TermDrop(vm,c,light[c.family] ?: 0f,Modifier.weight(1f)) }
                     if(pair.size==1)Spacer(Modifier.weight(1f))
                 }
@@ -171,8 +173,9 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
         Row(m.heightIn(min=52.dp).nebula(colors,true,.22f+.6f*recall,veil=.16f,amp=1.3.dp,corner=17.dp,glow=recall>=Fsrs.RETENTION,seed=seedOf(c.family))
             .padding(horizontal=11.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             Canvas(Modifier.size(12.dp)) { if(recall>=Fsrs.RETENTION)star(center,size.minDimension*.55f,Color.White) else drawCircle(Color.White.copy(.2f+.5f*recall),size.minDimension*.22f) }
-            BasicText(c.term,Modifier.weight(1f),TextStyle(color=NebulaInk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=14.sp,lineHeight=17.sp,shadow=NebulaShadow),
-                maxLines=2,overflow=TextOverflow.Ellipsis,autoSize=TextAutoSize.StepBased(9.sp,14.sp,.5.sp))
+            CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(shadow=NebulaShadow)) {
+                FitWords(c.term,NebulaInk,14f,9f,2,Modifier.weight(1f),FontWeight.SemiBold)
+            }
         }
     }
     val source=remember { MutableInteractionSource() }
