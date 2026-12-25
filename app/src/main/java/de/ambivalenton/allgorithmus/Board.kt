@@ -1,13 +1,9 @@
 package de.ambivalenton.allgorithmus
 
-import androidx.compose.ui.layout.layout
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.BasicText
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
