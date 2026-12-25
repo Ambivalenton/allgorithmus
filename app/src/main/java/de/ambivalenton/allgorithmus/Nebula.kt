@@ -271,29 +271,53 @@ internal fun hash(i:Int,seed:Int):Float {
     return (v-kotlin.math.floor(v)).toFloat()
 }
 
+/**
+ * The glows of one cloud, painted on a disc of radius 1 and stretched into place. They are mixed once and only again
+ * when the colours or their strength change, so a resting key costs nothing new from frame to frame.
+ */
+internal class Gas {
+    private var colors:List<Color> = emptyList()
+    private var energy=-1f
+    var glows=emptyList<Brush>()
+        private set
+    lateinit var dust:Brush
+        private set
+    lateinit var core:Brush
+        private set
+    fun mix(c:List<Color>,e:Float) {
+        if(e==energy && c==colors)return
+        colors=c;energy=e
+        fun disc(stops:List<Color>)=Brush.radialGradient(stops,Offset.Zero,1f)
+        glows=List(4) { k->c[k%c.size].let { disc(listOf(it.copy(.9f*e),it.copy(.38f*e),Color.Transparent)) } }
+        dust=disc(listOf(Deep.copy(.5f*e),Color.Transparent))
+        core=disc(listOf(Deep.copy(.66f*e),Deep.copy(.48f*e),Deep.copy(.14f*e),Color.Transparent))
+    }
+}
+/** The unit disc of a [Gas] as an ellipse around [at]. */
+private fun DrawScope.puff(brush:Brush,at:Offset,rx:Float,ry:Float,turn:Float=0f,mode:BlendMode=BlendMode.SrcOver)=withTransform({
+    translate(at.x,at.y)
+    if(turn!=0f)rotate(turn,Offset.Zero)
+    scale(rx,ry,Offset.Zero)
+}) { drawCircle(brush,1f,Offset.Zero,blendMode=mode) }
+
 /** Gas clouds, dust lanes, stars and a dark reading core, all inside the outline. */
-internal fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,veil:Float,seed:Int,liquid:Liquid?=null,core:Boolean=true) {
+internal fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,veil:Float,seed:Int,liquid:Liquid?=null,core:Boolean=true,gas:Gas=Gas()) {
+    gas.mix(colors,energy)
     val w=size.width
     val h=size.height
     clipPath(path) {
         drawRect(lerp(Deep,colors[0],.16f))
         for(k in 0 until 4) {
-            val c=colors[k%colors.size]
             val cx=w*(.5f+.5f*sin(t*(.21f+.06f*k)+k*1.9f+seed))
             val cy=h*(.5f+.62f*sin(t*(.29f+.05f*k)+k*2.7f+seed*.5f))
             val rx=max(w*(.34f+.07f*sin(t*.37f+k)),h*.85f)
             val ry=h*(.8f+.15f*sin(t*.5f+k*1.3f))
-            withTransform({ scale(1f,ry/rx,Offset(cx,cy)) }) {
-                drawCircle(Brush.radialGradient(listOf(c.copy(.9f*energy),c.copy(.38f*energy),Color.Transparent),Offset(cx,cy),rx),
-                    rx,Offset(cx,cy),blendMode=BlendMode.Screen)
-            }
+            puff(gas.glows[k],Offset(cx,cy),rx,ry,mode=BlendMode.Screen)
         }
         // A dark lane of dust drifting through the glow gives the gas depth.
         val lx=w*(.5f+.45f*sin(t*.17f+seed*1.1f))
         val lr=max(w*.22f,h*.6f)
-        withTransform({ rotate(18f*sin(t*.13f+seed),Offset(lx,h/2));scale(1f,.32f,Offset(lx,h/2)) }) {
-            drawCircle(Brush.radialGradient(listOf(Deep.copy(.5f*energy),Color.Transparent),Offset(lx,h/2),lr),lr,Offset(lx,h/2))
-        }
+        puff(gas.dust,Offset(lx,h/2),lr,lr*.32f,18f*sin(t*.13f+seed))
         // Stars twinkle in the gas.
         for(i in 0 until 7) {
             val a=.25f+.45f*(.5f+.5f*sin(t*(1.4f+hash(i,seed))+i*2.1f))
@@ -301,10 +325,7 @@ internal fun DrawScope.clouds(path:Path,colors:List<Color>,t:Float,energy:Float,
         }
         if(veil>0f)drawRect(Deep.copy(veil))
         // The reading core: a soft darkness behind the label, wide enough for the whole line. The colour lives at the edges.
-        if(core)withTransform({ scale(1f,h/w*2.3f,Offset(w/2,h/2)) }) {
-            drawCircle(Brush.radialGradient(listOf(Deep.copy(.66f*energy),Deep.copy(.48f*energy),Deep.copy(.14f*energy),Color.Transparent),
-                Offset(w/2,h/2),w*.62f),w*.62f,Offset(w/2,h/2))
-        }
+        if(core)puff(gas.core,Offset(w/2,h/2),w*.62f,h*.62f*2.3f)
         // A wet sheen along the very top, above the letters.
         drawRect(Brush.verticalGradient(listOf(Color.White.copy(.13f),Color.Transparent),0f,h*.3f))
         if(liquid!=null) {
@@ -333,6 +354,7 @@ internal fun Modifier.nebula(colors:List<Color>,ready:Boolean=true,energy:Float=
     val clock=LocalNebula.current
     val path=remember { Path() }
     val points=remember { FloatArray(2*112) }
+    val gas=remember { Gas() }
     val sleepy=remember(colors) { asleep(colors) }
     // A key that is briefly busy (right after a tap) fades its colours instead of switching them in one frame.
     val awake by androidx.compose.animation.core.animateFloatAsState(if(ready)1f else 0f,
@@ -350,7 +372,7 @@ internal fun Modifier.nebula(colors:List<Color>,ready:Boolean=true,energy:Float=
         val e=.32f+(energy-.32f)*awake
         if(glow && awake>0f)for((width,alpha) in listOf(16f to .045f,9f to .07f,4f to .11f))
             drawPath(path,c[0].copy(alpha*e*awake),style=Stroke(width.dp.toPx()))
-        clouds(path,c,t,e,veil,seed,liquid)
+        clouds(path,c,t,e,veil,seed,liquid,gas=gas)
         val rim=Brush.linearGradient(listOf(c[0].copy(.95f*e),c[1].copy(.5f*e),c[2].copy(.9f*e),c[3].copy(.45f*e)),
             Offset(size.width*(.5f+.5f*sin(t*.3f)),0f),Offset(size.width*(.5f-.5f*sin(t*.3f)),size.height))
         drawPath(path,rim,style=Stroke(1.4.dp.toPx()))

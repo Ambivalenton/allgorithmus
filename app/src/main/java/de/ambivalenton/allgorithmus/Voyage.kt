@@ -80,7 +80,7 @@ const val EXAM_EVERY=4
     val energy get()=if(format==Format.RUSH)format.energy*(if(hits>=0)hits else RUSH_PAR) else format.energy
 }
 @Serializable data class Owned(val uid:Int,val key:String,val edition:Edition=Edition.NONE,val counter:Int=0,
-                               val bonus:Map<Format,Int> = emptyMap(),val param:Int=0,val lease:Int=0,val idle:Int=0,val life:Int=-1,val paid:Int=0,
+                               val bonus:Map<Format,Int> = emptyMap(),val param:Int=0,val lease:Int=0,val idle:Int=0,val paid:Int=0,
                                val upgrades:Long=0,val credit:Int=0) {
     val def get()=moduleByKey.getValue(key)
 }
@@ -114,7 +114,7 @@ const val EXAM_EVERY=4
 @Serializable data class Revenge(val id:String,val due:Int)
 @Serializable data class Item(val label:String,val value:Int)
 @Serializable data class Outcome(val won:Boolean,val stop:Stop,val items:List<Item>,val missing:Double,val hull:Boolean,val backup:Boolean,
-                                 val retry:Boolean,val rival:Int,val turnsUsed:Int,val score:Double,val target:Double,
+                                 val retry:Boolean,val rival:Int,val score:Double,val target:Double,
                                  val exam:Boolean=false,val repaired:Boolean=false,val prize:PackKind?=null,val nova:Boolean=false,
                                  /** The tool Kernel brings back from a won fight. */
                                  val tool:Tool?=null)
@@ -207,7 +207,7 @@ private val starters=listOf("taschenrechner","glossar","checkliste","zehnfinger"
 internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty().length<=32 }
 
 @Serializable data class Voyage(
-    val id:String,val seed:Int,val pilot:Pilot,val mode:Tour,val comet:Int=0,
+    val id:String,val seed:Int,val pilot:Pilot,val mode:Tour,
     val system:Int=1,val stop:Int=0,val phase:Phase=Phase.MAP,val funds:Int=4,val hulls:Int=2,val hullsMax:Int=2,
     val modules:List<Owned> = emptyList(),val tools:List<Tool> = emptyList(),val vouchers:Set<Voucher> = emptySet(),
     val stars:Map<Format,Int> = emptyMap(),val signals:List<Signal> = emptyList(),val fight:Fight?=null,val shop:Shop?=null,
@@ -263,27 +263,29 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
     val kind get()=when { stop>=2->Stop.SUN; arena!=null->arena!!.kind; else->body().kind }
     /** The examination board waits at the sun of every fourth system. */
     fun examAt(system:Int)=system%EXAM_EVERY==0
-    /** Seconds per card: the clock starts in system 3 (comet 6: right away) and gets shorter every system. */
+    /** Seconds per card: the clock starts in system 3 (near a supernova right away) and gets shorter every system. */
     fun clockFor(q:Exercise):Int {
         if(q.kind==Kind.TRUTH || q.kind==Kind.RUSH)return 0
         val nova=Rule.NOVA in activeRules
-        val start=if(comet>=6 || nova)1 else 3
+        val start=if(nova)1 else 3
         if(system<start)return 0
         val factor=(1.6-.08*(system-start)).coerceAtLeast(.6)
         // Near a supernova the clock runs twice as fast.
         return if(nova)(q.seconds*factor/2).roundToInt().coerceAtLeast(8) else (q.seconds*factor).roundToInt().coerceAtLeast(12)
     }
-    fun has(key:String)=modules.any { it.key==key }
-    fun count(key:String)=modules.count { it.key==key }
-    val slots get()=5+2*count("cloudabo")+modules.count { it.edition==Edition.ANTIMATTER }
+    /** Modules at work. One that is still being built is on board already, but does nothing yet. */
+    fun has(key:String)=modules.any { it.key==key && it.idle==0 }
+    fun count(key:String)=modules.count { it.key==key && it.idle==0 }
+    // The subscription brings its slot along at once, otherwise it could not be built on a full ship.
+    val slots get()=5+2*modules.count { it.key=="cloudabo" }+modules.count { it.edition==Edition.ANTIMATTER }
     // A subscription supplies its own slot and one usable slot, even on a full ship.
     fun canInstall(key:String,edition:Edition=Edition.NONE)=modules.size<slots || modules.size==slots && (key=="cloudabo" || edition==Edition.ANTIMATTER)
     fun canRemove(m:Owned)=m.key!="cloudabo" || modules.size-1<=slots-2-(if(m.edition==Edition.ANTIMATTER)1 else 0)
     val freeSlots get()=(slots-modules.size).coerceAtLeast(0)
     val toolSlots get()=2+(if(pilot==Pilot.KERNEL)2 else 0)+(if(Voucher.TOOLBELT in vouchers)1 else 0)
     val interestCap get()=(if(Voucher.INTEREST2 in vouchers)20 else if(Voucher.INTEREST in vouchers)10 else 5)+(if(pilot==Pilot.OTTA)5 else 0)+
-        modules.filter { it.key=="zinseszins" }.sumOf { it.counter }
-    val revengeDelay get()=if(comet>=3)3 else if(Voucher.REMATCH in vouchers)1 else 2
+        modules.filter { it.key=="zinseszins" && it.idle==0 }.sumOf { it.counter }
+    val revengeDelay get()=if(Voucher.REMATCH in vouchers)1 else 2
     val ping get()=has("ping")
     fun handSize(rules:List<Rule>):Int {
         if(Rule.COMMISSION in rules)return 3
@@ -291,7 +293,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
         return (if(Rule.LEGACY in rules)min(n,4) else n).coerceIn(2,8)
     }
     fun swapsFor(rules:List<Rule>)=if(Rule.PROJECT in rules || Rule.COMMISSION in rules)0 else
-        (3+(if(pilot==Pilot.BIT)1 else 0)+count("loadbalancer")+(if(Voucher.SWAP in vouchers)1 else 0)-(if(comet>=4)1 else 0)).coerceAtLeast(0)
+        (3+(if(pilot==Pilot.BIT)1 else 0)+count("loadbalancer")+(if(Voucher.SWAP in vouchers)1 else 0))
     fun turnsFor(rules:List<Rule>)=(if(Rule.COMMISSION in rules)3 else 4)+count("ueberstunden")+(if(Voucher.TURN in vouchers)1 else 0)+
         (if(Signal.DOUBLE_SHIFT in signals)1 else 0)
     /**
@@ -309,12 +311,12 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
         val options=rivalsAt(system)
         return options[sun.coerceIn(0,options.lastIndex)]
     }
-    /** From system 9 (comet 5: always) every rival brings a second rule. An unstable supergiant adds the supernova. */
+    /** From system 9 on every rival brings a second rule. An unstable supergiant adds the supernova. */
     fun rulesFor(rival:Int,system:Int=this.system):List<Rule> {
         val main=rivalOf(rival)?.rule ?: return emptyList()
         if(main==Rule.COMMISSION || main==Rule.SINGULARITY)return listOf(main)
         val nova=if(starSystem(seed,system).center==Center.NOVA)listOf(Rule.NOVA) else emptyList()
-        if(comet<5 && system<9)return listOf(main)+nova
+        if(system<9)return listOf(main)+nova
         val extra=listOf(Rule.AUDIT,Rule.FIREWALL,Rule.PRIVACY,Rule.LEGACY).filter { it!=main }
         return listOf(main,extra[(seed+rival*7).mod(extra.size)])+nova
     }
@@ -333,7 +335,6 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
         // The commission allows only three turns with three open cards.
         if(Rule.COMMISSION in rules)t*=.6
         if(Rule.SINGULARITY in rules)t*=1.2
-        if(comet>=1)t*=1.25
         if(Rule.CONTROLLER in rules)t*=1.5
         t*=1.2.pow(count("ueberstunden"))
         t*=ease
@@ -349,7 +350,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
         // Slow at first, increasingly steep through the middle systems, then approaching a limit.
         val steady=.12*(1-exp(-progress/12))
         val late=.64*(1-exp(-(progress/17).pow(2.65)))
-        val pressure=.025*(kind.factor-1)+.06*(ease-1)+(if(comet>=1).035 else 0.0)
+        val pressure=.025*(kind.factor-1)+.06*(ease-1)
         return (.08+steady+late+pressure).coerceIn(.04,.86)
     }
     /** Name of the current destination: the chosen body or the Allgorithmus of the sun. */
@@ -378,7 +379,7 @@ internal fun concise(q:Exercise)=q.right.all { q.options.getOrNull(it).orEmpty()
 }
 
 /** A new run. [locked] modules stay out of shops until the learner unlocks them. */
-fun voyage(seed:Int,pilot:Pilot,mode:Tour,comet:Int,locked:Set<String>,now:Long,id:String=java.util.UUID.randomUUID().toString()):Voyage {
+fun voyage(seed:Int,pilot:Pilot,mode:Tour,locked:Set<String>,now:Long,id:String=java.util.UUID.randomUUID().toString()):Voyage {
     val r=Random(seed*7L+1)
     val early=earlyRivals.shuffled(r)
     val later=rivals.indices.filter { it !in earlyRivals }.shuffled(r)
@@ -389,9 +390,7 @@ fun voyage(seed:Int,pilot:Pilot,mode:Tour,comet:Int,locked:Set<String>,now:Long,
         Pilot.PIXEL->listOf(Tool.CONVERTER)
         else->emptyList()
     }
-    val hulls=if(comet>=8)1 else 2
-    return Voyage(id,seed,pilot,mode,comet.coerceIn(0,8),funds=4,hulls=hulls,hullsMax=hulls,
-        modules=start.map { if(comet>=7)it.copy(life=8) else it },tools=tools,order=order,locked=locked,nextUid=2,started=now,
+    return Voyage(id,seed,pilot,mode,modules=start,tools=tools,order=order,locked=locked,nextUid=2,started=now,
         tutorial=mode==Tour.TRIAL,discovered=start.map { it.key }.toSet())
 }
 
@@ -592,11 +591,11 @@ fun Voyage.swap(uid:Int):Voyage {
     require(phase==Phase.FIGHT && f.active<0 && f.swaps>0)
     val i=f.hand.indexOfFirst { it.uid==uid }
     require(i>=0)
+    // Without a card to draw the swap would only cost the hand a question.
+    require(f.draw.isNotEmpty()){"Der Stapel ist leer."}
     val hand=f.hand.toMutableList()
-    hand.removeAt(i)
-    val draw=f.draw.toMutableList()
-    if(draw.isNotEmpty())hand.add(i,draw.removeAt(0).copy(traded=true))
-    return copy(fight=f.copy(hand=hand,draw=draw,swaps=f.swaps-1))
+    hand[i]=f.draw.first().copy(traded=true)
+    return copy(fight=f.copy(hand=hand,draw=f.draw.drop(1),swaps=f.swaps-1))
 }
 
 fun Voyage.move(from:Int,to:Int):Voyage {
@@ -809,7 +808,8 @@ internal fun Voyage.ignite(f:Fight,card:Card,q:Exercise,points:Int,skipped:Boole
     if(series>=2){x*=streakFactor(series);step("Serie $series · ×"+factorText(streakFactor(series)),StepKind.STREAK,times=streakFactor(series))}
     var funds=if(card.seal==Seal.DUE)2 else 0
     if(funds>0)steps+=Step("Fällig gelöst · +2 Funken",e,x,StepKind.MONEY)
-    val ctx=Ctx(this,f,card,q,forecast,series,rng(97))
+    // Every answer rolls its own dice, so a Stichprobe is not the same number all fight long.
+    val ctx=Ctx(this,f,card,q,forecast,series,rng(97+1009*cards))
     val raw=modules.indices.map { resolveEffect(it,ctx) }
     val pareto=modules.indices.any { modules[it].key=="pareto" && isActive(modules[it],f) }
     val strongest=if(!pareto)-1 else raw.indices.filter { modules[it].key!="pareto" && !raw[it].empty }.maxByOrNull { i->
@@ -921,7 +921,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
     val items=ArrayList<Item>()
     var prize:PackKind?=null
     if(won) {
-        val base=if(comet>=2 && f.stop==Stop.SMALL)0 else f.stop.reward
+        val base=f.stop.reward
         items+=Item("Sieg · "+if(f.rival>=0)rivalOf(f.rival)!!.name else f.stop.title,base)
         if(f.rival==COMMISSION_ID)items+=Item("Prüfung bestanden",5)
         val hot=if(f.stop==Stop.SUN && f.rival!=COMMISSION_ID)star?.takeIf { it.bonus>0 } else null
@@ -958,12 +958,10 @@ private fun Voyage.finish(won:Boolean):Voyage {
     val clean=f.played.all { it.correct }
     val r=rng(41)
     var starsNow=stars
-    leased=leased.mapNotNull { m->
+    leased=leased.map { m->
         var x=m
         if(x.idle>0)x=x.copy(idle=x.idle-1)
-        if(x.life>0)x=x.copy(life=x.life-1)
-        if(x.life==0)return@mapNotNull null
-        if(!isActive(m,f))return@mapNotNull x
+        if(!isActive(m,f))return@map x
         when(x.key) {
             "zinseszins"->if(fullInterest)x.copy(counter=x.counter+1) else x
             "velocity"->if(won && f.turnsMax-f.turns<=2)x.copy(counter=x.counter+1) else x
@@ -979,13 +977,16 @@ private fun Voyage.finish(won:Boolean):Voyage {
     var backup=false
     var lost=false
     if(!won) {
-        val b=leased.indexOfFirst { it.key=="backup" }
+        val ready=modules.filter { isActive(it,f) }.mapTo(hashSetOf()) { it.uid }
+        val b=leased.indexOfFirst { it.key=="backup" && it.uid in ready }
         // High availability catches the first defeat of a system. Its counter remembers the last one it caught.
-        val h=leased.indexOfFirst { it.key=="hochverfuegbar" && isActive(it,f) && it.param!=system }
+        val h=leased.indexOfFirst { it.key=="hochverfuegbar" && it.uid in ready && it.param!=system }
         if(h>=0){leased=leased.mapIndexed { i,m->if(i==h)m.copy(param=system) else m };backup=true}
         else if(b>=0){leased=leased.filterIndexed { i,_->i!=b };backup=true}
         else {hulls--;lost=true}
     }
+    // A rematch that was never played is still open: it comes back in the next fight.
+    val missed=(f.hand+f.draw).filter { it.seal==Seal.REMATCH }.map { Revenge(it.id,fights+1) }
     val exam=f.rival==COMMISSION_ID
     val repaired=won && exam && hulls<hullsMax
     if(repaired)hulls++
@@ -994,7 +995,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
     val nova=won && Rule.NOVA in f.rules
     val found=if(won && pilot==Pilot.KERNEL && tools.size<toolSlots)
         Tool.entries.filter { it!=Tool.CASEFILE }.random(rng(53)) else null
-    val outcome=Outcome(won,f.stop,items,max(0.0,f.target-f.score),lost,backup,retry,f.rival,f.turnsMax-f.turns,f.score,f.target,exam,repaired,prize,nova,found)
+    val outcome=Outcome(won,f.stop,items,max(0.0,f.target-f.score),lost,backup,retry,f.rival,f.score,f.target,exam,repaired,prize,nova,found)
     // The prize waits until the shop: the singularity leaves a legendary module, a dwarf planet a pack.
     val reward=prize?.let { kind->
         val r2=rng(47)
@@ -1004,7 +1005,7 @@ private fun Voyage.finish(won:Boolean):Voyage {
             PackOpen(kind,keys,keys.map { editionRoll(r2,true) })
         } else packFor(kind,r2)
     }?.takeIf { it.choices.isNotEmpty() }
-    return copy(phase=Phase.RESULT,funds=money,modules=leased,stars=starsNow,hulls=hulls,outcome=outcome,fights=fights+1,pack=reward ?: pack,
+    return copy(phase=Phase.RESULT,funds=money,modules=leased,stars=starsNow,hulls=hulls,outcome=outcome,fights=fights+1,revenge=revenge+missed.filter { m->revenge.none { it.id==m.id } },pack=reward ?: pack,
         tools=if(found!=null)tools+found else tools,
         visited=if(f.site<0)visited else if(won)(visited+f.site).distinct() else visited-f.site,
         tints=(if(f.site>=0)f.site else -1-sun).let { if(won)tints-it else tints+(it to min(KEPT,f.tint.toDouble())) },
@@ -1206,7 +1207,7 @@ fun Voyage.buy(index:Int,build:Boolean=false,targetUid:Int?=null):Voyage {
             // The gift waits for a plain module; it never overwrites a finish that was paid for.
             val aurora=Signal.AURORA in signals && o.edition==Edition.NONE
             val owned=Owned(nextUid,key,if(aurora)Edition.AURORA else o.edition,lease=lease,idle=if(build)2 else 0,
-                life=if(comet>=7)8 else -1,paid=if(lease>0)0 else cost,param=0)
+                paid=if(lease>0)0 else cost)
             copy(funds=funds-cost,shop=sold,modules=modules+owned,nextUid=nextUid+1,signals=if(aurora)signals-Signal.AURORA else signals,discovered=discovered+key)
         }
         OfferKind.PACK->copy(funds=funds-cost,shop=sold,pack=packFor(PackKind.valueOf(o.key),r),nonce=nonce+1)
@@ -1231,7 +1232,7 @@ fun Voyage.pick(choice:Int):Voyage {
             val ed=p.editions.getOrElse(choice){Edition.NONE}
             require(canInstall(key,ed)){"Alle Modulplätze sind belegt."}
             val installed=installedKey(key,rng(71))
-            copy(modules=modules+Owned(nextUid,installed,ed,lease=if(key=="leasing")6 else 0,life=if(comet>=7)8 else -1,
+            copy(modules=modules+Owned(nextUid,installed,ed,lease=if(key=="leasing")6 else 0,
                 paid=if(key=="leasing")0 else moduleByKey.getValue(key).price),
                 nextUid=nextUid+1,pack=null,discovered=discovered+installed)
         }
@@ -1301,10 +1302,22 @@ fun Voyage.use(slot:Int,target:Int,mind:Mind,now:Long):Voyage {
             require((card.format==Format.CHOICE || card.format==Format.MULTI) && concise(q)){"Diese Karte lässt sich nicht umwandeln."}
             copy(tools=rest,fight=mapCard { it.copy(format=Format.TYPED) })
         }
-        Tool.STAMP->copy(tools=rest,fight=mapCard { it.copy(seal=if(it.seal==Seal.REMATCH)Seal.REMATCH else Seal.FOCUS) })
+        Tool.STAMP->{
+            require(card!!.seal!=Seal.REMATCH && card.seal!=Seal.FOCUS){"Der Multiplikator dieser Karte ist schon verstärkt."}
+            copy(tools=rest,fight=mapCard { it.copy(seal=Seal.FOCUS) })
+        }
         Tool.CAPSULE->copy(tools=rest,fight=f.copy(turns=f.turns+1,turnsMax=f.turnsMax+1))
-        Tool.CRIB->if(card!!.format==Format.RUSH)error("Beim Fragenhagel gibt es keinen Tipp.") else copy(tools=rest,fight=mapCard { it.copy(aided=true) })
-        Tool.LOOKUP->if(card!!.format==Format.RUSH)error("Beim Fragenhagel gibt es nichts nachzuschlagen.") else copy(tools=rest,fight=mapCard { it.copy(seal=Seal.NEW,peek=true) })
+        Tool.CRIB->{
+            require(card!!.format!=Format.RUSH && card.format!=Format.TRUTH){"Zu dieser Fragenart gibt es keinen Tipp."}
+            require(!card.aided){"Zu dieser Karte hast du schon einen Tipp."}
+            copy(tools=rest,fight=mapCard { it.copy(aided=true) })
+        }
+        Tool.LOOKUP->{
+            require(card!!.format!=Format.RUSH){"Beim Fragenhagel gibt es nichts nachzuschlagen."}
+            require(!card.peek){"Zu dieser Karte kennst du die Erklärung schon."}
+            // The explanation counts as new material, but never takes away a seal that is worth more.
+            copy(tools=rest,fight=mapCard { it.copy(seal=if(it.seal==Seal.NONE)Seal.NEW else it.seal,peek=true) })
+        }
         Tool.COPIER->{
             val q=mind.byId.getValue(card!!.id)
             val taken=(f.hand+f.draw).map { it.id }.toSet()+f.played.map { it.id }

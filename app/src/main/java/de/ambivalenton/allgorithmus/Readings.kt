@@ -144,7 +144,7 @@ internal val unique=setOf("cloudabo","backup","hochverfuegbar","firewall","loadb
 /** The numbers of a module that is still in the shop, as it would work on board right now. */
 fun Voyage.readings(d:ModuleDef)=readings(Owned(-1,d.key),false)
 /** The numbers of a module outside any flight, such as in the collection. */
-private val nowhere by lazy { voyage(1,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"").copy(modules=emptyList()) }
+private val nowhere by lazy { voyage(1,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L,"").copy(modules=emptyList()) }
 fun readings(d:ModuleDef)=nowhere.readings(d)
 /** "+35 Farbe, ×3 Multiplikator" for TalkBack. */
 fun List<Reading>.spoken()=joinToString { (it.text.replace("−","minus ").replace("×"," mal ").trim()+" "+it.measure.word).trim() }

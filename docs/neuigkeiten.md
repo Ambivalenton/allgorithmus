@@ -2,6 +2,18 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.13
+
+- **Spickzettel und Nachschlagewerk helfen wirklich:** Der Spickzettel schließt eine falsche Antwort aus oder zeigt den Anfang der Lösung. Das Nachschlagewerk legt dir die Erklärung schon vor der Antwort hin. Bisher blieb beides unsichtbar.
+- **Kein Werkzeug umsonst:** Kann ein Werkzeug bei einer Karte nichts bewirken, bleibt es an Bord.
+- **Revanche geht nicht verloren:** Eine Frage, die du im Kampf nicht mehr gespielt hast, kommt in der nächsten Landung wieder.
+- **Module im Bau warten:** Ein selbst gebautes Modul wirkt jetzt überall erst, wenn es fertig ist.
+- **Stichprobe würfelt neu:** Das Modul nimmt nach jeder Antwort eine neue Zahl.
+- **So geht's:** Die Anleitung erklärt jetzt auch Revanche und Monde und ist in Karten und Reise geteilt.
+- **Ruhigere Hand:** Ein verschobenes Modul gleitet an seinen neuen Platz, ohne zurückzuspringen. Bei zwei gesuchten Antworten ersetzt eine dritte Auswahl die älteste.
+- **Flüssiger:** Himmel, Knöpfe und Mondbahnen brauchen weniger Rechenzeit, und die App lädt den Katalog schneller.
+- **Fehler behoben:** Die Tagesreise zählt für den Tag, an dem du sie gestartet hast. Ein Lesezeichen oder eine Einstellung geht nicht mehr verloren, wenn du schnell hintereinander tippst.
+
 ## 1.2.0.11
 
 - Luna trägt jetzt ihr eigenes Fellmuster unter dem Helm. Sie hat goldgrüne Augen, lange Ohrpinsel, eine helle und eine dunkle Schnauzenhälfte, einen weißen Brustkragen und einen buschigen Schwanz.

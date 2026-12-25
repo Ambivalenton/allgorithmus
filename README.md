@@ -10,7 +10,7 @@ Ab Android 8, offline, ohne Konto und ohne Werbung.
 
 In diesem Repository liegen der Quellcode von Allgorithmus, die öffentlichen Releases und die Website von Ambivalenton.
 
-<img src="docs/bilder/screens.webp" width="100%" alt="Fünf Bildschirme: Sternenkarte mit drei Sonnen, Kartentisch mit Handkarten, Zündung mit Energie mal Multiplikator, Ergebnis einer Prüfungsprobe und die Prüfungsreife je Bereich.">
+<img src="docs/bilder/screens.webp" width="100%" alt="Fünf Bildschirme: Sternenkarte mit drei Sonnen, Kartentisch mit Handkarten, Zündung mit Farbe mal Multiplikator, Ergebnis einer Prüfungsprobe und die Prüfungsreife je Bereich.">
 
 ## Wie ein Flug geht
 

@@ -36,7 +36,7 @@ Jeder Mond spielt eines von 22 Minispielen in einer von drei Stufen. Welches Spi
 | Codewort | Wort mit fünf Buchstaben erraten | Hinweis nach 2 Versuchen | kein Hinweis |
 | Wortwerft | Wort aus neun Buchstaben bauen | 3 Wörter, reiche Buchstaben | 2 Wörter |
 
-Höhere Stufen erlauben weniger Fehler und zahlen mehr: An der Station gibt es zur Hülle 3 oder 6 Funken dazu, im Fundbüro 4, 6 oder 9 Funken, in der Eile bis zu 5, 8 oder 12 Funken, im Labor auf Stufe 3 zwei Sternkarten und in der Werkstatt Chrom, Nebel oder Polarlicht.
+Höhere Stufen erlauben weniger Fehler und zahlen mehr: An der Station gibt es zum Leben 3 oder 6 Funken dazu, im Fundbüro 4, 6 oder 9 Funken, in der Eile bis zu 5, 8 oder 12 Funken, im Labor auf Stufe 3 zwei Sternkarten und in der Werkstatt Chrom, Nebel oder Polarlicht.
 
 ## Die Wortspiele
 

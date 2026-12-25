@@ -47,12 +47,6 @@ import kotlin.math.cos
 import kotlin.math.PI
 import androidx.compose.foundation.Canvas
 
-/** Short names of the twelve learning fields as the catalog uses them. */
-fun fieldTitle(f:Int)=when(f) {
-    1->"Unternehmen und Rolle"; 2->"IT-Arbeitsplatz"; 3->"Netzwerke"; 4->"IT-Sicherheit"; 5->"Software und Daten"
-    6->"Service"; 7->"Projekte"; 8->"Beschaffung"; 9->"IT-Lösungen betreiben"; 10->"Kaufmännische Steuerung"
-    11->"Datenanalyse"; 12->"Digitalisierung und Prozesse"; else->"Gemischt"
-}
 /**
  * Eight clear, nameable colours for the task formats: blue, yellow, violet, orange, green, red, turquoise and pink. They are fuller than
  * the pastel subject colours, so a card's frame (format) and face (subject) read apart.
@@ -183,7 +177,6 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
     val status=when {
         m.lease>0->"Rate ${m.lease}"
         m.idle>0->"im Bau ${m.idle}"
-        m.life>0->"noch ${m.life}"
         else->null
     }
     MediumTile(d,modifier,off,m.edition,status,m.upgrades,remember(v,m) { v.readings(m) },buff)
@@ -193,9 +186,13 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
     val density=LocalDensity.current
     val bubbles=LocalBubbles.current
     val slot=with(density){ 70.dp.toPx() }
-    var dragging by remember { mutableIntStateOf(-1) }
-    var offset by remember { mutableFloatStateOf(0f) }
     val modules=v.modules
+    // A new order is a fresh start: whatever was dragged now simply lies at its new place.
+    val order=remember(modules) { modules.map { it.uid } }
+    var dragging by remember(order) { mutableIntStateOf(-1) }
+    var held by remember(order) { mutableStateOf(false) }
+    var offset by remember(order) { mutableFloatStateOf(0f) }
+    val scope=rememberCoroutineScope()
     val target=if(dragging<0)-1 else (dragging+(offset/slot).roundToInt()).coerceIn(0,(modules.size-1).coerceAtLeast(0))
     val fx=LocalSound.current
     val clock=LocalNebula.current
@@ -215,12 +212,12 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
                     i in target until dragging->slot
                     else->0f
                 }
-                val moved by animateFloatAsState(shift,spring(.8f,500f),label="Platz")
+                val moved by key(order) { animateFloatAsState(shift,spring(.8f,500f),label="Platz") }
+                val lift by animateFloatAsState(if(i==dragging && held)1.08f else 1f,spring(.7f,500f),label="Griff")
                 val buff=vm.buffs.running[m.uid]
                 ModuleTile(m,v,Modifier.zIndex(if(i==dragging || buff!=null)1f else 0f).testTag("module-$i").anchor(anchor,"module-${m.uid}")
                     .graphicsLayer {
                         translationX=if(i==dragging)offset else moved
-                        val lift=if(i==dragging)1.08f else 1f
                         scaleX=lift;scaleY=lift
                     }
                     .semantics {
@@ -228,9 +225,19 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
                             if(i>0)CustomAccessibilityAction("Nach links"){vm.moveModule(i,i-1);true} else null,
                             if(i<modules.lastIndex)CustomAccessibilityAction("Nach rechts"){vm.moveModule(i,i+1);true} else null)
                     }
-                    .pointerInput(m.uid,i,editable) {
+                    .pointerInput(m.uid,i,editable,order) {
+                        // Let go, the module glides into the slot it hangs over and stays there until the new order is saved.
+                        fun settle(to:Int) {
+                            held=false
+                            scope.launch {
+                                Animatable(offset).animateTo((to-i)*slot,tween(130)) { offset=value }
+                                if(to!=i) { vm.moveModule(i,to);delay(600) }
+                                // Nothing came of it: back to the old place.
+                                if(!held) { dragging=-1;offset=0f }
+                            }
+                        }
                         if(editable)detectDragGesturesAfterLongPress(
-                            onDragStart={ dragging=i;offset=0f;fx.cue(Cue.TAP) },
+                            onDragStart={ dragging=i;held=true;offset=0f;fx.cue(Cue.TAP) },
                             onDrag={ change,amount->
                                 change.consume()
                                 val was=(offset/slot).roundToInt()
@@ -238,12 +245,8 @@ private fun hinting(s:Save,v:Voyage?,key:String)=key !in s.meta.hints && (v?.tut
                                 // A notch each time the module passes a neighbour's slot.
                                 if((offset/slot).roundToInt()!=was && (i+(offset/slot).roundToInt()) in modules.indices)fx.notch()
                             },
-                            onDragEnd={
-                                val to=(i+(offset/slot).roundToInt()).coerceIn(0,modules.lastIndex)
-                                dragging=-1;offset=0f
-                                if(to!=i)vm.moveModule(i,to)
-                            },
-                            onDragCancel={ dragging=-1;offset=0f })
+                            onDragEnd={ settle((i+(offset/slot).roundToInt()).coerceIn(0,modules.lastIndex)) },
+                            onDragCancel={ settle(i) })
                     }
                     .clickable(onClickLabel="Details") {
                         bubbles?.fromMedium("module-${m.uid}",anchor,m.def,m.def.label,{ ModuleTile(m,v) }) { close-> ModuleInfo(vm,v,m,close) }
@@ -288,8 +291,7 @@ fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Compo
         if(m.edition!=Edition.NONE)m.edition.title+": "+m.edition.effect else null,
         if(m.counter>0)"Bisher gesammelt: +${m.counter}" else null,
         if(m.bonus.isNotEmpty())"Bisher gesammelt: "+m.bonus.entries.joinToString { "${it.key.title} +${it.value}" } else null,
-        if(m.lease>0)"Noch ${m.lease} Raten zu je 2 Funken" else null,
-        if(m.life>0)"Verfällt nach ${m.life} weiteren Kämpfen." else null)
+        if(m.lease>0)"Noch ${m.lease} Raten zu je 2 Funken" else null)
     for(n in notes)BubbleText(n,14,NebulaInk.copy(.9f))
     if(d.key=="nutzwertanalyse") {
         BubbleLabel("Deine Fragenart",Iris)
@@ -338,11 +340,8 @@ fun Bubbles.fromMedium(key:String,a:Anchor,d:ModuleDef,title:String,ghost:@Compo
 
 private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI to "M",Format.NUMBER to "R",Format.TYPED to "G",Format.FREE to "F",Format.TRUTH to "W",Format.RUSH to "H")
 /**
- * A hand card in the manner of a playing card: format and learning field in the corner, the field's planet in the
- * window, energy × focus at the foot. Seals sit as a ribbon across the corner, editions add a moving foil.
- */
-/**
- * One card of the hand. [room] is the part of the card that stays visible in the fan; the face lays out its text
+ * A hand card in the manner of a playing card: topic and learning field at the top, colour × multiplier at the foot.
+ * Seals sit as a ribbon across the corner, editions add a moving foil. [room] is the part of the card that stays visible in the fan; the face lays out its text
  * only there, so no word ever disappears under the neighbouring card.
  */
 @Composable fun GameCard(card:Card,q:Exercise?,printed:Pair<Int,Int>,selected:Boolean,locked:Boolean,modifier:Modifier,room:Dp=Dp.Unspecified,strip:Boolean=false,
@@ -776,7 +775,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
                 Box(Modifier.weight(1f)) {
                     Action("Karte spielen",card!=null && !vm.busy && f.turns>0,formatTint(card?.format ?: Format.CHOICE),3){vm.play(selected)}
                 }
-                KeyButton(G.SWAP,"Karte tauschen, ${f.swaps} übrig",Iris,card!=null && f.swaps>0 && !vm.busy,"${f.swaps}"){vm.swap(selected)}
+                KeyButton(G.SWAP,"Karte tauschen, ${f.swaps} übrig",Iris,card!=null && f.swaps>0 && f.draw.isNotEmpty() && !vm.busy,"${f.swaps}"){vm.swap(selected)}
             }
         }
     }
@@ -927,7 +926,7 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
         VoyageBar(v){board=true}
         val deals=listOfNotNull(if(shop.discount>0)"Alles ${shop.discount} Funken billiger" else null,
             if(shop.skonto && shop.purchases==0)"Erster Kauf $SKONTO Funken billiger" else null)
-        Squeeze(5,Modifier.weight(1f).fillMaxWidth().testTag("counter")) { level->
+        Squeeze(5,listOf(v,s.meta.hints),Modifier.weight(1f).fillMaxWidth().testTag("counter")) { level->
             Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(if(level>=3)8.dp else 10.dp)) {
                 if(level<2)Line {
                     Face(Guide.MIRA,Modifier.size(48.dp),tradeMood,event=shop.purchases+shop.rerolls)
@@ -979,15 +978,18 @@ private val formatCode=mapOf(Format.CHOICE to "A",Format.GAP to "L",Format.MULTI
 /**
  * Lays out the first of [levels] versions of its content that fits the height it gets; the last one if none does.
  * The versions are first measured as silent probes without semantics, then only the chosen one is composed for real,
- * so TalkBack and tests see each element once.
+ * so TalkBack and tests see each element once. The choice is kept while [subject], the room and the text size stay the
+ * same, so a passing animation does not lay out every version again.
  */
-@Composable fun Squeeze(levels:Int,modifier:Modifier=Modifier,content:@Composable (Int)->Unit) {
+@Composable fun Squeeze(levels:Int,subject:Any,modifier:Modifier=Modifier,content:@Composable (Int)->Unit) {
+    val known=remember(subject,LocalDensity.current) { mutableMapOf<Constraints,Int>() }
     androidx.compose.ui.layout.SubcomposeLayout(modifier) { c->
         val loose=c.copy(minHeight=0,maxHeight=Constraints.Infinity)
-        var level=levels-1
-        for(l in 0 until levels-1) {
-            val probe=subcompose("probe-$l") { Box(Modifier.clearAndSetSemantics {}) { content(l) } }.map { it.measure(loose) }
-            if((probe.maxOfOrNull { it.height } ?: 0)<=c.maxHeight){ level=l;break }
+        val level=known.getOrPut(c) {
+            (0 until levels-1).firstOrNull { l->
+                val probe=subcompose("probe-$l") { Box(Modifier.clearAndSetSemantics {}) { content(l) } }.map { it.measure(loose) }
+                (probe.maxOfOrNull { it.height } ?: 0)<=c.maxHeight
+            } ?: (levels-1)
         }
         val chosen=subcompose("level-$level") { content(level) }.map { it.measure(loose) }
         layout(c.maxWidth,c.maxHeight) { chosen.forEach { it.place(0,0) } }
@@ -1142,7 +1144,7 @@ private fun offerTint(o:Offer):Color=when(o.kind) {
                             BubbleText((if(on)"✓ " else "")+m.def.name+(if(m.upgrades>0)" · Stufe "+m.upgrades else ""),15,tint(m.def),FontWeight.Bold)
                             if(on)BubbleText(m.def.effect,14)
                             BubbleText(m.upgradePreview(),14)
-                            if(m.lease>0 || m.life>0)BubbleText(if(m.lease>0)"Geleast" else "Noch ${m.life} Kämpfe",13,Honey)
+                            if(m.lease>0)BubbleText("Geleast",13,Honey)
                         }
                     }
                     BuyKey("Aufwerten für $price Funken",null,ready && (!choose || chosen!=null),tone,Modifier.fillMaxWidth().testTag("tune-buy")) {

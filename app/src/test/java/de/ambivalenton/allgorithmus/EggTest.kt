@@ -106,7 +106,7 @@ class EggTest {
 
     /** Pennant and plaster are kept for one system. A flight saved before they existed still opens. */
     @Test fun planetsRememberHowTheyWereWon() {
-        val v=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)
+        val v=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L)
         val b=v.here.bodies.first()
         fun won(vararg right:Boolean,before:Voyage=v):Voyage {
             val q=vm.mind.bank.first { it.kind==Kind.SINGLE }
@@ -127,10 +127,10 @@ class EggTest {
 
     /** Hard hat and sunglasses wait for system 6, and the glasses for ten times the goal with one attempt. */
     @Test fun theRareOnesWait() {
-        val v=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)
+        val v=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L)
         fun won(system:Int=6,score:Double=1000.0,answers:Int=1,kept:Double=0.0,rival:Int=-1)=v.copy(system=system,
             fight=Fight(Stop.SMALL,100.0,2,4,0,emptyList(),emptyList(),score=score,kept=kept,played=List(answers) { Played("x",1,Format.CHOICE,true,false,score,Seal.NONE) }),
-            outcome=Outcome(true,Stop.SMALL,emptyList(),0.0,false,false,false,rival,answers,score,100.0)).dazzling
+            outcome=Outcome(true,Stop.SMALL,emptyList(),0.0,false,false,false,rival,score,100.0)).dazzling
         check(won() && !won(system=5) && !won(score=999.0) && !won(answers=2) && !won(kept=40.0) && !won(rival=1))
         val last=v.copy(system=6,hulls=1)
         check(last.guarded && !last.copy(system=5).guarded && !last.copy(hulls=2).guarded)
@@ -151,7 +151,7 @@ class EggTest {
     }
 
     @Test fun theyShowUpWhereTheyBelong() {
-        val v=(1..80).map { voyage(it,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"ei") }.first { x->x.here.center==Center.SINGLE && x.here.bodies.any { it.moonCount>1 } }
+        val v=(1..80).map { voyage(it,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L,"ei") }.first { x->x.here.center==Center.SINGLE && x.here.bodies.any { it.moonCount>1 } }
         val body=v.here.bodies.first { it.moonCount>1 }
         fun compare(name:String,signs:Signs,least:Int=60,body:@Composable ()->Unit) {
             val plain=show("$name-ohne",Signs(),body=body)
@@ -183,7 +183,7 @@ class EggTest {
     /** In the running app: the shop with a full rack and a dizzy die, and the debriefing of a runaway win. */
     @Test fun theyLiveInTheApp() {
         settle()
-        val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)
+        val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L)
         val rack=listOf("taschenrechner","glossar","checkliste","sla","dailyscrum").mapIndexed { i,k->Owned(i+1,k) }
         ui.runOnIdle { vm.travel(base.copy(system=6,phase=Phase.SHOP,funds=ANSWER,hulls=1,modules=rack,nextUid=9,shop=Shop(listOf(Offer(OfferKind.MODULE,"kanban",5)),rerolls=DIZZY))) }
         settle()
@@ -197,7 +197,7 @@ class EggTest {
         val b=base.here.bodies.first { it.kind!=Stop.BIG }
         for((score,target) in listOf(2400.0 to 200.0,202.0 to 200.0)) {
             val f=Fight(b.kind,target,2,4,0,emptyList(),emptyList(),subject=b.subject.title,site=b.index,score=score,played=listOf(Played("x",1,Format.CHOICE,true,false,score,Seal.NONE)))
-            ui.runOnIdle { vm.travel(base.copy(system=6,phase=Phase.RESULT,site=b.index,visited=listOf(b.index),fight=f,outcome=Outcome(true,b.kind,listOf(Item("Sieg",3)),0.0,false,false,false,-1,2,score,target))) }
+            ui.runOnIdle { vm.travel(base.copy(system=6,phase=Phase.RESULT,site=b.index,visited=listOf(b.index),fight=f,outcome=Outcome(true,b.kind,listOf(Item("Sieg",3)),0.0,false,false,false,-1,score,target))) }
             settle()
             ui.mainClock.advanceTimeBy(6000)
             picture(if(score>300)"Sonnenbrille" else "Punktlandung")
@@ -238,7 +238,7 @@ class EggTest {
             ShowerResult(Shower(9,emptyList(),listOf("RAID 1" to "a","Skonto" to "b","VPN" to "c"),2,30,7),Subject.NETZWERKE.color,Modifier.fillMaxSize().padding(20.dp))
         }
         show("Hell",Signs(thorough=true,scholar=true,days=12),Look.LIGHT) {
-            val v=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)
+            val v=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L)
             Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) { AllgorithmusMark();Hulls(v.copy(system=6,hulls=1));Funds(0);Funds(ANSWER) }
                 DizzyDie(Milk,Modifier.size(40.dp))

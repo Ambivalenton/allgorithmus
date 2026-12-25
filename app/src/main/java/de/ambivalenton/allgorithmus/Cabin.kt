@@ -6,6 +6,8 @@ import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -142,6 +144,8 @@ class Cabin(app:Application):AndroidViewModel(app) {
         private set
     val hasGame get()=base.isNotEmpty()
     private val io=Dispatchers.IO.limitedParallelism(1)
+    // Declared before the first load below, which already needs it.
+    private val turns=Mutex()
     val goals get()=Goals(state.meta.ap1,state.meta.ap2)
     var stars by mutableStateOf(emptyMap<Int,Int>())
         private set
@@ -151,28 +155,44 @@ class Cabin(app:Application):AndroidViewModel(app) {
         ledger.close()
         super.onCleared()
     }
+    /** A move in the game or the quiz. While another one is still being saved, a tap does nothing. */
     private fun work(block:suspend ()->Unit) {
         if(busy)return
         busy=true
+        later(block)
+    }
+    /** Settings, bookmarks and read hints must never get lost: they wait for their turn. */
+    private fun later(block:suspend ()->Unit) {
         viewModelScope.launch {
-            try { block() }
-            catch(e:CancellationException){throw e}
-            catch(e:Exception){issue=e.message?.take(210) ?: "Vorgang fehlgeschlagen."}
-            finally {busy=false}
+            turns.withLock {
+                busy=true
+                try { block() }
+                catch(e:CancellationException){throw e}
+                catch(e:Exception){issue=e.message?.take(210) ?: "Vorgang fehlgeschlagen."}
+                finally {busy=false}
+            }
         }
     }
     fun load()=work {
-        base=withContext(io) { bundled(getApplication()) }
-        rapid=withContext(io) { showers(getApplication()) }
-        words=withContext(io) { wordbook(getApplication()) }
+        // Three independent reads of the catalogue: side by side the start takes only as long as the longest.
+        coroutineScope {
+            val questions=async(Dispatchers.IO) { bundled(getApplication()) }
+            val rush=async(Dispatchers.IO) { showers(getApplication()) }
+            val lists=async(Dispatchers.IO) { wordbook(getApplication()) }
+            base=questions.await()
+            rapid=rush.await()
+            words=lists.await()
+        }
         reload()
         val saved=withContext(io){ledger.read()}
         // Rehearsals of older versions checked every answer at once and can't be continued.
         val missing=saved.round?.let { r->r.ids.any { it !in mind.byId } || r.paper && r.given.size!=r.ids.size }==true
         val invalidPause=!hasGame || saved.parked?.ids?.any { it !in mind.byId }==true
         val lost=saved.voyage?.let { v->!hasGame || v.fight?.let { f->(f.hand+f.draw).any { it.id !in mind.byId } }==true }==true
-        state=saved.copy(round=if(missing)null else saved.round,parked=if(invalidPause)null else saved.parked,
-            voyage=if(lost || (missing && saved.round?.game==true && saved.voyage?.fight?.active!=-1))null else saved.voyage?.mended())
+        val voyage=if(lost || (missing && saved.round?.game==true && saved.voyage?.fight?.active!=-1))null else saved.voyage?.mended()
+        // An open card belongs to its flight. Without the flight nothing could take the answer.
+        state=saved.copy(round=saved.round?.takeUnless { missing || it.game && voyage==null },
+            parked=saved.parked?.takeUnless { invalidPause || voyage==null },voyage=voyage)
         if(state.round?.game==false || state.parked!=null)page=1
         ready=true
     }
@@ -199,7 +219,9 @@ class Cabin(app:Application):AndroidViewModel(app) {
             bestStreak=max(meta.bestStreak,s.bestStreak),endless=if(v.mode!=Tour.TRIAL)max(meta.endless,v.system) else meta.endless)
         if(s.bestGain>m.bestIgnition)m=m.copy(bestIgnition=s.bestGain,bestNote=s.bestNote)
         v.outcome?.takeIf { it.won && it.rival>=0 }?.let { m=m.copy(rivals=m.rivals+it.rival) }
-        if(v.mode==Tour.DAILY)m=m.copy(daily=(m.daily+(java.time.LocalDate.now().toEpochDay() to max(m.daily[java.time.LocalDate.now().toEpochDay()] ?: 0.0,v.score)))
+        // The result belongs to the day whose seed was flown, even if the flight ends after midnight.
+        val day=java.time.Instant.ofEpochMilli(v.started).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
+        if(v.mode==Tour.DAILY)m=m.copy(daily=(m.daily+(day to max(m.daily[day] ?: 0.0,v.score)))
             .entries.sortedBy { it.key }.takeLast(60).associate { it.key to it.value })
         return m
     }
@@ -216,23 +238,15 @@ class Cabin(app:Application):AndroidViewModel(app) {
         mind=after
         state=updated
     }
-    fun opt(calm:Boolean=state.calm,look:Look=state.look)=work {commit(state.copy(calm=calm,look=look))}
-    fun meta(change:(Meta)->Meta)=work { commit(state.copy(meta=change(state.meta))) }
-    private var draft:Pair<Project,TalkSetup>?=null
-    /** Keeps what is typed in the prompt kit. A save that is running must not swallow it, so it waits its turn. */
-    fun keepTalk(project:Project,setup:TalkSetup) {
-        val waiting=draft!=null
-        draft=project to setup
-        if(!waiting)viewModelScope.launch {
-            while(busy)kotlinx.coroutines.delay(30)
-            val (p,t)=draft!!
-            draft=null
-            if(p!=state.meta.project || t!=state.meta.talk)meta { it.copy(project=p,talk=t) }
-        }
+    fun opt(calm:Boolean=state.calm,look:Look=state.look)=later {commit(state.copy(calm=calm,look=look))}
+    fun meta(change:(Meta)->Meta)=later {
+        val next=change(state.meta)
+        if(next!=state.meta)commit(state.copy(meta=next))
     }
-    fun dismissNotice()=meta { it.copy(notice="") }
+    /** Keeps what is typed in the prompt kit. */
+    fun keepTalk(project:Project,setup:TalkSetup)=meta { it.copy(project=project,talk=setup) }
     fun hint(key:String)=meta { it.copy(hints=it.hints+key) }
-    fun mark(id:String)=work {commit(state.copy(marks=if(id in state.marks)state.marks-id else state.marks+id))}
+    fun mark(id:String)=later {commit(state.copy(marks=if(id in state.marks)state.marks-id else state.marks+id))}
     fun pilotOpen(p:Pilot)=p.unlock?.met(mind,state.meta,state.days.size) ?: true
     fun lockedModules()=catalog.filter { d->d.unlock?.met(mind,state.meta,state.days.size)==false }.map { it.key }.toSet()
 
@@ -241,8 +255,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     fun launch(pilot:Pilot,mode:Tour)=work {
         val today=java.time.LocalDate.now().toEpochDay()
         val seed=when(mode){Tour.DAILY->today.toInt()*7919+2027;Tour.TRIAL->1843;else->Random.nextInt()}
-        val v=voyage(seed,pilot,mode,0,
-            lockedModules(),System.currentTimeMillis()).let { if(mode==Tour.ENDLESS)it.copy(ease=state.meta.ease) else it }
+        val v=voyage(seed,pilot,mode,lockedModules(),System.currentTimeMillis()).let { if(mode==Tour.ENDLESS)it.copy(ease=state.meta.ease) else it }
         commit(state.copy(voyage=v,round=null,meta=state.meta.copy(runs=state.meta.runs+1)))
         // Every flight begins with the story, told by whoever was chosen for it.
         tellStory(pilot)
@@ -295,7 +308,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val typed=if(q.writes(card.format.typed))setOf(0) else emptySet()
         val clock=v.clockFor(q)
         commit(state.copy(voyage=v,round=Round(listOf(q.id),seed,true,typed,listOf(clock),options=if(p<.45)3 else 4,
-            place=v.destination())))
+            aid=card.aided,place=v.destination())))
     }
     fun proceed()=work { change { it.proceed() } }
     /** Every moon plays its own game on its own screen: the route only sets the course. */
@@ -478,7 +491,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val r=state.round!!
         val v=state.voyage
         require(!r.feedback && !r.aid)
-        if(r.game && !r.moon) {
+        if(r.game) {
             require(v!=null && v.funds>=3){"Ein Tipp kostet 3 Funken."}
             val f=v.fight!!
             commit(state.copy(voyage=v.copy(funds=v.funds-3,fight=f.copy(hand=f.hand.map { if(it.uid==f.active)it.copy(aided=true) else it })),
@@ -540,16 +553,16 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val recalled=written && (!q.choice || r.index in r.typed)
         val now=System.currentTimeMillis()
         val skipped=!expired && raw.isBlank() && picks.isEmpty()
+        // Whoever read the explanation first has not remembered the answer: that is no proof of knowledge.
+        val helped=r.aid || r.game && state.voyage?.fight?.activeCard?.peek==true
         val a=withContext(io) {
-            mind.record(q,grade,ms,recalled,r.aid,if(r.game)"Reise" else "Quiz",now,if(skipped)0 else certainty,
+            mind.record(q,grade,ms,recalled,helped,if(r.game)"Reise" else "Quiz",now,if(skipped)0 else certainty,
                 mind.mixup(q,picks))
         }
         var v=state.voyage
         if(r.game && v!=null) {
-            v=if(r.moon)v.moonDone(grade.correct) else {
-                val lf=stars[q.field] ?: 0
-                v.resolve(q,if(expired)0 else grade.score,skipped,a.mix,lf)
-            }
+            val lf=stars[q.field] ?: 0
+            v=v.resolve(q,if(expired)0 else grade.score,skipped,a.mix,lf)
         }
         val response=if(picks.isEmpty())raw else picks.sorted().joinToString(" · "){q.options[it]}
         val day=java.time.LocalDate.now().toEpochDay()

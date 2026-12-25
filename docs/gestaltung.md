@@ -102,6 +102,10 @@ Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt
 
 Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb = Lücke, Violett = Mehrfachwahl, Orange = Rechnen, Grün = Getippt, Rot = Freitext, Türkis = Wahr oder falsch, Pink = Fragenhagel. Sie sind voller als die 13 Pastelltöne der Fächer. Auf einer Karte trägt der Rahmen den Aufgabentyp und die Fläche das Fach. Die Sternkarten zeigen nur noch „Farbe = Aufgabentyp“, den Farbnamen in Farbe, den Typ neutral.
 
+## Anleitung
+
+„So geht's“ steht hinter dem Fragezeichen der Startseite und im Bordcomputer (`HowTo`). Zwei Reiter mit je vier Regeln passen ohne Scrollen: **Karten** (Farbe × Multiplikator, Serie, drei Fächer, Revanche) und **Reise** (Ziel, Monde, Module, Zinsen). Jede Regel hat einen Titel, höchstens zwei kurze Sätze und ein kleines Bild. Eine neue Regel ersetzt eine alte oder gehört an die Stelle im Spiel, an der man sie braucht.
+
 ## Shop
 
 Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen untereinander: das Medium, Name, Wirkung und ein kleiner Kaufknopf. Pakete und Gutscheine teilen sich eine Reihe darunter. Auf kurzen Bildschirmen tritt Mira mit ihrem Spruch zurück, der Hinweis entfällt und die Beschreibungen der kleinen Angebote werden ausgeblendet. Weiterfliegen bleibt immer sichtbar.

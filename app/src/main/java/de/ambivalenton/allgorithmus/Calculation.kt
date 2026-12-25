@@ -13,8 +13,6 @@ private fun germanDecimal(text:String):BigDecimal? {
     return text.replace(".","").replace(',','.').toBigDecimalOrNull()
 }
 
-fun parseNumber(text:String):Double?=germanDecimal(text.trim())?.toDouble()?.takeIf { it.isFinite() }
-
 /** Prevent malformed numbers and adjacent operands. A closing bracket is possible only for an open one. */
 internal fun enterFigure(text:String,key:String):String {
     if(key=="⌫")return text.dropLast(1)

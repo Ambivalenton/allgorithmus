@@ -15,7 +15,7 @@ data class Round(
     val results:List<Int> = emptyList(),val spent:Long=0,val feedback:Boolean=false,
     val aid:Boolean=false,val answer:String="",val expired:Boolean=false,val newDay:Boolean=false,val place:String="",val options:Int=4,
     val draft:String="",val selected:List<Int> = emptyList(),val writing:Boolean=false,val record:Boolean=false,
-    val certainty:Int=0,val pending:Int=-1,val budget:Long=0,val elapsed:Long=0,val exam:String="",val moon:Boolean=false,
+    val certainty:Int=0,val pending:Int=-1,val budget:Long=0,val elapsed:Long=0,val exam:String="",
     val extra:Int=0,val label:String="",
     /** Mini games of the quiz ("GAME:level"), each before the question at the same place in [breaks]. */
     val games:List<String> = emptyList(),val breaks:List<Int> = emptyList(),val played:Int=0,val won:Int=0,
@@ -45,7 +45,7 @@ data class Position(val id:String,val pilot:String,val sector:Int,val points:Big
 /** Progress counts more than raw numbers: the ranking sorts by system first and by thrust second. */
 fun ranked(scores:List<Position>,v:Voyage,now:Long):List<Position> {
     if(v.score<=0.0)return scores
-    val entry=Position(v.id,v.pilot.title+" · "+v.mode.title+(if(v.comet>0)" · K${v.comet}" else ""),v.system,thrust(v.score),now)
+    val entry=Position(v.id,v.pilot.title+" · "+v.mode.title,v.system,thrust(v.score),now)
     val existing=scores.firstOrNull { it.id==v.id }
     if(existing!=null && existing.points>=entry.points && existing.sector>=entry.sector)return scores
     return (scores.filterNot {it.id==entry.id}+entry).sortedWith(
@@ -57,10 +57,10 @@ fun thrust(x:Double):BigInteger=java.math.BigDecimal(floor(x.coerceAtLeast(0.0))
     val start:String="",val choices:String="",val numbers:String="",val trouble:String="",val worry:String="")
 /** Progress across runs: unlocks, logbook, records, exam dates and settings. */
 @Serializable data class Meta(
-    val comet:Int=0,val wins:Int=0,val runs:Int=0,val bestSystem:Int=0,
+    val wins:Int=0,val runs:Int=0,val bestSystem:Int=0,
     val modules:Set<String> = emptySet(),val rivals:Set<Int> = emptySet(),val editions:Set<String> = emptySet(),
     val bestIgnition:Double=0.0,val bestNote:String="",val bestStreak:Int=0,val endless:Int=0,
-    val hints:Set<String> = emptySet(),val notice:String="",val ap1:Long=0,val ap2:Long=0,val project:Project=Project(),
+    val hints:Set<String> = emptySet(),val ap1:Long=0,val ap2:Long=0,val project:Project=Project(),
     val daily:Map<Long,Double> = emptyMap(),val certainty:Boolean=false,val speed:Int=1,
     /** The running difficulty of the last endless flight; the next one picks it up. */
     val ease:Double=1.0,
@@ -77,16 +77,16 @@ data class Save(val voyage:Voyage?=null,val round:Round?=null,val high:BigIntege
                 val ranking:List<Position> = emptyList(),val parked:Round?=null,val meta:Meta=Meta())
 
 internal val store=Json { ignoreUnknownKeys=true;encodeDefaults=true }
-// Index 10 held the receipt of the former scoring. It stays empty so older versions can still read the array.
+// Indexes 10 and 24 belonged to former rules. They keep their place, so saved rounds stay readable.
 private fun Round.encode()=JSONArray(listOf(JSONArray(ids),seed,game,JSONArray(typed.toList()),JSONArray(clocks),
     JSONArray(results),spent,feedback,aid,answer,JSONArray(),expired,newDay,place,options,draft,JSONArray(selected),writing,record,
-    certainty,pending,budget,elapsed,exam,moon,extra,label,JSONArray(games),JSONArray(breaks),played,won,
+    certainty,pending,budget,elapsed,exam,false,extra,label,JSONArray(games),JSONArray(breaks),played,won,
     JSONArray(given),JSONArray(times),at))
 private fun JSONArray.round()=Round(getJSONArray(0).strings(),getInt(1),getBoolean(2),getJSONArray(3).ints().toSet(),
     getJSONArray(4).ints(),getJSONArray(5).ints(),getLong(6),getBoolean(7),getBoolean(8),getString(9),
     getBoolean(11),optBoolean(12),optString(13,""),optInt(14,4),
     optString(15,""),optJSONArray(16)?.ints().orEmpty(),optBoolean(17),optBoolean(18),
-    optInt(19,0),optInt(20,-1),optLong(21,0),optLong(22,0),optString(23,""),optBoolean(24),optInt(25,0),optString(26,""),
+    optInt(19,0),optInt(20,-1),optLong(21,0),optLong(22,0),optString(23,""),optInt(25,0),optString(26,""),
     optJSONArray(27)?.strings().orEmpty(),optJSONArray(28)?.ints().orEmpty(),optInt(29,0),optInt(30,0),
     optJSONArray(31)?.strings().orEmpty(),optJSONArray(32)?.let { t->List(t.length()) { t.getLong(it) } }.orEmpty(),optInt(33,0))
 fun Save.json()=JSONObject().put("voyage",voyage?.let { store.encodeToString(Voyage.serializer(),it) })
@@ -94,21 +94,17 @@ fun Save.json()=JSONObject().put("voyage",voyage?.let { store.encodeToString(Voy
     .put("marks",JSONArray(marks.toList())).put("calm",calm).put("look",look.name).put("days",JSONArray(days.toList()))
     .put("ranking",JSONArray(ranking.map {JSONArray(listOf(it.id,it.pilot,it.sector,it.points.toString(),it.at))}))
     .put("meta",store.encodeToString(Meta.serializer(),meta)).toString()
-const val REBUILT="Die Reise wurde neu gebaut. Deine alte Reise ist beendet, Rangliste und Rekord bleiben."
 fun decode(raw:String)=JSONObject(raw).run {
-    val legacy=has("flight") && !isNull("flight")
     val meta=optString("meta","").takeIf { it.isNotBlank() }?.let { runCatching { store.decodeFromString(Meta.serializer(),it) }.getOrNull() } ?: Meta()
     val voyage=optString("voyage","").takeIf { it.isNotBlank() && it!="null" }?.let { runCatching { store.decodeFromString(Voyage.serializer(),it) }.getOrNull() }
     val round=optJSONArray("round")?.round()
-    Save(voyage,if(legacy && round?.game==true)null else round,getString("high").toBigInteger(),
+    Save(voyage,round,getString("high").toBigInteger(),
         getJSONArray("marks").strings().toSet(),getBoolean("calm"),Look.entries.find { it.name==optString("look") } ?: Look.DARK,
         optJSONArray("days")?.let { row->(0 until row.length()).map {row.getLong(it)}.toSet() }.orEmpty(),
         optJSONArray("ranking")?.let { row->List(row.length()){i->row.getJSONArray(i).run {
             Position(getString(0),getString(1),getInt(2),getString(3).toBigInteger(),getLong(4))
-        }}}?.sortedWith(compareByDescending<Position> {it.sector}.thenByDescending {it.points}.thenBy {it.at})
-            ?: if(getString("high").toBigInteger().signum()>0)
-            listOf(Position("legacy","Bisheriger Rekord",0,getString("high").toBigInteger(),0)) else emptyList(),
-        optJSONArray("parked")?.round()?.takeUnless { legacy },if(legacy)meta.copy(notice=REBUILT) else meta)
+        }}}?.sortedWith(compareByDescending<Position> {it.sector}.thenByDescending {it.points}.thenBy {it.at}).orEmpty(),
+        optJSONArray("parked")?.round(),meta)
 }
 
 private fun JSONObject.exhibit():Exhibit {
@@ -151,6 +147,8 @@ private fun catalogue(context:Context):java.io.File? {
             val tmp=context.cacheDir.resolve("course.part")
             context.assets.open("sample.db").use { src->tmp.outputStream().use { src.copyTo(it) } }
             check(tmp.renameTo(db))
+            // The unpacked catalogues of earlier versions would otherwise stay on the phone for ever.
+            context.cacheDir.listFiles { f->f.name.startsWith("course-") && f.name!=db.name && !f.name.startsWith(db.name) }?.forEach { it.delete() }
         }
     }
     return db
@@ -207,16 +205,7 @@ class Ledger(context:Context):SQLiteOpenHelper(context,"allgorithmus.db",null,3)
         if(oldVersion<3)db.execSQL("ALTER TABLE log ADD COLUMN mixup TEXT NOT NULL DEFAULT ''")
     }
     fun read()=readableDatabase.rawQuery("SELECT payload FROM state WHERE k=1",null).use {
-        if(!it.moveToFirst())return@use Save()
-        val raw=it.getString(0)
-        val saved=decode(raw)
-        if(JSONObject(raw).has("days"))saved else {
-            // Previous logs do not distinguish skips from errors. Credit days with scored work.
-            val dates=readableDatabase.rawQuery("SELECT DISTINCT date(at / 1000, 'unixepoch','localtime') FROM log WHERE points>0",null).use { rows->
-                buildSet { while(rows.moveToNext())if(!rows.isNull(0))add(java.time.LocalDate.parse(rows.getString(0)).toEpochDay()) }
-            }
-            saved.copy(days=dates)
-        }
+        if(it.moveToFirst())decode(it.getString(0)) else Save()
     }
     /** The complete answer log in order. The column prediction belonged to a former model and is no longer read. */
     fun log(limit:Int=250_000)=readableDatabase.rawQuery(
