@@ -553,8 +553,8 @@ private fun DrawScope.crewSuit(pilot:Pilot,wave:Float,pose:Pose?=null) {
     drawRoundRect(suits[pilot.ordinal],Offset(29f,56f),Size(42f,29f),CornerRadius(13f))
     drawArc(artInk.copy(.16f),13f,154f,false,Offset(30f,58f),Size(40f,26f),style=roundStroke(2f))
     block(32f,68f,2.3f,7f,1.1f,Color.White.copy(.53f))
-    block(33f,73.4f,34f,6.5f,3.2f,artMilk)
-    block(35f,75.4f,30f,2.4f,1.2f,artLoft)
+    block(33f,73.4f,34f,6.5f,3.2f,artLoft)
+    block(35f,75.4f,30f,2.4f,1.2f,tint)
     insignia(pilot,Offset(50f,76.8f),7.1f)
 }
 
