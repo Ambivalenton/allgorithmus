@@ -55,6 +55,16 @@ class StageTest {
         }
     }
 
+    /** Close up: asleep, half awake and awake. The works stays clear of the rows where the points stand. */
+    @Test fun sunsWakeUpInThreeSteps() {
+        show("Sonnen-Nah") {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                for((row,id) in listOf(9,18,3,24).withIndex())for((col,wake) in listOf(0f,.6f,1f).withIndex())
+                    sunny(Offset(size.width*(col+.5f)/3,size.height*(row+.5f)/4),size.width*.112f,id,wake,if(col==2)1f else 0f,4f+3*row,1f+id,Vessel())
+            }
+        }
+    }
+
     /** Every pilot has a number of their own; the sheet shows each in the middle of it, and the shared turns below. */
     @Test fun actsOfTheCrew() {
         fun actor(act:Act,p:Float,g:Gesture,mood:Mood?=null,sit:Float=0f,fade:Float=0f,shut:Boolean=false,turn:Float=0f)=Actor().also { a->

@@ -70,25 +70,36 @@ fun DrawScope.hole(o:Offset,r:Float,t:Float,alpha:Float=1f,face:Boolean=true,ope
     drawCircle(Brush.radialGradient(listOf(warm.copy(.22f*alpha),Color(0xff7b5cff).copy(.08f*alpha),Color.Transparent),o,r*5f),r*5f,o)
     val rx=r*3.3f
     val ry=rx*VIEW*.62f
+    val fine=r>12.dp.toPx()
+    // Thin rings of glowing gas, the inner ones hotter and faster. What comes towards us shines brighter.
     fun disk(back:Boolean) {
-        for(k in 0 until 5) {
-            val s=1f-k*.13f
+        val n=if(fine)13 else 5
+        for(k in 0 until n) {
+            val q=k/(n-1f)
+            val s=1f-.54f*q
             val box=Size(2*rx*s,2*ry*s)
             val corner=o-Offset(box.width/2,box.height/2)
-            val brush=Brush.horizontalGradient(listOf(hot.copy((.95f-k*.12f)*alpha),warm.copy((.65f-k*.1f)*alpha),warm.copy(.25f*alpha)),
-                o.x-rx,o.x+rx)
-            drawArc(brush,if(back)180f else 0f,180f,false,corner,box,style=Stroke(r*(.34f-k*.04f)))
+            val on=alpha*(.34f+.62f*q)*(.80f+.20f*sin(k*2.4f+t*.5f))
+            val gas=lerp(lerp(Color(0xffff5f3a),warm,min(1f,q*1.8f)),hot,q)
+            val brush=Brush.horizontalGradient(listOf(lerp(gas,Color.White,.35f).copy(on),gas.copy(on*.74f),gas.copy(on*.26f)),o.x-rx*s,o.x+rx*s)
+            drawArc(brush,if(back)180f else 0f,180f,false,corner,box,style=Stroke(r*(if(fine).125f else .30f)*(1f-.35f*q)))
+            // Clumps race round with the gas and are drawn out by it.
+            if(fine && k%2==1) {
+                val at=(-t*(16f+34f*q)+k*71f).mod(360f)
+                val from=if(back)max(at,180f) else at
+                val to=if(back)min(at+46f,360f) else min(at+46f,180f)
+                if(to>from)drawArc(Color.White.copy(.42f*alpha),from,to-from,false,corner,box,style=Stroke(r*.035f,cap=StrokeCap.Round))
+            }
         }
-        val box=Size(2*rx*.84f,2*ry*.84f)
-        drawArc(Color.White.copy(.35f*alpha),if(back)180f else 0f,180f,false,o-Offset(box.width/2,box.height/2),box,
-            style=Stroke(r*.07f,pathEffect=PathEffect.dashPathEffect(floatArrayOf(r*.5f,r*.9f),-t*r*.8f)))
     }
     disk(true)
     // Lensed image of the far side, bent over the top of the shadow.
     drawArc(Brush.horizontalGradient(listOf(hot.copy(.9f*alpha),warm.copy(.5f*alpha)),o.x-r*1.5f,o.x+r*1.5f),
         195f,150f,false,o-Offset(r*1.5f,r*1.42f),Size(r*3f,r*2.84f),style=Stroke(r*.26f,cap=StrokeCap.Round))
     drawCircle(Color.Black,r,o,alpha)
-    drawCircle(hot.copy(.9f*alpha),r*1.04f,o,style=Stroke(r*.09f))
+    // Light that has gone once round the shadow.
+    if(fine)drawCircle(warm.copy(.30f*alpha),r*1.08f,o,style=Stroke(r*.22f))
+    drawCircle(hot.copy(.95f*alpha),r*1.04f,o,style=Stroke(r*.07f))
     // Even here an Allgorithmus sleeps. Its eyes open with its colours.
     if(face)for(side in listOf(-1f,1f)) {
         val e=o+Offset(side*r*.36f,-r*.02f)

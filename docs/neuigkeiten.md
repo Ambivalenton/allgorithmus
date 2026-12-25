@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.13
+
+- **Neues Intro:** Die Geschichte beginnt jetzt mit einem Flug über eine leuchtende Spiralgalaxie, mitten hinein in ihre Sonne. Planeten schicken ihre Fragen dorthin und bekommen Farbe zurück, bis alles stehen bleibt. Der letzte Tropfen zerspringt in viele kleine, und jeder Held färbt ein Stück der eigenen kleinen Welt, bevor alle starten.
+- **Lebendige Sonnen:** Jeder Allgorithmus wohnt jetzt in einem flüssigen Fenster mit eigenem Nebel. Um ihn läuft sein Programm, und der Schritt, der gerade dran ist, leuchtet auf. In schlafenden Sonnen glimmt es unter der Asche, aus wachen steigen Bögen aus Plasma.
+- **Schwarzes Loch:** Glühendes Gas kreist in feinen Ringen um die Singularität, innen heißer und schneller als außen.
+
 ## 1.2.0.11
 
 - Luna trägt jetzt ihr eigenes Fellmuster unter dem Helm. Sie hat goldgrüne Augen, lange Ohrpinsel, eine helle und eine dunkle Schnauzenhälfte, einen weißen Brustkragen und einen buschigen Schwanz.

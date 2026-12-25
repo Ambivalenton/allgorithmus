@@ -690,7 +690,7 @@ private fun DrawScope.farSun(v:Voyage,f:Fight,works:Clockwork,t:Float,o:Offset,r
 private fun DrawScope.starStage(v:Voyage,rival:Int,a:Actor,mood:Mood,t:Float,o:Offset,r:Float,shield:Boolean,f:Filling,vessel:Vessel,colors:List<Color>,works:Clockwork) {
     val u=1.dp.toPx()
     val rr=r*(1f+.05f*sin(PI.toFloat()*f.bloom.value.coerceIn(0f,1f))*(1f-f.bloom.value))
-    sunAt(v,rival,o,rr,t,f,vessel,colors,works,.42f)
+    sunAt(v,rival,o,rr,t,f,vessel,colors,works,.47f)
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.62f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.42f+sin(t*.53f+1f)*r*.05f,figure*.62f))
     afloat(v,a,mood,t,shield,Offset(min(o.x+r*1.48f,size.width-20*u),o.y-r*.72f),centre,figure)
@@ -821,7 +821,7 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,shield:Boolean,r
         }
         planets(false)
         if(nova)giant(c,s*.9f,t,core=false)
-        sunAt(v,rival,c,ball,t,filling,vessel,colors,works,.62f)
+        sunAt(v,rival,c,ball,t,filling,vessel,colors,works,.47f)
         planets(true)
         score(c,ball,true)
         val figure=s*.72f

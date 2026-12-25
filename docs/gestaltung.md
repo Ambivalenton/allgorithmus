@@ -156,8 +156,10 @@ Kleine Überraschungen (`Eggs.kt`), die davon abhängen, wie jemand spielt. Alle
 
 ## Sonnen
 
-In der Mitte jeder Sonne sitzt ihr Allgorithmus (`Suns.kt`): ein Zahnrad mit Visier, darum ein Ablaufplan aus Start, Schritt, Entscheidung und Eingabe, durch den Lichtpunkte laufen. Zahnkranz, Gesicht, Zeichen und ein Stück, das zum Namen passt (Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake), unterscheiden die 31. Keine schaut böse.
-- **Schlafend:** alles grau, das Werk steht, die Augen sind zu.
+In der Mitte jeder Sonne sitzt ihr Allgorithmus (`Suns.kt`): ein Zahnrad mit Visier in einem flüssigen Fenster ins All, gebaut wie die Knöpfe der App (`nebulaOf` aus der Farbe des Berufs). Am Rand läuft sein Programm aus Start, Schritt, Entscheidung und Eingabe, und der Schritt, der gerade ausgeführt wird, leuchtet auf. Licht kommt von links oben, auch auf Hut und Zahnkranz. Zahnkranz, Gesicht, Zeichen und ein Stück, das zum Namen passt (Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake), unterscheiden die 31. Keine schaut böse.
+- **Platz für Zahlen:** Mit Punkten auf der Sonne ist das Werk höchstens .47 ihres Radius groß, sonst stößt es an Punkte und Ziel.
+- **Schlafend:** grau, das Werk steht, die Augen sind zu. Unter der Asche glimmen blasse Adern (`Ground.EMBER`) und atmen mit.
+- **Plasmabögen (`arches`):** steigen aus der wachenden Sonne auf und sinken zurück. Anzahl, Breite und Farben hängen von der Sonne ab. Das Bild dazu wird einmal gemalt (`Ground.ARCH`) und nur gefärbt, gedreht und gestreckt.
 - **Unterwegs (`Voyage.wake`):** Mit jeder richtigen Antwort auf den Planeten läuft das Werk etwas schneller, und die Sonne bekommt vom ersten Planeten an blasse Pastellfarben. Auf dem Planeten ist sie klein in der Ferne zu sehen.
 - **Der letzte Schub:** An der Sonne steigen kräftige Farben wie auf einem Planeten.
 - **Das Finale (`Dawn.kt`):** Ist sie voll, fährt der Blick in einer einzigen Bewegung zurück, bis das ganze System zu sehen ist. Der Allgorithmus öffnet die Augen, die Sonne strahlt, und ihr Licht läuft als Ring nach außen. Jeder Planet leuchtet auf, wenn es ihn erreicht, mit einem spürbaren Tick. Ein Tipp überspringt, mit **Bewegung reduzieren** entfällt es.
