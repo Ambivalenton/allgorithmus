@@ -61,10 +61,6 @@ private val RocketSpill=88.dp
             Knob(22,"So geht's"){guide=true}
             Knob(17,"Bordcomputer"){vm.profilePage=0;lab()}
         }
-        if(meta.notice.isNotBlank())Tile(tint=Honey.copy(.12f)) {
-            Copy(meta.notice,Milk)
-            TextButton({vm.dismissNotice()}){Text("Verstanden")}
-        }
         Box(Modifier.fillMaxWidth().weight(1f).heightIn(min=140.dp)) {
             // The chosen pilot's rocket from close by; it reaches down behind the description and fades out there.
             AnimatedContent(pilot,transitionSpec={

@@ -171,8 +171,6 @@ class Brain private constructor(
         skills.mapValuesTo(hashMapOf()){it.value.copy()},families.mapValuesTo(hashMapOf()){it.value.copy()},
         forms.copyOf(),mixer.copyOf(),updates,keep.copy())
 
-    val familyCount get()=traces.size
-    val observations get()=updates
     /** How long this learner keeps things compared with the average, and the number of answers behind it. */
     val hold get()=keep.factor
     val holdEvidence get()=keep.n

@@ -120,6 +120,7 @@ private fun soft(x:Float,low:Float,high:Float)=if(x<0f)low*tanh(x/low) else high
     val fill=GlassFill
     val shell=remember { Path() }
     val drop=remember { Path() }
+    val gas=remember { Gas() }
     val points=remember { FloatArray(2*112) }
     Box(modifier.padding(start=14.dp,end=14.dp,bottom=12.dp).widthIn(max=346.dp).fillMaxWidth()) {
         Canvas(Modifier.matchParentSize()) {
@@ -163,7 +164,7 @@ private fun soft(x:Float,low:Float,high:Float)=if(x<0f)low*tanh(x/low) else high
                         p[2*i+1]=size.height/2+(p[2*i+1]-size.height/2)*(1-thin*(1-way*nx))
                     }
                 }
-                fluidBody(drop,Sky,t,.95f,0f,7,null,core=true,glow=false)
+                fluidBody(drop,Sky,t,.95f,0f,7,null,core=true,glow=false,gas=gas)
             }
             feastDock(Feasts.now,.5.dp.toPx(),light)
             if(Eggs.signs.thorough)snail(.5.dp.toPx(),clock.value)

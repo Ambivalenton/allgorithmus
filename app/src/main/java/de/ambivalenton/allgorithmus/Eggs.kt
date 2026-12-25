@@ -271,7 +271,6 @@ internal fun DrawScope.satellites(count:Int,o:Offset,t:Float,front:Boolean) {
 /** The outline of a rocket. Every day of learning adds one star to it. */
 private val figure=listOf(Offset(.50f,0f),Offset(.68f,.20f),Offset(.70f,.55f),Offset(.94f,.76f),Offset(.90f,.96f),Offset(.66f,.82f),
     Offset(.50f,.90f),Offset(.34f,.82f),Offset(.10f,.96f),Offset(.06f,.76f),Offset(.30f,.55f),Offset(.32f,.20f))
-internal val CONSTELLATION=figure.size
 internal fun DrawScope.constellation(days:Int,color:Color,t:Float) {
     // One or two stars are just stars.
     if(days<3)return

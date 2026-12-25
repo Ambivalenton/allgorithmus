@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
@@ -108,21 +109,15 @@ internal fun Body.orbitTint(index:Int):Color {
         val light=Offset(-.62f,-.78f)
         // Orbits: faint ellipses, the chosen moon's in gold, a visited moon's dotted.
         paths.forEachIndexed { k,p->
-            val path=Path().apply {
-                for(i in 0..64) {
-                    val a=i*TAU/64
-                    val x=cos(a)*reachOf(k)*r
-                    val y=sin(a)*reachOf(k)*r*FLAT
-                    val px=c.x+x*cos(p.tilt)-y*sin(p.tilt)
-                    val py=c.y+x*sin(p.tilt)+y*cos(p.tilt)
-                    if(i==0)moveTo(px,py) else lineTo(px,py)
+            val wide=reachOf(k)*r
+            val corner=c-Offset(wide,wide*FLAT)
+            val oval=Size(wide*2,wide*FLAT*2)
+            rotate(p.tilt*360f/TAU,c) {
+                when {
+                    k==chosen->drawOval(gold.copy(.7f),corner,oval,style=Stroke(1.3.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(),5.dp.toPx()),-time*4.dp.toPx())))
+                    k==o.moon->drawOval(haze.copy(.2f),corner,oval,style=Stroke(1.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(),6.dp.toPx()))))
+                    else->drawOval(milk.copy(.16f),corner,oval,style=Stroke(1.dp.toPx()))
                 }
-                close()
-            }
-            when {
-                k==chosen->drawPath(path,gold.copy(.7f),style=Stroke(1.3.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(),5.dp.toPx()),-time*4.dp.toPx())))
-                k==o.moon->drawPath(path,haze.copy(.2f),style=Stroke(1.dp.toPx(),pathEffect=PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(),6.dp.toPx()))))
-                else->drawPath(path,milk.copy(.16f),style=Stroke(1.dp.toPx()))
             }
         }
         val spots=paths.mapIndexed { k,p->
@@ -346,10 +341,6 @@ internal fun Voyage.moonPlay(lex:List<Entry>,book:Wordbook):Play? {
     if(!spec.game.ready(lex,book))return null
     return deal(spec,lex,orbiting?.subject,moonSeed,book)
 }
-/** The order of the meanings on the right side of the docking game. */
-internal fun dockOrder(items:List<Entry>)=items.indices.shuffled(Random(items.hashCode()))
-/** The face-down cards of the pairs game: card c is the term of pair c/2 when even, its meaning when odd. */
-internal fun pairDeck(items:List<Entry>,seed:Int)=(0 until items.size*2).shuffled(Random(seed))
 /** The shuffled letters of a forge word, never in the right order already. */
 internal fun forgeLetters(term:String,seed:Int):List<Char> {
     val chars=term.map { it.uppercaseChar() }

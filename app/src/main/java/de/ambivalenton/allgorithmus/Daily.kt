@@ -127,25 +127,22 @@ class LearningReminder:BroadcastReceiver() {
     return today
 }
 
-@Composable fun DailyBadge(s:Save,celebrate:Boolean=false,open:(()->Unit)?=null) {
+@Composable private fun DailyBadge(s:Save) {
     val today=rememberToday()
     val run=remember(s.days,today){streak(s.days,today)}
     val color=Chain
     val phase by drift(3900)
     val calm=LocalCalm.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(color.copy(.105f))
-        .then(if(open!=null)Modifier.clickable {open()} else Modifier).padding(horizontal=13.dp,vertical=10.dp),
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(color.copy(.105f)).padding(horizontal=13.dp,vertical=10.dp),
         horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
         Glyph(G.SERIES,color,Modifier.size(28.dp).graphicsLayer {
             if(!calm){rotationZ=12f*kotlin.math.sin(phase*6.28f);scaleX=1f+.09f*kotlin.math.cos(phase*6.28f);scaleY=scaleX}
         })
         Column(Modifier.weight(1f)) {
             Title(when {run.current==0->"Dein erster Lerntag";run.current==1->"1 Lerntag";else->"${run.current} Tage in Folge"},17,color)
-            Copy(when {celebrate->"Heute geschafft!";run.today->"Heute geschafft";else->"Heute eine Aufgabe lösen"},size=12)
+            Copy(if(run.today)"Heute geschafft" else "Heute eine Aufgabe lösen",size=12)
         }
-        if(open!=null)Glyph(3,color)
-        else if(celebrate)Label("+1",color)
-        else Label("Bestwert ${run.best}",Haze)
+        Label("Bestwert ${run.best}",Haze)
     }
 }
 

@@ -102,6 +102,10 @@ Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt
 
 Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb = Lücke, Violett = Mehrfachwahl, Orange = Rechnen, Grün = Getippt, Rot = Freitext, Türkis = Wahr oder falsch, Pink = Fragenhagel. Sie sind voller als die 13 Pastelltöne der Fächer. Auf einer Karte trägt der Rahmen den Aufgabentyp und die Fläche das Fach. Die Sternkarten zeigen nur noch „Farbe = Aufgabentyp“, den Farbnamen in Farbe, den Typ neutral.
 
+## Anleitung
+
+„So geht's“ steht hinter dem Fragezeichen der Startseite und im Bordcomputer (`HowTo`). Zwei Reiter mit je vier Regeln passen ohne Scrollen: **Karten** (Farbe × Multiplikator, Serie, drei Fächer, Revanche) und **Reise** (Ziel, Monde, Module, Zinsen). Jede Regel hat einen Titel, höchstens zwei kurze Sätze und ein kleines Bild. Eine neue Regel ersetzt eine alte oder gehört an die Stelle im Spiel, an der man sie braucht.
+
 ## Shop
 
 Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen untereinander: das Medium, Name, Wirkung und ein kleiner Kaufknopf. Pakete und Gutscheine teilen sich eine Reihe darunter. Auf kurzen Bildschirmen tritt Mira mit ihrem Spruch zurück, der Hinweis entfällt und die Beschreibungen der kleinen Angebote werden ausgeblendet. Weiterfliegen bleibt immer sichtbar.
@@ -156,15 +160,19 @@ Kleine Überraschungen (`Eggs.kt`), die davon abhängen, wie jemand spielt. Alle
 
 ## Sonnen
 
-In der Mitte jeder Sonne sitzt ihr Allgorithmus (`Suns.kt`): ein Zahnrad mit Visier, darum ein Ablaufplan aus Start, Schritt, Entscheidung und Eingabe, durch den Lichtpunkte laufen. Zahnkranz, Gesicht, Zeichen und ein Stück, das zum Namen passt (Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake), unterscheiden die 31. Keine schaut böse.
-- **Schlafend:** alles grau, das Werk steht, die Augen sind zu.
+In der Mitte jeder Sonne sitzt ihr Allgorithmus (`Suns.kt`): ein Zahnrad mit Visier in einem flüssigen Fenster ins All, gebaut wie die Knöpfe der App (`nebulaOf` aus der Farbe des Berufs). Am Rand läuft sein Programm aus Start, Schritt, Entscheidung und Eingabe, und der Schritt, der gerade ausgeführt wird, leuchtet auf. Licht kommt von links oben, auch auf Hut und Zahnkranz. Zahnkranz, Gesicht, Zeichen und ein Stück, das zum Namen passt (Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake), unterscheiden die 31. Keine schaut böse.
+- **Platz für Zahlen:** Mit Punkten auf der Sonne ist das Werk höchstens .47 ihres Radius groß, sonst stößt es an Punkte und Ziel.
+- **Schlafend:** grau, das Werk steht, die Augen sind zu. Unter der Asche glimmen blasse Adern (`Ground.EMBER`) und atmen mit.
+- **Plasmabögen (`arches`):** steigen aus der wachenden Sonne auf und sinken zurück. Anzahl, Breite und Farben hängen von der Sonne ab. Das Bild dazu wird einmal gemalt (`Ground.ARCH`) und nur gefärbt, gedreht und gestreckt.
 - **Unterwegs (`Voyage.wake`):** Mit jeder richtigen Antwort auf den Planeten läuft das Werk etwas schneller, und die Sonne bekommt vom ersten Planeten an blasse Pastellfarben. Auf dem Planeten ist sie klein in der Ferne zu sehen.
 - **Der letzte Schub:** An der Sonne steigen kräftige Farben wie auf einem Planeten.
 - **Das Finale (`Dawn.kt`):** Ist sie voll, fährt der Blick in einer einzigen Bewegung zurück, bis das ganze System zu sehen ist. Der Allgorithmus öffnet die Augen, die Sonne strahlt, und ihr Licht läuft als Ring nach außen. Jeder Planet leuchtet auf, wenn es ihn erreicht, mit einem spürbaren Tick. Ein Tipp überspringt, mit **Bewegung reduzieren** entfällt es.
 
 ## Raketen
 
-Jede Figur hat ihre eigene Rakete (`Rockets.kt`), mit eigener Form, eigenen Flossen, eigenem Fensterrahmen und eigenen Zeichen, nicht nur eigener Farbe. Dieselbe Zeichnung dient klein im Spiel (Sternenkarte, Umlaufbahn, Mond, Kampfbühne) und groß auf der Startseite (`Porthole.kt`). Nur die Nahansicht zeigt Nähte mit Nieten, Kratzer, abgeplatzten Lack, Dellen und einen langsam wandernden Glanz. Licht kommt immer von links oben. Auf der Startseite ist nur ein Stück der Rakete zu sehen: Die Nase verjüngt sich oben, ohne dass die Spitze erscheint, unten blendet der Rumpf hinter der Beschreibung aus und ist bei den Figurenknöpfen verschwunden. Die Figuren im Fenster behalten ihr Aussehen; nur Haltung und Mimik wechseln.
+Jede Figur hat ihre eigene Rakete (`Rockets.kt`), mit eigener Form, eigenen Flossen, eigenem Fensterrahmen und eigenen Zeichen, nicht nur eigener Farbe. Dieselbe Zeichnung dient klein im Spiel (Sternenkarte, Umlaufbahn, Mond, Kampfbühne) und groß auf der Startseite (`Porthole.kt`). Nur die Nahansicht zeigt Nähte mit Nieten, Kratzer, abgeplatzten Lack, Dellen und einen langsam wandernden Glanz. Licht kommt immer von links oben. Auf der Startseite ist nur ein Stück der Rakete zu sehen: Die Nase verjüngt sich oben, ohne dass die Spitze erscheint, unten blendet der Rumpf hinter der Beschreibung aus und ist bei den Figurenknöpfen verschwunden. Die Figuren im Fenster behalten ihr Aussehen; nur Haltung und Mimik wechseln. Auf die beschlagene Scheibe malen sie einen Smiley, nie einen Stern, sichtbar von Hand (wacklige Linie, Enden treffen sich nicht, jede Figur etwas anders), und rücken dafür zur Seite, damit nichts über ihrem Gesicht liegt.
+
+**Lunas Gesicht (`Luna.kt`):** runde Pupillen, weiche Fellflecken, der Mund immer auf heller Schnauze. Geschlossene Augen sind Bögen: nach oben bei Freude, nach unten beim Blinzeln, Gähnen und Dösen. Ihre Augen nie flach zusammendrücken, sonst bleiben leuchtende Schlitze, die unheimlich wirken (`FaceTest`).
 
 ## Blasen
 

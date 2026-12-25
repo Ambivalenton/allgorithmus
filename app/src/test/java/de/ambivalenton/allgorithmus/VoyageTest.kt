@@ -30,8 +30,8 @@ class VoyageTest {
         val showers=Subject.entries.map { shower(it.title) }
     }
 
-    private fun fresh(pilot:Pilot=Pilot.BIT,mode:Tour=Tour.ENDLESS,comet:Int=0,seed:Int=5)=
-        voyage(seed,pilot,mode,comet,emptySet(),0L,"test").copy(modules=emptyList())
+    private fun fresh(pilot:Pilot=Pilot.BIT,mode:Tour=Tour.ENDLESS,seed:Int=5)=
+        voyage(seed,pilot,mode,emptySet(),0L,"test").copy(modules=emptyList())
     /** A fight with exactly the given cards in hand. */
     private fun table(v:Voyage,vararg cards:Card,turns:Int=4,target:Double=1e12,rules:List<Rule> = emptyList(),rival:Int=-1):Voyage {
         val f=Fight(Stop.SMALL,target,turns,turns,3,cards.toList(),emptyList(),rival=rival,rules=rules)
@@ -67,7 +67,7 @@ class VoyageTest {
         val mind=Mind(bank,emptyList())
         var fights=0
         for(seed in 1..25)for(system in listOf(1,2,3,5,8,12)) {
-            var v=voyage(seed,Pilot.BIT,Tour.ENDLESS,0,emptySet(),0L,"reach").copy(modules=emptyList(),system=system,ease=1.5)
+            var v=voyage(seed,Pilot.BIT,Tour.ENDLESS,emptySet(),0L,"reach").copy(modules=emptyList(),system=system,ease=1.5)
             v=v.enter(mind,0L)
             val f0=v.fight!!
             if(Rule.COMMISSION in f0.rules || Rule.SINGULARITY in f0.rules || Rule.AUDIT in f0.rules)continue
@@ -94,7 +94,7 @@ class VoyageTest {
 
     /** A newcomer's first landing: four new level-1 choice cards reach the goal, and one mistake still wins. */
     @Test fun firstLandingForgivesOneMistake() {
-        val start=voyage(11,Pilot.BIT,Tour.ENDLESS,0,emptySet(),0L,"test").copy(modules=emptyList())
+        val start=voyage(11,Pilot.BIT,Tour.ENDLESS,emptySet(),0L,"test").copy(modules=emptyList())
         val target=start.target(1,0,start.open.first { it.kind==Stop.SMALL }.index)
         check(target==200.0) { "Ziel $target" }
         val q1=q(Kind.SINGLE,1,1)
@@ -113,7 +113,7 @@ class VoyageTest {
         val mind=Mind(bank,emptyList())
         var fights=0
         for(seed in 1..20)for(system in 1..FORGIVING_SYSTEMS)for(miss in 0..3) {
-            val base=voyage(seed,Pilot.BIT,Tour.ENDLESS,0,emptySet(),0L,"miss").copy(modules=emptyList(),system=system,ease=1.5)
+            val base=voyage(seed,Pilot.BIT,Tour.ENDLESS,emptySet(),0L,"miss").copy(modules=emptyList(),system=system,ease=1.5)
             for(body in base.open) {
                 var v=base.copy(site=body.index).enter(mind,0L)
                 val f0=v.fight!!
@@ -198,7 +198,7 @@ class VoyageTest {
         check(short6(listOf(0x2001,0xdb8,0,0,0,0xff00,0x42,0x8329))=="2001:db8::ff00:42:8329")
         check(short6(listOf(0x2001,0xdb8,0,0,1,0,0,1))=="2001:db8::1:0:0:1")
         check(short6(listOf(0x2001,0xdb8,1,0,1,0,2,1))=="2001:db8:1:0:1:0:2:1")
-        check(parseNumber("1.234,5")==1234.5 && num(1234.5)=="1.234,5" && num(7.0)=="7")
+        check(num(1234.5)=="1.234,5" && num(7.0)=="7")
         check(byteText(183)=="1011 0111")
     }
     private fun checkAsk(ask:Ask,where:String) {
@@ -237,7 +237,7 @@ class VoyageTest {
 
     @Test fun startingConditionsAndRivalOrder() {
         for(p in Pilot.entries) {
-            val v=voyage(7,p,Tour.ENDLESS,0,emptySet(),0L,"a")
+            val v=voyage(7,p,Tour.ENDLESS,emptySet(),0L,"a")
             check(v.hulls==2 && v.hullsMax==2 && v.funds==4)
             check(v.modules.size==1)
             check(v.tools.size==when(p){Pilot.KERNEL->2;Pilot.PIXEL->1;else->0})
@@ -246,9 +246,8 @@ class VoyageTest {
             // The examination board waits in every fourth system, forever.
             check((1..40).all { (v.rivalAt(it)==COMMISSION_ID)==(it%4==0) })
         }
-        check(voyage(7,Pilot.LUNA,Tour.ENDLESS,8,emptySet(),0L).hulls==1)
         val locked=setOf("taschenrechner","glossar","checkliste","zehnfinger","primaerschluessel","changemanagement","ticketsystem","sla")
-        check(voyage(1,Pilot.LUNA,Tour.ENDLESS,0,locked,0L).modules.single().key=="dailyscrum")
+        check(voyage(1,Pilot.LUNA,Tour.ENDLESS,locked,0L).modules.single().key=="dailyscrum")
         check(rivals.size==30 && rivals.map { it.name }.toSet().size==30 && commission.rule==Rule.COMMISSION)
         check(catalog.map { it.key }.toSet().size==catalog.size && catalog.all { it.effect.isNotBlank() && it.term.isNotBlank() })
     }
@@ -268,14 +267,13 @@ class VoyageTest {
         // Endless, but never out of reach: after system 8 the targets grow polynomially, not exponentially.
         check(baseTarget(9)>baseTarget(8) && baseTarget(9)<baseTarget(8)*1.5)
         check(baseTarget(60)/baseTarget(59)<1.05 && baseTarget(60)<1e7)
-        check(fresh(comet=1).target()>fresh().target())
         check(nice(1234.0)==1200.0 && nice(87.4)==87.0 && nice(150_123.0)==150_000.0)
     }
 
     @Test fun dealingFollowsTheLearnerAndTheRival() {
         val mind=Mind(bank,emptyList())
         for(seed in 0..30) {
-            var v=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"d")
+            var v=voyage(seed,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L,"d")
             for(stop in 0..2) {
                 v=v.copy(stop=stop,phase=Phase.MAP)
                 val dealt=v.enter(mind,0L)
@@ -295,11 +293,11 @@ class VoyageTest {
                 if(Rule.CONTROLLER in f.rules)check(all.all { it.format==Format.NUMBER || it.format==Format.TYPED })
             }
         }
-        val board=voyage(3,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(system=4,stop=2)
+        val board=voyage(3,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(system=4,stop=2)
         val exam=board.enter(mind,0L).fight!!
         check(exam.rules==listOf(Rule.COMMISSION) && exam.hand.size==3 && exam.swaps==0 && exam.turns==3)
         // Later systems deal more open answers.
-        val late=voyage(3,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(system=9,stop=0).enter(mind,0L).fight!!
+        val late=voyage(3,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(system=9,stop=0).enter(mind,0L).fight!!
         check((late.hand+late.draw).count { it.format==Format.FREE }>=3)
     }
 
@@ -309,7 +307,7 @@ class VoyageTest {
         check(v.copy(system=1).clockFor(single)==0 && v.copy(system=2).clockFor(single)==0)
         val clocks=(3..30).map { v.copy(system=it).clockFor(single) }
         check(clocks.zipWithNext().all { (a,b)->b<=a } && clocks.first()>clocks.last() && clocks.all { it>=12 })
-        check(clocks.first()>=single.seconds && fresh(comet=6).copy(system=1).clockFor(single)>0)
+        check(clocks.first()>=single.seconds)
         check((1..20).map { levelAt(it) }.zipWithNext().all { (a,b)->b>=a } && levelAt(1)==1 && levelAt(4)==2 && levelAt(13)==5)
         check((1..20).map { typedFrom(it) }.zipWithNext().all { (a,b)->b<=a } && typedFrom(1)==.8 && typedFrom(12)==0.0)
         check(openCards(1,Pilot.LUNA)==0 && openCards(3,Pilot.LUNA)==1 && openCards(7,Pilot.LUNA)==5 && openCards(1,Pilot.NOVA)==3)
@@ -385,10 +383,6 @@ class VoyageTest {
         val data=at("Datensparsamkeit")
         check(listOf(seal,series,kanban,data).all { it>0 } && seal<series && series<kanban && kanban<data)
         check(steps[seal].times==2.0 && steps[series].times==2.0 && steps[kanban].times==1.0 && steps[data].times==4.0)
-        // Tags show what a step added; a label that already names its factor gets none.
-        check(stepChanges(steps[seal-1],steps[seal]).isEmpty() && stepChanges(steps[series-1],steps[series]).isEmpty())
-        check(stepChanges(steps[kanban-1],steps[kanban])==listOf("+4" to true))
-        check(stepChanges(steps[data-1],steps[data])==listOf("×4" to true))
         // The thrust climbs step by step and lands exactly on the gain.
         val thrust=steps.indices.map { ig.thrustAt(it) }
         check(ig.thrustAt(-1)==0.0 && thrust.last()==ig.gain && thrust.zipWithNext().all { (a,b)->b>=a })
@@ -396,11 +390,6 @@ class VoyageTest {
         // A miss counts nothing.
         val miss=table(v,card(single,Format.CHOICE)).answer(0).fight!!.last!!
         check(miss.steps.indices.all { miss.thrustAt(it)==0.0 })
-        // Energy and mixed module effects get their own tags, a loss shows a minus.
-        check(stepChanges(Step("Auswahl",30.0,1.0,StepKind.BASE),Step("Niveau 2",45.0,1.0,StepKind.BASE))==listOf("+15" to false))
-        check(stepChanges(Step("Auswahl",45.0,1.0,StepKind.BASE),Step("Tipp · Farbe halbiert",22.5,1.0,StepKind.BASE))==listOf("−22,5" to false))
-        check(stepChanges(Step("A",30.0,4.0,StepKind.BASE),Step("Doppelt",80.0,10.5,StepKind.MODULE,times=1.5))==
-            listOf("+50" to false,"+3" to true,"×1,5" to true))
     }
 
     /** The count starts slowly and gathers speed; long cascades stay short enough not to bore. */
@@ -719,7 +708,7 @@ class VoyageTest {
     }
 
     @Test fun shopPacksSignalsAndSelling() {
-        val v=fresh().copy(funds=30,phase=Phase.RESULT,outcome=Outcome(true,Stop.SMALL,emptyList(),0.0,false,false,false,-1,2,1.0,1.0))
+        val v=fresh().copy(funds=30,phase=Phase.RESULT,outcome=Outcome(true,Stop.SMALL,emptyList(),0.0,false,false,false,-1,1.0,1.0))
         val shop=v.proceed().chooseRoute(false)
         val s=shop.shop!!
         check(shop.phase==Phase.SHOP && s.offers.count { it.kind==OfferKind.MODULE }==2 && s.offers.count { it.kind==OfferKind.PACK }==2)
@@ -756,6 +745,51 @@ class VoyageTest {
         val copied=converted.use(2,1,mind,0L)
         check(copied.fight!!.hand.size==2 && copied.fight!!.hand[1].id=="S-variante")
         check(runCatching { table(fresh().copy(tools=listOf(Tool.COPIER)),card(bank[5],Format.CHOICE)).use(0,1,mind,0L) }.isFailure)
+    }
+
+    /** A tool is never used up for nothing: where it could not help, it stays on board. */
+    @Test fun toolsStayOnBoardWhereTheyCannotHelp() {
+        val single=bank.first { it.kind==Kind.SINGLE }
+        val truth=bank.first { it.kind==Kind.TRUTH }
+        val mind=Mind(bank,emptyList())
+        fun use(tool:Tool,c:Card)=runCatching { table(fresh().copy(tools=listOf(tool)),c).use(0,1,mind,0L).fight!!.hand.single() }
+        val plain=card(single,Format.CHOICE)
+        check(use(Tool.CRIB,plain).getOrThrow().aided)
+        for(c in listOf(plain.copy(aided=true),card(truth,Format.TRUTH),plain.copy(format=Format.RUSH)))check(use(Tool.CRIB,c).isFailure) { "$c" }
+        check(use(Tool.LOOKUP,plain).getOrThrow().let { it.peek && it.seal==Seal.NEW })
+        // A seal that is worth more survives the reference book.
+        check(use(Tool.LOOKUP,plain.copy(seal=Seal.REMATCH)).getOrThrow().let { it.peek && it.seal==Seal.REMATCH })
+        check(use(Tool.LOOKUP,plain.copy(peek=true)).isFailure)
+        for(seal in listOf(Seal.FOCUS,Seal.REMATCH))check(use(Tool.STAMP,plain.copy(seal=seal)).isFailure)
+    }
+
+    @Test fun modulesUnderConstructionDoNothingYet() {
+        val single=q(Kind.SINGLE)
+        val built=fresh().copy(modules=owned("ping","ueberstunden","loadbalancer","skonto","backup"))
+        val site=built.copy(modules=built.modules.map { it.copy(idle=2) })
+        check(built.ping && !site.ping && built.turnsFor(emptyList())==5 && site.turnsFor(emptyList())==4)
+        check(built.swapsFor(emptyList())==site.swapsFor(emptyList())+1)
+        // A backup that is not finished cannot catch a defeat and is not used up by one either.
+        fun lose(v:Voyage)=table(v.copy(modules=v.modules.filter { it.key=="backup" }),card(single,Format.CHOICE),turns=1).answer(0)
+        check(lose(built).let { it.hulls==2 && it.outcome!!.backup && it.modules.isEmpty() })
+        check(lose(site).let { it.hulls==1 && !it.outcome!!.backup && it.modules.single().idle==1 })
+        // The subscription brings its slot along at once, or a full ship could not build it.
+        check(fresh().copy(modules=owned("cloudabo").map { it.copy(idle=2) }).slots==7)
+    }
+
+    @Test fun aRematchThatWasNotPlayedComesBack() {
+        val (a,b)=bank.filter { it.kind==Kind.SINGLE }.take(2)
+        val done=table(fresh(),card(a,Format.CHOICE),card(b,Format.CHOICE,2,Seal.REMATCH),target=1.0).answer(100)
+        check(done.phase==Phase.RESULT && done.revenge==listOf(Revenge(b.id,done.fights+0))) { "${done.revenge} ${done.fights}" }
+        val played=table(fresh(),card(a,Format.CHOICE,seal=Seal.REMATCH),card(b,Format.CHOICE,2),target=1.0).answer(100)
+        check(played.revenge.isEmpty())
+    }
+
+    @Test fun anEmptyPileKeepsTheHand() {
+        val v=table(fresh(),card(bank[0],Format.CHOICE),card(bank[1],Format.CHOICE,2))
+        check(runCatching { v.swap(1) }.isFailure)
+        val next=v.copy(fight=v.fight!!.copy(draw=listOf(card(bank[2],Format.CHOICE,3)))).swap(1)
+        check(next.fight!!.hand.map { it.uid }==listOf(3,2) && next.fight!!.swaps==2 && next.fight!!.draw.isEmpty())
     }
 
     @Test fun rankingSortsByProgressThenThrust() {
@@ -795,7 +829,7 @@ class VoyageTest {
      * The policy plays the strongest printed card, buys modules that fit its build, levels its main
      * format with star packs, keeps multipliers on the right and saves for interest.
      */
-    private fun simulate(seed:Int,mode:Tour,skill:Double,comet:Int=0,pilot:Pilot=Pilot.LUNA,cap:Int=40,practice:Int=140,handy:Boolean=false):Run {
+    private fun simulate(seed:Int,mode:Tour,skill:Double,pilot:Pilot=Pilot.LUNA,cap:Int=40,practice:Int=140,handy:Boolean=false):Run {
         val rnd=Random(seed*7919+13)
         var now=40*DAY
         var mind=Mind(bank,emptyList(),showers=showers)
@@ -809,7 +843,7 @@ class VoyageTest {
         val gains=HashMap<Int,MutableList<Double>>()
         val offered=HashSet<String>()
         fun main()=playedFormats.maxByOrNull { it.value }?.key ?: Format.CHOICE
-        var v=voyage(seed,pilot,mode,comet,emptySet(),now,"sim")
+        var v=voyage(seed,pilot,mode,emptySet(),now,"sim")
         var firstWon:Boolean?=null
         var guard=0
         while(!v.over && v.system<=cap && guard++<40000) {
@@ -1011,7 +1045,7 @@ class VoyageTest {
         val m=Owned(9,d.key,counter=if(d.key=="kaizen")0 else grown,bonus=if(d.key=="kaizen")Format.entries.associateWith { grown/2 } else emptyMap())
         val ratios=ArrayList<Double>()
         for((n,mind) in minds.withIndex())for(stop in listOf(0,2))for(slip in listOf(-1,1)) {
-            val v=voyage(70+n,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"w").copy(system=system,stop=stop,modules=plain,funds=14,cards=14*(system-1),streak=2)
+            val v=voyage(70+n,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L,"w").copy(system=system,stop=stop,modules=plain,funds=14,cards=14*(system-1),streak=2)
             val deal=v.enter(mind,40*DAY)
             fun total(modules:List<Owned>):Double {
                 val f=deal.fight!!
@@ -1051,13 +1085,12 @@ class VoyageTest {
         val weak=report("60 %",List(n){ simulate(it,Tour.ENDLESS,.60) })
         val good=report("80 %",List(n){ simulate(1000+it,Tour.ENDLESS,.80) })
         val top=report("95 %",List(n){ simulate(1000+it,Tour.ENDLESS,.95) })
-        val comet=report("95 % · Komet 8",List(n){ simulate(2000+it,Tour.ENDLESS,.95,8) })
         // A newcomer without any practice must not lose the very first landing to a single mistake.
         val fresh=report("80 % · neu",List(n){ simulate(4000+it,Tour.ENDLESS,.80,cap=1,practice=0) })
         val freshWeak=report("60 % · neu",List(n){ simulate(4000+it,Tour.ENDLESS,.60,cap=1,practice=0) })
         check(fresh.firstWon>=.9 && freshWeak.firstWon>=.6) { "Die erste Landung ist für Neue zu schwer" }
-        // Knowledge decides how far a flight goes; the comet stages stay harder.
-        check(weak.mean<good.mean && good.mean<top.mean && comet.mean<top.mean)
+        // Knowledge decides how far a flight goes.
+        check(weak.mean<good.mean && good.mean<top.mean)
         check(weak.mean in 2.5..7.0 && good.mean in 5.0..12.0 && top.mean>=8.0 && top.p90>=12)
         check(weak.board8<good.board8 && good.board8<=top.board8 && top.board8 in .3..0.95)
         // Even this simple policy rarely flies on and on: depth comes from knowledge and a good build.
@@ -1081,7 +1114,7 @@ class VoyageTest {
         val identical=builds.groupingBy { it }.eachCount().values.max()
         // Rivals of the first seven systems (without the examination board) and the skies of the first twelve.
         val seeds=3000 until 3000+n
-        val openings=seeds.map { seed->val v=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"r"); (1..7).filter { it%EXAM_EVERY!=0 }.map { v.rivalAt(it) } }
+        val openings=seeds.map { seed->val v=voyage(seed,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L,"r"); (1..7).filter { it%EXAM_EVERY!=0 }.map { v.rivalAt(it) } }
         val firstRival=openings.map { it.first() }.toSet().size
         var rivalShare=0.0; var rivalPairs=0
         for(i in openings.indices)for(j in i+1 until openings.size){ rivalShare+=(openings[i].toSet() intersect openings[j].toSet()).size/openings[i].size.toDouble(); rivalPairs++ }

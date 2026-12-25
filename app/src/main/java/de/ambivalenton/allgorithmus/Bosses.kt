@@ -287,8 +287,7 @@ internal fun DrawScope.bossProp(look:BossLook,color:Color,phase:Float) {
         Wear.SCHOLAR->{
             drawPath(Path().apply { moveTo(50f,-12f);lineTo(82f,1f);lineTo(50f,14f);lineTo(18f,1f);close() },cloth)
             drawLine(gold,Offset(50f,1f),Offset(76f,5f),1.6f);drawLine(gold,Offset(76f,5f),Offset(76f+sway,17f),2.2f,StrokeCap.Round)
-            for(x in listOf(39f,61f))drawCircle(gold,8.4f,Offset(x,56f),style=Stroke(1.9f))
-            drawLine(gold,Offset(47.4f,55f),Offset(52.6f,55f),1.7f)
+            spectacles()
         }
         Wear.BERET->rotate(-9f,Offset(50f,14f)) {
             drawPath(Path().apply { moveTo(27f,14f);quadraticTo(12f,2f,38f,-5f);quadraticTo(66f,-13f,78f,4f);quadraticTo(80f,13f,69f,14f);close() },dark)
@@ -306,8 +305,19 @@ internal fun DrawScope.bossProp(look:BossLook,color:Color,phase:Float) {
         }
         else->Unit
     }
-    if(look.monocle) {
-        drawCircle(gold,8.8f,Offset(61f,56f),style=Stroke(2.1f))
-        drawPath(Path().apply { moveTo(69.5f,58f);quadraticTo(78f,70f,75f,82f+sway) },gold,style=line(1.3f))
-    }
+    if(look.monocle)monocle(sway)
+}
+/** What sits in front of the visor. [allgorithmus] draws the glass after the rest, so this comes once more on top of it. */
+internal fun DrawScope.bossGlass(look:BossLook,phase:Float) {
+    val sway=sin(phase*2*PI.toFloat())
+    if(look.monocle)monocle(sway)
+    if(look.wear==Wear.SCHOLAR)spectacles()
+}
+private fun DrawScope.spectacles() {
+    for(x in listOf(39f,61f))drawCircle(gold,8.4f,Offset(x,56f),style=Stroke(1.9f))
+    drawLine(gold,Offset(47.4f,55f),Offset(52.6f,55f),1.7f)
+}
+private fun DrawScope.monocle(sway:Float) {
+    drawCircle(gold,8.8f,Offset(61f,56f),style=Stroke(2.1f))
+    drawPath(Path().apply { moveTo(69.5f,58f);quadraticTo(78f,70f,75f,82f+sway) },gold,style=line(1.3f))
 }

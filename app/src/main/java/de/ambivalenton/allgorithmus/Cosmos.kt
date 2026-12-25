@@ -92,7 +92,10 @@ private class Tones(val top:Color,val bottom:Color,val star:Color,val warm:Color
     val c2 by animateColorAsState(mood.clouds[2],spec,label="Nebel 3")
     val glow by animateFloatAsState(mood.glow*t.glow,if(calm)snap() else tween(2200),label="Leuchten")
     // Every cloud swings back and forth on the endless clock: there is no end of a loop that could jump to its start.
+    // They creep so slowly that twenty new pictures a second look the same as a hundred and twenty. In between the
+    // finished sky lies ready as a layer, which leaves the time to whatever moves in front of it.
     val clock=LocalNebula.current
+    val slow by remember(clock) { derivedStateOf { floor(clock.value*20f)/20f } }
     val layers=listOf(Triple(c0,1,.24f),Triple(c1,2,.19f),Triple(c2,3,.13f))
     // All clouds are drawn on one full-screen canvas and only their centres drift. A moved layer would show its own
     // edge as a hard vertical line at the side of the screen; drawn this way, the screen edge is the only edge.
@@ -101,21 +104,24 @@ private class Tones(val top:Color,val bottom:Color,val star:Color,val warm:Color
         val centre=floatArrayOf(.12f+.76f*r.nextFloat(),.08f+.84f*r.nextFloat())
         List(3) { floatArrayOf(centre[0]+(r.nextFloat()-.5f)*.5f,centre[1]+(r.nextFloat()-.5f)*.25f,.38f+.32f*r.nextFloat(),.55f+.9f*r.nextFloat()) }
     } }
-    Spacer(Modifier.fillMaxSize().drawBehind {
+    // One glow per cloud on a disc of radius 1, mixed again only while the light of the sky changes.
+    val glows=remember(c0,c1,c2,glow) { layers.map { (colour,_,strength)->
+        val a=(strength*glow*2.2f).coerceIn(0f,.8f)
+        Brush.radialGradient(listOf(colour.copy(.55f*a),colour.copy(.22f*a),Color.Transparent),Offset.Zero,1f)
+    } }
+    Spacer(Modifier.fillMaxSize().graphicsLayer { compositingStrategy=CompositingStrategy.Offscreen }.drawBehind {
         val w=size.width
         val h=size.height
         for((i,layer) in layers.withIndex()) {
-            val (colour,seed,strength)=layer
-            val p=(clock.value/90f*seed+seed*.31f)*6.2832f
+            val seed=layer.second
+            val p=(slow/90f*seed+seed*.31f)*6.2832f
             val shift=Offset(sin(p)*w*.035f*seed,cos(p*.8f)*h*.02f*seed)
-            // Quieter than before: the sky sets a mood, it is not a light show.
-            val a=(strength*glow*2.2f).coerceIn(0f,.8f)
             for(puff in clouds[i]) {
                 val o=Offset(puff[0]*w,puff[1]*h)+shift
                 val rad=w*puff[2]*(1.12f+.04f*sin(p*1.3f))
                 val stretch=puff[3]
-                withTransform({ scale(stretch,1f/stretch,o) }) {
-                    drawCircle(Brush.radialGradient(listOf(colour.copy(.55f*a),colour.copy(.22f*a),Color.Transparent),o,rad),rad,o)
+                withTransform({ translate(o.x,o.y);scale(rad*stretch,rad/stretch,Offset.Zero) }) {
+                    drawCircle(glows[i],1f,Offset.Zero)
                 }
             }
         }

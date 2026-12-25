@@ -25,6 +25,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule as JRule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -119,7 +121,7 @@ class ColourTest {
         val film=System.getenv("STAGE_FILM")!=null
         ui.mainClock.autoAdvance=false
         for(kind in listOf(Stop.SMALL,Stop.BIG,Stop.ICE,Stop.DWARF,Stop.SUN)) {
-            val v=(1..60).map { voyage(it,Pilot.entries[it%7],Tour.ENDLESS,0,emptySet(),0L,"c$it$kind") }.first { x->kind==Stop.SUN || x.here.bodies.any { it.kind==kind } }
+            val v=(1..60).map { voyage(it,Pilot.entries[it%7],Tour.ENDLESS,emptySet(),0L,"c$it$kind") }.first { x->kind==Stop.SUN || x.here.bodies.any { it.kind==kind } }
             val body=v.here.bodies.firstOrNull { it.kind==kind }
             val fight=mutableStateOf(Fight(kind,200.0,4,4,3,emptyList(),emptyList(),rival=if(body==null)4 else -1,subject=body?.subject?.title ?: "",site=body?.index ?: -1,score=50.0))
             var from=0
@@ -193,8 +195,9 @@ class ColourTest {
         } }
         val folder=File("build/film-prolog").also { it.mkdirs() }
         var n=0
-        fun run(seconds:Float) { repeat((seconds*(if(film)20 else 4)).toInt()) {
-            ui.mainClock.advanceTimeBy(if(film)50 else 250)
+        // Two frames of 16 ms make 31.25 pictures a second, the speed for ffmpeg.
+        fun run(seconds:Float) { repeat((seconds*(if(film)31.25f else 4f)).toInt()) {
+            ui.mainClock.advanceTimeBy(if(film)32 else 250)
             if(film)ui.runOnUiThread { File(folder,"P-%03d.jpg".format(n++)).outputStream().use { picture().compress(Bitmap.CompressFormat.JPEG,86,it) } }
         } }
         run(.5f)
@@ -206,6 +209,13 @@ class ColourTest {
         ui.onNodeWithTag("prologue-start").performClick()
         ui.mainClock.advanceTimeBy(500)
         check(told)
+    }
+
+    /** The music is composed to the picture. Whoever changes a length has to render it again, see tools/filmscore.py. */
+    @Test fun theMusicKnowsTheScenes() {
+        assertEquals(listOf(0f,9f,18f,28.5f,39f,48f),Scene.entries.map { it.begin })
+        val score=File("../tools/filmscore.py").readText()
+        for(s in Scene.entries)assertTrue(s.name,Regex("""\b${s.name}\b""").containsMatchIn(score))
     }
 
     @Test fun theStoryStandsStillOnRequest()=stills("Vorgeschichte",Pilot.LUNA)
@@ -291,13 +301,13 @@ class ColourTest {
     }
 
     private fun flight(site:Int,rival:Int,share:Double,phase:Phase,nova:Boolean=false,look:String=""):Voyage {
-        val v=voyage(5,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L,"farbe$site$rival$share$look")
+        val v=voyage(5,Pilot.VEGA,Tour.ENDLESS,emptySet(),0L,"farbe$site$rival$share$look")
         val body=v.here.bodies.getOrNull(site)
         val stop=body?.kind ?: Stop.SUN
         val won=share>=1.0
         return v.copy(phase=phase,site=site,stop=if(rival>=0)2 else 0,
             fight=Fight(stop,1200.0,3,4,3,emptyList(),emptyList(),rival=rival,subject=body?.subject?.title.orEmpty(),site=site,score=1200*share),
-            outcome=Outcome(won,stop,listOf(Item("Sieg",4),Item("Zinsen",2)).takeIf { won }.orEmpty(),0.0,!won,false,!won,rival,3,1200*share,1200.0,nova=nova))
+            outcome=Outcome(won,stop,listOf(Item("Sieg",4),Item("Zinsen",2)).takeIf { won }.orEmpty(),0.0,!won,false,!won,rival,1200*share,1200.0,nova=nova))
     }
     /** After the fight the world shows what it has won back: all of it, or a part that stays. */
     private fun debrief(name:String,look:Look) {

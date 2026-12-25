@@ -67,7 +67,7 @@ class WordTest {
     }
 
     @Test fun moonsPayWordGamesByPoints() {
-        val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(funds=3,hulls=1)
+        val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(funds=3,hulls=1)
         val v=(0..200).map { base.copy(stop=it) }.first { it.moonHere.game==MoonGame.RACK }.copy(phase=Phase.MOON,moon=Moon.STATION,orbit=null)
         check(v.moonDone(true,12).let { it.funds==15 && it.hulls==1 } && v.moonDone(true).funds==3+WORD_USUAL && v.moonDone(false).funds==3)
         check(v.moonHere.reward(Moon.STATION)=="bis 20 Funken")

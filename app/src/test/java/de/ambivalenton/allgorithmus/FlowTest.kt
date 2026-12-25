@@ -6,6 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -134,7 +137,7 @@ class FlowTest {
     }
     /** Lands at the station moon whose game and level are [game] and [level]; null when it needs the missing catalog. */
     private fun station(game:MoonGame,level:Int,lex:List<Entry>,funds:Int=3):Play? {
-        val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(funds=funds,hulls=1,modules=listOf(Owned(1,"taschenrechner")))
+        val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(funds=funds,hulls=1,modules=listOf(Owned(1,"taschenrechner")))
         val v=(1..9).flatMap { s->(0..90).map { base.copy(system=s,stop=it) } }.first { it.moonHere==MoonSpec(game,level) }
         step { travel(v.copy(phase=Phase.MOON,moon=Moon.FOUND,moons=listOf(Moon.FOUND),orbit=null)) }
         return vm.state.voyage!!.moonPlay(lex,vm.words)
@@ -332,7 +335,7 @@ class FlowTest {
     @Test fun firstStartReflectsBundledCatalog() {
         settle()
         val sample="sample.db" in ui.activity.assets.list("").orEmpty()
-        check(vm.mind.bank.size==if(sample)5736 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
+        check(vm.mind.bank.size==if(sample)6676 else 0){"count=${vm.mind.bank.size} packs=${vm.packs.size}"}
         check(vm.state.voyage==null)
         ui.onNodeWithText(if(sample)"Reise starten" else "Katalog fehlt").assertExists()
         render(if(sample)"Home" else "OhneKatalog")
@@ -642,8 +645,8 @@ class FlowTest {
         step { hint("map") }
         step { hint("orbit") }
         // A planet with three moons: the rocket flies there, the orbit opens, the rocket flies on to a moon.
-        val (seed,index)=(1..400).firstNotNullOf { s->voyage(s,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).open.firstOrNull { it.moons.size==3 }?.let { s to it.index } }
-        val base=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)
+        val (seed,index)=(1..400).firstNotNullOf { s->voyage(s,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).open.firstOrNull { it.moons.size==3 }?.let { s to it.index } }
+        val base=voyage(seed,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L)
         step { travel(base) }
         step { select(index) }
         // The rocket flies the course before the orbit opens.
@@ -685,8 +688,8 @@ class FlowTest {
     fun orbitAndMoonGamesFitNarrowScreens() {
         settle()
         step { hint("orbit") }
-        val (seed,index)=(1..400).firstNotNullOf { s->voyage(s,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).open.firstOrNull { it.moons.size==3 }?.let { s to it.index } }
-        val orbit=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).select(index).approach(index)
+        val (seed,index)=(1..400).firstNotNullOf { s->voyage(s,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).open.firstOrNull { it.moons.size==3 }?.let { s to it.index } }
+        val orbit=voyage(seed,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).select(index).approach(index)
         step { travel(orbit.copy(orbit=Orbit(index,landed=true))) }
         ui.onNodeWithTag("orbit-leave").assertIsDisplayed()
         render("OrbitSchmal")
@@ -731,7 +734,7 @@ class FlowTest {
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
     fun longestTasksFitNarrowScreens() {
         settle()
-        val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(funds=3,hulls=1,modules=listOf(Owned(1,"taschenrechner")))
+        val base=voyage(5,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(funds=3,hulls=1,modules=listOf(Owned(1,"taschenrechner")))
         val visits=(1..12).flatMap { seed->(1..9).flatMap { s->(0..40).map { base.copy(seed=seed,system=s,stop=it,phase=Phase.MOON,moon=Moon.FOUND,moons=listOf(Moon.FOUND),orbit=null) } } }.groupBy { it.moonHere }
         for(game in MoonGame.entries.filter { kinds(it,1).isNotEmpty() })for(level in 1..3) {
             // The first task of the harder levels comes from an easier one, so the second one counts.
@@ -754,13 +757,13 @@ class FlowTest {
         settle()
         step { hint("map") }
         step { hint("suns") }
-        step { travel(voyage(1,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(system=EXAM_EVERY,stop=2)) }
+        step { travel(voyage(1,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(system=EXAM_EVERY,stop=2)) }
         render("Zentrum-PRUEFUNG")
         ui.onNodeWithText("Wecken").assertIsDisplayed()
         for(center in Center.entries) {
             val (seed,system)=(1..600).firstNotNullOf { seed->(3..18).firstOrNull { it%EXAM_EVERY!=0 && starSystem(seed,it).center==center }?.let { seed to it } }
             val sky=starSystem(seed,system)
-            step { travel(voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(system=system,stop=0)) }
+            step { travel(voyage(seed,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(system=system,stop=0)) }
             ui.onNode(hasText("Landen") or hasText("Anfliegen")).assertExists()
             if(sky.bodies.size>1)ui.onNodeWithContentDescription("Nächstes Ziel",substring=true).assertExists()
             render("System-$center")
@@ -809,6 +812,84 @@ class FlowTest {
         check(vm.state.voyage?.phase!=Phase.MAP)
     }
 
+    /** Both pages of the guide are complete without scrolling, also with large type. */
+    private fun guide(name:String,whole:Boolean) {
+        settle()
+        ui.onNodeWithContentDescription("So geht's").performClick()
+        settle()
+        renderSheet("$name-Karten")
+        if(whole)for(rule in listOf("Punkte","Drei Fächer","Revanche"))ui.onAllNodesWithText(rule,substring=true).onLast().assertIsDisplayed()
+        ui.onNode(hasText("Reise") and hasAnyAncestor(hasTestTag("rules"))).performClick()
+        settle()
+        renderSheet("$name-Reise")
+        if(whole)for(rule in listOf("Ziel","Monde","Zinsen"))ui.onAllNodesWithText(rule,substring=true).onLast().assertIsDisplayed()
+    }
+    @Test fun theGuideFitsOnePage()=guide("Anleitung",true)
+    @Test @Config(qualifiers="w411dp-h890dp-port-xxhdpi",fontScale=1.3f) fun theGuideWithLargeFont()=guide("Anleitung-gross",false)
+
+    /** The crib and the reference book show what they promise, also after the screen was closed. */
+    @Test fun cribAndReferenceBookHelpOnTheCard() {
+        settle()
+        val (a,b)=vm.mind.bank.filter { it.kind==Kind.SINGLE && it.options.size==4 && it.exhibit==null && it.dossier==null }.take(2)
+        val fight=Fight(Stop.SMALL,5000.0,4,4,2,listOf(Card(900,a.id,Format.CHOICE),Card(901,b.id,Format.CHOICE)),emptyList())
+        step { travel(voyage(7,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(phase=Phase.FIGHT,fight=fight,nextUid=950,funds=9,tools=listOf(Tool.CRIB,Tool.LOOKUP))) }
+        step { use(0,900) }
+        step { use(0,901) }
+        step { play(900) }
+        check(vm.state.round!!.aid)
+        ui.onNodeWithText("Ausgeschlossen").assertExists()
+        ui.onNodeWithContentDescription("Tipp für 3 Funken").assertDoesNotExist()
+        render("Spickzettel")
+        solve()
+        tap("Zünden")
+        check(vm.state.voyage!!.funds==9 && vm.mind.history.last().aided)
+        tap("Zurück zum Tisch")
+        step { play(901) }
+        ui.onNodeWithTag("peek").assertExists()
+        ui.onNodeWithContentDescription("Tipp für 3 Funken").assertDoesNotExist()
+        render("Nachschlagewerk")
+        solve()
+        tap("Zünden")
+        // Reading first is no proof of knowledge, but it costs no colour.
+        check(vm.mind.history.last().let { it.id==b.id && it.aided } && !vm.state.voyage!!.fight!!.last!!.card.aided)
+        ui.onNodeWithTag("peek").assertDoesNotExist()
+    }
+
+    @Test fun aThirdChoiceReplacesTheOldest() {
+        settle()
+        var picks by mutableStateOf(intArrayOf())
+        val deck=SoundDeck(ui.activity.window.decorView)
+        val q=vm.mind.bank.firstOrNull { it.kind==Kind.MULTI } ?: VoyageTest.bank.first { it.kind==Kind.MULTI }
+        ui.runOnUiThread { ui.activity.setContent { androidx.compose.runtime.CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,true) { ChoiceList(q,listOf(0,1,2,3),picks,emptyList(),1) { picks=it } } } } }
+        settle()
+        for(i in 0..2)tag("option-$i")
+        check(picks.toList()==listOf(1,2)) { picks.toList().toString() }
+        tag("option-2")
+        check(picks.toList()==listOf(1))
+    }
+
+    /** A bookmark, a read hint and a setting made in the same moment all arrive. */
+    @Test fun settingsAreNeverLostWhileSaving() {
+        settle()
+        step { hint("eins");mark("X1");opt(look=Look.OLED);hint("zwei");meta { it.copy(speed=2) } }
+        ui.waitUntil(10000) { !vm.busy && vm.state.meta.speed==2 }
+        check(vm.state.meta.hints.containsAll(listOf("eins","zwei")) && "X1" in vm.state.marks && vm.state.look==Look.OLED)
+        check(vm.ledger.read()==vm.state)
+    }
+
+    /** The daily flight counts for the day it began, and an open card without its flight is put away. */
+    @Test fun dailyResultsAndStrayCards() {
+        settle()
+        val then=java.time.LocalDate.now().minusDays(1)
+        val start=then.atTime(23,50).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        step { travel(voyage(7,Pilot.LUNA,Tour.DAILY,emptySet(),start).copy(score=500.0)) }
+        check(vm.state.meta.daily[then.toEpochDay()]==500.0 && java.time.LocalDate.now().toEpochDay() !in vm.state.meta.daily)
+        val r=Round(listOf(vm.mind.bank.first().id),1,true,emptySet(),listOf(0))
+        vm.ledger.write(vm.state.copy(voyage=null,round=r,parked=r))
+        step { load() }
+        check(vm.state.round==null && vm.state.parked==null)
+    }
+
     @Test fun statementsAndQuickRoundsInTheGame() {
         settle()
         val subject=vm.mind.showers.first { it.subject=="BWL" }
@@ -816,7 +897,7 @@ class FlowTest {
         val number=vm.mind.bank.first { it.kind==Kind.NUMBER }
         val cards=listOf(Card(900,truth.id,Format.TRUTH),Card(901,subject.id,Format.RUSH),Card(902,number.id,Format.NUMBER),Card(903,subject.id,Format.RUSH))
         val fight=Fight(Stop.SMALL,5000.0,4,4,2,cards,emptyList())
-        step { travel(voyage(7,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.FIGHT,fight=fight,nextUid=950)) }
+        step { travel(voyage(7,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(phase=Phase.FIGHT,fight=fight,nextUid=950)) }
         render("Neue-Karten")
         tap("Karte spielen")
         ui.onNodeWithText("Selbst schreiben").assertDoesNotExist()
@@ -848,7 +929,7 @@ class FlowTest {
         val number=vm.mind.bank.first { it.kind==Kind.NUMBER }
         val fight=Fight(Stop.SMALL,5000.0,4,4,2,listOf(Card(901,subject.id,Format.RUSH),Card(902,number.id,Format.NUMBER)),emptyList())
         val modules=listOf(Owned(1,"pufferzeit"),Owned(2,"rekursion"),Owned(3,"kaizen",bonus=mapOf(Format.NUMBER to 12)),Owned(4,"mehrkern"),Owned(5,"ueberstunden"))
-        step { travel(voyage(7,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.FIGHT,fight=fight,nextUid=950,modules=modules)) }
+        step { travel(voyage(7,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L).copy(phase=Phase.FIGHT,fight=fight,nextUid=950,modules=modules)) }
         render("Module-Tisch-gross")
         ui.onNodeWithTag("module-1").performClick()
         settle()
@@ -882,7 +963,7 @@ class FlowTest {
 
     @Test fun workshopChoiceNeedsConfirmationAndKeepsTheSlot() {
         settle()
-        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.SHOP,funds=28,
+        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,emptySet(),0L).copy(phase=Phase.SHOP,funds=28,
             modules=listOf(Owned(1,"vieraugen"),Owned(2,"zweifaktor"),Owned(3,"homeoffice"),Owned(4,"raid1"),Owned(5,"adakern")),
             shop=Shop(listOf(Offer(OfferKind.MODULE,"stichprobe",4),Offer(OfferKind.MODULE,"cache",5),
                 Offer(OfferKind.PACK,"TOOLS",4),Offer(OfferKind.UPGRADE,"CHOICE",9),Offer(OfferKind.UPGRADE,"RANDOM",5))))
@@ -910,7 +991,7 @@ class FlowTest {
 
     @Test fun bubblesGrowOutOfModulesGoodsAndBadges() {
         settle()
-        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L).copy(modules=listOf(Owned(1,"taschenrechner"),Owned(2,"glossar")))
+        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,emptySet(),0L).copy(modules=listOf(Owned(1,"taschenrechner"),Owned(2,"glossar")))
         step { travel(base.copy(phase=Phase.ROUTE,moon=Moon.LAB,moons=listOf(Moon.LAB),funds=12)) }
         tag("route-shop")
         check(vm.state.voyage!!.phase==Phase.SHOP)
@@ -976,7 +1057,7 @@ class FlowTest {
     @Test @Config(fontScale=1.6f)
     fun shopKeysKeepTheirSizeWithLargeFont() {
         settle()
-        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L)
+        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,emptySet(),0L)
         step { travel(base.copy(phase=Phase.ROUTE,moon=Moon.LAB,moons=listOf(Moon.LAB),funds=9)) }
         tag("route-shop")
         check(vm.state.voyage!!.phase==Phase.SHOP)
@@ -992,7 +1073,7 @@ class FlowTest {
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi")
     fun moonRouteOnNarrowScreens() {
         settle()
-        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,0,emptySet(),0L)
+        val base=voyage(7,Pilot.VEGA,Tour.ENDLESS,emptySet(),0L)
         step { travel(base.copy(phase=Phase.ROUTE,moon=Moon.LAB,moons=listOf(Moon.LAB),funds=9)) }
         render("KursSchmal")
         tag("route-moon")
@@ -1248,7 +1329,7 @@ class FlowTest {
 
     @Test fun everyLookOnTheTable() {
         settle()
-        step { travel(voyage(3,Pilot.NOVA,Tour.ENDLESS,2,emptySet(),0L)) }
+        step { travel(voyage(3,Pilot.NOVA,Tour.ENDLESS,emptySet(),0L)) }
         step { enter() }
         for(look in Look.entries) {
             step { opt(look=look) }
@@ -1263,7 +1344,7 @@ class FlowTest {
         settle()
         val icon=ui.activity.getDrawable(R.mipmap.allgorithmus) as android.graphics.drawable.AdaptiveIconDrawable
         check(icon.monochrome!=null)
-        val old=org.json.JSONObject(Save(voyage(4,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L)).json()).apply { remove("look") }
+        val old=org.json.JSONObject(Save(voyage(4,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L)).json()).apply { remove("look") }
         val fallback=decode(old.toString())
         check(fallback.look==Look.DARK && fallback.voyage?.seed==4)
         ui.onNodeWithContentDescription("Bordcomputer").performClick()
@@ -1314,6 +1395,11 @@ class FlowTest {
         settle()
         tap("So geht's")
         renderSheet("Bordcomputer-SoGehts")
+        ui.onNodeWithText("Revanche").assertExists()
+        ui.onNode(hasText("Reise") and hasAnyAncestor(hasTestTag("rules"))).performClick()
+        settle()
+        renderSheet("Bordcomputer-SoGehts-Reise")
+        ui.onNode(hasText("Monde") and hasAnyAncestor(hasTestTag("rules"))).assertExists()
         tap("Optionen")
         ui.onNodeWithTag("give-up").assertIsDisplayed()
         ui.onNodeWithText("Zum Quiz").assertDoesNotExist()
@@ -1372,7 +1458,7 @@ class FlowTest {
 
     @Test fun modulesCascadeAndReplay() {
         settle()
-        val base=voyage(827,Pilot.BIT,Tour.ENDLESS,0,emptySet(),0L).copy(funds=9,nextUid=20,
+        val base=voyage(827,Pilot.BIT,Tour.ENDLESS,emptySet(),0L).copy(funds=9,nextUid=20,
             modules=listOf(Owned(10,"taschenrechner",paid=4),Owned(11,"raid0",paid=10),Owned(12,"kanban",paid=7)))
         step { travel(base) }
         step { enter() }
@@ -1498,12 +1584,12 @@ class FlowTest {
 
     @Test fun finishedRunBooksWinsWithoutStages() {
         settle()
-        val v=voyage(5,Pilot.OTTA,Tour.ENDLESS,0,emptySet(),0L).copy(phase=Phase.OVER,finale=Finale(false,9,1),system=9,stop=1,
+        val v=voyage(5,Pilot.OTTA,Tour.ENDLESS,emptySet(),0L).copy(phase=Phase.OVER,finale=Finale(false,9,1),system=9,stop=1,
             score=123456.0,stats=Stats(right=16,miss=3,unknown=2,won=24,bestStreak=7,bestGain=40000.0,bestNote="Kanban + RAID 0",exams=2))
         step { travel(v) }
         render("Laufbilanz")
         tap("Zur Startseite")
-        check(vm.state.voyage==null && vm.state.meta.wins==1 && vm.state.meta.comet==0)
+        check(vm.state.voyage==null && vm.state.meta.wins==1)
         check(vm.state.meta.bestStreak==7 && vm.state.ranking.first().points==thrust(123456.0))
         render("HangarNachSieg")
     }

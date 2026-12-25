@@ -21,7 +21,7 @@ class BankTest {
         val wins=IntArray(2)
         val seeds=1..240
         for(seed in seeds)for(policy in 0..1) {
-            var v=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"n").enter(mind,10L)
+            var v=voyage(seed,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L,"n").enter(mind,10L)
             while(v.phase==Phase.FIGHT) {
                 val f=v.fight!!
                 val card=if(policy==0)f.hand.first() else f.hand.maxBy { c->v.printed(c,mind.byId.getValue(c.id),0).let { it.first*it.second } }
@@ -55,7 +55,7 @@ class BankTest {
         // Every deck of an ordinary landing brings two quick rounds and at least one statement.
         val mind=Mind(bank,emptyList(),showers=rapid.keys.map(::shower))
         for(seed in 1..30) {
-            val f=voyage(seed,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"n").enter(mind,10L).fight!!
+            val f=voyage(seed,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L,"n").enter(mind,10L).fight!!
             val deck=f.hand+f.draw
             check(deck.count { it.format==Format.RUSH }==2 && deck.any { it.format==Format.TRUTH }){"$seed: ${deck.map { it.format }}"}
         }
@@ -95,7 +95,7 @@ class BankTest {
         check(wrong.isEmpty()){wrong.joinToString()}
         // Every rival deals a full deck from the catalog and favours its own module.
         for(i in 0..29) {
-            val v=voyage(4,Pilot.BIT,Tour.ENDLESS,0,emptySet(),0L,"r").let { it.copy(order=List(30){k->(i+k)%30},stop=2) }
+            val v=voyage(4,Pilot.BIT,Tour.ENDLESS,emptySet(),0L,"r").let { it.copy(order=List(30){k->(i+k)%30},stop=2) }
             check(v.rivalAt(1)==i)
             val f=v.enter(mind,10L).fight!!
             val cards=(f.hand+f.draw).map { mind.byId.getValue(it.id) }
@@ -158,7 +158,7 @@ class BankTest {
         if(bank.isEmpty())return
         val mind=Mind(bank,emptyList())
         for(system in 1..8)for(seed in 0..2) {
-            val base=voyage(seed*977+system,Pilot.LUNA,Tour.ENDLESS,0,emptySet(),0L,"k").copy(system=system)
+            val base=voyage(seed*977+system,Pilot.LUNA,Tour.ENDLESS,emptySet(),0L,"k").copy(system=system)
             for(stop in 0..2) {
                 val v=base.copy(stop=stop)
                 val f=v.enter(mind,0L).fight!!
@@ -171,22 +171,14 @@ class BankTest {
             }
         }
     }
-    @Test fun savesSurviveAndOldFlightsEndPolitely() {
+    @Test fun savesSurvive() {
         val mind=Mind(VoyageTest.bank,emptyList())
-        val v=voyage(11,Pilot.NOVA,Tour.DAILY,0,setOf("ping"),1234L,"run").enter(mind,0L)
+        val v=voyage(11,Pilot.NOVA,Tour.DAILY,setOf("ping"),1234L,"run").enter(mind,0L)
         val r=Round(listOf("S1","S2","S1"),9,false,setOf(0,2),listOf(0,0,0),listOf(0),feedback=true,certainty=3,pending=-1,
             budget=5_400_000,elapsed=1000,exam="AP1 · IT-Arbeitsplatz",extra=1)
-        val meta=Meta(comet=3,wins=2,modules=setOf("ping"),rivals=setOf(1,30),hints=setOf("x"),ap1=20000,project=Project("Titel","Ziel"))
+        val meta=Meta(wins=2,modules=setOf("ping"),rivals=setOf(1,30),hints=setOf("x"),ap1=20000,project=Project("Titel","Ziel"))
         val save=Save(v,r,java.math.BigInteger.TEN,setOf("S3"),true,Look.LIGHT,setOf(1L,2L),emptyList(),null,meta)
         check(decode(save.json())==save)
-        // A save of the former map-based flight: the run ends, records and marks stay.
-        val legacy=org.json.JSONObject(save.copy(voyage=null).json())
-        legacy.put("flight",org.json.JSONArray(listOf(1,2,3)))
-        legacy.put("round",org.json.JSONArray(listOf(org.json.JSONArray(listOf("S1")),1,true,org.json.JSONArray(),org.json.JSONArray(listOf(0)),
-            org.json.JSONArray(),0,false,false,"",org.json.JSONArray(),false)))
-        val rebuilt=decode(legacy.toString())
-        check(rebuilt.voyage==null && rebuilt.round==null && rebuilt.meta.notice==REBUILT && rebuilt.marks==setOf("S3"))
-        check(rebuilt.high==java.math.BigInteger.TEN && rebuilt.meta.comet==3)
     }
 
 }

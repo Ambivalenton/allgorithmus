@@ -91,8 +91,9 @@ private class Noise(seed:Int) {
 
 private fun soft(x:Float,a:Float,b:Float):Float { val k=((x-a)/(b-a)).coerceIn(0f,1f);return k*k*(3-2*k) }
 
-/** What a map shows. A sun has two: the ash it is while it sleeps, and the fire of all colours. */
-internal enum class Ground { DESERT, SEAS, CRUST, ICE, HEART, BANDS, FIRE, HALO, DWARF }
+/** What a map shows. EMBER is what glows through the crust of a sleeping sun, ARCH one white
+ * prominence, GALAXY the spiral of the story seen from above. */
+internal enum class Ground { DESERT, SEAS, CRUST, ICE, HEART, BANDS, FIRE, HALO, DWARF, EMBER, ARCH, GALAXY }
 /** Only in the subject the player answers best does a dwarf planet carry a heart. */
 internal fun groundOf(kind:Stop,tone:Color,seed:Int)=when(kind) {
     Stop.SMALL->Ground.entries[seed.mod(3)]
@@ -107,7 +108,7 @@ internal object Globes {
     @Volatile var bakeAtOnce=false
     private data class Key(val ground:Ground,val tone:Int,val seed:Int,val fine:Boolean,val coat:Coat)
     private val maps=object:LinkedHashMap<Key,Bitmap>(16,.75f,true) {
-        override fun removeEldestEntry(eldest:MutableMap.MutableEntry<Key,Bitmap>?)=size>36
+        override fun removeEldestEntry(eldest:MutableMap.MutableEntry<Key,Bitmap>?)=size>44
     }
     private val asked=HashSet<Key>()
     private val baker=Executors.newSingleThreadExecutor { Thread(it,"Globes").apply { isDaemon=true;priority=Thread.NORM_PRIORITY-1 } }
@@ -179,8 +180,104 @@ internal object Globes {
         return Bitmap.createBitmap(px,w,w,Bitmap.Config.ARGB_8888)
     }
 
+    /** Light in the cracks of a cooled crust, everything between them transparent. */
+    private fun ember(seed:Int,w:Int):Bitmap {
+        val h=w/2
+        val noise=Noise(seed*31+77)
+        val px=IntArray(w*h)
+        for(j in 0 until h) {
+            val lat=((.5f-(j+.5f)/h)*PI).toFloat();val y=sin(lat);val q=cos(lat)
+            for(i in 0 until w) {
+                val lon=((i+.5f)/w-.5f)*TAU;val x=q*sin(lon);val z=q*cos(lon)
+                val bend=noise.cloud(x*1.6f,y*1.6f,z*1.6f,3)
+                val vein=noise.ridge(x*1.7f+bend*.8f,y*1.7f-bend*.5f,z*1.7f+bend*.6f,3)
+                val hot=soft(noise.cloud(x*1.3f+20f,y*1.3f,z*1.3f,2),-.25f,.45f)
+                val power=(soft(vein,.74f,.94f)+.42f*soft(vein,.50f,.90f))*(.25f+.75f*hot)
+                val turn=(bend*.62f+y*.30f+lon/TAU).mod(1f)*spectrum.size
+                val k=turn.toInt()%spectrum.size
+                val c=lerp(lerp(spectrum[k],spectrum[(k+1)%spectrum.size],turn-turn.toInt()),Color.White,.65f*soft(vein,.92f,1f)*hot)
+                px[j*w+i]=c.copy(alpha=power.coerceIn(0f,1f)).toArgb()
+            }
+        }
+        return Bitmap.createBitmap(px,w,h,Bitmap.Config.ARGB_8888)
+    }
+
+    /** Threads of plasma that hang in an arch over the edge of a sun, white on nothing. The feet stand on the lower edge. */
+    private fun arch(seed:Int,w:Int):Bitmap {
+        val h=w*3/4
+        val noise=Noise(seed*31+13)
+        val px=IntArray(w*h)
+        for(j in 0 until h)for(i in 0 until w) {
+            val u=(i+.5f)/w*2-1;val v=1f-(j+.5f)/h
+            val bend=.10f*noise.cloud(u*2.2f,v*2.2f,seed*3f,3)*(.4f+v)
+            val x=u/.74f+bend;val y=v/.86f+bend*.6f
+            val s=sqrt(x*x+y*y)
+            val a=kotlin.math.atan2(y,x)
+            // Closer together at the feet, loose at the top.
+            val loose=.075f+.10f*sin(a.coerceIn(0f,PI.toFloat()))*(.6f+.4f*noise.at(a*2f,2f,seed+1f))
+            val q=(s-.80f)/loose
+            val band=exp(-q*q)
+            val thread=soft(noise.ridge(s*7.5f+bend*4f,a*.55f,seed+5f,3),.42f,.98f)
+            // Some of it rains back inside the arch.
+            val rain=if(s<.80f).34f*soft(noise.ridge(u*6f+bend*5f,v*.9f,seed+9f,2),.72f,1f)*soft(s,.30f,.75f) else 0f
+            val wisp=if(s>.80f).30f*thread*exp(-(s-.80f)*9f) else 0f
+            val power=(band*(.22f+1.05f*thread)+rain+wisp)*soft(1f-abs(u),0f,.12f)*soft(1f-v,0f,.10f)
+            px[j*w+i]=Color.White.copy(alpha=power.coerceIn(0f,1f)).toArgb()
+        }
+        return Bitmap.createBitmap(px,w,h,Bitmap.Config.ARGB_8888)
+    }
+
+    /**
+     * A spiral galaxy from above: a warm core, two strong arms and two faint ones that fray, dark lanes of dust on their
+     * inner side, glowing clouds where stars are born, and thousands of small stars.
+     */
+    private fun galaxy(seed:Int,w:Int):Bitmap {
+        val noise=Noise(seed*31+5)
+        val red=FloatArray(w*w);val green=FloatArray(w*w);val blue=FloatArray(w*w)
+        fun wound(a:Float,d:Float)=a-3.1f*kotlin.math.ln(d+.09f)
+        fun tint(a:Float,d:Float):Color { val turn=((a/TAU)*2f+d*1.9f+2f).mod(1f)*spectrum.size;val k=turn.toInt()%spectrum.size;return lerp(spectrum[k],spectrum[(k+1)%spectrum.size],turn-turn.toInt()) }
+        for(j in 0 until w)for(i in 0 until w) {
+            val x=(i+.5f)/w*2-1;val y=(j+.5f)/w*2-1
+            val d=sqrt(x*x+y*y)
+            if(d>=1f)continue
+            val warp=noise.cloud(x*2.6f,y*2.6f,3f,4)
+            val a=kotlin.math.atan2(y,x)
+            val u=wound(a,d)+warp*.85f
+            val arm=.5f+.5f*cos(2*u);val side=.5f+.5f*cos(2*u+PI.toFloat())
+            val lane=soft(.5f+.5f*cos(2*u+1.15f),.62f,1f)*soft(noise.ridge(x*5f+warp,y*5f,9f,3),.35f,.85f)
+            val gas=soft(noise.cloud(x*5.5f+warp*2f,y*5.5f,1f,4),-.35f,.55f)
+            val edge=1f-soft(d,.62f,1f)
+            val shine=(arm*arm*(.25f+1.05f*gas)+.34f*side*side*side*gas+.07f)*edge*(1.05f-.55f*d)*soft(d,.02f,.22f)
+            val core=exp(-d*d*42f)*1.25f+exp(-d*7.5f)*.75f
+            val knot=soft(noise.at(x*13f,y*13f,4f),.42f,.75f)*arm*arm*edge*.55f
+            val c=lerp(tint(a,d),Color.White,.14f+.30f*gas*arm)
+            val cut=1f-.78f*lane*soft(d,.05f,.2f)
+            val n=j*w+i
+            red[n]=(c.red*shine+knot+core)*cut;green[n]=(c.green*shine+.30f*knot+core*.86f)*cut;blue[n]=(c.blue*shine+.55f*knot+core*.62f)*cut
+        }
+        val rnd=Random(seed*17+5)
+        repeat(w*7) {
+            val d=rnd.nextFloat().let { kotlin.math.sqrt(it) }*.93f
+            val a=rnd.nextInt(2)*PI.toFloat()+3.1f*kotlin.math.ln(d+.09f)+(rnd.nextFloat()+rnd.nextFloat()-1f)*1.3f
+            val i=((cos(a)*d+1)/2*w).toInt().coerceIn(1,w-2);val j=((sin(a)*d+1)/2*w).toInt().coerceIn(1,w-2)
+            val c=lerp(tint(a,d),Color.White,.55f);val on=rnd.nextFloat().let { it*it*it }*1.1f+.10f
+            fun put(n:Int,k:Float) { red[n]+=c.red*k;green[n]+=c.green*k;blue[n]+=c.blue*k }
+            put(j*w+i,on)
+            if(on>.7f)for(n in intArrayOf(j*w+i-1,j*w+i+1,j*w+i-w,j*w+i+w))put(n,on*.35f)
+        }
+        // How bright it is becomes how solid it is, so the sky shows through.
+        val px=IntArray(w*w) { n->
+            val top=max(red[n],max(green[n],blue[n]))
+            if(top<=.004f)0 else Color(min(1f,red[n]/top),min(1f,green[n]/top),min(1f,blue[n]/top),1f-exp(-1.75f*top)).toArgb()
+        }
+        return Bitmap.createBitmap(px,w,w,Bitmap.Config.ARGB_8888)
+    }
+
     internal fun bake(ground:Ground,tone:Color,seed:Int,w:Int):Bitmap {
         if(ground==Ground.HALO)return halo(seed,if(w>300)420 else 150)
+        if(ground==Ground.EMBER)return ember(seed,w)
+        if(ground==Ground.ARCH)return arch(seed,if(w>300)240 else 90)
+        if(ground==Ground.GALAXY)return galaxy(seed,if(w>300)600 else 160)
         val h=w/2
         val noise=Noise(seed*31+ground.ordinal)
         val rnd=Random(seed*17+5)
@@ -276,7 +373,7 @@ internal object Globes {
                         if(eye<1.25f)tint=lerp(lerp(kin[2],kin[4],.5f+.5f*sin(eye*9f+bend*2f)),tint,soft(eye,.85f,1.2f))
                         c=lerp(tint,kin[3],.12f*max(0f,bend));up=0f
                     }
-                    Ground.HALO->{ c=tone;up=0f }
+                    Ground.HALO,Ground.EMBER,Ground.ARCH,Ground.GALAXY->{ c=tone;up=0f }
                     Ground.FIRE->{
                         // Fine boiling grain, long flames that wind through it, bright fields and a few cooler spots.
                         val bend=noise.cloud(x*1.2f,y*1.2f,z*1.2f,3)
@@ -313,10 +410,10 @@ internal object Globes {
 
 /**
  * What a map looks like: in its colours, as ash with the faintest breath of them, as the burnt-out cinder of a sun, or
- * as the faded pastel of one that begins to wake.
+ * as the faded pastel of one that begins to wake, or as the pale light that is left without its colours.
  */
 internal enum class Coat(val saturation:Float,val gain:Float,val lift:Float,val blue:Float) {
-    FRESH(1f,1f,0f,0f), ASH(.10f,.78f,14f,8f), CINDER(.04f,.66f,8f,10f), PASTEL(.50f,.62f,84f,4f)
+    FRESH(1f,1f,0f,0f), ASH(.10f,.78f,14f,8f), CINDER(.04f,.52f,4f,10f), PASTEL(.74f,.68f,60f,4f), PALE(.34f,.85f,46f,0f)
 }
 private val laying=Brushwork(Brushwork.FILTER_BITMAP_FLAG or Brushwork.ANTI_ALIAS_FLAG)
 
