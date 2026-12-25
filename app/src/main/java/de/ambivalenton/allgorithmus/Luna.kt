@@ -3,6 +3,7 @@ package de.ambivalenton.allgorithmus
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -54,8 +55,8 @@ internal fun DrawScope.lunaEars(t:Float,mood:Mood) {
         val q=((t-.68f-i*.065f)/.12f).coerceIn(0f,1f)
         rotate(tilt-4f*kotlin.math.sin(q*6.283f),Offset(27f,28f)) {
             drawPath(earShell,artIris,style=Stroke(2.4f))
-            drawPath(earShell,soot)
             drawPath(earBrush,artIris.copy(.78f),style=Stroke(.65f))
+            drawPath(earShell,soot)
             drawPath(earBrush,soot)
             drawPath(earVelvet,if(i==0)Color(0xff916571) else Color(0xffac7171))
             drawPath(earTuft,if(i==0)Color(0xffebb2a9) else Color(0xffffbf91))
@@ -66,22 +67,16 @@ internal fun DrawScope.lunaEars(t:Float,mood:Mood) {
 
 private val head="M20 45C20 33 32 25 50 25C68 25 80 33 80 45Q80 52 75 55L77 55Q71 62 63 63Q50 68 37 63Q29 62 23 55L25 55Q20 52 20 45Z".shape()
 private val ruff="M27 58C30 62 68 62 73 57Q69 66 61 68L64 68Q60 72 55 73L56 70Q53 74 49 76L45 71L45 73Q39 71 35 67L39 67Q31 65 27 58Z".shape()
-private val leftFlank="M16 44L22 38L26 39L23 36Q30 37 34 42L30 42Q37 49 43 46L49 52L52 65H19Z".shape()
-private val rightFlank="M56 50Q64 41 73 38L71 41L79 36L85 48L78 64H52Z".shape()
-private val leftGold="M22 44L30 47L28 44Q35 48 41 48L46 51L50 49L52 63L30 61L26 54L31 55Q25 51 22 44Z".shape()
-private val rightGold="M58 49Q69 47 76 43L72 48L78 46Q75 52 72 54L76 52L70 61L58 63Z".shape()
-private val chin="M28 53Q35 54 40 51L52 52L67 54L63 58L70 56Q67 63 52 66Q37 65 33 60Z".shape()
-private val leftPad="M31 49Q40 50 44 46L50 50L50 57Q42 63 35 56L39 56Z".shape()
-private val blaze="M41 32Q47 31 50 26L49 31L46 36L45 33L40 35Z".shape()
-private val brow="M56 34L59 30L58 32Q62 30 65 31L61 34Z".shape()
-private val mask="M42 40Q52 36 58 39L56 43L60 45L57 45Q58 48 64 51L61 51L63 53Q59 57 53 56L50 57L48 52L46 50L47 48L43 45L45 45Z".shape()
-private val chinDot="M52 59Q55 60 58 58Q57 61 59 62Q54 64 52 59Z".shape()
-private val fleck="M55 48L59 50L57 50L58 52L54 50Z".shape()
-private val sideburn="M23 45Q20 50 18 51L22 52L19 55L24 55L23 58Q29 62 34 61L29 52Z".shape()
+// The patches flow in soft curves. Points around eyes and mouth quickly look like teeth or a scowl.
+private val leftFlank="M16 41C23 36 31 38 35 43C38 47 43 47 46 51L50 67H16Z".shape()
+private val leftGold="M16 50C25 44 34 47 38 51C43 54 47 56 52 67H16Z".shape()
+private val rightFlank="M84 39C76 38 70 42 66 47C62 52 56 54 51 67H84Z".shape()
+private val rightGold="M84 50C76 46 70 50 65 54C60 58 55 60 49 67H84Z".shape()
+private val blaze="M46.4 24C49 23 52.4 24 52 27.4C51.6 30.6 50.4 33 48.6 35C47.8 32 45 28 46.4 24Z".shape()
+private val dapple="M50 44C54 46.4 55 51.4 58.8 52.6C63 53.6 68 47.6 77 42L60 37Z".shape()
 private val browLight="M27 37Q31 31 39 30".shape()
-private val whiskers="M33 53Q24 51 15 53M34 55Q24 55 18 59M35 57Q29 58 24 62".shape()
-private val nose="M46.8 49.3Q49.6 48.2 53.1 49.3Q53.6 50.2 50 52.3Q46.3 50.5 46.8 49.3Z".shape()
-private val nosePink="M46.8 49.3Q48.3 48.5 49.7 48.8L49 51.4Q46.4 50.2 46.8 49.3Z".shape()
+private val whiskers="M31 54Q23 52 16 53.4M32 56.6Q25 56.4 19 59".shape()
+private val nose="M46.9 49.7C46.9 48.1 53.1 48.1 53.1 49.7C53.1 51.3 51.1 53 50 53C48.9 53 46.9 51.3 46.9 49.7Z".shape()
 
 internal fun DrawScope.lunaCoat() {
     drawPath(ruff,soot,style=Stroke(1.6f))
@@ -93,37 +88,50 @@ internal fun DrawScope.lunaCoat() {
         drawPath(rightFlank,walnut)
         drawPath(leftGold,toffee)
         drawPath(rightGold,Color(0xffdf8d4e))
-        drawPath(chin,biscuit)
-        drawPath(leftPad,Color(0xffffc484))
         drawPath(blaze,copper)
-        drawPath(brow,walnut)
-        drawPath(mask,soot)
-        drawPath(fleck,copper)
-        drawPath(chinDot,soot)
-        drawCircle(toffee,1.05f,Offset(47f,31.2f))
-        drawCircle(walnut,.67f,Offset(37f,52f))
-        drawCircle(walnut,.62f,Offset(39.6f,53.8f))
-        drawCircle(walnut,.6f,Offset(40.9f,51.3f))
+        rotate(-14f,Offset(63f,32f)) { drawOval(walnut,Offset(59.6f,30.6f),Size(6.8f,2.8f)) }
+        // Two soft puffs and a chin carry the mouth, so every smile reads on one light ground.
+        drawOval(biscuit,Offset(36.4f,49.4f),Size(15.4f,12.6f))
+        drawOval(biscuit,Offset(48.2f,49.4f),Size(15.4f,12.6f))
+        drawOval(biscuit,Offset(41f,53f),Size(18f,12f))
+        drawPath(dapple,soot)
+        for(x in listOf(26.4f,67.2f))drawOval(artRose.copy(.5f),Offset(x,50.4f),Size(6.4f,3.6f))
+        drawCircle(copper,.6f,Offset(40.2f,54.4f))
+        drawCircle(copper,.6f,Offset(42.4f,56.2f))
+        drawCircle(copper,.6f,Offset(39.6f,57f))
     }
     for(i in 0..1)scale(if(i==0)1f else -1f,1f,Offset(50f,55f)) {
-        drawPath(sideburn,if(i==0)copper else walnut)
-        drawPath(whiskers,snow.copy(.86f),style=Stroke(.78f))
+        drawPath(whiskers,snow.copy(.8f),style=Stroke(.7f,cap=StrokeCap.Round))
     }
     drawPath(browLight,artMilk.copy(.34f),style=Stroke(1.3f))
-    drawPath(nose,biscuit.copy(.7f),style=Stroke(.86f))
-    drawPath(nose,charcoal)
-    drawPath(nosePink,Color(0xffe68d83))
+    drawPath(nose,Color(0xffee9a92))
+    drawOval(Color.White.copy(.6f),Offset(47.9f,49.1f),Size(2f,.9f))
 }
 
-private val almond="M-6.7 -2.4Q-4 -6.5 1 -5.3Q6.3 -4 5.8 1.8Q4.6 5.5 -.2 5.1Q-6.4 4.6 -6.7 -2.4Z".shape()
-internal fun DrawScope.lunaEye(side:Float,mood:Mood) {
-    scale(side,1f,Offset.Zero) {
-        drawPath(almond,charcoal,style=Stroke(2.3f))
-        drawPath(almond,lunaGold)
-        drawArc(irisLight,6f,168f,true,Offset(-5.3f,-3.8f),Size(10.3f,8.5f))
-        val r=if(mood==Mood.FOCUS)2.25f else if(mood==Mood.WORRY)3.9f else 3.35f
-        drawOval(charcoal,Offset(.46f-r,-4.65f),Size(r*2,9f))
-        drawCircle(Color.White,1.43f,Offset(.4f-side*1.6f,-2.16f))
-        drawCircle(snow,.66f,Offset(.5f+side*1.3f,2.1f))
+private val lidJoy="M-4.6 1.6Q0 -5 4.6 1.6".shape()
+private val lidRest="M-4.6 -.4Q0 3.8 4.6 -.4".shape()
+
+/** A closed eye: a bow for joy, a relaxed curve for a blink, a yawn or a nap. The dark edge keeps it clear on every patch. */
+internal fun DrawScope.lunaLid(joy:Boolean) {
+    val lid=if(joy)lidJoy else lidRest
+    drawPath(lid,soot,style=Stroke(4.6f,cap=StrokeCap.Round))
+    drawPath(lid,biscuit,style=Stroke(2f,cap=StrokeCap.Round))
+}
+
+/** Large round pupils: narrow slits make a cat look as if it were about to pounce. */
+internal fun DrawScope.lunaEye(mood:Mood) {
+    val w=5.9f
+    val h=6.3f
+    drawOval(charcoal,Offset(-w-1.1f,-h-1.1f),Size(2*w+2.2f,2*h+2.2f))
+    drawOval(lunaGold,Offset(-w,-h),Size(2*w,2*h))
+    drawArc(irisLight,8f,164f,false,Offset(-w,-h),Size(2*w,2*h))
+    val r=when(mood) {
+        Mood.CHEER,Mood.DELIGHT->4.5f
+        Mood.WORRY,Mood.SAD->4.4f
+        Mood.FOCUS,Mood.FRUSTRATED->3.4f
+        else->3.8f
     }
+    drawOval(charcoal,Offset(-r,-r*1.1f),Size(2*r,2.2f*r))
+    drawCircle(Color.White,1.75f,Offset(-1.5f,-2.1f))
+    drawCircle(snow,.85f,Offset(1.7f,1.9f))
 }

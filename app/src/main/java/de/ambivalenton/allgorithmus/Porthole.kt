@@ -24,7 +24,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -41,8 +40,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
@@ -54,12 +51,17 @@ import kotlinx.coroutines.launch
 /*
  * The start page looks at the chosen pilot's rocket from close by: a piece of the hull with its round window, the
  * nose narrowing above it and the rest fading out below. Behind the glass the pilot floats in the cabin and keeps
- * busy: waving, winking, laughing, nodding, thinking, peeking, knocking on the glass, drawing a star into their breath
+ * busy: waving, winking, laughing, nodding, thinking, peeking, knocking on the glass, drawing a smiley into their breath
  * and more. The figures are the same as everywhere else; only their pose and expression change.
  */
 
+/** Where the pilot waits while the smiley gets the free half of the glass. */
+internal val ASIDE=Offset(-3.1f,-1f)
+internal const val ASIDE_NEAR=.86f
+internal val MIST=Offset(3.5f,2.9f)
+
 /** Everything the pilot in the window is doing right now. */
-private class Crew {
+internal class Crew {
     /** Position in design units of the rocket, scale (closer to the glass above 1) and tilt in degrees. */
     val x=Animatable(0f)
     val y=Animatable(0f)
@@ -76,7 +78,7 @@ private class Crew {
     val nod=Animatable(0f)
     val bounce=Animatable(0f)
     val sway=Animatable(0f)
-    /** Breath on the glass, the star drawn into it, and a knock. */
+    /** Breath on the glass, the smiley drawn into it, and a knock. */
     val fog=Animatable(0f)
     val doodle=Animatable(0f)
     val knock=Animatable(0f)
@@ -235,27 +237,37 @@ private suspend fun Crew.knockKnock() {
     delay(500)
 }
 
-/** Breathes on the glass and draws a star into the mist. */
+/** Breathes on the glass, moves aside and draws a smiley into the mist. */
 private suspend fun Crew.breathe() {
     coroutineScope {
         launch { near.animateTo(1.32f,spring(.8f,150f)) }
+        launch { x.animateTo(1.2f,tween(300)) }
         launch { look(0f,0f) }
         gasp=true
         delay(250)
         fog.animateTo(1f,tween(700))
     }
     gasp=false
-    near.animateTo(1.05f,tween(300))
+    mood=Mood.HAPPY
+    coroutineScope {
+        launch { near.animateTo(ASIDE_NEAR,tween(420)) }
+        launch { y.animateTo(ASIDE.y,tween(420)) }
+        x.animateTo(ASIDE.x,tween(420))
+    }
     mood=Mood.FOCUS
     coroutineScope {
         launch { swingR.animateTo(9f,tween(200)) }
-        launch { look(-.4f,-.3f) }
-        launch { arms(160f,58f) }
-        doodle.animateTo(1f,tween(1300,easing=LinearEasing))
+        launch { look(.9f,.35f) }
+        launch { arms(160f,88f) }
+        doodle.animateTo(1f,tween(1700,easing=LinearEasing))
     }
     swingR.animateTo(0f,tween(200))
     mood=Mood.DELIGHT
-    delay(700)
+    coroutineScope {
+        launch { arms(160f,160f) }
+        look(0f,0f)
+    }
+    delay(1100)
     fog.animateTo(0f,tween(2200))
     doodle.snapTo(0f)
 }
@@ -471,7 +483,7 @@ fun Modifier.spill(extra:Dp)=layout { measurable,constraints->
 }
 
 /** The pilot floating behind the glass, plus mist and knocks on the glass. */
-private fun DrawScope.cabin(p:Pilot,crew:Crew,t:Float,open:Boolean) {
+internal fun DrawScope.cabin(p:Pilot,crew:Crew,t:Float,open:Boolean) {
     val float=.35f*sin(t*1.3f)
     val bounce=crew.bounce.value*sin(t*15f)*.55f
     val nod=crew.nod.value*7f*sin(t*9f)
@@ -498,23 +510,9 @@ private fun DrawScope.cabin(p:Pilot,crew:Crew,t:Float,open:Boolean) {
     if(!open)drawCircle(Color(0xff070a18).copy(.5f),GLASS,Offset.Zero)
     val fog=crew.fog.value
     if(fog>0f) {
-        val at=Offset(-.6f,1.6f)
-        drawCircle(Brush.radialGradient(listOf(Color.White.copy(.42f*fog),Color.White.copy(.22f*fog),Color.Transparent),at,5.2f),5.2f,at)
-        val d=crew.doodle.value
-        if(d>0f) {
-            // The star is drawn with a fingertip, line by line, and stays clear while the mist fades.
-            val star=Path()
-            val pts=(0..5).map { i-> val a=-PI.toFloat()/2+i*4*PI.toFloat()/5; at+Offset(cos(a),sin(a))*2.6f }
-            val n=d*5f
-            star.moveTo(pts[0].x,pts[0].y)
-            for(i in 1..5) {
-                val f=(n-(i-1)).coerceIn(0f,1f)
-                if(f<=0f)break
-                val q=pts[i-1]+(pts[i]-pts[i-1])*f
-                star.lineTo(q.x,q.y)
-            }
-            drawPath(star,Color(0xff0b0f20).copy(.55f*fog.coerceAtLeast(.5f)),style=Stroke(.55f,cap=StrokeCap.Round))
-        }
+        drawCircle(Brush.radialGradient(0f to Color.White.copy(.92f*fog),.62f to Color.White.copy(.8f*fog),1f to Color.Transparent,
+            center=MIST,radius=4.7f),4.7f,MIST)
+        smiley(MIST,2.6f,crew.doodle.value,Color(0xff2b2a52).copy(.85f*fog))
     }
     val knock=crew.knock.value
     if(knock>0f && knock<1f) {
@@ -522,4 +520,19 @@ private fun DrawScope.cabin(p:Pilot,crew:Crew,t:Float,open:Boolean) {
         drawCircle(Color.White.copy(.5f*(1f-knock)),.6f+knock*3.4f,at,style=Stroke(.3f))
         drawCircle(Color.White.copy(.3f*(1f-knock)),.3f+knock*2f,at,style=Stroke(.2f))
     }
+}
+
+/** A smiley as a fingertip draws it: first the round face, then both eyes, last the smile. [drawn] runs from 0 to 1. */
+internal fun DrawScope.smiley(at:Offset,r:Float,drawn:Float,color:Color) {
+    if(drawn<=0f)return
+    fun part(from:Float,to:Float)=((drawn-from)/(to-from)).coerceIn(0f,1f)
+    val line=Stroke(r*.17f,cap=StrokeCap.Round)
+    val box=Offset(r,r)
+    drawArc(color,-80f,360f*part(0f,.5f),false,at-box,Size(2*r,2*r),style=line)
+    for(i in 0..1) {
+        val q=part(.55f+.1f*i,.63f+.1f*i)
+        if(q>0f)drawOval(color,at+Offset(r*(.7f*i-.35f)-r*.12f*q,-r*.27f-r*.19f*q),Size(r*.24f*q,r*.38f*q))
+    }
+    val smile=part(.76f,1f)
+    if(smile>0f)drawArc(color,160f,-140f*smile,false,at-box*.58f,Size(r*1.16f,r*1.16f),style=line)
 }

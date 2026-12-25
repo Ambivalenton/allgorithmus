@@ -2,6 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.0.12
+
+- **Luna schaut freundlicher:** Runde Augen mit großen Pupillen, weichere Fellflecken und eine helle Schnauze. Lacht, blinzelt oder gähnt sie, schließen sich ihre Augen zu sanften Bögen statt zu schmalen Schlitzen.
+- **Smiley statt Stern:** Haucht eine Figur im Raketenfenster an die Scheibe, malt sie jetzt einen Smiley und rückt dafür zur Seite.
+
 ## 1.2.0.11
 
 - Luna trägt jetzt ihr eigenes Fellmuster unter dem Helm. Sie hat goldgrüne Augen, lange Ohrpinsel, eine helle und eine dunkle Schnauzenhälfte, einen weißen Brustkragen und einen buschigen Schwanz.
