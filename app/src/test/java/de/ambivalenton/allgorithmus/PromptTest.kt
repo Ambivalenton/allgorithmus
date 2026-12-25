@@ -84,6 +84,9 @@ $f"""
         check(multi.pitfall=="Oft verwechselt." && multi.module=="M01" && multi.skill=="skill-BWL Thema 1")
         check(single.topic=="BWL Thema 0" && single.recall=="Nenne den richtigen Begriff." && single.prompt.startsWith("Welche"))
         check(number.tolerance==0.1 && evaluate(number,"12,45").correct && !evaluate(number,"12,3").correct && number.subject=="Eigene Pakete")
+        // Numbers are stored in plain digits, however large or round they are.
+        for((given,kept) in listOf("12000000" to "12000000","15.0" to "15","0,50" to "0.5"))
+            check(parseBundle(bundle.replace("\"12.5\"","\"$given\""),bank).exercises[2].solution==kept){given}
         check(legacy.kind==Kind.MULTI && legacy.right==setOf(0,2))
         // Feedback must name every option, and only choice tasks have options.
         check(parseBundle(bundle.replace("\"rueckmeldung\":[\"a\",\"b\",\"c\",\"d\"]","\"rueckmeldung\":[\"a\"]"),bank).problems.size==1)

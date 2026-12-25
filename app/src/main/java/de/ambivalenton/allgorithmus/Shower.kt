@@ -249,7 +249,7 @@ data class Shower(val hits:Int,val missed:List<Pair<String,String>> = emptyList(
                 }
             }
             if(sum.answered>0)FluidDivider(seed=sum.hits)
-            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().weight(1f).softScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 if(!clean) {
                     Label("Noch mal ansehen",Rose)
                     for((prompt,right) in sum.missed)Solved(prompt,right,Sea)

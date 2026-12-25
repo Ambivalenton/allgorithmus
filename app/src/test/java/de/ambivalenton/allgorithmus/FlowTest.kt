@@ -1972,6 +1972,8 @@ class FlowTest {
             if(id=="U018") {
                 ui.onNodeWithText("WHERE filtert einzelne Zeilen vor der Gruppierung.").assertExists()
             }
+            // Every right answer is in sight together with the explanation, without any scrolling.
+            for(k in q.right)if(ui.onAllNodesWithTag("option-$k").fetchSemanticsNodes().isNotEmpty())ui.onNodeWithTag("option-$k").assertIsDisplayed()
             if(i==5 || i==6)render("Falsch$i")
             step {next()}
         }

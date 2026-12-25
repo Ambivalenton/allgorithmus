@@ -79,6 +79,22 @@ class FeelTest {
         check(correct.intersect(wrong.toSet()).isEmpty())
     }
 
+    /** Compounds break at their seam first, so names of goods and terms stay readable in narrow tiles. */
+    @Test fun compoundsBreakAtTheirSeam() {
+        fun show(w:String)=seam(w).replace('\u00AD','-')
+        assertEquals("Werkzeug-kiste",show("Werkzeugkiste"))
+        assertEquals("Kollaborations-diagramm",show("Kollaborationsdiagramm"))
+        assertEquals("Beziehungs-marketing",show("Beziehungsmarketing"))
+        assertEquals("Bezugsquellen-ermittlung",show("Bezugsquellenermittlung"))
+        assertEquals("Paket",show("Paket"))
+        assertEquals("SÜD und Süd","Süd",keyword("süd","Set Süd scheidet aus."))
+        assertEquals("qhd",keyword("qhd","Set Süd scheidet aus."))
+    }
+    /** Solutions write their numbers like the tasks do. */
+    @Test fun solutionsGroupThousands() {
+        assertEquals("1.560",german("1560"));assertEquals("999",german("999"))
+        assertEquals("12.345,5",german("12345.5"));assertEquals("0,25",german("0.25"));assertEquals("1.234.567",german("1234567"));assertEquals("-1.500",german("-1500"))
+    }
     /** Long German words break between syllables, never inside "sch", "ch" or "ck", and short words stay whole. */
     @Test fun longWordsBreakBetweenSyllables() {
         fun show(w:String)=syllables(w).replace('\u00AD','-')

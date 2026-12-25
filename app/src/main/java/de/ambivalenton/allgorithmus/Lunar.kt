@@ -171,14 +171,15 @@ internal fun Body.orbitTint(index:Int):Color {
         }
         val name=if(chosen<0)b.name else b.moons.getOrNull(chosen)?.title.orEmpty()
         if(name.isNotEmpty()) {
-            val text=measurer.measure(name,TextStyle(color=if(chosen<0)tone else milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=11.sp))
+            val ink=if(glass.luminance()>.5f)lerp(tone,Color.Black,.45f) else tone
+            val text=measurer.measure(name,TextStyle(color=if(chosen<0)ink else milk,fontFamily=Prose,fontWeight=FontWeight.Bold,fontSize=11.sp))
             val w=text.size.width+14.dp.toPx()
             val h=text.size.height+6.dp.toPx()
             val below=target.y+ring+6.dp.toPx()+h<size.height
             val top=if(below)target.y+ring+6.dp.toPx() else target.y-ring-6.dp.toPx()-h
             val left=(target.x-w/2).coerceIn(2.dp.toPx(),size.width-w-2.dp.toPx())
             drawRoundRect(glass.copy(.88f),Offset(left,top),Size(w,h),CornerRadius(h/2))
-            drawRoundRect((if(chosen<0)tone else gold).copy(.75f),Offset(left,top),Size(w,h),CornerRadius(h/2),style=Stroke(1.2.dp.toPx()))
+            drawRoundRect((if(chosen<0)ink else gold).copy(.75f),Offset(left,top),Size(w,h),CornerRadius(h/2),style=Stroke(1.2.dp.toPx()))
             drawText(text,topLeft=Offset(left+7.dp.toPx(),top+3.dp.toPx()))
         }
     }
@@ -190,12 +191,17 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
 }
 
 /** One short fact beside others: a small label above a value. */
-@Composable private fun Fact(label:String,value:String,tint:Color,modifier:Modifier=Modifier) {
+@Composable private fun Fact(icon:Int,label:String,value:String,tint:Color,modifier:Modifier=Modifier) {
     Column(modifier.semantics(mergeDescendants=true) {}) {
-        Text(label,color=Haze,fontSize=12.sp,fontWeight=FontWeight.Medium,maxLines=1)
+        FactLabel(icon,label,tint)
         Text(value,color=tint,fontSize=15.sp,lineHeight=18.sp,fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
     }
 }
+@Composable private fun FactLabel(icon:Int,label:String,tint:Color)=
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+        Glyph(icon,tint.copy(.8f),Modifier.size(12.dp))
+        Text(label,color=Haze,fontSize=12.sp,fontWeight=FontWeight.Medium,maxLines=1)
+    }
 
 /**
  * The orbit of a planet with moons. The rocket flies to the planet (the landing, the fight) or to one moon (a short
@@ -260,19 +266,19 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.badge(at:Offset,gla
             Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 if(k<0) {
                     Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                        Fact("Ziel",if(o.landed)(if(b.index in v.visited)"leuchtet" else "${(v.tintOf(b.index)*100).roundToInt()} % bunt") else landingText(vm,v,b.index),Honey,Modifier.weight(1f))
-                        Fact("Belohnung",if(b.kind==Stop.DWARF)"Paket" else "+${b.kind.reward}",Sea,Modifier.weight(1f))
-                        Fact("Kampf",b.kind.text.substringBefore(','),Milk,Modifier.weight(1.4f))
+                        Fact(G.TARGET,"Ziel",if(o.landed)(if(b.index in v.visited)"leuchtet" else "${(v.tintOf(b.index)*100).roundToInt()} % bunt") else landingText(vm,v,b.index),Honey,Modifier.weight(1f))
+                        Fact(G.COIN,"Belohnung",if(b.kind==Stop.DWARF)"Paket" else "+${b.kind.reward}",Sea,Modifier.weight(1f))
+                        Fact(G.SHIELD,"Kampf",b.kind.text.substringBefore(','),Milk,Modifier.weight(1.4f))
                     }
                     if(o.landed)Text("Noch einen Mond besuchen oder weiter zum Shop?",color=Haze,fontSize=13.sp,lineHeight=17.sp)
                     else Action("Landen",vm.hasGame && !vm.busy,Iris,23) { go { vm.enter() } }
                 } else {
                     val m=b.moons[k]
                     val spec=v.moonSpec(b.index,k)
-                    Row(horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=Alignment.Bottom) {
-                        Fact("Spiel",spec.game.title,Milk,Modifier.weight(1.3f))
-                        Column(Modifier.weight(.6f)) { Text("Stufe",color=Haze,fontSize=12.sp,fontWeight=FontWeight.Medium);Box(Modifier.padding(vertical=6.dp)) { Level(spec.level) } }
-                        Fact("Belohnung",spec.reward(m),Sea,Modifier.weight(1.3f))
+                    Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+                        Fact(G.MOON,"Spiel",spec.game.title,Milk,Modifier.weight(1.3f))
+                        Column(Modifier.weight(.75f)) { FactLabel(2,"Stufe",Honey);Box(Modifier.padding(vertical=6.dp)) { Level(spec.level) } }
+                        Fact(G.COIN,"Belohnung",spec.reward(m),Sea,Modifier.weight(1.3f))
                     }
                     if(!tight)Text(spec.game.text,color=Haze,fontSize=13.sp,lineHeight=17.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
                     when {
@@ -420,11 +426,14 @@ private fun Voyage.rewardChips(score:Int):List<String> {
         val h=size.height
         if(b!=null)world(Offset(w*.8f,h*.42f),h*.3f,b.kind,tone,Offset(-.62f,-.78f),b.rings,time/40f,b.grain,level,time,vessel)
         val dust=lerp(lerp(tone,Color(0xffeef0ff),.55f),Color(0xff8b8fa6),.35f)
-        val big=w*1.6f
+        // The ground runs from edge to edge and sinks into the dark below, so the horizon has no ends and no cut.
         val top=h*.7f
-        val c=Offset(w*.42f,top+big)
-        drawCircle(Brush.verticalGradient(listOf(dust,lerp(dust,Color.Black,.45f)),top,h),big,c)
-        drawCircle(Color.White.copy(.18f),big,c,style=Stroke(1.5.dp.toPx()))
+        val sag=h*.16f
+        val c0=w*.42f
+        val big=(w-c0)*(w-c0)/(2*sag)
+        val c=Offset(c0,top+big)
+        drawCircle(Brush.verticalGradient(0f to dust,.55f to lerp(dust,Color.Black,.5f),1f to dust.copy(0f),startY=top,endY=h),big,c)
+        drawCircle(Color.White.copy(.22f),big,c,style=Stroke(1.5.dp.toPx()))
         fun ground(x:Float)=c.y-sqrt((big*big-(x-c.x)*(x-c.x)).coerceAtLeast(0f))
         for((x,s) in listOf(.08f to .05f,.55f to .07f,.7f to .035f,.92f to .05f)) {
             val p=Offset(w*x,ground(w*x)+h*.1f)

@@ -15,6 +15,8 @@ Beide stehen unter der SIL Open Font License 1.1 und liegen als lateinische Teil
 
 Deutsche Komposita werden nie mitten im Wort abgeschnitten. Alle Textstile trennen mit der deutschen Silbentrennung des Systems. Wo der Platz sehr knapp ist (Handkarten, Module), schrumpft `FitWords` die Schrift, bis das längste Wort in eine Zeile passt. Reicht das nicht, setzt eine einfache Silbenregel weiche Trennstriche: Ta-schen-rech-ner, Ar-beits-platz, Ver-ord-nung.
 
+Beschriftungen in einer Reihe haben alle dieselbe Größe (`evenSize`): die größte, bei der auch die längste passt. Zusammengesetzte Wörter trennen zuerst an ihrer Naht (`seam`, neue Endungen in `compoundTails`). Aufzählungen mit Punkt zeigen nur ganze Teile (`WholeParts`). Wo Inhalt weiterläuft, blendet der Rand weich aus (`softScroll` statt `verticalScroll`).
+
 ## Farbe
 
 Der Rahmen bleibt neutral: Tinte und Mondlicht. Farbe trägt immer eine Bedeutung:

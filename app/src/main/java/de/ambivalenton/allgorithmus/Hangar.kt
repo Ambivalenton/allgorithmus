@@ -89,6 +89,7 @@ private val RocketSpill=88.dp
                     Text(p.species,Modifier.padding(bottom=3.dp),color=palette[p.ordinal%6],fontWeight=FontWeight.SemiBold,fontSize=13.sp)
                 }
                 Text(p.power,color=Milk.copy(.85f),fontSize=14.sp,lineHeight=19.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center,
+                    style=LocalTextStyle.current.copy(lineBreak=androidx.compose.ui.text.style.LineBreak.Heading),
                     minLines=2,maxLines=2)
             }
         }
@@ -110,6 +111,8 @@ private val RocketSpill=88.dp
                 }
             }
         }
+        BoxWithConstraints {
+        val size=evenSize(Tour.entries.map { it.title },(maxWidth-16.dp)/3-40.dp,13f,9f,FontWeight.Bold)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             for(t in Tour.entries) key(t) {
                 val active=t==tour
@@ -121,10 +124,10 @@ private val RocketSpill=88.dp
                     horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.CenterVertically) {
                     Glyph(when(t){Tour.ENDLESS->25;Tour.DAILY->G.CALENDAR;Tour.TRIAL->22},if(active)NebulaInk else lerp(tone,Color.White,.3f),Modifier.size(16.dp))
                     BasicText(t.title,style=androidx.compose.ui.text.TextStyle(color=NebulaInk,fontFamily=Prose,
-                        fontWeight=FontWeight.Bold,fontSize=13.sp,shadow=NebulaShadow),maxLines=1,
-                        autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(9.sp,13.sp,.5.sp))
+                        fontWeight=FontWeight.Bold,fontSize=size,shadow=NebulaShadow),maxLines=1)
                 }
             }
+        }
         }
         Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy && open,accent,23){vm.launch(pilot,tour)}
         if(!vm.hasGame)Copy("In diesem Build kannst du über den Bordcomputer eigene Pakete ins Quiz laden.",size=12)
@@ -137,7 +140,7 @@ private val RocketSpill=88.dp
     ModalBottomSheet(onDismissRequest=close,containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
         Column(Modifier.fillMaxWidth().padding(horizontal=20.dp).padding(bottom=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Title("So geht's",22)
-            Column(Modifier.fillMaxWidth().weight(1f,false).nestedScroll(SheetGuard).verticalScroll(rememberScrollState())) { HowTo() }
+            Column(Modifier.fillMaxWidth().weight(1f,false).nestedScroll(SheetGuard).softScroll(rememberScrollState())) { HowTo() }
             Ghost("Die Vorgeschichte",19,Sea,modifier=Modifier.testTag("story"),click=story)
         }
     }
@@ -147,16 +150,20 @@ private val RocketSpill=88.dp
 @Composable internal fun Records(s:Save) {
     val m=s.meta
     Tile(pad=14) {
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-            for((label,value,tone) in listOf(Triple("Weitestes System",if(m.endless>0)"${m.endless}" else "–",Iris),
+        BoxWithConstraints {
+        val rows=listOf(Triple("Weitestes System",if(m.endless>0)"${m.endless}" else "–",Iris),
                 Triple("Beste Karte",if(m.bestIgnition>0)short(m.bestIgnition) else "–",Honey),
-                Triple("Längste Serie",if(m.bestStreak>0)"${m.bestStreak}" else "–",Chain),Triple("Reisen","${m.runs}",Sea))) {
+                Triple("Längste Serie",if(m.bestStreak>0)"${m.bestStreak}" else "–",Chain),Triple("Reisen","${m.runs}",Sea))
+        val size=evenSize(rows.map { it.first },maxWidth/4-6.dp,12f,6f,FontWeight.Medium)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+            for((label,value,tone) in rows) {
                 Column(Modifier.weight(1f).semantics(mergeDescendants=true){},horizontalAlignment=Alignment.CenterHorizontally) {
                     Digit(value,22,tone)
-                    BasicText(label,Modifier.padding(horizontal=3.dp),androidx.compose.ui.text.TextStyle(color=Haze,fontFamily=Prose,fontWeight=FontWeight.Medium,fontSize=12.sp),
-                        maxLines=1,softWrap=false,autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(6.sp,12.sp,.25.sp))
+                    BasicText(label,Modifier.padding(horizontal=3.dp),androidx.compose.ui.text.TextStyle(color=Haze,fontFamily=Prose,fontWeight=FontWeight.Medium,fontSize=size),
+                        maxLines=1,softWrap=false)
                 }
             }
+        }
         }
     }
 }

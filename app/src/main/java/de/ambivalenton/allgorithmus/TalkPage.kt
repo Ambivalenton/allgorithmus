@@ -80,7 +80,7 @@ import androidx.compose.ui.unit.sp
     val calm=LocalCalm.current
     var open by rememberSaveable { mutableStateOf(ProjectField.entries.firstOrNull { it.get(project).isBlank() }?.takeIf { project.filled>0 }?.name ?: ProjectField.TITLE.name) }
     var asked by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxSize().softScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
         Copy("Stichworte genügen. Bitte keine Namen und nichts Vertrauliches, denn der Text geht an die KI deiner Wahl.",size=13)
         for(f in ProjectField.entries)key(f) {
             val text=f.get(project)
@@ -117,7 +117,7 @@ import androidx.compose.ui.unit.sp
     val fx=LocalSound.current
     val all=remember(vm.mind,project) { vm.mind.talkTopics(project,System.currentTimeMillis()) }
     val shown=all.pick(setup.topics,setup.skip)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().softScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Copy("Dein Lernstand ergänzt den Prompt um Themen, die noch nicht gut laufen oder selten dran waren.",size=13)
         Choice("Themen") { Segments(TalkSetup.TOPICS,setup.topics,{ if(it==0)"Keine" else "$it" },Iris,40.dp) { tune(setup.copy(topics=it)) } }
         for(t in shown)key(t.module) {
@@ -128,7 +128,7 @@ import androidx.compose.ui.unit.sp
                     Text(t.title,color=Milk,fontFamily=Prose,fontWeight=FontWeight.SemiBold,fontSize=15.sp,lineHeight=19.sp)
                     Text(listOfNotNull(when {
                         t.tries==0->"noch nie geübt"
-                        t.reason==TalkReason.STUCK->"${t.tries} Antworten, zuletzt ${t.rate} % richtig"
+                        t.reason==TalkReason.STUCK->"zuletzt ${t.rate} % richtig"
                         else->"erst "+counted(t.tries,"Antwort","Antworten")
                     },if(t.fits)"passt zum Projekt" else null).joinToString(" · "),color=tone,fontSize=12.sp,lineHeight=16.sp,fontFamily=Prose,fontWeight=FontWeight.Medium)
                 }
@@ -155,7 +155,7 @@ import androidx.compose.ui.unit.sp
     var reading by rememberSaveable { mutableStateOf(false) }
     val tone=talkTone(setup.type)
     Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f).softScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             if(LocalConfiguration.current.screenHeightDp>=720)Label("Was soll die KI daraus machen?",Haze)
             Segments(TalkKind.entries,setup.type,{ it.title },tone,50.dp) { tune(setup.copy(kind=it.ordinal)) }
             AnimatedContent(setup.type,Modifier.fillMaxWidth(),label="Promptart",
@@ -199,7 +199,7 @@ import androidx.compose.ui.unit.sp
     }
     if(reading)ModalBottomSheet(onDismissRequest={ reading=false },containerColor=Panel,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
         Title(setup.type.title,22,modifier=Modifier.padding(horizontal=20.dp).padding(bottom=10.dp))
-        Column(Modifier.fillMaxWidth().nestedScroll(SheetGuard).verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=22.dp)) {
+        Column(Modifier.fillMaxWidth().nestedScroll(SheetGuard).softScroll(rememberScrollState()).padding(horizontal=20.dp).padding(bottom=22.dp)) {
             SelectionContainer { Copy(prompt,Milk,14,Modifier.testTag("kit-text")) }
         }
     }

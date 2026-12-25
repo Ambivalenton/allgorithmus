@@ -305,11 +305,11 @@ private val Alarm=listOf(Color(0xffff2b3f),Color(0xffff5a2e),Color(0xffe0103a),C
             Line(Modifier.background(accent.copy(if(active).17f else .06f),RoundedCornerShape(18.dp)).padding(10.dp)) {
                 Label("#"+(i+1),accent)
                 Column(Modifier.weight(1f)) {
-                    Label(place.pilot+when { running->" · aktiv"; active->" · diese Reise"; else->"" },Milk)
-                    if(place.sector>0)Copy("System ${place.sector}",size=12)
+                    Label(place.pilot,Milk)
+                    if(place.sector>0)Copy("System ${place.sector}"+when { running->" · aktiv"; active->" · diese Reise"; else->"" },size=12)
                     if(place.at>0)Copy(format.format(java.util.Date(place.at)),size=11)
                 }
-                Digit(number(place.points),if(place.points.toString().length>8)14 else 19,accent,Modifier.weight(1f,false))
+                Digit(number(place.points),if(place.points.toString().length>8)14 else 19,accent)
             }
         }
     }

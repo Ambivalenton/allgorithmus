@@ -299,7 +299,8 @@ fun parseBundle(raw:String,bank:List<Exercise>):BundlePreview {
             }
             val number=if(kind==Kind.NUMBER) {
                 require(Regex("""-?\d{1,12}([,.]\d{1,8})?""").matches(solution)){"Zahl ohne Einheit angeben"}
-                solution.replace(',','.').toDouble().toString()
+                // Plain digits: toDouble() would store twelve million as 1.2E7 and fifteen as 15.0.
+                java.math.BigDecimal(solution.replace(',','.')).let { if(it.signum()==0)"0" else it.stripTrailingZeros().toPlainString() }
             } else solution
             val tolerance=if(kind==Kind.NUMBER && obj.has("toleranz")) {
                 val raw=obj.get("toleranz").toString().replace(',','.')
