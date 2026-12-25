@@ -547,13 +547,13 @@ internal object Globes {
                                 if(noise.own<rare)continue
                                 val d=noise.first+.10f*fine;val size=big*(.62f+.62f*noise.own)
                                 val torn=soft(noise.at(x*5.5f+f,y*5.5f,z*5.5f),-.34f,.10f)
-                                land=max(land,(1f-soft(abs(d-size),.02f+.05f*torn,.05f+.075f*torn))*torn)
+                                land=max(land,(1f-soft(abs(d-size),.005f+.05f*torn,.07f+.09f*torn))*torn)
                                 shoal=max(shoal,1f-soft(d,size,size+.26f));pool=max(pool,1f-soft(d,size*.55f,size))
                             }
                             var tint=lerp(lerp(kin[3],kin[2],.30f),lerp(kin[2],kin[0],.75f),(.45f+1.5f*deep).coerceIn(0f,1f))
-                            tint=lerp(tint,kin[0],shoal*.80f);tint=lerp(tint,lerp(kin[4],kin[1],.45f),pool*.60f)
-                            up=.24f*land+.05f*deep+.012f*noise.at(x*18f,y*30f,z*18f)
-                            c=lerp(tint,lerp(lerp(kin[4],Color.White,.55f),kin[5],soft(fine,.0f,.30f)*.85f),land)
+                            tint=lerp(tint,lerp(kin[1],kin[0],.4f),shoal*.72f);tint=lerp(tint,lerp(kin[4],kin[1],.55f),pool*.75f)
+                            up=.055f*land*(1f+1.6f*fine)+.05f*deep+.012f*noise.at(x*18f,y*30f,z*18f)
+                            c=lerp(tint,lerp(lerp(kin[4],Color.White,.30f),kin[5],soft(fine,-.10f,.22f)*.80f),land)
                         }
                         Ground.WEB->{
                             // Canyons that run from basin to basin. Where three of them meet, the ground shines.
