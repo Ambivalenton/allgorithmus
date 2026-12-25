@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.platform.LocalView
@@ -54,6 +55,16 @@ class HelpTest {
         }
     }
     private fun box(tag:String)=ui.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+    /** No word on the page is cut off. */
+    private fun whole(name:String) {
+        for(node in ui.onAllNodes(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult),useUnmergedTree=true).fetchSemanticsNodes()) {
+            val found=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            ui.runOnUiThread { node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(found) }
+            val layout=found.firstOrNull() ?: continue
+            val text=layout.layoutInput.text.text
+            check(layout.getLineEnd(layout.lineCount-1,true)>=text.trimEnd().length && (0 until layout.lineCount).none(layout::isLineEllipsized)) { "$name: abgeschnitten: $text" }
+        }
+    }
     private fun rests(topic:Topic) { ui.waitForIdle();ui.onNodeWithText(topic.text).assertIsDisplayed() }
 
     /** Goes from the chart through all topics and back. With [whole] nothing on a page may need scrolling. */
@@ -66,9 +77,11 @@ class HelpTest {
             for(b in spots.drop(i+1))check(!a.deflate(1f).overlaps(b.deflate(1f))) { "$name: $a und $b" }
         }
         shoot("$name-Karte")
+        whole("$name Karte")
         ui.onNodeWithTag("topic-GOAL").performClick()
         for(topic in Topic.entries) {
             rests(topic)
+            whole("$name $topic")
             check(box("show-${topic.name}").height>=screen.height*.2f) { "$name $topic: ${box("show-${topic.name}")}" }
             if(whole) {
                 val scroll=ui.onNode(hasScrollAction() and hasAnyDescendant(hasText(topic.text)) and !hasTestTag("help-pager")).fetchSemanticsNode()
@@ -122,6 +135,40 @@ class HelpTest {
         ui.onNodeWithContentDescription("Hilfe schließen").performClick()
         ui.mainClock.advanceTimeBy(1500)
         check(!open)
+    }
+
+    /** A page that has just been turned away takes everything with it: nothing of it may still stand in the next page and then vanish. */
+    @Test @Config(qualifiers="w1400dp-h1450dp-port-mdpi") fun nothingStaysBehindWhenAPageIsTurned() {
+        val left=StringBuilder()
+        for(side in listOf(-.98f,.98f))for(topics in Topic.entries.chunked(5)) {
+            fun picture(on:Boolean):Bitmap {
+                stage {
+                    val measurer=rememberTextMeasurer(64)
+                    val props=remember { Props(measurer) }
+                    Canvas(Modifier.fillMaxSize()) {
+                        drawRect(Color(0xff101420))
+                        val w=size.width/most
+                        val h=size.height/5
+                        if(on)for((row,topic) in topics.withIndex())for(step in 0 until topic.steps)
+                            clipRect(step*w,row*h,(step+1)*w,(row+1)*h) {
+                                // The page next door, a moment before the pager lets go of it.
+                                inset((step+side)*w,row*h,size.width-(step+side+1)*w,size.height-(row+1)*h) { show(topic,Shot(step,.6f,3f+step*1.7f,side,0f),props) }
+                            }
+                    }
+                }
+                return shoot("Rand-${if(side<0)"links" else "rechts"}-${topics[0]}-$on")
+            }
+            val a=picture(true);val b=picture(false)
+            val w=a.width/most;val h=a.height/5
+            for((row,topic) in topics.withIndex())for(step in 0 until topic.steps) {
+                val x=IntArray(w*h).also { a.getPixels(it,0,w,step*w,row*h,w,h) }
+                val y=IntArray(w*h).also { b.getPixels(it,0,w,step*w,row*h,w,h) }
+                fun far(p:Int,q:Int)=listOf(0,8,16).maxOf { kotlin.math.abs(((p shr it) and 255)-((q shr it) and 255)) }
+                val worst=x.indices.maxOf { far(x[it],y[it]) }
+                if(worst>16)left.append("$topic $step $side: $worst\n")
+            }
+        }
+        check(left.isEmpty()) { "\n"+left }
     }
 
     private val most=Topic.entries.maxOf { it.steps }

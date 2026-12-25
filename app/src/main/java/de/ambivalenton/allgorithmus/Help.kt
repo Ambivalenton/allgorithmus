@@ -52,12 +52,14 @@ import kotlin.math.atan2
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /*
  * The help page: a small sky chart with one stop for every rule, and behind every stop a little show that plays the
@@ -139,6 +141,8 @@ private fun dress(view:View,light:Boolean) {
     // Whoever stays for a moment has read the page; leafing through does not count.
     LaunchedEffect(pager,chart) { if(!chart)snapshotFlow { pager.settledPage }.collectLatest { delay(1600);log.add(Topic.entries[it]) } }
     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.distinctUntilChanged().drop(1).collect { if(!chart)fx.notch(.3f) } }
+    // The signs of the chart come first.
+    LaunchedEffect(Unit) { delay(700);withContext(Dispatchers.Default) { warmDistance() } }
     BackHandler(!chart) { back() }
     // Every topic has a light of its own; the sky fades over while the page is still being turned.
     Backdrop(look,calm,if(chart)Skylight.Calm else skyOf(Topic.entries[pager.targetPage]))
@@ -341,7 +345,8 @@ private class Route(val stops:List<Offset>) {
     Column(Modifier.widthIn(max=640.dp).fillMaxSize().padding(top=10.dp,bottom=8.dp)) {
         Line(Modifier.padding(horizontal=20.dp)) {
             Knob(G.BACK,"Alle Themen",click=back)
-            Course({ (pager.currentPage+pager.currentPageOffsetFraction)/last },Modifier.weight(1f).height(48.dp)) { pager.requestScrollToPage(it) }
+            Course({ (pager.currentPage+pager.currentPageOffsetFraction)/last },Modifier.weight(1f).height(48.dp),
+                { at-> val page=at.roundToInt();pager.requestScrollToPage(page,at-page) },go)
             Knob(6,"Hilfe schließen",click=close)
         }
         HorizontalPager(pager,Modifier.fillMaxWidth().weight(1f).testTag("help-pager")) { page->
@@ -359,17 +364,22 @@ private class Route(val stops:List<Offset>) {
 
 /** A thin course from the first topic to the last: a dot in its own colour for each of them and the rocket at the one that
  * is open. Whoever takes hold of the rocket flies through the topics. */
-@Composable private fun Course(place:()->Float,modifier:Modifier,jump:(Int)->Unit) {
+@Composable private fun Course(place:()->Float,modifier:Modifier,drag:(Float)->Unit,go:(Int)->Unit) {
     val clock=LocalNebula.current
     val line=if(Night.luminance()>.5f)Haze else Color.White
     val tones=Topic.entries.map { tone(it) }
     val last=tones.lastIndex
-    val leap by rememberUpdatedState(jump)
+    val move by rememberUpdatedState(drag)
+    val settle by rememberUpdatedState(go)
     fun DrawScope.edge()=14.dp.toPx()
     Canvas(modifier.clearAndSetSemantics {}.pointerInput(Unit) {
-        val go={ x:Float-> leap(((x-14.dp.toPx())/(size.width-28.dp.toPx())*last).roundToInt().coerceIn(0,last)) }
-        detectHorizontalDragGestures(onDragStart={ go(it.x) }) { change,_-> change.consume();go(change.position.x) }
-    }.pointerInput(Unit) { detectTapGestures { leap(((it.x-14.dp.toPx())/(size.width-28.dp.toPx())*last).roundToInt().coerceIn(0,last)) } }) {
+        // The pages glide along under the finger and come to rest at the nearest topic.
+        var held=0f
+        val rest={ settle(held.roundToInt()) }
+        detectHorizontalDragGestures(onDragStart={ held=place()*last },onDragEnd=rest,onDragCancel=rest) { change,by->
+            change.consume();held=(held+by/(size.width-28.dp.toPx())*last).coerceIn(0f,last.toFloat());move(held)
+        }
+    }.pointerInput(Unit) { detectTapGestures { settle(((it.x-14.dp.toPx())/(size.width-28.dp.toPx())*last).roundToInt().coerceIn(0,last)) } }) {
         val t=clock.value
         val a=edge()
         val b=size.width-a
@@ -396,6 +406,8 @@ private class Route(val stops:List<Offset>) {
     val p=Animatable(if(calm)1f else 0f)
     /** Counts the taps; each one starts the next step at once. */
     var taps by mutableIntStateOf(0)
+    /** Until the first step is over nothing of an earlier round is on stage. */
+    var fresh by mutableStateOf(true)
     /** Where the last tap was and how much of its joy is left. */
     var spot by mutableStateOf(Offset.Zero)
     val joy=Animatable(0f)
@@ -412,7 +424,7 @@ private class Route(val stops:List<Offset>) {
             // A step that was interrupted by a swipe plays to its end first.
             reel.p.animateTo(1f,tween((topic.pace*(1f-reel.p.value)).toInt().coerceAtLeast(1),easing=LinearEasing))
             delay(if(reel.step==topic.steps-1)900 else 260)
-            reel.step=(reel.step+1)%topic.steps
+            reel.fresh=false;reel.step=(reel.step+1)%topic.steps
             reel.p.snapTo(0f)
         }
     }
@@ -421,7 +433,7 @@ private class Route(val stops:List<Offset>) {
     val poke={ at:Offset->
         fx.tick(.4f)
         reel.spot=at
-        scope.launch { reel.step=(reel.step+1)%topic.steps;reel.p.snapTo(if(calm)1f else 0f);reel.taps++ }
+        scope.launch { reel.fresh=false;reel.step=(reel.step+1)%topic.steps;reel.p.snapTo(if(calm)1f else 0f);reel.taps++ }
         if(!calm) {
             scope.launch { reel.joy.snapTo(1f);reel.joy.animateTo(0f,tween(720,easing=LinearEasing)) }
             // A step that was asked for is also felt when it hits.
@@ -436,7 +448,7 @@ private class Route(val stops:List<Offset>) {
         val wide=constraints.maxWidth.toFloat()
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().weight(1f).pointerInput(reel) { detectTapGestures { poke(it) } }.clearAndSetSemantics { testTag="show-${topic.name}" }) {
-                Canvas(Modifier.fillMaxSize()) { show(topic,Shot(reel.step,reel.p.value,clock.value,slide().coerceIn(-1f,1f),lean.value,reel.joy.value),props);sparkle(reel.spot,reel.joy.value) }
+                Canvas(Modifier.fillMaxSize()) { show(topic,Shot(reel.step,reel.p.value,clock.value,slide().coerceIn(-1f,1f),lean.value,reel.joy.value,reel.fresh),props);sparkle(reel.spot,reel.joy.value) }
                 if(topic==Topic.MODULES)Rack(reel,wide,slide,lean)
             }
             // Title, words and sum lie at depths of their own as well: they arrive one after the other.
