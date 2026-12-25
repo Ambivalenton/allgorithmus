@@ -107,9 +107,10 @@ Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb
 ## Anleitung
 
 „So geht's“ (`Help.kt`, Szenen in `HelpScenes.kt`) steht hinter dem Fragezeichen der Startseite, im Bordcomputer und in den Einstellungen. Es gibt nur diese eine Hilfe. Sie liegt in einem eigenen Fenster über allem: Eine Frage oder ein Kampf wartet darunter unverändert.
-- **Himmelskarte:** Zehn Themen liegen an einem Weg aus Sternenstaub, alle auf einen Blick. Die Rakete wartet hinter dem Thema, das zuletzt offen war. Antippen fliegt hinein.
-- **Seite:** oben eine kleine Szene, darunter Titel, höchstens drei kurze Sätze und eine Merkformel. Wischen oder Pfeile führen weiter, der Kurs oben zeigt, wie weit man ist.
-- **Szenen spielen die Regel vor**, mit den echten Welten, Figuren, Raketen und Modulen. Jede ist eine Schleife aus wenigen Schritten (`Topic.steps`) und wird nur aus Schritt, Fortschritt und Uhr gezeichnet (`Shot`). Ein Tipp spielt sofort den nächsten Schritt. Die Zahlen darin stimmen mit der Wertung überein.
+- **Himmelskarte:** Zehn Themen liegen an einem Weg aus Sternenstaub, alle auf einen Blick. Die Rakete wartet hinter dem Thema, das zuletzt offen war. Gelesene Themen tragen einen Haken und färben ihren Teil des Himmels (`Log`, bleibt auf dem Gerät). Sind alle gelesen, feiert Luna am Rand der Karte einmal.
+- **Seite:** oben eine kleine Szene, darunter Titel, höchstens drei kurze Sätze und eine Merkformel. Wischen, Pfeile oder die Rakete im Kurs oben führen weiter. Jedes Thema hat sein eigenes Himmelslicht (`skyOf`), das beim Blättern überblendet.
+- **Farbige Wörter** nur für das, was im Spiel dieselbe Farbe hat: Farbe blau, Multiplikator rot, Funken und Shop golden.
+- **Szenen spielen jeden Satz der Seite vor**, mit den echten Welten, Figuren, Raketen und Modulen. Jede ist eine Schleife aus wenigen Schritten (`Topic.steps`) und wird nur aus Schritt, Fortschritt und Uhr gezeichnet (`Shot`). Die passende Marke der Merkformel leuchtet mit (`Topic.cues`). Ein Tipp spielt sofort den nächsten Schritt, und die Figur hüpft. Die Zahlen darin stimmen mit der Wertung überein.
 - **Tiefe (`depth`):** Jede Ebene hat einen Abstand von −1 (fern) bis 1 (nah). Beim Wischen und Neigen bewegen sich nahe Ebenen weiter als ferne.
 - Mit **Bewegung reduzieren** steht jede Szene bei ihrem aussagekräftigsten Schritt (`Topic.still`), ein Tipp blättert ohne Bewegung weiter.
 - Eine neue Regel ersetzt eine alte oder gehört an die Stelle im Spiel, an der man sie braucht. `HelpTest` prüft, dass bei 320 × 640 dp und bei 130 % Schrift nichts scrollt.
@@ -157,9 +158,14 @@ Auf jedem Planeten und vor jeder Sonne spricht die Figur (`Speech.kt`, Texte in 
 
 ## Planeten
 
-Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`): Krater, Gebirge und Schluchten, Meere mit Wolken, Risse im Eis, helle Ebenen auf Zwergplaneten. Ein großes Herz trägt ein Zwergplanet nur in dem Fach, das bisher am besten sitzt. Kleine Gasriesen haben gemalte Bänder, große bewegen sie langsam (`jets` in `Colours.kt`). Aufgeklebte Kugeln, Kreise oder Glanzpunkte gibt es nicht.
+Jeder Planet hat eine eigene, berechnete Oberfläche (`Globes.kt`). Aufgeklebte Kugeln, Kreise oder Glanzpunkte gibt es nicht.
+- **Landschaft je Fach (`lands`):** Gesteinsplaneten zeigen, worum es geht, bleiben aber Geologie. Sicherheit: Panzerplatten, BWL: Dünen, Beschaffung: Terrassen, Prozesse: Flüsse, Digitalisierung: Wälder, Datenanalyse: Höhenlinien, Projekte: Atolle, Arbeitsplatz: Meere, Netzwerke: Schluchten, die sich an leuchtenden Knoten treffen, Software: Kristalle, Datenbanken: geschichtete Becken, Marketing: Marmor, WiSo: Felder.
+- **Gasriesen:** verwirbelte Bänder mit großem Sturm. Zwei Bilder werden vom Wind (`wind`) auseinandergezogen und lösen sich weich ab, so strömen sie ohne Ende.
+- **Eis und Zwerge:** lange Doppelgrate, treibende Schollen und Geysire; helle Ebenen. Ein großes Herz trägt ein Zwergplanet nur in dem Fach, das bisher am besten sitzt.
+- **Leben kehrt zurück:** Wolken ziehen nur dort, wo schon Farbe ist. Ab einem guten Drittel gehen auf der Nachtseite Lichter an, fast volle Gasriesen und Eiswelten bekommen Polarlichter.
+- **Ringe:** viele feine Spuren mit Lücken. Planet und Ringe werfen Schatten aufeinander.
 - **Farben:** nur Verwandte der Fachfarbe (`family`), bei Rot etwa Rotorange und Weinrot. Sieben Töne, hell bis dunkel, damit die Struktur zu sehen ist. Der volle Regenbogen gehört allein den Sonnen (`spectrum`).
-- **Leistung:** Jede Karte wird einmal im Hintergrund gemalt und danach nur noch über die Kugel gezogen. Grau, blass und bunt sind eigene Karten.
+- **Leistung:** Jede Karte wird einmal im Hintergrund gemalt, erst grob, dann fein, und danach nur noch über die Kugel gezogen. Grau, blass und bunt sind eigene Karten.
 
 ## Feiertage
 
@@ -176,6 +182,8 @@ Kleine Überraschungen (`Eggs.kt`), die davon abhängen, wie jemand spielt. Alle
 ## Sonnen
 
 In der Mitte jeder Sonne sitzt ihr Allgorithmus (`Suns.kt`): ein Zahnrad mit Visier in einem flüssigen Fenster ins All, gebaut wie die Knöpfe der App (`nebulaOf` aus der Farbe des Berufs). Am Rand läuft sein Programm aus Start, Schritt, Entscheidung und Eingabe, und der Schritt, der gerade ausgeführt wird, leuchtet auf. Licht kommt von links oben, auch auf Hut und Zahnkranz. Zahnkranz, Gesicht, Zeichen und ein Stück, das zum Namen passt (Zylinder und Monokel für Graf Skonto, Fangarme für die Lizenzkrake), unterscheiden die 31. Keine schaut böse.
+- **Eigenes Wesen (`Trades.kt`):** Jeder hat eigene Augen und einen eigenen Mund (`natures`), dazu Gegenstände seines Berufs, die durchs Fenster ziehen (`thing`). Schlafend ruhen die Hände auf dem Bauch und kleine „z“ steigen auf. Wach schaut er sich um, blinzelt, winkt, jubelt oder wirft seinen Gegenstand von Hand zu Hand. Die Augen bleiben immer freundlich.
+- **Eigene Glut:** Alle Farben brennen in jeder Sonne, die Farbe des Berufs am stärksten.
 - **Platz für Zahlen:** Mit Punkten auf der Sonne ist das Werk höchstens .47 ihres Radius groß, sonst stößt es an Punkte und Ziel.
 - **Schlafend:** grau, das Werk steht, die Augen sind zu. Unter der Asche glimmen blasse Adern (`Ground.EMBER`) und atmen mit.
 - **Plasmabögen (`arches`):** steigen aus der wachenden Sonne auf und sinken zurück. Anzahl, Breite und Farben hängen von der Sonne ab. Das Bild dazu wird einmal gemalt (`Ground.ARCH`) und nur gefärbt, gedreht und gestreckt.

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.text.rememberTextMeasurer
 import java.io.File
+import org.junit.Before
 import org.junit.Rule as JRule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,6 +40,7 @@ class HelpTest {
         }
         ui.waitForIdle()
     }
+    @Before fun forget() { ui.activity.getSharedPreferences("help",android.content.Context.MODE_PRIVATE).edit().clear().commit() }
     private fun help(look:Look=Look.DARK,calm:Boolean=true)=stage(look,calm) { if(open)Help(story={}) { open=false } }
     /** Saves the topmost window. */
     private fun shoot(name:String):Bitmap {
@@ -95,8 +97,9 @@ class HelpTest {
     @Test fun theShowsPlay() {
         ui.mainClock.autoAdvance=false
         help(calm=false)
-        ui.mainClock.advanceTimeBy(2500)
-        shoot("lebendig-Karte")
+        // The first picture of a new window is still empty.
+        ui.mainClock.advanceTimeBy(2400);shoot("lebendig-Karte")
+        ui.mainClock.advanceTimeBy(100);shoot("lebendig-Karte")
         ui.onNodeWithTag("topic-GOAL").performClick()
         ui.mainClock.advanceTimeBy(2400)
         val a=shoot("lebendig-1")
@@ -111,26 +114,35 @@ class HelpTest {
         ui.onNodeWithTag("help-pager").performTouchInput { moveBy(percentOffset(-.3f,0f));up() }
         ui.mainClock.advanceTimeBy(2500)
         ui.onNodeWithText(Topic.POINTS.text).assertIsDisplayed()
+        // Both topics were open long enough to count as read, and the chart remembers them.
+        ui.onNodeWithContentDescription("Alle Themen").performClick()
+        ui.mainClock.advanceTimeBy(2500)
+        for(t in Topic.entries)ui.onNodeWithTag("topic-${t.name}").assert(
+            if(t<=Topic.POINTS)hasStateDescription("Gelesen") else hasStateDescription("Gelesen").not())
         ui.onNodeWithContentDescription("Hilfe schließen").performClick()
         ui.mainClock.advanceTimeBy(1500)
         check(!open)
     }
 
+    private val most=Topic.entries.maxOf { it.steps }
+    /** Every step knows which tokens light up with it. */
+    @Test fun everyStepHasItsCue() { for(t in Topic.entries)check(t.cues.size==t.steps && t.still<t.steps) { t.name } }
+
     /** All steps of all shows side by side: each step looks different from the one before it. */
-    @Test @Config(qualifiers="w1000dp-h1100dp-port-mdpi") fun everyStepDraws() {
+    @Test @Config(qualifiers="w1400dp-h1450dp-port-mdpi") fun everyStepDraws() {
         for((part,topics) in Topic.entries.chunked(5).withIndex())for(at in listOf(.3f,.6f,1f)) {
             stage {
                 val measurer=rememberTextMeasurer(64)
                 val props=remember { Props(measurer) }
                 Canvas(Modifier.fillMaxSize()) {
-                    val w=size.width/5
+                    val w=size.width/most
                     val h=size.height/5
                     for((row,topic) in topics.withIndex())for(step in 0 until topic.steps)
                         inset(step*w,row*h,size.width-(step+1)*w,size.height-(row+1)*h) { clipRect { show(topic,Shot(step,at,3f+step*1.7f+at,0f,0f),props) } }
                 }
             }
             val b=shoot("Szenen-$part-${(at*100).toInt()}")
-            val w=b.width/5
+            val w=b.width/most
             val h=b.height/5
             fun cell(row:Int,step:Int)=IntArray(w*h).also { b.getPixels(it,0,w,step*w,row*h,w,h) }
             for((row,topic) in topics.withIndex())for(step in 1 until topic.steps)check(!cell(row,step).contentEquals(cell(row,step-1))) { "$topic $step" }

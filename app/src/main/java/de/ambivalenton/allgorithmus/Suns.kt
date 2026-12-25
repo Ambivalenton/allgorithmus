@@ -124,6 +124,8 @@ internal fun DrawScope.sunny(o:Offset,r:Float,id:Int,wake:Float,level:Float,t:Fl
                     globe(map,o,r,spin,.2f,1f,drag)
                     // A second layer drifts the other way: the plasma boils.
                     if(fine)globe(map,o,r,-spin*1.3f+2f,-.3f,.40f+.10f*sin(t*.6f),drag)
+                    // All colours burn in every sun, but its own burns strongest.
+                    if(id!=HEART_ID)drawCircle(rivalColor(id),r,o,alpha=.34f,blendMode=BlendMode.Overlay)
                 }
                 drawCircle(Brush.radialGradient(listOf(Color.White.copy(.10f+.24f*shine),Color.Transparent),o,r*.95f),r,o,blendMode=BlendMode.Screen)
             }
@@ -164,7 +166,7 @@ internal fun DrawScope.allgorithmus(o:Offset,r:Float,id:Int,turn:Float,life:Floa
     colourless(Rect(o,r*1.75f),(.16f+life).coerceIn(0f,1f)) {
         translate(o.x-50f*k,o.y-50f*k) { scale(k,Offset.Zero) {
             val c=Offset(50f,50f)
-            window(c,hues,life,t+id*3f,fine)
+            window(c,hues,life,t+id*3f,fine) { home(id,color,turn,life,t) }
             val rail=lerp(color,Color.White,.45f)
             drawCircle(rail.copy(.30f+.15f*life),RAIL,c,style=Stroke(if(fine)1.1f else 2.6f))
             val n=4+abs(id)%3
@@ -188,7 +190,7 @@ internal fun DrawScope.allgorithmus(o:Offset,r:Float,id:Int,turn:Float,life:Floa
 private const val RAIL=44.5f
 
 /** A drop of space: dark in its depth, coloured gas in it, and a skin in which all its colours run round. */
-private fun DrawScope.window(c:Offset,hues:List<Color>,life:Float,t:Float,fine:Boolean) {
+private fun DrawScope.window(c:Offset,hues:List<Color>,life:Float,t:Float,fine:Boolean,home:DrawScope.()->Unit) {
     val n=if(fine)44 else 20
     pane.rewind()
     var before=Offset.Zero
@@ -213,6 +215,7 @@ private fun DrawScope.window(c:Offset,hues:List<Color>,life:Float,t:Float,fine:B
             val a=i*2.399f;val d=20f+27f*((i*.618f)%1f)
             drawCircle(Color.White.copy(.25f+.45f*(.5f+.5f*sin(t*1.3f+i*2f))),.45f+.35f*(i%3),c+Offset(cos(a),sin(a))*d)
         }
+        if(fine)home()
         // The far wall lies deeper than the skin.
         drawCircle(Brush.radialGradient(.78f to Color.Transparent,1f to Color.Black.copy(.58f),center=c+Offset(1.5f,3f),radius=54f),60f,c)
     }
@@ -235,12 +238,14 @@ private fun DrawScope.creature(id:Int,color:Color,hues:List<Color>,turn:Float,li
             box.topLeft,box.size,blendMode=BlendMode.SrcAtop)
         drawIntoCanvas { it.restore() }
         // The visor is glass in front of all that and keeps its own light.
-        face(color,open,t)
+        face(id,color,open,t)
         drawArc(Color.White.copy(.85f),208f,40f,false,Offset(19.5f,19.5f),Size(61f,61f),style=Stroke(2.2f,cap=StrokeCap.Round))
         drawCircle(Color.White.copy(.85f),1.2f,Offset(56f,20.6f))
         // The bridge of a monocle and the like belongs over the glass.
         if(id!=HEART_ID)bossGlass(lookOf(id),turn/TAU)
+        hands(id,color,open,t)
     }
+    dreams(t,1f-open*2.2f)
 }
 private fun DrawScope.figure(id:Int,color:Color,turn:Float,life:Float,open:Float,t:Float,fine:Boolean) {
     val c=Offset(50f,50f)
@@ -260,16 +265,16 @@ private fun DrawScope.figure(id:Int,color:Color,turn:Float,life:Float,open:Float
     drawCircle(lerp(color,artMilk,.32f),34f,c)
     bossSkin(look.skin,color)
     drawOval(artMilk,Offset(19f,42f),Size(62f,32f))
-    if(!fine)face(color,open,t)
+    if(!fine)face(id,color,open,t)
     translate(38f,18f) { tradeSign(id) }
     if(id!=HEART_ID)bossProp(look,color,.25f*sin(t*.5f)*life)
 }
-private fun DrawScope.face(color:Color,open:Float,t:Float) {
+private fun DrawScope.face(id:Int,color:Color,open:Float,t:Float) {
     drawOval(artInk,Offset(22f,45f),Size(56f,26f))
     drawOval(Brush.radialGradient(listOf(lerp(artLoft,color,.42f),artLoft),Offset(50f,72f),30f),Offset(25f,46.6f),Size(50f,21f))
     drawArc(artMilk.copy(.55f),205f,45f,false,Offset(27f,47f),Size(46f,17f),style=Stroke(1.7f,cap=StrokeCap.Round))
     val eye=lerp(color,artMilk,.48f)
-    if(open>=.99f && (t%5.3f)<5.15f)gladFace(eye) else drowsyFace(if(open>=.99f)0f else open,eye,t)
+    if(open>=.99f)livelyFace(id,eye,t) else drowsyFace(open,eye,t)
 }
 /** One element of a flow chart, always upright: start, step, decision, input. A pane of glass that lights up while it is [lit]. */
 private fun DrawScope.step(i:Int,p:Offset,s:Float,c:Color,lit:Float,fine:Boolean) {

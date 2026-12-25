@@ -13,10 +13,10 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
   - **Pixel** malt einen Regenbogen statt einer Serie. Jede neue Fragenart im Kampf zählt mehr: ×2, ×3, ×4 und weiter.
   - **Otta** setzt Funken auf deine nächste Antwort. Ist sie richtig, kommt der Einsatz doppelt zurück, sonst ist er weg.
 - **Fähigkeiten zum Anschauen:** Um Luna kreisen ihre Leben, um Nova die Seiten, um Kernel die Werkzeuge. Bei Bit pulsiert der Takt, bei Vega fließt die Strömung, Pixel trägt den Regenbogen und über Otta schweben die Münzen.
-
-## 1.2.0.15
-
-- **Neue Hilfe „So geht's“:** Eine kleine Himmelskarte führt zu zehn Themen, und jedes spielt dir seine Regel vor: Luna füllt einen Planeten, Kernel hüpft durch die Serie, Otta jongliert mit Funken. Antippen spielt den nächsten Schritt, beim Wischen und Neigen bewegt sich der Himmel in mehreren Ebenen. Du findest sie auf der Startseite, im Bordcomputer und in den Einstellungen.
+- **Dreizehn neue Welten:** Jedes Fach hat jetzt eine eigene Landschaft: Panzerplatten für Sicherheit, Dünen für BWL, leuchtende Schluchten für Netzwerke, Kristalle für Software. Mit der Farbe kommt das Leben zurück. Wolken ziehen auf, auf der Nachtseite gehen Lichter an, und über Gasriesen und Eiswelten tanzen Polarlichter.
+- **Gasriesen in Bewegung:** Ihre Bänder strömen aneinander vorbei, ein großer Sturm dreht sich darin, und die Ringe bestehen aus vielen feinen Spuren.
+- **Dreißig Allgorithmen mit Charakter:** Jeder hat sein eigenes Gesicht, zwei Hände und Gegenstände aus seinem Beruf. Schlafend träumen sie vor sich hin. Wach schauen sie sich um, winken, jubeln und jonglieren: Graf Skonto mit Münzen, der Abschreibär mit Honigtöpfen, der Abnahmegeist mit kleinen Geistern.
+- **Neue Hilfe „So geht's“:** Eine kleine Himmelskarte führt zu zehn Themen, und jedes spielt dir seine Regel vor: Luna füllt einen Planeten, Kernel hüpft durch die Serie, Otta jongliert mit Funken, und Mira kommt mit ihrem Stand vorbei. Tippst du in eine Szene, geht sie weiter und die Figur hüpft vor Freude. Beim Wischen und Neigen bewegt sich der Himmel in mehreren Ebenen. Die Karte merkt sich, was du gelesen hast. Du findest sie auf der Startseite, im Bordcomputer und in den Einstellungen.
 - **Die richtige Antwort bleibt im Blick:** Reicht der Platz nach einem Fehler nicht für alles, verschwinden die übrigen Antworten. Deine, die richtige und die Erklärung stehen dann zusammen auf dem Bildschirm.
 - **Angebote als Tabelle:** In den Anlagen der Fallakten stehen Preise und Punkte jetzt in Spalten untereinander.
 - **Wörter trennen sich richtig:** Lange Begriffe brechen an ihrer Naht um, also „Werkzeug-kiste“ und „Beziehungs-marketing“. Das gilt für Lexikon, Karten, Shop und Minispiele.
