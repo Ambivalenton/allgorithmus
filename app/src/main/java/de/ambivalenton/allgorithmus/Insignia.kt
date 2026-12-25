@@ -31,9 +31,9 @@ internal fun DrawScope.bead(at:Offset,r:Float,tone:Color,shine:Float=.8f) {
     drawCircle(Color.White.copy(shine),r*.23f,at-Offset(.32f,.42f)*r)
 }
 
-private val quill="M-8 9Q-8 -8 10 -10Q10 -3 7 0L3 1L6 2Q3 7 -5 7L-7 10Z".shape()
+private val quill="M-6 7Q-8 -6 7.5 -7.5Q8 -3 6 0L2 1L5 2Q2 6 -4 5L-6 8Z".shape()
 private val bolt="M0 -10L9 -5V5L0 10L-9 5V-5Z".shape()
-private val pixels="M-9 -9H-1V-1H-9ZM1 -9H9V-1H1ZM-9 1H-1V9H-9ZM1 1H9V9H1Z".shape()
+private val pixels="M-7.5 -7.5H-1V-1H-7.5ZM1 -7.5H7.5V-1H1ZM-7.5 1H-1V7.5H-7.5ZM1 1H7.5V7.5H1Z".shape()
 
 /** One stamp for each suit and its ship. Geometry and line weights use a centred 24-unit grid. */
 internal fun DrawScope.insignia(p:Pilot,at:Offset,r:Float) {
@@ -51,7 +51,7 @@ internal fun DrawScope.insignia(p:Pilot,at:Offset,r:Float) {
             Pilot.VEGA->star(Offset.Zero,11f,tint)
             Pilot.NOVA->{
                 drawPath(quill,tint)
-                drawLine(artInk,Offset(-6f,6f),Offset(3f,-3f),1.85f,StrokeCap.Round)
+                drawLine(artInk,Offset(-5.3f,4.6f),Offset(2.8f,-3.5f),1.65f,StrokeCap.Round)
             }
             Pilot.KERNEL->{
                 drawPath(bolt,tint)
