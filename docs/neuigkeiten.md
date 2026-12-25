@@ -2,6 +2,10 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.1
+
+- **Lunas Anzug sitzt:** Ihr weißes Brustfell steckt jetzt unter dem Anzug und hängt nicht mehr wie ein Bart aus dem Helm.
+
 ## 1.2.1
 
 - **Jede Figur spielt sich anders:** Alle sieben haben eine neue Fähigkeit, die eine Grundregel des Spiels ändert.

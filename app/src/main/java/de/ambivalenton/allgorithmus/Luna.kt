@@ -20,7 +20,6 @@ private val toffee=Color(0xfff0a760)
 private val biscuit=Color(0xffffd6a1)
 private val snow=Color(0xfffff6e8)
 private val charcoal=Color(0xff151321)
-private val silk=Color(0xffddd8ee)
 internal val lunaGold=Color(0xffe6da73)
 private val irisLight=Color(0xffc7ea87)
 
@@ -66,7 +65,6 @@ internal fun DrawScope.lunaEars(t:Float,mood:Mood) {
 }
 
 private val head="M20 45C20 33 32 25 50 25C68 25 80 33 80 45Q80 52 75 55L77 55Q71 62 63 63Q50 68 37 63Q29 62 23 55L25 55Q20 52 20 45Z".shape()
-private val ruff="M27 58C30 62 68 62 73 57Q69 66 61 68L64 68Q60 72 55 73L56 70Q53 74 49 76L45 71L45 73Q39 71 35 67L39 67Q31 65 27 58Z".shape()
 // The patches flow in soft curves. Points around eyes and mouth quickly look like teeth or a scowl.
 private val leftFlank="M16 41C23 36 31 38 35 43C38 47 43 47 46 51L50 67H16Z".shape()
 private val leftGold="M16 50C25 44 34 47 38 51C43 54 47 56 52 67H16Z".shape()
@@ -78,10 +76,8 @@ private val browLight="M27 37Q31 31 39 30".shape()
 private val whiskers="M31 54Q23 52 16 53.4M32 56.6Q25 56.4 19 59".shape()
 private val nose="M46.9 49.7C46.9 48.1 53.1 48.1 53.1 49.7C53.1 51.3 51.1 53 50 53C48.9 53 46.9 51.3 46.9 49.7Z".shape()
 
+/** The white fur of her chest stays under the suit: below the chin only the rim of the helmet shows. */
 internal fun DrawScope.lunaCoat() {
-    drawPath(ruff,soot,style=Stroke(1.6f))
-    drawPath(ruff,silk)
-    scale(.94f,.90f,Offset(49f,60f)) { drawPath(ruff,snow) }
     drawPath(head,soot)
     clipPath(head) {
         drawPath(leftFlank,copper)

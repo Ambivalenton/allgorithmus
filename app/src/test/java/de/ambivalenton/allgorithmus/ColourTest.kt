@@ -197,7 +197,7 @@ class ColourTest {
             fun shadow(left:Int,right:Int)=count(left,right,48,57) { it.red<.3f && it.green<.27f }
             check(shadow(53,63)>shadow(37,47)) { "Lunas dunkle Schnauzenhälfte fehlt bei $px px" }
             for(x in listOf(38,62))check(count(x-7,x+7,36,48) { it.green>.68f && it.red>.53f && it.blue<.64f }>2)
-            check(count(42,58,65,72) { it.red>.9f && it.green>.9f && it.blue>.84f }>4)
+            check(count(42,58,72,75) { it.red>.8f && it.green>.8f && it.blue>.8f }==0) { "Lunas Brustfell liegt über dem Anzug bei $px px" }
         }
     }
 
