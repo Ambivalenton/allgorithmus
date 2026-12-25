@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,20 +26,17 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /** What a power looks like around its pilot right now: how much of it there is and whether it works at this moment. */
-internal class Aura(val count:Int=0,val on:Boolean=false,val colors:List<Color> = emptyList(),val glyphs:List<Int> = emptyList())
+internal class Aura(val count:Int=0,val on:Boolean=false,val glyphs:List<Int> = emptyList())
 
-@Composable internal fun rememberAura(v:Voyage,f:Fight):Aura {
-    val bow=f.rainbow.map { formatTint(it) }
-    return remember(v.pilot,v.lives,v.pages,v.tools,v.funds,f.onBeat,f.flowed,f.stake,bow) {
-        when(v.pilot) {
-            Pilot.LUNA->Aura(v.lives)
-            Pilot.BIT->Aura(on=f.onBeat)
-            Pilot.VEGA->Aura(on=f.flowed>0)
-            Pilot.NOVA->Aura(min(v.pages,7))
-            Pilot.KERNEL->Aura(glyphs=v.tools.map { it.glyph })
-            Pilot.PIXEL->Aura(colors=bow)
-            Pilot.OTTA->Aura(v.stakeOn(f))
-        }
+@Composable internal fun rememberAura(v:Voyage,f:Fight):Aura=remember(v.pilot,v.forgives,v.tools,f.onBeat,v.stakeOn(f)) {
+    when(v.pilot) {
+        Pilot.LUNA->Aura(if(v.forgives)1 else 0)
+        Pilot.BIT->Aura(on=f.onBeat)
+        Pilot.VEGA->Aura(on=f.swaps>0)
+        Pilot.NOVA->Aura(3)
+        Pilot.KERNEL->Aura(glyphs=v.tools.map { it.glyph })
+        Pilot.PIXEL->Aura(2)
+        Pilot.OTTA->Aura(v.stakeOn(f))
     }
 }
 
@@ -55,20 +53,20 @@ private inline fun orbit(n:Int,t:Float,front:Boolean,rx:Float,ry:Float,draw:(Int
 internal fun DrawScope.power(pilot:Pilot,aura:Aura,t:Float,front:Boolean) {
     val tint=pilotTint[pilot.ordinal]
     when(pilot) {
-        // One paw for each life she has left.
+        // The paw is there as long as a mistake is free in this system.
         Pilot.LUNA->orbit(aura.count,t*.55f,front,63f,17f) { _,at,k->
             drawCircle(tint.copy(.3f*k),12f*k,at)
             val u=.72f*k
             withTransform({ translate(at.x-12*u,at.y-13*u);scale(u,u,Offset.Zero) }) { paw(lerp(tint,Color.White,.55f)) }
         }
-        // On the beat rings leave Bit like from a loudspeaker, off the beat there is one quiet ring.
+        // When the next right answer counts double, rings leave Bit like from a loudspeaker; before that there is one quiet ring.
         Pilot.BIT->if(!front) {
             if(aura.on)for(i in 0..1) {
                 val p=(t*1.1f+i*.5f)%1f
                 drawCircle(tint.copy(.75f*(1f-p)),44f+30f*p,Offset(50f,54f),style=Stroke(3.6f*(1f-p)+.6f))
             } else drawCircle(tint.copy(.16f),48f,Offset(50f,54f),style=Stroke(1f))
         }
-        // The current runs past her; it is strong while it has just brought colour along.
+        // The current that carries unloved questions away.
         Pilot.VEGA->if(!front)for(i in 0..2) {
             val y=34f+20f*i
             val path=Path()
@@ -81,7 +79,7 @@ internal fun DrawScope.power(pilot:Pilot,aura:Aura,t:Float,front:Boolean) {
             drawPath(path,Brush.horizontalGradient(listOf(Color.Transparent,artSky.copy(a),artSea.copy(a),Color.Transparent),-32f,132f),
                 style=Stroke(if(aura.on)4.6f else 2.4f,cap=StrokeCap.Round))
         }
-        // The pages she has written so far, the first few of them.
+        // Written pages: what is typed counts double.
         Pilot.NOVA->orbit(aura.count,t*.4f,front,62f,20f) { i,at,k->
             rotate(14f*sin(t*1.3f+i*2f),at) {
                 val w=15f*k
@@ -96,13 +94,17 @@ internal fun DrawScope.power(pilot:Pilot,aura:Aura,t:Float,front:Boolean) {
             val s=.7f*k
             withTransform({ translate(at.x-12*s,at.y-12*s);scale(s,s,Offset.Zero) }) { emblem(aura.glyphs[i],Color.White) }
         }
-        // The rainbow grows band by band, each in the colour of a kind of question.
-        Pilot.PIXEL->if(!front)aura.colors.forEachIndexed { i,c->
-            val r=50f+6.2f*i+.8f*sin(t*1.6f+i)
-            drawArc(c.copy(.28f),188f,164f,false,Offset(50f-r,64f-r),Size(2*r,2*r),style=Stroke(8.5f,cap=StrokeCap.Round))
-            drawArc(c,188f,164f,false,Offset(50f-r,64f-r),Size(2*r,2*r),style=Stroke(4.6f,cap=StrokeCap.Round))
+        // Two wrong answers that blend into the background and come back, one after the other.
+        Pilot.PIXEL->orbit(aura.count,t*.35f,front,64f,18f) { i,at,k->
+            val a=(.55f+.75f*sin(t*1.1f+i*PI.toFloat())).coerceIn(.1f,1f)
+            val w=27f*k
+            val h=15f*k
+            drawRoundRect(Color(0xff141a2c).copy(.85f*a),at-Offset(w/2,h/2),Size(w,h),CornerRadius(h/2.6f))
+            drawRoundRect(tint.copy(a),at-Offset(w/2,h/2),Size(w,h),CornerRadius(h/2.6f),Stroke(1.3f))
+            val c=3.4f*k
+            for(d in listOf(-1f,1f))drawLine(artRose.copy(a),at-Offset(c,c*d),at+Offset(c,c*d),2.2f,StrokeCap.Round)
         }
-        // The stake lies in the air until the answer is in.
+        // The bet lies in the air until the answer is in.
         Pilot.OTTA->if(front)for(i in 0 until aura.count) {
             val at=Offset(50f+(i-(aura.count-1)/2f)*21f,-15f+3.5f*sin(t*2.4f+i*1.1f))
             val turn=.45f+.55f*cos(t*1.7f+i).let { it*it }
@@ -123,83 +125,68 @@ private fun DrawScope.paw(color:Color) {
 @Composable private fun Paw(color:Color,modifier:Modifier) {
     Canvas(modifier) { scale(size.minDimension/24,Offset.Zero) { paw(color) } }
 }
-/** Loud, soft, loud, soft; the bar that comes next stands out. */
+/** Small, large, small, large: the bar whose turn it is stands out. */
 @Composable private fun Beat(color:Color,on:Boolean,modifier:Modifier) {
     Canvas(modifier) {
         val u=size.minDimension/24
         for(i in 0..3) {
-            val h=if(i%2==0)18f else 8f
-            val a=if((i%2==0)==on)1f else .4f
+            val h=if(i%2==1)18f else 8f
+            val a=if((i%2==1)==on)1f else .4f
             drawLine(color.copy(a),Offset((3.6f+5.6f*i)*u,(12-h/2)*u),Offset((3.6f+5.6f*i)*u,(12+h/2)*u),3*u,StrokeCap.Round)
-        }
-    }
-}
-/** The colours collected in this fight as small arcs. */
-@Composable private fun Bow(colors:List<Color>,rest:Color,modifier:Modifier) {
-    Canvas(modifier) {
-        val w=size.minDimension/9
-        for(i in 0..2) {
-            val r=size.minDimension/2-w*(.6f+1.45f*i)
-            // Beyond three colours the newest ones show.
-            val c=colors.getOrNull(maxOf(0,colors.size-3)+2-i) ?: rest
-            drawArc(c,180f,180f,false,Offset(size.width/2-r,size.height*.72f-r),Size(2*r,2*r),style=Stroke(w,cap=StrokeCap.Round))
         }
     }
 }
 
 /**
- * The power of the pilot as a badge beside the modules: how much is left and what the next answer gets from it.
- * Kernel's tools lie on their shelf and Otta's stake has a key of its own, so they need none.
+ * The power of the pilot as a badge beside the modules. A tap says in plain words what the next answer gets from it.
+ * Kernel's tools lie on their shelf, Vega's swaps on the key below and Otta's bet is a key itself, so they need none.
  */
 @Composable internal fun CrewBadge(v:Voyage,f:Fight) {
     val state=when(v.pilot) {
-        Pilot.LUNA->"${v.lives}"
-        Pilot.BIT->"×"+factorText(if(f.onBeat)BIT_BEAT else BIT_REST)
-        Pilot.VEGA->if(f.flowed>0)"+"+number(f.flowed) else return
-        Pilot.NOVA->"+"+number(NOVA_PAGE.toDouble()*v.pages)
-        Pilot.PIXEL->"×${f.rainbow.size+2}"
-        Pilot.KERNEL,Pilot.OTTA->return
+        Pilot.LUNA->"${v.paws}"
+        Pilot.BIT->if(f.onBeat)"×2" else "×1"
+        Pilot.NOVA->"×2"
+        Pilot.PIXEL->"50:50"
+        else->return
     }
+    // Without the paw of this system the badge steps back.
+    val asleep=v.pilot==Pilot.LUNA && !v.forgives || v.pilot==Pilot.BIT && !f.onBeat
     val news=when(v.pilot) {
-        Pilot.LUNA->counted(v.lives,"Katzenleben","Katzenleben")+" übrig."
-        Pilot.BIT->if(f.onBeat)"Die nächste richtige Antwort zählt doppelt." else "Die nächste richtige Antwort zählt halb."
-        Pilot.VEGA->"Die Strömung hat ${number(f.flowed)} Farbe mitgebracht."
-        Pilot.NOVA->if(v.pages==0)"Das Buch ist noch leer." else counted(v.pages,"Seite","Seiten")+": jede Karte +${NOVA_PAGE*v.pages} Farbe."
-        else->"Die nächste neue Fragenart zählt ×${f.rainbow.size+2}."
+        Pilot.LUNA->if(v.forgives)"Dein nächster Fehler ist egal." else if(v.paws>0)"Im nächsten System ist wieder ein Fehler egal." else "Alle neun Leben sind verbraucht."
+        Pilot.BIT->if(f.onBeat)"Die nächste richtige Antwort zählt doppelt." else "Nach der nächsten richtigen Antwort zählt eine doppelt."
+        Pilot.NOVA->"Selbst getippt zählt doppelt."
+        else->"Zwei falsche Antworten verschwinden."
     }
     val rule=when(v.pilot) {
-        Pilot.LUNA->"Ein Fehler kostet eins davon. Versuch und Serie bleiben. Jede geweckte Sonne gibt eins zurück, mehr als drei werden es nie."
-        Pilot.BIT->"Der Takt wechselt mit jeder richtigen Antwort. Ein Fehler ändert ihn nicht."
-        Pilot.VEGA->"Alles über dem Ziel fließt weiter und füllt bis zu ein Fünftel des nächsten."
-        Pilot.NOVA->"Tipp Antworten selbst, auch wenn es Auswahl gibt. Jede richtige schreibt eine Seite."
-        else->"Schon gezeigte Fragenarten zählen einfach. Ein Fehler nimmt dir keine Farbe weg."
+        Pilot.LUNA->if(v.paws>0)"Noch "+counted(v.paws,"Leben","Leben")+", höchstens eins pro System." else "Ab jetzt zählt jeder Fehler."
+        Pilot.BIT->"Spiel dann deine beste Karte. Ein Fehler ändert nichts daran."
+        Pilot.NOVA->"Auch bei Auswahl kannst du „Selbst schreiben“ antippen."
+        else->"Das passiert bei jeder Frage mit Auswahl."
     }
     val calm=LocalCalm.current
     val pop=remember { Animatable(1f) }
     val first=remember(v.pilot) { state }
     LaunchedEffect(state) { if(!calm && state!=first) { pop.snapTo(1.28f);pop.animateTo(1f,spring(.34f,420f)) } }
-    val tint=pilotTint[v.pilot.ordinal]
-    val bow=f.rainbow.map { formatTint(it) }
-    InfoBadge("crew",tint,"${v.pilot.title}: $news",v.pilot.title,Modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value },info={
+    val ink=NebulaInk.copy(if(asleep).5f else 1f)
+    InfoBadge("crew",pilotTint[v.pilot.ordinal],"${v.pilot.title}: $news",v.pilot.title,Modifier.graphicsLayer { scaleX=pop.value;scaleY=pop.value },info={
         BubbleText(news,17,weight=FontWeight.SemiBold)
         BubbleText(rule)
     }) {
         when(v.pilot) {
-            Pilot.LUNA->Paw(NebulaInk,Modifier.size(17.dp))
-            Pilot.PIXEL->Bow(bow,NebulaInk.copy(.3f),Modifier.size(20.dp))
+            Pilot.LUNA->Paw(ink,Modifier.size(17.dp))
             Pilot.BIT->Beat(NebulaInk,f.onBeat,Modifier.size(17.dp))
-            Pilot.NOVA->Glyph(18,NebulaInk,Modifier.size(16.dp))
-            else->Glyph(G.DROP,NebulaInk,Modifier.size(16.dp))
+            Pilot.NOVA->Glyph(18,ink,Modifier.size(16.dp))
+            else->{}
         }
-        Text(state,color=NebulaInk,style=numerals,fontWeight=FontWeight.Bold,fontSize=14.sp,maxLines=1)
+        Text(state,color=ink,style=numerals,fontWeight=FontWeight.Bold,fontSize=14.sp,maxLines=1)
     }
 }
 
-/** Otta's stake on the next answer: every tap adds a Funken, after the last one it starts again without. */
-@Composable internal fun StakeKey(v:Voyage,f:Fight,ready:Boolean,bet:(Int)->Unit) {
+/** Otta's bet on the next answer: one tap places it, another one takes it back. */
+@Composable internal fun BetKey(v:Voyage,f:Fight,ready:Boolean,bet:(Int)->Unit) {
     val now=v.stakeOn(f)
     val most=min(OTTA_STAKE,v.funds)
-    KeyButton(G.COIN,"Einsatz: ${counted(now,"Funken","Funken")}. Antippen ändert ihn.",pilotTint[Pilot.OTTA.ordinal],ready && most>0,"$now") {
-        bet(if(now>=most)0 else now+1)
-    }
+    if(most<=0 || !ready && now==0)return
+    val label=if(now>0)"Wette läuft" else "Wette $most"
+    NebulaChip(label,if(now>0)Honey else pilotTint[Pilot.OTTA.ordinal],Modifier.testTag("bet")) { bet(if(now>0)0 else most) }
 }

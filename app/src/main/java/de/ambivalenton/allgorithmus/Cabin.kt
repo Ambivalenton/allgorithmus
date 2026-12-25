@@ -308,7 +308,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val p=mind.brain.forecast(q,System.currentTimeMillis(),card.format.typed).mix
         val typed=if(q.writes(card.format.typed))setOf(0) else emptySet()
         val clock=v.clockFor(q)
-        commit(state.copy(voyage=v,round=Round(listOf(q.id),seed,true,typed,listOf(clock),options=if(p<.45)3 else 4,
+        commit(state.copy(voyage=v,round=Round(listOf(q.id),seed,true,typed,listOf(clock),options=if(p<.45 && v.pilot!=Pilot.PIXEL)3 else 4,
             aid=card.aided,place=v.destination())))
     }
     fun proceed()=work { change { it.proceed() } }
@@ -556,9 +556,11 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val skipped=!expired && raw.isBlank() && picks.isEmpty()
         // Whoever read the explanation first has not remembered the answer: that is no proof of knowledge.
         val helped=r.aid || r.game && state.voyage?.fight?.activeCard?.peek==true
+        // With only one wrong option left a right answer proves less, so the question returns earlier.
+        val halved=r.game && state.voyage?.hides(q,choicesFor(q,r.seed,r.options)).orEmpty().isNotEmpty()
         val a=withContext(io) {
             mind.record(q,grade,ms,recalled,helped,if(r.game)"Reise" else "Quiz",now,if(skipped)0 else certainty,
-                mind.mixup(q,picks))
+                mind.mixup(q,picks),picks.isNotEmpty() && halved)
         }
         var v=state.voyage
         if(r.game && v!=null) {

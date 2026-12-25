@@ -98,7 +98,9 @@ private fun shapeOf(level:Int)=when(level) {
     var value by rememberSaveable(id){mutableStateOf(r.draft)}
     var picks by rememberSaveable(id){ mutableStateOf(r.selected.toIntArray()) }
     val order=remember(id) { choicesFor(q,r.seed,r.options) }
-    val removed=if(r.aid)order.filterNot { it in q.right }.take(1) else emptyList()
+    // Pixel lets wrong options vanish; what is left always holds one of them, so a tip has nothing more to take.
+    val hidden=remember(id,v?.pilot) { v?.hides(q,order).orEmpty() }
+    val removed=if(r.aid && hidden.isEmpty())order.filterNot { it in q.right }.take(1) else emptyList()
     var start by remember(id){mutableLongStateOf(-1L)}
     var base by remember(id){mutableLongStateOf(r.spent)}
     fun elapsed()=base+if(start>=0)SystemClock.elapsedRealtime()-start else 0L
@@ -199,7 +201,7 @@ private fun shapeOf(level:Int)=when(level) {
                 },style=TextStyle(color=Milk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=16.sp,lineHeight=20.sp),
                     maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(7.sp,16.sp,.5.sp))
             }
-            if(v!=null && v.streak>0 && v.pilot!=Pilot.PIXEL)StreakBadge(v.streak)
+            if(v!=null && v.streak>0)StreakBadge(v.streak)
             if(v!=null)Funds(v.funds,v)
             if(!r.game && run>1)RunBadge(run)
             if(r.clock>0 && !r.feedback)ClockRing(left,r.clock)
@@ -261,14 +263,14 @@ private fun shapeOf(level:Int)=when(level) {
                         WriteField(q,value,accent,{ if(canAnswer && !vm.busy && !certaintyOn)submit(0) else manager.clearFocus() }) { value=it }
                         if(q.open)Copy("Danach vergleichst du mit der Musterlösung und bewertest deine Antwort selbst.",size=13)
                         if(r.aid)Copy("Anfang · "+q.right.map { q.options[it] }.ifEmpty { listOf(q.solution) }.joinToString(" / "){it.take(1)+"…"},Honey)
-                    } else ChoiceList(q,order,picks,removed,variant) { picks=it }
+                    } else ChoiceList(q,order,picks,removed,variant,hidden) { picks=it }
                 }
                 // Writing instead of choosing: a quiet text link, so the keys below keep their room.
                 if(q.choice && !focus && q.kind!=Kind.TRUTH)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {
                     TextButton({ sound.cue(Cue.TAP);type=!type;picks=intArrayOf();value="" },Modifier.heightIn(min=40.dp)) {
                         Glyph(if(type)1 else 18,Iris,Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if(type)"Auswahl zeigen" else if(r.game && v?.pilot==Pilot.NOVA)"Selbst schreiben · neue Seite" else "Selbst schreiben",color=Iris,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
+                        Text(if(type)"Auswahl zeigen" else if(r.game && v?.pilot==Pilot.NOVA)"Selbst schreiben · zählt doppelt" else "Selbst schreiben",color=Iris,fontWeight=FontWeight.SemiBold,fontSize=14.sp)
                     }
                 }
             }
@@ -278,7 +280,7 @@ private fun shapeOf(level:Int)=when(level) {
         } else if(!r.feedback) {
             // One row: pass honestly, answer, or buy a tip. The game's tip costs three sparks.
             val paid=r.game
-            val tipShown=!r.aid && !peeked && q.kind!=Kind.TRUTH && (r.options>2 || type) && !(r.game && Rule.COMMISSION in rules)
+            val tipShown=!r.aid && !peeked && q.kind!=Kind.TRUTH && (r.options>2 && hidden.isEmpty() || type) && !(r.game && Rule.COMMISSION in rules)
             if(certaintyOn) {
                 Label("Wie sicher bist du?",Haze)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -387,17 +389,21 @@ private fun shapeOf(level:Int)=when(level) {
         keyboardOptions=KeyboardOptions(imeAction=if(q.open)ImeAction.Default else ImeAction.Done,
             keyboardType=if(q.kind==Kind.NUMBER)KeyboardType.Decimal else KeyboardType.Text))
 }
-/** The options of a task in their dealt [order]. [removed] ones were ruled out by a tip. */
-@Composable internal fun ChoiceList(q:Exercise,order:List<Int>,picks:IntArray,removed:List<Int>,variant:Int,change:(IntArray)->Unit) {
+/** The options of a task in their dealt [order]. [removed] ones were ruled out by a tip, [hidden] ones vanish after a moment. */
+@Composable internal fun ChoiceList(q:Exercise,order:List<Int>,picks:IntArray,removed:List<Int>,variant:Int,hidden:List<Int> = emptyList(),change:(IntArray)->Unit) {
     val sound=LocalSound.current
+    val calm=LocalCalm.current
+    // First all of them stand there, then Pixel makes the wrong ones melt into the background.
+    var there by rememberSaveable(q.id.task) { mutableStateOf(!calm) }
+    LaunchedEffect(q.id.task) { if(there && hidden.isNotEmpty()) { delay(850);there=false } }
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
         if(q.right.size==2)Label("Zwei Antworten",Haze)
         for((pos,i) in order.withIndex()) {
             val chosen=i in picks
-            Arrival(variant+pos%2,35*pos) {
+            AnimatedVisibility(there || i !in hidden,exit=fadeOut(tween(420))+scaleOut(tween(420),.9f)+shrinkVertically(tween(520,120))) { Arrival(variant+pos%2,35*pos) {
                 OptionTile(pos,optionText(q,i,removed),letterOf(q,i,pos),
                     if(i in removed)Pick.MUTED else if(chosen)Pick.CHOSEN else Pick.IDLE,variant,"","option-$i",false,
-                    if(i in removed)null else {{
+                    if(i in removed || i in hidden)null else {{
                         sound.cue(Cue.TAP)
                         change(when {
                             i in picks->picks.filterNot { it==i }.toIntArray()
@@ -406,7 +412,7 @@ private fun shapeOf(level:Int)=when(level) {
                             else->(picks.toList()+i).takeLast(q.right.size).toIntArray()
                         })
                     }})
-            }
+            } }
         }
     }
 }

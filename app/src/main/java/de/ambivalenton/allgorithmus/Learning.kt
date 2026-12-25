@@ -302,11 +302,11 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         return out.mapValues { it.value.size }
     }
     private val seen by lazy { history.takeLast(512).mapNotNull { a->byId[a.id]?.let { Observation(it,a) } } }
-    fun record(q:Exercise,g:Grade,ms:Long,written:Boolean,aided:Boolean,origin:String,now:Long,certainty:Int=0,mixup:String=""):Attempt {
+    fun record(q:Exercise,g:Grade,ms:Long,written:Boolean,aided:Boolean,origin:String,now:Long,certainty:Int=0,mixup:String="",halved:Boolean=false):Attempt {
         val previous=last[q.id.task]
         val retry=previous!=null && now-previous.at<600000
         val f=forecast(q,now,written)
-        val grade=rating(g.score,aided,written,certainty,q.open,ms,expectedSeconds(q,written))
+        val grade=rating(g.score,aided,written,certainty,q.open,ms,expectedSeconds(q,written)).let { if(halved)it.coerceAtMost(2) else it }
         val due=if(retry)previous!!.due else brain.schedule(q,now,grade,g.score).due
         return Attempt(q.id.task,now,g.score,ms,written,aided,due,origin,retry,certainty,grade,f.mix,f.fsrs,f.elo,if(g.correct)"" else mixup)
     }
