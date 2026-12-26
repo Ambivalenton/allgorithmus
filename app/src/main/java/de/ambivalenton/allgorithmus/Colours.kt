@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -72,14 +73,13 @@ internal fun paints(kind:Stop,tone:Color):List<Color> =if(kind==Stop.SUN)spectru
 
 // ---- The liquid -----------------------------------------------------------------------------
 
-private class Bead(var x:Float,var y:Float,var vx:Float,var vy:Float,val size:Float,val color:Int,val span:Float) { var age=0f }
-
 /** The moving surface of the colour in one world. All lengths are shares of its radius, y points down. */
 internal class Flood {
     private val n=41
     private val h=FloatArray(n)
     private val v=FloatArray(n)
-    private val beads=ArrayList<Bead>()
+    /** What has been thrown up and is on its way back. */
+    val spray=Spray()
     private val rnd=Random(7)
     private var last=Float.NaN
     /** How far the surface leans, in radians. */
@@ -95,18 +95,12 @@ internal class Flood {
         val at=((x+1f)/2f*(n-1)).toInt()
         for(d in -3..3)(at+d).let { if(it in 0 until n)v[it]+=power*1.5f*(1f-abs(d)/4f) }
         swing+=.55f*power*(if(x>0f)1f else -1f)
-        repeat((5+7*power).toInt()) {
-            beads+=Bead(x+(rnd.nextFloat()-.5f)*.16f,y,(rnd.nextFloat()-.5f)*1.0f,-(.6f+rnd.nextFloat()*1.1f)*(.7f+.5f*power),.024f+rnd.nextFloat()*.040f,rnd.nextInt(colours),.9f+rnd.nextFloat()*.5f)
-        }
+        spray.crown(x,y,power,colours)
     }
-    /** The world is full: drops of colour burst out of it on all sides. */
+    /** The world is full: its skin rises in tongues of colour on all sides, which tear into drops and fall home. */
     fun burst(colours:Int) {
         for(i in v.indices)v[i]+=(rnd.nextFloat()-.5f)*1.2f
-        repeat(46) {
-            val a=rnd.nextFloat()*TURN
-            val s=1.1f+rnd.nextFloat()*1.9f
-            beads+=Bead(cos(a)*.96f,sin(a)*.96f,cos(a)*s,sin(a)*s-.8f,.022f+rnd.nextFloat()*.045f,rnd.nextInt(colours),1.1f+rnd.nextFloat()*.8f)
-        }
+        spray.erupt(colours)
     }
     /** A shiver, as after a wrong answer. */
     fun shake() { swing+=.75f }
@@ -129,14 +123,7 @@ internal class Flood {
                 v[i]+=((l+r-2*h[i])*150f-h[i]*8f-v[i]*2.6f+rush*(rnd.nextFloat()-.5f)*4f)*dt
             }
             for(i in 0 until n)h[i]=(h[i]+v[i]*dt).coerceIn(-.4f,.4f)
-            val gone=beads.iterator()
-            while(gone.hasNext()) {
-                val b=gone.next()
-                b.age+=dt
-                if(b.age>b.span){ gone.remove();continue }
-                b.vy+=2.6f*dt
-                b.x+=b.vx*dt;b.y+=b.vy*dt
-            }
+            spray.advance(dt)
         }
     }
     /** The surface at [x] (−1 to 1): the springs and a slow swell that never quite rests. */
@@ -148,16 +135,10 @@ internal class Flood {
     }
     /** How far the liquid at [depth] below the surface is pushed aside: all of it on top, next to nothing further down. */
     fun drag(depth:Float):Float { val k=exp(-3.2f*max(0f,depth));return -(lean*k+under*(1f-k))*.55f }
-    fun DrawScope.beads(o:Offset,r:Float,colors:List<Color>) {
-        for(b in beads) {
-            val k=1f-b.age/b.span
-            val p=o+Offset(b.x,b.y)*r
-            val s=b.size*r*(.35f+.65f*k)
-            val c=colors[b.color%colors.size]
-            drawCircle(c.copy(.28f*k),s*2.6f,p)
-            drawCircle(lerp(c,Color.White,.25f).copy(min(1f,k*2f)),s,p)
-            drawCircle(Color.White.copy(.8f*k),s*.34f,p-Offset(s*.3f,s*.35f))
-        }
+    /** The liquid in the air above a world that has [level] of its colour back. */
+    fun DrawScope.beads(o:Offset,r:Float,colors:List<Color>,level:Float,t:Float) {
+        spray.crest=1.02f-2.2f*level+at(.18f,t)
+        with(spray) { spray(o,r,colors,t) }
     }
 }
 
@@ -243,6 +224,16 @@ internal class Filling(start:Float) {
                     fx.tick(1f,heavy=true)
                     launch { f.bloom.snapTo(0f);f.bloom.animateTo(1f,tween(2600,easing=LinearOutSlowInEasing)) }
                     launch { for(k in 1..4) { delay(95L+22*k);fx.tick(.62f-.12f*k) } }
+                    // Every drop that comes home is felt, like rain that is easing off.
+                    launch {
+                        var felt=f.flood.spray.landed
+                        repeat(70) {
+                            delay(48)
+                            val now=f.flood.spray.landed
+                            if(now>felt)fx.tick((.10f+.05f*(now-felt)).coerceAtMost(.28f))
+                            felt=now
+                        }
+                    }
                 }
             }
         } else if(goal<from-.001f) { f.flood.shake();f.level.animateTo(goal,spring(.9f,26f)) }
@@ -393,27 +384,33 @@ internal fun DrawScope.radiance(o:Offset,r:Float,colors:List<Color>,t:Float,flas
     drawCircle(Brush.radialGradient(.5f to colors[1].copy(rest+.32f*flash),.72f to colors[2].copy((rest+.3f*flash)*.5f),1f to Color.Transparent,center=o,radius=r*1.75f),r*1.75f,o)
     val open=if(bloom>0f && bloom<1f)sin(PI.toFloat()*min(1f,bloom*1.15f).coerceIn(0f,1f)).coerceAtLeast(0f) else 0f
     val beam=max(flash*.55f,open)
-    if(beam>.01f)for(i in 0 until 16) {
-        val a=i*TURN/16+t*.16f+.1f*sin(t*.9f+i)
-        val wide=.05f+.045f*(.5f+.5f*sin(t*1.7f+i*2.1f))
-        val long=r*(1.35f+(.5f+.45f*open)*(.6f+.4f*sin(i*2.7f+t*1.1f)))
-        val col=colors[i%colors.size]
-        val ray=Path().apply {
-            moveTo(o.x+cos(a-wide*.4f)*r*.9f,o.y+sin(a-wide*.4f)*r*.9f)
-            lineTo(o.x+cos(a-wide)*long,o.y+sin(a-wide)*long)
-            lineTo(o.x+cos(a+wide)*long,o.y+sin(a+wide)*long)
-            lineTo(o.x+cos(a+wide*.4f)*r*.9f,o.y+sin(a+wide*.4f)*r*.9f)
-            close()
-        }
-        drawPath(ray,Brush.radialGradient(.45f to lerp(col,Color.White,.35f).copy(.75f*beam),1f to col.copy(0f),center=o,radius=long))
+    if(beam>.01f)for(i in 0 until 14) {
+        val a=i*TURN/14+t*.10f+.16f*sin(t*.5f+i*2.3f)
+        val wide=.10f+.06f*(.5f+.5f*sin(t*1.1f+i*2.1f))
+        val long=r*(1.4f+(.5f+.55f*open)*(.6f+.4f*sin(i*2.7f+t*.8f)))
+        shaft(o,a,wide,r*.9f,long,lerp(colors[i%colors.size],Color.White,.35f),.62f*beam)
     }
     if(bloom>0f && bloom<1f) {
-        for(k in 0..1) {
-            val p=((bloom*1.5f-k*.22f)).coerceIn(0f,1f)
-            if(p>0f && p<1f)drawCircle(Brush.sweepGradient(colors+colors[0],o),r*(1f+1.1f*p),o,alpha=(1f-p)*.9f,style=Stroke(r*(.13f*(1f-p)+.01f)))
-        }
+        val p=1f-(1f-bloom)*(1f-bloom)
+        shock(o,r*(1f+1.25f*p),r*(.16f+.30f*p),lerp(colors[1],Color.White,.25f),(1f-bloom)*.5f)
         drawCircle(Brush.radialGradient(listOf(Color.White.copy(.7f*(1f-bloom)),c.copy(.3f*(1f-bloom)),Color.Transparent),o,r*2f),r*2f,o)
     }
+}
+
+/** One beam of light that leaves a world [from] its middle and reaches [to]: a cloud drawn out along the way, so it has no edge anywhere. */
+internal fun DrawScope.shaft(o:Offset,a:Float,wide:Float,from:Float,to:Float,color:Color,power:Float) {
+    val foot=o+Offset(cos(a),sin(a))*from
+    val long=to-from
+    if(long<1f)return
+    withTransform({ rotate(a*180f/PI.toFloat(),foot);scale(1f,(wide*to*.95f/long).coerceAtMost(1f),foot) }) {
+        drawCircle(Brush.radialGradient(0f to color.copy(.85f*power),.35f to color.copy(.42f*power),.7f to color.copy(.11f*power),1f to color.copy(0f),center=foot,radius=long),long,foot,blendMode=Molten.light)
+    }
+}
+/** A wave of light that runs outwards: bright at its front, drawn out behind it, without any line. */
+internal fun DrawScope.shock(o:Offset,at:Float,deep:Float,color:Color,power:Float) {
+    val far=at+deep*.9f
+    fun stop(k:Float)=((at+deep*k)/far).coerceIn(0f,1f)
+    drawCircle(Brush.radialGradient(stop(-1f) to color.copy(0f),stop(-.45f) to color.copy(.10f*power),stop(-.1f) to color.copy(.30f*power),stop(.1f) to color.copy(.30f*power),stop(.45f) to color.copy(.09f*power),1f to color.copy(0f),center=o,radius=far),far,o,blendMode=Molten.light)
 }
 
 /** Reused per frame so that a world costs no garbage. */
@@ -571,29 +568,36 @@ private fun way(from:Offset,crest:Offset,end:Offset,k:Float):Offset {
     return from*((1-q)*(1-q))+top*(2*(1-q)*q)+crest*(q*q)
 }
 
-/** A drop of colour on its way: a shining head, a tail of all colours and a little splash as it dips into the world. */
+/** A drop of colour on its way: a trembling head that draws a strand of all colours behind it, and a little splash as it dips into the world. */
 internal fun DrawScope.drop(from:Offset,crest:Offset,end:Offset,p:Float,size:Float,colors:List<Color>,t:Float) {
     if(p<=0f)return
     // Growing in the pilot's hands first.
     val born=(p/.22f).coerceIn(0f,1f)
     val head=((p-.18f)/.82f).coerceIn(0f,1f)
-    val tail=30
+    val late=(p-1f).coerceIn(0f,1f)
+    val at=way(from,crest,end,head)
+    if(p<=1f) {
+        val s=size*born*4.6f
+        drawCircle(Brush.radialGradient(0f to Color.White.copy(.55f),.3f to lucid(colors[1]).copy(.32f),1f to Color.Transparent,center=at,radius=s),s,at,blendMode=Molten.light)
+    }
+    val set=Molten.drops
+    set.clear()
+    val tail=15
     for(i in tail downTo 1) {
-        val k=head-i*.013f-(p-1f).coerceAtLeast(0f)*.0f
+        val k=head-i*.017f
         if(k<=0f)continue
-        val fade=(1f-i/tail.toFloat())*(if(p>1f)(2f-p) else 1f)
-        val c=colors[(i/4)%colors.size]
-        val at=way(from,crest,end,min(1f,k+(p-1f).coerceAtLeast(0f)))
-        drawCircle(c.copy(.22f*fade),size*(1.9f*fade+.3f),at)
-        drawCircle(lerp(c,Color.White,.15f).copy(fade),size*(.85f*fade+.05f),at)
+        val thin=1f-i/(tail+1f)
+        // The strand necks where it is about to tear.
+        val neck=1f+.24f*sin(i*1.9f-t*9f)*(1f-thin)
+        set.add(way(from,crest,end,min(1f,k+late)),size*(.16f+.74f*thin*thin)*neck*(1f-late),lucid(colors[(i/3+1)%colors.size]))
     }
     if(p<=1f) {
-        val at=way(from,crest,end,head)
-        val s=size*born*(1f+.08f*sin(t*17f))
-        drawCircle(Brush.radialGradient(listOf(Color.White.copy(.75f),colors[1].copy(.35f),Color.Transparent),at,s*4.2f),s*4.2f,at)
-        drawCircle(Brush.sweepGradient(colors+colors[0],at),s,at)
-        drawCircle(Color.White.copy(.9f),s*.42f,at-Offset(s*.25f,s*.3f))
+        // Two halves that swing against each other: the drop is never quite round.
+        val sway=Offset(cos(t*13f),sin(t*13f))*(size*.20f*born)
+        set.add(at+sway,size*born*.90f,lucid(colors[0]))
+        set.add(at-sway,size*born*.90f,lucid(colors[1]))
     }
+    molten(set,glow=.8f)
     // The crust opens for it with a ring of light.
     val dip=((head-.58f)/.26f)
     if(dip>0f && dip<1f)drawOval(Color.White.copy(.8f*(1f-dip)),crest-Offset(size*(1f+3f*dip),size*(.35f+.9f*dip)),Size(size*(2f+6f*dip),size*(.7f+1.8f*dip)),style=Stroke(size*.22f*(1f-dip)+.5f))

@@ -47,6 +47,21 @@ class ColourTest {
         val view=ui.activity.window.decorView
         return Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888).also { view.draw(android.graphics.Canvas(it)) }
     }
+    /** The same picture from the renderer of the screen, which also runs shaders. */
+    private fun screen():Bitmap {
+        val view=ui.activity.window.decorView
+        val node=android.graphics.RenderNode("screen").apply { setPosition(0,0,view.width,view.height) }
+        view.draw(node.beginRecording(view.width,view.height));node.endRecording()
+        val reader=android.media.ImageReader.newInstance(view.width,view.height,android.graphics.PixelFormat.RGBA_8888,1)
+        val renderer=android.graphics.HardwareRenderer().apply { setContentRoot(node);setSurface(reader.surface) }
+        try {
+            renderer.createRenderRequest().setWaitForPresent(true).syncAndDraw()
+            return reader.acquireNextImage().use { image->
+                val plane=image.planes[0]
+                Bitmap.createBitmap(plane.rowStride/plane.pixelStride,view.height,Bitmap.Config.ARGB_8888).also { it.copyPixelsFromBuffer(plane.buffer) }
+            }
+        } finally { renderer.destroy();reader.close();node.discardDisplayList() }
+    }
     private fun show(name:String,body:@Composable ()->Unit):Bitmap {
         ui.runOnUiThread { ui.activity.setContent { SpaceTheme(Look.DARK,true) { Box(Modifier.fillMaxSize().background(Night)) { body() } } } }
         ui.waitForIdle()
@@ -137,7 +152,7 @@ class ColourTest {
     @Test fun aRightAnswerFillsTheWorld() {
         val film=System.getenv("STAGE_FILM")!=null
         ui.mainClock.autoAdvance=false
-        for(kind in listOf(Stop.SMALL,Stop.BIG,Stop.ICE,Stop.DWARF,Stop.SUN)) {
+        for(kind in listOf(Stop.SMALL,Stop.BIG,Stop.ICE,Stop.DWARF,Stop.SUN).filter { !film || it.name in System.getenv("STAGE_FILM") || System.getenv("STAGE_FILM")=="1" }) {
             val v=(1..60).map { voyage(it,Pilot.entries[it%7],Tour.ENDLESS,emptySet(),0L,"c$it$kind") }.first { x->kind==Stop.SUN || x.here.bodies.any { it.kind==kind } }
             val body=v.here.bodies.firstOrNull { it.kind==kind }
             val fight=mutableStateOf(Fight(kind,200.0,4,4,3,emptyList(),emptyList(),rival=if(body==null)4 else -1,subject=body?.subject?.title ?: "",site=body?.index ?: -1,score=50.0))
@@ -152,7 +167,7 @@ class ColourTest {
             fun run(frames:Int) { repeat(frames) {
                 ui.mainClock.advanceTimeBy(if(film)50 else 100)
                 if(film)ui.runOnUiThread {
-                    val whole=picture()
+                    val whole=screen()
                     val b=Bitmap.createBitmap(whole,0,0,whole.width,740)
                     File(folder,"$kind-%03d.jpg".format(from++)).outputStream().use { b.compress(Bitmap.CompressFormat.JPEG,88,it) }
                 }
@@ -418,6 +433,79 @@ class ColourTest {
             }
             ui.mainClock.autoAdvance=true
         }
+    }
+
+    /** The firework of liquid light above a won world: written as single frames with STAGE_FILM, with and without the shader. */
+    @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun aWinEndsInAFirework() {
+        val film=System.getenv("STAGE_FILM")!=null
+        val cabin=androidx.lifecycle.ViewModelProvider(ui.activity)[Cabin::class.java]
+        ui.mainClock.autoAdvance=false
+        for((name,shader,site) in listOf(Triple("Feuerwerk",true,0),Triple("Feuerwerk-alt",false,0),Triple("Feuerwerk-Stern",true,-1),Triple("Feuerwerk-hell",true,0)).filter { !film || it.first in System.getenv("STAGE_FILM").split(" ") || System.getenv("STAGE_FILM")=="1" }) {
+            Molten.shader=shader
+            val v=flight(site,if(site<0)3 else -1,1.2,Phase.RESULT,look="feuer$name")
+            ui.runOnUiThread { ui.activity.setContent {
+                val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
+                CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(if("hell" in name)Look.LIGHT else Look.DARK,false) { Box(Modifier.fillMaxSize().background(Night)) { key(name) {
+                    androidx.compose.foundation.layout.Column { Aftermath(v,v.fight!!,false,Modifier.weight(1.5f).fillMaxSize());Box(Modifier.weight(1f)) }
+                } } } }
+            } }
+            val folder=File("build/film-feuerwerk").also { it.mkdirs() }
+            ui.mainClock.advanceTimeBy(1950)
+            for(i in 0 until (if(film)48 else 10)) {
+                ui.mainClock.advanceTimeBy(if(film)64 else 640)
+                ui.runOnUiThread {
+                    val whole=if(shader)screen() else picture()
+                    if(film)File(folder,"$name-%03d.jpg".format(i)).outputStream().use { Bitmap.createBitmap(whole,0,0,whole.width,1070).compress(Bitmap.CompressFormat.JPEG,88,it) }
+                    else if(i==4)File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { whole.compress(Bitmap.CompressFormat.PNG,100,it) }
+                }
+            }
+        }
+        Molten.shader=true
+    }
+
+    /** Close up, on the renderer of a phone and in the version for older ones: drops that merge, neck and part. */
+    @Test fun dropsMeltIntoEachOther() {
+        for((name,shader) in listOf("Fluessigkeit" to true,"Fluessigkeit-alt" to false)) {
+            Molten.shader=shader
+            ui.runOnUiThread { ui.activity.setContent { SpaceTheme(Look.DARK,true) { Canvas(Modifier.fillMaxSize().background(Night)) {
+                val u=size.width/10
+                val set=Molten.drops
+                for((row,s) in listOf(Subject.BWL,Subject.NETZWERKE,Subject.SICHERHEIT,Subject.PROZESSE).withIndex()) {
+                    val c=family(s.color).map(::lucid)
+                    val y=u*(2+4.2f*row)
+                    set.clear()
+                    set.add(Offset(u*1.6f,y),u*.9f,c[0])
+                    set.add(Offset(u*4f,y),u*.8f,c[0]);set.add(Offset(u*5.35f,y+u*.3f),u*.6f,c[1]);set.add(Offset(u*6.4f,y-u*.1f),u*.35f,c[4])
+                    for(i in 0..6)set.add(Offset(u*(7.6f+.22f*i),y+u*(1f-.42f*i)),u*(.2f+.045f*i),c[(i/3+1)%7])
+                    set.add(Offset(u*2.6f,y+u*1.5f),u*.16f,c[5]);set.add(Offset(u*3.1f,y+u*1.3f),u*.1f,c[4])
+                    molten(set)
+                }
+                val o=Offset(u*5,u*20);val c=family(Subject.PROJEKTE.color).map(::lucid)
+                set.clear()
+                for(i in 0..5)for(k in 0..3) { val a=i*1.05f;set.add(o+Offset(kotlin.math.cos(a),kotlin.math.sin(a))*(u*(2.4f+.42f*k*(1+i%2))),u*(.36f-.05f*k),c[(i+k)%7]) }
+                molten(set,Shore(o,u*2.5f,.8f,c[1]))
+            } } } }
+            ui.waitForIdle()
+            val b=ui.runOnIdle { screen() }
+            File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
+            // The liquid is there, and its lamp is reflected in it.
+            val u=b.width/10f
+            check(android.graphics.Color.luminance(b.getPixel((u*1.25f).toInt(),(u*1.55f).toInt()))>.5f) { "$name hat kein Licht" }
+            check(colour(b,u*1.7f,u*2.1f,u*.2f)>.2f) { "$name hat keine Farbe" }
+        }
+        Molten.shader=true
+    }
+
+    /** What is thrown up on a full world hangs together, tears, and comes home to the last drop. */
+    @Test fun theLiquidComesHome() {
+        val s=Spray()
+        check(s.idle)
+        s.erupt(7)
+        repeat(60*6) { s.advance(1/60f) }
+        check(s.idle && s.landed==44) { "Noch in der Luft: ${s.landed}" }
+        s.crown(.2f,.1f,1f,7)
+        repeat(60*4) { s.advance(1/60f) }
+        check(s.idle && s.landed==64) { "${s.landed}" }
     }
 
     /** The caption of a new target fades in once: it never shows up in full before the reticle has left. */

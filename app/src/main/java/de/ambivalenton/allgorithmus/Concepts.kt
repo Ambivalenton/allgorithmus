@@ -20,8 +20,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -70,17 +68,22 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
     val calm=LocalCalm.current
     val fx=LocalSound.current
     val manager=LocalFocusManager.current
-    val field=remember { FocusRequester() }
-    LaunchedEffect(Unit) { if(vm.seek) { vm.seek=false;kotlinx.coroutines.delay(260);field.requestFocus() } }
     val back={ if(query.isNotBlank())query="" else if(subject.isNotEmpty())subject="" else close() }
     BackHandler { back() }
     Column(Modifier.fillMaxSize().padding(top=8.dp,bottom=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Line(Modifier.padding(horizontal=18.dp)) {
             if(subject.isNotEmpty() && query.isBlank())Knob(G.BACK,"Alle Fächer") { subject="" }
-            Title(if(query.isBlank() && subject.isNotEmpty())subject else "Lexikon",26,modifier=Modifier.weight(1f))
+            val inside=query.isBlank() && subject.isNotEmpty()
+            Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                Title(if(inside)subject else "Lexikon",26,modifier=Modifier.weight(1f))
+                // How many terms sit: of the open subject, or of all of them.
+                val shown=report?.clusters.orEmpty().filter { !inside || it.subject==subject }
+                if(shown.isNotEmpty())Text("${shown.sumOf { it.known }}/${shown.sumOf { it.stars.size }}",color=Haze,style=numerals,fontWeight=FontWeight.Light,
+                    fontSize=14.sp,lineHeight=18.sp,maxLines=1,softWrap=false,modifier=Modifier.testTag("known").semantics { contentDescription="${shown.sumOf { it.known }} von ${shown.sumOf { it.stars.size }} Begriffen sitzen" })
+            }
             Knob(6,"Lexikon schließen",click=close)
         }
-        OutlinedTextField(query,{ query=it.take(40) },Modifier.fillMaxWidth().padding(horizontal=18.dp).focusRequester(field).testTag("search"),placeholder={ Text("Begriff suchen",color=Haze) },singleLine=true,
+        OutlinedTextField(query,{ query=it.take(40) },Modifier.fillMaxWidth().padding(horizontal=18.dp).testTag("search"),placeholder={ Text("Begriff suchen",color=Haze) },singleLine=true,
             leadingIcon={ Glyph(G.SEARCH,Iris) },trailingIcon=if(query.isEmpty())null else {{ IconButton({ fx.cue(Cue.TAP);query="" }) { Glyph(6,Haze,Modifier.size(18.dp)) } }},
             shape=RoundedCornerShape(20.dp),keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),keyboardActions=KeyboardActions(onSearch={ manager.clearFocus() }),
             textStyle=TextStyle(fontSize=17.sp,color=Milk),
@@ -125,6 +128,12 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
             }
         }
     }
+}
+
+/** The way into the glossary, next to the settings on every page that has them. */
+@Composable internal fun GalaxyKnob(vm:Cabin) {
+    val fx=LocalSound.current
+    Box(Modifier.testTag("glossary")) { Knob(G.GALAXY,"Lexikon",Subject.SOFTWARE.color) { fx.notch(.3f);vm.glossary=true } }
 }
 
 /** Small drops for the pages; the current one stretches while the hand swipes on. */

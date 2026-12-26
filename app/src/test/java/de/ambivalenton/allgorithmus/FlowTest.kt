@@ -56,6 +56,18 @@ class FlowTest {
         ui.waitUntil(20000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();vm.report?.mind===vm.mind }
         settle()
     }
+    /** Opens the glossary with the key on the page in front. The neighbouring page has one of its own, out of sight. */
+    private fun glossary() {
+        val keys=ui.onAllNodesWithTag("glossary")
+        keys[keys.fetchSemanticsNodes().indices.first { keys[it].isDisplayed() }].performClick()
+        settle()
+    }
+    /** Waits until every galaxy is painted and the stars learned last are lit. */
+    private fun painted() {
+        ui.waitUntil(20000) { Islands.idle }
+        ui.mainClock.advanceTimeBy(4500)
+        settle()
+    }
     private fun step(block:Cabin.()->Unit) {
         val m=vm
         ui.runOnIdle { m.block() }
@@ -1848,7 +1860,7 @@ class FlowTest {
         step { endQuiz() }
         results()
         render("Schmal-Ergebnisse")
-        tag("glossary")
+        glossary()
         render("Schmal-Lexikon")
         ui.onNodeWithContentDescription("Lexikon schließen").performClick()
         settle()
@@ -1965,17 +1977,18 @@ class FlowTest {
         check(order.first().studied && order.map { it.studied }==order.map { it.studied }.sortedDescending())
         check(order.filter { it.studied }.map { it.mastery.share }.let { it==it.sorted() })
         check(order.filter { !it.studied }.map { it.subject.lowercase() }.let { it==it.sorted() } && order.count { !it.studied }==10)
-        tag("glossary")
+        glossary()
+        painted()
         render("Lexikon")
-        // About five galaxies share the screen, wherever the map stands.
+        // Four or five galaxies share the screen, fewer only next to the largest one.
         val names=order.map { it.subject }
         fun visible()=names.count { ui.onNodeWithTag("galaxy-$it").isDisplayed() }
         check(visible() in 4..7){"${visible()}"}
         for((i,name) in listOf(names[4],names[8],names.last()).withIndex()) {
             ui.onNodeWithTag("galaxy-$name").performScrollTo()
-            settle()
+            painted()
             render("Lexikon-Flug-${i+1}")
-            check(visible() in 4..7){"$name ${visible()}"}
+            check(visible() in 3..7){"$name ${visible()}"}
         }
         tag("galaxy-Netzwerke")
         render("Lexikon-Fach")
@@ -1992,6 +2005,31 @@ class FlowTest {
         settle()
         tag("practise")
         check(!vm.glossary && vm.state.round!!.ids.size in 3..4)
+    }
+
+    /** The way in from every page, on a small phone with large letters and a light sky. */
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f)
+    fun glossaryOpensFromEveryPage() {
+        settle()
+        step { opt(look=Look.LIGHT) }
+        for((page,name) in listOf("Start","Quiz","Ergebnisse").withIndex()) {
+            step { this.page=page }
+            render("Klein-Weg-$name")
+            glossary()
+            check(vm.glossary)
+            counted()
+            ui.onNodeWithTag("known").assertIsDisplayed()
+            if(page==0) {
+                painted()
+                render("Klein-Lexikon")
+                ui.onNodeWithTag("galaxy-WiSo").performScrollTo()
+                painted()
+                render("Klein-Lexikon-Ende")
+            }
+            ui.onNodeWithContentDescription("Lexikon schließen").performClick()
+            settle()
+            check(vm.page==page)
+        }
     }
 
     @Test fun dossierShowsAttachmentAndKeepsOrder() {

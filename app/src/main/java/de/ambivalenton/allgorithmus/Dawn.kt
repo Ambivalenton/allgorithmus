@@ -142,7 +142,7 @@ internal class Daybreak(private val v:Voyage,private val f:Fight,private val fro
             if(own)radiance(o,rr,spectrum,t,beat,((t-WAKE)/2.4f).coerceIn(0f,.999f),fill)
             sunny(o,rr*(1f+.10f*beat),v.rivalsAt(v.system).getOrElse(i) { HEART_ID },1f,fill,t,turn,vessels[sky.bodies.size+i],if(own)flood else null,beat,
                 sky.stars.getOrNull(i)?.let { Color(it.tone) },if(own).3f+.7f*ease(t,WAKE-.35f,WAKE+.1f) else catch,.50f+.16f*back,beat,shine)
-            if(own)with(flood) { beads(o,rr,spectrum) }
+            if(own)with(flood) { beads(o,rr,spectrum,fill,t) }
         }
         if(sky.center==Center.HOLE)items+=0f to {
             val fill=level(t)

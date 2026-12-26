@@ -20,7 +20,7 @@ Beschriftungen in einer Reihe haben alle dieselbe Größe (`evenSize`): die grö
 ## Farbe
 
 Der Rahmen bleibt neutral: Tinte und Mondlicht. Farbe trägt immer eine Bedeutung:
-- das Fach (app-weit gleich, von den Planeten bis zu den Karten),
+- das Fach (app-weit gleich, von den Planeten bis zu den Karten und Galaxien),
 - Farbe als Punktewert (blau) und Multiplikator (rot),
 - Gewinn (Honig),
 - richtig oder falsch.
@@ -102,7 +102,9 @@ Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt
 
 ## Aufgabentypen und Fächer
 
-Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb = Lücke, Violett = Mehrfachwahl, Orange = Rechnen, Grün = Getippt, Rot = Freitext, Türkis = Wahr oder falsch, Pink = Fragenhagel. Sie sind voller als die 13 Pastelltöne der Fächer. Auf einer Karte trägt der Rahmen den Aufgabentyp und die Fläche das Fach. Die Sternkarten zeigen nur noch „Farbe = Aufgabentyp“, den Farbnamen in Farbe, den Typ neutral.
+Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb = Lücke, Violett = Mehrfachwahl, Orange = Rechnen, Grün = Getippt, Rot = Freitext, Türkis = Wahr oder falsch, Pink = Fragenhagel.  Auf einer Karte trägt der Rahmen den Aufgabentyp und die Fläche das Fach. Die Sternkarten zeigen nur noch „Farbe = Aufgabentyp“, den Farbnamen in Farbe, den Typ neutral.
+
+**Die 13 Fächer** haben je eine Farbe mit eigenem Namen (`Subjects.kt`): IT-Sicherheit Rot, BWL Orange, Beschaffung Gelb, Prozesse Limette, Digitalisierung Grün, Datenanalyse Türkis, Projekte Bronze, IT-Arbeitsplatz Himmelblau, Netzwerke Blau, Software Violett, Datenbanken Flieder, Marketing Pink, WiSo Rosé. Nachbarn im Farbkreis unterscheiden sich zusätzlich in der Helligkeit. `GalaxyTest` misst den Abstand jedes Paars und den Kontrast.
 
 ## Anleitung
 
@@ -124,7 +126,7 @@ Der Shop passt ohne Scrollen auf einen Bildschirm. Module stehen als Zeilen unte
 Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem die Rakete gelandet ist (`Stage.kt`):
 - **Fester Platz:** Planet, Figur und Zahlen hängen nur von der Bildschirmgröße ab (`StageFrame`), nie von der gewählten Karte. Die Beschreibung unter der Hand hat immer eine Zeile für das Thema und zwei für den Hinweis. Module und Werkzeuge sammeln sich am unteren Rand und dürfen nur den auslaufenden Planeten verdecken.
 - **Die Mitte gehört dem Punktestand:** in der oberen Hälfte des Planeten groß die erreichten Punkte, in der unteren sehr fett das Ziel, dessen Ziffern selbst das schwarz-weiße Karo einer Ziellinie tragen (ohne Flaggenzeichen). Die Punkte zeigen mit ihrer Farbe die Nähe zum Ziel: Rot, Orange, Gold, Limette und erst ab dem Ziel Grün (`nearness`). Beides liegt gewölbt auf der Kugel und schwimmt langsam ein wenig mit, bei reduzierter Bewegung steht es still (`Curved.kt`). Ein weißer Rand in den Ziffern und offene Löcher halten das Karo lesbar. Wie viele Versuche übrig sind, sagt die Figur. Die Größe richtet sich nach der Kugel, damit bei großer Schrift nichts abgeschnitten wird. Die Zahl zählt hoch, während der Tropfen wächst. Figur und Rakete stehen kleiner rechts auf gleicher Höhe.
-- **Das Ergebnis ist ein Fest (`Debrief`, `Triumph.kt`):** Die Welt nimmt allen Platz ein, den die Abrechnung übrig lässt. Punkte und Ziel stehen auf ihr wie während der Landung, die Punkte zählen noch einmal hoch. Erst wenn sie das Ziel erreichen, kommen Strahlen, Farbwellen und Tropfen in den Farben der Welt dazu. Nach einer Niederlage bleibt es ruhig. „Weiter“ ist von Anfang an antippbar. Bei reduzierter Bewegung stehen nur die Strahlen still am Himmel.
+- **Das Ergebnis ist ein Fest (`Debrief`, `Triumph.kt`):** Die Welt nimmt allen Platz ein, den die Abrechnung übrig lässt. Punkte und Ziel stehen auf ihr wie während der Landung, die Punkte zählen noch einmal hoch. Erst wenn sie das Ziel erreichen, beginnt ein Feuerwerk aus flüssigem Licht in den Farben der Welt und Gold: fünf Schüsse mit einem großen am Ende, danach steigt immer wieder einer auf. Jeder öffnet sich als Kugel, Ring, Trauerweide oder Kugel in der Kugel, zieht Leuchtspuren und beleuchtet den Planeten von seiner Seite. Nach einer Niederlage bleibt es ruhig. „Weiter“ ist von Anfang an antippbar. Bei reduzierter Bewegung stehen nur die Strahlen still am Himmel.
 - **Gelandet:** Die Figur läuft oben auf dem Planeten, ihre Rakete steht auf den Flossen daneben. Wo Farbe ist, hinterlässt sie bunte Spuren. Beim Laufen folgen die Schritte dem Weg, nicht der Uhr.
 - **Gasriese und Sonne:** Es gibt nichts zum Stehen. Die Ansicht ist weiter herausgezoomt, die Rakete schwebt auf kleiner Flamme, die Figur treibt an einem Kabel außerhalb der Rakete.
 - **Eigene Nummern (`Acts.kt`):** Luna jagt einen Lichtpunkt, Bit tanzt im Takt, Vega gleitet, Nova liest, Kernel rollt sich ein und kugelt los, Pixel tarnt sich, Otta wirft die Münze. Dazu kann jede Figur einen Regenbogen malen, mit Farbtropfen jonglieren, winken, tanzen, sich setzen, Kiesel kicken, einnicken, einer Sternschnuppe nachsehen, die Rakete tätscheln und mehr. Keine Nummer kommt zweimal kurz hintereinander.
@@ -138,7 +140,8 @@ Oben am Kartentisch steht die Pilotin oder der Pilot auf dem Planeten, auf dem d
   - Pixel: bei jeder Auswahl verschwinden kurz nach dem Erscheinen zwei falsche Antworten, eine bleibt immer.
   - Otta: eine Wette von 3 Funken auf die nächste Antwort. Die Münzen schweben über dem Kopf, bis die Antwort da ist.
 - **Der Planet ist die Anzeige:** Er hängt als ganze Kugel in der Mitte und ist am Anfang grau. Bei einer richtigen Antwort schickt die Figur einen Tropfen, der eintaucht, spritzt und den Pegel hebt (`Colours.kt`). Die Farbe ist zäh wie Öl: Beim Neigen läuft oben eine Welle, darunter bewegt sich fast nichts. Unter dem Pegel liegt die echte Oberfläche des Planeten in Farbe, darüber dieselbe in Grau.
-- **Licht und Haptik beim Füllen:** Der Einschlag gibt einen Lichtblitz und Strahlen, der steigende Pegel immer kräftigere Ticks, das volle Rund zwei Lichtringe und einen schweren Schlag. Das ist die eine Stelle, an der etwas leuchten darf. Mit **Bewegung reduzieren** springt der Pegel ohne Schwappen auf seinen Stand.
+- **Flüssiges Licht (`Molten.kt`):** Was aus der Farbe herausspritzt, sind nie einzelne Kugeln. Alle Tropfen bilden zusammen eine Haut, die anschwillt, Hälse zieht, reißt und wieder verschmilzt. Ist die Welt voll, schwillt ihre Haut an und wirft lange Zungen aus, die in Tropfen zerfallen, schweben und zurückfallen. Jeder Tropfen, der heimkommt, gibt Licht und einen leisen Tick. Ab Android 13 zeichnet das ein Shader, davor eine Ebene mit harter Alphakante in derselben Form. Leuchten heißt im dunklen Design addiertes Licht, im hellen dünn aufgetragene Farbe (`Molten.light`). `ColourTest.dropsMeltIntoEachOther` schreibt beide Fassungen als Bild.
+- **Licht und Haptik beim Füllen:** Der Einschlag gibt einen Lichtblitz und Strahlen, der steigende Pegel immer kräftigere Ticks, das volle Rund eine weiche Lichtwelle und einen schweren Schlag. Das ist die eine Stelle, an der etwas leuchten darf. Mit **Bewegung reduzieren** springt der Pegel ohne Schwappen auf seinen Stand.
 - **Große Zahlen:** bis 999.999 ausgeschrieben, dann Mio., Mrd., Bio., Brd., Trill., danach wissenschaftlich, etwa 3,4 × 10²¹ (`worldly`). Es wird immer abgerundet.
 - Mit **Bewegung reduzieren** steht alles still: Figur in Ruhe, Tropfen sofort in seiner Größe.
 
@@ -215,15 +218,23 @@ Punkte und Prozente stehen in runden Gläsern (`Tank.kt`): Auswertung, Prüfungs
 
 ## Lexikon als Galaxien
 
-Jedes Fach ist eine Spiralgalaxie (`Galaxies.kt`), jeder Begriff ein Stern darin. Ein Begriff, der sitzt, leuchtet als Stern, ein verblasster glimmt, ein neuer ist Staub. Antippen fliegt in die Galaxie hinein zu den Modulen, ein Begriff wächst zur Blase mit Bedeutung und Beispiel.
+Jedes Fach ist eine Galaxie (`Galaxies.kt`), jeder Begriff ein Stern darin. Ein Begriff, der sitzt, leuchtet als Stern, ein verblasster glimmt, ein neuer ist Staub in der Farbe der Galaxie. Antippen fliegt in die Galaxie hinein zu den Modulen, ein Begriff wächst zur Blase mit Bedeutung und Beispiel.
 
-- **Karte:** Die Galaxien liegen verstreut auf einem Himmel von knapp drei Bildschirmhöhen, etwa fünf sind zugleich zu sehen. Zuerst kommt der größte Lernbedarf, Fächer ohne Antworten folgen alphabetisch.
-- **Flug:** Was die Mitte erreicht, wird größer. Jede Galaxie hat eine eigene Tiefe, nahe überholen ferne. Oben und unten löst sich die Karte weich auf. Drei Lagen kleiner Sterne laufen langsamer mit und ziehen sich bei schnellem Wischen leicht in die Länge.
-- **Leistung:** Das Gas ist ein kleines, einmal gemaltes Bild, das nur gedreht wird. Alle Sterne einer Galaxie gehen in wenigen Stapeln an den Bildschirm, darum darf der Katalog beliebig wachsen. Galaxien außer Sicht zeichnen nichts. In langen Listen ruht die Nebeluhr, solange der Finger scrollt.
+- **Weg:** Der Galaxien-Knopf (`GalaxyKnob`) steht auf Startseite, Quiz und Ergebnissen links neben dem Regler. Oben rechts im Lexikon steht dünn und grau, wie viele Begriffe sitzen, im Fach nur die des Fachs.
+- **Dreizehn Arten (`Form` in `Islands.kt`):** Jedes Fach hat eine eigene Galaxienart nach echtem Vorbild. WiSo: vier Arme mit Balken wie unsere Milchstraße, BWL: zwei große Arme, Projekte: Feuerrad mit fünf Armen, IT-Arbeitsplatz: Ring über den Polen einer Linse, Beschaffung: Spirale mit Begleiterin, IT-Sicherheit: geschlossener Ring, Netzwerke: Wagenrad mit Nabe und Speichen, Prozesse: Balkenspirale, Digitalisierung: Wolke voller junger Sterne, Datenbanken: Scheibe in Schichten von der Seite, Software: zwei verschmelzende Galaxien, Marketing: Strahlen in beide Richtungen, Datenanalyse: viele kurze Armstücke.
+- **Größe (`span`):** wächst mit der Zahl der Begriffe. WiSo mit 358 Begriffen ist gut doppelt so breit wie Software mit 92.
+- **Farbe:** Die Fachfarbe ist die Hauptfarbe, die Struktur entsteht nur aus ihren Verwandten (`family`), von dunklen Schatten bis zu hellem, dichtem Gas.
+- **Licht:** Jeder leuchtende Stern hat einen weichen Hof aus dünnen Lagen, einige große tragen Strahlen und funkeln. Eine Lichtwelle läuft langsam von der Mitte zum Rand. Je mehr sitzt, desto heller strahlt auch das Gas. Bei hunderten Sternen gibt jeder weniger Licht ab, damit die Galaxie ihre Farbe behält.
+- **Aufleuchten (`Kindled`):** Was seit dem letzten Besuch dazugelernt wurde, zündet nacheinander vor den Augen, sobald die Galaxie im Bild ist: ein Blitz mit Strahlen, ein Lichtring, ein Tick in der Hand. Das Handy merkt sich, was schon geleuchtet hat. Ein verblasster Begriff darf später noch einmal zünden. Mit **Bewegung reduzieren** leuchten die Sterne sofort.
+- **Karte (`moor`):** Die Galaxien liegen verstreut auf einem Himmel von mehreren Bildschirmhöhen, meist sind vier oder fünf zugleich zu sehen. Keine liegt auf dem Namen einer anderen. Zuerst kommt der größte Lernbedarf, Fächer ohne Antworten folgen alphabetisch.
+- **Namen:** stehen vor der Abblendung der Karte, nicht darin. Ein Name ist entweder ganz klar oder weg, nie halb im Dunkeln.
+- **Flug:** Was die Mitte erreicht, wird größer. Große Galaxien sind näher und überholen kleine. Oben und unten löst sich die Karte weich auf. Drei Lagen kleiner Sterne laufen langsamer mit und ziehen sich bei schnellem Wischen leicht in die Länge.
+- **Helles Design:** Die Karte ist ein dunkles Fenster ins All, denn Galaxien leuchten nur vor Dunkelheit.
+- **Leistung:** Das Gas ist ein im Hintergrund einmal gemaltes Bild, das nur gedreht wird. Alle Sterne einer Galaxie gehen in wenigen Stapeln an den Bildschirm, darum darf der Katalog wachsen. Galaxien außer Sicht zeichnen nichts. In langen Listen ruht die Nebeluhr, solange der Finger scrollt.
 
 ## Drei Reiter
 
-Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen das Lexikon als große Kachel und darunter Prüfung, Gedächtnis und Reisen. Der Bordcomputer enthält nur Einstellungen und Fragenpakete. Gezählt wird abseits des Hauptfadens (`Report`), damit das Wischen nie stockt.
+Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen Prüfung, Gedächtnis und Reisen. Der Bordcomputer enthält nur Einstellungen und Fragenpakete. Gezählt wird abseits des Hauptfadens (`Report`), damit das Wischen nie stockt.
 
 ## Bewegung
 

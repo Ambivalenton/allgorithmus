@@ -84,7 +84,7 @@ val Prose=FontFamily(listOf(400,500,600,700,800).map { w->
 /** Titles: the reading face in its heavy weights. */
 val Display=Prose
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-val Mono=FontFamily(listOf(400,500,600,700,800).map { w->
+val Mono=FontFamily(listOf(300,400,500,600,700,800).map { w->
     Font(R.font.martian_mono,FontWeight(w),variationSettings=FontVariation.Settings(FontVariation.weight(w),FontVariation.width(87.5f)))
 })
 
@@ -143,6 +143,7 @@ private fun Typography.prose():Typography {
     val target=scheme(look)
     val light=target.background.luminance()>.5f
     SideEffect {
+        Molten.paper=light
         val window=(view.context as? Activity)?.window
         if(window!=null)WindowCompat.getInsetsController(window,view).apply {
             isAppearanceLightStatusBars=light

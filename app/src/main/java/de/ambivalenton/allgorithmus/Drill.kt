@@ -118,6 +118,7 @@ private val light @Composable get()=Night.luminance()>.5f
             AnimatedVisibility(f!=f.reset(),enter=scaleIn(spring(.5f,400f))+fadeIn()+expandHorizontally(),exit=scaleOut()+fadeOut()+shrinkHorizontally()) {
                 Knob(20,"Auswahl zurücksetzen") { vm.tune(f.reset()) }
             }
+            GalaxyKnob(vm)
             Knob(17,"Bordcomputer") { vm.profilePage=0;lab() }
         }
         // The middle gives way first when the text is large: descriptions, then the details of the quick round, then
