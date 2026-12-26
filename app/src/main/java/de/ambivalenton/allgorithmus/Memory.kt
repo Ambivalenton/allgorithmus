@@ -110,11 +110,11 @@ internal class Hold(private val odds:DoubleArray=DoubleArray(SIZE) { -(ln(grid(i
         exp(w.indices.sumOf { w[it]*ln(grid(it)) }/w.sum())
     }
     /** The learner after one more spaced answer, [days] after the last one of a memory with average [stability]. */
-    fun after(days:Double,stability:Double,guess:Double,correct:Boolean)=Hold(DoubleArray(SIZE) { i->
+    fun after(days:Double,stability:Double,guess:Double,correct:Boolean,weight:Double=1.0)=Hold(DoubleArray(SIZE) { i->
         // Even fresh memories slip now and then, and faded ones can still be worked out.
         val known=.15+.83*Fsrs.retrievability(days,stability*grid(i))
         val p=(guess+(1-guess)*known).coerceIn(.01,.99)
-        odds[i]+if(correct)ln(p) else ln(1-p)
+        odds[i]+weight*(if(correct)ln(p) else ln(1-p))
     },n+1)
     private companion object {
         const val SIZE=17
@@ -164,12 +164,21 @@ class Brain private constructor(
     private val forms:DoubleArray,
     private val mixer:DoubleArray,
     private var updates:Int,
-    private var keep:Hold
+    private var keep:Hold,
+    /** Terms last swiped as known on a card that no real question has checked since. */
+    private val claims:HashSet<String>,
+    /** When a term was last shown on a card. */
+    private val shown:HashMap<String,Long>,
+    trust:Trust
 ) {
-    constructor():this(hashMapOf(),hashMapOf(),Rating(),hashMapOf(),hashMapOf(),hashMapOf(),formPrior.copyOf(),mixPrior.copyOf(),0,Hold())
+    /** How far the learner's own verdict on the cards can be trusted. */
+    var trust=trust
+        private set
+
+    constructor():this(hashMapOf(),hashMapOf(),Rating(),hashMapOf(),hashMapOf(),hashMapOf(),formPrior.copyOf(),mixPrior.copyOf(),0,Hold(),hashSetOf(),hashMapOf(),Trust())
     fun copy()=Brain(HashMap(traces),HashMap(seen),global.copy(),modules.mapValuesTo(hashMapOf()){it.value.copy()},
         skills.mapValuesTo(hashMapOf()){it.value.copy()},families.mapValuesTo(hashMapOf()){it.value.copy()},
-        forms.copyOf(),mixer.copyOf(),updates,keep.copy())
+        forms.copyOf(),mixer.copyOf(),updates,keep.copy(),HashSet(claims),HashMap(shown),trust)
 
     /** How long this learner keeps things compared with the average, and the number of answers behind it. */
     val hold get()=keep.factor
@@ -185,6 +194,8 @@ class Brain private constructor(
     internal fun fresh(level:Int,form:Int,ahead:Double=0.0)=sigmoid(global.value+ahead-(-.9+.55*(level-1))+forms[form])
     fun trace(family:String)=traces[family]?.held(keep.factor)
     fun lastSeen(id:String)=seen[id]
+    /** The solution stood on a card a few minutes ago, so an answer now proves nothing. */
+    fun justShown(family:String,now:Long)=shown[family]?.let { now-it<600_000L }==true
     fun traces():Map<String,Trace> =traces.mapValues { it.value.held(keep.factor) }
 
     private fun prior(q:Exercise)=-.9+.55*(q.level-1)+(if(q.dossier!=null || "mehrstufig" in q.tags).35 else 0.0)
@@ -211,17 +222,43 @@ class Brain private constructor(
     fun ability(module:String)=modules[module]?.let { it.value to it.n } ?: (0.0 to 0)
 
     /** The memory after an answer, for an average learner. */
-    private fun next(q:Exercise,now:Long,grade:Int,points:Int):Trace {
+    private fun next(q:Exercise,now:Long,grade:Int,points:Int,card:Boolean=false):Trace {
         val old=traces[q.family]
-        val (s,d)=if(old==null)Fsrs.first(grade) else Fsrs.next(old.stability,old.difficulty,(now-old.last)/DAY.toDouble(),grade)
+        fun step(g:Int)=if(old==null)Fsrs.first(g) else Fsrs.next(old.stability,old.difficulty,(now-old.last)/DAY.toDouble(),g)
+        val (full,d)=step(grade)
+        // A term judged by the learner alone lasts as long as the verdict can be trusted: between "mühsam" and "gewusst".
+        val s=if(card && grade==3)exp((1-trust.weight)*ln(step(2).first)+trust.weight*ln(full)) else full
         val short=when { grade==1->600_000L; q.open && points<100->3_600_000L; else->0L }
         return Trace(s,d,now,now+if(short>0)short else Trace.pause(s),(old?.reviews ?: 0)+1,
             (old?.lapses ?: 0)+(if(grade==1 && old!=null)1 else 0),grade,short>0)
     }
     /** Simulates the memory after this answer without changing the model. */
-    fun schedule(q:Exercise,now:Long,grade:Int,points:Int)=next(q,now,grade,points).held(keep.factor)
+    fun schedule(q:Exercise,now:Long,grade:Int,points:Int,card:Boolean=false)=next(q,now,grade,points,card).held(keep.factor)
+
+    /** A card moves the same memory as a question. Its weaker proof moves the abilities half as much and never the mixer. */
+    private fun turn(q:Exercise,a:Attempt) {
+        val known=a.points>=100
+        val old=traces[q.family]
+        shown[q.family]=a.at
+        seen[q.id.task]=a.at
+        if(a.retry && old!=null)return
+        val (p,_,memory)=structural(q,a.at,true)
+        val e=((if(known)trust.factor else 0.0)-p)*(1-.9*memory)*CARD
+        val module=modules.getOrPut(q.module){Rating()}
+        val skill=skills.getOrPut(q.skill){Rating()}
+        val family=families.getOrPut(q.family){Rating(prior(q))}
+        global.value+=uncertainty(global.n,.3)*e;global.n++
+        module.value+=uncertainty(module.n,.5)*e;module.n++
+        skill.value+=uncertainty(skill.n,.6)*e;skill.n++
+        family.value-=uncertainty(family.n,.7)*e;family.n++
+        val days=if(old==null)0.0 else (a.at-old.last)/DAY.toDouble()
+        if(old!=null && days>=.25)keep=keep.after(days,old.stability,.02,known,CARD)
+        traces[q.family]=next(q,a.at,a.grade,a.points,true)
+        if(known)claims+=q.family else claims-=q.family
+    }
 
     fun observe(q:Exercise,a:Attempt) {
+        if(a.card){ turn(q,a);return }
         val grade=if(a.grade in 1..4)a.grade else rating(a.points,a.aided,a.written,a.certainty,q.open)
         // Rapid repeats after the solution was shown, assisted and open answers do not move abilities.
         if(!a.retry && !a.aided && !q.open) {
@@ -229,6 +266,7 @@ class Brain private constructor(
             val x=features(q,a.at,a.written)
             var z=0.0
             for(i in x.indices)z+=mixer[i]*x[i]
+            if(claims.remove(q.family))trust=trust.after(y>=1.0,sigmoid(z))
             val error=y-sigmoid(z)
             val rate=.06/(1+updates/150.0)+.006
             for(i in x.indices)mixer[i]+=rate*(error*x[i]-.002*(mixer[i]-mixPrior[i]))
@@ -350,6 +388,8 @@ class Brain private constructor(
         private val mixPrior=doubleArrayOf(0.0,1.0,0.0,0.0)
         /** Share of the estimated ability that counts as knowledge before a concept was ever practised. */
         private const val UNSEEN=.7
+        /** How much a self-judged card counts next to a checked answer. */
+        private const val CARD=.5
         /** Share of the reviews that turns into new material as the personal memory factor goes from short to long. */
         private const val FREED=.5
         private const val HOLD_SHORT=.12

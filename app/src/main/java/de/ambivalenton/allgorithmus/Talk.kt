@@ -139,7 +139,7 @@ fun Mind.talkTopics(project:Project,now:Long):List<TalkTopic> {
     val open=struggles.toHashSet()
     for(a in history.asReversed()) {
         val q=byId[a.id] ?: continue
-        if(a.retry || q.module !in angles || q.id.startsWith("local-"))continue
+        if(a.retry || a.card || q.module !in angles || q.id.startsWith("local-"))continue
         val r=rows.getOrPut(q.module) { Row() }
         // Newest first: an answer 20 answers back in the same module counts half.
         val w=.5.pow(r.tries/20.0)

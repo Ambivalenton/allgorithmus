@@ -109,6 +109,14 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var settingsWanted by mutableStateOf(false)
     /** The glossary covers the screen, above the pages it is opened from. */
     var glossary by mutableStateOf(false)
+    /** The subject open in the glossary, blank on the map of all galaxies, and how far the map is scrolled. Kept while the cards cover it. */
+    var shelf by mutableStateOf("")
+    var shelfAt=0
+    /** The titles of the subjects whose cards are being learned, empty for all of them. Null while the cards are away. */
+    var anki by mutableStateOf<Set<String>?>(null)
+    /** The stack in play. */
+    var run by mutableStateOf<Run?>(null)
+        private set
     /** The prompt kit for the project talk covers the screen, above the results. */
     var kit by mutableStateOf(false)
     /** Whose story is being told. It covers everything, the flight waits below. */
@@ -489,6 +497,40 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val done=sheet.copy(results=results)
         commit(state.copy(round=done,days=if(day in state.days || done.given.all { it.isBlank() })state.days else state.days+day,meta=state.meta.filed(done,mind,now)),log)
         LearningReminder.clearNotification(getApplication())
+    }
+    /** Deals a stack for [subjects]. One that is still being played stays as it is. */
+    fun deal(subjects:Set<String>)=later {
+        if(run?.let { it.subjects==subjects && !it.done && !it.filed }==true)return@later
+        file()
+        val now=System.currentTimeMillis()
+        val m=mind
+        val size=deckSize(m.deckInput(state.meta,state.days,java.time.LocalDate.now().toEpochDay()))
+        val picks=withContext(Dispatchers.Default) { m.deal(subjects,size,now,goals,Random.nextInt()) }
+        require(picks.isNotEmpty()){"Dazu gibt es keine Karten."}
+        run=Run(picks,size,subjects)
+    }
+    /** The verdict on the top card. The next card lies open at once, the answer is booked in order behind it. */
+    fun swipe(known:Boolean,turned:Boolean,ms:Long) {
+        val r=run ?: return
+        val card=r.top ?: return
+        val now=System.currentTimeMillis()
+        val next=r.swipe(known,ms)
+        run=next.copy(filed=next.done)
+        later {
+            val a=withContext(io) { mind.card(card.q,known,turned,ms,r.again,now) }
+            val day=java.time.LocalDate.now().toEpochDay()
+            val newDay=day !in state.days
+            commit(state.copy(days=if(newDay)state.days+day else state.days,meta=if(next.done)state.meta.filed(next.log(now)) else state.meta),listOf(a))
+            if(newDay)LearningReminder.clearNotification(getApplication())
+        }
+    }
+    /** Puts the cards away. A stack that was begun but not finished is remembered as such; the next time a new one is dealt. */
+    fun putAway()=later { file() }
+    private suspend fun file() {
+        val r=run ?: return
+        if(r.filed)return
+        run=r.copy(filed=true)
+        if(r.seen>0)commit(state.copy(meta=state.meta.filed(r.log(System.currentTimeMillis()))))
     }
     /** A mini game of the quiz has ended; it counts for the round only, not for the learning profile. */
     fun gameDone(success:Boolean)=work {

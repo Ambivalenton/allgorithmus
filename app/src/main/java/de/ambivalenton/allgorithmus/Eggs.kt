@@ -96,7 +96,7 @@ internal fun Mind.favourite():Subject? {
 }
 
 internal fun signs(s:Save,mind:Mind,today:Long,hour:Int,favourite:Subject?=mind.favourite()):Signs {
-    val last=mind.history.takeLast(3)
+    val last=mind.history.takeLast(3).filter { !it.card }
     fun share(a:Attempt)=mind.byId[a.id]?.let { a.ms/(1000.0*expectedSeconds(it,a.written)) }
     val latest=last.lastOrNull()
     return Signs(favourite,night=hour>=23 || hour<5,dawn=hour in 5..7,

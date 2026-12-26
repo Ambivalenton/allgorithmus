@@ -112,7 +112,7 @@ data class Outlook(val area:Rehearsal,val points:Int,val seen:Int,val total:Int,
  */
 fun Mind.outlook(now:Long,goals:Goals):List<Outlook> {
     val today=Math.floorDiv(now,DAY)
-    val log=history.asReversed().filter { !it.retry && !it.aided && it.mix>=0 }.mapNotNull { a->byId[a.id]?.let { it to a } }
+    val log=history.asReversed().filter { !it.retry && !it.aided && !it.card && it.mix>=0 }.mapNotNull { a->byId[a.id]?.let { it to a } }
     return Rehearsal.entries.map { area->
         val rows=bank.filter { area.fits(it) && it.dossier==null }
         val size=rows.groupingBy { it.module }.eachCount()

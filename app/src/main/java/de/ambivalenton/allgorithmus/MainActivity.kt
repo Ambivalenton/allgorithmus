@@ -456,12 +456,13 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     // On a flight the sky takes the light of the current system; elsewhere it rests.
     val mood=if(vm.story==null && v!=null && !v.over && (r?.game==true || (r==null && vm.page==0 && !lab)))Skylight.of(v.here) else Skylight.Calm
     val curtain=remember { Curtain() }
+    val tide=remember { Tide() }
     SpaceTheme(s.look,s.calm,mood) {
-        CompositionLocalProvider(LocalWave provides drift(2850),LocalCurtain provides curtain) {
+        CompositionLocalProvider(LocalWave provides drift(2850),LocalCurtain provides curtain,LocalTide provides tide) {
           BubbleLayer {
             Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
-                    !vm.ready->"load";vm.glossary->"glossary";vm.kit->"kit";lab->"lab"
+                    !vm.ready->"load";vm.anki!=null->"anki";vm.glossary->"glossary";vm.kit->"kit";lab->"lab"
                     r!=null->"${r.seed}-${r.index}-${r.played}"
                     else->"main"
                 }
@@ -471,11 +472,14 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
                         fun depth(place:String)=when(place) { "load"->0;"main"->1;else->2 }
                         val from=depth(initialState.second)
                         val to=depth(targetState.second)
-                        if(from==2 && to==2)sideways(1,s.calm) else inwards(to>from,s.calm)
+                        // The liquid of the key covers the change to the cards and back.
+                        if(tide.covering)EnterTransition.None togetherWith ExitTransition.None
+                        else if(from==2 && to==2)sideways(1,s.calm) else inwards(to>from,s.calm)
                     }) { (saved,dest)->
                     when(dest) {
                         "load"->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ Orbiting() }
                         "lab"->Lab(vm){lab=false;vm.profilePage=0}
+                        "anki"->AnkiPage(vm) { tide.close { vm.anki=null } }
                         "glossary"->Glossary(vm) { vm.glossary=false }
                         "kit"->TalkKit(vm) { vm.kit=false }
                         "main"->MainPages(vm,saved){lab=true}
@@ -496,6 +500,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
             // The first spark already fades in from black. Do not fade the entire film a second time.
             AnimatedVisibility(vm.story!=null,enter=EnterTransition.None,exit=if(s.calm || vm.storyCut)fadeOut(snap()) else fadeOut(tween(700))+scaleOut(tween(700),1.12f)) { Prologue(teller,vm.storyKnown,{ vm.storyTold(true) }) { vm.storyTold() } }
           }
+          TideLayer(tide)
         }
         if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},
             title={Title(if(r.game)"Reise aufgeben?" else if(r.paper && !r.done)"Probe abbrechen?" else "Quiz beenden?",23)},
