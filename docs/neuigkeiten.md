@@ -5,6 +5,8 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 ## 1.2.1.10
 
 - **Suche und Anki im Lexikon:** Statt des Suchfelds gibt es zwei flüssige Knöpfe. „Suche“ wächst zum Feld und schiebt „Anki“ aus dem Bild. Schließt du sie, schwappt „Anki“ zurück.
+- **Anki mit echten Kartenstapeln:** Wische nach rechts, wenn du einen Begriff weißt, und nach links, wenn nicht. Ein Tipp dreht die Karte um. In der Übersicht wählst du die Fächer, in einem Fach geht es sofort los.
+- **Der Stapel passt sich dir an:** Wer regelmäßig übt und viel behält, bekommt nach und nach mehr Karten. Was im Quiz und auf der Reise sitzt, kommt seltener, Fehler und schwache Themen kommen öfter.
 - **Suche, wo du bist:** In der Galaxienübersicht durchsucht sie alle Fächer, in einem Fach nur dieses. Findet sie dort nichts, kommst du mit einem Tipp in alle Fächer.
 - **Alles Gleitende ist flüssig:** Navigation, Auswahlleisten, Schalter und Regler ziehen sich unterwegs lang, stauchen sich beim Ankommen und wölben ihre Leiste.
 - **Bewegte Zeichen:** Die Galaxie im Lexikon-Knopf dreht sich, die Regler der Einstellungen wandern, auch die anderen Zeichen oben bewegen sich ganz gemächlich.

@@ -22,8 +22,7 @@ class DeckTest {
     init { Globes.bakeAtOnce=true }
     private val vm get()=ViewModelProvider(ui.activity)[Cabin::class.java]
     private fun settle(ms:Long=2500) { repeat(3) { ui.mainClock.advanceTimeBy(ms/3);ui.waitForIdle() } }
-    private fun shot(name:String) = ui.runOnUiThread {
-        val view=ui.activity.window.decorView
+    private fun shot(name:String,view:android.view.View=ui.activity.window.decorView) = ui.runOnUiThread {
         val b=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
         view.draw(Canvas(b))
         File("build/screens").mkdirs()
@@ -77,5 +76,79 @@ class DeckTest {
         vm.state.meta.let { check(it.deckCount==1 && it.decks.single().done && it.decks.single().known==start.cards.size-1) { "${it.decks}" } }
         // The answers count nowhere as solved questions.
         check(vm.mind.last.isEmpty())
+    }
+
+    /** The longest texts of the catalog on both sides, and the choice of subjects in its bubble. */
+    private fun fits(name:String,look:Look=Look.DARK) {
+        if("sample.db" !in org.robolectric.RuntimeEnvironment.getApplication().assets.list("").orEmpty())return
+        ui.mainClock.autoAdvance=false
+        ui.waitUntil(30000) { ui.mainClock.advanceTimeBy(50);vm.ready }
+        ui.runOnUiThread { vm.opt(look=look);vm.glossary=true }
+        settle();ui.waitUntil(30000) { ui.mainClock.advanceTimeBy(50);Islands.idle }
+        settle()
+        ui.onNodeWithTag("anki").performClick()
+        settle()
+        val root=ui.onAllNodes(isRoot()).onLast().fetchSemanticsNode().root as androidx.compose.ui.platform.ViewRootForTest
+        shot("Anki-$name-Auswahl",root.view.rootView)
+        // Everything can be reached without scrolling, and the start key is in the bubble.
+        val room=root.view.rootView.height
+        for(subject in vm.mind.bank.filter { it.isCard }.map { it.subject }.distinct())ui.onNodeWithTag("anki-$subject").fetchSemanticsNode().let { n->
+            check(n.boundsInRoot.height>=44*n.layoutInfo.density.density-1 && n.boundsInRoot.bottom<=room) { "$subject ${n.boundsInRoot}" }
+        }
+        ui.onNodeWithTag("anki-Netzwerke").performClick();ui.onNodeWithTag("anki-BWL").performClick()
+        settle()
+        ui.onNodeWithTag("anki-start").performClick()
+        ui.waitUntil(30000) { ui.mainClock.advanceTimeBy(50);vm.run!=null }
+        check(vm.anki==setOf("Netzwerke","BWL") && vm.run!!.cards.all { it.q.subject in vm.anki!! })
+        val cards=vm.mind.bank.filter { it.isCard }
+        val worst=listOf(cards.maxBy { it.solution.length },cards.maxBy { q->q.solution.split(' ','-').maxOf { it.length } },cards.maxBy { it.sides().first.length+it.sides().second.length })
+        ui.runOnUiThread { vm.run=vm.run!!.let { r->Run(worst.map { Drawn(it,Pull.DUE,false,1.0) }+Drawn(worst[2],Pull.DUE,true,1.0),r.size,r.subjects) } }
+        settle()
+        for(i in 0..3) {
+            shot("Anki-$name-$i-vorn")
+            ui.onNodeWithTag("card-flip").performClick();settle();shot("Anki-$name-$i-hinten")
+            ui.onNodeWithTag("card-right").performClick();settle()
+        }
+        ui.onNodeWithTag("anki-done").assertExists()
+    }
+    @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun largeType()=fits("gross")
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi") fun smallPhone()=fits("schmal")
+    @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.5f) fun smallPhoneWithHugeType()=fits("eng")
+    @Test fun lightLook()=fits("hell",Look.LIGHT)
+    @Test fun colourfulLook()=fits("bunt",Look.POP)
+
+    /** Films the deal, a turn and both ways off the pile: STAGE_FILM=1 writes the frames to build/film-karten. */
+    @Test fun theCardsMove() {
+        if(System.getenv("STAGE_FILM")==null || "sample.db" !in org.robolectric.RuntimeEnvironment.getApplication().assets.list("").orEmpty())return
+        ui.mainClock.autoAdvance=false
+        ui.waitUntil(30000) { ui.mainClock.advanceTimeBy(50);vm.ready }
+        ui.runOnUiThread { vm.glossary=true }
+        settle();ui.waitUntil(30000) { ui.mainClock.advanceTimeBy(50);Islands.idle }
+        val folder=File("build/film-karten").also { it.deleteRecursively();it.mkdirs() }
+        var n=0
+        fun film(frames:Int) = repeat(frames) {
+            ui.mainClock.advanceTimeBy(33)
+            ui.runOnUiThread {
+                val view=ui.activity.window.decorView
+                val b=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
+                view.draw(Canvas(b))
+                File(folder,"%04d.jpg".format(n++)).outputStream().use { b.compress(Bitmap.CompressFormat.JPEG,92,it) }
+                b.recycle()
+            }
+        }
+        ui.runOnUiThread { vm.anki=emptySet() }
+        ui.waitUntil(30000) { Thread.sleep(20);ui.mainClock.advanceTimeBy(1);vm.run!=null }
+        film(54)
+        fun card()=ui.onNodeWithTag("card")
+        fun drag(way:Float) {
+            card().performTouchInput { down(center) }
+            repeat(9) { card().performTouchInput { moveBy(androidx.compose.ui.geometry.Offset(way*36f,6f),33) };film(1) }
+            card().performTouchInput { up() }
+        }
+        card().performClick();film(40)
+        drag(1f);film(30)
+        card().performClick();film(34)
+        drag(-1f);film(38)
+        for(tag in listOf("card-right","card-flip","card-right")) { ui.onNodeWithTag(tag).performClick();film(28) }
     }
 }

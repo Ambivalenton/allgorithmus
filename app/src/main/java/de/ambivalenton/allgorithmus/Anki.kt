@@ -8,8 +8,6 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,21 +40,21 @@ import kotlin.math.*
  */
 
 /** The subjects to choose from in two columns, inside the bubble of the key. Without a choice all of them are in. */
-@Composable internal fun ColumnScope.AnkiPicker(vm:Cabin,clusters:List<Cluster>,start:(Set<String>)->Unit) {
+@Composable internal fun ColumnScope.AnkiPicker(vm:Cabin,start:(Set<String>)->Unit) {
     var chosen by rememberSaveable { mutableStateOf(listOf<String>()) }
     val fx=LocalSound.current
-    val subjects=remember(clusters) { clusters.sortedBy { it.subject.lowercase(java.util.Locale.GERMAN) } }
+    val subjects=remember(vm.mind.bank) { vm.mind.bank.filter { it.isCard }.map { it.subject }.distinct().sortedBy { it.lowercase(java.util.Locale.GERMAN) } }
     Column(Modifier.fillMaxWidth().semantics { selectableGroup() },verticalArrangement=Arrangement.spacedBy(7.dp)) {
-        (listOf<Cluster?>(null)+subjects).chunked(2).forEach { pair->
+        (listOf<String?>(null)+subjects).chunked(2).forEach { pair->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
                 for(c in pair) {
-                    val on=if(c==null)chosen.isEmpty() else c.subject in chosen
-                    val name=c?.subject ?: "Alle Fächer"
+                    val on=if(c==null)chosen.isEmpty() else c in chosen
+                    val name=c ?: "Alle Fächer"
                     val source=remember { MutableInteractionSource() }
-                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min=44.dp).springy(source).choice(on,c?.let { subjectColor(it.subject) } ?: Iris,15.dp,seedOf(name))
+                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min=44.dp).springy(source).choice(on,c?.let { subjectColor(it) } ?: Iris,15.dp,seedOf(name))
                         .clickable(source,null) {
                             fx.cue(if(on && c!=null)Cue.UNCHOOSE else Cue.CHOOSE)
-                            chosen=if(c==null)emptyList() else (if(on)chosen-c.subject else chosen+c.subject).let { if(it.size==subjects.size)emptyList() else it }
+                            chosen=if(c==null)emptyList() else (if(on)chosen-c else chosen+c).let { if(it.size==subjects.size)emptyList() else it }
                         }.semantics(mergeDescendants=true) { selected=on;role=Role.Checkbox }.testTag("anki-$name")
                         .padding(horizontal=11.dp,vertical=6.dp),contentAlignment=Alignment.CenterStart) {
                         Name(name,14,if(on)FontWeight.Bold else FontWeight.Medium)
@@ -70,12 +68,16 @@ import kotlin.math.*
         Action(when(chosen.size) { 0->"Starten";1->"1 Fach starten";else->"${chosen.size} Fächer starten" },tint=Sea) { start(chosen.toSet()) }
     }
 }
-@Composable private fun Name(s:String,size:Int,weight:FontWeight)=BasicText(s,style=TextStyle(color=NebulaInk,fontFamily=Prose,fontWeight=weight,fontSize=size.sp,
-    shadow=NebulaShadow),maxLines=1,softWrap=false,autoSize=TextAutoSize.StepBased(8.sp,size.sp,.5.sp))
+/** Names side by side keep one size. In very large type they grow only as far as the longest of them fits. */
+@Composable private fun Name(s:String,size:Int,weight:FontWeight) {
+    val grown=LocalDensity.current.fontScale
+    val most=if(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp<380)1f else 1.18f
+    Text(s,color=NebulaInk,fontFamily=Prose,fontWeight=weight,fontSize=(size*min(grown,most)/grown).sp,style=TextStyle(shadow=NebulaShadow),maxLines=1,softWrap=false)
+}
 
 /** What a horizontal throw means: 1 known, -1 missed, 0 not far enough. [v] is in pixels a second, [flick] a quick one. */
 internal fun throwOf(x:Float,v:Float,width:Float,flick:Float)=when {
-    abs(x)>width*.3f->if(v*x<0 && abs(v)>flick)0 else sign(x).toInt()
+    abs(x)>width*.25f->if(v*x<0 && abs(v)>flick)0 else sign(x).toInt()
     abs(v)>flick && x*v>0->sign(v).toInt()
     else->0
 }
@@ -158,6 +160,7 @@ private const val PILE=14
     /** The cards fall onto the table one after the other. */
     val dealt=remember { Animatable(if(calm)1f else 0f) }
     LaunchedEffect(Unit) { if(!calm) { fx.cue(Cue.PACK);dealt.animateTo(1f,tween(950,easing=LinearEasing)) } }
+    val bright=Night.luminance()>.5f
     val art=clusters.associate { it.subject to rememberGalaxyOf(it) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val u=LocalDensity.current.density
@@ -167,7 +170,7 @@ private const val PILE=14
         val tall=min(room-44.dp,wide*1.42f)
         val w=wide.value*u
         val reach=constraints.maxWidth.toFloat()
-        fun pull()=(hand.at.value.x/(w*.3f)).coerceIn(-1f,1f)
+        fun pull()=(hand.at.value.x/(w*.25f)).coerceIn(-1f,1f)
         fun depth(i:Int)=(i+rise.value-(if(i>0)abs(pull())*.45f else 0f)).coerceAtLeast(0f)
         fun go(right:Boolean,speed:Offset=Offset.Zero) {
             val card=run.top ?: return
@@ -191,50 +194,46 @@ private const val PILE=14
                         val fall=falling(dealt.value,1f-(k+2f)/PILE)
                         if(fall<=0f)continue
                         withTransform({ translate(l.x,l.y-(1f-fall)*size.height*1.6f);rotate(l.turn+(1f-fall)*22f*(hash(card,74)-.5f));scale(l.scale,l.scale) }) {
-                            sheet(subjectColor(run.cards[card].q.subject),false,.5f,soft=k%3==0)
+                            sheet(subjectColor(run.cards[card].q.subject),false,.5f,k%3==0,bright)
                         }
                     }
                 }
-                run.queue.getOrNull(1)?.takeIf { it !in away }?.let { i->key("card",i,run.tries[i]) {
-                    TrainerCard(run.cards[i],art[run.cards[i].q.subject],false,Modifier.zIndex(2f).clearAndSetSemantics {}.graphicsLayer {
-                        val l=lie(i,depth(1),u)
-                        val fall=falling(dealt.value,.93f)
-                        translationX=l.x;translationY=l.y-(1f-fall)*size.height*1.6f;rotationZ=l.turn;scaleX=l.scale;scaleY=l.scale
-                        alpha=if(fall<=0f)0f else 1f
-                    },{ 0f },{ 0f },{ 0f })
-                } }
-                run.top?.let { card-> val i=hand.index;key("card",i,run.tries[i]) {
-                    val flick=1000*u
-                    var armed by remember { mutableStateOf(false) }
-                    TrainerCard(card,art[card.q.subject],help,Modifier.zIndex(3f).testTag("card").clearAndSetSemantics {
+                // The two upper cards share one place in the composition: the second one becomes the top one without being built anew.
+                for((k,i) in run.queue.take(2).withIndex())if(k==0 || i !in away)key("card",i,run.tries[i]) {
+                    val card=run.cards[i]
+                    val top=k==0
+                    val flick=650*u
+                    val hold=if(!top)Modifier.clearAndSetSemantics {} else Modifier.testTag("card").clearAndSetSemantics {
                         contentDescription=card.words(hand.back)
                         role=Role.Button
                         liveRegion=LiveRegionMode.Polite
                         onClick("Umdrehen") { turnOver();true }
                         customActions=listOf(CustomAccessibilityAction("Weiß ich") { go(true);true },CustomAccessibilityAction("Weiß ich nicht") { go(false);true })
-                    }.pointerInput(hand) { detectTapGestures { turnOver() } }
-                        .pointerInput(hand) {
-                            val track=VelocityTracker()
-                            detectDragGestures({ p-> track.resetTracking();hand.grip=if(p.y>size.height*.6f)-1f else 1f;fx.cue(Cue.GRAB) },{
-                                val v=track.calculateVelocity()
-                                val to=throwOf(hand.at.value.x,v.x,w,flick)
-                                if(to==0)hand.home() else go(to>0,Offset(v.x,v.y))
-                            },{ hand.home() }) { change,by->
-                                track.addPointerInputChange(change)
-                                change.consume()
-                                hand.move(by)
-                                val far=abs(hand.at.value.x+by.x)>w*.3f
-                                if(far!=armed) { armed=far;fx.notch(if(far).5f else .25f) }
-                            }
-                        }.graphicsLayer {
-                            val l=lie(i,depth(0),u)
-                            val p=hand.at.value
-                            val fall=falling(dealt.value,1f)
-                            translationX=p.x+l.x;translationY=p.y+l.y-(1f-fall)*size.height*1.6f
-                            rotationZ=l.turn+hand.grip*p.x/w*13f
-                            alpha=if(fall<=0f)0f else 1f
-                        },{ hand.turn.value },{ pull() },{ hand.at.value.y/w })
-                } }
+                    }.pointerInput(hand) { detectTapGestures { turnOver() } }.pointerInput(hand) {
+                        val track=VelocityTracker()
+                        var armed=false
+                        detectDragGestures({ p-> track.resetTracking();hand.grip=if(p.y>size.height*.6f)-1f else 1f;fx.cue(Cue.GRAB) },{
+                            val v=track.calculateVelocity()
+                            val to=throwOf(hand.at.value.x,v.x,w,flick)
+                            if(to==0)hand.home() else go(to>0,Offset(v.x,v.y))
+                        },{ hand.home() }) { change,by->
+                            track.addPointerInputChange(change)
+                            change.consume()
+                            hand.move(by)
+                            val far=abs(hand.at.value.x+by.x)>w*.25f
+                            if(far!=armed) { armed=far;fx.notch(if(far).5f else .25f) }
+                        }
+                    }
+                    TrainerCard(card,art[card.q.subject],help,Modifier.zIndex(3f-k).then(hold).graphicsLayer {
+                        val l=lie(i,depth(k),u)
+                        val p=if(top)hand.at.value else Offset.Zero
+                        val fall=falling(dealt.value,if(top)1f else .93f)
+                        translationX=p.x+l.x;translationY=p.y+l.y-(1f-fall)*size.height*1.6f
+                        rotationZ=l.turn+(if(top)hand.grip*p.x/w*13f else 0f)
+                        scaleX=l.scale;scaleY=l.scale
+                        alpha=if(fall<=0f)0f else 1f
+                    },{ if(top)hand.turn.value else 0f },{ if(top)pull() else 0f },{ if(top)hand.at.value.y/w else 0f })
+                }
                 for(f in flights.toList())key("flight",f) { FlyingCard(f,art[f.card.q.subject],w,reach,u) { flights-=f } }
             }
         }
@@ -311,6 +310,7 @@ internal fun Exercise.sides()=why.split('\n',limit=2).let { it[0].removePrefix("
     val tone=subjectColor(card.q.subject)
     val (meaning,example)=remember(card) { card.q.sides() }
     val clock=LocalNebula.current
+    val bright=Night.luminance()>.5f
     val good=Sea
     val bad=Rose
     fun up():Boolean=cos(turn()*PI/180)>=0
@@ -320,7 +320,7 @@ internal fun Exercise.sides()=why.split('\n',limit=2).let { it[0].removePrefix("
             val lift=abs(sin(turn()*PI/180)).toFloat()*.8f+abs(pull())*.35f
             val narrow=(1f-.72f*abs(sin(turn()*PI/180)).toFloat())
             val fall=(5f+20f*lift).dp.toPx()
-            withTransform({ translate(0f,fall);scale(narrow,1f) }) { shade(.075f-.025f*lift,(12f+16f*lift).dp.toPx()) }
+            withTransform({ translate(0f,fall);scale(narrow,1f) }) { shade(.72f-.22f*lift,(17f+17f*lift).dp.toPx(),bright) }
         }
         Box(Modifier.matchParentSize().graphicsLayer {
             val a=turn()
@@ -341,8 +341,9 @@ internal fun Exercise.sides()=why.split('\n',limit=2).let { it[0].removePrefix("
                 Column(Modifier.matchParentSize().padding(horizontal=24.dp,vertical=22.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                     if(back!=card.reverse) {
                         // The meaning: on the back, or on the front of a card asked the other way round.
-                        Text(if(back)card.q.solution else "Welcher Begriff ist das?",color=lerp(tone,Color.White,.45f),fontFamily=Prose,fontWeight=FontWeight.Bold,
-                            fontSize=17.sp,lineHeight=21.sp,textAlign=TextAlign.Center,style=TextStyle(shadow=NebulaShadow))
+                        CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides TextStyle(shadow=NebulaShadow)) {
+                            FitWords(if(back)card.q.solution else "Welcher Begriff ist das?",lerp(tone,Color.White,.45f),17f,9f,2,Modifier.fillMaxWidth(),FontWeight.Bold,TextAlign.Center)
+                        }
                         Box(Modifier.weight(1.4f).fillMaxWidth().padding(vertical=12.dp),contentAlignment=Alignment.Center) { Reading(meaning,24f,FontWeight.SemiBold) }
                         if(back && example.isNotBlank()) {
                             Canvas(Modifier.width(54.dp).height(8.dp)) { drawLine(tone.copy(.7f),Offset(0f,size.height/2),Offset(size.width,size.height/2),2.dp.toPx(),StrokeCap.Round) }
@@ -353,7 +354,7 @@ internal fun Exercise.sides()=why.split('\n',limit=2).let { it[0].removePrefix("
                         if(!back)Spacer(Modifier.weight(1.15f))
                         Box(Modifier.weight(if(back)1f else .75f).fillMaxWidth(),contentAlignment=Alignment.Center) {
                             CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides TextStyle(shadow=NebulaShadow)) {
-                                FitWords(card.q.solution,NebulaInk,32f,14f,3,Modifier.fillMaxWidth(),FontWeight.Bold,TextAlign.Center)
+                                FitWords(card.q.solution,NebulaInk,32f,12f/LocalDensity.current.fontScale,3,Modifier.fillMaxWidth(),FontWeight.Bold,TextAlign.Center)
                             }
                         }
                         if(back)Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.TopCenter) { Reading(example,16f,FontWeight.Normal,.86f) }
@@ -366,12 +367,12 @@ internal fun Exercise.sides()=why.split('\n',limit=2).let { it[0].removePrefix("
                     val p=pull()
                     if(abs(p)>.02f)drawRoundRect((if(p>0)good else bad).copy(.30f*abs(p)),cornerRadius=CornerRadius(CORNER.toPx()))
                 }
-                for(right in listOf(true,false))Box(Modifier.align(if(right)Alignment.TopStart else Alignment.TopEnd).padding(20.dp).graphicsLayer {
+                for(right in listOf(true,false))Box(Modifier.align(if(right)Alignment.TopStart else Alignment.TopEnd).padding(12.dp).graphicsLayer {
                     val p=(if(right)pull() else -pull()).coerceIn(0f,1f)
                     alpha=p;rotationZ=if(right)-11f else 11f
                     val s=1.25f-.25f*p
                     scaleX=s;scaleY=s
-                }.size(54.dp).drawBehind { drawCircle((if(right)good else bad));drawCircle(Color.White.copy(.5f),style=Stroke(1.5.dp.toPx())) },contentAlignment=Alignment.Center) {
+                }.size(70.dp).drawBehind { drawCircle(if(right)good else bad,27.dp.toPx());drawCircle(Color.White.copy(.5f),27.dp.toPx(),style=Stroke(1.5.dp.toPx())) },contentAlignment=Alignment.Center) {
                     Glyph(if(right)5 else 6,Deep,Modifier.size(30.dp))
                 }
             }
@@ -379,23 +380,39 @@ internal fun Exercise.sides()=why.split('\n',limit=2).let { it[0].removePrefix("
     }
 }
 private val pen=StarPen()
-@Composable private fun Reading(s:String,size:Float,weight:FontWeight,strength:Float=1f)=BasicText(s,style=TextStyle(color=NebulaInk.copy(strength),fontFamily=Prose,
-    fontWeight=weight,lineHeight=1.28.em,textAlign=TextAlign.Center,hyphens=androidx.compose.ui.text.style.Hyphens.Auto,
-    localeList=androidx.compose.ui.text.intl.LocaleList("de"),shadow=NebulaShadow),autoSize=TextAutoSize.StepBased(11.sp,size.sp,.5.sp))
+/** Text on a card: as large as it fits, and a long word never breaks but between its syllables. */
+@Composable private fun Reading(s:String,size:Float,weight:FontWeight,strength:Float=1f)=
+    CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides TextStyle(shadow=NebulaShadow)) {
+        val grown=LocalDensity.current.fontScale
+        FitWords(s,NebulaInk.copy(strength),size,min(size,12f/grown),12,Modifier.fillMaxWidth(),weight,TextAlign.Center)
+    }
 
 private val CORNER=28.dp
-/** A soft shadow out of a few widening outlines: cheap, and the same on every Android version. */
-private fun DrawScope.shade(strength:Float,spread:Float) {
-    for(k in 0 until 6) {
-        val g=spread*(k-2)/3f
-        drawRoundRect(Color.Black.copy(strength*1.9f),Offset(-g,-g*.6f),Size(size.width+2*g,size.height+1.6f*g),CornerRadius(CORNER.toPx()+g.coerceAtLeast(-CORNER.toPx()/2)))
+/** The soft edge of a shadow, worked out once: full in the middle, gone at the rim. */
+private val soft by lazy {
+    val n=2*SOFT
+    val px=IntArray(n*n) { i->
+        fun off(v:Int)=(if(v<SOFT)SOFT-1-v else v-SOFT).toFloat()
+        val k=((hypot(off(i%n),off(i/n))/(SOFT-1)-.2f)/.8f).coerceIn(0f,1f)
+        val a=1f-k*k*(3f-2f*k)
+        (a*255).roundToInt() shl 24
     }
+    android.graphics.Bitmap.createBitmap(px,n,n,android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+}
+private const val SOFT=48
+/** The shadow of a card, stretched out of [soft] in nine parts. It reaches about [spread] beyond the edge and is fainter on a bright sky. */
+private fun DrawScope.shade(strength:Float,spread:Float,bright:Boolean) {
+    val x=intArrayOf(-spread.roundToInt(),(1.5f*spread).roundToInt(),(size.width-1.5f*spread).roundToInt(),(size.width+spread).roundToInt())
+    val y=intArrayOf((-spread*.7f).roundToInt(),(1.8f*spread).roundToInt(),(size.height-1.2f*spread).roundToInt(),(size.height+1.3f*spread).roundToInt())
+    val from=intArrayOf(0,SOFT-1,SOFT+1,2*SOFT)
+    for(i in 0..2)for(j in 0..2)drawImage(soft,IntOffset(from[i],from[j]),IntSize(from[i+1]-from[i],from[j+1]-from[j]),
+        IntOffset(x[i],y[j]),IntSize(x[i+1]-x[i],y[j+1]-y[j]),alpha=(if(bright).45f else 1f)*strength)
 }
 /** The stock of a card: a visible edge, dark glass in the colour of the subject and a light that runs over it as it tilts ([light], 0 to 1). */
-private fun DrawScope.sheet(tone:Color,back:Boolean,light:Float,soft:Boolean=false) {
+private fun DrawScope.sheet(tone:Color,back:Boolean,light:Float,soft:Boolean=false,bright:Boolean=false) {
     val r=CornerRadius(CORNER.toPx())
     val u=1.dp.toPx()
-    if(soft)shade(.035f,9*u)
+    if(soft)shade(.45f,11*u,bright)
     drawRoundRect(lerp(tone,Color.Black,.62f),Offset(0f,2.4f*u),size,r)
     val a=lerp(Deep,tone,if(back).34f else .24f)
     val b=lerp(Deep,tone,if(back).15f else .07f)

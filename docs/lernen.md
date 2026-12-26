@@ -25,6 +25,52 @@ Der Lernkern sitzt in [Memory.kt](../app/src/main/java/de/ambivalenton/allgorith
 
 Quiz, Blitzrunde, Prüfungsprobe, Fallakten und Reisen schreiben in dasselbe Protokoll. Jede Antwort trainiert also dasselbe Modell, egal wo sie gegeben wurde.
 
+## Karten im Lexikon
+
+Der Anki-Modus (`Deck.kt`, `Anki.kt`) hat kein eigenes Gedächtnis. Eine Karte liest und schreibt dieselbe Gedächtnisspur wie die Fragen zum Begriff. Was im Quiz oder auf der Reise sitzt, wird erst später fällig und kommt seltener als Karte. Was dort schiefging, kommt bevorzugt.
+
+**Was eine Karte zählt.** Bei einer Karte urteilt der Lernende selbst, deshalb wiegt sie weniger als eine Frage:
+
+- „Falsch“ gilt als vergessen. „Richtig“ gilt als gewusst. Ohne Umdrehen oder nach mehr als dem 2,5-Fachen der eigenen üblichen Zeit gilt „Richtig“ nur als mühsam.
+- Die nächste echte Frage prüft das Urteil. `Trust` vergleicht die Treffer nach „Richtig“ mit den erwarteten: Vertrauen = (6 + Treffer) / (6 + erwartet), begrenzt auf 0,6 bis 1. Wer sich zu gut einschätzt, bekommt die Begriffe früher wieder.
+- Das eigene Können je Fach ändert eine Karte nur halb so stark wie eine Frage. Karten zählen nicht für Prüfungsproben, die Prüfungsprognose und den Fragenstatus. Einen Fehler aus dem Quiz erledigt erst eine richtig beantwortete Frage.
+
+**Welche Karten im Stapel liegen.**
+
+1. Fällige Begriffe. Vorn liegen die, die noch halb da sind: Rang = Abrufwahrscheinlichkeit² × Zuschläge. Ein Rückstand lässt sich so mit den wenigsten Karten aufholen.
+2. Neue Begriffe. Rang = Wahrscheinlichkeit, dass der Begriff noch unbekannt ist, × Zuschläge.
+3. Begriffe, die bald verblassen, wenn noch Platz ist.
+
+Die Zuschläge: 1,5 für einen offenen Fehler oder eine Verwechslung (1,2, sobald der Begriff auf einer Karte wieder saß), 0,5 bis 2,5 für die Fehlerquote des Moduls gegenüber dem eigenen Schnitt, bis 2 für wiederholtes Vergessen, dazu die Lernziele. Der Anteil neuer Begriffe ist 0,4 + 6 × (Behaltensquote − 0,75), begrenzt auf 0,1 bis 0,8. Die Behaltensquote zählt, wie viele der letzten 60 wiedergesehenen Begriffe noch saßen. In den letzten Tagen vor einer Prüfung zählt nur, was eine Karte bis zum Prüfungstag bringt.
+
+**Wie groß ein Stapel ist.** `deckSize` rechnet 20 × Können × Fleiß × Ausdauer und begrenzt das Ergebnis auf 8 bis 40 Karten und zehn Minuten.
+
+| Teil | Formel | Spanne |
+| --- | --- | --- |
+| Können | 1 + 1,5 × (Quote der letzten 60 Antworten − 0,8) | 0,55 bis 1,3 |
+| Fleiß | 0,75 + 0,75 × Lerntage der letzten 14 / 10 | 0,75 bis 1,5 |
+| Ausdauer | 0,6 + 0,4 × (beendete Stapel + 2) / (letzte 8 Stapel + 2) | 0,68 bis 1 |
+
+Ein Stapel wächst höchstens um vier Karten auf einmal, kleiner wird er sofort. Eine falsche Karte wandert unter den Stapel und kommt höchstens zweimal wieder. Ab sieben Tagen Haltbarkeit fragt die Karte jedes zweite Mal andersherum, von der Bedeutung zum Begriff.
+
+**Worauf das beruht.**
+
+- *Ein großer Stapel statt vieler kleiner:* In drei Experimenten blieb von einem Stapel mit 20 Karten mehr hängen als von vier Stapeln mit fünf (49 zu 36, 54 zu 21 und 65 zu 34 Prozent, [Kornell 2009](https://web.williams.edu/Psychology/Faculty/Kornell/Publications/Kornell.2009b.pdf)). Daher die Basis 20.
+- *Einmal richtig, dafür an mehreren Tagen:* Einmaliges Erinnern in mehreren Sitzungen brachte nach einer Woche 68 Prozent, dreimaliges in einer Sitzung 26 Prozent ([Rawson und Dunlosky 2022](https://journals.sagepub.com/doi/full/10.1177/09637214221100484)). Daher ist eine Karte nach dem ersten Treffer für heute fertig.
+- *FSRS-6 für die Abstände:* Im [srs-benchmark](https://github.com/open-spaced-repetition/srs-benchmark) sagt FSRS-7 Erinnern nur wenig besser voraus (LogLoss 0,340 zu 0,346), mit Standardwerten ohne eigene Optimierung liegt es bei 0,362. Deshalb bleibt es bei FSRS-6 mit persönlichem Haltefaktor.
+- *Eigene Festlegungen:* Die Grenzen 8 und 40, die Faktoren und die Zuschläge stammen aus keiner Studie.
+
+**Simulation.** `DeckRuleTest` lässt je zwölf simulierte Lernende täglich 20 Karten machen und prüft zwei Wochen später, wie viele der 595 AP1-Begriffe sie wissen. Eingestellt wurde an einer anderen Gruppe.
+
+| Übung, Modell | Allgorithmus | Leitner-Kasten | Zufall |
+| --- | --- | --- | --- |
+| 50 Tage, Halbwertszeit | 139 | 199 | 133 |
+| 50 Tage, FSRS mit einem Drittel der Haltbarkeit | 295 | 204 | 295 |
+| 120 Tage, Halbwertszeit | 240 | 275 | 148 |
+| 120 Tage, FSRS mit einem Drittel der Haltbarkeit | 360 | 261 | 387 |
+
+Über beide Modelle zusammen liegt der Allgorithmus vorn (nach 120 Tagen 599 zu 536 und 534), in keinem einzelnen ist er allein der beste. Der Leitner-Kasten gewinnt, wenn jemand schnell vergisst, der Zufall, wenn fast alles hängen bleibt. Weil vorher niemand weiß, welcher Typ man ist, zählt hier die Summe. Das ist ein Modell und keine Studie mit Menschen. Das Zusammenspiel mit Quiz und Reise ist darin nicht enthalten.
+
 ## Prüfungsprobe
 
 Eine Probe besteht wie die echte Prüfung aus 100 Punkten in 90 Minuten (WiSo: 60). Sie enthält 40 Aufgaben: eine Fallakte mit sechs Teilaufgaben und 34 einzelne Aufgaben, in WiSo 40 einzelne. Die Aufgaben verteilen sich gleichmäßig auf alle Lernmodule des Prüfungsbereichs. Schwachpunkte spielen dabei keine Rolle, sonst wäre die Note nichts wert. Schreiben und Rechnen bringt mehr Punkte als Ankreuzen. Während der Probe kann man blättern und Antworten ändern. Lösungen gibt es erst nach der Abgabe. Was man noch nie gesehen hat, kommt zuerst, damit auch die nächste Probe neu ist. Code: [Exam.kt](../app/src/main/java/de/ambivalenton/allgorithmus/Exam.kt).

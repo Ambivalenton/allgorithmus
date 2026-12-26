@@ -239,6 +239,16 @@ Jedes Fach ist eine Galaxie (`Galaxies.kt`), jeder Begriff ein Stern darin. Ein 
 - **Helles Design:** Die Karte ist ein dunkles Fenster ins All, denn Galaxien leuchten nur vor Dunkelheit.
 - **Leistung:** Das Gas ist ein im Hintergrund einmal gemaltes Bild, das nur gedreht wird. Alle Sterne einer Galaxie gehen in wenigen Stapeln an den Bildschirm, darum darf der Katalog wachsen. Galaxien außer Sicht zeichnen nichts. In langen Listen ruht die Nebeluhr, solange der Finger scrollt.
 
+## Kartenstapel
+
+Der Anki-Modus (`Anki.kt`) ist eine eigene Seite auf freiem Himmel. Mehr als der Stapel, drei Knöpfe und die Zahl der übrigen Karten steht dort nicht.
+
+- **Stapel:** Jede Karte liegt etwas anders, nie zwei gleich. Zu sehen sind so viele Kanten, wie noch Karten da sind (höchstens 16). Nur die beiden oberen sind echte Karten, der Rest sind Kanten in einem Zug gezeichnet.
+- **Karte:** dunkles Glas in der Fachfarbe, vorn der Begriff unter seiner Galaxie, hinten Bedeutung und Beispiel. Beim Drehen hebt sie sich, ein Lichtstreif läuft darüber und der Schatten wird schmal und weich. Der Schatten ist ein einmal berechnetes Bild in neun Teilen, keine gestapelten Umrisse.
+- **Hand:** Die Karte folgt dem Finger und neigt sich danach, wo sie angefasst wurde. Ab einem Viertel ihrer Breite oder mit Schwung fliegt sie. Vorher zeigen Farbe und Zeichen, was gleich gilt. „Falsch“ schwingt nach links hinaus und schiebt sich unter den Stapel.
+- **Knöpfe:** Falsch, Umdrehen, Richtig, in derselben Reihenfolge wie die Wischrichtungen. TalkBack bietet beide Urteile als Aktionen an.
+- **Mit „Bewegung reduzieren“** liegen die Karten sofort da und wechseln ohne Flug.
+
 ## Drei Reiter
 
 Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen Prüfung, Gedächtnis, Statistiken und Reisen. Der Bordcomputer enthält nur Einstellungen und Fragenpakete. Gezählt wird abseits des Hauptfadens (`Report`), damit das Wischen nie stockt.
