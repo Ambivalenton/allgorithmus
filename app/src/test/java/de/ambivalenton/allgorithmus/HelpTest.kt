@@ -50,7 +50,7 @@ class HelpTest {
             val view=root.view.rootView
             Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888).also { b->
                 view.draw(android.graphics.Canvas(b))
-                File(File("build/screens").also { it.mkdirs() },"Hilfe-$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
+                File(File("build/screens-extra").also { it.mkdirs() },"Hilfe-$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
             }
         }
     }

@@ -83,7 +83,7 @@ class FeastTest {
         val view=ui.activity.window.decorView
         Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888).also { b->
             view.draw(android.graphics.Canvas(b))
-            File(File("build/screens").also { it.mkdirs() },"Fest-$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
+            File(File("build/screens-extra").also { it.mkdirs() },"Fest-$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
         }
     }
     private fun differing(a:Bitmap,b:Bitmap,left:Int=0,top:Int=0,width:Int=a.width,height:Int=a.height):Int {

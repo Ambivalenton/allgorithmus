@@ -51,7 +51,7 @@ class ColourTest {
         ui.runOnUiThread { ui.activity.setContent { SpaceTheme(Look.DARK,true) { Box(Modifier.fillMaxSize().background(Night)) { body() } } } }
         ui.waitForIdle()
         return ui.runOnIdle { picture() }.also { b->
-            File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
+            File(File("build/screens-extra").also { it.mkdirs() },"$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
         }
     }
     /** Mean saturation of a square of the picture. */
@@ -304,7 +304,7 @@ class ColourTest {
             val lines=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             ui.onNodeWithContentDescription(s.text(teller)).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
             check(lines.none { it.hasVisualOverflow }) { "abgeschnitten: ${s.text(teller)}" }
-            ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name-$i.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+            ui.runOnIdle { File(File("build/screens-extra").also { it.mkdirs() },"$name-$i.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
             // The large key stands in the lower right corner, whole and clear of the words.
             if(known && s!=Scene.LAUNCH) {
                 val key=ui.onNodeWithTag("prologue-insta").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
@@ -388,7 +388,7 @@ class ColourTest {
             } }
             ui.waitForIdle()
             ui.onNodeWithText("Weiter").assertExists()
-            ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name-$what.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+            ui.runOnIdle { File(File("build/screens-extra").also { it.mkdirs() },"$name-$what.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
         }
     }
     @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun theWorldShowsWhatItWonBack()=debrief("Danach",Look.DARK)
@@ -406,7 +406,7 @@ class ColourTest {
             for((i,step) in listOf(1300L,900L,500L,900L,2600L).withIndex()) {
                 ui.mainClock.advanceTimeBy(step)
                 ui.onNodeWithText("Weiter").assertIsDisplayed()
-                ui.runOnUiThread { File(File("build/screens").also { it.mkdirs() },"Feier-$what-$i.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+                ui.runOnUiThread { File(File("build/screens-extra").also { it.mkdirs() },"Feier-$what-$i.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
             }
             ui.mainClock.autoAdvance=true
         }
@@ -450,7 +450,7 @@ class ColourTest {
             } }
             ui.waitForIdle()
             ui.onNodeWithTag("speech").assertIsDisplayed()
-            ui.runOnIdle { File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
+            ui.runOnIdle { File(File("build/screens-extra").also { it.mkdirs() },"$name.png").outputStream().use { picture().compress(Bitmap.CompressFormat.PNG,100,it) } }
         }
     }
 

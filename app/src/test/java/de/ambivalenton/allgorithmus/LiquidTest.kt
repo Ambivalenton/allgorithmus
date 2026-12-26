@@ -74,7 +74,7 @@ class LiquidTest {
             val view=ui.activity.window.decorView
             bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
             view.draw(Canvas(bitmap))
-            val folder=File("build/screens").also { it.mkdirs() }
+            val folder=File("build/screens-extra").also { it.mkdirs() }
             File(folder,"$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
         }
         return bitmap

@@ -151,7 +151,7 @@ class SpeechTest {
             val view=ui.activity.window.decorView
             val bitmap=Bitmap.createBitmap(view.width,900,Bitmap.Config.ARGB_8888)
             view.draw(android.graphics.Canvas(bitmap))
-            File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
+            File(File("build/screens-extra").also { it.mkdirs() },"$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
             bitmap.recycle()
         }
     }

@@ -35,7 +35,7 @@ class FaceTest {
             draw()
         }
         val b=image.asAndroidBitmap()
-        if(name!=null)File(File("build/screens").also { it.mkdirs() },"$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
+        if(name!=null)File(File("build/screens-extra").also { it.mkdirs() },"$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
         return b
     }
 

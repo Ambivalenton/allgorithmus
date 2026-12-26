@@ -46,7 +46,7 @@ class EggTest {
         val view=ui.activity.window.decorView
         Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888).also { b->
             view.draw(android.graphics.Canvas(b))
-            File(File("build/screens").also { it.mkdirs() },"Ei-$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
+            File(File("build/screens-extra").also { it.mkdirs() },"Ei-$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG,100,it) }
         }
     }
     private fun show(name:String,signs:Signs,look:Look=Look.DARK,calm:Boolean=true,body:@Composable ()->Unit):Bitmap {

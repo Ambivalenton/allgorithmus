@@ -98,7 +98,11 @@ class FlowTest {
             val view=ui.activity.window.decorView
             val bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
             view.draw(Canvas(bitmap))
-            val folder=File("build/screens").also { it.mkdirs() }
+            // Selected full-screen views for the public website. Keep the rest of the test output separate.
+            val website=name in setOf("Hangar","Sternenkarte","Kartentisch","Aufgabe","System-TRINARY","Orbit-Planet",
+                "Kaskade","QuizDeck","SchnellrundeFeedback","Module","Pruefungsprobe","Pruefungsprobe-Ergebnis",
+                "Pruefungsreife","Ergebnisse","Lexikon","Fallakte-Anlage","Baukasten-Themen","Shop","Mond-im-Orbit")
+            val folder=File(if(website)"build/screens" else "build/screens-extra").also { it.mkdirs() }
             File(folder,"$name.png").outputStream().use {bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}
             bitmap.recycle()
         }
@@ -114,7 +118,7 @@ class FlowTest {
             val view=root.view.rootView
             val bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
             view.draw(Canvas(bitmap))
-            val folder=File("build/screens").also { it.mkdirs() }
+            val folder=File("build/screens-extra").also { it.mkdirs() }
             File(folder,"$name.png").outputStream().use {bitmap.compress(Bitmap.CompressFormat.PNG,100,it)}
             bitmap.recycle()
         }
@@ -1778,7 +1782,7 @@ class FlowTest {
                 val view=ui.activity.window.decorView
                 out=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
             }
-            val folder=File("build/screens").also { it.mkdirs() }
+            val folder=File("build/screens-extra").also { it.mkdirs() }
             File(folder,"$name.png").outputStream().use { out!!.compress(Bitmap.CompressFormat.PNG,100,it) }
             return out!!
         }
