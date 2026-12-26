@@ -109,6 +109,11 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var settingsWanted by mutableStateOf(false)
     /** The glossary covers the screen, above the pages it is opened from. */
     var glossary by mutableStateOf(false)
+    /** The subject open in the glossary, blank on the map of all galaxies, and how far the map is scrolled. Kept while the cards cover it. */
+    var shelf by mutableStateOf("")
+    var shelfAt=0
+    /** The titles of the subjects whose cards are being learned, empty for all of them. Null while the cards are away. */
+    var anki by mutableStateOf<Set<String>?>(null)
     /** The stack in play. */
     var run by mutableStateOf<Run?>(null)
         private set
