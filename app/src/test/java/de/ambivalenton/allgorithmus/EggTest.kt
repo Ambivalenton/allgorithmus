@@ -206,6 +206,8 @@ class EggTest {
         ui.runOnIdle { vm.travel(base);vm.glossary=true }
         settle()
         ui.waitUntil(20000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();vm.report!=null }
+        ui.onNodeWithTag("find").performClick()
+        settle()
         ui.onNodeWithTag("search").performTextInput("Kernel")
         settle()
         ui.onNodeWithTag("crew-entry").assertExists()

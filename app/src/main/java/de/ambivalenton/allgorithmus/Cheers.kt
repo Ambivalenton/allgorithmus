@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -134,28 +135,32 @@ import kotlin.random.Random
     }
 }
 
-/** A switch as a drop in a groove: it stretches while it changes sides and glows when it is on. */
+/** A switch as a drop in a groove: it stretches while it changes sides, pushes the groove out where it lands and glows when it is on. */
 @Composable internal fun DropSwitch(on:Boolean,label:String,modifier:Modifier=Modifier,change:(Boolean)->Unit) {
-    val calm=LocalCalm.current
-    val slide by animateFloatAsState(if(on)1f else 0f,if(calm)snap() else spring(.58f,420f),label="Schalter")
-    val lag by animateFloatAsState(if(on)1f else 0f,if(calm)snap() else spring(.7f,170f),label="Schalterschweif")
+    val body=rememberFlow({ if(on)1f else 0f },{ false })
+    val pen=remember { FlowPen(72) }
     val lit=Sea
     val rest=Haze
     val groove=Haze.copy(.18f)
     Canvas(modifier.size(54.dp,32.dp).toggleable(on,remember { MutableInteractionSource() },null,role=Role.Switch,onValueChange=change)
-        .semantics { contentDescription=label }) { drop(slide,lag,lit,rest,groove) }
+        .semantics { contentDescription=label }) { drop(body,pen,lit,rest,groove) }
 }
-private fun DrawScope.drop(slide:Float,lag:Float,lit:Color,rest:Color,groove:Color) {
+private fun DrawScope.drop(body:Flow,pen:FlowPen,lit:Color,rest:Color,groove:Color) {
     val r=size.height/2
-    val k=lag.coerceIn(0f,1f)
-    drawRoundRect(lerp(groove,lit.copy(.34f),k),size=size,cornerRadius=CornerRadius(r))
-    drawRoundRect(lerp(rest.copy(.35f),lit.copy(.7f),k),Offset(.5.dp.toPx(),.5.dp.toPx()),Size(size.width-1.dp.toPx(),size.height-1.dp.toPx()),CornerRadius(r),
-        style=androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+    val k=body.place.coerceIn(0f,1f)
     val span=size.width-2*r
-    val a=r+span*min(slide,lag)
-    val b=r+span*max(slide,lag)
-    val body=r*.7f*(1f-.22f*abs(slide-lag))
+    val over=giveIn(body.place-k,-.12f,.12f)*span
+    val pressed=giveIn(body.squash,-.24f,.2f)
+    val w=2*r*.7f*(1f+pressed)+abs(body.lead)*span*.9f
+    val h=2*r*.7f/(1f+.34f*abs(body.lead)+.8f*pressed)
+    val x=(r+span*k).coerceIn(r*.3f+w/2,(size.width-r*.3f-w/2).coerceAtLeast(r*.3f+w/2))+over
+    outline(pen.shell,pen.points,size,r,0f,0f,0) { swell(it,size,x,2*r,giveIn(body.bulge,-.35f,1.2f)*3.dp.toPx(),over) }
+    drawPath(pen.shell,lerp(groove,lit.copy(.34f),k))
+    drawPath(pen.shell,lerp(rest.copy(.35f),lit.copy(.7f),k),style=androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
     val tone=lerp(rest,lit,k)
-    drawRoundRect(Brush.verticalGradient(listOf(lerp(tone,Color.White,.45f),tone)),Offset(a-body,r-body),Size(b-a+2*body,2*body),CornerRadius(body))
-    drawCircle(Color.White.copy(.5f),body*.22f,Offset(r+span*slide-body*.32f,r-body*.36f))
+    inset(x-w/2,r-h/2,size.width-x-w/2,r-h/2) {
+        outline(pen.drop,pen.points,size,size.minDimension/2,0f,0f,0) { trail(it,size,body.lead) }
+        drawPath(pen.drop,Brush.verticalGradient(listOf(lerp(tone,Color.White,.45f),tone)))
+        drawCircle(Color.White.copy(.5f),h*.11f,Offset(w/2-h*.16f,h*.32f))
+    }
 }

@@ -270,10 +270,15 @@ class BubbleSpec(val key:String,val origin:Rect,val outline:(Size,Density)->Path
     var closing by mutableStateOf(false)
         private set
     /** How far the bubble has grown: 0 is the element, 1 the open window. */
-    internal val growth=Animatable(0f)
+    internal var growth by mutableStateOf(Animatable(0f))
+        private set
+    /** The place of the open window in window pixels, once it is measured. */
+    var window by mutableStateOf(Rect.Zero)
+        internal set
     fun show(s:BubbleSpec) { if(spec==null) { spec=s;closing=false } }
     fun close() { if(spec!=null)closing=true }
-    internal fun gone() { spec=null;closing=false }
+    /** Ends the bubble at once, wherever it is. The next one starts small again. */
+    internal fun gone() { spec=null;closing=false;growth=Animatable(0f) }
 }
 val LocalBubbles=staticCompositionLocalOf<Bubbles?> { null }
 
@@ -338,7 +343,7 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
     val density=LocalDensity.current
     val fx=LocalSound.current
     val clock=LocalNebula.current
-    val p=b.growth
+    val p=remember { b.growth }
     var layer by remember { mutableStateOf<Offset?>(null) }
     var contentHeight by remember { mutableIntStateOf(0) }
     BackHandler(!b.closing) { b.close() }
@@ -372,6 +377,7 @@ internal fun bubbleBounds(a:Rect,b:Rect,k:Float):Rect {
                 b.gone()
             }
         }
+        androidx.compose.runtime.SideEffect { if(target!=null && at!=null)b.window=target.translate(at) }
         // The rest of the screen dims; a tap outside the bubble closes it.
         Box(Modifier.fillMaxSize().drawBehind { drawRect(Color.Black.copy(.55f*p.value.coerceIn(0f,1f))) }
             .pointerInput(Unit) { detectTapGestures { b.close() } })

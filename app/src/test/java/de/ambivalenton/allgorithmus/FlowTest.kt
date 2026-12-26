@@ -115,6 +115,15 @@ class FlowTest {
             bitmap.recycle()
         }
     }
+    /** The picture of this very moment, without waiting for movements to end. */
+    private fun shoot(name:String) {
+        val view=ui.activity.window.decorView
+        val bitmap=Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        val folder=File("build/screens").also { it.mkdirs() }
+        File(folder,"$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
+        bitmap.recycle()
+    }
     /** Every key of the number pad is high enough to hit. */
     private fun keysAreHigh() { for(k in listOf("+","1","4","7"))
         check(ui.onNodeWithTag("key-$k").fetchSemanticsNode().boundsInRoot.height>=28*ui.activity.resources.displayMetrics.density) { "Taste $k zu flach: ${ui.onNodeWithTag("key-$k").fetchSemanticsNode().boundsInRoot.height}" } }
@@ -1997,6 +2006,21 @@ class FlowTest {
         render("Lexikon-Begriff")
         ui.onNodeWithContentDescription("Schließen").performClick()
         settle()
+        // Inside a subject the search stays there, and offers the way out when it finds nothing.
+        tag("find")
+        ui.onNodeWithTag("search").performTextInput("ram")
+        settle()
+        ui.onNodeWithText("RAM").assertDoesNotExist()
+        ui.onNodeWithTag("search").performTextClearance()
+        ui.onNodeWithTag("search").performTextInput("mindmap")
+        settle()
+        render("Lexikon-Suche-Fach")
+        tap("In allen Fächern suchen")
+        ui.onNodeWithText("Mindmap").assertExists()
+        ui.onNodeWithContentDescription("Suche schließen").performClick()
+        settle()
+        ui.onNodeWithTag("galaxy-Netzwerke").assertExists()
+        tag("find")
         ui.onNodeWithTag("search").performTextInput("ram")
         settle()
         ui.onNodeWithText("RAM").assertExists()
@@ -2005,6 +2029,75 @@ class FlowTest {
         settle()
         tag("practise")
         check(!vm.glossary && vm.state.round!!.ids.size in 3..4)
+    }
+
+    /** The search pushes the cards out of the screen, they come back with a bump, and they open where the learner is. */
+    @Test fun glossaryKeysFlow() {
+        settle()
+        results()
+        glossary()
+        painted()
+        fun film(name:String,frames:Int,every:Long=32) {
+            ui.mainClock.autoAdvance=false
+            for(i in 0 until frames) { ui.mainClock.advanceTimeBy(every);shoot("$name-%02d".format(i)) }
+            ui.mainClock.autoAdvance=true
+            settle()
+        }
+        ui.onNodeWithTag("find").performClick()
+        film("Suche-auf",14)
+        ui.onNodeWithTag("search").assertIsFocused()
+        ui.onNodeWithTag("anki").assertDoesNotExist()
+        shoot("Suche-offen")
+        ui.onNodeWithContentDescription("Suche schließen").performClick()
+        film("Suche-zu",22)
+        // On the map the key asks for the subjects first.
+        ui.onNodeWithTag("anki").performClick()
+        settle()
+        check(vm.anki==null)
+        shoot("Anki-Auswahl")
+        ui.onNodeWithTag("anki-start").performClick()
+        film("Anki-auf",16)
+        ui.onNodeWithTag("anki-page").assertExists()
+        ui.onNodeWithTag("glossary").assertDoesNotExist()
+        ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        film("Anki-zu",18)
+        check(vm.anki==null && vm.glossary)
+        // Inside a subject it opens at once, and the way back leads into the same subject.
+        tag("galaxy-${vm.report!!.clusters.first().subject}")
+        val here=vm.shelf
+        check(here.isNotEmpty())
+        shoot("Fach-Knoepfe")
+        ui.onNodeWithTag("anki").performClick()
+        settle()
+        check(vm.anki==setOf(here))
+        ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
+        settle()
+        check(vm.anki==null && vm.shelf==here)
+    }
+
+    /** Everything that glides stretches on its way and is compressed where it stops, and the signs of the headers never stand still. */
+    @Test fun glidingThingsAreLiquid() {
+        settle()
+        var on by mutableStateOf(false)
+        var at by mutableStateOf(10f)
+        // Endless clocks stand still in tests, so this one is turned by hand.
+        val clock=androidx.compose.runtime.mutableFloatStateOf(0f)
+        ui.runOnUiThread { ui.activity.setContent { SoundEnvironment { SpaceTheme(Look.DARK,false) { androidx.compose.runtime.CompositionLocalProvider(LocalNebula provides clock) {
+            Column(Modifier.fillMaxSize().padding(24.dp,60.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
+                Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) { for(i in listOf(22,G.GALAXY,17,6,G.BACK,20))Knob(i,"$i") {} }
+                Segments(listOf(5,10,20,30),if(on)30 else 5,{ "$it" },Iris) {}
+                Segments(listOf("Prüfung","Reisen","Statistiken","Gedächtnis"),if(on)"Reisen" else "Prüfung",{ it },Sea,44.dp) {}
+                DropSwitch(on,"Schalter") {}
+                NebulaSlider(at,{ at=it },0f..100f,0,Honey,Modifier.fillMaxWidth())
+            }
+        } } } } }
+        ui.waitForIdle()
+        ui.mainClock.autoAdvance=false
+        shoot("Gleiten-ruhig")
+        on=true;at=80f
+        for(i in 0 until 16) { ui.mainClock.advanceTimeBy(32);shoot("Gleiten-%02d".format(i)) }
+        for(i in 1..8) { clock.floatValue=i*1.5f;ui.mainClock.advanceTimeBy(32);shoot("Zeichen-$i") }
+        ui.mainClock.autoAdvance=true
     }
 
     /** The way in from every page, on a small phone with large letters and a light sky. */

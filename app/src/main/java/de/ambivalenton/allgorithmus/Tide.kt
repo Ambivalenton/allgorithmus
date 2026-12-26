@@ -20,6 +20,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -67,7 +69,9 @@ val LocalTide=staticCompositionLocalOf { Tide() }
             if(calm)return@LaunchedEffect
             if(p.opening) {
                 fx.cue(Cue.OPEN)
-                grow.animateTo(1f,spring(1f,190f,visibilityThreshold=.004f))
+                // Its edge lies outside the screen, so everything is covered a little before it has arrived.
+                launch { grow.animateTo(1f,spring(1f,250f,visibilityThreshold=.004f)) }
+                snapshotFlow { grow.value }.first { it>.955f }
                 changed=true;p.change()
                 // The new page is built behind the liquid, so its first frames never show.
                 repeat(3) { withFrameNanos {} }
@@ -106,7 +110,7 @@ val LocalTide=staticCompositionLocalOf { Tide() }
             val t=clock.value
             inset(r.left,r.top,size.width-r.right,size.height-r.bottom) {
                 outline(path,points,size,(28f+40f*transit).dp.toPx(),(2f+9f*transit).dp.toPx(),t+2f*k,31)
-                fluidBody(path,p.colors,t,.9f,.12f+.3f*k.coerceIn(0f,1f),31,null,core=true,gas=gas)
+                fluidBody(path,p.colors,t,.9f,.12f+.45f*k.coerceIn(0f,1f),31,null,core=true,gas=gas)
             }
         })
     }
