@@ -122,6 +122,33 @@ internal fun DrawScope.sign(i:Int,color:Color)=scale(size.minDimension/24,Offset
         drawLine(color,Offset(4f,2.5f),Offset(4f,22.5f),2.2f,StrokeCap.Round)
     } else drawPath(icons[i],color,style=Stroke(2f,cap=StrokeCap.Round,join=StrokeJoin.Round))
 }
+/**
+ * The signs of the headers never stand quite still: the galaxy turns, the sliders of the settings travel, everything
+ * else sways, all of it very slowly. [t] is in seconds; at 0 every sign rests in its usual place.
+ */
+internal fun DrawScope.livingSign(i:Int,color:Color,t:Float) {
+    val u=size.minDimension/24
+    val middle=Offset(12*u,12*u)
+    when(i) {
+        // One turn takes half a minute. Its arms trail behind.
+        G.GALAXY->rotate((-t*12f)%360f,middle) { sign(i,color) }
+        // Two sliders, each at a pace of its own.
+        17->scale(u,u,Offset.Zero) {
+            for((k,x) in floatArrayOf(7f,17f).withIndex()) {
+                val y=if(k==0)9f+3.4f*sin(t*.47f) else 15f-3.4f*sin(t*.37f)
+                drawLine(color,Offset(x,4f),Offset(x,20f),2f,StrokeCap.Round)
+                drawLine(color,Offset(x-4f,y),Offset(x+4f,y),2f,StrokeCap.Round)
+            }
+        }
+        // The question mark rocks on its dot, like someone thinking.
+        22->rotate(8f*sin(t*.7f),Offset(12*u,20*u)) { sign(i,color) }
+        G.BACK->translate(-1.3f*u*sin(t*.8f)) { sign(i,color) }
+        6->rotate(10f*sin(t*.5f),middle) { sign(i,color) }
+        20->rotate(-16f*sin(t*.5f),middle) { sign(i,color) }
+        9->rotate(5f*sin(t*.6f),Offset(12*u,4*u)) { sign(i,color) }
+        else->sign(i,color)
+    }
+}
 fun DrawScope.star(o:Offset,r:Float,c:Color) {
     val p=Path().apply {
         moveTo(o.x,o.y-r)

@@ -2,6 +2,14 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.10
+
+- **Suche und Anki im Lexikon:** Statt des Suchfelds gibt es zwei flüssige Knöpfe. „Suche“ wächst zum Feld und schiebt „Anki“ aus dem Bild. Schließt du sie, schwappt „Anki“ zurück.
+- **Suche, wo du bist:** In der Galaxienübersicht durchsucht sie alle Fächer, in einem Fach nur dieses. Findet sie dort nichts, kommst du mit einem Tipp in alle Fächer.
+- **Alles Gleitende ist flüssig:** Navigation, Auswahlleisten, Schalter und Regler ziehen sich unterwegs lang, stauchen sich beim Ankommen und wölben ihre Leiste.
+- **Bewegte Zeichen:** Die Galaxie im Lexikon-Knopf dreht sich, die Regler der Einstellungen wandern, auch die anderen Zeichen oben bewegen sich ganz gemächlich.
+- Im Lexikon stehen keine Punkte mehr vor den Begriffen. Was sitzt, leuchtet weiterhin heller.
+
 ## 1.2.1.9
 
 - **Alle Galaxien drehen sich:** Jede Galaxie im Lexikon dreht sich jetzt um ihre eigene Achse. Scheiben laufen hinter ihrem hellen Kern vorbei, zwei Spiralen umkreisen sich, und durch die Strahlen fließt Licht nach außen.

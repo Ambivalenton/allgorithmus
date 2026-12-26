@@ -7,7 +7,7 @@ import kotlin.math.abs
 class DockTest {
     private class Frame(val time:Float,val place:Float,val lead:Float,val squash:Float,val bulge:Float)
     private fun run(to:Float,rate:Int,aim:(Float)->Float={ to }):List<Frame> {
-        val b=DockBody(0f)
+        val b=Flow(0f)
         val frames=ArrayList<Frame>()
         var t=0f
         while(!b.rests(aim(t)) && t<3f) { t+=1f/rate;b.step(1f/rate,aim(t),false);frames+=Frame(t,b.place,b.lead,b.squash,b.bulge) }
