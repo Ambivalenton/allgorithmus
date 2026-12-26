@@ -51,12 +51,22 @@ Die Zuschläge: 1,5 für einen offenen Fehler oder eine Verwechslung (1,2, sobal
 | Fleiß | 0,75 + 0,75 × Lerntage der letzten 14 / 10 | 0,75 bis 1,5 |
 | Ausdauer | 0,6 + 0,4 × (beendete Stapel + 2) / (letzte 8 Stapel + 2) | 0,68 bis 1 |
 
-Ein Stapel wächst höchstens um vier Karten auf einmal, kleiner wird er sofort. Eine falsche Karte wandert unter den Stapel und kommt höchstens zweimal wieder. Ab sieben Tagen Haltbarkeit fragt die Karte jedes zweite Mal andersherum, von der Bedeutung zum Begriff.
+Ein Stapel wächst höchstens um vier Karten auf einmal, kleiner wird er sofort. Eine falsche Karte wandert unter den Stapel und kommt höchstens zweimal wieder.
+
+**Beide Richtungen.** Eine Karte fragt entweder nach der Erklärung oder nach dem Begriff. Üben in die eine Richtung hilft der anderen kaum, deshalb zählt `Ways` beide getrennt (Erklären E, Nennen N, je über die letzten 40 Karten).
+
+- Ohne Unterschied fragen 60 Prozent der Karten nach dem Begriff. Die schwächere Richtung bekommt nach und nach mehr: Ziel = 0,6 ± (|E − N| × S − 0,2 × (1 − S)), begrenzt auf 0,3 bis 0,85. Mit jeder Karte rückt der Anteil 3,5 Prozent näher ans Ziel.
+- S bremst. Klappt die schwächere Richtung zuletzt in 60 Prozent der Fälle, ist S 1. Bis 35 Prozent sinkt S auf 0, dann kommt mehr von der stärkeren Richtung, bis es wieder läuft. In dieser Zeit hält kein Stapel deutlich mehr schwere Karten, als der Anteil vorsieht.
+- Was nicht genannt werden konnte, kommt auch dann wieder, wenn der Begriff im Quiz sitzt, denn dort muss man ihn nur erkennen. Nach zwei Fehlversuchen kommt zwischendurch die leichtere Richtung.
+- Neue Begriffe zeigen sich meist zuerst selbst, knapp ein Drittel beginnt mit der Bedeutung.
+- Beide Richtungen teilen sich eine Gedächtnisspur. Wer einen Begriff nicht nennen kann, bekommt ihn deshalb auch im Quiz früher wieder.
+- `DeckRuleTest` prüft das an fünf simulierten Lernenden, die anfangs nur jeden fünften Begriff nennen können: Der Anteil sinkt erst auf 41 bis 45 Prozent, steigt mit dem Können auf 75 bis 83 und pendelt sich danach wieder ein. Richtig bleiben im Schnitt mindestens 64 Prozent der Karten.
 
 **Worauf das beruht.**
 
 - *Ein großer Stapel statt vieler kleiner:* In drei Experimenten blieb von einem Stapel mit 20 Karten mehr hängen als von vier Stapeln mit fünf (49 zu 36, 54 zu 21 und 65 zu 34 Prozent, [Kornell 2009](https://web.williams.edu/Psychology/Faculty/Kornell/Publications/Kornell.2009b.pdf)). Daher die Basis 20.
 - *Einmal richtig, dafür an mehreren Tagen:* Einmaliges Erinnern in mehreren Sitzungen brachte nach einer Woche 68 Prozent, dreimaliges in einer Sitzung 26 Prozent ([Rawson und Dunlosky 2022](https://journals.sagepub.com/doi/full/10.1177/09637214221100484)). Daher ist eine Karte nach dem ersten Treffer für heute fertig.
+- *Beide Richtungen:* In vier Experimenten mit Fachbegriffen half Üben vor allem in der geübten Richtung und übertrug sich kaum auf die andere ([Pan und Rickard 2017](https://sc-pan.github.io/pdf/PR_JEPA_2017W.pdf)). Für Vokabeln empfiehlt [Nakata 2020](https://howtoeigo.net/research/wp-content/uploads/2021/03/Nakata-2020-The-Routledge-Handbook-of-Vocabulary-Studies_Part2.pdf) beide Richtungen und, wenn nur eine geht, das Nennen. Daher liegt die Mitte bei 60 Prozent. Die genauen Zahlen sind selbst gesetzt.
 - *FSRS-6 für die Abstände:* Im [srs-benchmark](https://github.com/open-spaced-repetition/srs-benchmark) sagt FSRS-7 Erinnern nur wenig besser voraus (LogLoss 0,340 zu 0,346), mit Standardwerten ohne eigene Optimierung liegt es bei 0,362. Deshalb bleibt es bei FSRS-6 mit persönlichem Haltefaktor.
 - *Eigene Festlegungen:* Die Grenzen 8 und 40, die Faktoren und die Zuschläge stammen aus keiner Studie.
 

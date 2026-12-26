@@ -517,7 +517,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
         val next=r.swipe(known,ms)
         run=next.copy(filed=next.done)
         later {
-            val a=withContext(io) { mind.card(card.q,known,turned,ms,r.again,now) }
+            val a=withContext(io) { mind.card(card.q,known,turned,ms,r.again,now,card.reverse) }
             val day=java.time.LocalDate.now().toEpochDay()
             val newDay=day !in state.days
             commit(state.copy(days=if(newDay)state.days+day else state.days,meta=if(next.done)state.meta.filed(next.log(now)) else state.meta),listOf(a))

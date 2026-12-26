@@ -315,13 +315,13 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         return Attempt(q.id.task,now,g.score,ms,written,aided,due,origin,retry,certainty,grade,f.mix,f.fsrs,f.elo,if(g.correct)"" else mixup)
     }
     /** A card the learner judged alone. [again] marks one that came back in the same stack. */
-    fun card(q:Exercise,known:Boolean,turned:Boolean,ms:Long,again:Boolean,now:Long):Attempt {
+    fun card(q:Exercise,known:Boolean,turned:Boolean,ms:Long,again:Boolean,now:Long,naming:Boolean=false):Attempt {
         val t=brain.trace(q.family)
         val retry=t!=null && (again || now-t.last<600_000L)
         val f=forecast(q,now,true)
         val grade=cardGrade(known,turned,ms,cardPace)
         val points=if(known)100 else 0
-        return Attempt(q.id.task,now,points,ms,true,false,if(retry)t!!.due else brain.schedule(q,now,grade,points,true).due,ANKI,retry,
+        return Attempt(q.id.task,now,points,ms,true,false,if(retry)t!!.due else brain.schedule(q,now,grade,points,true).due,if(naming)NAMING else ANKI,retry,
             0,grade,f.mix,f.fsrs,f.elo)
     }
     val gaps:List<Gap> by lazy {

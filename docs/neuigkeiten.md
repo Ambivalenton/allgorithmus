@@ -2,6 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.11
+
+- **Karten in beide Richtungen:** Mal liest du den Begriff und erklärst ihn, mal liest du die Bedeutung und nennst den Begriff oder die Abkürzung. Das Nennen kommt etwas öfter, weil es schwerer ist.
+- **Sanft gelenkt:** Die App merkt, welche Richtung dir schwerer fällt, und übt sie nach und nach mehr. Geht dabei zu viel schief, bremst sie ab und mischt wieder mehr von dem dazu, was dir liegt.
+
 ## 1.2.1.10
 
 - **Suche und Anki im Lexikon:** Statt des Suchfelds gibt es zwei flüssige Knöpfe. „Suche“ wächst zum Feld und schiebt „Anki“ aus dem Bild. Schließt du sie, schwappt „Anki“ zurück.
