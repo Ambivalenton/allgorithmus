@@ -91,7 +91,8 @@ class StatisticsTest {
         val log=if(days<0)emptyList() else pastOf(vm.mind.bank,days,now)
         val today=LocalDate.now().toEpochDay()
         val meta=if(days<0)Meta() else Meta(runs=14,bestSystem=7,rivals=(0..8).toSet(),modules=catalog.take(43).map { it.key }.toSet(),
-            sheets=listOf(41,48,55,63,61,74).mapIndexed { i,p->Sheet(Rehearsal.entries[i%2].name,now-(60-i*10)*DAY,p) })
+            sheets=listOf(41,48,55,63,61,74).mapIndexed { i,p->Sheet(Rehearsal.entries[i%2].name,now-(60-i*10)*DAY,p) },
+            decks=List(17) { i->(12+i*3/4+i%3).let { n->DeckLog(now-(34-i*2)*DAY,n,if(i==6)n-5 else n,(if(i==6)n-5 else n)*(5+i/4)/10,n*8_500L,i!=6) } },deckCount=16)
         ui.runOnIdle {
             vm.ledger.writableDatabase.execSQL("DELETE FROM log")
             vm.ledger.write(Save(look=look,days=log.map { it.at/DAY }.toSet()-today,meta=meta),log)
@@ -107,7 +108,7 @@ class StatisticsTest {
     /** Walks down the whole page and saves every screen of it. */
     private fun walk(name:String,open:Boolean=false) {
         var i=0
-        while(i<40) {
+        while(i<60) {
             whole("$name $i")
             shot("$name-${i.toString().padStart(2,'0')}.png")
             val page=ui.onNodeWithTag("statistics").fetchSemanticsNode()
@@ -115,14 +116,14 @@ class StatisticsTest {
             if(range.value()>=range.maxValue())break
             ui.runOnUiThread { page.config[SemanticsActions.ScrollBy].action!!.invoke(0f,page.size.height*.86f) }
             settle()
-            if(open)for(title in listOf("Vergessen","Bewertung","Behalten","Wiederholung","Dein Faktor","Können","Vorhersage","Auswahl","Prognose","Was dahintersteckt"))
+            if(open)for(title in listOf("Vergessen","Bewertung","Behalten","Wiederholung","Dein Faktor","Können","Vorhersage","Auswahl","Kartenstapel","Prognose","Was dahintersteckt"))
                 if(title !in opened) {
                     val fold=ui.onAllNodes(hasText(title) and hasAnyAncestor(hasTestTag("statistics")))
                     if(fold.fetchSemanticsNodes().isNotEmpty()) { opened+=title;fold.onFirst().performScrollTo().performClick();settle() }
                 }
             i++
         }
-        check(i in 1..39) { "$i Seiten" }
+        check(i in 1..59) { "$i Seiten" }
     }
     private val opened=hashSetOf<String>()
 
@@ -133,7 +134,7 @@ class StatisticsTest {
         val all=vm.mind.atlas(c.now).fold(Mastery()) { a,b->a+b.mastery }
         check(c.sure==all.sure && c.met==all.sure+all.fading) { "${c.sure}/${c.met} statt $all" }
         walk("Statistiken",true)
-        check(opened.size==10) { "$opened" }
+        check(opened.size==11) { "$opened" }
     }
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.3f) fun largeTypeFitsNarrowScreens() { open(40,Look.LIGHT);walk("Statistiken-schmal",true) }
     @Test fun aNewLearnerSeesHowItWorks() {
@@ -156,7 +157,7 @@ class StatisticsTest {
         for(i in 0 until steps) {
             ui.mainClock.advanceTimeBy(if(film)32 else 400)
             val t=i.toFloat()/steps
-            if(t>.08f)ui.onNodeWithTag("statistics").fetchSemanticsNode().let { page->ui.runOnUiThread { page.config[SemanticsActions.ScrollBy].action!!.invoke(0f,if(film)26f else 500f) } }
+            if(t>.08f)ui.onNodeWithTag("statistics").fetchSemanticsNode().let { page->ui.runOnUiThread { page.config[SemanticsActions.ScrollBy].action!!.invoke(0f,if(film)75f else 500f) } }
             if(film || i%4==3)shot("film-statistiken/%04d.jpg".format(i))
         }
         ui.mainClock.autoAdvance=true
@@ -211,5 +212,13 @@ class ChronicleTest {
         check(ticks(7f)==listOf(5,10) && ticks(60f)==listOf(20,40,60) && ticks(3f)==listOf(1,2,3) && ticks(1200f)==listOf(500,1000,1500)) { "${ticks(7f)} ${ticks(60f)} ${ticks(3f)} ${ticks(1200f)}" }
         check(typeset("a^{2} + b^{x}").text=="a2 + bx")
         check((0..40).all { cascade(it/40f,3,9) in -.01f..1.12f } && cascade(1f,8,9)==1f && cascade(0f,0,9)<=0.01f)
+    }
+    @Test fun cardsAreCountedOnTheirOwn() {
+        val day=at("2026-12-20",10)
+        val log=listOf(a("A",day,100,ANKI),a("B",day+20_000,0,ANKI),a("B",day+60_000,100,ANKI,retry=true),a("A",day+DAY,100,ANKI),a("C",day+DAY+9_000,0))
+        val c=Chronicle.of(Mind(bank,log),log,day+2*DAY,zone)
+        check(c.cards==Shuffled(4,2,3,2)) { "${c.cards}" }
+        check(c.tries==1)
+        check(c.quality.n==1) { "Karten sind eine Selbsteinschätzung und fehlen in der Prognosegüte" }
     }
 }

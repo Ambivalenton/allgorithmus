@@ -6,7 +6,7 @@ import kotlin.math.*
 
 /** Where an answer was given. [tag] is what the answer log says. */
 enum class Origin(val title:String,val tag:String) {
-    VOYAGE("Reise","Reise"), QUIZ("Quiz","Quiz"), CARDS("Karten","anki"), EXAM("Prüfungsprobe","Probe");
+    VOYAGE("Reise","Reise"), QUIZ("Quiz","Quiz"), CARDS("Karten",ANKI), EXAM("Prüfungsprobe","Probe");
     companion object { fun of(tag:String)=entries.firstOrNull { it.tag==tag } ?: QUIZ }
 }
 
@@ -66,7 +66,7 @@ class Chronicle internal constructor(
     /** Learning modules that lie furthest above and below the learner's own level, best first. */
     val modules:List<Pair<String,Double>>,
     val stubborn:Marked?,val firm:Marked?,
-    val run:Int,val specimen:Specimen?
+    val run:Int,val specimen:Specimen?,val cards:Shuffled=Shuffled()
 ) {
     val answers=Origin.entries.map { o->days.sumOf { it.answers[o.ordinal] } }
     val total=answers.sum()
@@ -111,6 +111,7 @@ class Chronicle internal constructor(
             val hours=IntArray(24)
             val kinds=hashMapOf<Kind,Hits>()
             val forecasts=ArrayList<Pair<Double,Double>>()
+            val cards=log.filter { it.card }
             var run=0
             var longest=0
             for(a in log) {
@@ -178,10 +179,14 @@ class Chronicle internal constructor(
                 spans.toList(),returning.toList(),
                 mind.modules.mapNotNull { (id,title)->mind.brain.ability(id).takeIf { it.second>=MODULE_EVIDENCE }?.let { title to it.first } }.sortedByDescending { it.second },
                 marked { it.lapses.toDouble() }?.takeIf { it.value>=2 },marked { it.lasts }?.takeIf { it.value>=1 },
-                longest,log.asReversed().firstNotNullOfOrNull { a->mind.byId[a.id]?.let { q->traces[q.family]?.let { Specimen(terms[q.family]?.term ?: q.topic,it) } } })
+                longest,log.asReversed().firstNotNullOfOrNull { a->mind.byId[a.id]?.let { q->traces[q.family]?.let { Specimen(terms[q.family]?.term ?: q.topic,it) } } },
+                cards.filter { !it.retry }.let { first->Shuffled(cards.size,cards.distinctBy { it.id }.size,first.size,first.count { it.points>=100 }) })
         }
     }
 }
+
+/** What the cards have brought: [looks] in all, on [terms] different ones, and how many of the first looks in a stack ([asked]) were [known]. */
+data class Shuffled(val looks:Int=0,val terms:Int=0,val asked:Int=0,val known:Int=0)
 
 /** One stop of a memory: practised again after [days], then it lasts [next] days. */
 data class Repeat(val days:Double,val next:Double)

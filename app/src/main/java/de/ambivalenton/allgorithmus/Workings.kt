@@ -31,7 +31,7 @@ private fun d(x:Double,places:Int=2)="%.${places}f".format(Locale.GERMANY,x).rep
     BoxWithConstraints(Modifier.fillMaxWidth().background(Loft,RoundedCornerShape(16.dp)).padding(horizontal=14.dp,vertical=11.dp)) {
         // All lines of a formula share one size.
         val size=remember(lines.toList(),constraints.maxWidth,style) {
-            generateSequence(14f) { it-.25f }.first { sp->sp<=7f || lines.all { measurer.measure(typeset(it),style.copy(fontSize=sp.sp),softWrap=false).size.width<=constraints.maxWidth } }
+            generateSequence(14f) { it-.25f }.first { sp->sp<=5f || lines.all { measurer.measure(typeset(it),style.copy(fontSize=sp.sp),softWrap=false).size.width<=constraints.maxWidth } }
         }
         Column(verticalArrangement=Arrangement.spacedBy(5.dp)) {
             for(l in lines)BasicText(typeset(l),Modifier.semantics { contentDescription=l.trim().replace("^{"," hoch ").replace("}","") },
@@ -59,7 +59,7 @@ internal fun typeset(s:String)=buildAnnotatedString {
     }
 }
 
-internal fun LazyListScope.workings(mind:Mind,c:Chronicle) {
+internal fun LazyListScope.workings(mind:Mind,c:Chronicle,size:DeckSize) {
     val brain=mind.brain
     val w=Fsrs.w
     fun part(title:String,hint:String,content:@Composable ColumnScope.()->Unit)=item("how-$title") { Fold(title,hint,children=content) }
@@ -124,6 +124,20 @@ internal fun LazyListScope.workings(mind:Mind,c:Chronicle) {
         Formula("Wert / (1 + 0,6 · t + 0,3 · f)")
         Copy("In den letzten ${Brain.EXAM_WINDOW} Tagen vor deinem Prüfungstermin zählt nur noch, was eine Antwort am Prüfungstag bringt.")
         Formula("Gewinn = R mit Übung − R ohne Übung")
+    }
+    part("Kartenstapel","Stapelgröße und Selbsteinschätzung") {
+        Copy("Ein Stapel startet bei $DECK_BASE Karten. Drei Faktoren machen ihn größer oder kleiner: deine Trefferquote T, die Übungstage der letzten zwei Wochen und wie oft du Stapel beendest.",Milk)
+        Formula("T = (richtig + 8) / (Antworten + 10)","Können = 1 + 1,5 · (T − 0,8)")
+        Formula("Fleiß = 0,75 + 0,075 · Tage","Ausdauer = 0,6 + 0,4 · (beendet + 2)","                     / (Stapel + 2)")
+        Formula("Größe = $DECK_BASE · Können · Fleiß · Ausdauer")
+        Copy("Es bleiben immer $DECK_MIN bis $DECK_MAX Karten, höchstens $DECK_MINUTES Minuten und höchstens $DECK_STEP mehr als beim letzten Mal.")
+        Yours("$DECK_BASE · ${d(size.skill)} · ${d(size.diligence)} · ${d(size.stamina)} = ${d(size.raw,1)}. Der nächste Stapel hat ${size.size} Karten.")
+        Copy("Fällige Karten kommen zuerst. Der Anteil neuer Begriffe hängt davon ab, wie viel du behältst: Q ist der Anteil der wiedergesehenen Begriffe, die noch saßen.")
+        Formula("Neu = 0,4 + 6 · (Q − 0,75)")
+        Yours("Q = ${percent(size.keep)}, also höchstens ${percent(size.share)} neue Begriffe im Stapel.")
+        Copy("Karten bewertest du selbst. Deshalb vergleicht die App: Wie oft stimmt die nächste Quizantwort zu einem Begriff, den du „gewusst“ hast? Je niedriger V, desto früher kommt die Karte wieder.")
+        Formula("V = (${Trust.CALM.toInt()} + Treffer)","    / (${Trust.CALM.toInt()} + erwartete Treffer)")
+        Yours("V = ${d(brain.trust.factor)} nach ${many(brain.trust.n,"geprüften Karte","geprüften Karten")}.")
     }
     part("Prognose","Die erwarteten Punkte unter „Prüfung“") {
         Copy("Für jeden Prüfungsteil schätzt die App ein eigenes Niveau. Neue Antworten zählen mehr: Eine, die 80 Antworten zurückliegt, zählt noch halb.",Milk)

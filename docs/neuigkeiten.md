@@ -4,7 +4,7 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 
 ## 1.2.1.10
 
-- **Statistiken:** Unter „Ergebnisse“ gibt es einen neuen Reiter zwischen „Gedächtnis“ und „Reisen“. Er zeigt, wie dein Wissen wächst, wie lange und wann du lernst, was dir liegt und was als Nächstes zurückkommt. Die Diagramme zeichnen sich beim Scrollen und nennen beim Antippen genaue Werte.
+- **Statistiken:** Unter „Ergebnisse“ gibt es einen neuen Reiter zwischen „Gedächtnis“ und „Reisen“. Er zeigt, wie dein Wissen wächst, wie lange und wann du lernst, was dir liegt, was als Nächstes zurückkommt und wie deine Kartenstapel wachsen. Die Diagramme zeichnen sich beim Scrollen und nennen beim Antippen genaue Werte.
 - **So schätzt dich der Algorithmus ein:** Du siehst dein geschätztes Können, deine Stärken und Schwächen und wie oft die Vorhersagen stimmen. Darunter steht Schritt für Schritt, wie alles funktioniert, mit Formeln und deinen eigenen Zahlen.
 
 ## 1.2.1.9

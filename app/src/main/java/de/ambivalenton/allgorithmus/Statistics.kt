@@ -45,6 +45,7 @@ private enum class Reach(val title:String,val days:Int) { WEEK("Woche",7), MONTH
     val book=remember { Entrances() }
     val list=rememberLazyListState()
     val shown=c ?: return Box(modifier)
+    val deck=remember(shown,vm.state.meta.decks) { deckSize(vm.mind.deckInput(vm.state.meta,vm.state.days,shown.today)) }
     var reach by rememberSaveable { mutableStateOf(Reach.MONTH) }
     LazyColumn(modifier.testTag("statistics").graphicsLayer { compositingStrategy=CompositingStrategy.Offscreen }.drawWithContent {
         drawContent()
@@ -79,10 +80,18 @@ private enum class Reach(val title:String,val days:Int) { WEEK("Woche",7), MONTH
                 block("returning") { k->Returning(shown,k) }
             }
 
+            if(shown.cards.looks>0) {
+                heading("Deine Karten")
+                block("cards") { k->Cards(shown.cards,vm.state.meta.deckCount,k) }
+                if(vm.state.meta.decks.isNotEmpty())block("decks") { k->Decks(vm.state.meta.decks,k) }
+                block("size") { k->NextDeck(deck,k) }
+            }
+
             heading("So schätzt dich der Algorithmus ein")
             block("level") { k->Level(vm.mind.brain,k) }
             if(shown.modules.size>=2)block("modules") { k->Strengths(shown,vm.mind.brain,k) }
             block("aim") { k->Forecasts(shown,k) }
+            if(shown.cards.looks>0)block("trust") { k->Honest(vm.mind.brain.trust,k) }
         }
         if(vm.state.meta.sheets.isNotEmpty())block("sheets") { k->Papers(vm.state.meta.sheets,k) }
         if(vm.state.meta.runs>0) {
@@ -90,7 +99,7 @@ private enum class Reach(val title:String,val days:Int) { WEEK("Woche",7), MONTH
             block("flights") { Flights(vm.state.meta) }
         }
         heading("So funktioniert es")
-        workings(vm.mind,shown)
+        workings(vm.mind,shown,deck)
     }
 }
 
@@ -336,6 +345,52 @@ private const val NEEDED=30
         Legend(used.map { it.short to it.tone })
     }
 }
+
+@Composable private fun Cards(c:Shuffled,stacks:Int,k:()->Float) {
+    Tile {
+        for(pair in listOf((if(c.looks==1)"Karte beantwortet" else "Karten beantwortet") to c.looks,(if(c.terms==1)"Begriff gesehen" else "Begriffe gesehen") to c.terms,
+            "Stapel geschafft" to stacks,"auf Anhieb gewusst" to -1).chunked(2))
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                for((name,n) in pair)Fact(if(n<0)percent(c.known/c.asked.coerceAtLeast(1).toDouble()*settling(k())) else number((n*settling(k())).toDouble()),name,13.sp,Modifier.weight(1f))
+            }
+    }
+}
+
+/** The last stacks: how large they were and how much of them was known at the first go. */
+@Composable private fun Decks(all:List<DeckLog>,k:()->Float) {
+    val rows=remember(all) { all.takeLast(24) }
+    var pick by remember(rows) { mutableStateOf<Int?>(null) }
+    val at=rows[pick ?: rows.lastIndex]
+    val day=java.time.Instant.ofEpochMilli(at.at).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
+    Tile {
+        ChartHead("Deine Stapel","${at.known} von ${at.seen}","${date(day)} · ${lasting(at.ms)}")
+        Columns(rows.map { listOf(it.known,it.seen-it.known,it.size-it.seen) },listOf(Sea,Ember,Haze),listOf(0 to "älteste",rows.lastIndex to "neuester").distinctBy { it.first }.takeIf { rows.size>1 }.orEmpty(),k,pick,{ pick=it },
+            rows.joinToString { "${it.known} von ${it.size} gewusst" },height=130.dp)
+        Legend(listOfNotNull("gewusst" to Sea,"nicht gewusst" to Ember,if(rows.any { it.seen<it.size })"abgebrochen" to Haze else null))
+    }
+}
+
+/** How large the next stack will be, and what pulls it up or down. */
+@Composable private fun NextDeck(s:DeckSize,k:()->Float) {
+    Tile {
+        ChartHead("Dein nächster Stapel","${s.size}","Karten")
+        Balance(listOf("Trefferquote ${percent(s.rate)}" to s.skill,"Übungstage" to s.diligence,"Stapel beendet" to s.stamina).map { (name,x)->name to ((x-1)*100).roundToInt() },Volt,Ember,k,"Prozent")
+        val plain=s.raw.roundToInt().coerceIn(DECK_MIN,DECK_MAX)
+        Copy("Prozent mehr oder weniger als der Grundwert von $DECK_BASE Karten."+
+            (if(s.size<plain)(if(s.time<=s.size)" Mehr passt bei deinem Tempo nicht in $DECK_MINUTES Minuten." else " Ein Stapel wächst um höchstens $DECK_STEP Karten auf einmal.") else ""),size=12)
+    }
+}
+
+/** How far "gewusst" on a card can be trusted. */
+@Composable private fun Honest(t:Trust,k:()->Float) {
+    Tile {
+        ChartHead("Deine Selbsteinschätzung","")
+        Bar("Vertrauen",percent(t.factor),t.factor.toFloat(),Volt,k,0,1)
+        Copy(if(t.n==0)"Sagst du bei einer Karte „gewusst“, prüft das die nächste Quizfrage zu dem Begriff. So lernt der Algorithmus, wie weit er deinem Urteil folgen kann."
+            else "So weit folgt der Algorithmus dir, wenn du „gewusst“ sagst. Von ${t.n} geprüften Karten stimmten ${t.hits.roundToInt()}, erwartet waren ${d1(t.expected)}.",size=12)
+    }
+}
+private fun d1(x:Double)="%.1f".format(java.util.Locale.GERMANY,x)
 
 /** What the flights have brought, as glasses that fill. */
 @Composable private fun Flights(m:Meta) {

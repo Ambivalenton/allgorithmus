@@ -290,11 +290,11 @@ private fun along(points:List<Offset>,x:Float):Offset {
 }
 
 /** Bars to both sides of a middle line: ahead of the learner's own level to the right, behind it to the left. */
-@Composable internal fun Balance(rows:List<Pair<String,Int>>,ahead:Color,behind:Color,k:()->Float) {
+@Composable internal fun Balance(rows:List<Pair<String,Int>>,ahead:Color,behind:Color,k:()->Float,unit:String="Prozentpunkte") {
     val top=max(8,rows.maxOf { abs(it.second) })
     val line=Haze.copy(.35f)
     rows.forEachIndexed { i,(name,v)->
-        Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription="$name, ${if(v<0)"minus" else "plus"} ${abs(v)} Prozentpunkte" },verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription="$name, ${if(v<0)"minus" else "plus"} ${abs(v)} $unit" },verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 OneLine(name,14f,Milk,Modifier.weight(1f))
                 OneLine((if(v>0)"+" else if(v<0)"−" else "")+"${abs(v)}",12.5f,Haze,style=numerals)
