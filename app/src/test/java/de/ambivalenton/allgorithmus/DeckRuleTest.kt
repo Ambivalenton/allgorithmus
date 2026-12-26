@@ -101,6 +101,80 @@ class DeckRuleTest {
         check(cardGrade(true,true,20_000,5.0)==2 && cardGrade(true,true,200_000,5.0)==3)
     }
 
+    /** Every term is asked both ways, naming it more often, and the weaker direction gets more room. */
+    @Test fun bothDirectionsAreAsked() {
+        if(bank.isEmpty())return
+        val cards=bank.filter { it.isCard }
+        // No meaning contains its own term, so every card can be turned round.
+        for(q in cards)check(!Regex("(?<!\\p{L})"+Regex.escape(q.solution)+"(?!\\p{L})",RegexOption.IGNORE_CASE).containsMatchIn(q.sides().first)) { q.solution }
+        fun Mind.swipe(q:Exercise,known:Boolean,at:Long,naming:Boolean)=after(card(q,known,true,5000,false,at,naming))
+        val now=100*DAY
+        // Some of the very first cards already open with the meaning.
+        val first=(0 until 40).flatMap { Mind(bank,emptyList()).deal(setOf("Netzwerke"),size,now,seed=it) }
+        check(first.count { it.reverse }/first.size.toDouble() in .2..(.4)) { "${first.count { it.reverse }} von ${first.size}" }
+        // Over time a term turns up both ways, about three times out of five to be named.
+        val s=Sides()
+        val asked=List(10) { i->s.naming(.6,i>0,false,.9f).also { s.book(it,true) } }
+        check(!asked[0] && asked[1] && asked.count { it } in 5..6) { "$asked" }
+        // A term that can't be named comes back that way. After two misses in a row the easier way comes in between.
+        s.book(true,false);check(s.naming(.4,true,false,0f) && !s.naming(.4,true,true,0f))
+        s.book(true,false);check(!s.naming(.4,true,false,0f))
+        s.book(false,true);check(s.naming(.4,true,true,0f))
+        // Right answers in the quiz don't hide that a term could not be named.
+        val set=cards.filter { it.subject=="Netzwerke" }.take(20)
+        var m=Mind(bank,emptyList())
+        var at=now
+        for(q in set) { at+=20_000;m=m.swipe(q,true,at,false) }
+        val before=m.ways.share
+        at+=DAY
+        for((i,q) in set.withIndex()) { at+=20_000;m=m.swipe(q,i%3!=0,at,true) }
+        check(before>.6 && m.ways.share>before && !m.ways.hard) { "$before ${m.ways}" }
+        for(i in 0 until 20 step 3)m=m.after(m.record(set[i],Grade(100),9000,false,false,"Quiz",at+DAY+i*20_000L))
+        val again=m.deal(setOf("Netzwerke"),size.copy(size=40),at+3*DAY)
+        check((0 until 20 step 3).all { i->again.any { it.q.family==set[i].family && it.reverse } })
+        at+=4*DAY
+        for(q in set) { at+=20_000;m=m.swipe(q,true,at,true) }
+        check(m.sides().getValue(set[0].family).let { it.names==true && it.named==2 && it.explained==1 })
+        check(m.history.count { it.card }==60 && m.last.values.none { it.card } && Origin.of(NAMING)==Origin.CARDS)
+    }
+
+    /** The cards lean towards the weaker direction little by little, and turn back while it is too hard. */
+    @Test fun theWeakerDirectionIsSteeredGently() {
+        check(Ways().let { it.target==it.share } && Ways().share==Ways.MIDDLE)
+        // The lean grows with the distance as long as enough goes right, and gives way below that.
+        check(Ways(.9,.75,40,40,.75).target>Ways(.8,.75,40,40,.75).target)
+        check(Ways(.9,.6,40,40,.6).target>.8 && Ways(.9,.3,40,40,.3).target<Ways.MIDDLE && Ways(.3,.9,40,40,.3).target>Ways.MIDDLE)
+        var last=1.0
+        for(k in 60 downTo 20) { val x=Ways(.9,k/100.0,40,40,k/100.0).target;check(x<=last+.011) { "$k" };last=x }
+        if(bank.isEmpty())return
+        // A learner who explains nine of ten terms and at first names only a fifth, but gets better with every one that is asked.
+        val cards=bank.filter { it.isCard }
+        for(seed in 0 until 5) {
+            val dice=Random(seed)
+            var m=Mind(cards,emptyList())
+            var skill=.2
+            val shares=ArrayList<Double>()
+            val felt=ArrayList<Double>()
+            for(day in 0 until 40) {
+                var at=(100L+day)*DAY
+                val picks=m.deal(setOf("Netzwerke","BWL"),size.copy(size=15),at,seed=day)
+                var hits=0
+                for(c in picks) {
+                    at+=20_000
+                    val known=dice.nextDouble()<if(c.reverse)skill else .9
+                    if(known)hits++
+                    if(c.reverse)skill=min(.85,skill+.004)
+                    m=m.after(m.card(c.q,known,true,5000,false,at,c.reverse))
+                }
+                shares+=m.ways.share;felt+=hits/picks.size.toDouble()
+            }
+            println("Richtungen $seed: Nennen "+shares.filterIndexed { i,_->i%5==4 }.joinToString { "%.2f".format(it) }+" · richtig "+felt.chunked(5).joinToString { "%.2f".format(it.average()) })
+            check(shares.take(10).min()<.55 && shares.max()>.65) { "$shares" }
+            check(shares.zipWithNext().all { (a,b)->abs(a-b)<.15 }) { "$shares" }
+            check(felt.chunked(5).all { it.average()>.45 }) { "$felt" }
+        }
+    }
+
     @Test fun theLogSurvivesASave() {
         val m=Meta().filed(DeckLog(5,20,20,15,90_000,true,listOf("BWL"))).filed(DeckLog(6,20,3,1,9_000,false))
         check(m.deckCount==1 && m.decks.size==2)

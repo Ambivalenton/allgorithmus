@@ -7,7 +7,7 @@ import kotlin.math.*
 /** Where an answer was given. [tag] is what the answer log says. */
 enum class Origin(val title:String,val tag:String) {
     VOYAGE("Reise","Reise"), QUIZ("Quiz","Quiz"), CARDS("Karten",ANKI), EXAM("Prüfungsprobe","Probe");
-    companion object { fun of(tag:String)=entries.firstOrNull { it.tag==tag } ?: QUIZ }
+    companion object { fun of(tag:String)=entries.firstOrNull { it.tag==tag } ?: CARDS.takeIf { tag==NAMING } ?: QUIZ }
 }
 
 /** Longer looks at a single task are breaks and don't count as learning. */

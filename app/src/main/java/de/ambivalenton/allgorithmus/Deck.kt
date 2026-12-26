@@ -12,7 +12,10 @@ import kotlin.random.Random
 
 /** Origin of an answer the learner judged alone, on a card. */
 const val ANKI="anki"
-val Attempt.card get()=origin==ANKI
+/** The same with the meaning on the front: the term itself had to be named. */
+const val NAMING="anki-nennen"
+val Attempt.card get()=origin==ANKI || naming
+val Attempt.naming get()=origin==NAMING
 
 /**
  * How far "weiß ich" can be trusted. Whoever swipes a term as known is checked by the next real question about it: the
@@ -116,6 +119,70 @@ fun Mind.trouble():Map<String,Double> {
 }
 
 /**
+ * How well both directions of the cards go: naming a term from its meaning, and explaining a term. Practice in one of them
+ * hardly carries over to the other (Pan and Rickard 2017), so both are counted apart, over the last [WAYS] cards each.
+ * The [target] for the share of cards that ask for the term leans towards the weaker direction, the more the further both lie apart. When
+ * the weaker one goes wrong too often lately ([lately] is its rate over the last [LATELY] cards), [drive] takes that back:
+ * from [EASY] on the full lean counts, at [HARD] the cards turn to what goes well instead, until it works again.
+ */
+data class Ways(val explain:Double=EVEN,val name:Double=EVEN,val explained:Int=0,val named:Int=0,val lately:Double=EVEN,
+                /** The share right now. It follows [target] by [STEP] with every card, so nothing changes from one stack to the next at a stroke. */
+                val share:Double=MIDDLE) {
+    val drive get()=((lately-HARD)/(EASY-HARD)).coerceIn(0.0,1.0)
+    val target get()=(MIDDLE+(if(name<=explain)1 else -1)*(abs(explain-name)*drive-RELIEF*(1-drive))).coerceIn(.3,.85)
+    /** Whether the weaker direction is too hard at the moment. */
+    val hard get()=drive<.5
+    companion object {
+        const val EVEN=.75;const val CALM=12
+        /** Without a difference three in five cards ask for the term: naming is harder and helps explaining more than the other way round. */
+        const val MIDDLE=.6
+        const val EASY=.6;const val HARD=.35;const val RELIEF=.2;const val STEP=.035
+    }
+}
+private const val WAYS=40
+private const val LATELY=16
+val Mind.ways:Ways get() {
+    // Two windows roll over the cards, the latest answers last.
+    val rolls=mapOf(false to ArrayDeque<Boolean>(),true to ArrayDeque())
+    fun List<Boolean>.rate(calm:Int)=(count { it }+calm*Ways.EVEN)/(size+calm)
+    var w=Ways()
+    for(a in history.filter { it.card && !it.retry }.takeLast(8*WAYS)) {
+        rolls.getValue(a.naming).let { it+=a.points>=100;if(it.size>WAYS)it.removeFirst() }
+        val e=rolls.getValue(false);val n=rolls.getValue(true)
+        val explain=e.rate(Ways.CALM);val name=n.rate(Ways.CALM)
+        w=Ways(explain,name,e.size,n.size,(if(name<=explain)n else e).takeLast(LATELY).rate(4),w.share)
+        w=w.copy(share=w.share+Ways.STEP*(w.target-w.share))
+    }
+    return w
+}
+/** What the cards of one term have shown: how often each direction was asked, and whether it went well the last time (null: never asked). */
+internal class Sides(var explained:Int=0,var named:Int=0,var explains:Boolean?=null,var names:Boolean?=null) {
+    /** Times in a row the term could not be named, and whether naming was asked last. */
+    var stuck=0
+    var after=false
+    fun book(naming:Boolean,known:Boolean) {
+        if(naming) { named++;names=known;stuck=if(known)0 else stuck+1 } else { explained++;explains=known }
+        after=naming
+    }
+    /** Whether the term is to be named next. A direction that failed comes again until it goes well. */
+    fun naming(share:Double,met:Boolean,hard:Boolean,dice:Float)=when {
+        // Whoever is stuck gets the easier way in between, then naming is tried once more.
+        names==false->!(after && (hard || stuck>=2))
+        explains==false->false
+        // A new term mostly shows itself first. Now and then its meaning opens, because guessing first helps as well.
+        !met->dice<share/2
+        else->named<share*(named+explained+1)
+    }
+}
+internal fun Mind.sides():Map<String,Sides> {
+    val out=HashMap<String,Sides>()
+    for(a in history)if(a.card && !a.retry)byId[a.id]?.let { q->
+        out.getOrPut(q.family) { Sides() }.book(a.naming,a.points>=100)
+    }
+    return out
+}
+
+/**
  * Deals the stack: the terms of [subjects] (all with an empty set) with the greatest need. Among the terms that are due,
  * those come first that are still half there: when there are more than fit into a stack, saving them costs one card, while
  * a term long gone has to be learned anew anyway. The need of a new term is how likely the model thinks it is unknown.
@@ -129,6 +196,8 @@ fun Mind.deal(subjects:Set<String>,size:DeckSize,now:Long,goals:Goals=Goals(),se
     val mixed=mixups.toHashSet()
     val tended=tended()
     val trouble=trouble()
+    val sides=sides()
+    val ways=ways
     val rows=cards.filter { subjects.isEmpty() || it.subject in subjects }
     // Without a date later content waits until the basics have been met, as in the quiz. A chosen subject is left as it is.
     val met=if(subjects.isEmpty() && goals.next(today)==null)cards.count { it.exam=="AP1" && brain.trace(it.family)!=null } else 240
@@ -139,17 +208,20 @@ fun Mind.deal(subjects:Set<String>,size:DeckSize,now:Long,goals:Goals=Goals(),se
     val waiting=ArrayList<Pair<Drawn,Double>>()
     for(q in rows) {
         val t=brain.trace(q.family)
+        val side=sides[q.family] ?: Sides()
+        // Right answers in the quiz only prove that the term is recognised. Who could not name it is asked again all the same.
+        val unnamed=side.names==false && !ways.hard
         val base=(trouble[q.home] ?: 1.0)*goals.weight(q,today)*(if(q.exam=="AP1")1.0 else later)*
-            (if(q.family in tended)(if(q.family in slips || q.family in mixed)TENDED else 1.0) else if(q.family in slips)SLIPPED else if(q.family in mixed)SLIPPED else 1.0)*(1+.2*min(t?.lapses ?: 0,5))*(1+.05*rng.nextDouble())
+            (if(q.family in tended)(if(q.family in slips || q.family in mixed)TENDED else 1.0) else if(q.family in slips)SLIPPED else if(q.family in mixed)SLIPPED else 1.0)*(1+.2*min(t?.lapses ?: 0,5))*(if(unnamed)UNNAMED else 1.0)*(1+.05*rng.nextDouble())
         val at=goals.examDay(q,today)?.let { it*DAY+DAY/3 }
         val final=at!=null && at>now && at-now<=Brain.EXAM_WINDOW*DAY
-        val pull=when { t==null->Pull.FRESH;q.family in slips && q.family !in tended->Pull.SLIP;q.family in mixed && q.family !in tended->Pull.MIXUP;now>=t.due->Pull.DUE;else->Pull.WEAK }
-        fun pick(need:Double)=Drawn(q,pull,t!=null && t.stability>=REVERSE && t.reviews%2==1 && !q.spells,need) to need
+        val pull=when { t==null->Pull.FRESH;q.family in slips && q.family !in tended->Pull.SLIP;q.family in mixed && q.family !in tended->Pull.MIXUP;now>=t.due || unnamed->Pull.DUE;else->Pull.WEAK }
+        fun pick(need:Double)=Drawn(q,pull,side.naming(ways.share,t!=null,ways.hard,hash(q.family.hashCode() and 0xffff,seed)),need) to need
         when {
             final && (t==null || now>=t.due || now-t.last>=DAY/3)->urgent+=pick(base*5*brain.gain(q,now,at!!)*(if(t==null && q.lookup)EXTRA else 1.0))
             // Even a term that slipped a moment ago is new to the cards while it has no memory.
             t==null->fresh+=pick(base*(1-brain.forecast(q,now,true).mix)*(if(q.lookup)EXTRA else 1.0))
-            now>=t.due->due+=pick(base*t.recall(now).pow(2))
+            now>=t.due || unnamed && now-t.last>=DAY*3/4->due+=pick(base*t.recall(now).pow(2))
             else->waiting+=pick(base*(1-t.recall(now))/(1-Fsrs.RETENTION))
         }
     }
@@ -172,7 +244,7 @@ fun Mind.deal(subjects:Set<String>,size:DeckSize,now:Long,goals:Goals=Goals(),se
     // Whoever still wants more after the daily number gets a small stack.
     if(out.size<min(DECK_MIN,rows.size))take(fresh.filter { it.first.q.family !in out },min(DECK_MIN,rows.size)-out.size)
     if(out.size<min(DECK_MIN,rows.size))take((due+waiting).filter { it.first.q.family !in out },min(DECK_MIN,rows.size)-out.size)
-    return ordered(out.values.toList(),now)
+    return ordered(balanced(out.values.toList(),ways),now)
 }
 /** Terms whose latest answer was a card that went well. An older slip of theirs weighs less from then on, though only a question settles it. */
 private fun Mind.tended():Set<String> {
@@ -188,6 +260,14 @@ private fun Mind.freshToday(now:Long):Int {
     val today=day(now)
     return history.asReversed().asSequence().takeWhile { day(it.at)==today }.count { it.card && !it.retry && it.fsrs<0 }
 }
+/** Yesterday's slips can all ask for the same direction. While it is hard, no stack holds many more of them than their share. */
+private fun balanced(picks:List<Drawn>,ways:Ways):List<Drawn> {
+    if(!ways.hard)return picks
+    val weak=ways.name<=ways.explain
+    val room=ceil((if(weak)ways.share else 1-ways.share)*picks.size).toInt()
+    val keep=picks.filter { it.reverse==weak }.sortedByDescending { it.need }.take(room).toSet()
+    return picks.map { if(it.reverse==weak && it !in keep)it.copy(reverse=!weak) else it }
+}
 /** The most familiar term opens the stack. After that new and known ones mix, and neighbours come from different modules. */
 private fun Mind.ordered(picks:List<Drawn>,now:Long):List<Drawn> {
     if(picks.size<3)return picks
@@ -202,8 +282,8 @@ private fun Mind.ordered(picks:List<Drawn>,now:Long):List<Drawn> {
     }
     return out
 }
-/** Days a memory has to last before the card is also asked the other way round. */
-private const val REVERSE=7.0
+/** Weight of a term that could not be named the last time. */
+private const val UNNAMED=1.3
 /** Weight of a term answered wrong or mixed up lately. */
 private const val SLIPPED=1.5
 /** Weight of an open slip once the term has gone well on a card. */
@@ -212,8 +292,6 @@ private const val TENDED=1.2
 private const val EXTRA=.35
 /** Need of a memory that has lost about a tenth, half the way to being due. */
 private const val FADING=.5
-/** The meaning gives the term away, so it can't be asked the other way round. */
-private val Exercise.spells get()=solution.lowercase() in why.substringBefore('\n').substringAfter(" – ").lowercase()
 
 /**
  * A stack in play. [queue] holds places in [cards], the top card first. A missed card goes back under the stack until it is

@@ -135,6 +135,11 @@ internal fun LazyListScope.workings(mind:Mind,c:Chronicle,size:DeckSize) {
         Copy("Fällige Karten kommen zuerst. Der Anteil neuer Begriffe hängt davon ab, wie viel du behältst: Q ist der Anteil der wiedergesehenen Begriffe, die noch saßen.")
         Formula("Neu = 0,4 + 6 · (Q − 0,75)")
         Yours("Q = ${percent(size.keep)}, also höchstens ${percent(size.share)} neue Begriffe im Stapel.")
+        Copy("Jede Karte fragt in eine von zwei Richtungen: den Begriff erklären oder ihn nennen. Übung in die eine Richtung hilft der anderen kaum, deshalb zählt die App beide getrennt.")
+        Formula("Ziel = 0,6 ± (|E − N| · S − 0,2 · (1 − S))")
+        Copy("Plus gilt, wenn dir das Nennen schwerer fällt, sonst minus. S ist der Schwung: Klappt die schwächere Richtung zuletzt in mindestens 60 % der Fälle, ist er 1. Bis 35 % sinkt er auf 0, dann kommt mehr von dem, was dir liegt. Mit jeder Karte rückt der Anteil 3,5 % näher an dieses Ziel.")
+        val ways=remember(mind) { mind.ways }
+        Yours("E (Erklären) = ${percent(ways.explain)}, N (Nennen) = ${percent(ways.name)}, S = ${d(ways.drive)}. Deshalb fragen ${percent(ways.share)} der Karten nach dem Begriff.")
         Copy("Karten bewertest du selbst. Deshalb vergleicht die App: Wie oft stimmt die nächste Quizantwort zu einem Begriff, den du „gewusst“ hast? Je niedriger V, desto früher kommt die Karte wieder.")
         Formula("V = (${Trust.CALM.toInt()} + Treffer)","    / (${Trust.CALM.toInt()} + erwartete Treffer)")
         Yours("V = ${d(brain.trust.factor)} nach ${many(brain.trust.n,"geprüften Karte","geprüften Karten")}.")
