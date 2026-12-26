@@ -85,7 +85,7 @@ internal class Props(val measurer:TextMeasurer,private val light:Boolean=false) 
     val works=Clockwork(.4f)
     val pen=StarPen()
     /** A galaxy with a few terms that sit, some that fade and many still to come. */
-    val galaxy by lazy { GalaxyArt(FloatArray(90) { if(it%5==0)1f else if(it%3==0).4f else 0f },Subject.DATENBANKEN.color,4) }
+    val galaxy by lazy { GalaxyArt(FloatArray(90) { if(it%5==0)1f else if(it%3==0).4f else 0f },Subject.DATENBANKEN.color,Form.HOME) }
     val blue=mediumColors(Blue)
     val red=mediumColors(Wrong)
     val gold=mediumColors(Gold)
@@ -1064,7 +1064,7 @@ private fun DrawScope.sunrise(s:Shot,props:Props,u:Float) {
 
 private fun DrawScope.practice(s:Shot,props:Props,u:Float) {
     val more=spare(u)
-    galaxy(props.galaxy,props.pen,Offset(size.width*.52f,size.height*.40f)+depth(-.55f,s),min((48f+.2f*more)*u,size.width*.56f),s.t*1.6f,Color.White)
+    galaxy(props.galaxy,props.pen,Offset(size.width*.52f,size.height*.40f)+depth(-.55f,s),min((48f+.2f*more)*u,size.width*.56f),s.t*1.6f)
     val base=Offset(size.width*.5f,size.height*.5f)
     val pile=base+Offset(29f*u,(22f+.12f*more)*u)+depth(.25f,s)
     val open=base+Offset(3f*u,-(8f+.05f*more)*u)+depth(.45f,s)
@@ -1177,6 +1177,6 @@ internal fun DrawScope.token(topic:Topic,t:Float,props:Props,vessel:Vessel) {
         Topic.MODULES->Unit
         Topic.FUNDS->{ gleam(o,68f*u,t,2) }
         Topic.SUN->sunny(o,27f*u,HEART_ID,1f,1f,t,t*.9f,vessel,cog=.8f)
-        Topic.PRACTICE->galaxy(props.galaxy,props.pen,o,48f*u,t,Color.White)
+        Topic.PRACTICE->galaxy(props.galaxy,props.pen,o,48f*u,t)
     }
 }

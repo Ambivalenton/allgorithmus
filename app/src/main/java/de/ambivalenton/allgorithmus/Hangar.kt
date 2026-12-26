@@ -55,7 +55,8 @@ private val returningTours=Tour.entries.filterNot { it==Tour.TRIAL }
     // One screen: crew on the stage, choice of crew and flight below, the start key at the bottom.
     Column(Modifier.fillMaxSize().padding(start=20.dp,end=20.dp,top=10.dp,bottom=8.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Line {
-            AllgorithmusMark()
+            // On narrow phones the three keys need the room more than the mark beside the same name.
+            if(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp>=360)AllgorithmusMark()
             Column(Modifier.weight(1f)) {
                 Title("Allgorithmus",18)
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
@@ -65,6 +66,7 @@ private val returningTours=Tour.entries.filterNot { it==Tour.TRIAL }
                 }
             }
             Knob(22,"So geht's"){guide=true}
+            GalaxyKnob(vm)
             Knob(17,"Bordcomputer"){vm.profilePage=0;lab()}
         }
         Box(Modifier.fillMaxWidth().weight(1f).heightIn(min=140.dp)) {
@@ -94,9 +96,9 @@ private val returningTours=Tour.entries.filterNot { it==Tour.TRIAL }
                     Title(p.title,24)
                     Text(p.species,Modifier.padding(bottom=3.dp),color=p.labelTint,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
                 }
-                Text(p.power,color=Milk.copy(.85f),fontSize=14.sp,lineHeight=19.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center,
-                    style=LocalTextStyle.current.copy(lineBreak=androidx.compose.ui.text.style.LineBreak.Heading),
-                    minLines=2,maxLines=2)
+                BasicText(p.power,style=LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(color=Milk.copy(.85f),fontSize=14.sp,lineHeight=1.36.em,
+                    textAlign=androidx.compose.ui.text.style.TextAlign.Center,lineBreak=androidx.compose.ui.text.style.LineBreak.Heading)),minLines=2,maxLines=2,
+                    autoSize=androidx.compose.foundation.text.TextAutoSize.StepBased(10.sp,14.sp,.5.sp))
             }
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally)) {
@@ -120,7 +122,9 @@ private val returningTours=Tour.entries.filterNot { it==Tour.TRIAL }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap=8.dp
         val width=(maxWidth-gap*(tours.size-1))/tours.size
-        val size=evenSize(tours.map { it.title },width-40.dp,if(first)13f else 16f,9f,FontWeight.Bold)
+        // Three side by side on a narrow phone: the word matters more than the sign.
+        val signs=width>=100.dp
+        val size=evenSize(tours.map { it.title },width-(if(signs)40.dp else 18.dp),if(first)13f else 16f,9f,FontWeight.Bold)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(gap)) {
             for(t in tours) key(t) {
                 val active=t==tour
@@ -130,7 +134,7 @@ private val returningTours=Tour.entries.filterNot { it==Tour.TRIAL }
                     .semantics {selected=active}.clickable(source,null) { fx.cue(Cue.TAP);chosen=t }.testTag("tour-${t.name}")
                     .heightIn(min=48.dp).padding(horizontal=8.dp,vertical=6.dp),
                     horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.CenterVertically) {
-                    Glyph(when(t){Tour.ENDLESS->25;Tour.DAILY->G.CALENDAR;Tour.TRIAL->22},if(active)NebulaInk else lerp(tone,Color.White,.3f),Modifier.size(16.dp))
+                    if(signs)Glyph(when(t){Tour.ENDLESS->25;Tour.DAILY->G.CALENDAR;Tour.TRIAL->22},if(active)NebulaInk else lerp(tone,Color.White,.3f),Modifier.size(16.dp))
                     BasicText(t.title,style=androidx.compose.ui.text.TextStyle(color=NebulaInk,fontFamily=Prose,
                         fontWeight=FontWeight.Bold,fontSize=size,shadow=NebulaShadow),maxLines=1)
                 }

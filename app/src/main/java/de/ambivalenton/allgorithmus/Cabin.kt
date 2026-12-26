@@ -107,10 +107,8 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var profilePage by mutableIntStateOf(0)
     /** Set to open the settings page from anywhere, for example from the on-board computer during a flight. */
     var settingsWanted by mutableStateOf(false)
-    /** The glossary covers the screen, above the results. */
+    /** The glossary covers the screen, above the pages it is opened from. */
     var glossary by mutableStateOf(false)
-    /** Set together with [glossary] to start with the search. */
-    var seek=false
     /** The prompt kit for the project talk covers the screen, above the results. */
     var kit by mutableStateOf(false)
     /** Whose story is being told. It covers everything, the flight waits below. */

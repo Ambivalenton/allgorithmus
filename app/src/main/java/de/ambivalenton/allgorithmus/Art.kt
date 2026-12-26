@@ -82,7 +82,8 @@ private val icons=listOf(
     "M19 12H4M10 6L4 12L10 18",
     "M17 10.5A6.5 6.5 0 1 1 4 10.5A6.5 6.5 0 1 1 17 10.5M15.3 15.3L21 21",
     "M12 3Q18 10 18 14.5A6 6 0 0 1 6 14.5Q6 10 12 3Z",
-    "M4 5L11 12L4 19M12 5L19 12L12 19M22 5V19"
+    "M4 5L11 12L4 19M12 5L19 12L12 19M22 5V19",
+    "M13.5 9.9Q14.6 10.3 15.0 10.8Q15.4 11.3 15.5 12.0Q15.6 12.7 15.3 13.5Q15.0 14.4 14.2 15.2Q13.5 16.0 12.3 16.6Q11.1 17.1 9.6 17.2Q8.1 17.3 6.7 16.8Q5.2 16.3 4.2 15.0Q3.2 13.8 2.6 10.1 M10.5 14.1Q9.4 13.7 9.0 13.2Q8.6 12.7 8.5 12.0Q8.4 11.3 8.7 10.5Q9.0 9.6 9.8 8.8Q10.5 8.0 11.7 7.4Q12.9 6.9 14.4 6.8Q15.9 6.7 17.3 7.2Q18.8 7.7 19.8 9.0Q20.8 10.2 21.4 13.9 M12 11.9V12.1"
 ).map { it.shape() }
 /** A point on the waving cloth of the finish flag: [x] and [y] run from 0 to 1. */
 private fun cloth(x:Float,y:Float)=Offset(4f+18.5f*x,3.4f+11.6f*y+1.3f*sin(x*6.28f))
@@ -98,11 +99,13 @@ object G {
     const val SWAP=29; const val SHIELD=30; const val COIN=31; const val CARDS=32; const val TIME=33; const val FLAG=34
     const val CALENDAR=35; const val SHARE=36; const val MOON=37; const val SHOP=38; const val DICE=39; /** The check mark of a running series. */ const val SERIES=40; const val EYE=41; const val MINUS=42; const val BACK=43; const val SEARCH=44
     /** The chequered flag: the goal, and nothing else. */
-    const val TARGET=47
+    const val TARGET=48
     /** A drop of colour, what a right answer brings. */
     const val DROP=45
     /** Straight to the end. */
     const val SKIP=46
+    /** A small spiral: the sky of the glossary. */
+    const val GALAXY=47
 }
 @Composable fun Glyph(i:Int,color:Color=Milk,modifier:Modifier=Modifier.size(22.dp)) {
     // Funken are a golden spark everywhere in the app.

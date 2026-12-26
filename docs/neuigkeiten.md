@@ -6,6 +6,11 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 
 - **Flüssiges Licht:** Ist ein Planet voll, bricht die Farbe in leuchtenden Zungen aus ihm heraus. Sie reißen in Tropfen ab, verschmelzen wieder und fallen zurück. Jeden Tropfen, der ankommt, spürst du.
 - **Feuerwerk nach dem Sieg:** Auf dem Ergebnisbildschirm steigen flüssige Raketen auf und öffnen sich als Kugeln, Ringe und Trauerweiden in den Farben des Planeten.
+- **Neue Galaxien im Lexikon:** Jedes Fach hat jetzt seine eigene Galaxie nach echtem Vorbild, vom Wagenrad bis zu zwei verschmelzenden Spiralen. Je mehr Begriffe ein Fach hat, desto größer ist sie.
+- **Deine Sterne leuchten auf:** Was du seit dem letzten Besuch gelernt hast, zündet vor deinen Augen, Stern für Stern. Mit jedem Begriff strahlt die ganze Galaxie heller.
+- **Lexikon immer griffbereit:** Der neue Galaxien-Knopf sitzt auf der Startseite, im Quiz und bei den Ergebnissen oben neben den Einstellungen. Wie viele Begriffe schon sitzen, steht im Lexikon oben rechts.
+- **Eindeutige Farben:** Jedes der 13 Fächer hat eine eigene, gut unterscheidbare Farbe, überall in der App.
+- Die Namen der Galaxien bleiben auch am unteren Bildrand gut lesbar.
 
 ## 1.2.1.6
 
