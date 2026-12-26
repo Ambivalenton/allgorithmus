@@ -156,8 +156,8 @@ private val trainerQuestions=listOf(
     val project=vm.state.meta.project
     Tile {
         Title("Fachgespräch",19)
-        Copy("Dein Projekt und dein Lernstand ergeben einen Prompt für die KI deiner Wahl: Lernunterlage, Fragen oder Probegespräch.",size=14)
-        Action("Prompt bauen",!vm.busy,Rose,modifier=Modifier.testTag("talk-kit")) { vm.kit=true }
+        Copy("Bereite mit einer KI Lernunterlagen, Fragen oder ein Probegespräch zu deinem Projekt vor.",size=14)
+        Action("KI-Anfrage erstellen",!vm.busy,Rose,modifier=Modifier.testTag("talk-kit")) { vm.kit=true }
         val talk=remember(vm.mind) { vm.mind.bank.filter { it.module=="D05" }.map { it.topic }.toSet() }
         if(talk.isNotEmpty())Ghost("Kommissionsfragen im Quiz üben",3,Rose) { vm.filter=Filter(topics=talk);vm.page=1 }
     }

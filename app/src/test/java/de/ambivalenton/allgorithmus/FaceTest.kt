@@ -39,6 +39,50 @@ class FaceTest {
         return b
     }
 
+    /** All eleven decorations and the weekly lights together, including the bare metal ring. */
+    @Test fun noSeasonOrStreakCoversTheGlass() {
+        val cell=336
+        val zoom=10f
+        val occasions=Feast.entries+listOf<Feast?>(null)
+        val rows=(occasions.size+2)/3
+        fun sheet(week:Boolean)=paint(cell*3,cell*rows,if(week)"Festfenster" else null) {
+            occasions.forEachIndexed { i,feast->
+                translate(cell*(i%3+.5f),cell*(i/3+.5f)) {
+                    clipRect(-cell/2f,-cell/2f,cell/2f,cell/2f) {
+                        scale(zoom,Offset.Zero) {
+                            val p=Pilot.entries[i%Pilot.entries.size]
+                            ship(p,1f,true) { cabin(p,Crew(),1f,true) }
+                            windowTrim(feast,week,1f)
+                        }
+                    }
+                }
+            }
+        }
+        val plain=sheet(false)
+        val lights=sheet(true)
+        occasions.forEachIndexed { i,feast->
+            val cx=cell*(i%3)+cell/2
+            val cy=cell*(i/3)+cell/2
+            var changed=0
+            for(x in -124..124)for(y in -124..124) {
+                if(plain.getPixel(cx+x,cy+y)==lights.getPixel(cx+x,cy+y))continue
+                check(x*x+y*y>=(GLASS*zoom-1)*(GLASS*zoom-1)) { "$feast – Licht im Glas" }
+                changed++
+            }
+            check(changed>240) { "$feast – Lichter fehlen" }
+        }
+        // Check the decoration itself on a uniform surface, independently of the cockpit underneath.
+        val bare=paint(240,240) {}
+        for(feast in Feast.entries)for(t in listOf(0f,1f,3.8f)) {
+            val trim=paint(240,240) {
+                translate(120f,120f) { scale(zoom,Offset.Zero) { windowTrim(feast,true,t) } }
+            }
+            for(x in -79..79)for(y in -79..79)if(x*x+y*y<=79*79) {
+                check(trim.getPixel(120+x,120+y)==bare.getPixel(120+x,120+y)) { "$feast – Schmuck im Glas bei $x, $y" }
+            }
+        }
+    }
+
     private val faces=Mood.entries.map { it to Pose() }+listOf(
         Mood.CALM to Pose().apply { blink=1f },Mood.CHEER to Pose().apply { blink=1f },
         Mood.CALM to Pose().apply { blink=1f;gasp=true },Mood.CALM to Pose().apply { gasp=true },

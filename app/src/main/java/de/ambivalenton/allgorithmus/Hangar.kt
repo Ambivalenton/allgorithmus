@@ -85,7 +85,7 @@ private val RocketSpill=88.dp
             Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment=Alignment.Bottom,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     Title(p.title,24)
-                    Text(p.species,Modifier.padding(bottom=3.dp),color=palette[p.ordinal%6],fontWeight=FontWeight.SemiBold,fontSize=13.sp)
+                    Text(p.species,Modifier.padding(bottom=3.dp),color=p.labelTint,fontWeight=FontWeight.SemiBold,fontSize=13.sp)
                 }
                 Text(p.power,color=Milk.copy(.85f),fontSize=14.sp,lineHeight=19.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center,
                     style=LocalTextStyle.current.copy(lineBreak=androidx.compose.ui.text.style.LineBreak.Heading),
@@ -129,7 +129,7 @@ private val RocketSpill=88.dp
         }
         }
         Action(if(vm.hasGame)"Reise starten" else "Katalog fehlt",vm.hasGame && !vm.busy && open,accent,23){vm.launch(pilot,tour)}
-        if(!vm.hasGame)Copy("In diesem Build kannst du über den Bordcomputer eigene Pakete ins Quiz laden.",size=12)
+        if(!vm.hasGame)Copy("Öffne im Bordcomputer „Fragenpakete“, um eigene Aufgaben zu laden.",size=12)
     }
 }
 

@@ -490,25 +490,36 @@ private fun DrawScope.cheeks(tint:Color=artRose) {
     for(x in listOf(29f,65f))block(x,51f,6f,2.4f,1.2f,tint)
 }
 
+// Keep the fixed light and visor shapes out of the animation loop.
+private val porcelain=enamel(artMilk,Offset(28f,19f),Offset(52f,71f))
+private val glass=Brush.radialGradient(
+    0f to Color(0xff424966),.57f to artLoft,1f to Color(0xff14142a),center=Offset(39f,33f),radius=37f)
+private val glassShine="M27 37Q30 30 43 29Q33 31 30 37Z".shape()
+private val suits=pilotTint.map { enamel(it,Offset(36f,64f),Offset(43f,86f)) }
+
 private fun DrawScope.bubbleHelmet(tint:Color,earpieces:Color=artHoney) {
-    ellipse(14f,22f,72f,49f,tint)
-    drawArc(artInk.copy(.18f),18f,133f,false,Offset(14f,22f),Size(72f,49f),style=roundStroke(1.6f))
-    ellipse(15f,20f,70f,47f,artMilk)
+    // Coloured gasket, porcelain shell and recessed glass. Keep the centre clear for expressions.
+    ellipse(13f,20.5f,74f,51f,artInk)
+    ellipse(14f,21f,72f,49.5f,tint)
+    drawOval(porcelain,Offset(15.2f,20f),Size(69.6f,47.5f))
     drawArc(Color.White,208f,80f,false,Offset(16f,21f),Size(68f,45f),style=roundStroke(2.1f))
-    ellipse(20f,25.5f,60f,38f,tint.copy(.54f))
-    ellipse(21f,27f,58f,36f,artInk)
-    ellipse(27f,31f,45f,23f,artLoft)
-    for(x in listOf(11f,81f)) {
-        block(x,40f,8f,15f,4f,earpieces)
-        block(x+1.6f,42.2f,2.1f,5.5f,1.05f,Color.White.copy(.65f))
-        block(x+2f,51f,4f,1.5f,.75f,artInk.copy(.22f))
+    ellipse(19.4f,24.5f,61.2f,39.8f,lerp(tint,artInk,.34f))
+    drawOval(glass,Offset(21f,26.5f),Size(58f,36.5f))
+    drawArc(tint.copy(.68f),22f,52f,false,Offset(21f,26.5f),Size(58f,36.5f),style=roundStroke(1.1f))
+    for(x in listOf(10f,81f)) {
+        block(x-1f,38f,11f,19f,5.5f,artInk)
+        block(x,39f,9f,17f,4.5f,lerp(earpieces,artInk,.32f))
+        block(x,39f,8.6f,14f,4.3f,earpieces)
+        block(x+1.6f,41f,2.1f,5.5f,1.05f,Color.White.copy(.65f))
+        block(x+2f,50f,4.6f,1.5f,.75f,artInk.copy(.28f))
     }
-    drawArc(artMilk.copy(.6f),210f,43f,false,Offset(25f,30f),Size(48f,26f),style=roundStroke(2.2f))
-    drawCircle(artMilk.copy(.6f),1f,Offset(46.4f,30f))
+    drawPath(glassShine,artMilk.copy(.58f))
+    drawCircle(artMilk.copy(.65f),1f,Offset(46.4f,29.4f))
 }
 
 /** The same seams, cuffs and controls in a portrait and on the moving suit. */
 private fun DrawScope.boot(x:Float,tint:Color) {
+    block(x-.8f,78f,14.6f,16.8f,6.8f,artInk)
     block(x,78f,13f,16f,6f,tint)
     block(x,81f,13f,8f,3f,artInk.copy(.17f))
     block(x,85f,13f,7f,3f,artMilk)
@@ -516,14 +527,17 @@ private fun DrawScope.boot(x:Float,tint:Color) {
 }
 
 private fun DrawScope.glove(x:Float,y:Float,w:Float,h:Float,tint:Color,up:Boolean) {
-    block(x,y,w,h,6f,artMilk)
+    block(x-.8f,y-.8f,w+1.6f,h+1.6f,6.8f,artInk)
+    block(x,y,w,h,6f,lerp(artMilk,tint,.28f))
+    block(x+.6f,y+.35f,w-2f,h-2.6f,5.6f,artMilk)
     val band=if(up)y+8f else y+h-11f
     block(x,band,w,3f,1f,tint)
     block(x,band+2f,w,1f,.5f,artInk.copy(.16f))
     block(x+2f,if(up)y+2f else y+h-5f,3f,3f,1.5f,Color.White)
 }
 
-private fun DrawScope.crewSuit(tint:Color,wave:Float,pose:Pose?=null) {
+private fun DrawScope.crewSuit(pilot:Pilot,wave:Float,pose:Pose?=null) {
+    val tint=pilotTint[pilot.ordinal]
     if(pose==null) {
         boot(33f,tint)
         boot(56f,tint)
@@ -535,12 +549,13 @@ private fun DrawScope.crewSuit(tint:Color,wave:Float,pose:Pose?=null) {
         rotate(-pose.armL,Offset(31f,64f)) { glove(25f,42f,12f,26f,tint,true) }
         rotate(pose.armR,Offset(69f,64f)) { glove(63f,42f,12f,26f,tint,true) }
     }
-    block(29f,56f,42f,29f,13f,tint)
+    block(28f,56f,44f,30f,14f,artInk)
+    drawRoundRect(suits[pilot.ordinal],Offset(29f,56f),Size(42f,29f),CornerRadius(13f))
     drawArc(artInk.copy(.16f),13f,154f,false,Offset(30f,58f),Size(40f,26f),style=roundStroke(2f))
     block(32f,68f,2.3f,7f,1.1f,Color.White.copy(.53f))
-    block(39f,66f,22f,15f,5f,artInk)
-    block(43f,75f,9f,2.8f,1.4f,artSea)
-    drawCircle(artHoney,1.7f,Offset(56f,76f))
+    block(33f,73.4f,34f,6.5f,3.2f,artLoft)
+    block(35f,75.4f,30f,2.4f,1.2f,tint)
+    insignia(pilot,Offset(50f,76.8f),7.1f)
 }
 
 /**
@@ -570,8 +585,9 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
     when(pilot) {
         Pilot.LUNA->lunaTail(t)
         Pilot.VEGA->{
+            drawPath(wing,artInk,style=roundStroke(2.2f))
             drawPath(wing,tint)
-            scale(.84f,.72f,Offset(50f,29f)){drawPath(wing,artPeach)}
+            scale(.84f,.72f,Offset(50f,29f)){drawPath(wing,enamel(artPeach,Offset(35f,17f),Offset(55f,64f)))}
             for(i in 0..1)scale(if(i==0)1f else -1f,1f,Offset(50f,30f)) {
                 drawPath(finLine,artMilk.copy(.66f),style=roundStroke(1.8f))
                 drawCircle(artMilk,1.6f,Offset(15f,27f))
@@ -579,11 +595,16 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             }
         }
         Pilot.PIXEL->{
+            drawPath(curl,artInk,style=roundStroke(9f))
             drawPath(curl,tint,style=roundStroke(7f))
             drawLine(artSea,Offset(86.7f,71f),Offset(93.3f,71f),2.6f)
             drawLine(artSky,Offset(84f,65f),Offset(84f,58.4f),2.6f)
         }
-        Pilot.OTTA->drawPath(tailPath,tint,style=roundStroke(10f))
+        Pilot.OTTA->{
+            drawPath(tailPath,artInk,style=roundStroke(12f))
+            drawPath(tailPath,tint,style=roundStroke(10f))
+            drawPath(tailPath,artMilk.copy(.52f),style=roundStroke(2f))
+        }
         Pilot.KERNEL->{
             // Small extra mitts give the tardigrade a silhouette of its own.
             ellipse(22f,72f,12f,12f,tint)
@@ -592,7 +613,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
         }
         else->Unit
     }
-    crewSuit(tint,32f+16f*sin(t*6.283f)-(if(mood==Mood.CHEER || mood==Mood.DELIGHT)40f else 0f),pose)
+    crewSuit(pilot,32f+16f*sin(t*6.283f)-(if(mood==Mood.CHEER || mood==Mood.DELIGHT)40f else 0f),pose)
 
     var eyeColor=artSea
     var mouthColor=artMilk
@@ -605,15 +626,14 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
         }
         Pilot.BIT->{
             block(47f,10f,6f,15f,3f,artMilk)
-            drawCircle(artHoney,5.5f,Offset(50f,10f))
-            drawCircle(artHoney.copy(.28f),8f,Offset(50f,10f))
-            drawCircle(artMilk,1.7f,Offset(48.5f,8.5f))
-            block(10f,19f,80f,49f,14f,tint)
+            bead(Offset(50f,10f),6f,artHoney)
+            block(9f,18f,82f,51f,15f,artInk)
+            drawRoundRect(enamel(tint,Offset(30f,18f),Offset(45f,69f)),Offset(10f,19f),Size(80f,49f),CornerRadius(14f))
             block(12f,22f,76f,45f,13f,artInk.copy(.16f))
             block(22f,20.5f,23f,1.8f,.9f,Color.White.copy(.73f))
             for(i in 0..2)block(68f+4f*i,21f,2f,2f,.4f,artInk.copy(.5f))
             block(15f,25f,70f,36f,11f,artInk)
-            block(21f,29f,58f,23f,8f,artLoft)
+            drawRoundRect(glass,Offset(16.5f,26.5f),Size(67f,33f),CornerRadius(10f))
             for(x in listOf(5f,88f))for(y in listOf(33f,46f))block(x,y,7f,9f,3f,tint)
             drawLine(artMilk.copy(.54f),Offset(25f,32f),Offset(43f,32f),2.2f,StrokeCap.Round)
             for(x in listOf(6f,89f))block(x,35f,5f,2f,1f,Color.White.copy(.64f))
@@ -630,6 +650,7 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             Eye.RAY
         }
         Pilot.NOVA->{
+            drawPath(tufts,artInk,style=roundStroke(2.1f))
             drawPath(tufts,tint)
             drawPath(feather,artMilk.copy(.66f))
             scale(-1f,1f,Offset(50f,25f)){drawPath(feather,artMilk.copy(.66f))}
@@ -653,15 +674,17 @@ private fun DrawScope.pilotPortrait(pilot:Pilot,mood:Mood,t:Float,pose:Pose?=nul
             Eye.DOT
         }
         Pilot.PIXEL->{
+            drawPath(crest,artInk,style=roundStroke(2f))
             drawPath(crest,tint)
             drawArc(artMilk.copy(.72f),226f,56f,false,Offset(32f,14f),Size(34f,23f),style=roundStroke(1.55f))
             bubbleHelmet(tint,artLime)
-            for((i,c) in listOf(artSky,artHoney,artRose).withIndex())drawCircle(c,2.5f,Offset(40f+i*10f,20f))
+            for((i,c) in listOf(artSky,artHoney,artRose).withIndex())bead(Offset(40f+i*10f,20f),2.65f,c)
             eyeColor=artLime
             Eye.GECKO
         }
         Pilot.OTTA->{
             for(x in listOf(23f,77f)) {
+                drawCircle(artInk,10f,Offset(x,25f))
                 drawCircle(tint,9f,Offset(x,25f))
                 drawCircle(artRose,4.6f,Offset(x,25f))
             }
@@ -717,11 +740,12 @@ internal fun DrawScope.trader(mood:Mood,t:Float,pulse:Float) {
     ellipse(74f,62f,16f,13f,brass)
     block(15f,24f,70f,42f,16f,brass)
     block(19f,27f,62f,35f,13f,traderPorcelain)
-    drawPath(traderCap,tealEnamel)
+    drawPath(traderCap,artInk,style=roundStroke(2f))
+    drawPath(traderCap,enamel(tealEnamel,Offset(31f,16f),Offset(43f,38f)))
     drawArc(artSea.copy(.5f),214f,44f,false,Offset(14f,19f),Size(45f,30f),style=roundStroke(1.8f))
     star(Offset(68f,24f),5.2f,artHoney)
     drawCircle(artMilk,1.45f,Offset(68f,24f))
-    for(x in listOf(29f,71f))drawCircle(artHoney,2f,Offset(x,73f))
+    for(x in listOf(29f,71f))bead(Offset(x,73f),2.3f,artHoney)
     drawLine(artSea,Offset(23f,32f),Offset(78f,29f),1.6f,StrokeCap.Round)
     block(26f,50f,6f,2.4f,1.2f,artRose)
     block(68f,50f,6f,2.4f,1.2f,artRose)
@@ -751,7 +775,7 @@ enum class Guide(val title:String,val role:String) { ADA("Ada","Bordintelligenz"
                         }
                         ellipse(31f,63f,38f,22f,artSea)
                         for(x in listOf(35f,54f))block(x,76f,11f,8f,4f,artMilk)
-                        drawCircle(artHoney,3f,Offset(50f,74f))
+                        bead(Offset(50f,74f),3.8f,artHoney)
                         bubbleHelmet(artSea,artSea)
                         star(Offset(50f,34f),3.2f,artHoney)
                         drawCircle(artHoney,2.7f,Offset(89f,35f))

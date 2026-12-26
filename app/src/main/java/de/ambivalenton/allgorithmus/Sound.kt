@@ -542,5 +542,5 @@ class SoundDeck(private val view:View) {
     val fx=LocalSound.current
     Toggle("Effekttöne",fx.effects,update=fx::setEffectsOn)
     Toggle("Haptik",fx.touch,update=fx::setTouchOn)
-    Toggle("Musik",fx.music,"Intro, 7/4-Thema und eigene Musik für jede Sonne",fx::setMusicOn)
+    Toggle("Musik",fx.music,update=fx::setMusicOn)
 }

@@ -61,7 +61,7 @@ import androidx.compose.ui.unit.sp
             Title("Fachgespräch",26,modifier=Modifier.weight(1f))
             Knob(6,"Fachgespräch schließen",click=close)
         }
-        Segments(listOf(0,1,2),step,{ listOf("Projekt","Themen","Prompt")[it] },Iris,44.dp) { go(it) }
+        Segments(listOf(0,1,2),step,{ listOf("Projekt","Themen","KI-Anfrage")[it] },Iris,44.dp) { go(it) }
         AnimatedContent(step,Modifier.weight(1f).fillMaxWidth(),label="Baukasten",
             transitionSpec={ sideways(if(targetState>initialState)1 else -1,calm) }) { page->
             when(page) {
@@ -81,7 +81,7 @@ import androidx.compose.ui.unit.sp
     var open by rememberSaveable { mutableStateOf(ProjectField.entries.firstOrNull { it.get(project).isBlank() }?.takeIf { project.filled>0 }?.name ?: ProjectField.TITLE.name) }
     var asked by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().softScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-        Copy("Stichworte genügen. Bitte keine Namen und nichts Vertrauliches, denn der Text geht an die KI deiner Wahl.",size=13)
+        Copy("Stichworte reichen. Lass Namen und vertrauliche Angaben weg.",size=13)
         for(f in ProjectField.entries)key(f) {
             val text=f.get(project)
             val on=open==f.name
@@ -118,7 +118,7 @@ import androidx.compose.ui.unit.sp
     val all=remember(vm.mind,project) { vm.mind.talkTopics(project,System.currentTimeMillis()) }
     val shown=all.pick(setup.topics,setup.skip)
     Column(Modifier.fillMaxSize().softScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Copy("Dein Lernstand ergänzt den Prompt um Themen, die noch nicht gut laufen oder selten dran waren.",size=13)
+        Copy("Wähle, wie viele zusätzliche Themen du üben möchtest.",size=13)
         Choice("Themen") { Segments(TalkSetup.TOPICS,setup.topics,{ if(it==0)"Keine" else "$it" },Iris,40.dp) { tune(setup.copy(topics=it)) } }
         for(t in shown)key(t.module) {
             val tone=reasonTone(t.reason)
@@ -182,18 +182,18 @@ import androidx.compose.ui.unit.sp
                     }
                 }
             }
-            if(project.filled==0)Copy("Du hast noch nichts zum Projekt eingetragen. Die KI fragt dich dann zuerst danach.",Honey,13)
+            if(project.filled==0)Copy("Die KI fragt zuerst nach deinem Projekt.",Honey,13)
         }
-        Ghost("Prompt ansehen",G.EYE,tone,modifier=Modifier.testTag("kit-read"),note="${prompt.split(Regex("\\s+")).size} Wörter") { reading=true }
+        Ghost("Text ansehen",G.EYE,tone,modifier=Modifier.testTag("kit-read")) { reading=true }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
-            Action(if(copied)"Kopiert" else "Prompt kopieren",tint=tone,icon=if(copied)5 else 14,modifier=Modifier.weight(1f).testTag("kit-copy")) {
+            Action(if(copied)"Kopiert" else "Text kopieren",tint=tone,icon=if(copied)5 else 14,modifier=Modifier.weight(1f).testTag("kit-copy")) {
                 fx.cue(Cue.TAP)
                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Fachgespräch",prompt))
                 copied=true
             }
-            KeyButton(G.SHARE,"Prompt teilen",tone) {
+            KeyButton(G.SHARE,"Text teilen",tone) {
                 val send=Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,prompt)
-                runCatching { context.startActivity(Intent.createChooser(send,"Prompt teilen")) }
+                runCatching { context.startActivity(Intent.createChooser(send,"Text teilen")) }
             }
         }
     }

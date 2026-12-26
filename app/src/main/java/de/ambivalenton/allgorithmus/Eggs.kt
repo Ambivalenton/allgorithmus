@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
@@ -131,7 +130,7 @@ internal object Eggs {
 }
 
 private const val TAU=(2*PI).toFloat()
-private val Rim=Color(0xff1e1937)
+private val Rim=artInk
 private val Cream=Color(0xfffff6e2)
 
 // ---- On and around the planets ----------------------------------------------------------------
@@ -149,7 +148,8 @@ internal fun DrawScope.pennant(o:Offset,r:Float,t:Float) {
         quadraticTo(top.x+4*u,top.y+5*u+wave*.5f,top.x,top.y+6*u)
         close()
     }
-    drawPath(cloth,Color(0xffffd47a))
+    drawPath(cloth,enamel(artHoney,top,top+Offset(4*u,6*u)))
+    bead(top,1.22f*u,artHoney)
     drawPath(cloth,Rim.copy(.5f),style=Stroke(.6f*u))
 }
 
@@ -159,7 +159,7 @@ internal fun DrawScope.plaster(o:Offset,r:Float) {
     val h=r*.40f
     val at=o+Offset(-r*.30f,-r*.28f)
     rotate(-38f,at) {
-        drawRoundRect(Color(0xffe9b98d),at-Offset(w/2,h/2),Size(w,h),CornerRadius(h/2))
+        drawRoundRect(enamel(artPeach,at-Offset(0f,h/2),at+Offset(0f,h/2)),at-Offset(w/2,h/2),Size(w,h),CornerRadius(h/2))
         drawRoundRect(Rim.copy(.35f),at-Offset(w/2,h/2),Size(w,h),CornerRadius(h/2),style=Stroke(max(.6f,r*.05f)))
         drawRect(Color(0xfff7dcbd),at-Offset(h*.48f,h/2),Size(h*.96f,h))
         for(x in listOf(-.2f,.2f))for(y in listOf(-.2f,.2f))drawCircle(Color(0xffb98560),max(.4f,h*.07f),at+Offset(x*h,y*h))
@@ -178,7 +178,9 @@ internal fun DrawScope.nightcap(p:Offset,s:Float,alpha:Float) {
             quadraticTo(p.x+s*1.2f,p.y-s*1.15f,p.x+s*.92f,p.y-s*.42f)
             close()
         }
+        drawPath(cap,Rim.copy(.65f*alpha),style=Stroke(s*.16f,join=StrokeJoin.Round))
         drawPath(cap,cloth)
+        star(p+Offset(0f,-s*1.04f),s*.39f,artHoney.copy(alpha))
         drawLine(Cream.copy(alpha),Offset(p.x-s*.95f,p.y-s*.42f),Offset(p.x+s*.95f,p.y-s*.42f),s*.34f,StrokeCap.Round)
         drawCircle(Cream.copy(alpha),s*.27f,Offset(p.x+s*1.55f,p.y-s*.45f))
     }
@@ -195,15 +197,18 @@ internal fun DrawScope.duck(o:Offset,s:Float,t:Float) {
             cubicTo(p(.55f,-.20f).x,p(.55f,-.20f).y,p(-.35f,.10f).x,p(-.35f,.10f).y,p(-.95f,-.10f).x,p(-.95f,-.10f).y)
             close()
         }
-        val yellow=Color(0xffffd83d)
-        drawPath(body,yellow)
+        val yellow=Color(0xffffd962)
+        drawPath(body,enamel(yellow,p(0f,0f),p(.1f,.88f)))
         drawPath(body,Rim.copy(.45f),style=Stroke(s*.07f,join=StrokeJoin.Round))
         drawCircle(yellow,s*.46f,p(.34f,-.42f))
         drawCircle(Rim.copy(.45f),s*.46f,p(.34f,-.42f),style=Stroke(s*.07f))
         // The neck hides the line between head and body.
         drawCircle(yellow,s*.34f,p(.34f,-.14f))
         drawPath(Path().apply { moveTo(p(.72f,-.50f).x,p(.72f,-.50f).y);quadraticTo(p(1.18f,-.44f).x,p(1.18f,-.44f).y,p(1.12f,-.28f).x,p(1.12f,-.28f).y);quadraticTo(p(.90f,-.18f).x,p(.90f,-.18f).y,p(.72f,-.26f).x,p(.72f,-.26f).y);close() },Color(0xffff8b2c))
-        drawCircle(Rim,s*.075f,p(.46f,-.52f))
+        drawCircle(Rim,s*.102f,p(.46f,-.52f))
+        drawCircle(Cream,s*.032f,p(.43f,-.56f))
+        drawOval(artRose,p(.2f,-.4f),Size(.22f*s,.115f*s))
+        drawOval(artHoney,p(-.55f,-.02f),Size(s*.75f,s*.42f))
         drawArc(Color(0xffe8b400),20f,140f,false,p(-.55f,-.02f),Size(s*.75f,s*.42f),style=Stroke(s*.08f,cap=StrokeCap.Round))
         drawCircle(Color.White.copy(.7f),s*.09f,p(.18f,-.66f))
     }
@@ -260,11 +265,16 @@ internal fun DrawScope.satellites(count:Int,o:Offset,t:Float,front:Boolean) {
         val reach=(36f+7f*i)*u
         val p=o+Offset(cos(a)*reach,sin(a)*reach*.48f)
         rotate(24f*i-18f,p) {
-            for(side in listOf(-1f,1f))drawRect(Color(0xff5c8dff),p+Offset(if(side<0)-6.6f*u else 2.2f*u,-1.6f*u),Size(4.4f*u,3.2f*u))
+            for(side in listOf(-1f,1f)) {
+                val at=p+Offset(side*4.4f*u,0f)
+                drawRoundRect(Color(0xff527bda),at-Offset(2.2f*u,1.6f*u),Size(4.4f*u,3.2f*u),CornerRadius(.4f*u))
+                drawLine(artSky,at-Offset(0f,1.5f*u),at+Offset(0f,1.5f*u),.52f*u)
+            }
             drawLine(Cream,p-Offset(3*u,0f),p+Offset(3*u,0f),.9f*u)
             drawRoundRect(Color(0xffd9dfec),p-Offset(1.7f*u,2.3f*u),Size(3.4f*u,4.6f*u),CornerRadius(u))
+            bead(p,1.23f*u,artIris)
+            if(sin(t*3f+i)>.75f)bead(p-Offset(0f,3.2f*u),1.1f*u,artRose)
         }
-        if(sin(t*3f+i)>.75f)drawCircle(Color(0xffff6476),1.1f*u,p-Offset(0f,3.2f*u))
     }
 }
 
@@ -311,35 +321,46 @@ internal fun DrawScope.saucer(way:Float,t:Float) {
     }
     rotate(if(look>0f)4f*sin(t*3f) else 9f,p) {
         drawArc(Color(0xffa8e6ff).copy(.85f),180f,180f,true,p-Offset(7*u,9*u),Size(14*u,17*u))
-        drawCircle(Color(0xff7fe08a),3.1f*u,p-Offset(0f,3.6f*u))
+        drawArc(artMilk,197f,43f,false,p-Offset(6*u,8*u),Size(12*u,15*u),style=Stroke(.92f*u,cap=StrokeCap.Round))
+        drawCircle(artSea,3.4f*u,p-Offset(0f,3.6f*u))
         for(e in listOf(-1.2f,1.2f))drawCircle(Rim,.75f*u,p+Offset(e*u,-4f*u))
-        drawOval(Color(0xffaab4cc),p-Offset(15*u,3.4f*u),Size(30*u,8.4f*u))
-        drawOval(Color(0xff6f7a96),p-Offset(15*u,-.6f*u),Size(30*u,4.4f*u))
-        for(i in -2..2)drawCircle(if((t*4f).toInt().mod(5)==i+2)Color(0xffffe27a) else Color(0xff48506a),1.1f*u,p+Offset(i*5.2f*u,1f*u))
+        drawOval(Rim,p-Offset(15.7f*u,3.5f*u),Size(31.4f*u,9.3f*u))
+        drawOval(enamel(artIris,p-Offset(4*u,3*u),p+Offset(2*u,4*u)),p-Offset(15*u,3f*u),Size(30*u,8f*u))
+        drawOval(artLoft,p-Offset(14*u,-.35f*u),Size(28*u,4.2f*u))
+        for(i in -2..2)bead(p+Offset(i*5.2f*u,1.85f*u),1.1f*u,if((t*4f).toInt().mod(5)==i+2)artHoney else artSea)
     }
 }
 
 // ---- At the window of the rocket. Design units as in Rockets.kt, the window has its middle at (0,0). ----
 
-/** A string of lights around the window after a week without a gap. */
-internal fun DrawScope.garland(t:Float) {
-    val r=WINDOW+.9f
-    val path=Path()
-    val n=14
-    for(i in 0..n) {
-        val a=i*TAU/n
-        val p=Offset(sin(a),-cos(a))*r
-        if(i==0)path.moveTo(p.x,p.y) else { val m=a-TAU/n/2;val q=Offset(sin(m),-cos(m))*(r+1.2f);path.quadraticTo(q.x,q.y,p.x,p.y) }
+private val bulbs=listOf(artRose,artHoney,artSea,artSky)
+private const val lampCount=14
+private val lampCord=Path().apply {
+    for(i in 0..lampCount) {
+        val a=i*TAU/lampCount
+        val p=Offset(sin(a),-cos(a))*(WINDOW+.9f)
+        if(i==0)moveTo(p.x,p.y) else {
+            val m=a-TAU/lampCount/2
+            val q=Offset(sin(m),-cos(m))*(WINDOW+2.1f)
+            quadraticTo(q.x,q.y,p.x,p.y)
+        }
     }
-    drawPath(path,Color(0xff2c4a3c),style=Stroke(.28f,cap=StrokeCap.Round))
-    val bulbs=listOf(Color(0xffff6476),Color(0xffffd47a),Color(0xff6fe3a0),Color(0xff6cc8ff))
-    for(i in 0 until n) {
-        val a=(i+.5f)*TAU/n
-        val p=Offset(sin(a),-cos(a))*(r+.8f)
-        val lit=.6f+.4f*sin(t*2.2f+i*1.7f)
+}
+
+/** With a wreath already in place, the weekly lights sit in the metal rim, clear of the glass. */
+internal fun DrawScope.garland(t:Float,festive:Boolean) {
+    val r=if(festive)(GLASS+WINDOW)*.5f else WINDOW+1.24f
+    val bulb=if(festive).49f else .72f
+    if(festive)drawCircle(Rim.copy(.56f),r,Offset.Zero,style=Stroke(.25f))
+    else drawPath(lampCord,artLoft,style=Stroke(.26f,cap=StrokeCap.Round))
+    for(i in 0 until lampCount) {
+        val a=(i+.5f)*TAU/lampCount
+        val p=Offset(sin(a),-cos(a))*r
+        val lit=.6f+.4f*sin(t*1.8f+i*1.7f)
         val c=bulbs[i%bulbs.size]
-        drawCircle(c.copy(.30f*lit),1.5f,p)
-        drawCircle(lerp(c,Color.White,.35f*lit),.62f,p)
+        drawCircle(c.copy(.26f*lit),bulb*1.86f,p)
+        drawCircle(Rim,bulb*1.13f,p)
+        bead(p,bulb,lerp(c,Color.White,.45f*lit))
     }
 }
 
@@ -360,7 +381,8 @@ internal fun DrawScope.cobweb(t:Float) {
     val p=Offset(from.x+.3f*sin(t*.9f),from.y+2.2f+.5f*sin(t*.6f))
     drawLine(silk,from,p,.1f)
     for(side in listOf(-1f,1f))for(k in 0..2)drawLine(Color(0xff2a2438),p,p+Offset(side*(1.15f-.1f*k),-.55f+.55f*k),.14f,StrokeCap.Round)
-    drawCircle(Color(0xff3c3350),.68f,p)
+    drawCircle(artIris,.8f,p)
+    drawCircle(artLoft,.68f,p)
     for(e in listOf(-.24f,.24f))drawCircle(Color.White,.17f,p+Offset(e,.12f))
 }
 
@@ -369,7 +391,10 @@ internal fun DrawScope.mug(t:Float) {
     val p=Offset(-4.4f+.4f*sin(t*.6f),3.2f+.4f*sin(t*.9f+1f))
     rotate(14f*sin(t*.5f),p) {
         drawArc(Color(0xffff8b6b),-80f,160f,false,p+Offset(.5f,-.8f),Size(1.7f,1.7f),style=Stroke(.42f))
-        drawRoundRect(Color(0xffff8b6b),p-Offset(1.3f,1.3f),Size(2.6f,2.8f),CornerRadius(.5f))
+        drawRoundRect(Rim,p-Offset(1.44f,1.4f),Size(2.88f,3.04f),CornerRadius(.6f))
+        drawRoundRect(enamel(artPeach,p-Offset(1.3f,1f),p+Offset(1.3f,1.4f)),p-Offset(1.3f,1.3f),Size(2.6f,2.8f),CornerRadius(.5f))
+        star(p+Offset(0f,.2f),.92f,Cream)
+        drawOval(Cream,p-Offset(1.3f,1.73f),Size(2.6f,.96f))
         drawOval(Color(0xff5a3422),p-Offset(1.15f,1.6f),Size(2.3f,.7f))
         for(k in 0..1) {
             val x=p.x-.45f+.9f*k
@@ -396,7 +421,8 @@ internal fun DrawScope.mug(t:Float) {
                     cubicTo(p.x+side*s*.42f*open,p.y+s*.34f,p.x+side*s*.12f*open,p.y+s*.34f,p.x,p.y+s*.14f)
                     close()
                 }
-                drawPath(wing,Color(0xffd9c4a0))
+                drawPath(wing,Rim,style=Stroke(s*.06f))
+                drawPath(wing,enamel(artHoney,p-Offset(0f,s*.35f),p+Offset(0f,s*.34f)))
                 drawCircle(Color(0xff8a6a48),s*.06f,Offset(p.x+side*s*.28f*open,p.y-s*.10f))
                 drawLine(Color(0xffd9c4a0),Offset(p.x,p.y-s*.18f),Offset(p.x+side*s*.12f,p.y-s*.42f),s*.05f,StrokeCap.Round)
             }
@@ -418,7 +444,7 @@ internal const val ANSWER=42
             quadraticTo(s*.5f,s*.82f,s*.14f+sway,s*.90f)
             quadraticTo(s*.20f+sway,s*.5f,s*.16f,s*.12f);close()
         }
-        drawPath(cloth,Color(0xff7fd4ff))
+        drawPath(cloth,enamel(artSky,Offset(s*.3f,s*.12f),Offset(s*.55f,s*.9f)))
         for(y in listOf(.62f,.74f))drawLine(Color.White,Offset(s*.19f+sway,s*y),Offset(s*.81f+sway,s*y),s*.07f)
         drawLine(Cream,Offset(s*.06f,s*.12f),Offset(s*.94f,s*.12f),s*.09f,StrokeCap.Round)
     }
@@ -451,6 +477,7 @@ internal const val DIZZY=4
         val t=clock.value
         val s=size.minDimension
         rotate(9f*sin(t*2.4f)) {
+            drawRoundRect(artLoft,Offset(s*.08f,s*.08f),Size(s*.84f,s*.84f),CornerRadius(s*.2f))
             drawRoundRect(ink,Offset(s*.08f,s*.08f),Size(s*.84f,s*.84f),CornerRadius(s*.2f),style=Stroke(s*.09f))
             for((i,x) in listOf(.33f,.67f).withIndex()) {
                 val e=Offset(s*x,s*.42f)
@@ -458,7 +485,7 @@ internal const val DIZZY=4
                 val a=t*5f*(if(i==0)1f else -1f)
                 drawCircle(Rim,s*.07f,e+Offset(cos(a),sin(a))*(s*.07f))
             }
-            drawArc(ink,200f,140f,false,Offset(s*.36f,s*.66f),Size(s*.28f,s*.18f),style=Stroke(s*.07f,cap=StrokeCap.Round))
+            drawArc(artMilk,200f,140f,false,Offset(s*.36f,s*.66f),Size(s*.28f,s*.18f),style=Stroke(s*.07f,cap=StrokeCap.Round))
         }
     }
 }
@@ -494,9 +521,10 @@ internal fun DrawScope.snail(y:Float,t:Float) {
             drawCircle(Rim,.8f*u,Offset((k+1f)*u*s,-10.6f*u))
         }
         val shell=Offset(-1.4f*u,-5.6f*u)
-        drawCircle(Color(0xffc77dff),5.2f*u,shell)
-        drawArc(Color(0xff7a3fd1),0f,300f,false,shell-Offset(3.2f*u,3.2f*u),Size(6.4f*u,6.4f*u),style=Stroke(1.1f*u,cap=StrokeCap.Round))
-        drawCircle(Color(0xff7a3fd1),1.1f*u,shell)
+        drawCircle(Rim,5.75f*u,shell)
+        bead(shell,5.2f*u,artIris)
+        drawArc(Color(0xff6345ac),0f,300f,false,shell-Offset(3.2f*u,3.2f*u),Size(6.4f*u,6.4f*u),style=Stroke(1.1f*u,cap=StrokeCap.Round))
+        drawCircle(Color(0xff6345ac),1.1f*u,shell)
     }
 }
 
@@ -506,7 +534,7 @@ internal fun DrawScope.mortarboard() {
     withTransform({ translate(s*.13f,s*.03f);scale(.82f,.82f,Offset(s*.4f,s*.1f));rotate(-12f,Offset(s*.4f,s*.1f)) }) {
         drawArc(Color(0xff23263a),0f,180f,true,Offset(s*.20f,-s*.12f),Size(s*.42f,s*.40f))
         val top=Path().apply { moveTo(s*.41f,-s*.16f);lineTo(s*.82f,s*.04f);lineTo(s*.41f,s*.22f);lineTo(0f,s*.04f);close() }
-        drawPath(top,Color(0xff343950))
+        drawPath(top,enamel(artLoft,Offset(0f,-s*.44f),Offset(s*.2f,s*.2f)))
         drawPath(top,Cream.copy(.5f),style=Stroke(s*.02f))
         drawPath(Path().apply { moveTo(s*.41f,s*.03f);lineTo(s*.14f,s*.10f);lineTo(s*.13f,s*.32f) },Color(0xffffd47a),style=Stroke(s*.04f,cap=StrokeCap.Round,join=StrokeJoin.Round))
         drawCircle(Color(0xffffd47a),s*.05f,Offset(s*.13f,s*.35f))
@@ -516,7 +544,7 @@ internal fun DrawScope.mortarboard() {
 /** Four leaves on the last evening before an exam and on the day itself. */
 internal fun DrawScope.fourLeaves(t:Float) {
     val s=size.minDimension
-    val leaf=Color(0xff52c878)
+    val leaf=Color(0xff46c088)
     drawLine(Color(0xff2f8f52),center,Offset(s*.74f,s*.98f),s*.07f,StrokeCap.Round)
     rotate(6f*sin(t*1.2f)) {
         for(i in 0..3)rotate(45f+90f*i) {
@@ -542,7 +570,8 @@ internal fun DrawScope.umbrella(foot:Offset,s:Float) {
             for(i in 0..3) { val x=top.x+r-r*.5f*i;quadraticTo(x-r*.25f,top.y+r*.46f,x-r*.5f,top.y+r*.72f) }
             close()
         }
-        drawPath(hood,Color(0xffff6476))
+        drawPath(hood,Rim,style=Stroke(s*.055f,join=StrokeJoin.Round))
+        drawPath(hood,enamel(Color(0xffff708e),top,top+Offset(0f,r*.78f)))
         for(x in listOf(-.5f,0f,.5f))drawPath(Path().apply { moveTo(top.x,top.y+r*.01f);quadraticTo(top.x+r*x*.95f,top.y+r*.2f,top.x+r*x,top.y+r*.70f) },Color(0xffffb3bb),style=Stroke(s*.022f))
         drawLine(wood,top+Offset(0f,r*.02f),top-Offset(0f,r*.12f),s*.05f,StrokeCap.Round)
     }
@@ -557,7 +586,7 @@ internal fun lookedUp(query:String)=Concept.fold(query).let { q->Pilot.entries.f
     Row(Modifier.fillMaxWidth().padding(horizontal=18.dp).testTag("crew-entry"),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         Mascot(p,Modifier.size((44+20*rise.value).dp.coerceAtLeast(1.dp)),mood=if(open)Mood.DELIGHT else Mood.CALM)
         Column(Modifier.weight(1f)) {
-            Title(p.title,20,pilotTint[p.ordinal].let { if(Night.luminance()>.5f)lerp(it,Color.Black,.5f) else it })
+            Title(p.title,20,p.labelTint)
             Copy(if(open)"${p.species}. Steht in keinem Lehrbuch, hilft aber beim Lernen." else "${p.species}. Woher kennst du den Namen?",Milk,14)
         }
     }

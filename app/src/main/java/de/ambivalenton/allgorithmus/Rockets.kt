@@ -44,7 +44,7 @@ private class Hull(
     val foot:Float
 )
 
-private val ink=Color(0xff1e1937)
+private val ink=artInk
 private val honeyPaint=Color(0xffe7b24a)
 private val skyPaint=Color(0xff6fb3e0)
 private val rosePaint=Color(0xffef8a93)
@@ -55,26 +55,26 @@ private fun pts(vararg v:Float)=v.toList().chunked(2).map { Offset(it[1],it[0]) 
 private val looks=listOf(
     // Luna, the space cat: a round bullet with ears on the nose, whiskers beside the window and a paw on the hull.
     Hull(pts(-50f,0f,-46f,4.5f,-38f,9.5f,-28f,14f,-16f,17.5f,-4f,19f,14f,19f,30f,18f,40f,14.5f,44f,12f),
-        Color(0xffb7b1cc),Color(0xff8d78e0),Color(0xff7663cf),Color(0xffd9d2f0),Color(0xffc7b5ff),listOf(-24f,13f,31f),53f),
+        Color(0xffc7bee2),Color(0xff8d78e0),Color(0xff7663cf),Color(0xffd9d2f0),artIris,listOf(-24f,13f,31f),53f),
     // Bit, the clock robot: a blunt can with an antenna, a square bezel, rows of rivets and blinking lights.
     Hull(pts(-41f,0f,-40.5f,7f,-37f,11.5f,-30f,15.5f,-22f,18.5f,-10f,19.5f,30f,19.5f,40f,18f,44f,15f),
-        Color(0xffa7b2bc),Color(0xff3fb8a0),Color(0xff2f9a86),Color(0xffc4ccd3),Color(0xff87f1d2),listOf(-22f,-17f,17f,29f,36f),51f),
+        Color(0xffafccc9),Color(0xff3fb8a0),Color(0xff2f9a86),Color(0xffc4ccd3),artSea,listOf(-22f,-17f,17f,29f,36f),51f),
     // Vega, the star ray: a slender needle with wide ray wings, chevrons on the nose and a star on the hull.
     Hull(pts(-57f,0f,-48f,3f,-36f,7.5f,-22f,12.5f,-8f,15.5f,10f,16f,28f,15f,40f,12f,44f,10.5f),
-        Color(0xffe4dacb),honeyPaint,Color(0xffe0895b),Color(0xfff0c75e),Color(0xffffdc86),listOf(-14f,24f),56f),
+        Color(0xffe4dacb),honeyPaint,Color(0xffe0895b),Color(0xfff0c75e),artHoney,listOf(-14f,24f),56f),
     // Nova, the owl: an egg that is widest high up, feather tufts, a frame like reading glasses and scalloped plumage.
     Hull(pts(-46f,0f,-43f,6f,-36f,12.5f,-26f,17.5f,-12f,20.5f,2f,21f,18f,19f,32f,15.5f,42f,12f,45f,11f),
-        Color(0xff8fb2d4),Color(0xff4f7fb8),honeyPaint,Color(0xfff0c75e),Color(0xff94ceff),listOf(-28f,12f),52f),
+        Color(0xff8fb2d4),Color(0xff4f7fb8),honeyPaint,Color(0xfff0c75e),artSky,listOf(-28f,12f),52f),
     // Kernel, the tardigrade in a protective suit: a ribbed body in segments that stands on four stubby legs.
     Hull(pts(-46f,0f,-42f,6f,-34f,11.5f,-26f,15.5f,-21f,16.6f,-17f,15.6f,-12f,18.5f,-2f,19.5f,10f,19.5f,15f,18.6f,
         18f,19.8f,24f,20f,28f,19f,31f,20f,37f,19.5f,42f,16f,45f,14f),
-        Color(0xffd27c88),Color(0xfff1e4d4),Color(0xffa95563),Color(0xff5a3a48),Color(0xffffacb0),listOf(-30f,22f),54f),
+        Color(0xffde949f),Color(0xffffecd9),Color(0xffa95563),Color(0xff5a3a48),artRose,listOf(-30f,22f),54f),
     // Pixel, the chameleon: a crest on the nose, a band of pixels, scales on the hull and a curled tail fin.
     Hull(pts(-50f,0f,-45f,5f,-36f,10.5f,-24f,15f,-10f,18f,6f,18.5f,26f,18f,38f,15f,44f,12.5f),
-        Color(0xff8fcc5e),Color(0xff4f9a3a),Color(0xff4f9a3a),Color(0xffc8d0c0),Color(0xffb9ec85),listOf(-20f,26f),55f),
+        Color(0xff9dd67b),Color(0xff4f9a3a),Color(0xff4f9a3a),Color(0xffc8d0c0),artLime,listOf(-20f,26f),55f),
     // Otta, the otter with a coin: a chubby barrel with paddle fins, a stripe of waves and a coin emblem.
     Hull(pts(-40f,0f,-38f,7f,-33f,13f,-25f,18f,-14f,21.5f,0f,22.5f,16f,22.5f,28f,21f,37f,17.5f,42f,14f,44f,12f),
-        Color(0xffd39a6c),skyPaint,Color(0xff8a5a3c),Color(0xffe3b45a),Color(0xffffaf82),listOf(-24f,24f,34f),52f)
+        Color(0xffe6ae87),skyPaint,Color(0xff8a5a3c),Color(0xffe3b45a),artPeach,listOf(-24f,24f,34f),52f)
 )
 
 /** Half the width of the hull at height [y], straight between the points of the outline. */
@@ -130,15 +130,21 @@ internal fun DrawScope.ship(p:Pilot,t:Float,detail:Boolean,thrust:Float=0f,cabin
     val hull=hulls[p.ordinal]
     drawPath(hull,metal)
     clipPath(hull) {
-        markings(p,look,metal,t,detail)
         if(detail) {
+            markings(p,look,t)
             seams(look,metal)
-            wear(p,look,metal)
+            wear(p,look)
+        } else {
+            // At map scale individual rivets and scales become noise. Read the paint and silhouette first.
+            drawPath(look.band(-33f,-23f),look.paint)
+            drawPath(look.band(17f,26f),look.trim)
+            drawPath(look.band(17f,19f),look.light)
         }
         light(look,detail,t)
         if(detail)drawPath(brushing[p.ordinal],Color.White.copy(.115f),style=Stroke(.045f))
     }
-    drawPath(hull,metal.dim(.55f).copy(if(detail).5f else .35f),style=Stroke(if(detail).22f else .6f))
+    drawPath(hull,ink.copy(if(detail).46f else .78f),style=Stroke(if(detail).28f else 1.7f))
+    if(detail)insignia(p,Offset(0f,if(p==Pilot.OTTA)24f else 20.4f),4.6f)
     fins(p,look,metal,detail,false)
     crown(p,look,metal,t,detail)
     window(p,look,t,detail,cabin)
@@ -146,12 +152,18 @@ internal fun DrawScope.ship(p:Pilot,t:Float,detail:Boolean,thrust:Float=0f,cabin
 
 /** The flame of the engine, flickering. */
 private fun DrawScope.flame(thrust:Float,t:Float) {
-    val len=(7f+2.5f*sin(t*23f)+1.5f*sin(t*37f))*thrust*10.5f
-    val path=Path().apply { moveTo(-8f,49f);quadraticTo(0f,49f+len*1.9f,8f,49f);close() }
+    val len=(65f+9f*sin(t*16f)+5f*sin(t*25f))*thrust
+    val tip=1.6f*sin(t*9f)*thrust
+    fun plume(w:Float,h:Float)=shape {
+        moveTo(-w,49f)
+        cubicTo(-w*1.2f,49f+h*.26f,tip-w*.28f,49f+h*.68f,tip,49f+h)
+        cubicTo(tip+w*.28f,49f+h*.68f,w*1.2f,49f+h*.26f,w,49f)
+        close()
+    }
     // Hotter is bluer: a run of quick right answers heats the engine up.
     val heat=if(Eggs.signs.swift)listOf(Color(0xffe4fbff),Color(0xff5cc8ff),Color(0xff6a5cff).copy(0f)) else listOf(Color(0xffffe7a8),Color(0xffffb15c),Color(0xffff6476).copy(0f))
-    drawPath(path,Brush.verticalGradient(heat,48f,49f+len*1.5f))
-    drawPath(Path().apply { moveTo(-4f,49f);quadraticTo(0f,49f+len*.9f,4f,49f);close() },Color.White.copy(.55f))
+    drawPath(plume(8.8f,len),Brush.verticalGradient(heat,48f,49f+len))
+    drawPath(plume(4.3f,len*.58f),Color.White.copy(.72f))
 }
 
 private fun DrawScope.nozzle(look:Hull) {
@@ -165,10 +177,9 @@ private fun DrawScope.nozzle(look:Hull) {
 /** Fills a fin with light from the upper left and a darker edge. */
 private fun DrawScope.fin(path:Path,color:Color,detail:Boolean) {
     val b=path.getBounds()
-    drawPath(path,Brush.linearGradient(0f to color.lit(.52f),.2f to color,.39f to color.lit(.32f),
-        .47f to color,.72f to color.dim(.38f),.92f to color,.99f to color.dim(.28f),start=b.topLeft,end=b.bottomRight))
-    if(detail)drawPath(path,color.lit(.68f).copy(.54f),style=Stroke(.46f))
-    drawPath(path,color.dim(.55f).copy(.6f),style=Stroke(if(detail).25f else .6f))
+    drawPath(path,ink.copy(.72f),style=Stroke(if(detail).9f else 2f))
+    drawPath(path,enamel(color,b.topLeft,b.bottomRight))
+    if(detail)drawPath(path,color.lit(.68f).copy(.54f),style=Stroke(.31f))
 }
 
 private fun mirrored(path:Path)=Path().apply { addPath(path) }.also { it.transform(androidx.compose.ui.graphics.Matrix().apply { scale(-1f,1f) }) }
@@ -242,7 +253,7 @@ private fun Hull.onHull(a:Float,y:Float,bow:Float=1.2f):Offset {
 }
 
 /** Paint, decals and emblems of each rocket, before the light falls on them. */
-private fun DrawScope.markings(p:Pilot,look:Hull,metal:Color,t:Float,detail:Boolean) {
+private fun DrawScope.markings(p:Pilot,look:Hull,t:Float) {
     when(p) {
         Pilot.LUNA->{
             drawPath(look.band(-27f,-22f),look.paint)
@@ -252,13 +263,7 @@ private fun DrawScope.markings(p:Pilot,look:Hull,metal:Color,t:Float,detail:Bool
                 val from=Offset(s*11.2f,dy)
                 val to=Offset(s*look.halfAt(dy)*.97f,dy+(k-1)*2.2f)
                 drawPath(shape { moveTo(from.x,from.y);quadraticTo((from.x+to.x)/2,(from.y+to.y)/2-.9f,to.x,to.y) },
-                    ink.copy(.7f),style=Stroke(.55f,cap=StrokeCap.Round))
-            }
-            // A paw print below the window.
-            translate(0f,20f) {
-                drawOval(look.paint,Offset(-3.2f,-1.2f),Size(6.4f,5f))
-                for((x,y) in listOf(-3.6f to -3.2f,-1.3f to -4.6f,1.3f to -4.6f,3.6f to -3.2f))drawCircle(look.paint,1.15f,Offset(x,y))
-                drawOval(Color(0xffffacb0),Offset(-1.6f,.1f),Size(3.2f,2.2f))
+                    look.trim.copy(.68f),style=Stroke(.38f,cap=StrokeCap.Round))
             }
         }
         Pilot.BIT->{
@@ -267,15 +272,15 @@ private fun DrawScope.markings(p:Pilot,look:Hull,metal:Color,t:Float,detail:Bool
             drawRoundRect(look.paint.dim(.15f),Offset(-13.8f,-13.8f),Size(27.6f,27.6f),androidx.compose.ui.geometry.CornerRadius(3.4f))
             drawRoundRect(look.metal.lit(.1f),Offset(-12.8f,-12.8f),Size(25.6f,25.6f),androidx.compose.ui.geometry.CornerRadius(2.8f))
             for(x in listOf(-11f,11f))for(y in listOf(-11f,11f))screw(Offset(x,y),.85f,look.metal)
-            drawRoundRect(ink,Offset(-8.5f,19.5f),Size(17f,4f),androidx.compose.ui.geometry.CornerRadius(1.5f))
+            for(x in listOf(-14f,6f))drawRoundRect(ink,Offset(x,19.5f),Size(8f,4f),androidx.compose.ui.geometry.CornerRadius(1.5f))
             val leds=listOf(seaPaint,honeyPaint,rosePaint,skyPaint)
             for(k in 0 until 4) {
                 val on=((t*2.2f+k*.7f)%2f)<1.2f
                 val c=leds[k]
-                drawCircle(if(on)c else c.dim(.6f),1.05f,Offset(-5.4f+k*3.6f,21.5f))
-                if(on && detail)drawCircle(c.copy(.25f),1.9f,Offset(-5.4f+k*3.6f,21.5f))
+                val at=Offset((if(k<2)-11.8f else 7.8f)+(k%2)*3.6f,21.5f)
+                bead(at,1.14f,if(on)c else c.dim(.6f),if(on).9f else .24f)
             }
-            if(detail)for(y in listOf(-33f,-27f,27f,33f))for(k in -5..5)rivet(look.onHull(k*.27f,y),.36f*cos(k*.27f),look.metal)
+            for(y in listOf(-33f,-27f,27f,33f))for(k in -5..5)rivet(look.onHull(k*.27f,y),.36f*cos(k*.27f),look.metal)
         }
         Pilot.VEGA->{
             // Three chevrons point down the nose; a slim pinstripe runs along each flank; a star below the window.
@@ -286,8 +291,6 @@ private fun DrawScope.markings(p:Pilot,look:Hull,metal:Color,t:Float,detail:Bool
                     if(k==1)look.trim else look.paint)
             }
             for(s in listOf(-1f,1f))drawLine(look.trim,Offset(s*11.4f,-12f),Offset(s*10.6f,40f),.9f)
-            star(Offset(0f,19f),6.2f,look.paint)
-            star(Offset(0f,19f),2.8f,Color(0xfff5f2ff))
         }
         Pilot.NOVA->{
             // Rows of scallops like plumage below the window and a honey beak on the nose.
@@ -309,7 +312,7 @@ private fun DrawScope.markings(p:Pilot,look:Hull,metal:Color,t:Float,detail:Bool
         Pilot.KERNEL->{
             // Pale rubber gaskets between the segments, vents and a pressure valve: a suit, not a can.
             for((a,b) in listOf(-19.5f to -15.8f,15.4f to 18.4f,27.8f to 30.6f,41f to 44f))drawPath(look.band(a,b),look.paint)
-            if(detail)for((a,b) in listOf(-19.5f to -15.8f,15.4f to 18.4f,27.8f to 30.6f))for(k in -6..6) {
+            for((a,b) in listOf(-19.5f to -15.8f,15.4f to 18.4f,27.8f to 30.6f))for(k in -6..6) {
                 val c=look.onHull(k*.22f,(a+b)/2)
                 drawLine(look.paint.dim(.25f),c-Offset(0f,1.2f),c+Offset(0f,1.2f),.22f*cos(k*.22f))
             }
@@ -331,8 +334,8 @@ private fun DrawScope.markings(p:Pilot,look:Hull,metal:Color,t:Float,detail:Bool
             }
             for((k,c) in listOf(skyPaint,honeyPaint,rosePaint).withIndex())drawCircle(c,1.5f,Offset(-4f+k*4f,-15.5f))
             // Fine scales over the whole hull.
-            if(detail)for(row in 0 until 34) {
-                val y=-36f+row*2.1f
+            for(row in 0 until 26) {
+                val y=-36f+row*2.75f
                 val hw=look.halfAt(y)
                 if(hw<2f)continue
                 for(k in -7..7) {
@@ -340,7 +343,7 @@ private fun DrawScope.markings(p:Pilot,look:Hull,metal:Color,t:Float,detail:Bool
                     if(a>1.45f)continue
                     val c=Offset(hw*sin(a),y)
                     if(c.getDistance()<WINDOW+.6f || (y>14f && y<21.5f))continue
-                    drawCircle(look.paint.copy(.28f),.42f*cos(a),c)
+                    drawCircle(look.paint.copy(.19f),.42f*cos(a),c)
                 }
             }
         }
@@ -358,11 +361,6 @@ private fun DrawScope.markings(p:Pilot,look:Hull,metal:Color,t:Float,detail:Bool
             }
             drawPath(waves,look.paint)
             drawPath(look.band(-27f,-24.5f,1f),look.ring)
-            translate(0f,28f) {
-                drawCircle(look.ring,5.2f,Offset.Zero)
-                drawCircle(look.ring.dim(.35f),4.3f,Offset.Zero,style=Stroke(.7f))
-                star(Offset.Zero,2.6f,Color(0xfff5f2ff))
-            }
         }
     }
 }
@@ -404,9 +402,9 @@ private fun DrawScope.seams(look:Hull,metal:Color) {
 }
 
 /** Scratches, chipped paint, dents and soot: a ship that has flown a lot. */
-private fun DrawScope.wear(p:Pilot,look:Hull,metal:Color) {
+private fun DrawScope.wear(p:Pilot,look:Hull) {
     val rnd=Random(p.ordinal*97+5)
-    repeat(30) {
+    repeat(10) {
         val y=-30f+rnd.nextFloat()*66f
         val hw=look.halfAt(y)
         if(hw<3f)return@repeat
@@ -420,12 +418,12 @@ private fun DrawScope.wear(p:Pilot,look:Hull,metal:Color) {
         for(k in 0 until lines) {
             val o=Offset(-d.y,d.x)*(k*.09f)
             val path=shape { moveTo(from.x+o.x,from.y+o.y);quadraticTo(from.x+d.x/2+bend.x+o.x,from.y+d.y/2+bend.y+o.y,from.x+d.x+o.x,from.y+d.y+o.y) }
-            translate(.07f,.09f) { drawPath(path,Color.Black.copy(.22f),style=Stroke(.07f,cap=StrokeCap.Round)) }
-            drawPath(path,Color.White.copy(.2f+.16f*rnd.nextFloat()),style=Stroke(.08f+.06f*rnd.nextFloat(),cap=StrokeCap.Round))
+            translate(.07f,.09f) { drawPath(path,ink.copy(.14f),style=Stroke(.07f,cap=StrokeCap.Round)) }
+            drawPath(path,Color.White.copy(.1f+.10f*rnd.nextFloat()),style=Stroke(.08f+.06f*rnd.nextFloat(),cap=StrokeCap.Round))
         }
     }
     // Chipped paint shows the bare metal underneath.
-    repeat(7) {
+    repeat(3) {
         val y=-26f+rnd.nextFloat()*60f
         val hw=look.halfAt(y)
         if(hw<3f)return@repeat
@@ -443,8 +441,8 @@ private fun DrawScope.wear(p:Pilot,look:Hull,metal:Color) {
         drawPath(chip,Color(0xffc9ccd6))
         drawPath(chip,Color.Black.copy(.3f),style=Stroke(.08f))
     }
-    // Soft dents.
-    repeat(3) {
+    // A single, shallow dent.
+    run {
         val c=Offset((rnd.nextFloat()*2f-1f)*10f,-20f+rnd.nextFloat()*50f)
         val r=1.4f+rnd.nextFloat()*1.6f
         drawCircle(Brush.radialGradient(listOf(Color.Black.copy(.16f),Color.Transparent),c+Offset(.3f,.4f),r),r,c+Offset(.3f,.4f))
@@ -492,11 +490,10 @@ private fun DrawScope.light(look:Hull,detail:Boolean,t:Float) {
     val navy=Color(0xff11132c)
     val sky=Color(0xffc7e9ff)
     val chrome=Brush.horizontalGradient(
-        0f to navy.copy(.67f),.045f to sky.copy(.45f),.098f to navy.copy(.4f),
-        .17f to navy.copy(.19f),(.235f+drift) to sky.copy(.36f),(.264f+drift) to Color.White.copy(.67f),
-        (.31f+drift) to Color.White.copy(.23f),.45f to Color.Transparent,.6f to navy.copy(.21f),
-        .76f to navy.copy(.49f),.83f to navy.copy(.32f),.88f to look.light.copy(.29f),
-        .939f to Color.White.copy(.4f),1f to navy.copy(.62f),startX=-w,endX=w)
+        0f to navy.copy(.64f),.075f to navy.copy(.28f),.15f to sky.copy(.2f),
+        (.27f+drift) to Color.White.copy(.46f),.45f to Color.Transparent,
+        .73f to navy.copy(.38f),.88f to navy.copy(.52f),.96f to look.light.copy(.38f),
+        1f to navy.copy(.61f),startX=-w,endX=w)
     drawRect(chrome,Offset(-w-1f,-60f),Size(2*w+2f,110f))
     if(detail) {
         val (edge,bank,slit,rim)=reflections.getValue(look)
@@ -549,10 +546,19 @@ private fun DrawScope.crown(p:Pilot,look:Hull,metal:Color,t:Float,detail:Boolean
     }
 }
 
+private val portGlass=Path().apply { addOval(Rect(Offset.Zero,GLASS)) }
+
 /** The window: a bevelled metal ring with bolts, the cabin behind the glass and reflections on it. */
 private fun DrawScope.window(p:Pilot,look:Hull,t:Float,detail:Boolean,cabin:(DrawScope.()->Unit)?) {
-    val ring=look.ring
-    if(detail)drawCircle(Brush.radialGradient(listOf(Color.Black.copy(.45f),Color.Transparent),Offset(.6f,1f),WINDOW+2.4f),WINDOW+2.4f,Offset(.6f,1f))
+    val ring=lerp(look.ring,look.light,.22f)
+    if(!detail) {
+        drawCircle(ink,WINDOW+1.6f,Offset.Zero)
+        drawCircle(look.light,WINDOW,Offset.Zero)
+        drawCircle(artLoft,GLASS,Offset.Zero)
+        drawCircle(artMilk,2.7f,Offset(-2.6f,-2.6f))
+        return
+    }
+    drawCircle(Brush.radialGradient(listOf(Color.Black.copy(.45f),Color.Transparent),Offset(.6f,1f),WINDOW+2.4f),WINDOW+2.4f,Offset(.6f,1f))
     if(p==Pilot.NOVA) {
         // Reading glasses: a second, finer frame and temples reaching round the hull.
         drawCircle(ring.dim(.15f),WINDOW+1.6f,Offset.Zero,style=Stroke(.8f))
@@ -562,76 +568,67 @@ private fun DrawScope.window(p:Pilot,look:Hull,t:Float,detail:Boolean,cabin:(Dra
     drawCircle(Brush.linearGradient(listOf(ring.lit(.55f),ring,ring.dim(.5f)),Offset(-WINDOW,-WINDOW),Offset(WINDOW,WINDOW)),WINDOW,Offset.Zero)
     drawCircle(Brush.linearGradient(listOf(ring.dim(.45f),ring.lit(.4f)),Offset(-WINDOW,-WINDOW),Offset(WINDOW,WINDOW)),WINDOW-.8f,Offset.Zero)
     drawCircle(Brush.linearGradient(listOf(ring.lit(.25f),ring.dim(.18f)),Offset(-WINDOW,-WINDOW),Offset(WINDOW,WINDOW)),WINDOW-1.3f,Offset.Zero)
-    if(detail) {
-        // Machined bevels: narrow specular peaks, opposite dark returns and a recessed rubber seal.
-        val polish=Brush.sweepGradient(0f to ring.dim(.3f),.085f to ring.lit(.73f),.16f to ring.dim(.12f),
-            .26f to ring.dim(.63f),.4f to ring.lit(.45f),.5f to ring.dim(.36f),.59f to ring.lit(.76f),
-            .635f to Color.White,.68f to ring.lit(.25f),.78f to ring.dim(.42f),.93f to ring.lit(.52f),
-            1f to ring.dim(.3f),center=Offset.Zero)
-        rotate(4f*sin(t*.47f),Offset.Zero) {
-            drawCircle(polish,WINDOW-.41f,Offset.Zero,style=Stroke(.82f))
-            drawCircle(polish,WINDOW-1.52f,Offset.Zero,style=Stroke(.32f))
-        }
-        drawCircle(ring.lit(.72f).copy(.78f),WINDOW-.82f,Offset.Zero,style=Stroke(.062f))
-        drawCircle(ink.copy(.52f),WINDOW-.96f,Offset.Zero,style=Stroke(.095f))
-        val mid=(WINDOW+GLASS)/2f+.05f
-        when(p) {
-            Pilot.OTTA->for(k in 0 until 48) {
-                // The reeded edge of a coin.
-                val a=k*2*PI.toFloat()/48
-                val d=Offset(cos(a),sin(a))
-                drawLine(ring.dim(.45f).copy(.7f),d*(WINDOW-.15f),d*(WINDOW-.75f),.14f)
-            }
-            Pilot.KERNEL->for(k in 0 until 10) {
-                val a=k*2*PI.toFloat()/10+.3f
-                val c=Offset(cos(a),sin(a))*mid
-                rivet(c,.5f,Color(0xffb5aab0))
-            }
-            Pilot.PIXEL->for(k in 0 until 8) {
-                val a=k*2*PI.toFloat()/8+PI.toFloat()/8
-                val c=Offset(cos(a),sin(a))*mid
-                drawRect(Color.Black.copy(.35f),c-Offset(.45f,.38f),Size(1f,1f))
-                drawRect(Brush.linearGradient(listOf(Color(0xffeef2ea),Color(0xff8e968a)),c-Offset(.5f,.5f),c+Offset(.5f,.5f)),c-Offset(.5f,.5f),Size(.95f,.95f))
-            }
-            Pilot.LUNA->for(k in 0 until 8) {
-                val a=k*2*PI.toFloat()/8
-                rivet(Offset(cos(a),sin(a))*mid,.42f,ring)
-            }
-            Pilot.VEGA->drawCircle(look.trim.copy(.7f),WINDOW-1.05f,Offset.Zero,style=Stroke(.2f))
-            else->Unit
-        }
+    // Machined bevels: narrow specular peaks, opposite dark returns and a recessed rubber seal.
+    val polish=Brush.sweepGradient(0f to ring.dim(.3f),.085f to ring.lit(.73f),.16f to ring.dim(.12f),
+        .26f to ring.dim(.63f),.4f to ring.lit(.45f),.5f to ring.dim(.36f),.59f to ring.lit(.76f),
+        .635f to Color.White,.68f to ring.lit(.25f),.78f to ring.dim(.42f),.93f to ring.lit(.52f),
+        1f to ring.dim(.3f),center=Offset.Zero)
+    rotate(4f*sin(t*.47f),Offset.Zero) {
+        drawCircle(polish,WINDOW-.41f,Offset.Zero,style=Stroke(.82f))
+        drawCircle(polish,WINDOW-1.52f,Offset.Zero,style=Stroke(.32f))
     }
-    val glass=Path().apply { addOval(Rect(Offset.Zero,GLASS)) }
-    clipPath(glass) {
-        if(detail) {
-            drawCircle(Brush.radialGradient(listOf(lerp(look.light,Color(0xff141a33),.72f),Color(0xff0b0f20)),Offset(0f,-3.5f),GLASS*1.25f),GLASS,Offset.Zero)
-            // The cabin: a light along the ceiling, a seat behind the pilot and a few small lamps.
-            drawArc(look.light.copy(.42f),236f,68f,false,Offset(-7.1f,-7.1f),Size(14.2f,14.2f),style=Stroke(.7f,cap=StrokeCap.Round))
-            drawRoundRect(lerp(look.metal,Color.Black,.72f),Offset(-6.4f,-1.4f),Size(12.8f,12f),androidx.compose.ui.geometry.CornerRadius(3f))
-            for((k,c) in listOf(seaPaint,honeyPaint,rosePaint).withIndex()) {
-                val on=((t*1.3f+k*.9f)%3f)<2f
-                drawCircle(if(on)c else c.dim(.6f),.32f,Offset(-6.2f+k*.95f,4.6f+k*.15f))
-            }
-        } else {
-            drawCircle(Brush.radialGradient(listOf(look.light.lit(.2f),Color(0xff3a7bd0)),Offset(-2f,-2f),GLASS*1.3f),GLASS,Offset.Zero)
+    drawCircle(ring.lit(.72f).copy(.78f),WINDOW-.82f,Offset.Zero,style=Stroke(.062f))
+    drawCircle(ink.copy(.52f),WINDOW-.96f,Offset.Zero,style=Stroke(.095f))
+    val mid=(WINDOW+GLASS)/2f+.05f
+    when(p) {
+        Pilot.OTTA->for(k in 0 until 48) {
+            // The reeded edge of a coin.
+            val a=k*2*PI.toFloat()/48
+            val d=Offset(cos(a),sin(a))
+            drawLine(ring.dim(.45f).copy(.7f),d*(WINDOW-.15f),d*(WINDOW-.75f),.14f)
+        }
+        Pilot.KERNEL->for(k in 0 until 10) {
+            val a=k*2*PI.toFloat()/10+.3f
+            val c=Offset(cos(a),sin(a))*mid
+            rivet(c,.5f,Color(0xffb5aab0))
+        }
+        Pilot.PIXEL->for(k in 0 until 8) {
+            val a=k*2*PI.toFloat()/8+PI.toFloat()/8
+            val c=Offset(cos(a),sin(a))*mid
+            drawRect(Color.Black.copy(.35f),c-Offset(.45f,.38f),Size(1f,1f))
+            drawRect(Brush.linearGradient(listOf(Color(0xffeef2ea),Color(0xff8e968a)),c-Offset(.5f,.5f),c+Offset(.5f,.5f)),c-Offset(.5f,.5f),Size(.95f,.95f))
+        }
+        Pilot.LUNA->for(k in 0 until 8) {
+            val a=k*2*PI.toFloat()/8
+            rivet(Offset(cos(a),sin(a))*mid,.42f,ring)
+        }
+        Pilot.VEGA->drawCircle(look.trim.copy(.7f),WINDOW-1.05f,Offset.Zero,style=Stroke(.2f))
+        else->Unit
+    }
+    clipPath(portGlass) {
+        drawCircle(Brush.radialGradient(listOf(lerp(look.light,Color(0xff141a33),.72f),Color(0xff0b0f20)),Offset(0f,-3.5f),GLASS*1.25f),GLASS,Offset.Zero)
+        // The cabin: a light along the ceiling, a seat behind the pilot and a few small lamps.
+        drawArc(look.light.copy(.42f),236f,68f,false,Offset(-7.1f,-7.1f),Size(14.2f,14.2f),style=Stroke(.7f,cap=StrokeCap.Round))
+        drawRoundRect(lerp(look.metal,Color.Black,.72f),Offset(-6.4f,-1.4f),Size(12.8f,12f),androidx.compose.ui.geometry.CornerRadius(3f))
+        for((k,c) in listOf(seaPaint,honeyPaint,rosePaint).withIndex()) {
+            val on=((t*1.3f+k*.9f)%3f)<2f
+            drawCircle(if(on)c else c.dim(.6f),.32f,Offset(-6.2f+k*.95f,4.6f+k*.15f))
         }
         cabin?.invoke(this)
-        if(detail) {
-            drawCircle(Brush.radialGradient(0f to Color.Transparent,.62f to Color.Transparent,1f to Color.Black.copy(.5f),center=Offset.Zero,radius=GLASS),GLASS,Offset.Zero)
-            drawCircle(look.light.copy(.05f),GLASS,Offset.Zero)
-            // A curved band of reflected sky and a few highlights on the glass.
-            drawPath(shape {
-                moveTo(-6.9f,-2.2f);quadraticTo(-6.2f,-6.6f,-1.6f,-7.4f);quadraticTo(-4.6f,-5.2f,-5.2f,-1.4f);close()
-            },Color.White.copy(.26f))
-            val shift=sin(t*.55f)*4f
-            drawArc(look.light.lit(.45f).copy(.45f),14f+shift,49f,false,Offset(-7.3f,-7.3f),Size(14.6f,14.6f),style=Stroke(.24f,cap=StrokeCap.Round))
-            drawArc(Color.White.copy(.72f),205f+shift,31f,false,Offset(-7.55f,-7.55f),Size(15.1f,15.1f),style=Stroke(.13f,cap=StrokeCap.Round))
-            drawArc(Color.White.copy(.28f),30f+shift,16f,false,Offset(-6.85f,-6.85f),Size(13.7f,13.7f),style=Stroke(.15f,cap=StrokeCap.Round))
-            drawCircle(Color.White.copy(.75f),.42f,Offset(-3.2f,-5.6f))
-            drawCircle(Color.White.copy(.4f),.22f,Offset(-1.9f,-6.2f))
-        } else drawCircle(Color.White.copy(.6f),2.2f,Offset(-2.6f,-2.6f))
+        drawCircle(Brush.radialGradient(0f to Color.Transparent,.62f to Color.Transparent,1f to Color.Black.copy(.5f),center=Offset.Zero,radius=GLASS),GLASS,Offset.Zero)
+        drawCircle(look.light.copy(.05f),GLASS,Offset.Zero)
+        // A curved band of reflected sky and a few highlights on the glass.
+        drawPath(shape {
+            moveTo(-6.9f,-2.2f);quadraticTo(-6.2f,-6.6f,-1.6f,-7.4f);quadraticTo(-4.6f,-5.2f,-5.2f,-1.4f);close()
+        },Color.White.copy(.26f))
+        val shift=sin(t*.55f)*4f
+        drawArc(look.light.lit(.45f).copy(.45f),14f+shift,49f,false,Offset(-7.3f,-7.3f),Size(14.6f,14.6f),style=Stroke(.24f,cap=StrokeCap.Round))
+        drawArc(Color.White.copy(.72f),205f+shift,31f,false,Offset(-7.55f,-7.55f),Size(15.1f,15.1f),style=Stroke(.13f,cap=StrokeCap.Round))
+        drawArc(Color.White.copy(.28f),30f+shift,16f,false,Offset(-6.85f,-6.85f),Size(13.7f,13.7f),style=Stroke(.15f,cap=StrokeCap.Round))
+        drawCircle(Color.White.copy(.75f),.42f,Offset(-3.2f,-5.6f))
+        drawCircle(Color.White.copy(.4f),.22f,Offset(-1.9f,-6.2f))
     }
-    drawCircle(ring.dim(.6f),GLASS+.3f,Offset.Zero,style=Stroke(if(detail).5f else 1f))
+    drawCircle(ring.dim(.6f),GLASS+.3f,Offset.Zero,style=Stroke(.45f))
 }
 
 /**

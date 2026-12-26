@@ -188,6 +188,6 @@ private fun Typography.prose():Typography {
                 }
             }
         }
-        Toggle("Bewegung reduzieren",vm.state.calm,"Ruhige Übergänge, keine Partikel und kein Wackeln"){vm.opt(calm=it)}
+        Toggle("Bewegung reduzieren",vm.state.calm){vm.opt(calm=it)}
     }
 }

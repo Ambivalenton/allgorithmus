@@ -21,5 +21,5 @@ Ostern und der 1. Advent werden berechnet, alle beweglichen Feste folgen daraus.
 - Auf der Startseite steht statt „Lern-App für KDM“ der Festgruß. Ist ein Prüfungstermin eingetragen, bleibt der Countdown.
 - Die Figuren sagen ab und zu einen passenden Satz (`Script.byFeast`). Sie selbst bekommen nichts angezogen.
 - Verzierungen verdecken weder Punkte noch Fensterglas. Auf Gasriesen und vor Sonnen steht die Verzierung auf einem kleinen Felsen.
-- Easter Eggs bleiben sichtbar: Die Lichterkette liegt auf dem Kranz, der Doktorhut geht vor dem Festhut, der Wimpel vor dem Hut eines Planeten.
+- Easter Eggs bleiben sichtbar: Die Lichter der Lernserie sitzen an Feiertagen im Metallrand des Fensters, der Doktorhut geht vor dem Festhut, der Wimpel vor dem Hut eines Planeten.
 - Mit **Bewegung reduzieren** steht alles still.

@@ -73,7 +73,7 @@ internal val SheetGuard=object:NestedScrollConnection {
                         }
                         else->{
                             AudioOptions()
-                            Toggle("Weniger Bewegung",vm.state.calm){vm.opt(calm=it)}
+                            Toggle("Bewegung reduzieren",vm.state.calm){vm.opt(calm=it)}
                             Standings(vm.state)
                             Ghost("Alle Einstellungen",17,Iris,ready=!vm.busy,modifier=Modifier.testTag("all-settings")) { close();vm.openSettings() }
                         }
