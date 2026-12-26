@@ -2,6 +2,12 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.9
+
+- **Alle Galaxien drehen sich:** Jede Galaxie im Lexikon dreht sich jetzt um ihre eigene Achse. Scheiben laufen hinter ihrem hellen Kern vorbei, zwei Spiralen umkreisen sich, und durch die Strahlen fließt Licht nach außen.
+- **Klarere Farben:** WiSo ist jetzt Purpur, Marketing Pink und Datenbanken Elfenbein. Auch Rot, Orange, Bronze und Violett sind besser zu unterscheiden, überall in der App. Die Prüfungsteile WiSo und Projekt unter „Ergebnisse“ tragen dieselben Farben.
+- **Lexikon in der Hilfe:** „So geht's“ zeigt in einer eigenen Szene, was das Lexikon kann und wo du es findest.
+
 ## 1.2.1.7
 
 - **Flüssiges Licht:** Ist ein Planet voll, bricht die Farbe in leuchtenden Zungen aus ihm heraus. Sie reißen in Tropfen ab, verschmelzen wieder und fallen zurück. Jeden Tropfen, der ankommt, spürst du.

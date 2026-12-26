@@ -85,7 +85,12 @@ internal class Props(val measurer:TextMeasurer,private val light:Boolean=false) 
     val works=Clockwork(.4f)
     val pen=StarPen()
     /** A galaxy with a few terms that sit, some that fade and many still to come. */
-    val galaxy by lazy { GalaxyArt(FloatArray(90) { if(it%5==0)1f else if(it%3==0).4f else 0f },Subject.DATENBANKEN.color,Form.HOME) }
+    val galaxy by lazy { GalaxyArt(FloatArray(90) { if(it%5==0)1f else if(it%3==0).4f else 0f },Subject.ARBEITSPLATZ.color,Form.HOME) }
+    /** Three subjects of the glossary. In the first one a few terms are still to be lit. */
+    val glossary by lazy { listOf(Subject.WISO,Subject.NETZWERKE,Subject.SICHERHEIT).mapIndexed { k,x->
+        val stars=FloatArray(110-15*k) { if(it%3==0)1f else if(it%4==0).4f else 0f }
+        GalaxyArt(stars,x.color,Form.of(x.title),if(k==0)stars.indices.filter { it%15==0 }.toSet() else emptySet())
+    } }
     val blue=mediumColors(Blue)
     val red=mediumColors(Wrong)
     val gold=mediumColors(Gold)
@@ -169,6 +174,16 @@ private fun DrawScope.quizCard(o:Offset,h:Float,tone:Color,icon:Int,alpha:Float=
             for(i in 0..1)drawLine(tone.copy(.5f*alpha),o+Offset(-w*.28f,h*(.24f+.11f*i)),o+Offset(w*(if(i==0).28f else .1f),h*(.24f+.11f*i)),h*.034f,StrokeCap.Round)
         }
     }
+}
+
+/** The bookmark on a card, [h] tall. [k] says how far it hangs down. */
+private fun DrawScope.ribbon(o:Offset,h:Float,k:Float,alpha:Float=1f) {
+    if(k<=0f)return
+    val w=h*.17f
+    val top=o+Offset(h*.14f,-h*.53f)
+    val long=h*.36f*k
+    drawPath(Path().apply { moveTo(top.x,top.y);lineTo(top.x+w,top.y);lineTo(top.x+w,top.y+long);lineTo(top.x+w/2,top.y+long-w*.45f*min(1f,k));lineTo(top.x,top.y+long);close() },
+        Brush.verticalGradient(listOf(Color(0xffffe48a),Color(0xfff0b02a)),top.y,top.y+long.coerceAtLeast(1f)),alpha)
 }
 
 /** A ring of small drops that fly apart, [k] from 0 to 1. */
@@ -318,14 +333,14 @@ private fun DrawScope.motes(seed:Int,s:Shot,u:Float) {
 }
 private fun hue(i:Int)=when(Topic.entries[i]) {
     Topic.GOAL->Subject.PROJEKTE.color;Topic.POINTS->Blue;Topic.SERIES->Right;Topic.SUBJECTS->Wrong;Topic.REMATCH->Color(0xffff8a9a)
-    Topic.MOONS->Subject.DATENANALYSE.color;Topic.MODULES->Subject.SOFTWARE.color;Topic.FUNDS->Gold;Topic.SUN->Color(0xffffa552);Topic.PRACTICE->Color(0xffb9a6ff)
+    Topic.MOONS->Subject.DATENANALYSE.color;Topic.MODULES->Subject.SOFTWARE.color;Topic.FUNDS->Gold;Topic.SUN->Color(0xffffa552);Topic.PRACTICE->Color(0xffb9a6ff);Topic.GLOSSARY->Subject.WISO.color
 }
 /** The light in the sky behind a topic. Two of the three clouds change from page to page, one stays. */
 internal fun skyOf(topic:Topic):Skylight {
     val tone=hue(topic.ordinal)
     val other=when(topic) {
         Topic.GOAL->Color(0xff2f6f9a);Topic.POINTS->Color(0xff8f3550);Topic.SERIES->Color(0xff2f7f9a);Topic.SUBJECTS->Color(0xffc0703a);Topic.REMATCH->Color(0xff34548f)
-        Topic.MOONS->Color(0xffc0703a);Topic.MODULES->Color(0xff2f7f9a);Topic.FUNDS->Color(0xffb0552f);Topic.SUN->Color(0xffb04a55);Topic.PRACTICE->Color(0xff2f8f86)
+        Topic.MOONS->Color(0xffc0703a);Topic.MODULES->Color(0xff2f7f9a);Topic.FUNDS->Color(0xffb0552f);Topic.SUN->Color(0xffb04a55);Topic.PRACTICE->Color(0xff2f8f86);Topic.GLOSSARY->Color(0xff34548f)
     }
     return Skylight(listOf(lerp(tone,Color(0xff16203a),.42f),other,Skylight.Calm.clouds[2]),1f)
 }
@@ -338,7 +353,7 @@ private fun DrawScope.distance(seed:Int,s:Shot,props:Props) {
     val far=depth(-.75f,s)
     val u=min(size.width,size.height)/100f
     // Some shows need a corner of the sky for themselves.
-    val taken=when(Topic.entries[seed]) { Topic.GOAL->3;Topic.MOONS,Topic.MODULES,Topic.FUNDS,Topic.SUN->2;else->0 }
+    val taken=when(Topic.entries[seed]) { Topic.GOAL,Topic.GLOSSARY->3;Topic.MOONS,Topic.MODULES,Topic.FUNDS,Topic.SUN->2;else->0 }
     for(i in 0..1) {
         if(taken shr i and 1==1)continue
         val o=Offset(size.width*((if(i==0).06f else .80f)+.14f*hash(seed,30+i)),size.height*((if(i==0).08f else .12f)+.16f*hash(seed,32+i)))+far*(1f+.3f*i)
@@ -370,6 +385,7 @@ private fun DrawScope.play(topic:Topic,s:Shot,props:Props) {
         Topic.FUNDS->funds(s,props,u)
         Topic.SUN->sunrise(s,props,u)
         Topic.PRACTICE->practice(s,props,u)
+        Topic.GLOSSARY->glossary(s,props,u)
     }
     motes(topic.ordinal,s,u)
 }
@@ -1071,14 +1087,6 @@ private fun DrawScope.practice(s:Shot,props:Props,u:Float) {
     val tone=Subject.ARBEITSPLATZ.color
     // Marked questions wait on the pile; the new one goes there and comes back from it.
     val away=when(s.step) { 2->soft(s.p,.1f,.75f);3->1f-soft(s.p,.08f,.5f);else->0f }
-    fun ribbon(o:Offset,h:Float,k:Float,alpha:Float=1f) {
-        if(k<=0f)return
-        val w=h*.17f
-        val top=o+Offset(h*.14f,-h*.53f)
-        val long=h*.36f*k
-        drawPath(Path().apply { moveTo(top.x,top.y);lineTo(top.x+w,top.y);lineTo(top.x+w,top.y+long);lineTo(top.x+w/2,top.y+long-w*.45f*min(1f,k));lineTo(top.x,top.y+long);close() },
-            Brush.verticalGradient(listOf(Color(0xffffe48a),Color(0xfff0b02a)),top.y,top.y+long.coerceAtLeast(1f)),alpha)
-    }
     val calls=if(s.step==3)sin(PI.toFloat()*part(s.p,0f,.4f)) else if(s.step==2)part(s.p,.6f,.8f)*(1f-part(s.p,.8f,1f)) else 0f
     lamp(pile,24f*u,Gold,.18f+.5f*calls)
     for(i in 0..1) {
@@ -1110,6 +1118,67 @@ private fun DrawScope.practice(s:Shot,props:Props,u:Float) {
     if(solved)pose.cheer(s.t) else if(s.step==0) { pose.armR=70f+10f*sin(s.t*3f) }
     val happy=solved || s.step==2 && s.p>.6f
     crew(Pilot.LUNA,Offset(20f*u+(size.width-100f*u)*.2f,size.height-(6f+.08f*more)*u+2f*u*sin(s.t*.8f))+depth(.7f,s),(30f+.08f*more)*u,s,if(solved)Mood.DELIGHT else if(happy)Mood.HAPPY else if(s.step==0)Mood.FOCUS else Mood.CALM,pose,turn=-5f+4f*sin(s.t*.6f))
+}
+
+// ---- Lexikon ---------------------------------------------------------------------------------
+
+/** The knob of the header lets the galaxies out, one of them comes close, its stars are lit and a term explains itself. */
+private fun DrawScope.glossary(s:Shot,props:Props,u:Float) {
+    val more=spare(u)
+    val t=s.t*1.6f
+    val names=listOf(Subject.WISO,Subject.NETZWERKE,Subject.SICHERHEIT)
+    val middle=Offset(size.width*.5f,size.height*.42f)
+    // How far the galaxies are out, how near the first one is, and how many of its new stars shine.
+    val out=when(s.step) { 0->if(s.fresh)0f else 1f-soft(s.p,0f,.3f);1->pop(part(s.p,.05f,.85f));else->1f }
+    val near=when(s.step) { 0->if(s.fresh)0f else 1f;1->0f;2->soft(s.p,.05f,.8f);else->1f }
+    val dawn=when(s.step) { 0,4->1f;3->part(s.p,.05f,.95f);else->0f }
+    val places=listOf(Offset(size.width*.28f,size.height*.33f),Offset(size.width*.71f,size.height*.40f),Offset(size.width*.69f,size.height*.75f))
+    val small=(17f+.06f*more)*u
+    val corner=Offset(size.width*.5f+min(size.width*.5f,72f*u)-13f*u,13f*u)
+    val home=if(s.step==0)mix(corner,middle,if(s.fresh)1f else soft(s.p,.1f,.45f)) else if(s.step==1)mix(middle,corner,soft(s.p,0f,.5f)) else corner
+    // Galaxies only shine in front of the dark, so the light look opens a window for them.
+    if(props.shade==null)lamp(middle+depth(-.15f,s),min(size.width*.5f,(60f+.2f*more)*u),Deep,.95f*out.coerceIn(0f,1f))
+    for(k in 2 downTo 0) {
+        val main=k==0
+        val push=if(main)0f else near
+        val at=if(main)mix(places[0],middle,near) else places[k]+(places[k]-middle)*(1.3f*push)
+        val o=mix(middle,at,out.coerceAtMost(1.1f))+depth(if(main)-.15f else -.5f,s)
+        val r=(if(main)small*1.15f+(min((44f+.2f*more)*u,size.width*.47f)-small*1.15f)*near else small*(1f-.3f*push))*out.coerceAtLeast(0f)
+        val seen=out.coerceIn(0f,1f)*(1f-push)
+        galaxy(props.glossary[k],props.pen,o,r,t+k*3f,seen,dawn)
+        val word=seen*(1f-near)*(if(s.step==1)part(s.p,.6f,1f) else 1f)
+        if(word>.01f)label(props,names[k].title,o+Offset(0f,r*props.glossary[k].form.aspect+3.5f*u),4.8f*u,props.words(names[k].color).copy(word))
+    }
+    // The knob as it sits in the header.
+    val o=home+depth(.4f,s)
+    val press=if(s.step==0)sin(PI.toFloat()*part(s.p,.62f,.86f)) else 0f
+    val big=(if(s.step==0)(if(s.fresh)1f else soft(s.p,.1f,.45f)) else if(s.step==1)1f-soft(s.p,0f,.5f) else 0f)
+    val r=(8f+9f*big)*u*(1f-.12f*press)
+    lamp(o,r*2.3f,Subject.WISO.color,.20f+.4f*press)
+    drawCircle(lerp(Deep,Subject.WISO.color,.22f),r,o)
+    drawCircle(lerp(Subject.WISO.color,Color.White,.45f).copy(.85f),r,o,style=Stroke(.7f*u))
+    mark(G.GALAXY,o,r*1.15f,Color.White)
+    if(s.step==0) {
+        val k=part(s.p,.64f,1f)
+        for(i in 0..1)if(k>0f && k<1f)drawCircle(Color.White.copy((.7f-.3f*i)*(1f-k)),r*(.5f+(.9f+.4f*i)*k),o,style=Stroke(.9f*u))
+    }
+    if(s.step==4 || s.step==0 && !s.fresh && s.p<.3f) {
+        // The term grows out of its star.
+        val k=if(s.step==4)pop(part(s.p,0f,.6f)) else 1f-soft(s.p,0f,.3f)
+        val c=mix(middle,Offset(size.width*.5f+15f*u,size.height-(19f+.12f*more)*u),k.coerceAtMost(1.05f))+depth(.35f,s)
+        val w=62f*u;val h=25f*u
+        withTransform({ scale(k.coerceAtLeast(.01f),k.coerceAtLeast(.01f),c) }) {
+            lamp(c,w*.7f,Subject.WISO.color,.30f)
+            drawRoundRect(lerp(Deep,Subject.WISO.color,.20f),c-Offset(w/2,h/2),Size(w,h),CornerRadius(h*.34f))
+            drawRoundRect(lerp(Subject.WISO.color,Color.White,.3f).copy(.9f),c-Offset(w/2,h/2),Size(w,h),CornerRadius(h*.34f),style=Stroke(.7f*u))
+            figures(props.measurer,"Tarifvertrag",c-Offset(0f,5.2f*u),6.2f*u,Color.White,face=Prose)
+            figures(props.measurer,"regelt Lohn und Arbeitszeit",c+Offset(0f,4.6f*u),4f*u,Color.White.copy(.88f),face=Prose)
+        }
+    }
+    val pose=props.poses[0].also { it.float(s.t);it.lookX=.6f;it.lookY=-.5f }
+    val glad=s.step==3 && s.p>.3f
+    if(glad)pose.cheer(s.t,.8f) else if(s.step==0)pose.armR=62f+8f*sin(s.t*3f)
+    crew(Pilot.VEGA,Offset(size.width*.5f-min(size.width*.35f,36.5f*u),size.height-(5f+.06f*more)*u+2f*u*sin(s.t*.8f))+depth(.7f,s),(28f+.08f*more)*u,s,if(glad)Mood.DELIGHT else if(s.step==4)Mood.HAPPY else Mood.CALM,pose,turn=-4f+4f*sin(s.t*.6f))
 }
 
 // ---- Beside the shows ------------------------------------------------------------------------
@@ -1177,6 +1246,11 @@ internal fun DrawScope.token(topic:Topic,t:Float,props:Props,vessel:Vessel) {
         Topic.MODULES->Unit
         Topic.FUNDS->{ gleam(o,68f*u,t,2) }
         Topic.SUN->sunny(o,27f*u,HEART_ID,1f,1f,t,t*.9f,vessel,cog=.8f)
-        Topic.PRACTICE->galaxy(props.galaxy,props.pen,o,48f*u,t)
+        Topic.PRACTICE->{
+            val tilt=6f+4f*sin(t*1.1f)
+            quizCard(o,68f*u,Subject.ARBEITSPLATZ.color,22,1f,tilt)
+            withTransform({ rotate(tilt,o) }) { ribbon(o,68f*u,1f) }
+        }
+        Topic.GLOSSARY->galaxy(props.glossary[0],props.pen,o,50f*u,t,dawn=1f)
     }
 }

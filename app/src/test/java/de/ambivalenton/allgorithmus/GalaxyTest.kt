@@ -54,7 +54,7 @@ class GalaxyTest {
         for((i,a) in lab.withIndex()) {
             for(b in lab.drop(i+1)) {
                 val d=sqrt((a.second.red-b.second.red).pow(2)+(a.second.green-b.second.green).pow(2)+(a.second.blue-b.second.blue).pow(2))
-                check(d>.105f) { "${a.first} und ${b.first} sind zu ähnlich: $d" }
+                check(d>.108f) { "${a.first} und ${b.first} sind zu ähnlich: $d" }
             }
             val contrast=(a.first.color.luminance()+.05f)/(Deep.luminance()+.05f)
             check(contrast>4.5f) { "${a.first}: Kontrast $contrast" }
@@ -71,13 +71,30 @@ class GalaxyTest {
             val far=List(n) { hypot(island.places[2*it],island.places[2*it+1]) }
             check(far.max()<1f && far==far.sorted()) { "${s.title}: Sterne außerhalb" }
             // The mean colour of the gas stays near the colour of the subject.
-            val b=island.gas.asAndroidBitmap()
             var red=0f;var green=0f;var blue=0f
-            for(y in 0 until b.height step 3)for(x in 0 until b.width step 3) { val c=Color(b.getPixel(x,y));red+=c.red*c.alpha;green+=c.green*c.alpha;blue+=c.blue*c.alpha }
+            for(b in island.gas.map { it.asAndroidBitmap() })for(y in 0 until b.height step 3)for(x in 0 until b.width step 3) { val c=Color(b.getPixel(x,y));red+=c.red*c.alpha;green+=c.green*c.alpha;blue+=c.blue*c.alpha }
             val top=max(red,max(green,blue))
             fun hue(c:Color)=FloatArray(3).also { android.graphics.Color.colorToHSV(c.toArgb(),it) }[0]
             val off=abs((hue(Color(red/top,green/top,blue/top))-hue(s.color)+540f).mod(360f)-180f)
             check(off<24f) { "${s.title}: Farbton $off Grad daneben" }
+        }
+    }
+
+    /** Every galaxy turns about its axis. Stars stay on their disc: on the screen each one runs along its own ellipse. */
+    @Test fun everyGalaxyTurns() {
+        val pen=StarPen()
+        for(form in Form.entries)check(form.sheets.any { it.way!=0f }) { form.name }
+        val names=counts.keys.toList()
+        val cell=300
+        val shots=List(5) { k-> picture("Galaxien-Drehung-$k",cell*5,cell*3) { names.forEachIndexed { i,name->
+            galaxy(GalaxyArt(FloatArray(counts.getValue(name)) { if(hash(it,3)<.4f)1f else 0f },subjectColor(name),Form.of(name)),pen,Offset(cell*(i%5+.5f),cell*(i/5+.5f)),cell*.47f,3f+k*5f) } } }
+        for(i in names.indices) {
+            var moved=0
+            for(y in 0 until cell step 2)for(x in 0 until cell step 2) {
+                val a=Color(shots[0].getPixel(cell*(i%5)+x,cell*(i/5)+y));val b=Color(shots[1].getPixel(cell*(i%5)+x,cell*(i/5)+y))
+                if(abs(a.red-b.red)+abs(a.green-b.green)+abs(a.blue-b.blue)>.12f)moved++
+            }
+            check(moved>cell*cell/4/40) { "${names[i]} steht still: $moved" }
         }
     }
 

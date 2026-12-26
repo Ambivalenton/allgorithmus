@@ -27,7 +27,7 @@ internal val Rehearsal.short get()=when(this) {
 }
 /** Each written exam keeps one colour. */
 internal val Rehearsal.tone get()=Color(when(this) {
-    Rehearsal.AP1->0xff4f9dff;Rehearsal.MODEL->0xff3fd6a0;Rehearsal.SUPPORT->0xffffb13d;Rehearsal.WISO->0xffff7fae
+    Rehearsal.AP1->0xff4f9dff;Rehearsal.MODEL->0xff3fd6a0;Rehearsal.SUPPORT->0xffffb13d;Rehearsal.WISO->Subject.WISO.tone
 })
 
 /** Readiness for the final exam: four glasses with the points to expect, the dates and the project talk. */
@@ -105,7 +105,7 @@ internal val Rehearsal.tone get()=Color(when(this) {
 }
 /** The weights of the ordinance as one line: the project with its talk counts half. */
 @Composable private fun Weights() {
-    val parts=listOf(Triple("AP1",20,Rehearsal.AP1.tone),Triple("Projekt",50,Color(0xff9a8bff)),Triple("Geschäftsmodell",10,Rehearsal.MODEL.tone),
+    val parts=listOf(Triple("AP1",20,Rehearsal.AP1.tone),Triple("Projekt",50,Subject.PROJEKTE.color),Triple("Geschäftsmodell",10,Rehearsal.MODEL.tone),
         Triple("Unterstützung",10,Rehearsal.SUPPORT.tone),Triple("WiSo",10,Rehearsal.WISO.tone))
     Row(Modifier.fillMaxWidth().height(22.dp).clearAndSetSemantics { contentDescription=parts.joinToString { "${it.first} ${it.second} Prozent" } },
         horizontalArrangement=Arrangement.spacedBy(3.dp)) {
