@@ -29,12 +29,19 @@ internal fun countdown(meta:Meta,today:Long):Pair<String,Long>? {
 
 /** How far the rocket on the start page reaches below its slot: the height of the description. */
 private val RocketSpill=88.dp
+private val returningTours=Tour.entries.filterNot { it==Tour.TRIAL }
 
 /** Start of every run: choose a crew member and a flight. Every flight is endless. */
 @Composable fun Hangar(vm:Cabin,s:Save,lab:()->Unit) {
     val meta=s.meta
     var current by rememberSaveable { mutableIntStateOf(0) }
-    var tour by rememberSaveable { mutableStateOf(if(meta.runs==0)Tour.TRIAL else Tour.ENDLESS) }
+    val first=meta.runs==0
+    val tours=if(first)Tour.entries else returningTours
+    var chosen by rememberSaveable(first) { mutableStateOf(if(first)Tour.TRIAL else Tour.ENDLESS) }
+    // A restored selection can predate the first saved trip.
+    val tour=if(chosen in tours)chosen else Tour.ENDLESS
+    // Put the opening spiral first in the background texture queue while the pilot is chosen.
+    LaunchedEffect(Unit) { Globes.of(Ground.GALAXY,Color.White,1,true) }
     val pilot=Pilot.entries[current]
     val open=vm.pilotOpen(pilot)
     val fx=LocalSound.current
@@ -110,15 +117,17 @@ private val RocketSpill=88.dp
                 }
             }
         }
-        BoxWithConstraints {
-        val size=evenSize(Tour.entries.map { it.title },(maxWidth-16.dp)/3-40.dp,13f,9f,FontWeight.Bold)
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            for(t in Tour.entries) key(t) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap=8.dp
+        val width=(maxWidth-gap*(tours.size-1))/tours.size
+        val size=evenSize(tours.map { it.title },width-40.dp,if(first)13f else 16f,9f,FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(gap)) {
+            for(t in tours) key(t) {
                 val active=t==tour
                 val tone=when(t){Tour.ENDLESS->Iris;Tour.DAILY->Honey;Tour.TRIAL->Sea}
                 val source=remember { MutableInteractionSource() }
                 Row(Modifier.weight(1f).springy(source).choice(active,tone,16.dp,t.ordinal*31+5)
-                    .semantics {selected=active}.clickable(source,null) { fx.cue(Cue.TAP);tour=t }.testTag("tour-${t.name}")
+                    .semantics {selected=active}.clickable(source,null) { fx.cue(Cue.TAP);chosen=t }.testTag("tour-${t.name}")
                     .heightIn(min=48.dp).padding(horizontal=8.dp,vertical=6.dp),
                     horizontalArrangement=Arrangement.spacedBy(6.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.CenterVertically) {
                     Glyph(when(t){Tour.ENDLESS->25;Tour.DAILY->G.CALENDAR;Tour.TRIAL->22},if(active)NebulaInk else lerp(tone,Color.White,.3f),Modifier.size(16.dp))

@@ -253,12 +253,27 @@ class Cabin(app:Application):AndroidViewModel(app) {
     // ---- Game -------------------------------------------------------------------------------
     /** The difficulty adapts in the background (ease), so there are no stages to pick. */
     fun launch(pilot:Pilot,mode:Tour)=work {
-        val today=java.time.LocalDate.now().toEpochDay()
-        val seed=when(mode){Tour.DAILY->today.toInt()*7919+2027;Tour.TRIAL->1843;else->Random.nextInt()}
-        val v=voyage(seed,pilot,mode,lockedModules(),System.currentTimeMillis()).let { if(mode==Tour.ENDLESS)it.copy(ease=state.meta.ease) else it }
-        commit(state.copy(voyage=v,round=null,meta=state.meta.copy(runs=state.meta.runs+1)))
-        // Every flight begins with the story, told by whoever was chosen for it.
+        // Start the film immediately. Saving the trip still owns the same turn as before,
+        // so even an immediate skip cannot race the write of the first-flight marker.
         tellStory(pilot)
+        try {
+            val locked=lockedModules()
+            val started=System.currentTimeMillis()
+            val ease=state.meta.ease
+            val v=withContext(Dispatchers.Default) {
+                val today=java.time.Instant.ofEpochMilli(started).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
+                val seed=when(mode){Tour.DAILY->today.toInt()*7919+2027;Tour.TRIAL->1843;else->Random.nextInt()}
+                val trip=voyage(seed,pilot,mode,locked,started)
+                // Fill the system cache off the UI thread, ready for a quick skip.
+                starSystem(seed,trip.system)
+                if(mode==Tour.ENDLESS)trip.copy(ease=ease) else trip
+            }
+            commit(state.copy(voyage=v,round=null,meta=state.meta.copy(runs=state.meta.runs+1)))
+        } catch(e:Exception) {
+            storyCut=true
+            story=null
+            throw e
+        }
     }
     private suspend fun change(transform:(Voyage)->Voyage) {
         val v=state.voyage ?: error("Keine Reise aktiv.")

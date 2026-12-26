@@ -241,7 +241,9 @@ class ColourTest {
         val film=System.getenv("STAGE_FILM")!=null
         ui.mainClock.autoAdvance=false
         var told=false
+        lateinit var screen:android.view.View
         ui.runOnUiThread { ui.activity.setContent {
+            screen=LocalView.current
             val deck=LocalView.current.let { x->remember { SoundDeck(x) } }
             CompositionLocalProvider(LocalSound provides deck) { SpaceTheme(Look.DARK,false) { Prologue { told=true } } }
         } }
@@ -254,10 +256,16 @@ class ColourTest {
         } }
         run(.5f)
         ui.onNodeWithTag("prologue-skip").assertExists()
+        ui.runOnUiThread { check(screen.keepScreenOn) }
         // The first picture moves on by itself, the others play to their end.
         run(Scene.entries.dropLast(1).sumOf { it.seconds.toDouble() }.toFloat()+1.5f)
         ui.onNodeWithTag("prologue-start").assertExists()
         run(7f)
+        ui.runOnUiThread { check(screen.keepScreenOn) }
+        if(!film) {
+            run(5f)
+            ui.runOnUiThread { check(!screen.keepScreenOn) { "Die Schlusskarte darf das Display nicht dauerhaft wach halten" } }
+        }
         ui.onNodeWithTag("prologue-start").performClick()
         ui.mainClock.advanceTimeBy(500)
         check(told)
@@ -469,7 +477,9 @@ class ColourTest {
         check(cabin.story==null) { "Vor dem ersten Flug bleibt es still" }
         ui.onNodeWithTag("pilot-${Pilot.BIT.ordinal}").performClick()
         ui.onNodeWithText("Reise starten").performClick()
-        wait { cabin.story==Pilot.BIT }
+        wait { cabin.story==Pilot.BIT && !cabin.busy }
+        ui.onNodeWithText("Landen").assertDoesNotExist()
+        ui.onNodeWithText("Anfliegen").assertDoesNotExist()
         repeat(3) { ui.onNodeWithTag("prologue").performTouchInput { click(Offset(width/2f,height*.3f)) };ui.waitForIdle() }
         ui.onNodeWithContentDescription(Scene.ASK.text(Pilot.BIT)).assertIsDisplayed()
         ui.onNodeWithTag("prologue-insta").assertDoesNotExist()

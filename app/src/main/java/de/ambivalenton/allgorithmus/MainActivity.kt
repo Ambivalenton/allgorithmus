@@ -453,7 +453,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
         when { lab->{lab=false;vm.profilePage=0};r!=null->leave=true;else->vm.resumeTrip() }
     }
     // On a flight the sky takes the light of the current system; elsewhere it rests.
-    val mood=if(v!=null && !v.over && (r?.game==true || (r==null && vm.page==0 && !lab)))Skylight.of(v.here) else Skylight.Calm
+    val mood=if(vm.story==null && v!=null && !v.over && (r?.game==true || (r==null && vm.page==0 && !lab)))Skylight.of(v.here) else Skylight.Calm
     val curtain=remember { Curtain() }
     SpaceTheme(s.look,s.calm,mood) {
         CompositionLocalProvider(LocalWave provides drift(2850),LocalCurtain provides curtain) {
@@ -492,7 +492,8 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
             // Stays the same while the story fades out.
             var teller by remember { mutableStateOf(Pilot.LUNA) }
             vm.story?.let { teller=it }
-            AnimatedVisibility(vm.story!=null,enter=fadeIn(tween(if(s.calm)0 else 400)),exit=if(s.calm || vm.storyCut)fadeOut(snap()) else fadeOut(tween(700))+scaleOut(tween(700),1.12f)) { Prologue(teller,vm.storyKnown,{ vm.storyTold(true) }) { vm.storyTold() } }
+            // The first spark already fades in from black. Do not fade the entire film a second time.
+            AnimatedVisibility(vm.story!=null,enter=EnterTransition.None,exit=if(s.calm || vm.storyCut)fadeOut(snap()) else fadeOut(tween(700))+scaleOut(tween(700),1.12f)) { Prologue(teller,vm.storyKnown,{ vm.storyTold(true) }) { vm.storyTold() } }
           }
         }
         if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},
@@ -551,6 +552,9 @@ val LocalLoot=staticCompositionLocalOf<(Int,Color)->Unit> { { _,_->} }
 
 @Composable fun Journey(vm:Cabin,s:Save,lab:()->Unit) {
     val v=s.voyage
+    // No hidden map, landing preview or system banner under the full-screen film.
+    // A replay from Help has no voyage and keeps the selected pilot in the hangar.
+    if(vm.story!=null && v!=null)return
     var loot by remember { mutableStateOf<Pair<Int,Color>?>(null) }
     val calmSky=LocalCalm.current
     val leg=v?.takeIf { !it.over }?.let { it.id to it.system }
