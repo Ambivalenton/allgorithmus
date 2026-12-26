@@ -51,6 +51,12 @@ Knöpfe, Antworten und Auswahlflächen spüren den Finger. Setzt er auf, wölbt 
 
 Ein ganzer Tipp lässt den Tropfen nachschwingen wie Wackelpudding: erst breiter und flacher, dann schmaler und höher, ein paar Mal, schnell ausklingend, mit dem Drehpunkt dort, wo der Finger lag. Wellen laufen dabei um den Rand. Ein Knopf, der gerade nicht bereit ist, fühlt sich unter dem Finger flüssig an, schwingt aber nicht nach.
 
+**Gleiten (`Flow.kt`):** Was hin und her gleitet (Navigation, Segmente, Schalter, Regler, die zwei Knöpfe im Lexikon), ist ein einziger simulierter Körper. Er zieht sich unterwegs lang und wird flacher, staucht sich beim Bremsen und wird höher, schwingt etwas über und zurück, und die Leiste wölbt sich um ihn. Neue gleitende Elemente nehmen `rememberFlow` und `flow`, keine eigene Feder.
+
+**Knopf wird Seite (`Tide.kt`):** Der Knopf schwillt über den Bildschirm, dahinter wechselt der Ort, dann klart die Flüssigkeit auf. Zurück läuft sie in den Knopf.
+
+**Zeichen in Kopfzeilen (`livingSign`):** bewegen sich immer, aber so langsam, dass es erst beim Hinsehen auffällt. Bei reduzierter Bewegung ruhen sie.
+
 Die Berührung wird nur gelesen, nicht verbraucht. Klicks, Schalter und Scrollen funktionieren unverändert, und wer zum Scrollen über einen Knopf wischt, löst kein Nachschwingen aus. Licht und Welle liegen unter dem dunklen Lesekern, die Beschriftung bleibt lesbar. Mit **Bewegung reduzieren** bleibt die Oberfläche still. Die Haptik kommt weiter vom Klick selbst, damit ein Wisch über die Liste nicht bei jedem Knopf vibriert.
 
 ### Lesbarkeit
@@ -233,9 +239,30 @@ Jedes Fach ist eine Galaxie (`Galaxies.kt`), jeder Begriff ein Stern darin. Ein 
 - **Helles Design:** Die Karte ist ein dunkles Fenster ins All, denn Galaxien leuchten nur vor Dunkelheit.
 - **Leistung:** Das Gas ist ein im Hintergrund einmal gemaltes Bild, das nur gedreht wird. Alle Sterne einer Galaxie gehen in wenigen Stapeln an den Bildschirm, darum darf der Katalog wachsen. Galaxien außer Sicht zeichnen nichts. In langen Listen ruht die Nebeluhr, solange der Finger scrollt.
 
+## Kartenstapel
+
+Der Anki-Modus (`Anki.kt`) ist eine eigene Seite auf freiem Himmel. Mehr als der Stapel, drei Knöpfe und die Zahl der übrigen Karten steht dort nicht.
+
+- **Stapel:** Jede Karte liegt etwas anders, nie zwei gleich. Zu sehen sind so viele Kanten, wie noch Karten da sind (höchstens 16). Nur die beiden oberen sind echte Karten, der Rest sind Kanten in einem Zug gezeichnet.
+- **Karte:** dunkles Glas in der Fachfarbe, vorn der Begriff unter seiner Galaxie, hinten Bedeutung und Beispiel. Beim Drehen hebt sie sich, ein Lichtstreif läuft darüber und der Schatten wird schmal und weich. Der Schatten ist ein einmal berechnetes Bild in neun Teilen, keine gestapelten Umrisse.
+- **Hand:** Die Karte folgt dem Finger und neigt sich danach, wo sie angefasst wurde. Ab einem Viertel ihrer Breite oder mit Schwung fliegt sie. Vorher zeigen Farbe und Zeichen, was gleich gilt. „Falsch“ schwingt nach links hinaus und schiebt sich unter den Stapel.
+- **Knöpfe:** Falsch, Umdrehen, Richtig, in derselben Reihenfolge wie die Wischrichtungen. TalkBack bietet beide Urteile als Aktionen an.
+- **Mit „Bewegung reduzieren“** liegen die Karten sofort da und wechseln ohne Flug.
+
 ## Drei Reiter
 
-Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen Prüfung, Gedächtnis und Reisen. Der Bordcomputer enthält nur Einstellungen und Fragenpakete. Gezählt wird abseits des Hauptfadens (`Report`), damit das Wischen nie stockt.
+Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen Prüfung, Gedächtnis, Statistiken und Reisen. Der Bordcomputer enthält nur Einstellungen und Fragenpakete. Gezählt wird abseits des Hauptfadens (`Report`), damit das Wischen nie stockt.
+
+## Diagramme
+
+Unter „Statistiken“ darf man scrollen, das ist die Ausnahme von „Alles auf einen Blick“. Die Bausteine liegen in `Charts.kt`.
+
+- **Einmal zeichnen:** Ein Block steigt auf, sobald seine Kante erscheint. Sein Diagramm zeichnet sich erst, wenn genug davon zu sehen ist, und nur einmal je Besuch. Mit „Bewegung reduzieren“ steht alles sofort.
+- **Finger statt Zahlenwald:** Am Diagramm stehen nur wenige Achsenwerte. Antippen oder seitlich ziehen nennt den Wert oben rechts. Auf und ab scrollt weiter.
+- **Farbe nach Bedeutung:** Grün sitzt, Blau ist richtig, Gelb kommt zurück. Reise, Quiz, Karten und Prüfungsprobe haben vier feste Farben (`Origin.tone`), die auch bei Farbfehlsichtigkeit unterscheidbar sind. Fächer behalten ihre Fachfarbe.
+- **Eine Achse je Diagramm**, bei Anteilen immer von 0 bis 100 Prozent.
+- **Nichts vortäuschen:** Ohne Daten fehlt der Block, statt leer dazustehen. Was geschätzt ist, heißt auch so.
+- **Formeln** teilen sich eine Schriftgröße und werden eher kleiner, als dass sie umbrechen.
 
 ## Bewegung
 

@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
@@ -39,6 +40,8 @@ import kotlinx.coroutines.launch
 import java.math.BigInteger
 import java.text.NumberFormat
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.sin
 
 class MainActivity:ComponentActivity() {
     override fun onCreate(savedInstanceState:Bundle?) {
@@ -302,8 +305,11 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
         if(trail!=null)Text(trail,color=lerp(colors[0],Color.White,.45f),style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Bold,fontSize=13.sp)
     }
 }
+/** The length of a slider, counted in stations of its [Flow]. */
+private const val SLIDE=3f
 /**
- * A slider whose filled track is a band of nebula and whose thumb is a glowing orb. While it moves, a short trail of
+ * A slider whose filled track is a band of nebula and whose thumb is a glowing orb. The orb is liquid: it draws long
+ * when it is pulled and is compressed when it stops. While it moves, a short trail of
  * sparks follows the orb and fades as soon as the hand rests.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -318,24 +324,36 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
     LaunchedEffect(value,calm) { if(calm)wake.snapTo(value) else wake.animateTo(value,tween(560,easing=FastOutSlowInEasing)) }
     val clock=LocalNebula.current
     val groove=Haze.copy(.14f)
+    val span=(range.endInclusive-range.start).coerceAtLeast(1e-6f)
+    val at by rememberUpdatedState(((value-range.start)/span).coerceIn(0f,1f)*SLIDE)
+    val body=rememberFlow({ at },{ dragged })
+    val pen=remember { FlowPen() }
     Slider(value,onChange,modifier,interactionSource=source,steps=steps,valueRange=range,
-        thumb={ Box(Modifier.size(28.dp).graphicsLayer { scaleX=1f+.22f*grow;scaleY=scaleX }.drawBehind { orb(colors[0],true) }) },
+        // The orb is drawn with the track, where it can lag behind the finger and change its shape.
+        thumb={ Box(Modifier.size(28.dp)) },
         track={ _->
-            val span=(range.endInclusive-range.start).coerceAtLeast(1e-6f)
-            val f=((value-range.start)/span).coerceIn(0f,1f)
-            Box(Modifier.fillMaxWidth().height(16.dp)) {
-                Box(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)).background(groove))
-                Box(Modifier.fillMaxHeight().fillMaxWidth(f.coerceAtLeast(.05f)).nebula(colors,true,.95f,amp=1.dp,corner=8.dp,glow=false,seed=29))
-                Canvas(Modifier.fillMaxSize()) {
-                    // The comet tail: sparks between where the orb was a moment ago and where it is now.
-                    val w=((wake.value-range.start)/span).coerceIn(0f,1f)
-                    val head=size.width*f
-                    val tail=size.width*w
-                    if(kotlin.math.abs(head-tail)>2f)for(k in 0 until 8) {
-                        val x=head+(tail-head)*k/7f
-                        val y=size.height/2+kotlin.math.sin(clock.value*7f+k*1.3f)*2.dp.toPx()
-                        drawCircle(lerp(colors[1],Color.White,.35f).copy(.75f*(1f-k/8f)),(2.8f-.25f*k).dp.toPx(),Offset(x,y))
-                    }
+            Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+                val f=body.place/SLIDE
+                val x=size.width*f
+                val t=clock.value+29*.37f
+                val pressed=giveIn(body.squash,-.26f,.22f)
+                val orb=28.dp.toPx()*(1f+.22f*grow)
+                val w=orb*(1f+pressed+1.1f*abs(body.lead))
+                val h=orb/(1f+.42f*abs(body.lead)+.8f*pressed)
+                outline(pen.shell,pen.points,size,8.dp.toPx(),0f,0f,0) { swell(it,size,x,orb,(giveIn(body.bulge,-.35f,1.2f)+.5f*grow)*4.dp.toPx()) }
+                drawPath(pen.shell,groove)
+                inset(0f,0f,size.width-x.coerceIn(size.width*.05f,size.width),0f) {
+                    outline(pen.drop,pen.points,size,8.dp.toPx(),1.dp.toPx(),t,29)
+                    fluidBody(pen.drop,colors,t,.95f,0f,29,null,core=true,glow=false,gas=pen.gas)
+                }
+                // The comet tail: sparks between where the orb was a moment ago and where it is now.
+                val tail=size.width*((wake.value-range.start)/span).coerceIn(0f,1f)
+                if(abs(x-tail)>2f)for(k in 0 until 8) {
+                    val y=size.height/2+sin(clock.value*7f+k*1.3f)*2.dp.toPx()
+                    drawCircle(lerp(colors[1],Color.White,.35f).copy(.75f*(1f-k/8f)),(2.8f-.25f*k).dp.toPx(),Offset(x+(tail-x)*k/7f,y))
+                }
+                withTransform({ translate(x-orb/2,(size.height-orb)/2);scale(w/orb,h/orb,Offset(orb/2,orb/2)) }) {
+                    inset(0f,0f,size.width-orb,size.height-orb) { orb(colors[0],true) }
                 }
             }
         })
@@ -357,6 +375,7 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
     val sound=LocalSound.current
     // Switching on makes the sign hop out of its drop once.
     val calm=LocalCalm.current
+    val clock=LocalNebula.current
     val hop=remember { Animatable(0f) }
     var was by remember { mutableStateOf(on) }
     LaunchedEffect(on) { if(on && !was && !calm) { hop.animateTo(1f,tween(130,easing=FastOutSlowInEasing));hop.animateTo(0f,spring(.32f,520f)) };was=on }
@@ -365,7 +384,9 @@ fun Modifier.springy(source:InteractionSource,enabled:Boolean=true):Modifier=com
         seed=seedOf(desc),minHeight=48.dp,pad=PaddingValues(0.dp),
         semantics={ contentDescription=desc;role=Role.Button;if(on)selected=true },
         onClick={ sound.cue(if(i==9) { if(on)Cue.UNCHOOSE else Cue.BOOKMARK } else Cue.TAP);click() }) { ink->
-        Glyph(i,ink,Modifier.size(22.dp).graphicsLayer { translationY=-9.dp.toPx()*hop.value;rotationZ=-14f*hop.value;scaleX=1f+.18f*hop.value;scaleY=scaleX })
+        Canvas(Modifier.size(22.dp).graphicsLayer { translationY=-9.dp.toPx()*hop.value;rotationZ=-14f*hop.value;scaleX=1f+.18f*hop.value;scaleY=scaleX }) {
+            livingSign(i,ink,if(calm)0f else clock.value)
+        }
     }
 }
 /** Glass panel. A tint colours the glass; the border picks up the tint. */
@@ -439,6 +460,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     var leave by rememberSaveable { mutableStateOf(false) }
     WatchEggs(s,vm.mind)
     WatchFeasts()
+    KeepTime()
     LaunchedEffect(vm.settingsWanted) { if(vm.settingsWanted) { lab=true;vm.settingsWanted=false } }
     val r=s.round
     val dossierId=r?.current?.let { vm.mind.byId[it]?.dossier?.id }
@@ -455,12 +477,13 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     // On a flight the sky takes the light of the current system; elsewhere it rests.
     val mood=if(vm.story==null && v!=null && !v.over && (r?.game==true || (r==null && vm.page==0 && !lab)))Skylight.of(v.here) else Skylight.Calm
     val curtain=remember { Curtain() }
+    val tide=remember { Tide() }
     SpaceTheme(s.look,s.calm,mood) {
-        CompositionLocalProvider(LocalWave provides drift(2850),LocalCurtain provides curtain) {
+        CompositionLocalProvider(LocalWave provides drift(2850),LocalCurtain provides curtain,LocalTide provides tide) {
           BubbleLayer {
             Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
                 val route=when {
-                    !vm.ready->"load";vm.glossary->"glossary";vm.kit->"kit";lab->"lab"
+                    !vm.ready->"load";vm.anki!=null->"anki";vm.glossary->"glossary";vm.kit->"kit";lab->"lab"
                     r!=null->"${r.seed}-${r.index}-${r.played}"
                     else->"main"
                 }
@@ -470,11 +493,14 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
                         fun depth(place:String)=when(place) { "load"->0;"main"->1;else->2 }
                         val from=depth(initialState.second)
                         val to=depth(targetState.second)
-                        if(from==2 && to==2)sideways(1,s.calm) else inwards(to>from,s.calm)
+                        // The liquid of the key covers the change to the cards and back.
+                        if(tide.covering)EnterTransition.None togetherWith ExitTransition.None
+                        else if(from==2 && to==2)sideways(1,s.calm) else inwards(to>from,s.calm)
                     }) { (saved,dest)->
                     when(dest) {
                         "load"->Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){ Orbiting() }
                         "lab"->Lab(vm){lab=false;vm.profilePage=0}
+                        "anki"->AnkiPage(vm) { tide.close { vm.anki=null } }
                         "glossary"->Glossary(vm) { vm.glossary=false }
                         "kit"->TalkKit(vm) { vm.kit=false }
                         "main"->MainPages(vm,saved){lab=true}
@@ -495,6 +521,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
             // The first spark already fades in from black. Do not fade the entire film a second time.
             AnimatedVisibility(vm.story!=null,enter=EnterTransition.None,exit=if(s.calm || vm.storyCut)fadeOut(snap()) else fadeOut(tween(700))+scaleOut(tween(700),1.12f)) { Prologue(teller,vm.storyKnown,{ vm.storyTold(true) }) { vm.storyTold() } }
           }
+          TideLayer(tide)
         }
         if(leave && r!=null)AlertDialog(onDismissRequest={leave=false},
             title={Title(if(r.game)"Reise aufgeben?" else if(r.paper && !r.done)"Probe abbrechen?" else "Quiz beenden?",23)},

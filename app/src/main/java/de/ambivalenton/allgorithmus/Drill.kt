@@ -290,20 +290,23 @@ private val sheetNames=listOf("Prüfung und Schwierigkeit","Fragenarten","Fallak
         Box(Modifier.weight(1f)) { body() }
     }
 }
-/** A segmented choice with a sliding, springy indicator. */
+private val segmentGroove=Groove(3.dp,15.dp,13.dp,5.dp,1.3.dp,3.dp)
+/** A segmented choice. The drop on the chosen value stretches on its way and is compressed where it stops. */
 @Composable internal fun <T> Segments(items:List<T>,chosen:T,name:(T)->String,tone:Color,height:Dp=40.dp,pick:(T)->Unit) {
     val fx=LocalSound.current
     val calm=LocalCalm.current
-    val shape=RoundedCornerShape(15.dp)
     val index=items.indexOf(chosen).coerceAtLeast(0)
-    val slide by animateFloatAsState(index.toFloat(),if(calm)snap() else spring(.62f,520f),label="Segment")
-    // The chosen value is a drop of nebula that slides along a quiet groove.
+    // The chosen value is a drop of nebula that flows along a quiet groove.
+    val body=rememberFlow({ index.toFloat() },{ false })
+    val pen=remember { FlowPen() }
+    val clock=LocalNebula.current
+    val fill=SolidColor(Haze.copy(.10f))
     val colors=remember(tone) { nebulaOf(tone) }
-    BoxWithConstraints(Modifier.fillMaxWidth().height(height).clip(shape).background(Haze.copy(.10f)).selectableGroup()) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(height).drawBehind {
+        flow(body,pen,items.size,{ it.coerceIn(0f,items.size.toFloat())/items.size },segmentGroove,fill,colors,clock.value+items.size*11*.37f,items.size*11)
+    }.selectableGroup()) {
         val w=maxWidth/items.size
         val size=evenSize(items.map(name),w-12.dp,13f,8f)
-        Box(Modifier.offset { IntOffset((w.toPx()*slide).roundToInt(),0) }.width(w).fillMaxHeight().padding(3.dp)
-            .nebula(colors,true,.95f,amp=1.3.dp,corner=13.dp,glow=false,seed=items.size*11))
         Row(Modifier.fillMaxSize()) {
             items.forEachIndexed { i,item->
                 val on=i==index

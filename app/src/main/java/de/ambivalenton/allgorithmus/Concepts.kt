@@ -14,8 +14,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.*
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,13 +21,13 @@ import androidx.compose.ui.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
@@ -53,7 +51,7 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
 
 /**
  * All terms to look up. Every subject is a galaxy and every term a star in it, which begins to shine once it sits.
- * A tap flies into the subject, the search finds any term at once.
+ * A tap flies into the subject. Search and cards work where the learner is: in all subjects, or in the open one.
  */
 @Composable internal fun Glossary(vm:Cabin,close:()->Unit) {
     val mind=vm.mind
@@ -61,19 +59,25 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
     val all=report?.terms.orEmpty()
     val light=report?.light.orEmpty()
     var query by rememberSaveable { mutableStateOf("") }
-    var subject by rememberSaveable { mutableStateOf("") }
-    // The map keeps its place while a subject is open, and the way back leads out of the same point.
-    val scroll=rememberScrollState()
+    var searching by rememberSaveable { mutableStateOf(false) }
+    val subject=vm.shelf
+    // The map keeps its place while a subject is open or the cards lie on top, and the way back leads out of the same point.
+    val scroll=rememberScrollState(vm.shelfAt)
+    DisposableEffect(scroll) { onDispose { vm.shelfAt=scroll.value } }
+    val leaves=remember { HashMap<String,Int>() }
     var entry by remember { mutableStateOf(TransformOrigin.Center) }
     val calm=LocalCalm.current
     val fx=LocalSound.current
     val manager=LocalFocusManager.current
-    val back={ if(query.isNotBlank())query="" else if(subject.isNotEmpty())subject="" else close() }
+    val bubbles=LocalBubbles.current
+    val tide=LocalTide.current
+    val leave={ searching=false;query="";manager.clearFocus();vm.shelf="" }
+    val back={ if(searching) { searching=false;query="";manager.clearFocus() } else if(subject.isNotEmpty())leave() else close() }
     BackHandler { back() }
     Column(Modifier.fillMaxSize().padding(top=8.dp,bottom=10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Line(Modifier.padding(horizontal=18.dp)) {
-            if(subject.isNotEmpty() && query.isBlank())Knob(G.BACK,"Alle Fächer") { subject="" }
-            val inside=query.isBlank() && subject.isNotEmpty()
+            val inside=subject.isNotEmpty()
+            if(inside)Knob(G.BACK,"Alle Fächer") { leave() }
             Row(Modifier.weight(1f),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Title(if(inside)subject else "Lexikon",26,modifier=Modifier.weight(1f))
                 // How many terms sit: of the open subject, or of all of them.
@@ -83,12 +87,13 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
             }
             Knob(6,"Lexikon schließen",click=close)
         }
-        OutlinedTextField(query,{ query=it.take(40) },Modifier.fillMaxWidth().padding(horizontal=18.dp).testTag("search"),placeholder={ Text("Begriff suchen",color=Haze) },singleLine=true,
-            leadingIcon={ Glyph(G.SEARCH,Iris) },trailingIcon=if(query.isEmpty())null else {{ IconButton({ fx.cue(Cue.TAP);query="" }) { Glyph(6,Haze,Modifier.size(18.dp)) } }},
-            shape=RoundedCornerShape(20.dp),keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),keyboardActions=KeyboardActions(onSearch={ manager.clearFocus() }),
-            textStyle=TextStyle(fontSize=17.sp,color=Milk),
-            colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Iris,unfocusedBorderColor=Haze.copy(.35f),focusedContainerColor=Panel.copy(.72f),
-                unfocusedContainerColor=Panel.copy(.55f),cursorColor=Iris))
+        GlossaryKeys(subject,searching,query,{ searching=it },{ query=it }) { anchor,colors,ghost->
+            // Inside a subject the key becomes the page at once, on the map it first asks for the subjects.
+            if(subject.isNotEmpty())tide.open(anchor.bounds,colors) { vm.anki=setOf(subject) }
+            else bubbles?.fromRounded("anki",anchor,colors,27.dp,"Anki",ghost) {
+                AnkiPicker(vm) { chosen-> tide.open(bubbles.window,colors,anchor.bounds) { bubbles.gone();vm.anki=chosen } }
+            }
+        }
         val view=if(query.isNotBlank())"?" else subject
         AnimatedContent(view,Modifier.weight(1f).fillMaxWidth(),label="Lexikon",transitionSpec={
             // Into a subject the map rushes past, back out it falls together again. The search only cross-fades.
@@ -96,19 +101,23 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
             else flight(targetState.isNotEmpty(),entry,calm)
         }) { place->
             when(place) {
-                ""->GalaxyField(report?.clusters.orEmpty(),scroll) { s,at-> fx.cue(Cue.OPEN);entry=at;subject=s }
+                ""->Box(Modifier.steady()) { GalaxyField(report?.clusters.orEmpty(),scroll) { s,at-> fx.cue(Cue.OPEN);entry=at;vm.shelf=s } }
                 "?"->{
-                    val hits=remember(query,all) { val q=Concept.fold(query);all.mapNotNull { c->c.match(q)?.let { c to it } }.sortedWith(compareBy({ it.second },{ it.first.term })).take(40).map { it.first } }
+                    val hits=remember(query,all,subject) { val q=Concept.fold(query);all.filter { subject.isEmpty() || it.subject==subject }.mapNotNull { c->c.match(q)?.let { c to it } }.sortedWith(compareBy({ it.second },{ it.first.term })).take(40).map { it.first } }
                     val friend=remember(query) { lookedUp(query) }
                     Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
                         if(friend!=null)CrewEntry(friend,vm.pilotOpen(friend))
                         if(hits.isNotEmpty())Terms(vm,hits,light)
-                        else if(query.isNotBlank() && friend==null)Copy("Nichts gefunden.",Haze,15,Modifier.padding(horizontal=18.dp))
+                        else if(query.isNotBlank() && friend==null)Column(Modifier.padding(horizontal=18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                            Copy(if(subject.isEmpty())"Nichts gefunden." else "In $subject nichts gefunden.",Haze,15)
+                            if(subject.isNotEmpty())NebulaChip("In allen Fächern suchen",artSky) { vm.shelf="" }
+                        }
                     }
                 }
                 else->{
                     val pages=remember(place,all) { all.filter { it.subject==place }.groupBy { it.module }.toList() }
-                    val pager=rememberPagerState { pages.size }
+                    val pager=rememberPagerState(leaves[place] ?: 0) { pages.size }
+                    DisposableEffect(pager) { onDispose { leaves[place]=pager.currentPage } }
                     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.drop(1).collect { fx.notch(.3f) } }
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         HorizontalPager(pager,Modifier.weight(1f),verticalAlignment=Alignment.Top) { i->
@@ -130,10 +139,20 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
     }
 }
 
+/** Keeps the map as high as it was without the keyboard, which only slides over it. Otherwise all galaxies would shrink with every frame. */
+private fun Modifier.steady()=composed {
+    val most=remember { intArrayOf(0,0) }
+    layout { m,c->
+        if(most[0]!=c.maxWidth) { most[0]=c.maxWidth;most[1]=0 }
+        most[1]=max(most[1],c.maxHeight)
+        val p=m.measure(Constraints.fixed(c.maxWidth,most[1]))
+        layout(c.maxWidth,c.maxHeight) { p.place(0,0) }
+    }
+}
 /** The way into the glossary, next to the settings on every page that has them. */
 @Composable internal fun GalaxyKnob(vm:Cabin) {
     val fx=LocalSound.current
-    Box(Modifier.testTag("glossary")) { Knob(G.GALAXY,"Lexikon",Subject.SOFTWARE.color) { fx.notch(.3f);vm.glossary=true } }
+    Box(Modifier.testTag("glossary")) { Knob(G.GALAXY,"Lexikon",Subject.SOFTWARE.color) { fx.notch(.3f);vm.shelf="";vm.shelfAt=0;vm.glossary=true } }
 }
 
 /** Small drops for the pages; the current one stretches while the hand swipes on. */
@@ -180,8 +199,7 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
     val manager=LocalFocusManager.current
     val face:@Composable (Modifier)->Unit={ m->
         Row(m.heightIn(min=52.dp).nebula(colors,true,.22f+.6f*recall,veil=.16f,amp=1.3.dp,corner=17.dp,glow=recall>=Fsrs.RETENTION,seed=seedOf(c.family))
-            .padding(horizontal=11.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            Canvas(Modifier.size(12.dp)) { if(recall>=Fsrs.RETENTION)star(center,size.minDimension*.55f,Color.White) else drawCircle(Color.White.copy(.2f+.5f*recall),size.minDimension*.22f) }
+            .padding(horizontal=14.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
             CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.copy(shadow=NebulaShadow)) {
                 FitWords(c.term,NebulaInk,14f,9f,2,Modifier.weight(1f),FontWeight.SemiBold)
             }
