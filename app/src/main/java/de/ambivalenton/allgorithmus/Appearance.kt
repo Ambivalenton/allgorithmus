@@ -143,6 +143,7 @@ private fun Typography.prose():Typography {
     val target=scheme(look)
     val light=target.background.luminance()>.5f
     SideEffect {
+        Molten.paper=light
         val window=(view.context as? Activity)?.window
         if(window!=null)WindowCompat.getInsetsController(window,view).apply {
             isAppearanceLightStatusBars=light

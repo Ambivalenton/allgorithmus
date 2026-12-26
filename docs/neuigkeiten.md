@@ -2,6 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.7
+
+- **Flüssiges Licht:** Ist ein Planet voll, bricht die Farbe in leuchtenden Zungen aus ihm heraus. Sie reißen in Tropfen ab, verschmelzen wieder und fallen zurück. Jeden Tropfen, der ankommt, spürst du.
+- **Feuerwerk nach dem Sieg:** Auf dem Ergebnisbildschirm steigen flüssige Raketen auf und öffnen sich als Kugeln, Ringe und Trauerweiden in den Farben des Planeten.
+
 ## 1.2.1.6
 
 - Das Intro beginnt direkt beim Start der Reise. Während es läuft, bleibt der Bildschirm wach.

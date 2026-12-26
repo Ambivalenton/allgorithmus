@@ -547,7 +547,7 @@ private fun DrawScope.groundStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Of
     radiance(o,rr,colors,t,f.flash.value,f.bloom.value,level)
     moons(arena?.moonCount ?: 0,o,r,tone,t,level,false)
     world(o,rr,kind,tone,Daylight,arena?.rings ?: false,t/40f,arena?.grain ?: 21,level,t,vessel,f.flood,colors,f.flash.value,core)
-    with(f.flood) { beads(o,rr,colors) }
+    with(f.flood) { beads(o,rr,colors,level,t) }
 
     // The rocket stands on its legs to the right of the pilot.
     val rocketAt=1.16f
@@ -656,7 +656,7 @@ private fun DrawScope.giantStage(v:Voyage,arena:Body?,kind:Stop,tone:Color,o:Off
     radiance(o,rr,colors,t,f.flash.value,f.bloom.value,level)
     moons(arena?.moonCount ?: 2,o,r,tone,t,level,false)
     world(o,rr,kind,tone,Daylight,arena?.rings ?: true,t/40f,arena?.grain ?: 35,level,t,vessel,f.flood,colors,f.flash.value,core)
-    with(f.flood) { beads(o,rr,colors) }
+    with(f.flood) { beads(o,rr,colors,level,t) }
     moons(arena?.moonCount ?: 2,o,r,tone,t,level,true)
     val figure=(r*.62f).coerceIn(40*u,62*u)
     val centre=Offset(o.x+r*.42f+sin(t*.37f)*r*.07f,max(o.y-r-figure*.5f+sin(t*.53f+1f)*r*.05f,figure*.62f))
@@ -703,7 +703,7 @@ private fun DrawScope.sunAt(v:Voyage,rival:Int,o:Offset,r:Float,t:Float,f:Fillin
         val k=r*.62f
         revived(o,r*1.25f,level,t,vessel,f.flood,colors,f.flash.value,rest=.45f*wake) { hole(o,k,t,open=if(level>=1f)1f else .22f*wake+.5f*level) }
     } else sunny(o,r,rival,wake,level,t,turn,vessel,f.flood,f.flash.value,v.star.takeIf { rival!=COMMISSION_ID }?.let { Color(it.tone) },cog=cog,beat=f.flash.value)
-    with(f.flood) { beads(o,r,colors) }
+    with(f.flood) { beads(o,r,colors,level,t) }
 }
 
 /** The rocket hovers at [rocketAt] and the pilot floats around [centre] on a cable outside it. */
@@ -795,6 +795,7 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,aura:Aura?,rocke
             if(kind==Stop.BIG)giantStage(v,arena,kind,tone,o,r,actor,mood,t,null,filling,vessel,colors,0f)
             else groundStage(v,arena,kind,tone,o,r,actor,mood,t,null,filling,vessel,colors,0f)
             // Pushed up on the forehead, so the points stay free.
+            if(f.won && !calm)fireLight(o,r,colors,age,v.fights+7)
             sunglasses(o-Offset(0f,r*.72f),r*.56f,cool.value)
             score(o,r,false)
             return@Canvas
@@ -816,6 +817,7 @@ private fun DrawScope.afloat(v:Voyage,a:Actor,mood:Mood,t:Float,aura:Aura?,rocke
         planets(false)
         if(nova)giant(c,s*.9f,t,core=false)
         sunAt(v,rival,c,ball,t,filling,vessel,colors,works,.47f)
+        if(f.won && !calm)fireLight(c,ball,colors,age,v.fights+7)
         planets(true)
         score(c,ball,true)
         val figure=s*.72f
