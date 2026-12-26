@@ -133,6 +133,15 @@ class Cabin(app:Application):AndroidViewModel(app) {
         report?.let { if(it.mind===m && it.goals==g && now-it.at<5*60_000L)return }
         report=withContext(Dispatchers.Default) { m.report(now,g) }
     }
+    /** The statistics with the state of memory they belong to. Replaying the whole log takes a moment, so it waits until the page is opened. */
+    internal var chronicle:Pair<Mind,Chronicle>?=null
+        private set
+    internal suspend fun recall():Chronicle {
+        val m=mind
+        chronicle?.let { (of,c)->if(of===m && System.currentTimeMillis()-c.now<5*60_000L)return c }
+        val log=withContext(io) { ledger.log() }
+        return withContext(Dispatchers.Default) { Chronicle.of(m,log,System.currentTimeMillis()) }.also { chronicle=m to it }
+    }
     private var base=listOf<Exercise>()
     /** The questions of the quick rounds, per subject. */
     internal var rapid=emptyMap<String,List<Rapid>>()

@@ -44,8 +44,9 @@ internal fun Mind.report(now:Long,goals:Goals):Report {
     return vm.report
 }
 
+private val tabs=listOf("Prüfung","Gedächtnis","Statistiken","Reisen")
 /**
- * What the learner has reached: exam, memory and journeys side by side.
+ * What the learner has reached: exam, memory, statistics and journeys side by side.
  */
 @Composable fun Results(vm:Cabin,lab:()->Unit) {
     val report=rememberReport(vm)
@@ -58,10 +59,11 @@ internal fun Mind.report(now:Long,goals:Goals):Report {
             GalaxyKnob(vm)
             Knob(17,"Bordcomputer") { vm.profilePage=0;lab() }
         }
-        Box(Modifier.rise(0)) { Segments(listOf(0,1,2),part,{ listOf("Prüfung","Gedächtnis","Reisen")[it] },Iris,44.dp) { part=it } }
+        Box(Modifier.rise(0)) { Segments(tabs.indices.toList(),part,{ tabs[it] },Iris,44.dp) { part=it } }
         AnimatedContent(part,Modifier.weight(1f).fillMaxWidth().rise(1),label="Ergebnisse",
             transitionSpec={ sideways(if(targetState>initialState)1 else -1,calm) }) { page->
-            Column(Modifier.fillMaxSize().softScroll(rememberScrollState()).padding(bottom=14.dp),
+            // The statistics are long: they only build what can be seen.
+            if(page==2)Statistics(vm,Modifier.fillMaxSize()) else Column(Modifier.fillMaxSize().softScroll(rememberScrollState()).padding(bottom=14.dp),
                 verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 when(page) {
                     0->Readiness(vm,report)

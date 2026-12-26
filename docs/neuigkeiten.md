@@ -2,6 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.10
+
+- **Statistiken:** Unter „Ergebnisse“ gibt es einen neuen Reiter zwischen „Gedächtnis“ und „Reisen“. Er zeigt, wie dein Wissen wächst, wie lange und wann du lernst, was dir liegt und was als Nächstes zurückkommt. Die Diagramme zeichnen sich beim Scrollen und nennen beim Antippen genaue Werte.
+- **So schätzt dich der Algorithmus ein:** Du siehst dein geschätztes Können, deine Stärken und Schwächen und wie oft die Vorhersagen stimmen. Darunter steht Schritt für Schritt, wie alles funktioniert, mit Formeln und deinen eigenen Zahlen.
+
 ## 1.2.1.9
 
 - **Alle Galaxien drehen sich:** Jede Galaxie im Lexikon dreht sich jetzt um ihre eigene Achse. Scheiben laufen hinter ihrem hellen Kern vorbei, zwei Spiralen umkreisen sich, und durch die Strahlen fließt Licht nach außen.

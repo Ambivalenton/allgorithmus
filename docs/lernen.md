@@ -2,7 +2,7 @@
 
 ## Was gespeichert wird
 
-Die separate Geräte-Datenbank enthält den Spielstand, die aktuelle Runde, Markierungen, importierte Pakete und das Versuchsprotokoll. Die aktive Antwort und die Punkte werden in einem gemeinsamen SQLite-Vorgang verbucht. Ein erneuter Start auf der Lösungsseite löst den Bonus kein zweites Mal aus. Nur die aktive Lösungsseite braucht den eingegebenen Text. Im langfristigen Protokoll landen Aufgaben-ID, Zeitpunkt, Dauer, Ergebnis, Eingabeart, Tipp, Modus, Wiederholungsstatus, Vorhersage und Fälligkeit.
+Die separate Geräte-Datenbank enthält den Spielstand, die aktuelle Runde, Markierungen, importierte Pakete und das Versuchsprotokoll. Die aktive Antwort und die Punkte werden in einem gemeinsamen SQLite-Vorgang verbucht. Ein erneuter Start auf der Lösungsseite löst den Bonus kein zweites Mal aus. Nur die aktive Lösungsseite braucht den eingegebenen Text. Im langfristigen Protokoll landen Aufgaben-ID, Zeitpunkt, Dauer, Ergebnis, Eingabeart, Tipp, Modus, Wiederholungsstatus, Vorhersage und Fälligkeit. Dazu zählt `Playtime`, wie lange die App im Vordergrund war. Auch diese Zahl bleibt auf dem Gerät.
 
 ## Wie aus den Versuchen ein Lernprofil entsteht
 
@@ -49,6 +49,17 @@ Unter **Ergebnisse** → **Prüfung** steht für jeden der vier schriftlichen Be
 | sehr gut | 79 | 79 | 3,9 |
 
 Nach nur einer Probe liegt die Prognose also im Mittel gut sechs Punkte daneben, im schlechtesten Fall 18. Ganz schwache Ergebnisse schätzt sie zu freundlich ein. Es bleibt eine Orientierung und ist keine Zusage.
+
+## Statistiken
+
+Unter **Ergebnisse** → **Statistiken** liest man, was im Protokoll steckt und wie der Lernkern rechnet. [Chronicle.kt](../app/src/main/java/de/ambivalenton/allgorithmus/Chronicle.kt) spielt dafür das ganze Protokoll noch einmal ab, auf demselben Weg wie die App beim Start. Daraus entsteht für jeden Tag, wie viele Begriffe schon geübt waren und wie viele davon saßen. Es gibt keine zweite Buchführung.
+
+- **Sitzt** heißt überall dasselbe wie unter „Gedächtnis“: Die Chance, den Begriff noch zu wissen, liegt bei mindestens 80 Prozent. Direkt nach einer Antwort sitzt also fast alles, danach verblasst es.
+- **Zeit an Aufgaben** ist die Summe der Antwortzeiten. Eine Antwort zählt höchstens fünf Minuten, sonst würde ein liegen gelassenes Handy Lernzeit sammeln. Die Zeit mit offener App steht getrennt daneben und zählt erst ab der Version, die sie eingeführt hat.
+- **Trifft die Vorhersage zu?** vergleicht jede gespeicherte Vorhersage mit dem Ergebnis. Karten fehlen dort und bei den richtigen Antworten, denn sie bewertet man selbst.
+- **So funktioniert es** zeigt die Formeln. Ihre Zahlen kommen aus dem Code, der mit ihnen rechnet ([Workings.kt](../app/src/main/java/de/ambivalenton/allgorithmus/Workings.kt)). Wer eine Konstante ändert, ändert die Erklärung mit. Ändert sich eine Formel, muss der Text dort nachgezogen werden.
+
+[StatisticsTest](../app/src/test/java/de/ambivalenton/allgorithmus/StatisticsTest.kt) prüft die Auswertung und die Seite mit einem erfundenen Lernenden.
 
 ## Wie gut das funktioniert
 

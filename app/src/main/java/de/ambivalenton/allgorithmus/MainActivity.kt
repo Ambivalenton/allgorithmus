@@ -439,6 +439,7 @@ fun Modifier.bleed(x:Dp)=layout { measurable,constraints->
     var leave by rememberSaveable { mutableStateOf(false) }
     WatchEggs(s,vm.mind)
     WatchFeasts()
+    KeepTime()
     LaunchedEffect(vm.settingsWanted) { if(vm.settingsWanted) { lab=true;vm.settingsWanted=false } }
     val r=s.round
     val dossierId=r?.current?.let { vm.mind.byId[it]?.dossier?.id }

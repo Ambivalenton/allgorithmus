@@ -31,8 +31,8 @@ object Fsrs {
      * material in 90 days, with 80 % nearly all of it (LearningOutcomeTest, docs/lernen.md).
      */
     const val RETENTION=0.8
-    private val decay=-w[20]
-    private val factor=0.9.pow(1/decay)-1
+    internal val decay=-w[20]
+    internal val factor=0.9.pow(1/decay)-1
     fun retrievability(days:Double,stability:Double)=(1+factor*max(0.0,days)/max(S_MIN,stability)).pow(decay)
     fun interval(stability:Double,retention:Double=RETENTION)=
         (max(S_MIN,stability)/factor*(retention.coerceIn(.0001,.9999).pow(1/decay)-1)).coerceIn(0.0,S_MAX)
@@ -174,6 +174,15 @@ class Brain private constructor(
     /** How long this learner keeps things compared with the average, and the number of answers behind it. */
     val hold get()=keep.factor
     val holdEvidence get()=keep.n
+    /** The general level on the scale of the tasks, 0 before the first answer, and the answers behind it. */
+    val level get()=global.value
+    val answers get()=global.n
+    /** What the mixer multiplies with: a base, the estimate itself, a known term and a typed answer. */
+    internal val blend get()=mixer.toList()
+    /** How much easier an answer form is, see [form]. */
+    internal fun offset(form:Int)=forms[form]
+    /** The chance to solve a task never met, of difficulty [level] (1 to 5) and answer form [form], where a module lies [ahead] of the general level. */
+    internal fun fresh(level:Int,form:Int,ahead:Double=0.0)=sigmoid(global.value+ahead-(-.9+.55*(level-1))+forms[form])
     fun trace(family:String)=traces[family]?.held(keep.factor)
     fun lastSeen(id:String)=seen[id]
     fun traces():Map<String,Trace> =traces.mapValues { it.value.held(keep.factor) }
