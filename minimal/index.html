@@ -3,228 +3,50 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Allgorithmus zum Lesen: ein Lernspiel in einer Galaxie, der die Farbe fehlt. Weiße Schrift auf Schwarz, Bilder im Text, keine Effekte.">
-  <title>Allgorithmus · Jede Antwort bringt Farbe zurück</title>
+  <meta name="theme-color" content="#070a15">
+  <title>Allgorithmus · Prüfungstraining für Digitalisierungsmanagement · Leseansicht</title>
+  <meta name="description" content="Mit Allgorithmus für AP1 und AP2 lernen. Quiz, Prüfungsproben und ein Kartenspiel im All für Kaufleute für Digitalisierungsmanagement. Kostenlos für Android.">
   <link rel="canonical" href="https://ambivalenton.github.io/allgorithmus/minimal/">
-  <meta property="og:title" content="Allgorithmus · Jede Antwort bringt Farbe zurück">
-  <meta property="og:description" content="Ein Lernspiel in einer Galaxie, der jemand das Licht ausgemacht hat.">
-  <link rel="icon" href="/allgorithmus/assets/allgorithmus.svg" type="image/svg+xml">
-  <link rel="icon" href="/allgorithmus/assets/allgorithmus.png" type="image/png">
-  <link rel="apple-touch-icon" href="/allgorithmus/assets/apple-touch-icon.png">
-  <link rel="preload" href="/assets/fonts/minimal/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/minimal/playfair.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/minimal/anybody.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/minimal.css?v=5cb3e2ff0f">
+  <link rel="icon" href="../assets/allgorithmus.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Allgorithmus · Prüfungstraining für AP1 und AP2">
+  <meta property="og:description" content="Quiz, Prüfungsproben und eine Reise durchs All für Kaufleute für Digitalisierungsmanagement.">
+  <meta property="og:image" content="https://ambivalenton.github.io/allgorithmus/assets/seite/allgorithmus.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Allgorithmus für Android mit der Sternenkarte und der Quizauswahl">
+  <meta property="og:url" content="https://ambivalenton.github.io/allgorithmus/minimal/">
   <style>
-    .plakat { margin-top: clamp(30px, 5vw, 60px); max-width: 860px; }
-    .bunt i { font-style: normal; }
-    .bunt i:nth-child(1) { color: #ff7d6b; } .bunt i:nth-child(2) { color: #ffc85a; } .bunt i:nth-child(3) { color: #6fe3bd; } .bunt i:nth-child(4) { color: #7db9ff; } .bunt i:nth-child(5) { color: #c79cff; }
-    @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .bunt i { animation: ergrauen 2.6s .5s both ease-out; animation-delay: calc(.5s + var(--n) * .22s); } } }
-    @keyframes ergrauen { from { color: #6b6a66; } }
-    .inhalt { max-width: 860px; margin-top: 2.4em; }
-    .inhalt a { display: flex; align-items: baseline; gap: .5em; width: 100%; padding: .55em 0; text-decoration: none; color: var(--weiss); }
-    .inhalt li { padding: 0 !important; }
-    .geschichte { --druck: #c79cff; }
-    .warum { max-width: 33em; margin-block: 1.2em 1.5em; }
-    .katze { --gr: 50%; --kreis: 47%; }
-    .planet-grau { --gr: 42%; --luft: 14px; }
-    .schlaf { display: grid; gap: 34px; margin-top: 3em; }
-    .schlaf figure { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; }
-    .schlaf img { width: 100%; }
-    .schlaf p { font-size: 1.3em; line-height: 1.16; color: var(--weiss); text-wrap: balance; }
-    .schlaf figcaption { margin-top: .5em; }
-    .ensemble { margin-top: 2.2em; }
-    .ensemble li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 0 20px; align-items: center; padding: 18px 0; border-top: 1px solid var(--linie); }
-    .ensemble li:last-child { border-bottom: 1px solid var(--linie); }
-    .ensemble b { display: block; font-weight: 400; font-size: clamp(2.2rem, 12vw, 3.1rem); line-height: .95; color: var(--c); }
-    .ensemble small { display: block; margin: .35em 0 .15em; font-size: 1em; font-style: italic; color: var(--weiss); }
-    .ensemble p { line-height: 1.38; }
-    .rechnung { --druck: #6fe3bd; }
-    .formel { margin-block: 1.6em; border-block: 1px solid var(--linie); }
-    .formel li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; align-items: baseline; padding: .7em 0; border-bottom: 1px solid var(--linie); }
-    .formel li:last-child { border: 0; }
-    .formel b { font: 400 2em/1 Playfair; font-feature-settings: "lnum", "tnum"; color: var(--weiss); white-space: nowrap; }
-    .formel span { line-height: 1.3; }
-    .formel .summe b { color: var(--druck); font-size: 3em; }
-    .formel .summe span { font-style: italic; }
-    .vergessen { --druck: #ff8a78; }
-    .verblasst { margin-top: 1.1em; max-width: 21em; font-size: clamp(1.75rem, 6.4vw, 2.9rem); line-height: 1.14; color: var(--weiss); }
-    .verblasst span { font-variation-settings: "opsz" 60, "wght" var(--g); opacity: var(--h, 1); }
-    .verblasst .da { color: var(--druck); font-variation-settings: "opsz" 60, "wght" 750; }
-    .bus { --druck: #7db9ff; }
-    .werte { margin-top: 2em; display: grid; gap: clamp(26px, 5vw, 48px); }
-    .werte p { margin-top: .5em; }
-    .auftrag { --druck: #ffd65a; }
-    .brief { margin-block: 1.8em; padding: 1.3em 0 1.4em; border-block: 1px solid var(--weiss); }
-    .brief p + p { text-indent: 0; margin-top: .8em; }
-    .brief figcaption { margin-top: 1em; }
-    .fest { --druck: #ff9ec4; }
-    .raetsel { --druck: #6fe3bd; }
-    .raetsel ol.fragen { display: grid; gap: 2.4em; margin-top: 1.6em; max-width: 33em; }
-    .start { --druck: #ffc85a; }
-    .holen { display: block; margin-top: 1.4em; max-width: 860px; text-decoration: none; }
-    .holen .z { transition: color .5s ease; }
-    .holen:hover .z { color: var(--druck); }
-    @media (min-width: 900px) {
-      .spalten { max-width: none; columns: 2; column-gap: clamp(40px, 6vw, 84px); column-rule: 1px solid var(--linie); }
-      .spalten .rund { margin-right: 0; } .spalten .rund.links { margin-left: 0; }
-      .spalten .satz, .spalten .schirm, .spalten .formel, .spalten .brief { break-inside: avoid; }
-      .schlaf { grid-template-columns: repeat(3, 1fr); gap: 40px; } .schlaf figure { grid-template-columns: 1fr; align-content: start; } .schlaf img { width: 190px; margin-left: -34px; }
-      .ensemble { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(40px, 6vw, 84px); } .ensemble li { grid-template-columns: 128px 1fr; } .ensemble li:last-child { border-bottom: 0; }
-      .artikel > .satz { max-width: 860px; }
-      .werte { grid-template-columns: repeat(3, 1fr); }
-      .raetsel ol.fragen { grid-template-columns: 1fr 1fr; max-width: none; gap: 60px; }
-    }
+    :root{color-scheme:dark;background:#080b13;color:#faf8f3;font:115%/1.6 system-ui,sans-serif}
+    body{width:min(90%,40rem);margin:2rem auto;overflow-wrap:anywhere;hyphens:auto}
+    a{color:#92f2d5;text-underline-offset:.2em}a:focus-visible{outline:2px solid #fff}
+    h1,h2{line-height:1.16;margin:1.35em 0 .5em;letter-spacing:-.03em}
+    h1{font-size:clamp(2rem,9vw,3.8rem)}h2{font-size:1.24rem}p{margin:.5em 0 1.2em}
+    nav,footer{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;font-size:.88rem}
+    footer{margin-top:3rem;padding:1.5rem 0;border-top:1px solid #53586b}
   </style>
 </head>
 <body>
-  <a class="sprung" href="#inhalt">Zum Inhalt</a>
-  <div class="blatt">
-    <header class="leiste">
-      <a class="marke" href="/minimal/" aria-label="Ambivalenton, zur Übersicht"><img src="/assets/brand-a.png?v=2" width="115" height="96" alt="">mbivalenton</a>
-      <nav aria-label="Apps"><a href="/allgorithmus/minimal/" aria-current="page">Allgorithmus</a><a href="/open-v/minimal/">Öpen‑V</a></nav>
-      <a class="minimal wechsel" href="/allgorithmus/" aria-label="Mit Effekten" title="Mit Effekten"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="5.6"/><path d="M6.6 14.3c-3 2.1-4.8 4.1-4.3 5 .8 1.4 6.7-.9 12.4-4.7s9.5-8 8.7-9.4c-.5-.9-3.1-.3-6.4 1.3"/></svg></a>
-    </header>
-
-    <main id="inhalt">
-      <h1 class="satz plakat" aria-label="Jede Antwort bringt Farbe zurück."><span class="z anybody" style="--br:150;--st:900;--w:4.235;--l:0.040;--o:0.110;--u:0.010">Jede</span> <span class="z imbue" style="--st:500;--w:2.310;--l:-0.005;--o:0.005;--u:0.015">Antwort</span> <span class="z playfair-kursiv" style="--st:300;--w:2.470;--l:0.075;--o:0.069;--u:0.195">bringt</span> <span class="z bricolage bunt" style="--br:100;--st:800;--w:2.470;--l:0.040;--o:0.040;--u:0.015"><i style="--n:0">F</i><i style="--n:1">a</i><i style="--n:2">r</i><i style="--n:3">b</i><i style="--n:4">e</i></span> <span class="z gotisch" style="--st:500;--w:2.620;--l:0.030;--o:0.062;--u:0.015">zurück.</span></h1>
-      <p class="vorspann">Allgorithmus ist ein Lernspiel für alle, die Kaufleute für Digitalisierungsmanagement werden. Es spielt in einer Galaxie, der jemand das Licht ausgemacht hat. Genauer gesagt: alle.</p>
-      <ol class="liste inhalt" aria-label="Auf dieser Seite">
-        <li><a href="#geschichte">Früher war hier alles bunt<span class="punkte"></span><span class="zahl">Geschichte</span></a></li>
-        <li><a href="#ensemble">Sieben Figuren suchen eine Farbe<span class="punkte"></span><span class="zahl">Crew</span></a></li>
-        <li><a href="#rechnung">Aus 150 werden 1.530<span class="punkte"></span><span class="zahl">Spiel</span></a></li>
-        <li><a href="#vergessen">Vergessen ist eingeplant<span class="punkte"></span><span class="zahl">Lernen</span></a></li>
-        <li><a href="#bus">Der Bus kommt in fünf Minuten<span class="punkte"></span><span class="zahl">Quiz</span></a></li>
-        <li><a href="#auftrag">Gib der KI zu tun<span class="punkte"></span><span class="zahl">KI</span></a></li>
-        <li><a href="#raetsel">Jetzt bist du dran<span class="punkte"></span><span class="zahl">Mitraten</span></a></li>
-      </ol>
-
-      <article class="artikel geschichte" id="geschichte">
-        <p class="rubrik">Die Geschichte</p>
-        <h2 class="satz"><span class="z playfair" style="--br:87.5;--st:500;--w:5.930;--l:0.030;--o:0.064;--u:0.015">Früher war hier</span> <span class="z playfair-kursiv kommt" style="--st:500;--w:4.110;--l:0.035;--o:0.069;--u:0.015">alles bunt</span></h2>
-        <div class="text spalten">
-          <img class="rund planet-grau" src="/allgorithmus/assets/welt/planet-orange-grau.webp" width="400" height="400" alt="Ein grauer Planet mit Kratern">
-          <p class="initiale">In jeder Sonne wohnte ein Allgorithmus. Er sammelte Fragen, und aus jeder, die jemand wirklich verstanden hatte, machte er Licht und Farbe für seine Planeten. Das ging lange gut.</p>
-          <p>Dann kamen die Antworten von allein. Niemand musste mehr fragen, also ließ man es. Ein Allgorithmus nach dem anderen nickte ein, und das Grau kroch von der Mitte nach außen. Es gab keinen Knall und keinen Schuldigen. Es wurde nur jeden Tag ein bisschen blasser.</p>
-          <p>Bis eine Katze nach oben sah.</p>
-          <p class="satz warum"><span class="z playfair-kursiv farbig" style="--st:400;--w:3.525;--l:0.080;--o:0.059;--u:0.015">Warum?</span></p>
-          <img class="rund farbe katze" src="/allgorithmus/assets/welt/figur-luna-jubel.webp" width="340" height="337" alt="Luna, eine Raumkatze im Raumanzug, lächelt">
-          <p>Es war die erste Frage seit Ewigkeiten. Aus ihr wurde ein Tropfen Farbe, der letzte, den es gab, und er reichte für sieben. Seitdem fliegen Luna und sechs andere von System zu System, färben Planeten und wecken Sonnen.</p>
-          <p>Böse ist hier niemand. Die 31 Sonnen schlafen nur, und jede hat ihren eigenen Kopf. Mit jedem Planeten, der wieder leuchtet, rührt sich der Allgorithmus in der Mitte ein bisschen mehr. Leuchten alle, bekommt er den letzten Schubs. Klappt es nicht, bleibt die Farbe, die schon da ist.</p>
-          <p class="ende">Ein Ende hat die Reise nicht, sie wird nur schwerer. Irgendwann tickt eine Uhr mit, die Antwortvorgaben werden weniger, und in jedem vierten System sitzt die Prüfungskommission und schiebt einen Fall über den Tisch.</p>
-        </div>
-        <div class="schlaf">
-          <figure class="farbe"><img src="/allgorithmus/assets/welt/sonne-skonto-wach.webp" width="400" height="400" alt="Sonne Graf Skonto mit Zylinder" loading="lazy"><div><p>„Zwei Prozent Skonto sind kein Trinkgeld, sondern Rendite!“</p><figcaption>Graf Skonto, kurz nach dem Aufwachen</figcaption></div></figure>
-          <figure class="farbe"><img src="/allgorithmus/assets/welt/sonne-krake-wach.webp" width="400" height="400" alt="Sonne Lizenzkrake mit Schlüssel" loading="lazy"><div><p>„Eine Lizenz pro Gerät, pro Nutzer, pro Kern – und eine für mich.“</p><figcaption>Die Lizenzkrake zählt nach</figcaption></div></figure>
-          <figure class="farbe"><img src="/allgorithmus/assets/welt/sonne-latenz-wach.webp" width="400" height="400" alt="Sonne Lord Latenz" loading="lazy"><div><p>„Ich antworte, wann ich will. Paketverlust ist mein zweiter Vorname.“</p><figcaption>Lord Latenz, drei Tage nach der Anfrage</figcaption></div></figure>
-        </div>
-      </article>
-
-      <article class="artikel" id="ensemble">
-        <p class="rubrik">Die Crew</p>
-        <h2 class="satz"><span class="z bricolage" style="--br:75;--st:200;--w:3.410;--l:0.020;--o:0.020;--u:0.145">Sieben Figuren</span> <span class="z bricolage" style="--br:75;--st:800;--w:5.885;--l:0.010;--o:0.045;--u:0.015">suchen eine Farbe</span></h2>
-        <p class="vorspann">Eine fliegt mit, sechs drücken im Hangar die Daumen. Das Ensemble in der Reihenfolge seines Erwachens.</p>
-        <ul class="ensemble">
-          <li class="farbe" style="--c:#c79cff"><img src="/allgorithmus/assets/welt/figur-luna-froh.webp" width="340" height="337" alt="" loading="lazy"><div><b class="playfair-kursiv">Luna</b><small>eine Raumkatze</small><p>Ein Fehler pro System ist egal. Das geht neun Mal.</p></div></li>
-          <li class="farbe" style="--c:#6fe3bd"><img src="/allgorithmus/assets/welt/figur-bit-jubel.webp" width="340" height="337" alt="" loading="lazy"><div><b class="handjet" style="--st:600">Bit</b><small>ein Taktroboter</small><p>Jede zweite richtige Antwort zählt doppelt.</p></div></li>
-          <li class="farbe" style="--c:#ffd65a"><img src="/allgorithmus/assets/welt/figur-vega-jubel.webp" width="340" height="337" alt="" loading="lazy"><div><b class="imbue" style="--st:200">Vega</b><small>ein Sternenrochen</small><p>Tauscht Fragen, so oft du willst.</p></div></li>
-          <li class="farbe" style="--c:#7db9ff"><img src="/allgorithmus/assets/welt/figur-nova-jubel.webp" width="340" height="337" alt="" loading="lazy"><div><b class="lese" style="--st:500">Nova</b><small>eine Eule mit Lesebrille</small><p>Was du selbst tippst, zählt doppelt.</p></div></li>
-          <li class="farbe" style="--c:#ff9ec4"><img src="/allgorithmus/assets/welt/figur-kernel-jubel.webp" width="340" height="337" alt="" loading="lazy"><div><b class="anybody" style="--br:105;--st:900">Kernel</b><small>ein Bärtierchen im Schutzanzug</small><p>Ein Werkzeug für jede richtige Antwort.</p></div></li>
-          <li class="farbe" style="--c:#b6f27a"><img src="/allgorithmus/assets/welt/figur-pixel-jubel.webp" width="340" height="337" alt="" loading="lazy"><div><b aria-label="Pixel"><span class="gotisch">P</span><span class="playfair-kursiv">i</span><span class="handjet" style="--st:600">x</span><span class="anybody" style="--br:150">e</span><span class="imbue">l</span></b><small>ein Chamäleon</small><p>Lässt zwei falsche Antworten verschwinden.</p></div></li>
-          <li class="farbe" style="--c:#ffb27a"><img src="/allgorithmus/assets/welt/figur-otta-jubel.webp" width="340" height="337" alt="" loading="lazy"><div><b class="bricolage" style="--br:100;--st:600">Otta</b><small>ein Otter mit Münze</small><p>Wettet auf deine Antwort. Richtig bringt Funken, falsch kostet welche.</p></div></li>
-        </ul>
-      </article>
-
-      <article class="artikel rechnung" id="rechnung">
-        <p class="rubrik">So spielst du</p>
-        <h2 class="satz"><span class="z playfair" style="--br:100;--st:300;--w:6.000;--l:-0.010;--o:0.064;--u:0.125">Aus 150 werden</span> <span class="z playfair kommt" style="--br:87.5;--st:900;--w:1.930;--l:0.015;--o:0.000;--u:0.125">1.530</span></h2>
-        <div class="text spalten">
-          <p class="initiale">Auf jeder Handkarte steckt eine Prüfungsfrage. Eine Auswahl ist schnell gelöst, wer rechnet oder frei schreibt, holt mehr Farbe heraus. Wer mehrmals hintereinander richtigliegt, baut eine Serie auf, und mit ihr wächst der Multiplikator. Dann kommt der Moment, auf den alle warten: Es wird gezündet.</p>
-          <p>Beim Zünden sind die Module dran, eins nach dem anderen, von links nach rechts. Module sind alte Datenträger, auf denen Wissen überdauert hat. 80 verschiedene gibt es, vom Taschenrechner bis zum Quantencomputer, und vorne steht groß, was sie können. Ein Rechenbeispiel mit dreien davon:</p>
-          <ol class="formel">
-            <li><span>Eine Rechenkarte,<br>Serie 3</span><b>50 × 3</b></li>
-            <li><span><i>Taschenrechner</i> legt<br>35 Farbe drauf</span><b>85 × 3</b></li>
-            <li><span><i>SLA</i> erhöht ab Serie 3<br>den Multiplikator um 3</span><b>85 × 6</b></li>
-            <li><span><i>Kritischer Pfad</i>, beim<br>letzten Versuch mal 3</span><b>85 × 18</b></li>
-            <li class="summe"><span>macht</span><b>1.530</b></li>
-          </ol>
-          <figure class="schirm farbe"><img src="/allgorithmus/assets/app/planet-oel.webp" width="540" height="1169" alt="Planet Nettuna halb mit roter Farbe gefüllt, 115 Punkte bei Ziel 210" loading="lazy"><figcaption><b>Halb voll.</b> Nettuna hat 115 Punkte und braucht 210. Vier Versuche sind noch im Tank.</figcaption></figure>
-          <p class="ende">Die Reihenfolge entscheidet. Steht der <i>Kritische Pfad</i> ganz vorn, bringt dieselbe Karte nur 1.020. Und dann gibt es noch sieben legendäre Module. Die halten sich an gar keine Regeln.</p>
-        </div>
-      </article>
-
-      <article class="artikel vergessen" id="vergessen">
-        <p class="rubrik">Lernen</p>
-        <h2 class="satz"><span class="z lese" style="--w:4.745;--l:-0.030;--o:0.045;--u:0.235" aria-label="Vergessen"><span style="--st:750" class="lese">V</span><span style="--st:680" class="lese">e</span><span style="--st:610" class="lese">r</span><span style="--st:550" class="lese">g</span><span style="--st:490" class="lese">e</span><span style="--st:440" class="lese">s</span><span style="--st:390" class="lese">s</span><span style="--st:340" class="lese">e</span><span style="--st:300" class="lese">n</span></span> <span class="z lese" style="--st:700;--w:6.595;--l:0.015;--o:0.075;--u:0.235">ist eingeplant</span></h2>
-        <p class="verblasst"><span style="--g:700">Heute kannst du es.</span> <span style="--g:600;--h:.86">Morgen kannst du es noch.</span> <span style="--g:480;--h:.68">Nach einer Woche fehlt dir ein Wort,</span> <span style="--g:380;--h:.52">nach zweien der halbe Satz,</span> <span style="--g:300;--h:.42">und irgendwann weißt du nur noch, dass da mal</span> <span class="da">eine Wiederholung kommt. Genau jetzt.</span></p>
-        <div class="text spalten">
-          <p class="initiale">Niemand behält alles. Allgorithmus rechnet deshalb für jede Aufgabe mit, wie sicher sie noch sitzt, und legt sie wieder vor, solange sie mit 80 Prozent Wahrscheinlichkeit gewusst wird. Das Verfahren heißt FSRS und kommt aus der Forschung zu Lernkarten. Wie schnell jemand vergisst, lernt die App mit der Zeit.</p>
-          <p>Neue Aufgaben sucht sie so aus, dass gut drei von vier gelingen. Das ist schwer genug, um etwas zu lernen, und leicht genug, um dranzubleiben. In den letzten zehn Tagen vor der Prüfung zählt nur noch, was am meisten bringt.</p>
-          <p>Den Lernstand sieht dabei niemand. Die App hat nicht einmal die Berechtigung fürs Internet.</p>
-          <p class="ende">Eine Einschränkung gehört dazu: Echte Lernverläufe gibt es noch nicht. Wie gut die Auswahl funktioniert, ist bisher nur an simulierten Lernenden getestet.</p>
-        </div>
-      </article>
-
-      <article class="artikel bus" id="bus">
-        <p class="rubrik">Quiz</p>
-        <h2 class="satz"><span class="z overpass" style="--st:800;--w:7.155;--l:0.075;--o:0.025;--u:0.015">Der Bus kommt</span> <span class="z overpass kommt" style="--st:200;--w:6.430;--l:0.085;--o:0.025;--u:0.015">in fünf Minuten</span></h2>
-        <div class="text spalten">
-          <p class="initiale" style="--ini:Overpass">Das reicht für eine Blitzrunde: sieben Fragen, zum Warmwerden eine leichte, danach das, was zuletzt danebenging. Hat der Bus Verspätung, lässt sich die Runde auch selbst zusammenstellen, nach Fach, Prüfungsteil, Lernfeld, Schwierigkeit, Fragenart und Zeit.</p>
-          <figure class="schirm farbe"><img src="/allgorithmus/assets/app/schnellrunde.webp" width="540" height="1169" alt="Blitzrunde, Frage 3 von 7, mit richtiger Antwort und Erklärung" loading="lazy"><figcaption><b>Frage drei von sieben.</b> Oben schwappt die Welle, auf der die Crew mitreitet.</figcaption></figure>
-          <p>Hat er sehr viel Verspätung, geht auch eine ganze Prüfungsprobe: 40 Aufgaben, 90 Minuten, 100 Punkte. Die Lösungen gibt es erst nach der Abgabe, dazu eine Schätzung, mit wie vielen Punkten in jedem Prüfungsbereich zu rechnen ist.</p>
-          <p class="ende">Quiz und Sternenreise teilen sich ein Gedächtnis. Was hier geübt wird, weiß die App auch dort.</p>
-        </div>
-        <div class="werte">
-          <div><p class="satz"><span class="z imbue" style="--st:300;--w:1.275;--l:0.030;--o:0.025;--u:0.010">2.122</span></p><p>Fachbegriffe für AP1 und AP2, vom Abschreiben bis zum Zertifikat.</p></div>
-          <div><p class="satz"><span class="z anybody" style="--br:110;--st:900;--w:2.100;--l:0.030;--o:0.010;--u:0.010">130</span></p><p>Rechenaufgaben, bei denen jedes Mal andere Zahlen dastehen.</p></div>
-          <div><p class="satz"><span class="z playfair-kursiv" style="--st:300;--w:0.700;--l:0.040;--o:0.000;--u:0.005">12</span></p><p>Prüfungsfälle mit Anlagen, zusammen 72 Teilaufgaben.</p></div>
-        </div>
-      </article>
-
-      <article class="artikel auftrag" id="auftrag">
-        <p class="rubrik">Prompt-Generatoren</p>
-        <h2 class="satz"><span class="z handjet" style="--st:300;--form:2;--w:5.165;--l:0.065;--o:0.053;--u:0.000">Du hast eine KI?</span> <span class="z handjet kommt" style="--st:800;--form:2;--w:4.255;--l:0.035;--o:0.083;--u:0.025">Gib ihr zu tun</span></h2>
-        <div class="text spalten">
-          <p class="initiale" style="--ini:Handjet">Allgorithmus bringt selbst keine mit und verschickt auch nichts. Aber die App weiß, wo es noch wackelt, und schreibt daraus einen fertigen Auftrag für die KI, die ohnehin benutzt wird. Der eine Generator bestellt bis zu 100 neue Prüfungsfragen, verteilt auf offene Fehler, unsichere Themen und Wissen, das gerade verblasst.</p>
-          <p>Der andere probt das Fachgespräch. Er nimmt das eigene Projekt, dazu bis zu acht Themen aus dem Lernstand, und macht daraus eine Lernunterlage, eine Fragenliste oder ein Gespräch mit Bewertung. So klingt das, Wort für Wort aus der App:</p>
-          <figure class="brief"><blockquote class="lese"><p>Führe mit mir ein realistisches Fachgespräch als Übung für meine Abschlussprüfung. Ab deiner nächsten Nachricht bist du in der Rolle und bleibst darin, bis das Gespräch zu Ende ist.</p><p>Du bist Prüferin oder Prüfer mit langer Erfahrung in Digitalisierungsprojekten. Du hast meine Dokumentation gelesen, kennst den Betrieb aber nicht von innen. Du willst herausfinden, ob ich mein Projekt selbst durchdacht habe.</p></blockquote><figcaption>Der Anfang eines Auftrags mit 1.112 Wörtern</figcaption></figure>
-          <p class="ende">Dauer und Ablauf richten sich nach § 11 der Ausbildungsordnung. Das letzte Wort hat der Prüfungsausschuss, das steht auch im Auftrag.</p>
-        </div>
-      </article>
-
-      <section class="artikel raetsel" id="raetsel">
-        <p class="rubrik">Zum Mitraten</p>
-        <h2 class="satz"><span class="z lese-kursiv" style="--st:300;--w:6.720;--l:-0.060;--o:0.075;--u:0.010">Jetzt bist du dran</span></h2>
-        <ol class="fragen">
-          <li><p>Warum speichert man eine Postleitzahl als Text und nicht als Zahl?</p><ol class="antworten"><li data-b="a">Text braucht weniger Platz</li><li data-b="b">Zahlen lassen sich nicht sortieren</li><li data-b="c">Aus 01067 würde sonst 1067</li></ol><p class="loesung">Lösung: c. Die führende Null ginge verloren. Außerdem rechnet niemand mit Postleitzahlen.</p></li>
-          <li><p>Jemand löscht aus Versehen einen Ordner. Was hilft?</p><ol class="antworten"><li data-b="a">Ein RAID</li><li data-b="b">Ein Backup</li><li data-b="c">Eine Firewall</li></ol><p class="loesung">Lösung: b. Ein RAID läuft ständig mit und löscht brav mit. Es ersetzt keine Sicherungskopie.</p></li>
-        </ol>
-      </section>
-
-      <article class="artikel fest" id="fest">
-        <p class="rubrik">Feste</p>
-        <h2 class="satz"><span class="z playfair-kursiv" style="--st:500;--w:6.345;--l:-0.015;--o:0.069;--u:0.015">Lametta in der</span> <span class="z playfair kommt" style="--br:87.5;--st:700;--w:4.750;--l:0.030;--o:0.059;--u:0.015">Luftschleuse</span></h2>
-        <div class="text">
-          <img class="rund farbe" style="--gr:46%;--luft:18px" src="/allgorithmus/assets/welt/fenster-christmas.webp" width="440" height="440" alt="Lunas Raketenfenster mit Schmuck für Weihnachten" loading="lazy">
-          <p class="initiale ende">Elfmal im Jahr schmückt die Crew Rakete und Planeten: zu Neujahr, Karneval, Ostern, am Maifeiertag, zu Himmelfahrt und Pfingsten, am Tag der Einheit, zu Halloween, St. Martin, Weihnachten und Silvester. Den Kalender hat die App dabei, auch ohne Netz. Irgendwo stecken außerdem 26 Easter Eggs. Wo, verrät hier niemand.</p>
-        </div>
-      </article>
-
-      <section class="artikel start" id="download">
-        <p class="rubrik">Abflug</p>
-        <a class="holen" href="https://github.com/Ambivalenton/allgorithmus/releases/latest" aria-label="Allgorithmus herunterladen, aktuelles Release auf GitHub"><span class="satz"><span class="z anybody" style="--br:60;--st:900;--w:6.600;--l:0.010;--o:0.110;--u:0.010">Eine Sonne wartet</span> <span class="z playfair-kursiv" style="--st:400;--w:8.145;--l:-0.080;--o:0.069;--u:0.195">Allgorithmus holen</span></span></a>
-        <div class="text">
-          <p>Ein Tipp auf die Überschrift führt zum aktuellen Release auf GitHub. Dort liegt die signierte APK für Android 8 und neuer, kostenlos und ohne Werbung. Der <a href="https://github.com/Ambivalenton/allgorithmus">Quellcode</a> liegt daneben.</p>
-          <p class="ende">Alle Aufgaben sind selbst geschrieben, entlang von Ausbildungsrahmenplan, Rahmenlehrplan der KMK und Prüfungsbereichen. Die IHK hat den Katalog weder geprüft noch freigegeben.</p>
-        </div>
-      </section>
-    </main>
-
-    <footer class="schluss">
-      <p>Die Schriften heißen <span class="schrift playfair" style="--op:60">Playfair</span>, <span class="schrift">Newsreader</span>, <span class="schrift bricolage" style="--st:600">Bricolage Grotesque</span>, <span class="schrift imbue">Imbue</span>, <span class="schrift anybody" style="--st:600">Anybody</span>, <span class="schrift gotisch">Grenze Gotisch</span>, <span class="schrift overpass" style="--st:600">Overpass</span> und <span class="schrift handjet">Handjet</span>, alle unter der SIL Open Font License. Die Bilder stammen aus der App. Sie kommen grau an und bekommen beim Lesen ihre Farbe zurück.</p>
-      <nav aria-label="Weitere Seiten"><a href="/allgorithmus/">Mit Effekten</a><a href="/minimal/">Übersicht</a><a href="/open-v/minimal/">Öpen‑V</a><a href="/impressum/?minimal">Impressum</a><a href="/datenschutz/?minimal">Datenschutz</a></nav>
-    </footer>
-  </div>
+  <nav aria-label="Ansicht"><a href="../">Zur Seite mit Bildern</a><a href="/minimal/">Alle Apps</a></nav>
+  <main>
+    <h1>Allgorithmus</h1>
+    <p>Mit Allgorithmus übst du für AP1 und AP2 in der Ausbildung zur Kauffrau oder zum Kaufmann für Digitalisierungsmanagement. Die App läuft ab Android 8, offline, kostenlos, ohne Werbung und ohne Konto.</p>
+    <p><a href="https://github.com/Ambivalenton/allgorithmus/releases/latest">Aktuelle APK und Prüfsumme auf GitHub</a></p>
+    <h2>Reise, Crew und Module</h2>
+    <p>Im Kartenspiel ist jede Karte eine Aufgabe. Die Probereise hilft beim Einstieg. Die Route der Tagesreise ändert sich einmal am Tag, die der Endlosreise bei jedem Start. Wähle eine von sieben Figuren und kombiniere Module aus dem Shop. Es gibt 80 Module und 31 Sonnen mit eigenen Regeln. Deine Rekorde speichert die App auf dem Gerät.</p>
+    <h2>Quiz und Minispiele</h2>
+    <p>Übe in 13 Fächern mit Auswahlfragen, Lückentexten, Freitext und wechselnden Rechenaufgaben. Die App erklärt Lösungen und Rechenwege. Wiederhole Fehler und gemerkte Fragen oder trainiere in 22 Minispielen, etwa zu Subnetzen, Kalkulation und Fachbegriffen.</p>
+    <h2>Prüfungsproben und Fallakten</h2>
+    <p>Für die vier schriftlichen Prüfungsbereiche gibt es Proben mit je 40 Aufgaben und 90 Minuten Zeit, in WiSo 60 Minuten. Fallakten verbinden mehrere Aufgaben mit gemeinsamen Unterlagen. Nach der Abgabe erhältst du Punkte, Note und Lösungen.</p>
+    <h2>Lernplan und Lexikon</h2>
+    <p>Die App plant Wiederholungen nach deinen Antworten und Prüfungsterminen. Unter „Ergebnisse“ siehst du deinen Lernstand und eine Einschätzung für die Prüfung. Deine Daten bleiben auf dem Gerät. Das Lexikon erklärt 2.122 Fachbegriffe mit Beispielen.</p>
+    <h2>Fachgespräch und eigene Fragen</h2>
+    <p>Die App erstellt Vorlagen für einen KI-Chat. Damit kannst du ein Fachgespräch zu deinem Projekt üben oder neue Fragen zu deinen Schwachstellen erstellen lassen. Du entscheidest, was du in den Chat kopierst. Eigene Fragenpakete kannst du vor dem Import prüfen.</p>
+    <h2>Darstellung, Ton und Erinnerungen</h2>
+    <p>Wähle ein Farbschema oder reduziere Animationen. Musik, Effekttöne und Haptik lassen sich einzeln einstellen. An Feiertagen ändern sich die Motive. Im All verstecken sich kleine Überraschungen. Auf Wunsch erinnert dich die App an Tagen, an denen du noch nicht gelernt hast.</p>
+  </main>
+  <footer><a href="https://github.com/Ambivalenton/allgorithmus">Quellcode</a><a href="/open-v/">Öpen‑V</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></footer>
 </body>
 </html>

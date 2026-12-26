@@ -2,6 +2,11 @@
 
 Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten Version wird beim Veröffentlichen als Release-Text übernommen. Fehlt er, stehen dort die Titel der Änderungen seit dem letzten Release.
 
+## 1.2.1.6
+
+- Das Intro beginnt direkt beim Start der Reise. Während es läuft, bleibt der Bildschirm wach.
+- Nach deiner ersten Reise verschwindet die Probereise. Endlosreise und Tagesreise teilen sich den freien Platz.
+
 ## 1.2.1.5
 
 - Jede Figur trägt ihr eigenes Abzeichen. Auf der Rakete findest du es wieder.

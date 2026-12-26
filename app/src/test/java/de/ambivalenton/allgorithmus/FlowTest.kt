@@ -619,6 +619,33 @@ class FlowTest {
         render("KartentischGrosseSchrift")
     }
 
+    @Test fun theTrialIsOfferedOnlyBeforeTheFirstFlight() {
+        settle()
+        if(!vm.hasGame)return
+        fun returning() {
+            ui.onNodeWithTag("tour-TRIAL").assertDoesNotExist()
+            val left=ui.onNodeWithTag("tour-ENDLESS").assertIsSelected().fetchSemanticsNode().boundsInRoot
+            val right=ui.onNodeWithTag("tour-DAILY").assertIsNotSelected().fetchSemanticsNode().boundsInRoot
+            val start=ui.onNodeWithText("Reise starten").fetchSemanticsNode().boundsInRoot
+            check(kotlin.math.abs(left.width-right.width)<=1f && left.right<right.left)
+            check(kotlin.math.abs(left.left-start.left)<=1f && kotlin.math.abs(right.right-start.right)<=1f)
+        }
+        for(mode in Tour.entries) {
+            step { meta { it.copy(runs=0) } }
+            ui.onNodeWithTag("tour-TRIAL").assertIsDisplayed()
+            tag("tour-${mode.name}")
+            tap("Reise starten")
+            check(vm.state.voyage?.mode==mode && vm.state.meta.runs==1)
+            step { retire() }
+            step { endRun() }
+            returning()
+        }
+        step { load() }
+        returning()
+        tag("tour-DAILY")
+        ui.onNodeWithTag("tour-DAILY").assertIsSelected()
+    }
+
     @Test fun voyageFromHangarThroughFightRouteAndShop() {
         settle()
         tag("pilot-0")

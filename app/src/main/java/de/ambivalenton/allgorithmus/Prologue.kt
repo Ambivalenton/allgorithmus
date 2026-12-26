@@ -30,9 +30,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,6 +61,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -80,6 +83,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -159,6 +164,17 @@ private fun landAt(i:Int)=startAt(i)+FLIGHT
     var index by rememberSaveable { mutableIntStateOf(0) }
     val scene=Scene.entries[index]
     val time=remember { mutableFloatStateOf(0f) }
+    // The title card waits for a tap indefinitely. Keep the screen on only through the film.
+    var playing by remember(scene) { mutableStateOf(true) }
+    var leaving by remember { mutableStateOf(false) }
+    if(playing && !leaving) {
+        val view=LocalView.current
+        LifecycleResumeEffect(view) {
+            val previous=view.keepScreenOn
+            view.keepScreenOn=true
+            onPauseOrDispose { view.keepScreenOn=previous }
+        }
+    }
     // Where the previous picture stood when the next one came in, so it goes on moving while it fades.
     var left by remember { mutableFloatStateOf(0f) }
     // How far the picture is already past its start when it follows on its own.
@@ -176,27 +192,32 @@ private fun landAt(i:Int)=startAt(i)+FLIGHT
         index=to
     }
     fun next()=go(index+1,false)
-    fun leave(then:()->Unit) { fx.closeStory();then() }
-    BackHandler { if(index>0)go(index-1,false) else leave(done) }
-    DisposableEffect(fx) {
-        fx.openStory(!calm)
-        onDispose { fx.closeStory() }
+    fun leave(then:()->Unit) {
+        if(leaving)return
+        leaving=true
+        fx.closeStory()
+        then()
     }
-    LaunchedEffect(scene,calm,fx.stage) {
+    BackHandler { if(index>0)go(index-1,false) else leave(done) }
+    DisposableEffect(fx) { onDispose { fx.closeStory() } }
+    LaunchedEffect(scene,calm,fx.stage,leaving) {
+        if(leaving)return@LaunchedEffect
+        // Let the first picture reach the screen before opening the audio resources.
+        var last=tick[0]
+        if(led!=index)last=withFrameNanos { it }
+        fx.openStory(!calm)
         if(calm) {
             time.floatValue=scene.still
             fx.playStory(scene.begin)
+            // Still pictures advance by hand. Bound the awake time by the remaining soundtrack.
+            delay(((Scene.LAUNCH.begin+Scene.LAUNCH.still-scene.begin)*1000).toLong())
+            playing=false
             return@LaunchedEffect
         }
-        // Picture and sound start together. A phone that takes too long starts without waiting.
-        var last=tick[0]
-        if(led!=index) {
-            last=withInfiniteAnimationFrameNanos { it }
-            val asked=last
-            while(!fx.storyReady && last-asked<700_000_000L)last=withInfiniteAnimationFrameNanos { it }
-        }
+        // Start the animation on the first frame. A late decoder joins at the current position.
+        val begin=scene.begin
         var now=if(led==index)late else time.floatValue
-        if(led!=index)fx.playStory(scene.begin+now)
+        if(led!=index)fx.playStory(begin+now)
         led=-1
         val cues=touches(scene)
         var felt=cues.count { it.first<now-.05f }
@@ -207,9 +228,11 @@ private fun landAt(i:Int)=startAt(i)+FLIGHT
             now+=((at-last)/1e9).toFloat().coerceIn(0f,.5f)
             last=at
             tick[0]=at
+            if(!fx.storyReady)fx.playStory(begin+now)
+            if(scene==Scene.LAUNCH && now>=scene.still && playing)playing=false
             // The ear notices a tenth of a second. The picture leans towards the music, too little at once to be seen.
             if(++frames%20==0)fx.storyAt()?.let { heard->
-                val off=heard-scene.begin-now
+                val off=heard-begin-now
                 if(abs(off) in .03f..1.2f)now=max(0f,now+off*.12f)
             }
             time.floatValue=now
@@ -221,14 +244,15 @@ private fun landAt(i:Int)=startAt(i)+FLIGHT
         }
     }
     // The large pictures are painted in the background while the first words are still coming in.
-    val stage=remember(teller) { Stagecraft(teller).also { it.warm() } }
+    val stage=remember(teller) { Stagecraft(teller) }
+    LaunchedEffect(stage) { stage.warm() }
     Box(Modifier.fillMaxSize().background(Color(0xff070a13)).testTag("prologue")
         .pointerInput(Unit) { detectTapGestures { fx.notch(.3f);next() } }
         .semantics { onClick("Weiter") { next();true } }) {
         // Read here and not while drawing: scene and time change together, so no picture ever shows the wrong moment.
         val t=time.floatValue
         val before=left
-        val fade=if(calm)1f else smooth(t,0f,.9f)
+        val fade=if(calm || scene==Scene.GALAXY)1f else smooth(t,0f,.9f)
         if(fade<1f && scene.ordinal>0)Canvas(Modifier.fillMaxSize().graphicsLayer { alpha=1f-smooth(t,.2f,.9f);val k=1f+.10f*fade;scaleX=k;scaleY=k }) {
             with(stage) { play(Scene.entries[scene.ordinal-1],before+t) }
         }
@@ -239,10 +263,16 @@ private fun landAt(i:Int)=startAt(i)+FLIGHT
         val tight=known && scene!=Scene.LAUNCH && LocalConfiguration.current.screenHeightDp<700
         Column(Modifier.align(Alignment.BottomCenter).widthIn(max=560.dp).fillMaxWidth().navigationBarsPadding().padding(horizontal=28.dp,vertical=26.dp),
             horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(if(tight)12.dp else 22.dp)) {
-            if(scene==Scene.LAUNCH)BasicText(headline(if(calm)99f else t-TITLE),Modifier.graphicsLayer { translationY=(if(calm)0f else 1f-smooth(t,TITLE,TITLE+1.2f))*18.dp.toPx() },
-                TextStyle(fontFamily=Display,fontWeight=FontWeight.Black,fontSize=46.sp,letterSpacing=(-1).sp),
-                maxLines=1,autoSize=TextAutoSize.StepBased(24.sp,46.sp,1.sp))
-            Caption(scene.text(teller),if(calm)99f else t-scene.wait,Modifier.heightIn(min=if(tight)0.dp else 96.dp),if(tight)15.5f else 21f)
+            if(scene==Scene.LAUNCH) {
+                val titleTime=if(calm)3f else (t-TITLE).coerceIn(0f,3f)
+                BasicText(remember(titleTime) { headline(titleTime) },Modifier.graphicsLayer { translationY=(1f-smooth(titleTime,0f,1.2f))*18.dp.toPx() },
+                    TextStyle(fontFamily=Display,fontWeight=FontWeight.Black,fontSize=46.sp,letterSpacing=(-1).sp),
+                    maxLines=1,autoSize=TextAutoSize.StepBased(24.sp,46.sp,1.sp))
+            }
+            val words=remember(scene,teller) { scene.text(teller) }
+            // Stop updating the text once the last word has faded in.
+            val lastWord=remember(words) { 1.15f+.13f*words.count { it==' ' } }
+            Caption(words,if(calm)99f else (t-scene.wait).coerceIn(0f,lastWord),Modifier.heightIn(min=if(tight)0.dp else 96.dp),if(tight)15.5f else 21f)
             if(scene==Scene.LAUNCH)Action("Los geht's",tint=Color(0xff5ef0c0),icon=23,modifier=Modifier.testTag("prologue-start")) { leave(done) }
             else if(known)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
                 // The key keeps its size, the drops move closer together where it is narrow.
