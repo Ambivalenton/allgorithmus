@@ -69,7 +69,7 @@ Ein Stapel wächst höchstens um vier Karten auf einmal, kleiner wird er sofort.
 | 120 Tage, Halbwertszeit | 240 | 275 | 148 |
 | 120 Tage, FSRS mit einem Drittel der Haltbarkeit | 360 | 261 | 387 |
 
-Über beide Modelle zusammen liegt der Allgorithmus vorn (nach 120 Tagen 600 zu 536 und 534), in keinem einzelnen ist er allein der beste. Der Leitner-Kasten gewinnt, wenn jemand schnell vergisst, der Zufall, wenn fast alles hängen bleibt. Weil vorher niemand weiß, welcher Typ man ist, zählt hier die Summe. Das ist ein Modell und keine Studie mit Menschen. Das Zusammenspiel mit Quiz und Reise ist darin nicht enthalten.
+Über beide Modelle zusammen liegt der Allgorithmus vorn (nach 120 Tagen 599 zu 536 und 534), in keinem einzelnen ist er allein der beste. Der Leitner-Kasten gewinnt, wenn jemand schnell vergisst, der Zufall, wenn fast alles hängen bleibt. Weil vorher niemand weiß, welcher Typ man ist, zählt hier die Summe. Das ist ein Modell und keine Studie mit Menschen. Das Zusammenspiel mit Quiz und Reise ist darin nicht enthalten.
 
 ## Prüfungsprobe
 
