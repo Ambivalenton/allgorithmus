@@ -263,7 +263,7 @@ data class Gap(val label:String,val count:Int,val errors:Int,val slow:Boolean,va
     }
 }
 private data class Observation(val q:Exercise,val a:Attempt) {
-    val quality=a.points/100.0*(if(a.aided).55 else if(q.choice && !a.written).82 else 1.0)
+    val quality=a.points/100.0*(if(a.aided).55 else if(q.choice && !a.written).82 else if(a.card).9 else 1.0)
 }
 
 /** Learner state: the answers so far and the [brain] (FSRS, Elo, mixer) that schedules and selects. */
@@ -283,8 +283,11 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
     /** The concept behind a wrong choice, as long as it has a family of its own. */
     fun mixup(q:Exercise,picks:Collection<Int>)=picks.filter { it !in q.right }
         .firstNotNullOfOrNull { i->q.options.getOrNull(i)?.let { concepts[q.module+"/"+it] } }?.takeIf { it!=q.family }.orEmpty()
-    val last:Map<String,Attempt> =if(previous==null)archive+history.associateBy {it.id}
-        else previous.last+(history.last().id to history.last())
+    /** The last checked answer to each task. Cards are judged by the learner alone, so they never solve a task here. */
+    val last:Map<String,Attempt> =if(previous==null)archive.filterValues { !it.card }+history.filter { !it.card }.associateBy {it.id}
+        else history.last().let { if(it.card)previous.last else previous.last+(it.id to it) }
+    /** One card per term. */
+    val cards:List<Exercise> =previous?.cards ?: bank.filter { it.isCard }
     val ap1Breadth by lazy { last.keys.count {byId[it]?.exam=="AP1" && !it.startsWith("local-")} }
     val advancedPercent get()=((ap1Breadth-80)*65/320).coerceIn(0,65)
     val reviewPercent get()=(REVIEW_SHARE*100).roundToInt()
@@ -304,24 +307,37 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
     private val seen by lazy { history.takeLast(512).mapNotNull { a->byId[a.id]?.let { Observation(it,a) } } }
     fun record(q:Exercise,g:Grade,ms:Long,written:Boolean,aided:Boolean,origin:String,now:Long,certainty:Int=0,mixup:String="",halved:Boolean=false):Attempt {
         val previous=last[q.id.task]
-        val retry=previous!=null && now-previous.at<600000
+        val fresh=previous!=null && now-previous.at<600000
+        val retry=fresh || brain.justShown(q.family,now)
         val f=forecast(q,now,written)
         val grade=rating(g.score,aided,written,certainty,q.open,ms,expectedSeconds(q,written)).let { if(halved)it.coerceAtMost(2) else it }
-        val due=if(retry)previous!!.due else brain.schedule(q,now,grade,g.score).due
+        val due=if(fresh)previous!!.due else if(retry)brain.trace(q.family)!!.due else brain.schedule(q,now,grade,g.score).due
         return Attempt(q.id.task,now,g.score,ms,written,aided,due,origin,retry,certainty,grade,f.mix,f.fsrs,f.elo,if(g.correct)"" else mixup)
+    }
+    /** A card the learner judged alone. [again] marks one that came back in the same stack. */
+    fun card(q:Exercise,known:Boolean,turned:Boolean,ms:Long,again:Boolean,now:Long):Attempt {
+        val t=brain.trace(q.family)
+        val retry=t!=null && (again || now-t.last<600_000L)
+        val f=forecast(q,now,true)
+        val grade=cardGrade(known,turned,ms,cardPace)
+        val points=if(known)100 else 0
+        return Attempt(q.id.task,now,points,ms,true,false,if(retry)t!!.due else brain.schedule(q,now,grade,points,true).due,ANKI,retry,
+            0,grade,f.mix,f.fsrs,f.elo)
     }
     val gaps:List<Gap> by lazy {
         val recent=seen.takeLast(150).asReversed().filterNot { it.a.retry || it.q.open }
         val sets=linkedMapOf<Pair<String,String>,MutableList<Observation>>()
         for(e in recent) {
             val q=e.q
-            val keys=listOf("topic" to q.topic,"kind" to q.kind.title,"task" to q.task,"subject" to q.subject)+q.tags.map { "tag" to it }
+            // A card says something about the term, but nothing about the form of the question.
+            val keys=if(e.a.card)listOf("topic" to q.topic,"subject" to q.subject)
+                else listOf("topic" to q.topic,"kind" to q.kind.title,"task" to q.task,"subject" to q.subject)+q.tags.map { "tag" to it }
             for(k in keys)sets.getOrPut(k){ mutableListOf() }.add(e)
         }
         sets.mapNotNull { (k,list)->
             val unique=list.distinctBy { it.q.family }.take(12)
             val misses=unique.count { it.quality<.7 }
-            val slow=unique.filter { it.quality>=.8 && it.a.ms>it.q.seconds*1500L }
+            val slow=unique.filter { !it.a.card && it.quality>=.8 && it.a.ms>it.q.seconds*1500L }
             when {
                 misses>=2 && misses*4>=unique.size->Gap(k.second,unique.size,misses,false,k.first)
                 slow.size>=3 && misses==0->Gap(k.second,unique.size,0,true,k.first)
@@ -342,7 +358,8 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         val out=LinkedHashSet<String>()
         for(a in history.asReversed()) {
             val q=byId[a.id] ?: continue
-            if(q.open || a.retry)continue
+            // A slip on a card calls for a question, but only a question settles a slip.
+            if(q.open || a.retry || a.card && a.points>=100)continue
             if(a.points>=100 && !a.aided)solved+=q.family
             else if(q.family !in solved)out+=q.family
             if(out.size>=40)break
@@ -355,7 +372,7 @@ class Mind private constructor(val bank:List<Exercise>,val history:List<Attempt>
         val out=LinkedHashSet<String>()
         for(a in history.takeLast(200).asReversed()) {
             if(a.mixup.isNotEmpty() && a.mixup !in settled)out+=a.mixup
-            byId[a.id]?.let { settled+=it.family }
+            if(!a.card)byId[a.id]?.let { settled+=it.family }
         }
         out.toList()
     }

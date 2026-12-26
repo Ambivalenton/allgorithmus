@@ -9,6 +9,8 @@ Was sich in jeder Version von Allgorithmus ändert. Der Abschnitt der nächsten 
 - **Alles Gleitende ist flüssig:** Navigation, Auswahlleisten, Schalter und Regler ziehen sich unterwegs lang, stauchen sich beim Ankommen und wölben ihre Leiste.
 - **Bewegte Zeichen:** Die Galaxie im Lexikon-Knopf dreht sich, die Regler der Einstellungen wandern, auch die anderen Zeichen oben bewegen sich ganz gemächlich.
 - Im Lexikon stehen keine Punkte mehr vor den Begriffen. Was sitzt, leuchtet weiterhin heller.
+- **Statistiken:** Unter „Ergebnisse“ gibt es einen neuen Reiter zwischen „Gedächtnis“ und „Reisen“. Er zeigt, wie dein Wissen wächst, wie lange und wann du lernst, was dir liegt, was als Nächstes zurückkommt und wie deine Kartenstapel wachsen. Die Diagramme zeichnen sich beim Scrollen und nennen beim Antippen genaue Werte.
+- **So schätzt dich der Algorithmus ein:** Du siehst dein geschätztes Können, deine Stärken und Schwächen und wie oft die Vorhersagen stimmen. Darunter steht Schritt für Schritt, wie alles funktioniert, mit Formeln und deinen eigenen Zahlen.
 
 ## 1.2.1.9
 

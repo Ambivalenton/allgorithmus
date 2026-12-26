@@ -69,7 +69,9 @@ fun thrust(x:Double):BigInteger=java.math.BigDecimal(floor(x.coerceAtLeast(0.0))
     /** The choices of the prompt kit for the project talk. */
     val talk:TalkSetup=TalkSetup(),
     /** The most right answers in one quick round of the usual length. */
-    val bestRush:Int=0
+    val bestRush:Int=0,
+    /** The last card stacks, oldest first, and how many were ever played to the end. */
+    val decks:List<DeckLog> = emptyList(),val deckCount:Int=0
 )
 
 data class Save(val voyage:Voyage?=null,val round:Round?=null,val high:BigInteger=BigInteger.ZERO,

@@ -241,7 +241,18 @@ Jedes Fach ist eine Galaxie (`Galaxies.kt`), jeder Begriff ein Stern darin. Ein 
 
 ## Drei Reiter
 
-Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen Prüfung, Gedächtnis und Reisen. Der Bordcomputer enthält nur Einstellungen und Fragenpakete. Gezählt wird abseits des Hauptfadens (`Report`), damit das Wischen nie stockt.
+Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen Prüfung, Gedächtnis, Statistiken und Reisen. Der Bordcomputer enthält nur Einstellungen und Fragenpakete. Gezählt wird abseits des Hauptfadens (`Report`), damit das Wischen nie stockt.
+
+## Diagramme
+
+Unter „Statistiken“ darf man scrollen, das ist die Ausnahme von „Alles auf einen Blick“. Die Bausteine liegen in `Charts.kt`.
+
+- **Einmal zeichnen:** Ein Block steigt auf, sobald seine Kante erscheint. Sein Diagramm zeichnet sich erst, wenn genug davon zu sehen ist, und nur einmal je Besuch. Mit „Bewegung reduzieren“ steht alles sofort.
+- **Finger statt Zahlenwald:** Am Diagramm stehen nur wenige Achsenwerte. Antippen oder seitlich ziehen nennt den Wert oben rechts. Auf und ab scrollt weiter.
+- **Farbe nach Bedeutung:** Grün sitzt, Blau ist richtig, Gelb kommt zurück. Reise, Quiz, Karten und Prüfungsprobe haben vier feste Farben (`Origin.tone`), die auch bei Farbfehlsichtigkeit unterscheidbar sind. Fächer behalten ihre Fachfarbe.
+- **Eine Achse je Diagramm**, bei Anteilen immer von 0 bis 100 Prozent.
+- **Nichts vortäuschen:** Ohne Daten fehlt der Block, statt leer dazustehen. Was geschätzt ist, heißt auch so.
+- **Formeln** teilen sich eine Schriftgröße und werden eher kleiner, als dass sie umbrechen.
 
 ## Bewegung
 
