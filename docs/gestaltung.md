@@ -51,6 +51,12 @@ Knöpfe, Antworten und Auswahlflächen spüren den Finger. Setzt er auf, wölbt 
 
 Ein ganzer Tipp lässt den Tropfen nachschwingen wie Wackelpudding: erst breiter und flacher, dann schmaler und höher, ein paar Mal, schnell ausklingend, mit dem Drehpunkt dort, wo der Finger lag. Wellen laufen dabei um den Rand. Ein Knopf, der gerade nicht bereit ist, fühlt sich unter dem Finger flüssig an, schwingt aber nicht nach.
 
+**Gleiten (`Flow.kt`):** Was hin und her gleitet (Navigation, Segmente, Schalter, Regler, die zwei Knöpfe im Lexikon), ist ein einziger simulierter Körper. Er zieht sich unterwegs lang und wird flacher, staucht sich beim Bremsen und wird höher, schwingt etwas über und zurück, und die Leiste wölbt sich um ihn. Neue gleitende Elemente nehmen `rememberFlow` und `flow`, keine eigene Feder.
+
+**Knopf wird Seite (`Tide.kt`):** Der Knopf schwillt über den Bildschirm, dahinter wechselt der Ort, dann klart die Flüssigkeit auf. Zurück läuft sie in den Knopf.
+
+**Zeichen in Kopfzeilen (`livingSign`):** bewegen sich immer, aber so langsam, dass es erst beim Hinsehen auffällt. Bei reduzierter Bewegung ruhen sie.
+
 Die Berührung wird nur gelesen, nicht verbraucht. Klicks, Schalter und Scrollen funktionieren unverändert, und wer zum Scrollen über einen Knopf wischt, löst kein Nachschwingen aus. Licht und Welle liegen unter dem dunklen Lesekern, die Beschriftung bleibt lesbar. Mit **Bewegung reduzieren** bleibt die Oberfläche still. Die Haptik kommt weiter vom Klick selbst, damit ein Wisch über die Liste nicht bei jedem Knopf vibriert.
 
 ### Lesbarkeit
