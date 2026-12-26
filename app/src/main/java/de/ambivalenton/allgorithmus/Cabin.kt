@@ -116,7 +116,7 @@ class Cabin(app:Application):AndroidViewModel(app) {
     var anki by mutableStateOf<Set<String>?>(null)
     /** The stack in play. */
     var run by mutableStateOf<Run?>(null)
-        private set
+        internal set
     /** The prompt kit for the project talk covers the screen, above the results. */
     var kit by mutableStateOf(false)
     /** Whose story is being told. It covers everything, the flight waits below. */

@@ -91,7 +91,7 @@ fun concepts(bank:List<Exercise>):List<Concept> =bank.filter { it.kind==Kind.SIN
             // Inside a subject the key becomes the page at once, on the map it first asks for the subjects.
             if(subject.isNotEmpty())tide.open(anchor.bounds,colors) { vm.anki=setOf(subject) }
             else bubbles?.fromRounded("anki",anchor,colors,27.dp,"Anki",ghost) {
-                AnkiPicker(vm,report?.clusters.orEmpty()) { chosen-> tide.open(bubbles.window,colors,anchor.bounds) { bubbles.gone();vm.anki=chosen } }
+                AnkiPicker(vm) { chosen-> tide.open(bubbles.window,colors,anchor.bounds) { bubbles.gone();vm.anki=chosen } }
             }
         }
         val view=if(query.isNotBlank())"?" else subject
