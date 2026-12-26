@@ -34,7 +34,7 @@ internal fun Mind.report(now:Long,goals:Goals):Report {
     val memory=atlas(now)
     val known=memory.associate { it.subject to it.mastery }
     val clusters=terms.groupBy { it.subject }.map { (subject,rows)->
-        Cluster(subject,FloatArray(rows.size) { light[rows[it].family] ?: 0f },known[subject] ?: Mastery()) }.byNeed()
+        Cluster(subject,FloatArray(rows.size) { light[rows[it].family] ?: 0f },known[subject] ?: Mastery(),rows.map { it.family }) }.byNeed()
     return Report(this,goals,now,outlook(now,goals),memory.fold(Mastery()) { a,b->a+b.mastery },dueCount(now),
         gaps.filter { it.group=="topic" || it.group=="subject" }.take(3),terms,light,clusters)
 }
@@ -45,7 +45,7 @@ internal fun Mind.report(now:Long,goals:Goals):Report {
 }
 
 /**
- * What the learner has reached: the glossary as the way in at the top, then exam, memory and journeys side by side.
+ * What the learner has reached: exam, memory and journeys side by side.
  */
 @Composable fun Results(vm:Cabin,lab:()->Unit) {
     val report=rememberReport(vm)
@@ -55,11 +55,11 @@ internal fun Mind.report(now:Long,goals:Goals):Report {
     Column(Modifier.fillMaxSize().padding(horizontal=18.dp).padding(top=8.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Line {
             Title("Ergebnisse",if(tight)20 else 24,modifier=Modifier.weight(1f))
+            GalaxyKnob(vm)
             Knob(17,"Bordcomputer") { vm.profilePage=0;lab() }
         }
-        GlossaryGate(vm,report,Modifier.rise(0).height(if(tight)96.dp else 148.dp))
-        Box(Modifier.rise(1)) { Segments(listOf(0,1,2),part,{ listOf("Prüfung","Gedächtnis","Reisen")[it] },Iris,44.dp) { part=it } }
-        AnimatedContent(part,Modifier.weight(1f).fillMaxWidth().rise(2),label="Ergebnisse",
+        Box(Modifier.rise(0)) { Segments(listOf(0,1,2),part,{ listOf("Prüfung","Gedächtnis","Reisen")[it] },Iris,44.dp) { part=it } }
+        AnimatedContent(part,Modifier.weight(1f).fillMaxWidth().rise(1),label="Ergebnisse",
             transitionSpec={ sideways(if(targetState>initialState)1 else -1,calm) }) { page->
             Column(Modifier.fillMaxSize().softScroll(rememberScrollState()).padding(bottom=14.dp),
                 verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -78,39 +78,6 @@ internal fun Mind.report(now:Long,goals:Goals):Report {
                 }
             }
         }
-    }
-}
-
-/** The way into the glossary: a piece of its sky with the galaxies that need the most work. */
-@Composable private fun GlossaryGate(vm:Cabin,report:Report?,modifier:Modifier) {
-    val fx=LocalSound.current
-    val clock=LocalNebula.current
-    val source=remember { MutableInteractionSource() }
-    val shape=RoundedCornerShape(28.dp)
-    val shown=report?.clusters.orEmpty().take(4)
-    val arts=shown.mapIndexed { i,c->rememberGalaxy(c,i) }
-    val pen=remember { StarPen() }
-    val total=report?.terms?.size ?: 0
-    val known=report?.clusters.orEmpty().sumOf { it.known }
-    val appear by animateFloatAsState(if(arts.isEmpty())0f else 1f,if(LocalCalm.current)snap() else spring(.8f,70f),label="Galaxien")
-    Box(modifier.fillMaxWidth().springy(source).clip(shape).background(Deep.copy(.72f)).border(1.dp,Color.White.copy(.09f),shape)
-        .clickable(source,null,role=Role.Button) { fx.cue(Cue.OPEN);vm.glossary=true }
-        .testTag("glossary").semantics(mergeDescendants=true) { contentDescription="Lexikon, $known von $total Begriffen sitzen" }) {
-        Canvas(Modifier.matchParentSize()) {
-            // Each at its own place and depth, the large one half out of the picture.
-            val at=listOf(Offset(.76f,.46f) to .74f,Offset(.4f,.3f) to .4f,Offset(.1f,.2f) to .3f,Offset(1f,1.02f) to .36f)
-            arts.forEachIndexed { i,art->
-                val (o,r)=at[i]
-                val sway=Offset(kotlin.math.sin(clock.value*.11f+i*2f),kotlin.math.cos(clock.value*.09f+i))*(5.dp.toPx()*r)
-                galaxy(art,pen,Offset(size.width*o.x,size.height*o.y)+sway,size.height*r*(.5f+.5f*appear),clock.value,Color(0xffc3c8d6),appear)
-            }
-            drawRect(Brush.verticalGradient(listOf(Color.Transparent,Deep.copy(.72f)),size.height*.35f,size.height))
-        }
-        Column(Modifier.align(Alignment.BottomStart).padding(start=18.dp,bottom=12.dp).clearAndSetSemantics {}) {
-            Text("Lexikon",color=NebulaInk,fontFamily=Display,fontWeight=FontWeight.Bold,fontSize=26.sp,lineHeight=30.sp,style=TextStyle(shadow=NebulaShadow))
-            if(total>0)Text("$known/$total",color=NebulaInk.copy(.8f),style=numerals.copy(shadow=NebulaShadow),fontWeight=FontWeight.Medium,fontSize=13.sp,lineHeight=17.sp)
-        }
-        Box(Modifier.align(Alignment.BottomEnd).padding(10.dp)) { Knob(G.SEARCH,"Begriff suchen",Sea) { vm.seek=true;vm.glossary=true } }
     }
 }
 

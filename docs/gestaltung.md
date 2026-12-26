@@ -20,7 +20,7 @@ Beschriftungen in einer Reihe haben alle dieselbe Größe (`evenSize`): die grö
 ## Farbe
 
 Der Rahmen bleibt neutral: Tinte und Mondlicht. Farbe trägt immer eine Bedeutung:
-- das Fach (app-weit gleich, von den Planeten bis zu den Karten),
+- das Fach (app-weit gleich, von den Planeten bis zu den Karten und Galaxien),
 - Farbe als Punktewert (blau) und Multiplikator (rot),
 - Gewinn (Honig),
 - richtig oder falsch.
@@ -102,7 +102,9 @@ Jedes Modul sieht aus wie ein echtes Speichermedium (`Media.kt`). Die Form folgt
 
 ## Aufgabentypen und Fächer
 
-Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb = Lücke, Violett = Mehrfachwahl, Orange = Rechnen, Grün = Getippt, Rot = Freitext, Türkis = Wahr oder falsch, Pink = Fragenhagel. Sie sind voller als die 13 Pastelltöne der Fächer. Auf einer Karte trägt der Rahmen den Aufgabentyp und die Fläche das Fach. Die Sternkarten zeigen nur noch „Farbe = Aufgabentyp“, den Farbnamen in Farbe, den Typ neutral.
+Die acht Fragenarten haben je eine klare, benennbare Farbe: Blau = Auswahl, Gelb = Lücke, Violett = Mehrfachwahl, Orange = Rechnen, Grün = Getippt, Rot = Freitext, Türkis = Wahr oder falsch, Pink = Fragenhagel.  Auf einer Karte trägt der Rahmen den Aufgabentyp und die Fläche das Fach. Die Sternkarten zeigen nur noch „Farbe = Aufgabentyp“, den Farbnamen in Farbe, den Typ neutral.
+
+**Die 13 Fächer** haben je eine Farbe mit eigenem Namen (`Subjects.kt`): IT-Sicherheit Rot, BWL Orange, Beschaffung Gelb, Prozesse Limette, Digitalisierung Grün, Datenanalyse Türkis, Projekte Bronze, IT-Arbeitsplatz Himmelblau, Netzwerke Blau, Software Violett, Datenbanken Flieder, Marketing Pink, WiSo Rosé. Nachbarn im Farbkreis unterscheiden sich zusätzlich in der Helligkeit. `GalaxyTest` misst den Abstand jedes Paars und den Kontrast.
 
 ## Anleitung
 
@@ -215,15 +217,23 @@ Punkte und Prozente stehen in runden Gläsern (`Tank.kt`): Auswertung, Prüfungs
 
 ## Lexikon als Galaxien
 
-Jedes Fach ist eine Spiralgalaxie (`Galaxies.kt`), jeder Begriff ein Stern darin. Ein Begriff, der sitzt, leuchtet als Stern, ein verblasster glimmt, ein neuer ist Staub. Antippen fliegt in die Galaxie hinein zu den Modulen, ein Begriff wächst zur Blase mit Bedeutung und Beispiel.
+Jedes Fach ist eine Galaxie (`Galaxies.kt`), jeder Begriff ein Stern darin. Ein Begriff, der sitzt, leuchtet als Stern, ein verblasster glimmt, ein neuer ist Staub in der Farbe der Galaxie. Antippen fliegt in die Galaxie hinein zu den Modulen, ein Begriff wächst zur Blase mit Bedeutung und Beispiel.
 
-- **Karte:** Die Galaxien liegen verstreut auf einem Himmel von knapp drei Bildschirmhöhen, etwa fünf sind zugleich zu sehen. Zuerst kommt der größte Lernbedarf, Fächer ohne Antworten folgen alphabetisch.
-- **Flug:** Was die Mitte erreicht, wird größer. Jede Galaxie hat eine eigene Tiefe, nahe überholen ferne. Oben und unten löst sich die Karte weich auf. Drei Lagen kleiner Sterne laufen langsamer mit und ziehen sich bei schnellem Wischen leicht in die Länge.
-- **Leistung:** Das Gas ist ein kleines, einmal gemaltes Bild, das nur gedreht wird. Alle Sterne einer Galaxie gehen in wenigen Stapeln an den Bildschirm, darum darf der Katalog beliebig wachsen. Galaxien außer Sicht zeichnen nichts. In langen Listen ruht die Nebeluhr, solange der Finger scrollt.
+- **Weg:** Der Galaxien-Knopf (`GalaxyKnob`) steht auf Startseite, Quiz und Ergebnissen links neben dem Regler. Oben rechts im Lexikon steht dünn und grau, wie viele Begriffe sitzen, im Fach nur die des Fachs.
+- **Dreizehn Arten (`Form` in `Islands.kt`):** Jedes Fach hat eine eigene Galaxienart nach echtem Vorbild. WiSo: vier Arme mit Balken wie unsere Milchstraße, BWL: zwei große Arme, Projekte: Feuerrad mit fünf Armen, IT-Arbeitsplatz: Ring über den Polen einer Linse, Beschaffung: Spirale mit Begleiterin, IT-Sicherheit: geschlossener Ring, Netzwerke: Wagenrad mit Nabe und Speichen, Prozesse: Balkenspirale, Digitalisierung: Wolke voller junger Sterne, Datenbanken: Scheibe in Schichten von der Seite, Software: zwei verschmelzende Galaxien, Marketing: Strahlen in beide Richtungen, Datenanalyse: viele kurze Armstücke.
+- **Größe (`span`):** wächst mit der Zahl der Begriffe. WiSo mit 358 Begriffen ist gut doppelt so breit wie Software mit 92.
+- **Farbe:** Die Fachfarbe ist die Hauptfarbe, die Struktur entsteht nur aus ihren Verwandten (`family`), von dunklen Schatten bis zu hellem, dichtem Gas.
+- **Licht:** Jeder leuchtende Stern hat einen weichen Hof aus dünnen Lagen, einige große tragen Strahlen und funkeln. Eine Lichtwelle läuft langsam von der Mitte zum Rand. Je mehr sitzt, desto heller strahlt auch das Gas. Bei hunderten Sternen gibt jeder weniger Licht ab, damit die Galaxie ihre Farbe behält.
+- **Aufleuchten (`Kindled`):** Was seit dem letzten Besuch dazugelernt wurde, zündet nacheinander vor den Augen, sobald die Galaxie im Bild ist: ein Blitz mit Strahlen, ein Lichtring, ein Tick in der Hand. Das Handy merkt sich, was schon geleuchtet hat. Ein verblasster Begriff darf später noch einmal zünden. Mit **Bewegung reduzieren** leuchten die Sterne sofort.
+- **Karte (`moor`):** Die Galaxien liegen verstreut auf einem Himmel von mehreren Bildschirmhöhen, meist sind vier oder fünf zugleich zu sehen. Keine liegt auf dem Namen einer anderen. Zuerst kommt der größte Lernbedarf, Fächer ohne Antworten folgen alphabetisch.
+- **Namen:** stehen vor der Abblendung der Karte, nicht darin. Ein Name ist entweder ganz klar oder weg, nie halb im Dunkeln.
+- **Flug:** Was die Mitte erreicht, wird größer. Große Galaxien sind näher und überholen kleine. Oben und unten löst sich die Karte weich auf. Drei Lagen kleiner Sterne laufen langsamer mit und ziehen sich bei schnellem Wischen leicht in die Länge.
+- **Helles Design:** Die Karte ist ein dunkles Fenster ins All, denn Galaxien leuchten nur vor Dunkelheit.
+- **Leistung:** Das Gas ist ein im Hintergrund einmal gemaltes Bild, das nur gedreht wird. Alle Sterne einer Galaxie gehen in wenigen Stapeln an den Bildschirm, darum darf der Katalog wachsen. Galaxien außer Sicht zeichnen nichts. In langen Listen ruht die Nebeluhr, solange der Finger scrollt.
 
 ## Drei Reiter
 
-Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen das Lexikon als große Kachel und darunter Prüfung, Gedächtnis und Reisen. Der Bordcomputer enthält nur Einstellungen und Fragenpakete. Gezählt wird abseits des Hauptfadens (`Report`), damit das Wischen nie stockt.
+Reise, Quiz und Ergebnisse. Unter **Ergebnisse** (`Results.kt`) liegen Prüfung, Gedächtnis und Reisen. Der Bordcomputer enthält nur Einstellungen und Fragenpakete. Gezählt wird abseits des Hauptfadens (`Report`), damit das Wischen nie stockt.
 
 ## Bewegung
 

@@ -7,23 +7,24 @@ import androidx.compose.ui.graphics.luminance
 
 /**
  * The thirteen subjects of the catalog. Every subject owns one colour, and the whole app uses it: planets and
- * their moons, the rivals' suns, cards, the quiz and the learning profile. Business subjects sit on the warm side
- * of the colour wheel, IT subjects on the cool side, so neighbouring subjects stay apart.
+ * their moons, the rivals' suns, cards, the quiz, the learning profile and the galaxies of the glossary. Each one has a
+ * name of its own: red, orange, yellow, lime, green, turquoise, bronze, sky, blue, violet, lilac, pink and rose. Where two
+ * share a stretch of the colour wheel, one is light and the other deep. ColourTest measures how far apart they are.
  */
 enum class Subject(val title:String,val short:String,val tone:Long) {
-    SICHERHEIT("IT-Sicherheit","Sicherheit",0xffff5d6c),
-    BWL("BWL","BWL",0xffffa155),
-    BESCHAFFUNG("Beschaffung","Beschaffung",0xffffd65a),
-    PROZESSE("Prozesse","Prozesse",0xffc9ea62),
-    DIGITALISIERUNG("Digitalisierung","Digital",0xff78df84),
-    DATENANALYSE("Datenanalyse","Analyse",0xff45e2b4),
-    PROJEKTE("Projekte","Projekte",0xff3fd3dc),
-    ARBEITSPLATZ("IT-Arbeitsplatz","Arbeitsplatz",0xff6cc8ff),
-    NETZWERKE("Netzwerke","Netzwerke",0xff7096ff),
-    SOFTWARE("Software","Software",0xff9a8bff),
-    DATENBANKEN("Datenbanken","Datenbanken",0xffc17eff),
-    MARKETING("Marketing","Marketing",0xffec6fe0),
-    WISO("WiSo","WiSo",0xffffa6c9);
+    SICHERHEIT("IT-Sicherheit","Sicherheit",0xffff4a55),
+    BWL("BWL","BWL",0xffff9238),
+    BESCHAFFUNG("Beschaffung","Beschaffung",0xffffdc4a),
+    PROZESSE("Prozesse","Prozesse",0xffaee63c),
+    DIGITALISIERUNG("Digitalisierung","Digital",0xff3ccb68),
+    DATENANALYSE("Datenanalyse","Analyse",0xff2ee6c8),
+    PROJEKTE("Projekte","Projekte",0xffbb8f6c),
+    ARBEITSPLATZ("IT-Arbeitsplatz","Arbeitsplatz",0xff86d8ff),
+    NETZWERKE("Netzwerke","Netzwerke",0xff4585ff),
+    SOFTWARE("Software","Software",0xff9365ff),
+    DATENBANKEN("Datenbanken","Datenbanken",0xffd0a2ff),
+    MARKETING("Marketing","Marketing",0xfff24cc8),
+    WISO("WiSo","WiSo",0xffffb0cc);
 
     val color get()=Color(tone)
 

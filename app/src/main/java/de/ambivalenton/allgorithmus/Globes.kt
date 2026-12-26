@@ -37,14 +37,15 @@ private const val TAU=(2*PI).toFloat()
 internal fun family(tone:Color):List<Color> {
     val hsv=FloatArray(3)
     android.graphics.Color.colorToHSV(tone.toArgb(),hsv)
-    // Orange stops at gold: a step further it would already look green.
-    fun hue(turn:Float)=if(hsv[0] in 15f..46f && turn>0)min(hsv[0]+turn,max(hsv[0],44f)) else hsv[0]+turn
-    fun kin(turn:Float,s:Float,v:Float)=Color.hsv(hue(turn).mod(360f),(max(hsv[1],.45f)*s).coerceIn(0f,1f),v)
+    // Orange and yellow stop at gold: a step further they would already look green.
+    fun hue(turn:Float)=if(hsv[0] in 15f..56f && turn>0)min(hsv[0]+turn,max(hsv[0]+2f,36f)) else hsv[0]+turn
+    // A deep colour such as bronze has deep relatives, otherwise they would belong to orange.
+    fun kin(turn:Float,s:Float,v:Float)=Color.hsv(hue(turn).mod(360f),(max(hsv[1],.45f)*s).coerceIn(0f,1f),v*(.45f+.55f*hsv[2]))
     return listOf(tone,kin(15f,1.0f,1f),kin(-9f,1.35f,.88f),kin(-7f,1.4f,.48f),kin(6f,.42f,1f),kin(23f,1.15f,.95f),kin(-22f,1.25f,.68f))
 }
 
 /** Smooth noise in space, −1 to 1, always the same for the same [seed]. */
-private class Noise(seed:Int) {
+internal class Noise(seed:Int) {
     private val p=IntArray(512).also { a->
         val s=(0..255).shuffled(Random(seed))
         for(i in a.indices)a[i]=s[i and 255]
