@@ -39,8 +39,9 @@ internal fun family(tone:Color):List<Color> {
     android.graphics.Color.colorToHSV(tone.toArgb(),hsv)
     // Orange and yellow stop at gold: a step further they would already look green.
     fun hue(turn:Float)=if(hsv[0] in 15f..56f && turn>0)min(hsv[0]+turn,max(hsv[0]+2f,36f)) else hsv[0]+turn
+    // Ivory stays pale, with more colour its relatives would belong to yellow.
     // A deep colour such as bronze has deep relatives, otherwise they would belong to orange.
-    fun kin(turn:Float,s:Float,v:Float)=Color.hsv(hue(turn).mod(360f),(max(hsv[1],.45f)*s).coerceIn(0f,1f),v*(.45f+.55f*hsv[2]))
+    fun kin(turn:Float,s:Float,v:Float)=Color.hsv(hue(turn).mod(360f),(max(hsv[1],if(hsv[1]<.25f).30f else .45f)*s).coerceIn(0f,1f),v*(.45f+.55f*hsv[2]))
     return listOf(tone,kin(15f,1.0f,1f),kin(-9f,1.35f,.88f),kin(-7f,1.4f,.48f),kin(6f,.42f,1f),kin(23f,1.15f,.95f),kin(-22f,1.25f,.68f))
 }
 

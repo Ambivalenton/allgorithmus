@@ -34,7 +34,7 @@ import kotlin.math.*
 
 /*
  * The glossary as a sky to travel through. Every subject is a galaxy of its own kind (Islands.kt), the larger the more
- * terms it holds, every term a star in it. Gas is painted once into a picture and only turned afterwards; the stars go to
+ * terms it holds, every term a star in it. Gas is painted once into pictures that are only tilted and turned afterwards; the stars go to
  * the screen in a few batches. That keeps a frame cheap however many terms the catalog holds.
  */
 
@@ -55,7 +55,8 @@ internal class GalaxyArt(private val stars:FloatArray,val tone:Color,val form:Fo
     val share=if(stars.isEmpty())0f else stars.sum()/stars.size
     /** Many stars are drawn finer than few, so a full galaxy stays a galaxy and does not turn into a white patch. */
     val grain=(span(stars.size)*1.25f).coerceIn(.72f,1.15f)*sqrt(110f/stars.size.coerceAtLeast(1)).coerceIn(.62f,1f)
-    val way=if(form.ordinal%2==0)1f else -1f
+    /** How fast it turns, in radians a second. Small ones are quicker than large ones. */
+    val pace=.09f/sqrt(span(stars.size))
     val count=stars.size.coerceAtLeast(1)
     val pale=lerp(tone,Color.White,.62f)
     val halo=lerp(tone,Color.White,.28f)
@@ -63,7 +64,7 @@ internal class GalaxyArt(private val stars:FloatArray,val tone:Color,val form:Fo
     val room=1.15f-.75f*tone.luminance()
     val kin=family(tone).let { listOf(it[5],it[6],it[1]) }
     private var from:Island?=null
-    /** Places on the disc before turning, as x, y: new terms, fading ones and, in rings from the middle outwards, those that sit. */
+    /** Places before turning, as x, y and the sheet they lie on: new terms, fading ones and, in rings from the middle outwards, those that sit. */
     var dust=NONE;var faint=NONE;var bright=List(RINGS) { NONE }
     /** A few of the lit stars are giants with rays of their own. */
     var giants=NONE
@@ -77,12 +78,12 @@ internal class GalaxyArt(private val stars:FloatArray,val tone:Color,val form:Fo
             if(2*i+1>=island.places.size)break
             val x=island.places[2*i];val y=island.places[2*i+1]
             val group=if(recall<=0f)0 else if(recall<Fsrs.RETENTION)1 else if(i in fresh)2 else { lit+=i;3+(sqrt(x*x+y*y)*RINGS).toInt().coerceIn(0,RINGS-1) }
-            groups[group]+=x;groups[group]+=y
+            groups[group]+=x;groups[group]+=y;groups[group]+=island.on[i].toFloat()
         }
         dust=groups[0].toFloatArray();faint=groups[1].toFloatArray();born=groups[2].toFloatArray()
         bright=List(RINGS) { groups[3+it].toFloatArray() }
         // Which star becomes a giant depends on the star, so none of them ever loses its rays when another one is learned.
-        giants=lit.filter { hash(it,form.ordinal+91)<.16f }.take(26).flatMap { listOf(island.places[2*it],island.places[2*it+1]) }.toFloatArray()
+        giants=lit.filter { hash(it,form.ordinal+91)<.16f }.take(26).flatMap { listOf(island.places[2*it],island.places[2*it+1],island.on[it].toFloat()) }.toFloatArray()
         from=island
     }
     companion object { const val RINGS=5;private val NONE=FloatArray(0) }
@@ -131,11 +132,11 @@ internal class StarPen {
     private val paint=android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { strokeCap=android.graphics.Paint.Cap.ROUND }
     private val add=android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.ADD)
     private var buffer=FloatArray(512)
-    /** Turns, tilts and places [disc]. The result stays valid until the next call. */
-    fun place(disc:FloatArray,o:Offset,m:FloatArray):FloatArray {
+    /** Turns, tilts and places the stars of [disc], each with the matrix of its sheet. The result stays valid until the next call. */
+    fun place(disc:FloatArray,o:Offset,sheets:List<FloatArray>):FloatArray {
         if(buffer.size<disc.size)buffer=FloatArray(disc.size)
-        for(i in 0 until disc.size/2) {
-            val x=disc[2*i];val y=disc[2*i+1]
+        for(i in 0 until disc.size/3) {
+            val x=disc[3*i];val y=disc[3*i+1];val m=sheets[disc[3*i+2].toInt()]
             buffer[2*i]=o.x+m[0]*x+m[1]*y
             buffer[2*i+1]=o.y+m[2]*x+m[3]*y
         }
@@ -165,30 +166,55 @@ internal fun DrawScope.galaxy(art:GalaxyArt,pen:StarPen,o:Offset,reach:Float,t:F
     if(reach<1f || power<=.01f)return
     val island=art.island() ?: return
     val form=art.form
-    val spin=if(form.spin)art.way*(t*.045f)+form.ordinal*1.3f else .05f*sin(t*.13f+form.ordinal)
+    val turn=(t*art.pace).mod(2*PI.toFloat())
+    fun spin(s:Plane)=if(s.way==0f)0f else s.way*turn+form.ordinal*1.3f
     val lit=art.share
-    withTransform({ translate(o.x,o.y);rotate(form.lean,Offset.Zero);scale(1f,form.flat,Offset.Zero);rotate(spin*180f/PI.toFloat(),Offset.Zero) }) {
-        val d=(2*reach).roundToInt()
-        val at=IntOffset(-d/2,-d/2);val size=IntSize(d,d)
-        drawImage(island.gas,dstOffset=at,dstSize=size,alpha=(power*(.94f+.06f*lit)).coerceIn(0f,1f))
-        // The more of it sits, the more light the gas itself gives off. It breathes very slowly.
-        if(lit>.01f)drawImage(island.gas,dstOffset=at,dstSize=size,alpha=(power*(.08f+.40f*lit)*art.room*(.88f+.12f*sin(t*.6f+form.ordinal))).coerceIn(0f,1f),blendMode=BlendMode.Plus)
+    val d=(2*reach).roundToInt()
+    val at=IntOffset(-d/2,-d/2);val size=IntSize(d,d)
+    /** One sheet, tilted and turned about its own axis. [half] is −1 for the far half only, 1 for the near one and 0 for all of it. */
+    fun sheet(k:Int,half:Int) {
+        val s=form.sheets[k]
+        withTransform({
+            translate(o.x,o.y);rotate(form.lean,Offset.Zero);scale(1f,form.flat,Offset.Zero);rotate(s.lean,Offset.Zero);scale(1f,s.flat,Offset.Zero)
+            if(half!=0)clipRect(-reach,if(half<0)-reach else 0f,reach,if(half<0)0f else reach)
+            rotate(spin(s)*180f/PI.toFloat(),Offset.Zero)
+        }) {
+            drawImage(island.gas[k],dstOffset=at,dstSize=size,alpha=(power*(.94f+.06f*lit)).coerceIn(0f,1f))
+            // The more of it sits, the more light the gas itself gives off. It breathes very slowly.
+            if(lit>.01f)drawImage(island.gas[k],dstOffset=at,dstSize=size,alpha=(power*(.08f+.40f*lit)*art.room*(.88f+.12f*sin(t*.6f+form.ordinal))).coerceIn(0f,1f),blendMode=BlendMode.Plus)
+        }
+    }
+    for(k in form.sheets.indices)if(form.sheets[k].split)sheet(k,-1)
+    for(k in form.sheets.indices)if(!form.sheets[k].split)sheet(k,0)
+    for(k in form.sheets.indices)if(form.sheets[k].split)sheet(k,1)
+    if(form==Form.BEACON) {
+        // Its beams stand still, but bright knots run along them, away from the disc on both sides.
+        val a=(form.lean-60f)*PI.toFloat()/180f
+        for(i in 0 until 10) {
+            val k=(t*.07f+i*.1f).mod(1f)
+            val z=(if(i%2==0)1f else -1f)*reach*(.10f+.58f*k)
+            flare(Flares.glow,o.x+cos(a)*z,o.y+sin(a)*z,reach*(.05f+.05f*k),art.halo.copy((.75f*sin(PI.toFloat()*k)*power*art.room).coerceIn(0f,1f)))
+        }
     }
     if(lit>.01f)flare(Flares.glow,o.x,o.y,reach*form.bulge*2.6f,art.halo.copy((power*.55f*art.room*sqrt(lit)).coerceIn(0f,1f)))
-    val a=form.lean*PI.toFloat()/180f
-    val f=form.flat
-    val m=floatArrayOf(reach*(cos(a)*cos(spin)-sin(a)*f*sin(spin)),reach*(-cos(a)*sin(spin)-sin(a)*f*cos(spin)),
-        reach*(sin(a)*cos(spin)+cos(a)*f*sin(spin)),reach*(-sin(a)*sin(spin)+cos(a)*f*cos(spin)))
+    val m=form.sheets.map { s->
+        // The same steps as above, as one matrix.
+        val a=spin(s);val b=s.lean*PI.toFloat()/180f;val c=form.lean*PI.toFloat()/180f
+        fun tilt(m:FloatArray,by:Float,flat:Float)=floatArrayOf(cos(by)*m[0]-sin(by)*flat*m[2],cos(by)*m[1]-sin(by)*flat*m[3],
+            sin(by)*m[0]+cos(by)*flat*m[2],sin(by)*m[1]+cos(by)*flat*m[3])
+        tilt(tilt(floatArrayOf(reach*cos(a),-reach*sin(a),reach*sin(a),reach*cos(a)),b,s.flat),c,form.flat)
+    }
     val unit=1.dp.toPx()*art.grain
     // What is still to come is there already, as a fine grain of the galaxy's own colour.
-    if(art.dust.isNotEmpty())pen.points(this,pen.place(art.dust,o,m),art.dust.size,art.pale.copy(.42f*power),1.35f*unit)
+    if(art.dust.isNotEmpty())pen.points(this,pen.place(art.dust,o,m),art.dust.size/3*2,art.pale.copy(.42f*power),1.35f*unit)
     if(art.faint.isNotEmpty()) {
         val at=pen.place(art.faint,o,m)
-        pen.light(this,at,art.faint.size,art.tone.copy(.20f*power),5.5f*unit)
-        pen.points(this,at,art.faint.size,art.pale.copy(.85f*power),2f*unit)
+        pen.light(this,at,art.faint.size/3*2,art.tone.copy(.20f*power),5.5f*unit)
+        pen.points(this,at,art.faint.size/3*2,art.pale.copy(.85f*power),2f*unit)
     }
     // Where hundreds shine, each one spreads less light. The galaxy keeps its colour even when every term sits.
-    val thin=sqrt(95f/art.count).coerceIn(.42f,1f)
+    // So it does in a disc seen from the side, where they stand close together, and in a pale one.
+    val thin=sqrt(95f/art.count).coerceIn(.42f,1f)*(if(form==Form.SOMBRERO).5f else 1f)*(.45f+.6f*art.room).coerceAtMost(1f)
     for((k,ring) in art.bright.withIndex())if(ring.isNotEmpty()) {
         // A soft wave of light runs from the middle to the rim, over and over.
         val shine=.74f+.26f*sin(t*1.25f-k*1.05f+form.ordinal)
@@ -196,17 +222,17 @@ internal fun DrawScope.galaxy(art:GalaxyArt,pen:StarPen,o:Offset,reach:Float,t:F
         val near=art.kin[k%art.kin.size]
         // Many thin layers instead of a few strong ones: the light has no edge.
         val glow=power*shine*thin
-        pen.light(this,at,ring.size,near.copy(.045f*glow),23f*unit)
-        pen.light(this,at,ring.size,near.copy(.05f*glow),17.5f*unit)
-        pen.light(this,at,ring.size,art.tone.copy(.07f*glow),13f*unit)
-        pen.light(this,at,ring.size,art.tone.copy(.11f*glow),9.4f*unit)
-        pen.light(this,at,ring.size,art.tone.copy(.21f*glow),6.4f*unit)
-        pen.light(this,at,ring.size,art.halo.copy(.50f*glow),3.9f*unit)
-        pen.points(this,at,ring.size,Color.White.copy(power),(1.9f+.35f*shine)*unit)
+        pen.light(this,at,ring.size/3*2,near.copy(.045f*glow),23f*unit)
+        pen.light(this,at,ring.size/3*2,near.copy(.05f*glow),17.5f*unit)
+        pen.light(this,at,ring.size/3*2,art.tone.copy(.07f*glow),13f*unit)
+        pen.light(this,at,ring.size/3*2,art.tone.copy(.11f*glow),9.4f*unit)
+        pen.light(this,at,ring.size/3*2,art.tone.copy(.21f*glow),6.4f*unit)
+        pen.light(this,at,ring.size/3*2,art.halo.copy(.50f*glow),3.9f*unit)
+        pen.points(this,at,ring.size/3*2,Color.White.copy(power),(1.9f+.35f*shine)*unit)
     }
     if(art.giants.isNotEmpty()) {
         val at=pen.place(art.giants,o,m)
-        for(i in 0 until art.giants.size/2) {
+        for(i in 0 until art.giants.size/3) {
             // Each one twinkles at its own pace.
             val beat=.5f+.5f*sin(t*(.9f+.8f*hash(i,17))+6.28f*hash(i,18))
             val r=(10f+9f*hash(i,19)+4f*beat)*unit
@@ -216,7 +242,7 @@ internal fun DrawScope.galaxy(art:GalaxyArt,pen:StarPen,o:Offset,reach:Float,t:F
     val born=art.born
     if(born.isNotEmpty()) {
         val at=pen.place(born,o,m)
-        val n=born.size/2
+        val n=born.size/3
         for(i in 0 until n) {
             val p=((dawn-birth(i,n))/LABOUR).coerceIn(0f,1f)
             val x=at[2*i];val y=at[2*i+1]

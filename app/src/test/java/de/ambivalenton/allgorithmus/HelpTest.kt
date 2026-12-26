@@ -104,7 +104,7 @@ class HelpTest {
     @Test @Config(qualifiers="w411dp-h890dp-port-xhdpi",fontScale=1.3f) fun largeType()=journey("gross")
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi") fun smallPhone()=journey("schmal")
     @Test @Config(qualifiers="w320dp-h640dp-port-xhdpi",fontScale=1.5f) fun smallPhoneWithHugeType()=journey("eng",whole=false,shots=listOf(Topic.GOAL,Topic.MODULES))
-    @Test fun lightLook()=journey("hell",Look.LIGHT,shots=listOf(Topic.GOAL,Topic.POINTS,Topic.MODULES,Topic.PRACTICE))
+    @Test fun lightLook()=journey("hell",Look.LIGHT,shots=listOf(Topic.GOAL,Topic.POINTS,Topic.MODULES,Topic.PRACTICE,Topic.GLOSSARY))
 
     /** On its page a show runs by itself, a tap starts its next step at once, and a swipe turns the page. */
     @Test fun theShowsPlay() {

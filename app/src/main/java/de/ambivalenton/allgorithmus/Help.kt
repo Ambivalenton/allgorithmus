@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -79,13 +80,14 @@ internal enum class Topic(val title:String,val text:String,val steps:Int,val pac
     MODULES("Module","Sie verstärken deine Antworten und wirken von links nach rechts. Die Farbe zeigt, wie selten ein Modul ist.",5,1600,3, 0,1,2,8,0),
     FUNDS("Funken","Damit kaufst du im Shop ein. Nach einem Sieg bekommst du Zinsen auf alles, was du gespart hast.",5,2400,1, 1,2,1,2,0),
     SUN("Sonne","Leuchten alle Planeten, weckst du den Allgorithmus in der Mitte. Danach fliegst du weiter ins nächste System.",6,1900,4, 0,1,1,1,2,0),
-    PRACTICE("Üben","Im Quiz übst du ohne Reise. Unsicher bei einer Lösung? Tippe auf das Lesezeichen, dann findest du die Frage unter „Gemerkt“ wieder.",4,2200,1, 0,1,4,6)
+    PRACTICE("Üben","Im Quiz übst du ohne Reise. Unsicher bei einer Lösung? Tippe auf das Lesezeichen, dann findest du die Frage unter „Gemerkt“ wieder.",4,2200,1, 0,1,4,6),
+    GLOSSARY("Lexikon","Hier schlägst du alle Fachbegriffe nach. Jeder ist ein Stern und leuchtet, sobald er sitzt. Der Galaxien-Knopf oben rechts bringt dich hin.",5,2200,4, 1,2,2,4,4)
 }
 
 /** The colour of a topic, the same on the chart and on its page. */
 @Composable private fun tone(t:Topic)=when(t) {
     Topic.GOAL->Sea;Topic.POINTS->Volt;Topic.SERIES->Chain;Topic.SUBJECTS->Flare;Topic.REMATCH->Rose
-    Topic.MOONS->Sea;Topic.MODULES->Orchid;Topic.FUNDS->Honey;Topic.SUN->Honey;Topic.PRACTICE->Iris
+    Topic.MOONS->Sea;Topic.MODULES->Orchid;Topic.FUNDS->Honey;Topic.SUN->Honey;Topic.PRACTICE->Iris;Topic.GLOSSARY->Orchid
 }
 
 /**
@@ -278,13 +280,14 @@ private class Route(val stops:List<Offset>) {
                     drawCircle(hue.copy(if(done).62f+.38f*glow else .30f+.24f*glow),(if(done)1.6f else 1.2f).dp.toPx()*grain,route.at(k)+sway+off)
                     if(i%5==0)drawCircle(hue.copy(.18f+.2f*glow),.7f.dp.toPx(),route.at(k)+sway-off*2.6f)
                 }
-                // Below the sun Luna floats on her line and waves; when everything has been read she celebrates.
+                // Below the last stop but one Luna floats on her line and waves; when everything has been read she celebrates.
                 val low=route.stops[n-2].y+side/2+name
                 val tall=((h-low)*.98f).coerceAtMost(70.dp.toPx())
                 if(tall>26.dp.toPx()) {
-                    val o=Offset(w*.13f,h-tall*.55f)+sway*2.2f
+                    // She keeps to the side that the last stop leaves free.
+                    val o=Offset(w*.87f,h-tall*.55f)+sway*2.2f
                     jubilee(o,tall,party.value,tones,t)
-                    stowaway(o,tall,t,drawn.value,joy.value,log.whole,props)
+                    scale(-1f,1f,o) { stowaway(o,tall,t,drawn.value,joy.value,log.whole,props) }
                 }
                 val k=ship.value
                 val speed=(kotlin.math.abs(ship.velocity)/1.2f).coerceIn(0f,1f)
@@ -292,7 +295,7 @@ private class Route(val stops:List<Offset>) {
                 rocket(at,route.heading(k),t,1.25f,.35f+.65f*speed)
             }
             // A tap on Luna makes her jump for joy.
-            Box(Modifier.align(Alignment.BottomStart).size(with(density) { (w*.27f).toDp() },with(density) { (row*.8f).toDp() }).clearAndSetSemantics {}
+            Box(Modifier.align(Alignment.BottomEnd).size(with(density) { (w*.27f).toDp() },with(density) { (row*.8f).toDp() }).clearAndSetSemantics {}
                 .pointerInput(calm) { detectTapGestures { if(!calm) { fx.tick(.5f);scope.launch { joy.snapTo(1f);joy.animateTo(0f,tween(720,easing=LinearEasing)) } } } })
             for(topic in Topic.entries) key(topic) {
                 val i=topic.ordinal
@@ -475,6 +478,7 @@ private class Route(val stops:List<Offset>) {
         Topic.FUNDS->listOf("Shop" to Honey,"Zinsen" to Honey)
         Topic.SUN->listOf("Allgorithmus" to Honey)
         Topic.PRACTICE->listOf("Lesezeichen" to Honey,"„Gemerkt“" to Iris)
+        Topic.GLOSSARY->listOf("Stern" to Honey,"Galaxien-Knopf" to Orchid)
     }
     return remember(topic,words) { buildAnnotatedString {
         append(topic.text)
@@ -516,6 +520,7 @@ private class Route(val stops:List<Offset>) {
             Topic.FUNDS->{ Token("je 5",Honey,G.COIN,on=cue and 1!=0);Sign("→");Token("+1",Honey,G.COIN,on=cue and 2!=0);Sign("höchstens $interest") }
             Topic.SUN->{ Token("Alle Planeten",Sea,on=cue and 1!=0);Sign("→");Token("Sonne wecken",Honey,on=cue and 2!=0) }
             Topic.PRACTICE->{ Token("Lesezeichen",Honey,9,on=cue and 1!=0);Sign("→");Token("Quiz",Iris,on=cue and 2!=0);Sign("→");Token("Gemerkt",Iris,on=cue and 4!=0) }
+            Topic.GLOSSARY->{ Token("Lexikon",Orchid,G.GALAXY,on=cue and 1!=0);Sign("→");Token("Fach",Sea,on=cue and 2!=0);Sign("→");Token("Begriff",Honey,on=cue and 4!=0) }
         }
     }
 }

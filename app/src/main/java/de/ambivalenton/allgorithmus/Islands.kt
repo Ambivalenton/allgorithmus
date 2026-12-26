@@ -2,6 +2,7 @@ package de.ambivalenton.allgorithmus
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import java.util.Random
 import java.util.concurrent.Executors
@@ -14,37 +15,45 @@ import kotlin.math.*
  */
 
 /**
- * The kinds of galaxies. [flat] is how far the disc is tilted (1 seen from above), [spin] whether it turns; the others
- * are painted the way they are seen and only sway. [bulge] is the size of the glow in the middle, [lean] the angle at
- * which it lies in the sky. A painted one says itself how high it reaches ([high]), compared to its width.
+ * One disc of a galaxy, painted as seen from straight above and tilted only when it is drawn. So it turns about its own
+ * axis, however slanted we look at it. [way] is the direction, 1 clockwise, −1 the other way, 0 for what stands still. It is
+ * chosen so that the arms trail behind, as they do in nature. [mirror] turns the painting over, [flat] and [lean] tilt this
+ * disc within its galaxy. A disc with [split] runs around the others: its far half lies behind them, its near half in front.
  */
-internal enum class Form(val flat:Float,val spin:Boolean,val bulge:Float,val lean:Float,private val high:Float=0f) {
+internal class Plane(val way:Float=-1f,val mirror:Boolean=false,val flat:Float=1f,val lean:Float=0f,val split:Boolean=false)
+
+/**
+ * The kinds of galaxies. [flat] is how far the galaxy is tilted (1 seen from above), [bulge] the size of the glow in the
+ * middle, [lean] the angle at which it lies in the sky. One of several [sheets] says itself how high it reaches ([high]),
+ * compared to its width.
+ */
+internal enum class Form(val flat:Float,val bulge:Float,val lean:Float,private val high:Float=0f,val sheets:List<Plane> =listOf(Plane())) {
     /** Two proud arms, as in M74. */
-    GRAND(.70f,true,.20f,-22f),
+    GRAND(.70f,.20f,-22f),
     /** Four arms, a small bar and many spurs, like our own. */
-    HOME(.60f,true,.17f,-19f),
+    HOME(.60f,.17f,-19f),
     /** A long bar whose ends run out into two arms, as in NGC 1300. */
-    BARRED(.72f,true,.15f,16f),
+    BARRED(.72f,.15f,16f,sheets=listOf(Plane(1f,true))),
     /** A spiral that holds hands with a small neighbour, as M51 does. */
-    COMPANION(.80f,true,.15f,24f),
+    COMPANION(.80f,.15f,24f),
     /** A closed ring around a glowing core, as in Hoag's Object. */
-    RING(.84f,true,.24f,-30f),
+    RING(.84f,.24f,-30f,sheets=listOf(Plane(1f,true))),
     /** Hub, spokes and rim: the Cartwheel. */
-    WHEEL(.72f,true,.13f,-14f),
+    WHEEL(.72f,.13f,-14f,sheets=listOf(Plane(1f))),
     /** Seen almost from the side, layer upon layer, with a dark band of dust in front: the Sombrero. */
-    SOMBRERO(1f,false,.30f,-17f,.44f),
+    SOMBRERO(1f,.30f,-17f,.44f,listOf(Plane(flat=.20f,split=true),Plane(0f))),
     /** No order yet, but full of new stars, like the Magellanic Clouds. */
-    CLOUD(1f,false,.10f,-8f,.84f),
+    CLOUD(.84f,.10f,-8f),
     /** Hundreds of short pieces of arms, as in M33. */
-    FLOCK(.76f,true,.13f,27f),
+    FLOCK(.76f,.13f,27f,sheets=listOf(Plane(1f,true))),
     /** Five wide open arms, as in the Pinwheel. */
-    PINWHEEL(.86f,true,.13f,10f),
-    /** Two that are merging and throw out long tails: the Antennae. */
-    MERGER(1f,false,.12f,-6f,.74f),
+    PINWHEEL(.86f,.13f,10f),
+    /** Two that are merging, circle each other and throw out long tails: the Antennae. */
+    MERGER(.80f,.12f,-6f,sheets=listOf(Plane(1f))),
     /** A small bright disc that sends two beams far out, as Hercules A does. */
-    BEACON(1f,false,.17f,14f,.80f),
+    BEACON(1f,.17f,14f,.80f,listOf(Plane(0f),Plane(flat=.31f,lean=30f))),
     /** A slender lens of old stars with a wide ring that runs over its poles, as in NGC 4650A. */
-    POLAR(1f,false,.18f,6f,.86f);
+    POLAR(1f,.18f,6f,.86f,listOf(Plane(1f,flat=.366f,lean=-54.5f,split=true),Plane(flat=.24f,lean=35.5f)));
     /** Half the height of the picture on the screen, compared to half its width. */
     val aspect=if(high>0f)high else (sin(lean*PI/180).pow(2)+(flat*cos(lean*PI/180)).pow(2)).let { sqrt(it).toFloat() }*.96f
     companion object {
@@ -57,8 +66,8 @@ internal enum class Form(val flat:Float,val spin:Boolean,val bulge:Float,val lea
     }
 }
 
-/** A finished picture and the [places] of its stars on it, as x, y from −1 to 1, from the middle outwards. */
-internal class Island(val gas:ImageBitmap,val places:FloatArray)
+/** A finished picture of every sheet and the [places] of the stars, as x, y from −1 to 1 on the sheet in [on], from the middle outwards. */
+internal class Island(val gas:List<ImageBitmap>,val places:FloatArray,val on:IntArray)
 
 internal object Islands {
     private data class Key(val form:Form,val tone:Int,val count:Int)
@@ -96,11 +105,11 @@ internal object Islands {
     private class Matter {
         /** Bright structure, the thin disc between, darkness of dust, light of old stars. */
         var arm=0f;var disc=0f;var lane=0f;var old=0f
+        /** Dust so thick that it hides what lies behind it. */
+        var dust=0f
         /** Where on the scale of related colours the gas lies, 0 to 1, and how many young stars glow in it. */
         var hue=0f;var young=0f
-        /** Where its clouds are looked up, for discs that are painted at a slant. */
-        var gx=0f;var gy=0f
-        fun clear(x:Float,y:Float) { arm=0f;disc=0f;lane=0f;old=0f;hue=0f;young=1f;gx=x;gy=y }
+                fun clear() { arm=0f;disc=0f;lane=0f;old=0f;dust=0f;hue=0f;young=1f }
     }
 
     /** The long tails of the two merging galaxies, as points with their width. */
@@ -113,8 +122,8 @@ internal object Islands {
         floatArrayOf(side*(.10f+cos(a)*r*(1f-.12f*s)),side*(.05f-sin(a)*r*.78f),.085f*(1f-.62f*s))
     } }
 
-    private fun shape(form:Form,n:Noise,x:Float,y:Float,m:Matter) {
-        m.clear(x,y)
+    private fun shape(form:Form,sheet:Int,n:Noise,x:Float,y:Float,m:Matter) {
+        m.clear()
         val d=sqrt(x*x+y*y)
         val a=atan2(y,x)
         val warp=n.cloud(x*2.6f,y*2.6f,3f,3)
@@ -183,18 +192,18 @@ internal object Islands {
                 m.hue=if(d>.7f).85f else .25f+.4f*d;m.disc=.07f*(1f-soft(.8f,.95f,d));m.old=exp(-d*9f)+.25f*hub;m.young=if(d>.7f)1.6f else .5f
             }
             Form.SOMBRERO->{
-                // Seen almost from the side. Distances in the disc, front and back.
-                val e=sqrt(x*x+(y/.20f)*(y/.20f))
-                val front=soft(-.02f,.03f,y)
-                val halo=exp(-sqrt(x*x*1.25f+(y*1.5f)*(y*1.5f))*4.4f)
-                m.gx=x*1.1f+.03f*e;m.gy=y/.20f*1.1f
-                val rings=.5f+.5f*cos(e*42f+warp*.8f)
-                val plate=(1f-soft(.88f,.99f,e))*soft(.12f,.45f,e)
-                // The far half of the disc lies behind the glow of the middle.
-                m.arm=plate*(.30f+.70f*rings)*(.45f+.55f*front+.35f*e)
-                val band=bell(e-.76f+.03f*warp,.085f)*(.18f+.82f*front)
-                m.lane=band*1.6f+.35f*(1f-rings)*plate
-                m.hue=.25f+.65f*e;m.disc=.55f*halo;m.old=1.25f*halo*halo+.42f*halo;m.young=.35f
+                if(sheet==0) {
+                    // Layer upon layer, wound so tightly that the arms look like rings.
+                    val rings=.5f+.5f*cos(d*27f-2*a+warp*1.6f)
+                    val clump=.72f+.75f*n.cloud(cos(a)*2.4f,sin(a)*2.4f,d*2f+3f,2)
+                    val plate=(1f-soft(.88f,.99f,d))*soft(.24f,.55f,d)
+                    m.arm=plate*(.42f+.58f*rings)*(.85f+.35f*d)*clump*(1f-.86f*bell(d-.79f+.02f*warp,.085f))
+                    m.dust=bell(d-.79f+.02f*warp,.085f);m.lane=.35f*(1f-rings)*plate
+                    m.hue=.25f+.65f*d;m.young=.9f
+                } else {
+                    val halo=exp(-sqrt(x*x*1.25f+(y*1.5f)*(y*1.5f))*4.4f)
+                    m.hue=.3f;m.disc=.55f*halo;m.old=1.25f*halo*halo+.42f*halo;m.young=0f
+                }
             }
             Form.CLOUD->{
                 // One broad crooked bar, torn clouds around it, one loose arm that starts and gives up.
@@ -255,25 +264,26 @@ internal object Islands {
                 val qx=(z-.72f)/.20f;val qy=v/.27f
                 val lobe=sqrt(qx*qx+qy*qy)+.35f*n.cloud(x*4.4f,y*4.4f,7f,3)
                 val swell=bell(lobe-.72f,.33f)*.62f+.20f*(1f-soft(.6f,1.1f,lobe))
-                val e=sqrt((v/.40f).pow(2)+(u/.125f).pow(2))
-                val b=atan2(u/.125f,v/.40f)
-                val disc=(1f-soft(.72f,1.02f,e))*(.55f+.45f*cos(2*(b-2.6f*ln(e+.1f))+warp))
-                m.arm=max(max(beam*knot*1.25f,swell),disc);m.hue=if(disc>=swell && disc>beam).2f+.3f*e else if(beam>swell).62f else .95f
-                m.disc=.25f*bell(e,.8f);m.old=exp(-d*8f)+.35f*beam;m.lane=.6f*bell(e-.82f,.10f)*soft(0f,.02f,u);m.young=.8f
+                if(sheet==0) { m.arm=max(beam*knot*1.25f,swell);m.hue=if(beam>swell).62f else .95f;m.old=exp(-d*8f)+.35f*beam }
+                else {
+                    val e=d/.40f
+                    m.arm=(1f-soft(.72f,1.02f,e))*(.55f+.45f*cos(2*(a-2.6f*ln(e+.1f))+warp));m.hue=.2f+.3f*e
+                    m.disc=.25f*bell(e,.8f);m.old=.8f*exp(-e*3.6f);m.lane=.6f*bell(e-.82f,.10f)
+                }
+                m.young=.8f
             }
             Form.POLAR->{
-                val turned=.62f;val u=x*cos(turned)+y*sin(turned);val v=-x*sin(turned)+y*cos(turned)
-                val lens=sqrt((u/.56f).pow(2)+(v/.135f).pow(2))
-                val r=sqrt((v/.93f).pow(2)+(u/.34f).pow(2))
-                val b=atan2(u/.34f,v/.93f)
-                // The near half of the ring passes in front of the lens, the far half behind it.
-                val front=soft(-.03f,.05f,u)
-                val behind=1f-.92f*(1f-front)*(1f-soft(.45f,1.05f,lens))
-                val strand=.60f+.40f*cos(3*b+r*20f+warp*2f)
-                val ring=(bell(r-.80f+.05f*warp,.15f)*(.55f+.65f*strand)+.30f*bell(r-.52f,.05f)*strand)*(1f-soft(.92f,1.03f,r))*behind
-                m.gx=x*1.15f+.4f;m.gy=y*1.15f
-                m.arm=ring*1.15f;m.hue=.2f+.7f*(.5f+.5f*sin(b+.8f));m.disc=.26f*(1f-soft(.7f,1f,r))*behind+.95f*exp(-lens*1.7f)
-                m.old=1.0f*exp(-lens*3f);m.lane=.9f*bell(r-.80f,.05f)*front*(1f-soft(.5f,1f,lens));m.young=1.3f
+                if(sheet==0) {
+                    val r=d/.93f
+                    val strand=.60f+.40f*cos(3*a+r*20f+warp*2f)
+                    m.arm=1.15f*(bell(r-.80f+.05f*warp,.15f)*(.55f+.65f*strand)+.30f*bell(r-.52f,.05f)*strand)*(1f-soft(.92f,1.03f,r))
+                    m.hue=.2f+.7f*(.5f+.5f*sin(a+.8f));m.disc=.26f*(1f-soft(.7f,1f,r))*soft(.2f,.5f,r);m.dust=.45f*bell(r-.80f,.05f);m.young=1.3f
+                } else {
+                    val lens=d/.56f
+                    val arms=(.5f+.5f*cos(2*(a-2.4f*ln(lens+.12f))+warp)).pow(1.6f)
+                    m.arm=.62f*arms*exp(-lens*1.3f)*soft(.1f,.4f,lens)*(1f-soft(1.2f,1.7f,lens));m.hue=.35f*lens
+                    m.disc=.85f*exp(-lens*1.7f);m.old=exp(-lens*3f);m.young=.8f
+                }
             }
         }
     }
@@ -281,19 +291,21 @@ internal object Islands {
 
     /** Paints a galaxy and finds a place for each of its [count] stars. Large ones get a finer picture. */
     fun paint(form:Form,tone:Color,count:Int):Island {
-        val w=(220+16*sqrt(count.toFloat())).roundToInt().coerceIn(240,520)
+        val full=(220+16*sqrt(count.toFloat())).roundToInt().coerceIn(240,520)
         val seed=form.ordinal*7+3
         val n=Noise(seed*31+5)
         val kin=family(tone)
         // From the shadows of the subject's colour through the colour itself to its lighter neighbours.
         val hsv=FloatArray(3).also { android.graphics.Color.colorToHSV(tone.toArgb(),it) }
         val scale=when {
-            // Bronze keeps to its pale side, or it would pass for orange.
-            hsv[1]<.5f && hsv[2]<.8f->listOf(kin[6],lerp(kin[2],tone,.6f),tone,tone,lerp(tone,kin[4],.4f),kin[4])
+            // Bronze stays brown: brighter it would pass for orange, paler for ivory.
+            hsv[1]<.6f && hsv[2]<.8f->listOf(kin[6],lerp(kin[2],tone,.5f),tone,tone,tone,lerp(tone,kin[4],.35f))
             // Thin yellow gas would look olive in front of the dark. There the neighbours towards orange take over.
             hsv[0] in 40f..64f->listOf(kin[6],kin[2],kin[2],lerp(kin[2],tone,.5f),tone,kin[1])
             // Orange must not run into the gold of its neighbour.
             hsv[0] in 18f..40f->listOf(kin[6],kin[2],tone,tone,tone,lerp(tone,kin[1],.4f))
+            // Pink keeps away from red.
+            hsv[0] in 325f..350f->listOf(kin[6],kin[2],tone,tone,tone,lerp(tone,kin[4],.35f))
             else->listOf(kin[6],kin[2],tone,tone,kin[1],kin[5])
         }
         fun hue(k:Float):Color { val at=k.coerceIn(0f,.9999f)*(scale.size-1);val i=at.toInt();return lerp(scale[i],scale[i+1],at-i) }
@@ -306,69 +318,88 @@ internal object Islands {
         }
         val ember=lerp(Color(0xffffe9c8),lerp(tone,kin[4],.35f),.55f)
         val young=lerp(kin[5],Color.White,.42f)
-        val red=FloatArray(w*w);val green=FloatArray(w*w);val blue=FloatArray(w*w);val body=FloatArray(w*w)
-        val m=Matter()
-        for(j in 0 until w)for(i in 0 until w) {
-            val x=(i+.5f)/w*2-1;val y=(j+.5f)/w*2-1
-            val d=sqrt(x*x+y*y)
-            if(d>=1f)continue
-            shape(form,n,x,y,m)
-            val solid=m.arm+m.disc+m.old
-            if(solid<.02f)continue
-            // Runs out without a visible end.
-            val out=soft(.02f,.09f,solid)
-            val gas=soft(-.38f,.52f,n.cloud(m.gx*5.6f,m.gy*5.6f,1f,4))
-            val thread=n.ridge(m.gx*4.6f,m.gy*4.6f,9f,2)
-            val edge=(1f-soft(.84f,1f,d))*out
-            val shine=(m.arm*(.26f+1.0f*gas)+m.disc*(.5f+.8f*gas))*edge
-            val knot=soft(.36f,.72f,n.at(x*14f,y*14f,4f))*m.arm*m.young*edge*.62f
-            val cut=1f-.80f*(m.lane*soft(.25f,.75f,thread)).coerceIn(0f,1f)*soft(.05f,.2f,d)
-            // Dense gas turns pale, thin gas keeps the full colour.
-            val from=(((m.arm*gas*gas).coerceIn(0f,1f)*(pales-1)).roundToInt()*steps+((m.hue*.72f+.30f*gas).coerceIn(0f,.999f)*steps).toInt())*3
-            val old=m.old*edge
-            val at=j*w+i
-            red[at]=(mix[from]*shine+young.red*knot+ember.red*old)*cut
-            green[at]=(mix[from+1]*shine+young.green*knot+ember.green*old)*cut
-            blue[at]=(mix[from+2]*shine+young.blue*knot+ember.blue*old)*cut
-            body[at]=(m.arm*(.35f+.65f*gas)*cut+.16f*m.disc)*edge*soft(.06f,.15f,d)
-        }
-        // Where along the sum of all brightness a random number falls decides the place of a star.
-        val sum=FloatArray(w*w)
-        var all=0f
-        for(k in sum.indices) { all+=body[k]*body[k];sum[k]=all }
         val rnd=Random(seed*17L+count)
-        fun place():Int { val k=java.util.Arrays.binarySearch(sum,rnd.nextFloat()*all);return (if(k<0)-k-1 else k).coerceAtMost(sum.size-1) }
-        // The countless small ones that are nobody's term.
-        val c=lerp(kin[4],Color.White,.35f)
-        repeat(w*5) {
-            val k=place()
-            val i=k%w;val j=k/w
-            if(i in 1..w-2 && j in 1..w-2) {
-                val on=.05f+.50f*rnd.nextFloat().let { it*it*it }
-                fun put(at:Int,s:Float) { red[at]+=c.red*s;green[at]+=c.green*s;blue[at]+=c.blue*s }
-                put(k,on);if(on>.35f)for(at in intArrayOf(k-1,k+1,k-w,k+w))put(at,on*.3f)
+        /** One sheet: its picture, how much light it gives, and a place on it for a star, more likely where it is bright. */
+        class Painted(val gas:ImageBitmap,val light:Float,val place:()->Offset)
+        fun canvas(index:Int):Painted {
+            val sheet=form.sheets[index]
+            // A disc seen from the side is squeezed on the screen. Fine detail would only flicker there while it turns.
+            val slim=sheet.flat<.5f
+            val w=if(slim)(full*.8f).roundToInt() else full
+            val red=FloatArray(w*w);val green=FloatArray(w*w);val blue=FloatArray(w*w);val body=FloatArray(w*w);val dust=FloatArray(w*w)
+            val m=Matter()
+            for(j in 0 until w)for(i in 0 until w) {
+                val x=((i+.5f)/w*2-1)*(if(sheet.mirror)-1f else 1f);val y=(j+.5f)/w*2-1
+                val d=sqrt(x*x+y*y)
+                if(d>=1f)continue
+                shape(form,index,n,x,y,m)
+                val solid=m.arm+m.disc+m.old
+                if(solid<.02f)continue
+                // Runs out without a visible end.
+                val out=soft(.02f,.09f,solid)
+                val gas=soft(-.38f,.52f,if(slim)n.cloud(x/d*1.5f,y/d*1.5f,d*9f,3) else n.cloud(x*5.6f,y*5.6f,1f,4))
+                val thread=n.ridge(x*4.6f,y*4.6f,9f,2)
+                val edge=(1f-soft(.84f,1f,d))*out
+                val shine=(m.arm*(.26f+1.0f*gas)+m.disc*(.5f+.8f*gas))*edge
+                val knot=soft(.36f,.72f,n.at(x*14f,y*14f,4f))*m.arm*m.young*edge*.62f
+                val cut=1f-.80f*(m.lane*soft(.25f,.75f,thread)).coerceIn(0f,1f)*soft(.05f,.2f,d)
+                // Dense gas turns pale, thin gas keeps the full colour.
+                val from=(((m.arm*gas*gas).coerceIn(0f,1f)*(pales-1)).roundToInt()*steps+((m.hue*.72f+.30f*gas).coerceIn(0f,.999f)*steps).toInt())*3
+                val old=m.old*edge
+                val at=j*w+i
+                dust[at]=m.dust.coerceIn(0f,1f)*edge*(.75f+.25f*thread)
+                red[at]=(mix[from]*shine+young.red*knot+ember.red*old)*cut
+                green[at]=(mix[from+1]*shine+young.green*knot+ember.green*old)*cut
+                blue[at]=(mix[from+2]*shine+young.blue*knot+ember.blue*old)*cut
+                body[at]=(m.arm*(.35f+.65f*gas)*cut+.16f*m.disc)*edge*soft(.06f,.15f,d)
+            }
+            // Where along the sum of all brightness a random number falls decides the place of a star.
+            val sum=FloatArray(w*w)
+            var all=0f
+            for(k in sum.indices) { all+=body[k]*body[k];sum[k]=all }
+            fun place():Int { val k=java.util.Arrays.binarySearch(sum,rnd.nextFloat()*all);return (if(k<0)-k-1 else k).coerceAtMost(sum.size-1) }
+            // The countless small ones that are nobody's term.
+            val c=lerp(kin[4],Color.White,.35f)
+            repeat(if(slim)w else w*5) {
+                val k=place()
+                val i=k%w;val j=k/w
+                if(i in 1..w-2 && j in 1..w-2) {
+                    val on=.05f+.50f*rnd.nextFloat().let { it*it*it }
+                    fun put(at:Int,s:Float) { red[at]+=c.red*s;green[at]+=c.green*s;blue[at]+=c.blue*s }
+                    put(k,on);if(on>.35f)for(at in intArrayOf(k-1,k+1,k-w,k+w))put(at,on*.3f)
+                }
+            }
+            // How bright it is becomes how solid it is, so the sky shows through.
+            val px=IntArray(w*w) { k->
+                val top=max(red[k],max(green[k],blue[k]))
+                val light=1f-exp(-1.9f*top)
+                // Dust is solid as well, but dark.
+                val solid=max(light,dust[k])
+                fun part(v:Float)=(v/top*light/solid*255f+.5f).toInt().coerceIn(0,255)
+                if(solid<=.008f || top<=0f)0 else (solid*255f+.5f).toInt().shl(24) or part(red[k]).shl(16) or part(green[k]).shl(8) or part(blue[k])
+            }
+            return Painted(Bitmap.createBitmap(px,w,w,Bitmap.Config.ARGB_8888).asImageBitmap(),all/(w*w)*sheet.flat) {
+                val k=place();Offset((k%w+rnd.nextFloat())/w*2-1,(k/w+rnd.nextFloat())/w*2-1)
             }
         }
-        // How bright it is becomes how solid it is, so the sky shows through.
-        val px=IntArray(w*w) { k->
-            val top=max(red[k],max(green[k],blue[k]))
-            fun part(v:Float)=(v/top*255f+.5f).toInt().coerceIn(0,255)
-            if(top<=.004f)0 else ((1f-exp(-1.9f*top))*255f+.5f).toInt().shl(24) or part(red[k]).shl(16) or part(green[k]).shl(8) or part(blue[k])
-        }
+        val canvases=form.sheets.indices.map(::canvas)
+        // Every sheet gets as many stars as it has light.
+        val whole=canvases.sumOf { it.light.toDouble() }
+        val first=if(canvases.size<2)count else (count*canvases[0].light/whole).roundToInt()
         // Of a few places the one furthest from all others wins, so the stars never clump.
         val spots=FloatArray(2*count)
         for(s in 0 until count) {
             var best=-1f
+            val own=if(s<first)0 else 1
             repeat(7) {
-                val k=place()
-                val x=(k%w+rnd.nextFloat())/w*2-1;val y=(k/w+rnd.nextFloat())/w*2-1
+                val (x,y)=canvases[own].place()
                 var near=9f
-                for(o in 0 until s) { val dx=spots[2*o]-x;val dy=spots[2*o+1]-y;near=min(near,dx*dx+dy*dy) }
+                for(o in (if(own==0)0 else first) until s) { val dx=spots[2*o]-x;val dy=spots[2*o+1]-y;near=min(near,dx*dx+dy*dy) }
                 if(near>best) { best=near;spots[2*s]=x;spots[2*s+1]=y }
             }
         }
         val order=(0 until count).sortedBy { spots[2*it]*spots[2*it]+spots[2*it+1]*spots[2*it+1] }
         val sorted=FloatArray(2*count) { spots[2*order[it/2]+it%2] }
-        return Island(Bitmap.createBitmap(px,w,w,Bitmap.Config.ARGB_8888).asImageBitmap(),sorted)
+        return Island(canvases.map { it.gas },sorted,IntArray(count) { if(order[it]<first)0 else 1 })
     }
 }

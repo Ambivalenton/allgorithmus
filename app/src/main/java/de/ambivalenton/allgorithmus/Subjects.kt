@@ -8,23 +8,23 @@ import androidx.compose.ui.graphics.luminance
 /**
  * The thirteen subjects of the catalog. Every subject owns one colour, and the whole app uses it: planets and
  * their moons, the rivals' suns, cards, the quiz, the learning profile and the galaxies of the glossary. Each one has a
- * name of its own: red, orange, yellow, lime, green, turquoise, bronze, sky, blue, violet, lilac, pink and rose. Where two
- * share a stretch of the colour wheel, one is light and the other deep. ColourTest measures how far apart they are.
+ * name of its own: red, orange, yellow, lime, green, turquoise, bronze, sky, blue, violet, ivory, pink and purple. Only
+ * one of them is pale, all the others are full of colour. GalaxyTest measures how far apart they are.
  */
 enum class Subject(val title:String,val short:String,val tone:Long) {
-    SICHERHEIT("IT-Sicherheit","Sicherheit",0xffff4a55),
-    BWL("BWL","BWL",0xffff9238),
+    SICHERHEIT("IT-Sicherheit","Sicherheit",0xffff4433),
+    BWL("BWL","BWL",0xffff8c26),
     BESCHAFFUNG("Beschaffung","Beschaffung",0xffffdc4a),
     PROZESSE("Prozesse","Prozesse",0xffaee63c),
     DIGITALISIERUNG("Digitalisierung","Digital",0xff3ccb68),
     DATENANALYSE("Datenanalyse","Analyse",0xff2ee6c8),
-    PROJEKTE("Projekte","Projekte",0xffbb8f6c),
+    PROJEKTE("Projekte","Projekte",0xffb07a50),
     ARBEITSPLATZ("IT-Arbeitsplatz","Arbeitsplatz",0xff86d8ff),
     NETZWERKE("Netzwerke","Netzwerke",0xff4585ff),
-    SOFTWARE("Software","Software",0xff9365ff),
-    DATENBANKEN("Datenbanken","Datenbanken",0xffd0a2ff),
-    MARKETING("Marketing","Marketing",0xfff24cc8),
-    WISO("WiSo","WiSo",0xffffb0cc);
+    SOFTWARE("Software","Software",0xff8b5fff),
+    DATENBANKEN("Datenbanken","Datenbanken",0xfffff0dc),
+    MARKETING("Marketing","Marketing",0xffff4f9a),
+    WISO("WiSo","WiSo",0xffd63cff);
 
     val color get()=Color(tone)
 
