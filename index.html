@@ -3,672 +3,216 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070a13">
-  <meta name="description" content="Die Galaxie ist grau, in ihren Sonnen schlafen die Allgorithmen. Weck sie mit Prüfungswissen für Kaufleute für Digitalisierungsmanagement: 2.122 Fachbegriffe für AP1 und AP2, offline und ohne Konto.">
-  <title>Allgorithmus · Jede Antwort bringt Farbe zurück</title>
+  <meta name="theme-color" content="#070a15">
+  <title>Allgorithmus · Prüfungstraining für Digitalisierungsmanagement</title>
+  <meta name="description" content="Mit Allgorithmus für AP1 und AP2 lernen. Quiz, Prüfungsproben und ein Kartenspiel im All für Kaufleute für Digitalisierungsmanagement. Kostenlos für Android.">
   <link rel="canonical" href="https://ambivalenton.github.io/allgorithmus/">
-  <link rel="icon" href="/allgorithmus/assets/allgorithmus.svg" type="image/svg+xml">
-  <link rel="icon" href="/allgorithmus/assets/allgorithmus.png" type="image/png">
-  <link rel="apple-touch-icon" href="/allgorithmus/assets/apple-touch-icon.png">
-  <meta property="og:title" content="Allgorithmus · Jede Antwort bringt Farbe zurück">
-  <meta property="og:description" content="Prüfungstraining für Kaufleute für Digitalisierungsmanagement in einer Galaxie, der die Farbe fehlt.">
-  <meta property="og:image" content="https://ambivalenton.github.io/allgorithmus/assets/app/sternenkarte.webp">
-  <link rel="preload" href="/assets/fonts/fraunces-soft.woff2" as="font" type="font/woff2" crossorigin>
-  <script>document.documentElement.classList.add('js')</script>
-  <link rel="prefetch" href="/allgorithmus/minimal/">
-  <link rel="stylesheet" href="/site.css?v=674f31c5d2">
-  <script src="/sonnen.js?v=1c5407dd77" defer></script>
-  <script src="/site.js?v=f7d771f5c6" defer></script>
+  <link rel="icon" href="assets/allgorithmus.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Allgorithmus · Prüfungstraining für AP1 und AP2">
+  <meta property="og:description" content="Quiz, Prüfungsproben und eine Reise durchs All für Kaufleute für Digitalisierungsmanagement.">
+  <meta property="og:image" content="https://ambivalenton.github.io/allgorithmus/assets/seite/allgorithmus.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Allgorithmus für Android mit der Sternenkarte und der Quizauswahl">
+  <meta property="og:url" content="https://ambivalenton.github.io/allgorithmus/">
+  <link rel="preload" href="/assets/fonts/minimal/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/seite/orbit.webp" as="image">
+  <link rel="stylesheet" href="assets/seite/design.css">
+  <script src="assets/seite/seite.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt</a>
-
-  <div class="sky" aria-hidden="true">
-    <div class="mood mood-trinary on" data-name="trinary"></div>
-    <div class="mood mood-nova" data-name="nova"></div>
-    <div class="mood mood-binary" data-name="binary"></div>
-    <div class="mood mood-hole" data-name="hole"></div>
-    <div class="mood mood-single" data-name="single"></div>
-    <div class="stars stars-far" data-sky=".08" data-loop="520"></div>
-    <div class="stars stars-near" data-sky=".22" data-loop="760"></div>
-  </div>
-
-  <div class="flight" aria-hidden="true"></div>
-
   <header class="wrap top">
-    <a class="brand" href="/" aria-label="Ambivalenton, zur Übersicht">
-      <img class="brand-a" src="/assets/brand-a.png?v=2" width="115" height="96" alt="">mbivalenton
-    </a>
-    <nav class="nav" aria-label="Apps">
-      <a class="app-link allgo" href="/allgorithmus/" aria-current="page">
-        <span class="haze" aria-hidden="true"></span>
-        <span class="app-name">Allgorithmus<small>Lernspiel</small></span>
-      </a>
-      <a class="app-link ov" href="/open-v/">
-        <span class="haze" aria-hidden="true"></span>
-        <span class="app-name">Öpen‑V<small>Bus und Bahn</small></span>
-      </a>
-      <a class="gh" href="https://github.com/Ambivalenton">GitHub <span aria-hidden="true">↗</span></a>
+    <a class="brand" href="/" aria-label="Ambivalenton, zur Übersicht"><img src="/assets/brand-a.png" alt="" width="115" height="96">mbivalenton</a>
+    <nav aria-label="Auf dieser Seite">
+      <a href="#einblicke">Einblicke</a>
+      <a href="#funktionen">Funktionen</a>
+      <a href="#installation">Installation</a>
     </nav>
-    <a class="minimal" href="/allgorithmus/minimal/" aria-label="Minimalismus: ruhige Ansicht zum Lesen" title="Minimalismus"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 6.4C9.9 5 7 4.4 3 4.4v13.4c4 0 6.9.5 9 2 2.1-1.5 5-2 9-2V4.4c-4 0-6.9.6-9 2Zm0 0v13.4M6 8.4q1.7.1 3 .6M6 11.8q1.7.1 3 .6M18 8.4q-1.7.1-3 .6M18 11.8q-1.7.1-3 .6"/></svg></a>
+    <a class="git" href="https://github.com/Ambivalenton/allgorithmus" aria-label="Quellcode auf GitHub"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .7C5.7.7.5 5.9.5 12.2c0 5 3.3 9.3 7.9 10.9.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.5-.3-5.2-1.2-5.2-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.4.1-3.1 0 0 .9-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.1-1.2 3.1-1.2.7 1.7.3 2.8.2 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.7 5.4-5.3 5.7.5.4.8 1.1.8 2.1v3.2c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .7Z"/></svg><span>GitHub</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5m-11 0h11v11"/></svg></a>
   </header>
-
-  <main id="inhalt" class="painted">
-    <div class="greyworld" aria-hidden="true">
-      <span class="gp" style="--x:-2%;--y:6%;--s:150px;--f:11s"><img src="/allgorithmus/assets/welt/planet-ring-klein.webp" width="342" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-ring-klein.webp" width="342" height="260" alt="" loading="lazy"></i><b></b></span>
-      <span class="gp" style="--x:101%;--y:13%;--s:110px;--f:14s"><img src="/allgorithmus/assets/welt/planet-rosa-klein.webp" width="260" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-rosa-klein.webp" width="260" height="260" alt="" loading="lazy"></i><b></b></span>
-      <span class="gp" style="--x:3%;--y:22%;--s:74px;--f:17s"><img src="/allgorithmus/assets/welt/planet-himmel-klein.webp" width="260" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-himmel-klein.webp" width="260" height="260" alt="" loading="lazy"></i><b></b></span>
-      <span class="gp" style="--x:99%;--y:30%;--s:170px;--f:20s"><img src="/allgorithmus/assets/welt/planet-orange-klein.webp" width="260" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-orange-klein.webp" width="260" height="260" alt="" loading="lazy"></i><b></b></span>
-      <span class="gp" style="--x:-1%;--y:39%;--s:96px;--f:11s"><img src="/allgorithmus/assets/welt/planet-violett-klein.webp" width="260" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-violett-klein.webp" width="260" height="260" alt="" loading="lazy"></i><b></b></span>
-      <span class="gp" style="--x:102%;--y:48%;--s:80px;--f:14s"><img src="/allgorithmus/assets/welt/planet-gruen-klein.webp" width="260" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-gruen-klein.webp" width="260" height="260" alt="" loading="lazy"></i><b></b></span>
-      <span class="gp" style="--x:1%;--y:57%;--s:140px;--f:17s"><img src="/allgorithmus/assets/welt/planet-ringlila-klein.webp" width="342" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-ringlila-klein.webp" width="342" height="260" alt="" loading="lazy"></i><b></b></span>
-      <span class="gp" style="--x:98%;--y:66%;--s:100px;--f:20s"><img src="/allgorithmus/assets/welt/planet-blau-klein.webp" width="260" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-blau-klein.webp" width="260" height="260" alt="" loading="lazy"></i><b></b></span>
-      <span class="gp" style="--x:-2%;--y:75%;--s:120px;--f:11s"><img src="/allgorithmus/assets/welt/planet-gold-klein.webp" width="260" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-gold-klein.webp" width="260" height="260" alt="" loading="lazy"></i><b></b></span>
-      <span class="gp" style="--x:101%;--y:84%;--s:86px;--f:14s"><img src="/allgorithmus/assets/welt/planet-rosa-klein.webp" width="260" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-rosa-klein.webp" width="260" height="260" alt="" loading="lazy"></i><b></b></span>
-      <span class="gp" style="--x:2%;--y:93%;--s:104px;--f:17s"><img src="/allgorithmus/assets/welt/planet-gruen-klein.webp" width="260" height="260" alt="" loading="lazy"><i class="fill"><img src="/allgorithmus/assets/welt/planet-gruen-klein.webp" width="260" height="260" alt="" loading="lazy"></i><b></b></span>
-    </div>
-    <section class="hero" data-mood="trinary" data-stop="Start" aria-labelledby="titel">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <p class="kicker reveal">Für Kaufleute für Digitalisierungsmanagement</p>
-          <h1 id="titel" class="lines">
-            <span class="line"><span>Jede Antwort</span></span>
-            <span class="line indent"><span>bringt Farbe</span></span>
-            <span class="line"><span class="soft">zurück.</span></span>
-          </h1>
-          <p class="lede reveal" style="--i:2">Die Galaxie ist grau, und in ihren Sonnen schlafen die Allgorithmen. Du weckst sie mit dem, was in AP1 und AP2 drankommt: Jede Karte ist eine Prüfungsfrage, jede richtige Antwort färbt ein Stück Planet. Dass dabei der Stoff hängen bleibt, merkst du erst später.</p>
-          <div class="actions reveal" style="--i:3">
-            <a class="nebula-btn" href="https://github.com/Ambivalenton/allgorithmus/releases/latest" data-apk>
-              <span class="cloud" aria-hidden="true"><i></i><i></i><i></i></span>
-              APK herunterladen <span class="arrow" aria-hidden="true">↓</span>
-            </a>
-            <a class="quiet-link" href="#geschichte">Was hier passiert ist <span aria-hidden="true">↘</span></a>
+  <main id="inhalt">
+    <section class="hero" aria-labelledby="titel">
+      <div class="wrap lead">
+        <div class="copy">
+          <div class="eyebrow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M2 18c0-4 2.1-7.3 5.2-9L5 5.2a.65.65 0 0 1 1.12-.65l2.26 3.9a10.7 10.7 0 0 1 7.24 0l2.26-3.9a.65.65 0 0 1 1.12.65L16.8 9c3.1 1.7 5.2 5 5.2 9H2Zm5.6-5a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm8.8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg> Lern-App für Android</div>
+          <h1 id="titel">Allgorithmus</h1>
+          <p>Übe für AP1 und AP2 im Digitalisierungsmanagement. Teste dein Wissen im Quiz, löse Prüfungsfälle oder spiele dich mit Aufgabenkarten durchs All.</p>
+          <div class="actions">
+            <a class="button download" data-apk href="https://github.com/Ambivalenton/allgorithmus/releases/latest"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> APK herunterladen</a>
+            <button type="button" class="button try" hidden aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.7a1 1 0 0 1 1.5-.85l12 7.3a1 1 0 0 1 0 1.7l-12 7.3a1 1 0 0 1-1.5-.85z"/></svg> Quiz testen</button>
           </div>
-          <p class="meta reveal" style="--i:4">Version <span data-version>1.2.1.3</span> · Android 8 oder neuer · offline · ohne Konto · ohne Werbung</p>
-        </div>
-
-        <div class="stage" aria-hidden="true">
-          <div class="orrery" data-depth="30">
-            <div class="sun-real" data-sun="krake" data-level="0" data-wakes="1100"><img src="/allgorithmus/assets/welt/sonne-krake-schlaeft.webp" width="400" height="400" alt=""><img class="awake" src="/allgorithmus/assets/welt/sonne-krake-wach.webp" width="400" height="400" alt=""></div>
-            <div class="orbit" style="--w:52%;--tilt:-16deg;--sq:.42">
-              <div class="arm" style="--dur:24s;--phase:.15"><div class="body" style="--size:26px"><img class="sprite" src="/allgorithmus/assets/welt/planet-blau-klein.webp" width="260" height="260" alt=""></div></div>
-            </div>
-            <div class="orbit" style="--w:74%;--tilt:-12deg;--sq:.4">
-              <div class="arm" style="--dur:42s;--phase:.62"><div class="body" style="--size:44px"><img class="sprite wide" src="/allgorithmus/assets/welt/planet-ringlila-klein.webp" width="342" height="260" alt=""></div></div>
-            </div>
-            <div class="orbit dashed" style="--w:100%;--tilt:-19deg;--sq:.37">
-              <div class="arm" style="--dur:68s;--phase:.34"><div class="body" style="--size:54px">
-                <img class="sprite" src="/allgorithmus/assets/welt/planet-orange-klein.webp" width="260" height="260" alt="">
-                <div class="orbit" style="--w:230%;--tilt:9deg;--sq:.5">
-                  <div class="arm" style="--dur:8s"><div class="body" style="--size:12px"><img class="sprite" src="/allgorithmus/assets/welt/planet-rosa-klein.webp" width="260" height="260" alt=""></div></div>
-                </div>
-              </div></div>
-            </div>
-          </div>
-          <div class="phone-slot back" data-depth="-20">
-            <div class="reveal" style="--i:3"><figure class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/hangar.webp" width="540" height="1169" alt=""><span class="glare"></span></figure></div>
-          </div>
-          <div class="phone-slot" data-depth="-60">
-            <div class="reveal" style="--i:2"><figure class="phone tilt" data-tilt><div class="live-shot" data-live="sternenkarte"><img src="/allgorithmus/assets/app/sternenkarte.webp" width="540" height="1169" alt="" fetchpriority="high"></div><span class="glare"></span></figure></div>
-          </div>
-          <div class="floater" data-depth="-130"><div data-look="34"><img src="/allgorithmus/assets/welt/figur-luna-jubel.webp" width="340" height="337" alt=""></div></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="chapter story" id="geschichte" data-mood="hole" data-stop="Die Geschichte" aria-labelledby="geschichte-titel">
-      <div class="wrap">
-        <p class="kicker reveal">Was passiert ist</p>
-        <h2 id="geschichte-titel" class="chapter-title lines">
-          <span class="line"><span>Früher war hier</span></span>
-          <span class="line"><span class="soft">alles bunt.</span></span>
-        </h2>
-      </div>
-
-      <div class="saga" data-saga>
-        <div class="saga-pin">
-          <div class="saga-space" aria-hidden="true">
-            <div class="sg-system">
-              <span class="sg-sun" data-sun="herz"><img src="/allgorithmus/assets/welt/sonne-herz-schlaeft.webp" width="600" height="600" alt=""><img class="full" src="/allgorithmus/assets/welt/sonne-herz-wach.webp" width="600" height="600" alt=""></span>
-              <span class="sg-planet p1"><img class="grey" src="/allgorithmus/assets/welt/planet-orange-grau.webp" width="560" height="560" alt=""><img class="full" src="/allgorithmus/assets/welt/planet-orange.webp" width="560" height="560" alt=""></span><span class="sg-planet p2"><img class="grey" src="/allgorithmus/assets/welt/planet-blau-grau.webp" width="560" height="560" alt=""><img class="full" src="/allgorithmus/assets/welt/planet-blau.webp" width="560" height="560" alt=""></span><span class="sg-planet p3"><img class="grey" src="/allgorithmus/assets/welt/planet-ring.webp" width="737" height="560" alt=""><img class="full" src="/allgorithmus/assets/welt/planet-ring.webp" width="737" height="560" alt=""></span><span class="sg-planet p4"><img class="grey" src="/allgorithmus/assets/welt/planet-gruen-grau.webp" width="560" height="560" alt=""><img class="full" src="/allgorithmus/assets/welt/planet-gruen.webp" width="560" height="560" alt=""></span><span class="sg-planet p5"><img class="grey" src="/allgorithmus/assets/welt/planet-violett.webp" width="560" height="560" alt=""><img class="full" src="/allgorithmus/assets/welt/planet-violett.webp" width="560" height="560" alt=""></span>
-            </div>
-            <div class="sg-ground"><i></i></div>
-            <div class="sg-crew"><span class="c-kernel" data-at="3"><img class="grey" src="/allgorithmus/assets/welt/figur-kernel-ruhig.webp" width="340" height="337" alt=""><img class="full" src="/allgorithmus/assets/welt/figur-kernel-jubel.webp" width="340" height="337" alt=""></span><span class="c-nova" data-at="2"><img class="grey" src="/allgorithmus/assets/welt/figur-nova-ruhig.webp" width="340" height="337" alt=""><img class="full" src="/allgorithmus/assets/welt/figur-nova-jubel.webp" width="340" height="337" alt=""></span><span class="c-bit" data-at="1"><img class="grey" src="/allgorithmus/assets/welt/figur-bit-ruhig.webp" width="340" height="337" alt=""><img class="full" src="/allgorithmus/assets/welt/figur-bit-jubel.webp" width="340" height="337" alt=""></span><span class="c-luna" data-at="0"><img class="grey" src="/allgorithmus/assets/welt/figur-luna-ruhig.webp" width="340" height="337" alt=""><img class="full" src="/allgorithmus/assets/welt/figur-luna-jubel.webp" width="340" height="337" alt=""></span><span class="c-vega" data-at="1"><img class="grey" src="/allgorithmus/assets/welt/figur-vega-ruhig.webp" width="340" height="337" alt=""><img class="full" src="/allgorithmus/assets/welt/figur-vega-jubel.webp" width="340" height="337" alt=""></span><span class="c-otta" data-at="2"><img class="grey" src="/allgorithmus/assets/welt/figur-otta-ruhig.webp" width="340" height="337" alt=""><img class="full" src="/allgorithmus/assets/welt/figur-otta-jubel.webp" width="340" height="337" alt=""></span><span class="c-pixel" data-at="3"><img class="grey" src="/allgorithmus/assets/welt/figur-pixel-ruhig.webp" width="340" height="337" alt=""><img class="full" src="/allgorithmus/assets/welt/figur-pixel-jubel.webp" width="340" height="337" alt=""></span></div>
-            <p class="sg-ask">Warum?</p>
-            <i class="sg-drop"></i>
-          </div>
-          <ol class="saga-texts wrap">
-            <li class="on"><h3>In jeder Sonne wohnte ein Allgorithmus.</h3><p>Er sammelte Fragen. Aus jeder, die jemand wirklich verstanden hatte, machte er Licht und Farbe für seine Planeten.</p></li>
-            <li><h3>Dann kamen die Antworten von allein.</h3><p>Niemand musste mehr fragen, also ließ man es. Ein Allgorithmus nach dem anderen nickte ein, und das Grau kroch von der Mitte nach außen.</p></li>
-            <li><h3>Bis eine Katze nach oben sah.</h3><p>Luna fragte nur ein Wort. Es war die erste Frage seit Ewigkeiten, und aus ihr wurde ein Tropfen Farbe. Der letzte, den es gab.</p></li>
-            <li><h3>Er reichte für sieben.</h3><p>Seitdem fliegen sie von System zu System, färben Planeten und wecken Sonnen. Fragen stellen sie immer noch. Jetzt dir.</p></li>
-          </ol>
-          <div class="saga-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
-        </div>
-      </div>
-
-      <div class="wrap wake">
-        <div class="wake-copy">
-          <h3 class="story-sub reveal">Sie schlafen nur</h3>
-          <p class="reveal">31 Sonnen, jede mit eigenem Kopf: Graf Skonto rechnet, die Lizenzkrake zählt, Lord Latenz lässt warten. Mit jedem Planeten, der Farbe bekommt, rührt sich der Allgorithmus in der Mitte ein bisschen mehr. Leuchten alle, bekommt er von dir den letzten Schubs. Klappt es nicht, behältst du die Farbe, die du schon hast.</p>
-          <p class="hint reveal">Tipp mal eine an.</p>
-        </div>
-        <ul class="wake-suns" data-stagger>
-          <li class="reveal"><button type="button" class="sleepy" aria-pressed="false"><span class="sleepy-art" data-sun="skonto" data-level="0"><img src="/allgorithmus/assets/welt/sonne-skonto-schlaeft.webp" width="400" height="400" alt="" loading="lazy"><img class="full" src="/allgorithmus/assets/welt/sonne-skonto-wach.webp" width="400" height="400" alt="" loading="lazy"><i class="zz">z</i><i class="zz">z</i><i class="zz">Z</i></span><b>Graf Skonto</b><q>Zwei Prozent Skonto sind kein Trinkgeld, sondern Rendite!</q></button></li>
-          <li class="reveal"><button type="button" class="sleepy" aria-pressed="false"><span class="sleepy-art" data-sun="krake" data-level="0"><img src="/allgorithmus/assets/welt/sonne-krake-schlaeft.webp" width="400" height="400" alt="" loading="lazy"><img class="full" src="/allgorithmus/assets/welt/sonne-krake-wach.webp" width="400" height="400" alt="" loading="lazy"><i class="zz">z</i><i class="zz">z</i><i class="zz">Z</i></span><b>Lizenzkrake</b><q>Eine Lizenz pro Gerät, pro Nutzer, pro Kern – und eine für mich.</q></button></li>
-          <li class="reveal"><button type="button" class="sleepy" aria-pressed="false"><span class="sleepy-art" data-sun="latenz" data-level="0"><img src="/allgorithmus/assets/welt/sonne-latenz-schlaeft.webp" width="400" height="400" alt="" loading="lazy"><img class="full" src="/allgorithmus/assets/welt/sonne-latenz-wach.webp" width="400" height="400" alt="" loading="lazy"><i class="zz">z</i><i class="zz">z</i><i class="zz">Z</i></span><b>Lord Latenz</b><q>Ich antworte, wann ich will. Paketverlust ist mein zweiter Vorname.</q></button></li>
-          <li class="reveal"><button type="button" class="sleepy" aria-pressed="false"><span class="sleepy-art" data-sun="abo" data-level="0"><img src="/allgorithmus/assets/welt/sonne-abo-schlaeft.webp" width="400" height="400" alt="" loading="lazy"><img class="full" src="/allgorithmus/assets/welt/sonne-abo-wach.webp" width="400" height="400" alt="" loading="lazy"><i class="zz">z</i><i class="zz">z</i><i class="zz">Z</i></span><b>Abo-Kadabra</b><q>Einmal zahlen? Wie altmodisch. Abrakadabra, monatlich!</q></button></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="chapter crew" id="crew" data-mood="single" data-stop="Die Crew" aria-labelledby="crew-titel">
-      <div class="wrap">
-        <p class="kicker reveal">Die Crew</p>
-        <h2 id="crew-titel" class="chapter-title lines">
-          <span class="line"><span>Such dir aus,</span></span>
-          <span class="line"><span class="soft">wer mitfliegt.</span></span>
-        </h2>
-        <p class="lede reveal">Sieben Figuren warten im Hangar. Wer mitkommt, jubelt mit dir, macht dir Mut, wenn es danebenging, und erzählt zwischendurch vom All. Über 450 Sätze haben die sieben auf Lager. Und jede Figur bringt etwas mit, das dein Spiel verändert.</p>
-        <div class="crew-box reveal" data-crew>
-          <div class="crew-say" aria-live="polite" style="--c:#b79cff"><p class="bubble-line"><span>Neugier hat noch keiner Katze geschadet. Nur dem Grau.</span></p></div>
-          <div class="crew-row" role="group" aria-label="Figuren"><button type="button" aria-pressed="true" style="--c:#b79cff"><img src="/allgorithmus/assets/welt/figur-luna-jubel.webp" width="340" height="337" alt="" loading="lazy"><span>Luna</span></button><button type="button" aria-pressed="false" style="--c:#6fe3bd"><img src="/allgorithmus/assets/welt/figur-bit-ruhig.webp" width="340" height="337" alt="" loading="lazy"><span>Bit</span></button><button type="button" aria-pressed="false" style="--c:#ffd65a"><img src="/allgorithmus/assets/welt/figur-vega-ruhig.webp" width="340" height="337" alt="" loading="lazy"><span>Vega</span></button><button type="button" aria-pressed="false" style="--c:#7db9ff"><img src="/allgorithmus/assets/welt/figur-nova-ruhig.webp" width="340" height="337" alt="" loading="lazy"><span>Nova</span></button><button type="button" aria-pressed="false" style="--c:#ff9fae"><img src="/allgorithmus/assets/welt/figur-kernel-ruhig.webp" width="340" height="337" alt="" loading="lazy"><span>Kernel</span></button><button type="button" aria-pressed="false" style="--c:#b5ea7a"><img src="/allgorithmus/assets/welt/figur-pixel-ruhig.webp" width="340" height="337" alt="" loading="lazy"><span>Pixel</span></button><button type="button" aria-pressed="false" style="--c:#ffa878"><img src="/allgorithmus/assets/welt/figur-otta-ruhig.webp" width="340" height="337" alt="" loading="lazy"><span>Otta</span></button></div>
-          <div class="crew-cards">
-            <article class="crew-card on" style="--c:#b79cff;--at:0" data-lines='["Neugier hat noch keiner Katze geschadet. Nur dem Grau.", "Ich schnurre nicht. Das ist das Triebwerk.", "Daneben gesprungen. Kenn ich."]'>
-              <h3>Luna <small>Raumkatze</small></h3>
-              <p>Ein Fehler pro Sonnensystem ist egal. Das geht neun Mal, dann ist Schluss.</p>
-            </article>
-            <article class="crew-card" style="--c:#6fe3bd;--at:1" data-lines='["Humor-Modul geladen. Zu 87 Prozent.", "Piep piep hurra!", "Planet Marge ist rot, weil er rostet. Ehrlich!"]'>
-              <h3>Bit <small>Taktroboter</small></h3>
-              <p>Jede zweite richtige Antwort zählt doppelt.</p>
-            </article>
-            <article class="crew-card" style="--c:#ffd65a;--at:2" data-lines='["Gleiten ist wie Laufen, nur ohne das Laufen.", "Wie auf einer Welle. Richtig!", "Auf der Venux dauert ein Tag länger als ein Jahr."]'>
-              <h3>Vega <small>Sternenrochen</small></h3>
-              <p>Frage gefällt dir nicht? Mit Vega tauschst du sie, so oft du willst.</p>
-            </article>
-            <article class="crew-card" style="--c:#7db9ff;--at:3" data-lines='["Darüber hab ich mal ein Buch gelesen. Oder zwölf.", "Schuhu! Eins mit Sternchen.", "Plutoner trägt ein Herz aus gefrorenem Stickstoff. Echt wahr!"]'>
-              <h3>Nova <small>Eule mit Lesebrille</small></h3>
-              <p>Antworten, die du selbst tippst, zählen doppelt.</p>
-            </article>
-            <article class="crew-card" style="--c:#ff9fae;--at:4" data-lines='["Mich haut nichts um. Außer Montage.", "Stabil! Richtig stabil.", "Daturn ist leichter als Wasser. Er würde glatt schwimmen!"]'>
-              <h3>Kernel <small>Bärtierchen im Schutzanzug</small></h3>
-              <p>Für jede richtige Antwort bekommst du ein Werkzeug, das dir hilft.</p>
-            </article>
-            <article class="crew-card" style="--c:#b5ea7a;--at:5" data-lines='["Ich bin nicht verschwunden. Ich bin dekorativ.", "Ha! Da werd ich vor Freude bunt.", "Das passt farblich perfekt."]'>
-              <h3>Pixel <small>Chamäleon</small></h3>
-              <p>Lässt bei jeder Auswahl zwei falsche Antworten verschwinden.</p>
-            </article>
-            <article class="crew-card" style="--c:#ffa878;--at:6" data-lines='["Ein Funken gespart ist ein Funken mit Zinsen.", "Das zahlt sich aus!", "Wer die Münze wirft, muss sie auch fangen."]'>
-              <h3>Otta <small>Otter mit Münze</small></h3>
-              <p>Du wettest auf deine Antwort. Richtig bringt Funken, falsch kostet welche.</p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="chapter run" id="lauf" data-mood="nova" data-stop="So spielst du" aria-labelledby="lauf-titel">
-      <div class="wrap run-grid">
-        <div class="run-intro">
-          <p class="kicker reveal">So spielst du</p>
-          <h2 id="lauf-titel" class="chapter-title lines">
-            <span class="line"><span>So bekommt</span></span>
-            <span class="line"><span>ein Planet</span></span>
-            <span class="line"><span class="soft">Farbe.</span></span>
-          </h2>
-        </div>
-        <ol class="run-steps">
-          <li class="run-step" data-step="0">
-            <h3 class="reveal"><small>Zuerst</small>Kurs setzen</h3>
-            <p class="reveal" style="--i:1">Wohin es geht, entscheidest du auf der Sternenkarte. Gesteinsplaneten sind schnell gefärbt, Gasriesen brauchen länger und zahlen besser. Kreist ein Mond, lohnt sich der Abstecher: Dort warten kleine Spiele, vom Rechenrätsel bis zum Codewort.</p>
-            <figure class="phone step-shot"><img src="/allgorithmus/assets/app/sternenkarte.webp" width="540" height="1169" alt="Sternenkarte mit drei Sonnen, farbigen Planeten auf elliptischen Bahnen und dem gewählten Ziel IT-Arbeitsplatz" loading="lazy"></figure>
-          </li>
-          <li class="run-step" data-step="1">
-            <h3 class="reveal"><small>Dann</small>Karten spielen</h3>
-            <p class="reveal" style="--i:1">Auf jeder Handkarte steckt eine Prüfungsfrage. Eine Auswahl ist schnell gelöst, wer rechnet oder frei schreibt, holt mehr Farbe heraus. Und liegst du mehrmals hintereinander richtig, wächst deine Serie und mit ihr der Multiplikator.</p>
-            <figure class="phone step-shot"><img src="/allgorithmus/assets/app/kartentisch.webp" width="540" height="1169" alt="Kartentisch: Der Planet Nettuna ist ganz mit roter Farbe gefüllt, 252 Punkte bei Ziel 210. Luna sagt: Bei Mehrfachwahl: Prüf jede Aussage einzeln." loading="lazy"></figure>
-          </li>
-          <li class="run-step" data-step="2">
-            <h3 class="reveal"><small>Zum Schluss</small>Zünden</h3>
-            <p class="reveal" style="--i:1">Jetzt sind deine Module dran, eins nach dem anderen, von links nach rechts. Das erste legt Farbe drauf, das nächste dreht am Multiplikator. Stell sie um, und dieselbe Antwort bringt plötzlich viel mehr. Oder viel weniger.</p>
-            <div class="burn reveal" style="--i:2" data-burn data-energy="50" data-focus="3">
-              <div class="burn-head"><b>Drück mal drauf</b><span>Rechenkarte, letzter Versuch, Serie 3</span></div>
-              <ol class="burn-mods">
-                <li data-energy="35">Taschenrechner <small>Rechnen: +35 Farbe</small></li>
-                <li data-focus="3">SLA <small>Ab Serie 3: +3 Multiplikator</small></li>
-                <li data-times="3">Kritischer Pfad <small>Letzter Versuch: Multiplikator ×3</small></li>
-              </ol>
-              <div class="burn-sum" aria-hidden="true">
-                <span class="factor e"><small>Farbe</small><b>50</b></span>
-                <span class="op">×</span>
-                <span class="factor f"><small>Multiplikator</small><b>3</b></span>
-                <span class="op">=</span>
-                <span class="burn-total"><span class="odo" data-value="150">150</span></span>
-              </div>
-              <p class="visually-hidden burn-live" aria-live="polite">Farbe 50 mal Multiplikator 3 ergibt 150 Punkte.</p>
-              <button class="nebula-btn small ember" type="button">
-                <span class="cloud" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="label">Zünden</span>
-              </button>
-            </div>
-            <figure class="phone step-shot"><img src="/allgorithmus/assets/app/kaskade.webp" width="540" height="1169" alt="Zündung: 44,79 Farbe mal Multiplikator 1 ergibt plus 44, darunter die richtig beantwortete Frage zum Mailversand mit SMTP" loading="lazy"></figure>
-          </li>
-        </ol>
-        <div class="run-stage" aria-hidden="true">
-          <div class="run-sticky">
-            <span class="halo"></span>
-            <figure class="phone tilt" data-tilt>
-              <img class="on" src="/allgorithmus/assets/app/sternenkarte.webp" width="540" height="1169" alt="">
-              <img src="/allgorithmus/assets/app/kartentisch.webp" width="540" height="1169" alt="" loading="lazy">
-              <img src="/allgorithmus/assets/app/kaskade.webp" width="540" height="1169" alt="" loading="lazy">
-              <span class="glare"></span>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="chapter look-chapter oil" id="farbe" data-mood="trinary" data-stop="Ausprobieren" aria-labelledby="farbe-titel">
-      <div class="wrap">
-        <div class="look-intro">
-          <p class="kicker reveal">Zum Ausprobieren</p>
-          <h2 id="farbe-titel" class="chapter-title lines">
-            <span class="line"><span>Dein erster</span></span>
-            <span class="line"><span class="soft">Planet.</span></span>
-          </h2>
-          <p class="lede reveal">WLANtis ist grau, und du hast vier Versuche. Jede richtige Antwort schickt einen Tropfen hinunter. Die Farbe steigt, die Punkte werden wärmer, und wenn sie grün leuchten, hast du es geschafft. Viel Glück!</p>
-        </div>
-        <div class="paint reveal" data-paint>
-          <div class="pw" aria-hidden="true">
-            <img class="pw-grey" src="/allgorithmus/assets/welt/planet-blau-grau.webp" width="560" height="560" alt="" loading="lazy">
-            <div class="pw-level"><div class="pw-hold"><img src="/allgorithmus/assets/welt/planet-blau.webp" width="560" height="560" alt="" loading="lazy"></div></div>
-            <svg class="pw-wave-clip" width="0" height="0"><clipPath id="welle" clipPathUnits="objectBoundingBox"><path d="M0 .035C.08 .01 .17 .01 .25 .035S.42 .06 .5 .035 .67 .01 .75 .035 .92 .06 1 .035V1H0Z"/></clipPath></svg>
-            <div class="pw-face"><b class="pw-points num">0</b><b class="pw-goal num">210</b><span class="pw-name">WLANtis</span></div>
-          </div>
-          <div class="paint-play">
-            <div class="paint-say"><img class="paint-figure" src="/allgorithmus/assets/welt/figur-luna-ruhig.webp" width="340" height="337" alt="" loading="lazy"><p class="bubble-line"><span>Stell dir das hier mal in Bunt vor!</span></p></div>
-            <div class="paint-head"><span class="paint-topic">IT-Sicherheit</span><span class="paint-tries num">Noch 4 Versuche</span></div>
-            <p class="paint-ask">Mit JavaScript kannst du hier eine kleine Runde spielen.</p>
-            <div class="paint-answers"></div>
-            <div class="paint-after" hidden>
-              <p class="paint-why" aria-live="polite"></p>
-              <button type="button" class="paint-next">Nächste Frage <span aria-hidden="true">→</span></button>
-            </div>
-          </div>
-          <script type="application/json">[{"t":"IT-Sicherheit","q":"Der Chef schreibt per Mail: „Bin in einer Sitzung, kauf schnell Gutscheine und schick mir die Codes.“ Was ist das?","a":["Sehr wahrscheinlich Betrug","Eine normale Dienstanweisung","Ein Fall für die Reisekosten"],"w":"Zeitdruck, Geheimhaltung und Gutscheine sind typische Zeichen. Lieber anrufen."},{"t":"Datenbanken","q":"Warum speichert man eine Postleitzahl als Text und nicht als Zahl?","a":["Aus 01067 würde sonst 1067","Text braucht weniger Platz","Zahlen lassen sich nicht sortieren"],"w":"Die führende Null ginge verloren. Außerdem rechnet niemand mit Postleitzahlen."},{"t":"Netzwerke","q":"Oma löscht eine Mail am Tablet, und am PC ist sie auch weg. Wofür spricht das?","a":["IMAP","POP3","SMTP"],"w":"Bei IMAP liegen die Mails auf dem Server, und alle Geräte zeigen denselben Stand."},{"t":"Projekte","q":"Ein Vorgang auf dem kritischen Pfad verspätet sich um zwei Tage. Was passiert?","a":["Das Projektende verschiebt sich","Der Puffer fängt es auf","Nichts, solange das Geld reicht"],"w":"Auf dem kritischen Pfad gibt es keinen Puffer."},{"t":"IT-Sicherheit","q":"Jemand löscht aus Versehen einen Ordner. Was hilft?","a":["Ein Backup","Ein RAID","Eine Firewall"],"w":"Ein RAID läuft ständig mit und löscht brav mit. Es ersetzt keine Sicherungskopie."},{"t":"WiSo","q":"Auf dem direkten Weg zur Arbeit rutscht Emre auf dem Eis aus. Wer ist zuständig?","a":["Die gesetzliche Unfallversicherung","Die Rentenversicherung","Die Arbeitslosenversicherung"],"w":"Wegeunfälle sind mitversichert."},{"t":"Marketing","q":"„Für 1 € mehr gibt es den großen Becher.“ Wie heißt das?","a":["Upselling","Cross Selling","Skonto"],"w":"Die größere Variante desselben Produkts ist Upselling."},{"t":"BWL","q":"Rasierer billig, Klingen teuer. Womit wird verdient?","a":["Mit dem Nachkauf","Mit dem Rasierer","Mit dem Versand"],"w":"Der günstige Einstieg bindet Kunden an das teure Verbrauchsmaterial."},{"t":"IT-Arbeitsplatz","q":"Viele Programme sind offen, alles ruckelt. Was hilft am ehesten?","a":["Mehr Arbeitsspeicher","Eine größere Festplatte","Ein stärkeres Netzteil"],"w":"Offene Programme liegen im Arbeitsspeicher. Mehr Festplatte schafft nur Platz für Dateien."},{"t":"Projekte","q":"Wer schreibt das Pflichtenheft?","a":["Der Anbieter","Der Kunde","Die Prüfungskommission"],"w":"Der Kunde schreibt das Lastenheft. Das Pflichtenheft ist die Antwort des Anbieters."},{"t":"Datenanalyse","q":"Eine KI kennt nur Fotos von Dackeln und Schäferhunden. Was passiert beim Mops?","a":["Sie tut sich schwer","Sie lernt ihn sofort dazu","Sie wird schneller"],"w":"Sie erkennt nur, was in den Trainingsdaten vorkam."},{"t":"Beschaffung","q":"Was entscheidet am Ende darüber, welches Angebot das günstigste ist?","a":["Der Bezugspreis","Der Listenpreis","Der Rabatt"],"w":"Das billigste Angebot kann mit Fracht das teuerste sein."}]</script>
-        </div>
-        <p class="paint-foot reveal">Die Fragen stammen aus dem Katalog der App und sind hier etwas gekürzt. Dort spielst du mit Handkarten und Modulen, und in der Mitte wartet eine Sonne.</p>
-        <div class="look-strip">
-          <figure class="look" data-depth="-24">
-            <div class="reveal" style="--i:0"><a class="screen-link" href="/allgorithmus/assets/app/planet-grau.webp" data-caption="Grau: So findest du ihn vor. Luna hat schon eine Idee.">
-              <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/planet-grau.webp" width="540" height="1169" alt="Grauer Gesteinsplanet Cashiopeia mit Kratern, 0 Punkte bei Ziel 200. Luna sagt: Grau in Grau. Das ändern wir jetzt." loading="lazy"><span class="glare"></span></div>
-            </a></div>
-            <figcaption class="reveal" style="--i:0"><b>Grau</b>So findest du ihn vor. Luna hat schon eine Idee.</figcaption>
-          </figure>
-          <figure class="look" data-depth="30">
-            <div class="reveal" style="--i:1"><a class="screen-link" href="/allgorithmus/assets/app/planet-oel.webp" data-caption="Halb voll: Mit jeder richtigen Antwort steigt die Farbe.">
-              <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/planet-oel.webp" width="540" height="1169" alt="Planet Nettuna halb mit roter Farbe gefüllt, 115 Punkte bei Ziel 210. Luna sagt: 4 Versuche im Tank. Reicht locker." loading="lazy"><span class="glare"></span></div>
-            </a></div>
-            <figcaption class="reveal" style="--i:1"><b>Halb voll</b>Mit jeder richtigen Antwort steigt die Farbe.</figcaption>
-          </figure>
-          <figure class="look" data-depth="-12">
-            <div class="reveal" style="--i:2"><a class="screen-link" href="/allgorithmus/assets/app/sonne-schlaeft.webp" data-caption="Die Sonne: In der Mitte schläft ein Allgorithmus. Fragen sind sein Wecker.">
-              <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/sonne-schlaeft.webp" width="540" height="1169" alt="Sonne Wünschdirwas mit dem schlafenden Allgorithmus im Zahnrad. Luna sagt: Psst … gleich wacht er auf. Aber bitte mit Farbe!" loading="lazy"><span class="glare"></span></div>
-            </a></div>
-            <figcaption class="reveal" style="--i:2"><b>Die Sonne</b>In der Mitte schläft ein Allgorithmus. Fragen sind sein Wecker.</figcaption>
-          </figure>
-          <figure class="look" data-depth="36">
-            <div class="reveal" style="--i:3"><a class="screen-link" href="/allgorithmus/assets/app/leuchtet.webp" data-caption="Geschafft: Der Planet leuchtet, und du siehst, was es gebracht hat.">
-              <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/leuchtet.webp" width="540" height="1169" alt="Abschluss: Cashiopeia leuchtet wieder! 340 Punkte bei Ziel 200, darunter die Abrechnung mit 9 Funken" loading="lazy"><span class="glare"></span></div>
-            </a></div>
-            <figcaption class="reveal" style="--i:3"><b>Geschafft</b>Der Planet leuchtet, und du siehst, was es gebracht hat.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="chapter look-chapter board" id="neu" data-mood="nova" data-stop="Module" aria-labelledby="neu-titel">
-      <div class="wrap">
-        <div class="mod-cloud" aria-hidden="true"><span class="m1" data-depth="-60"><span data-look="16"><img src="/allgorithmus/assets/welt/modul-checkliste.webp" width="173" height="220" alt="" loading="lazy"></span></span><span class="m2" data-depth="40"><span data-look="26"><img src="/allgorithmus/assets/welt/modul-kritischerpfad.webp" width="190" height="190" alt="" loading="lazy"></span></span><span class="m3" data-depth="-110"><span data-look="36"><img src="/allgorithmus/assets/welt/modul-quantencomputer.webp" width="190" height="197" alt="" loading="lazy"></span></span><span class="m4" data-depth="70"><span data-look="20"><img src="/allgorithmus/assets/welt/modul-crowdfunding.webp" width="117" height="220" alt="" loading="lazy"></span></span><span class="m5" data-depth="-40"><span data-look="30"><img src="/allgorithmus/assets/welt/modul-rekursion.webp" width="190" height="190" alt="" loading="lazy"></span></span><span class="m6" data-depth="20"><span data-look="14"><img src="/allgorithmus/assets/welt/modul-sla.webp" width="168" height="220" alt="" loading="lazy"></span></span><span class="m7" data-depth="-90"><span data-look="24"><img src="/allgorithmus/assets/welt/modul-monopol.webp" width="117" height="220" alt="" loading="lazy"></span></span></div>
-        <div class="look-intro">
-          <p class="kicker reveal">Module</p>
-          <h2 id="neu-titel" class="chapter-title lines">
-            <span class="line"><span>Kleine Dinger,</span></span>
-            <span class="line"><span class="soft">große Zahlen.</span></span>
-          </h2>
-          <p class="lede reveal">Unterwegs sammelst du alte Datenträger ein, auf denen Wissen überdauert hat. Vorne steht groß, was sie können: „+35“ mit einem Tropfen heißt Farbe, „×2,5“ heißt Multiplikator. 80 verschiedene gibt es, vom Taschenrechner bis zum Quantencomputer. Beim Zünden steigen sie einer nach dem anderen auf. Und sieben legendäre halten sich an gar keine Regeln.</p>
-        </div>
-        <div class="look-strip three">
-          <figure class="look" data-depth="-20">
-            <div class="reveal" style="--i:0"><a class="screen-link" href="/allgorithmus/assets/app/module.webp" data-caption="Module: Was draufsteht, gilt. Nach dem Aufwerten steht mehr drauf.">
-              <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/module.webp" width="540" height="1169" alt="Shop mit fünf Modulen, auf denen +6, ×2,1, +1, +25 und +25 stehen, dazu Stichprobe und Cache zum Kaufen" loading="lazy"><span class="glare"></span></div>
-            </a></div>
-            <figcaption class="reveal" style="--i:0"><b>Module</b>Was draufsteht, gilt. Nach dem Aufwerten steht mehr drauf.</figcaption>
-          </figure>
-          <figure class="look" data-depth="28">
-            <div class="reveal" style="--i:1"><a class="screen-link" href="/allgorithmus/assets/app/legendaer.webp" data-caption="Legendär: Rekursion, Monopol, Quantencomputer und vier weitere. Sehr selten, frühestens ab System 2.">
-              <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/legendaer.webp" width="540" height="1169" alt="Aufgeklapptes Rekursion-Modul: Legendär, Multiplikator mal richtige Antworten in Folge, mit Erklärung des Begriffs" loading="lazy"><span class="glare"></span></div>
-            </a></div>
-            <figcaption class="reveal" style="--i:1"><b>Legendär</b>Rekursion, Monopol, Quantencomputer und vier weitere. Sehr selten, frühestens ab System 2.</figcaption>
-          </figure>
-          <figure class="look" data-depth="-14">
-            <div class="reveal" style="--i:2"><a class="screen-link" href="/allgorithmus/assets/app/fragenhagel.webp" data-caption="Fragenhagel: 20 Sekunden Zeit, und jede richtige Antwort tropft ins Glas.">
-              <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/fragenhagel.webp" width="540" height="1169" alt="Ergebnis im Fragenhagel: Glas mit 5 richtigen Antworten, beste Folge 5, Tempo 2,9 Sekunden, darunter Fragen zum Wiederholen" loading="lazy"><span class="glare"></span></div>
-            </a></div>
-            <figcaption class="reveal" style="--i:2"><b>Fragenhagel</b>20 Sekunden Zeit, und jede richtige Antwort tropft ins Glas.</figcaption>
-          </figure>
-        </div>
-        <ul class="chips reveal" aria-label="Neue legendäre Module">
-          <li>Mehrkernprozessor</li><li>Rekursion</li><li>Quantencomputer</li><li>Kaltstart</li><li>Hochverfügbarkeit</li><li>Monopol</li><li>Open Source</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="chapter endless" id="endlos" data-mood="binary" data-stop="Endlosreise" aria-labelledby="endlos-titel">
-      <div class="drift-row" data-drift="-260" aria-hidden="true">
-        <span>System</span><b>1</b><span>2</span><span>3</span><span class="boss">4</span><span>5</span><span>6</span><span>7</span><span class="boss">8</span><span>9</span><span>10</span><span>11</span><span class="boss">12</span><span>…</span><b>∞</b>
-      </div>
-      <div class="wrap endless-grid">
-        <div>
-          <h2 id="endlos-titel" class="chapter-title lines">
-            <span class="line"><span>Hinter jeder Sonne</span></span>
-            <span class="line"><span class="soft">kommt die nächste.</span></span>
-          </h2>
-        </div>
-        <div>
-          <p class="lede reveal">Ein Ende hat die Reise nicht, sie wird nur schwerer. Irgendwann tickt eine Uhr mit, die Antwortvorgaben werden weniger, und die Sonnen bringen zwei eigene Regeln mit. In jedem vierten System sitzt die Prüfungskommission und schiebt dir einen Fall mit drei offenen Aufgaben über den Tisch. Weit kommt, wer den Stoff kann und seine Module gut sortiert.</p>
-          <dl class="facts reveal" style="--i:1" data-stagger>
-            <div><dt>Module</dt><dd>80</dd></div>
-            <div><dt>schlafende Sonnen</dt><dd>31</dd></div>
-            <div><dt>Figuren</dt><dd>7</dd></div>
-          </dl>
-        </div>
-      </div>
-      <div class="theme-rail system-rail" role="group" aria-label="Systemtypen aus der App">
-        <div class="theme-row" data-drift="-220">
-          <figure class="theme-card"><div class="phone"><img src="/allgorithmus/assets/app/loch.webp" width="540" height="1169" alt="Schwarzes Loch Lakta Vojo mit der schlafenden Sonne Singularität: Hier tippst du alle Antworten selbst" loading="lazy"></div><figcaption>Schwarzes Loch</figcaption></figure>
-          <figure class="theme-card"><div class="phone"><img src="/allgorithmus/assets/app/nova.webp" width="540" height="1169" alt="Instabiler Überriese Galaxias Kyklos mit der schlafenden Sonne Doktor Wackelkontakt und den Regeln Legacy-Server und Supernova" loading="lazy"></div><figcaption>Instabiler Überriese</figcaption></figure>
-          <figure class="theme-card"><div class="phone"><img src="/allgorithmus/assets/app/doppelstern.webp" width="540" height="1169" alt="Doppelstern Nettuna mit der schlafenden Sonne Else ERP, die im Schlaf murmelt, zum Thema Auftragsfluss" loading="lazy"></div><figcaption>Doppelstern</figcaption></figure>
-          <figure class="theme-card"><div class="phone"><img src="/allgorithmus/assets/app/system-dreifach.webp" width="540" height="1169" alt="Dreifachstern Via Lactea mit Käpt’n Kritischer Pfad zum Thema Netzplan" loading="lazy"></div><figcaption>Dreifachstern</figcaption></figure>
-          <figure class="theme-card"><div class="phone"><img src="/allgorithmus/assets/app/kommission.webp" width="540" height="1169" alt="Prüfungskommission im Einzelstern Safari ya Nyota: ein Fall mit Anlagen" loading="lazy"></div><figcaption>Prüfungskommission</figcaption></figure>
-          <figure class="theme-card"><div class="phone"><img src="/allgorithmus/assets/app/mondlabor.webp" width="540" height="1169" alt="Mond-Station mit einer Kalkulationsaufgabe und Rechenfeld" loading="lazy"></div><figcaption>Mond-Station</figcaption></figure>
-          <figure class="theme-card"><div class="phone"><img src="/allgorithmus/assets/app/orbit.webp" width="540" height="1169" alt="Gasriese RAID-1 d mit Ringen und einem möglichen Mond" loading="lazy"></div><figcaption>Gasriese</figcaption></figure>
-          <figure class="theme-card" aria-hidden="true"><div class="phone"><img src="/allgorithmus/assets/app/loch.webp" width="540" height="1169" alt="" loading="lazy"></div><figcaption>Schwarzes Loch</figcaption></figure>
-          <figure class="theme-card" aria-hidden="true"><div class="phone"><img src="/allgorithmus/assets/app/nova.webp" width="540" height="1169" alt="" loading="lazy"></div><figcaption>Instabiler Überriese</figcaption></figure>
-          <figure class="theme-card" aria-hidden="true"><div class="phone"><img src="/allgorithmus/assets/app/doppelstern.webp" width="540" height="1169" alt="" loading="lazy"></div><figcaption>Doppelstern</figcaption></figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="chapter core" id="lernkern" data-mood="hole" data-stop="Lernkern" aria-labelledby="kern-titel">
-      <div class="wrap core-grid">
-        <div>
-          <p class="kicker reveal">Der Lernkern</p>
-          <h2 id="kern-titel" class="chapter-title lines">
-            <span class="line"><span>Vergessen</span></span>
-            <span class="line"><span class="soft">ist eingeplant.</span></span>
-          </h2>
-          <p class="reveal">Niemand behält alles. Allgorithmus rechnet deshalb für jede Aufgabe mit, wie sicher sie bei dir noch sitzt, und legt sie dir wieder vor, kurz bevor sie weg ist. Das Verfahren dahinter heißt FSRS und kommt aus der Forschung zu Lernkarten.</p>
-          <ul class="core-list" data-stagger>
-            <li class="reveal">
-              <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 22c5-14 9-14 11-6s6 8 11-8" fill="none" stroke="#45e2b4" stroke-width="2.4" stroke-linecap="round"/></svg>
-              <div><b>Genau rechtzeitig</b><span>Eine Aufgabe kommt wieder, solange du sie noch mit 80 % Wahrscheinlichkeit weißt. Wie schnell du vergisst, lernt die App mit der Zeit. In den letzten zehn Tagen vor der Prüfung zählt nur noch, was dir am meisten bringt.</span></div>
-            </li>
-            <li class="reveal">
-              <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="10" fill="none" stroke="#ffc95a" stroke-width="2.4"/><path d="M15 15 23 9" stroke="#ffc95a" stroke-width="2.4" stroke-linecap="round"/></svg>
-              <div><b>Schwer, aber machbar</b><span>Neue Aufgaben sind so gewählt, dass du gut drei von vier schaffst. Das ist schwer genug, um etwas zu lernen, und leicht genug, um dranzubleiben. Beim Rechnen stehen jedes Mal andere Zahlen da.</span></div>
-            </li>
-            <li class="reveal">
-              <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="9" cy="10" r="4" fill="#7096ff"/><circle cx="21" cy="10" r="4" fill="#ffa155"/><circle cx="15" cy="21" r="4" fill="#ffa6c9"/></svg>
-              <div><b>Gut gemischt</b><span>Erst Netzwerke, dann Kalkulation, dann Datenschutz: Was sich abwechselt, bleibt besser hängen als alles am Stück. Und von jedem Begriff kommt die Frage, die am längsten nicht dran war.</span></div>
-            </li>
-            <li class="reveal">
-              <svg viewBox="0 0 30 30" aria-hidden="true"><rect x="8" y="4" width="14" height="22" rx="3.5" fill="none" stroke="#f3eee5" stroke-width="2.2"/><circle cx="15" cy="21" r="1.6" fill="#f3eee5"/></svg>
-              <div><b>Nur auf deinem Handy</b><span>Die App hat nicht einmal die Berechtigung fürs Internet. Dein Lernstand kann also gar nicht weg.</span></div>
-            </li>
+          <ul class="benefits" aria-label="App-Eigenschaften">
+            <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Kostenlos</li><li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Offline</li><li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Ohne Konto</li><li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Werbefrei</li>
           </ul>
         </div>
-        <figure class="reveal curve-box" style="--i:1">
-          <svg class="curve" viewBox="0 0 600 270" role="img" aria-labelledby="kurve-titel">
-            <title id="kurve-titel">Ohne Wiederholung fällt die Erinnerung nach zwei Monaten unter 20 Prozent. Mit Wiederholungen bei 80 Prozent bleibt sie oben, und die Abstände werden immer länger.</title>
-            <defs>
-              <linearGradient id="trace" x1="0" x2="1"><stop offset="0" stop-color="#45e2b4"/><stop offset=".6" stop-color="#3fd3dc"/><stop offset="1" stop-color="#ffc95a"/></linearGradient>
-              <mask id="draw"><rect class="reveal-rect" x="0" y="0" width="600" height="270" fill="#fff"/></mask>
-            </defs>
-            <line class="axis" x1="40" y1="230" x2="580" y2="230"/>
-            <line class="goal" x1="40" y1="80" x2="580" y2="80"/>
-            <text class="label" x="584" y="84">80 %</text>
-            <text class="label" x="0" y="34">100 %</text>
-            <text class="label" x="8" y="234">20 %</text>
-            <text class="label" x="101" y="254" text-anchor="middle">1 Woche</text>
-            <text class="label" x="300" y="254" text-anchor="middle">1 Monat</text>
-            <text class="label" x="560" y="254" text-anchor="middle">2 Monate</text>
-            <g mask="url(#draw)">
-              <path d="M40.0,30.0 L44.3,38.4 L48.7,46.2 L53.0,53.6 L57.3,60.5 L61.7,67.0 L66.0,73.1 L70.3,78.9 L74.7,84.3 L79.0,89.5 L83.3,94.4 L87.7,99.1 L92.0,103.5 L96.3,107.8 L100.7,111.8 L105.0,115.6 L109.3,119.3 L113.7,122.8 L118.0,126.2 L122.3,129.4 L126.7,132.5 L131.0,135.4 L135.3,138.3 L139.7,141.0 L144.0,143.6 L148.3,146.2 L152.7,148.6 L157.0,151.0 L161.3,153.2 L165.7,155.4 L170.0,157.6 L174.3,159.6 L178.7,161.6 L183.0,163.5 L187.3,165.4 L191.7,167.1 L196.0,168.9 L200.3,170.6 L204.7,172.2 L209.0,173.8 L213.3,175.3 L217.7,176.8 L222.0,178.3 L226.3,179.7 L230.7,181.1 L235.0,182.4 L239.3,183.7 L243.7,185.0 L248.0,186.2 L252.3,187.5 L256.7,188.6 L261.0,189.8 L265.3,190.9 L269.7,192.0 L274.0,193.0 L278.3,194.1 L282.7,195.1 L287.0,196.1 L291.3,197.1 L295.7,198.0 L300.0,198.9 L304.3,199.8 L308.7,200.7 L313.0,201.6 L317.3,202.4 L321.7,203.2 L326.0,204.1 L330.3,204.8 L334.7,205.6 L339.0,206.4 L343.3,207.1 L347.7,207.9 L352.0,208.6 L356.3,209.3 L360.7,210.0 L365.0,210.6 L369.3,211.3 L373.7,211.9 L378.0,212.6 L382.3,213.2 L386.7,213.8 L391.0,214.4 L395.3,215.0 L399.7,215.6 L404.0,216.2 L408.3,216.7 L412.7,217.3 L417.0,217.8 L421.3,218.4 L425.7,218.9 L430.0,219.4 L434.3,219.9 L438.7,220.4 L443.0,220.9 L447.3,221.4 L451.7,221.8 L456.0,222.3 L460.3,222.8 L464.7,223.2 L469.0,223.7 L473.3,224.1 L477.7,224.5 L482.0,225.0 L486.3,225.4 L490.7,225.8 L495.0,226.2 L499.3,226.6 L503.7,227.0 L508.0,227.4 L512.3,227.8 L516.7,228.1 L521.0,228.5 L525.3,228.9 L529.7,229.2 L534.0,229.6 L538.3,229.9 L542.7,230.3 L547.0,230.6 L551.3,231.0 L555.7,231.3 L560.0,231.6" fill="none" stroke="rgba(243,238,229,.32)" stroke-width="2" stroke-dasharray="3 5"/>
-              <path class="trace" d="M40.0,30.0 L40.8,32.6 L41.6,35.1 L42.4,37.6 L43.2,40.0 L44.1,42.4 L44.9,44.7 L45.7,47.0 L46.5,49.2 L47.3,51.4 L48.1,53.6 L48.9,55.7 L49.8,57.8 L50.6,59.8 L51.4,61.8 L52.2,63.8 L53.0,65.7 L53.8,67.6 L54.6,69.5 L55.4,71.3 L56.2,73.1 L57.1,74.9 L57.9,76.6 L58.7,78.3 L59.5,80.0 L59.5,30.0 L61.6,32.6 L63.7,35.1 L65.8,37.6 L68.0,40.0 L70.1,42.4 L72.2,44.7 L74.3,47.0 L76.4,49.2 L78.5,51.4 L80.6,53.6 L82.7,55.7 L84.9,57.8 L87.0,59.8 L89.1,61.8 L91.2,63.8 L93.3,65.7 L95.4,67.6 L97.5,69.5 L99.6,71.3 L101.8,73.1 L103.9,74.9 L106.0,76.6 L108.1,78.3 L110.2,80.0 L110.2,30.0 L115.5,32.6 L120.8,35.1 L126.0,37.6 L131.3,40.0 L136.6,42.4 L141.9,44.7 L147.2,47.0 L152.5,49.2 L157.7,51.4 L163.0,53.6 L168.3,55.7 L173.6,57.8 L178.9,59.8 L184.1,61.8 L189.4,63.8 L194.7,65.7 L200.0,67.6 L205.3,69.5 L210.5,71.3 L215.8,73.1 L221.1,74.9 L226.4,76.6 L231.7,78.3 L236.9,80.0 L236.9,30.0 L249.1,32.6 L261.3,35.1 L273.5,37.6 L285.7,40.0 L297.9,42.4 L310.1,44.7 L322.3,47.0 L334.4,49.2 L346.6,51.4 L358.8,53.6 L371.0,55.7 L383.2,57.8 L395.4,59.8 L407.6,61.8 L419.8,63.8 L431.9,65.7 L444.1,67.6 L456.3,69.5 L468.5,71.3 L480.7,73.1 L492.9,74.9 L505.1,76.6 L517.3,78.3 L529.5,80.0 L529.5,30.0 L555.5,32.6 L560.0,33.0"/>
-            </g>
-            <circle class="review" cx="59.5" cy="80.0" r="5" style="--d:400"/>
-            <circle class="review" cx="110.2" cy="80.0" r="5" style="--d:780"/>
-            <circle class="review" cx="236.9" cy="80.0" r="5" style="--d:1160"/>
-            <circle class="review" cx="529.5" cy="80.0" r="5" style="--d:1540"/>
-            <text class="label" x="190" y="206">ohne Wiederholung</text>
-            <text class="label" x="330" y="20">mit Allgorithmus</text>
-          </svg>
-        </figure>
-      </div>
-    </section>
-
-    <section class="chapter quiz" id="quiz" data-mood="single" data-stop="Quiz" aria-labelledby="quiz-titel">
-      <div class="wave" aria-hidden="true">
-        <svg class="w1" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 46C100 26 200 26 300 46S500 66 600 46 800 26 900 46 1100 66 1200 46" fill="none" stroke="#45e2b4" stroke-width="2.4"/></svg>
-        <svg class="w2" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 50C75 34 150 34 225 50S375 66 450 50 600 34 675 50 825 66 900 50 1050 34 1200 50" fill="none" stroke="#ffc95a" stroke-width="2"/></svg>
-        <svg class="w3" viewBox="0 0 1200 90" preserveAspectRatio="none"><path d="M0 42C150 62 300 62 450 42S750 22 900 42 1050 62 1200 42" fill="none" stroke="#ffa6c9" stroke-width="1.6"/></svg>
-      </div>
-      <div class="wrap quiz-grid">
-        <div>
-          <p class="kicker reveal">Das Quiz</p>
-          <h2 id="quiz-titel" class="chapter-title lines">
-            <span class="line"><span>Der Bus kommt</span></span>
-            <span class="line"><span class="soft">in fünf Minuten.</span></span>
-          </h2>
-          <p class="reveal">Das reicht für eine Blitzrunde: sieben Fragen, zum Warmwerden eine leichte, danach das, was zuletzt danebenging. Hat der Bus Verspätung, baust du dir deine Runde selbst, nach Fach, Prüfungsteil, Lernfeld, Schwierigkeit, Fragenart und Zeit.</p>
-          <p class="reveal">Unter „Spiele“ liegen das Codewort mit 500 Wörtern, die Wortwerft und Rechenrätsel mit immer neuen Zahlen. Und wenn es ernst wird, schreibst du eine Probe: 40 Aufgaben, 90 Minuten, 100 Punkte. Die Lösungen siehst du erst nach der Abgabe, dazu eine Schätzung, mit wie vielen Punkten du in jedem Prüfungsbereich rechnen kannst.</p>
-          <p class="reveal">Quiz und Sternenreise teilen sich ein Gedächtnis: Was du hier übst, weiß die App auch dort. Und deine Crew reitet oben auf der Welle mit, damit du siehst, wie weit die Runde ist.</p>
-          <ul class="chips reveal" aria-label="Spielarten im Quiz">
-            <li>Blitzrunde</li><li>Prüfungsprobe</li><li>Lernbedarf</li><li>Zufall</li><li>Gemerkt</li><li>Fehler</li><li>Fallakte</li><li>Fragenhagel</li><li>Codewort</li><li>Wortwerft</li><li>Import</li>
-          </ul>
-        </div>
-        <div class="quiz-phones">
-          <div class="phone-slot one" data-depth="-30">
-            <div class="reveal"><a class="screen-link" href="/allgorithmus/assets/app/quiz.webp" data-caption="Quiz: Blitzrunde, eigene Runden und Einstellungen">
-              <figure class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/quiz.webp" width="540" height="1169" alt="Quizstart mit Blitzrunde aus sieben Fragen, Spielarten und Einstellungen" loading="lazy"><span class="glare"></span></figure>
-            </a></div>
-          </div>
-          <div class="phone-slot two" data-depth="40">
-            <div class="reveal" style="--i:1"><a class="screen-link" href="/allgorithmus/assets/app/schnellrunde.webp" data-caption="Blitzrunde mit Erklärung zur richtigen Antwort">
-              <figure class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/schnellrunde.webp" width="540" height="1169" alt="Blitzrunde, Frage 3 von 7, mit richtiger Antwort und Erklärung" loading="lazy"><span class="glare"></span></figure>
-            </a></div>
-          </div>
+        <div class="pair">
+          <a class="device back" data-screen="quiz" aria-label="Quiz vergrößern" href="assets/seite/quiz.webp"><img width="780" height="1688" src="assets/seite/quiz.webp" alt="Quiz mit Blitzrunde und Auswahl für eine eigene Runde" fetchpriority="high"></a>
+          <a class="device front" data-screen="sternenkarte" aria-label="Sternenreise vergrößern" href="assets/seite/sternenkarte.webp"><img width="780" height="1688" src="assets/seite/sternenkarte.webp" alt="Dreifachstern mit Umlaufbahnen und einem Planeten für IT-Sicherheit" fetchpriority="high"></a>
         </div>
       </div>
     </section>
 
-    <section class="chapter catalog" id="katalog" data-mood="trinary" data-stop="Katalog" aria-labelledby="katalog-titel">
-      <div class="wrap catalog-grid">
-        <div>
-          <p class="kicker reveal">Der Katalog</p>
-          <h2 id="katalog-titel" class="chapter-title lines">
-            <span class="line"><span>Auch falsche Antworten</span></span>
-            <span class="line"><span class="soft">haben einen Grund.</span></span>
-          </h2>
-          <p class="reveal">Deshalb steht bei jeder Antwort dabei, warum sie stimmt oder eben nicht. Alle Aufgaben sind selbst geschrieben, entlang von Ausbildungsrahmenplan, Rahmenlehrplan der KMK und Prüfungsbereichen. Sämtliche zwölf Lernfelder kommen vor und alle vier schriftlichen Prüfungsbereiche. Los geht es beim einzelnen Fachbegriff, am anderen Ende stehen Prüfungsfälle mit Anlagen, in denen du eine Empfehlung begründest.</p>
-          <dl class="big-numbers" data-stagger>
-            <div class="reveal"><dt>Fachbegriffe</dt><dd><span class="odo" data-count="2122">2.122</span></dd></div>
-            <div class="reveal"><dt>Rechenaufgaben mit wechselnden Zahlen</dt><dd><span class="odo" data-count="130">130</span></dd></div>
-            <div class="reveal"><dt>Stufen, vom Begriff bis zur Bewertung</dt><dd><span class="odo" data-count="5">5</span></dd></div>
-            <div class="reveal"><dt>Prüfungsfälle mit 72 Teilaufgaben</dt><dd><span class="odo" data-count="12">12</span></dd></div>
-          </dl>
-          <p class="honest reveal">Die IHK hat den Katalog weder geprüft noch freigegeben. Echte Lernverläufe fehlen auch noch: Wie gut die App Aufgaben auswählt, ist bisher nur an simulierten Lernenden getestet.</p>
-        </div>
-        <div class="phone-slot" data-depth="-40">
-          <div class="reveal"><a class="screen-link" href="/allgorithmus/assets/app/fallakte.webp" data-caption="Aufgabe mit Anlage: Welcher Anbieter verfehlt die Mindestanforderung?">
-            <figure class="phone tilt" data-tilt style="--pw:clamp(230px,24vw,310px)"><img src="/allgorithmus/assets/app/fallakte.webp" width="540" height="1169" alt="Aufgabe zur Bezugskalkulation mit Anlage: vier Angebote mit Preisen, Punkten und Dublettenprüfung" loading="lazy"><span class="glare"></span></figure>
-          </a></div>
-        </div>
-      </div>
-      <div class="wrap aboard">
-        <h3 class="tune-title reveal">Was noch in die Rakete passt</h3>
-        <div class="aboard-grid">
-          <figure class="aboard-item reveal" style="--i:0" data-depth="-30">
-            <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/lexikon.webp" width="540" height="1169" alt="Lexikon: Fachbegriffe als Galaxien, etwa Netzwerke, Software, Beschaffung und Datenanalyse" loading="lazy"><span class="glare"></span></div>
-            <figcaption><b>Lexikon</b><span>Über 2.000 Fachbegriffe, nach Themen zu Galaxien sortiert</span></figcaption>
-          </figure>
-          <figure class="aboard-item reveal" style="--i:1" data-depth="-80">
-            <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/ergebnisse.webp" width="540" height="1169" alt="Ergebnisse mit erwarteten Punkten für AP1, Geschäftsmodell, Unterstützung und WiSo" loading="lazy"><span class="glare"></span></div>
-            <figcaption><b>Ergebnisse</b><span>Mit wie vielen Punkten du rechnen kannst, dazu deine Termine</span></figcaption>
-          </figure>
-          <figure class="aboard-item reveal" style="--i:2" data-depth="-10">
-            <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/probe.webp" width="540" height="1169" alt="Prüfungsprobe, Aufgabe 1 von 40, mit laufender Uhr bei 89:59" loading="lazy"><span class="glare"></span></div>
-            <figcaption><b>Prüfungsprobe</b><span>40 Aufgaben, 90 Minuten, wie am großen Tag</span></figcaption>
-          </figure>
-          <figure class="aboard-item reveal" style="--i:3" data-depth="-90">
-            <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/probe-ergebnis.webp" width="540" height="1169" alt="Auswertung der Prüfungsprobe: 80 Punkte, bestanden, Note 3, mit den Themen, in denen die meisten Punkte fehlen" loading="lazy"><span class="glare"></span></div>
-            <figcaption><b>Auswertung</b><span>Note, Punkte und wo noch welche liegen</span></figcaption>
-          </figure>
-          <figure class="aboard-item reveal" style="--i:4" data-depth="-40">
-            <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/minispiel.webp" width="540" height="1169" alt="Minispiel Andocken: Begriffe mit ihrer Bedeutung verbinden, fehlerfrei geschafft" loading="lazy"><span class="glare"></span></div>
-            <figcaption><b>Minispiele</b><span>Auf manchen Monden wird gespielt. Hier docken Begriffe an</span></figcaption>
-          </figure>
-        </div>
+    <section class="wrap gallery" id="einblicke" aria-labelledby="bilder">
+      <div class="section-title"><h2 id="bilder">Einblicke in die App</h2><div class="controls" hidden><button class="round" type="button" aria-label="Zurück" data-step="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button class="round" type="button" aria-label="Weiter" data-step="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div></div>
+      <ul class="rail" aria-label="Bildschirmaufnahmen">
+        <li>
+          <a class="poster" data-screen="kartentisch" href="assets/seite/kartentisch.webp" aria-label="Kartenspiel vergrößern">
+            <h3>Kartenspiel</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/kartentisch.webp" width="780" height="1688" alt="Kartentisch mit Punkteziel und Handkarten" loading="lazy"></span>
+          </a>
+          <p>Jede Karte ist eine Aufgabe. Wähle eine aus deiner Hand. Je mehr Fragen du in Folge richtig beantwortest, desto mehr Punkte bekommst du.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="blitzrunde" href="assets/seite/blitzrunde.webp" aria-label="Blitzrunde vergrößern">
+            <h3>Blitzrunde</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/blitzrunde.webp" width="780" height="1688" alt="Auswertung einer Quizfrage zur Automatisierung mit Begründung und Beispiel" loading="lazy"></span>
+          </a>
+          <p>Sieben Fragen zu deinen Schwachstellen. Nach jeder Antwort erfährst du, warum eine Lösung stimmt, und siehst ein Beispiel oder den Rechenweg.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="probe" href="assets/seite/probe.webp" aria-label="Prüfungsprobe vergrößern">
+            <h3>Prüfungsprobe</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/probe.webp" width="780" height="1688" alt="Prüfungsprobe mit Aufgaben und verbleibender Zeit" loading="lazy"></span>
+          </a>
+          <p>Bearbeite 40 Aufgaben unter Zeitdruck. Die Lösungen und deine Note siehst du erst nach der Abgabe.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="sternenkarte" href="assets/seite/sternenkarte.webp" aria-label="Sternenreise vergrößern">
+            <h3>Sternenreise</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/sternenkarte.webp" width="780" height="1688" alt="Dreifachstern mit Umlaufbahnen und einem Planeten für IT-Sicherheit" loading="lazy"></span>
+          </a>
+          <p>Wähle einen Planeten und gib ihm mit richtigen Antworten seine Farbe zurück. Leuchten alle Planeten, wartet die Sonne als letzte Herausforderung.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="hangar" href="assets/seite/hangar.webp" aria-label="Crew vergrößern">
+            <h3>Crew</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/hangar.webp" width="780" height="1688" alt="Luna im weihnachtlich geschmückten Cockpit und die Auswahl der Crew" loading="lazy"></span>
+          </a>
+          <p>Luna fängt pro System einen Fehler ab, bis ihre neun Leben verbraucht sind. Hier siehst du ihre Rakete im Weihnachtsdesign.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="shop" href="assets/seite/shop.webp" aria-label="Shop vergrößern">
+            <h3>Shop</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/shop.webp" width="780" height="1688" alt="Shop mit Modul, Aufwertung und Angebot für die Tauschbörse" loading="lazy"></span>
+          </a>
+          <p>Gib deine gesammelten Funken für neue Module und Verbesserungen aus. In welcher Reihenfolge du die Module einsetzt, beeinflusst deine Punkte.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="quiz" href="assets/seite/quiz.webp" aria-label="Quiz vergrößern">
+            <h3>Quiz</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/quiz.webp" width="780" height="1688" alt="Quiz mit Blitzrunde und Auswahl für eine eigene Runde" loading="lazy"></span>
+          </a>
+          <p>Wähle Fach, Thema und Schwierigkeit selbst. Lege fest, wie viele Aufgaben du bearbeiten möchtest und ob die Zeit mitläuft.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="fallakte" href="assets/seite/fallakte.webp" aria-label="Fallakten vergrößern">
+            <h3>Fallakten</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/fallakte.webp" width="640" height="1280" alt="Geöffnete Unterlagen zu einem Prüfungsfall" loading="lazy"></span>
+          </a>
+          <p>Ein Fall verbindet mehrere Aufgaben. Schau in die Unterlagen, vergleiche die Zahlen und begründe deine Entscheidung.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="auswertung" href="assets/seite/auswertung.webp" aria-label="Auswertung vergrößern">
+            <h3>Auswertung</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/auswertung.webp" width="780" height="1688" alt="Ergebnis mit Note, Punkten und markierten Fehlern nach einer Prüfungsprobe" loading="lazy"></span>
+          </a>
+          <p>Nach einer Prüfungsprobe siehst du, bei welchen Aufgaben du Punkte verloren hast. Du kannst direkt mit diesen Aufgaben weiterüben.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="ergebnisse" href="assets/seite/ergebnisse.webp" aria-label="Lernstand vergrößern">
+            <h3>Lernstand</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/ergebnisse.webp" width="780" height="1688" alt="Geschätzte Punkte für AP1, Prüfungstermine und Gewichtung der Prüfungsbereiche" loading="lazy"></span>
+          </a>
+          <p>Behalte deine Prüfungstermine im Blick und sieh nach, wie viele Punkte du mit deinem aktuellen Lernstand erreichen könntest.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="lexikon" href="assets/seite/lexikon.webp" aria-label="Lexikon vergrößern">
+            <h3>Lexikon</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/lexikon.webp" width="780" height="1688" alt="Fachgalaxien im Lexikon" loading="lazy"></span>
+          </a>
+          <p>Suche einen Begriff oder erkunde ein Fach als Galaxie. Jeder Stern steht für einen Begriff mit Erklärung und Beispiel.</p>
+        </li>
+        <li>
+          <a class="poster" data-screen="fg-themen" href="assets/seite/fg-themen.webp" aria-label="Fachgespräch vergrößern">
+            <h3>Fachgespräch</h3><span class="expand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>
+            <span class="device"><img src="assets/seite/fg-themen.webp" width="822" height="1782" alt="Themenauswahl zur Vorbereitung auf das Fachgespräch" loading="lazy"></span>
+          </a>
+          <p>Ergänze dein Projekt um passende Themen. Aus deinen Angaben entsteht eine Vorlage für das Üben mit einer KI deiner Wahl.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="wrap features" id="funktionen" aria-labelledby="mehr">
+      <h2 id="mehr">Funktionen im Überblick</h2>
+      <div class="topics">
+        <details>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 6 14C8 8 14 2 22 2c0 8-6 14-12 16l-2-2ZM6 14l-4-1 3-5 6-1m-1 11 1 4 5-3 1-6m-11 5-4 4m1-5-1 1m5 3-1 1"/><circle cx="15.8" cy="8.2" r="2"/></svg>Reise, Crew und Module<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+          <p>Im Kartenspiel ist jede Karte eine Aufgabe. Die Probereise hilft beim Einstieg. Die Route der Tagesreise ändert sich einmal am Tag, die der Endlosreise bei jedem Start. Wähle eine von sieben Figuren und kombiniere Module aus dem Shop. Es gibt 80 Module und 31 Sonnen mit eigenen Regeln. Deine Rekorde speichert die App auf dem Gerät.</p>
+        </details>
+        <details>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m7 9 2 2 4-4M8 15h8m-8 3h4"/></svg>Quiz und Minispiele<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+          <p>Übe in 13 Fächern mit Auswahlfragen, Lückentexten, Freitext und wechselnden Rechenaufgaben. Die App erklärt Lösungen und Rechenwege. Wiederhole Fehler und gemerkte Fragen oder trainiere in 22 Minispielen, etwa zu Subnetzen, Kalkulation und Fachbegriffen.</p>
+        </details>
+        <details>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l3 2M9 2h6m-3 0v3m6 3 2-2"/></svg>Prüfungsproben und Fallakten<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+          <p>Für die vier schriftlichen Prüfungsbereiche gibt es Proben mit je 40 Aufgaben und 90 Minuten Zeit, in WiSo 60 Minuten. Fallakten verbinden mehrere Aufgaben mit gemeinsamen Unterlagen. Nach der Abgabe erhältst du Punkte, Note und Lösungen.</p>
+        </details>
+        <details>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-6m8 6V11m8 10V7M3 10l5-5 4 2 8-5"/></svg>Lernplan und Lexikon<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+          <p>Die App plant Wiederholungen nach deinen Antworten und Prüfungsterminen. Unter „Ergebnisse“ siehst du deinen Lernstand und eine Einschätzung für die Prüfung. Deine Daten bleiben auf dem Gerät. Das Lexikon erklärt 2.122 Fachbegriffe mit Beispielen.</p>
+        </details>
+        <details>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8l-4 3Z M8 8h9m-9 5h6"/></svg>Fachgespräch und eigene Fragen<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+          <p>Die App erstellt Vorlagen für einen KI-Chat. Damit kannst du ein Fachgespräch zu deinem Projekt üben oder neue Fragen zu deinen Schwachstellen erstellen lassen. Du entscheidest, was du in den Chat kopierst. Eigene Fragenpakete kannst du vor dem Import prüfen.</p>
+        </details>
+        <details>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="16" cy="17" r="3"/><path d="M2 7h4m6 0h10M2 17h11m6 0h3"/></svg>Darstellung, Ton und Erinnerungen<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+          <p>Wähle ein Farbschema oder reduziere Animationen. Musik, Effekttöne und Haptik lassen sich einzeln einstellen. An Feiertagen ändern sich die Motive. Im All verstecken sich kleine Überraschungen. Auf Wunsch erinnert dich die App an Tagen, an denen du noch nicht gelernt hast.</p>
+        </details>
       </div>
     </section>
 
-    <section class="chapter feasts" id="feste" data-mood="binary" data-stop="Feste" aria-labelledby="feste-titel">
-      <div class="wrap feast-grid" data-feasts>
-        <div class="feast-copy">
-          <p class="kicker reveal">Elf Feste im Jahr</p>
-          <h2 id="feste-titel" class="chapter-title lines">
-            <span class="line"><span>Lametta in der</span></span>
-            <span class="line"><span class="soft">Luftschleuse.</span></span>
-          </h2>
-          <p class="lede reveal">Elfmal im Jahr schmückt die Crew Rakete und Planeten, und jede Figur hat ihre eigene Meinung dazu. Den Kalender hat die App dabei, auch ohne Netz. Irgendwo stecken außerdem 26 Easter Eggs. Mehr wird hier nicht verraten.</p>
-          <div class="feast-pick reveal" role="group" aria-label="Fest auswählen"><button type="button" data-feast="newyear" data-greet="Frohes neues Jahr!" data-when="1. bis 3. Januar" data-line="Frohes neues Jahr! Das Schwein hier bringt uns Glück." aria-pressed="false">Neujahr</button><button type="button" data-feast="carnival" data-greet="Alaaf und Helau!" data-when="Weiberfastnacht bis Veilchendienstag" data-line="Grau ist kein Kostüm. Also her mit der Farbe!" aria-pressed="false">Karneval</button><button type="button" data-feast="easter" data-greet="Frohe Ostern!" data-when="Palmsonntag bis Ostermontag" data-line="Suchen kann ich gut. Finden musst du." aria-pressed="false">Ostern</button><button type="button" data-feast="mayday" data-greet="Schönen 1. Mai!" data-when="30. April und 1. Mai" data-line="Ein Maibaum im All! Der wächst hier ganz ohne Regen." aria-pressed="false">Maifeiertag</button><button type="button" data-feast="ascension" data-greet="Schönen Feiertag!" data-when="an Christi Himmelfahrt" data-line="Ein Ballon! Damit bräuchten wir hierher etwas länger." aria-pressed="false">Himmelfahrt</button><button type="button" data-feast="pentecost" data-greet="Frohe Pfingsten!" data-when="Samstag bis Montag" data-line="Hier blüht schon was. Den Rest malen wir dazu." aria-pressed="false">Pfingsten</button><button type="button" data-feast="unity" data-greet="Schönen Tag der Einheit!" data-when="3. Oktober" data-line="Zwei Hälften, ein Ganzes. Das gilt für Planeten auch." aria-pressed="false">Einheit</button><button type="button" data-feast="halloween" data-greet="Schaurig schönes Halloween!" data-when="29. bis 31. Oktober" data-line="Hab keine Angst, der Kürbis schaut nur so." aria-pressed="false">Halloween</button><button type="button" data-feast="martin" data-greet="Schönen Martinstag!" data-when="10. und 11. November" data-line="Ich geh mit meiner Laterne, und die Sterne gehen mit." aria-pressed="false">St. Martin</button><button type="button" data-feast="christmas" data-greet="Frohe Weihnachten!" data-when="vom ersten Advent bis 28. Dezember" data-line="Schau, ein Tannenbaum! Wer hat den denn hierhergeflogen?" aria-pressed="true">Weihnachten</button><button type="button" data-feast="silvester" data-greet="Guten Rutsch!" data-when="29. bis 31. Dezember" data-line="Guter Vorsatz: mehr fragen. Fangen wir gleich an!" aria-pressed="false">Silvester</button></div>
-        </div>
-        <div class="feast-stage reveal" aria-live="polite">
-          <p class="bubble-line"><span>Schau, ein Tannenbaum! Wer hat den denn hierhergeflogen?</span></p>
-          <div class="porthole"><img class="porthole-now" src="/allgorithmus/assets/welt/fenster-christmas.webp" width="440" height="440" alt="Lunas Raketenfenster mit dem Schmuck für Weihnachten" loading="lazy"></div>
-          <p class="feast-label"><b class="feast-greet">Frohe Weihnachten!</b><span class="feast-when">vom ersten Advent bis 28. Dezember</span></p>
-        </div>
+    <section class="wrap install" id="installation" aria-labelledby="install-titel">
+      <img width="80" height="80" src="assets/allgorithmus.png" alt="" loading="lazy">
+      <div>
+        <h2 id="install-titel">Allgorithmus installieren</h2>
+        <p>Öffne die heruntergeladene APK auf deinem Android-Gerät. Für ein Update kannst du die neue Version über die bisherige installieren.</p>
+        <div class="links"><a href="https://github.com/Ambivalenton/allgorithmus/releases/latest">Versionshinweise</a><a href="https://github.com/Ambivalenton/allgorithmus/releases/latest" data-hash>SHA-256-Prüfsumme</a></div>
       </div>
-    </section>
-
-    <section class="chapter prompts" id="prompts" data-mood="single" data-stop="Prompt-Generatoren" aria-labelledby="prompts-titel">
-      <div class="wrap">
-        <div class="look-intro">
-          <p class="kicker reveal">Prompt-Generatoren</p>
-          <h2 id="prompts-titel" class="chapter-title lines">
-            <span class="line"><span>Du hast eine KI?</span></span>
-            <span class="line"><span class="soft">Gib ihr zu tun.</span></span>
-          </h2>
-          <p class="lede reveal">Allgorithmus bringt selbst keine mit und verschickt auch nichts. Aber die App weiß, wo es bei dir noch wackelt, und schreibt daraus einen fertigen Auftrag für die KI, die du ohnehin benutzt. Du kopierst ihn und entscheidest, wohin er geht. Der eine Generator bestellt neue Prüfungsfragen, der andere bereitet dich aufs Fachgespräch vor.</p>
-        </div>
-
-        <div class="gen gen-questions">
-          <div class="gen-shot reveal"><a class="screen-link" href="/allgorithmus/assets/app/pakete.webp" data-caption="Fragenpakete: Fächer, Anzahl und die Themen, die der Lernkern auswählt">
-            <div class="phone tilt" data-tilt><img src="/allgorithmus/assets/app/pakete.webp" width="540" height="1169" alt="Bordcomputer, Fragenpakete: alle Fächer gewählt, Anzahl 20, darunter die Themen passend zu deinen Schwachpunkten, etwa Modelle und Entwicklung mit 8 Aufgaben, Fehler noch offen" loading="lazy"><span class="glare"></span></div>
-          </a></div>
-          <div class="gen-copy">
-            <h3 class="reveal"><small>Generator 1 · im Bordcomputer</small>Fragen für deine Lücken</h3>
-            <p class="reveal">Du sagst, welche Fächer und wie viele Aufgaben, bis zu 100. Der Lernkern verteilt sie: die meisten auf Themen mit offenen Fehlern oder wackligen Antworten, einige auf Wissen, das gerade verblasst, ein paar auf Neues. Bestellt werden alle Aufgabentypen und alle fünf Stufen, von der Auswahl bis zum Freitext.</p>
-            <ul class="reason-tags reveal" aria-label="Warum ein Thema in den Prompt kommt">
-              <li class="r1">Fehler noch offen</li><li class="r2">noch unsicher</li><li class="r3">verblasst gerade</li><li class="r4">noch nicht geübt</li>
-            </ul>
-            <ol class="gen-flow reveal">
-              <li><b>Kopieren</b>Den Auftrag gibst du der KI deiner Wahl.</li>
-              <li><b>Einfügen</b>Ihre Antwort kommt zurück in die App. Format, Musterlösung und Dubletten werden geprüft.</li>
-              <li><b>Freigeben</b>Du schaust noch einmal drüber. Erst dann landet das Paket im Quiz.</li>
-            </ol>
-          </div>
-        </div>
-
-        <div class="gen gen-talk" data-talk>
-          <div class="gen-copy">
-            <h3 class="reveal"><small>Generator 2 · unter Ergebnisse, Prüfung</small>Proben fürs Fachgespräch</h3>
-            <p class="reveal">Am Ende der Ausbildung stellst du dein Projekt vor, und dann fragt der Ausschuss nach. Damit du die Fragen vorher schon mal gehört hast, baut dir die App aus deinem Projekt und deinem Lernstand einen Prompt. Das geht in drei Schritten:</p>
-            <ol class="talk-steps reveal" role="list">
-              <li><button type="button" data-shot="fg-projekt" aria-pressed="true"><i>1</i><b>Projekt</b><span>Neun Felder, vom Titel bis zu der Frage, die du lieber nicht gestellt bekommst. Alle sind freiwillig, Stichworte reichen. Was fehlt, benennt der Prompt, damit die KI nichts dazuerfindet.</span></button></li>
-              <li><button type="button" data-shot="fg-themen" aria-pressed="false"><i>2</i><b>Themen</b><span>Dein Lernstand steuert bis zu acht Themen bei: erst die, die trotz Übung nicht sitzen, dann die kaum geübten. Was zu deinem Projekt passt, rückt nach vorn. Antippen nimmt ein Thema wieder heraus.</span></button></li>
-              <li><button type="button" data-shot="fg-gespraech" aria-pressed="false"><i>3</i><b>Auftrag</b><span>Am Schieber stellst du ein, was die KI daraus macht.</span></button></li>
-            </ol>
-            <div class="talk-modes reveal">
-              <button type="button" data-shot="fg-lernen" aria-pressed="false"><b>Lernunterlage</b><span>Ein PDF mit 4 bis 20 Seiten, so tief du willst. Auf Wunsch mit Spickzettel, Selbsttest, Karteikarten oder Lernplan bis zum Termin.</span></button>
-              <button type="button" data-shot="fg-fragen" aria-pressed="false"><b>Fragen</b><span>10 bis 30 Fragen, wie sie der Ausschuss stellen könnte, von freundlich bis kritisch. Mit Musterantworten, Nachfragen, Fangfragen und Bewertung.</span></button>
-              <button type="button" data-shot="fg-gespraech" aria-pressed="false"><b>Probegespräch</b><span>Die KI prüft dich 5, 10 oder 15 Minuten lang und wertet danach aus. Auf Wunsch mit Präsentation, mit drei Prüfenden oder per Sprache.</span></button>
-            </div>
-          </div>
-          <div class="talk-stage reveal" aria-hidden="true">
-            <div class="phone tilt" data-tilt>
-              <img class="on" data-name="fg-projekt" src="/allgorithmus/assets/app/fg-projekt.webp" width="540" height="1171" alt="">
-              <img data-name="fg-themen" src="/allgorithmus/assets/app/fg-themen.webp" width="540" height="1171" alt="" loading="lazy">
-              <img data-name="fg-lernen" src="/allgorithmus/assets/app/fg-lernen.webp" width="540" height="1171" alt="" loading="lazy">
-              <img data-name="fg-fragen" src="/allgorithmus/assets/app/fg-fragen.webp" width="540" height="1171" alt="" loading="lazy">
-              <img data-name="fg-gespraech" src="/allgorithmus/assets/app/fg-gespraech.webp" width="540" height="1171" alt="" loading="lazy">
-              <span class="glare"></span>
-            </div>
-          </div>
-        </div>
-
-        <figure class="prompt-paper reveal">
-          <figcaption><span>Aus einem echten Prompt · Probegespräch</span><b class="num">1.112 Wörter</b></figcaption>
-          <blockquote data-type>
-            <p>Führe mit mir ein realistisches Fachgespräch als Übung für meine Abschlussprüfung. Ab deiner nächsten Nachricht bist du in der Rolle und bleibst darin, bis das Gespräch zu Ende ist.</p>
-            <p><strong>Deine Rolle</strong><br>Du bist Prüferin oder Prüfer mit langer Erfahrung in Digitalisierungsprojekten. Du hast meine Dokumentation gelesen, kennst den Betrieb aber nicht von innen. Du willst herausfinden, ob ich mein Projekt selbst durchdacht habe.</p>
-          </blockquote>
-          <p class="paper-note">Dauer und Ablauf richten sich nach § 11 der Ausbildungsordnung, bewertet wird wie bei den Kammern in drei Bereichen mit 33, 33 und 34 Punkten. Das letzte Wort hat dein Prüfungsausschuss. Das steht auch im Prompt.</p>
-        </figure>
-      </div>
-    </section>
-
-    <section class="depart wrap" id="abflug" data-mood="binary" data-stop="Abflug" aria-labelledby="start-titel">
-      <h2 id="start-titel" class="lines">
-        <span class="line"><span>Eine Sonne</span></span>
-        <span class="line"><span class="soft">wartet auf dich.</span></span>
-      </h2>
-      <p class="lede reveal">Die signierte APK liegt auf GitHub. Einmal installiert, kommt Allgorithmus ohne Internet aus. Ist im All auch besser so.</p>
-      <p class="painted-count" data-painted hidden></p>
-      <div class="actions reveal" style="--i:1">
-        <a class="nebula-btn ember" href="https://github.com/Ambivalenton/allgorithmus/releases/latest" data-apk>
-          <span class="cloud" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span data-apk-name>Allgorithmus-1.2.1.3.apk</span> herunterladen <span class="arrow" aria-hidden="true">↓</span>
-        </a>
-      </div>
-      <div class="links reveal" style="--i:2">
-        <a href="https://github.com/Ambivalenton/allgorithmus/releases/latest">Aktuelles Release</a>
-        <a href="https://github.com/Ambivalenton/allgorithmus/releases/latest" data-apk-sum>SHA-256-Prüfsumme</a>
-        <a href="https://github.com/Ambivalenton/allgorithmus">Quellcode</a>
-      </div>
-      <p class="meta reveal" style="--i:3">Android 8 oder neuer · kostenlos · ohne Werbung</p>
-      <div class="dawn" aria-hidden="true"><div data-depth="-60"><div data-look="18" class="dawn-in"><span class="day" data-sun="herz" data-level="0"><img src="/allgorithmus/assets/welt/sonne-herz-wach.webp" width="600" height="600" alt="" loading="lazy"></span><span class="flyby"><span class="ship"><i class="fire"><i></i></i><img src="/allgorithmus/assets/welt/schiff-luna.webp" width="150" height="255" alt="" loading="lazy"></span></span></div></div></div>
+      <div class="package"><a class="button download" data-apk href="https://github.com/Ambivalenton/allgorithmus/releases/latest"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> APK herunterladen</a><span>Ab Android 8<span data-version></span></span></div>
     </section>
   </main>
 
-  <footer class="wrap foot">
-    <span>Allgorithmus ist ein Projekt von Ambivalenton.</span>
-    <nav aria-label="Weitere Seiten">
-      <a href="/">Übersicht</a>
-      <a href="/open-v/">Öpen‑V</a>
-      <a href="https://github.com/Ambivalenton">GitHub</a>
-      <a href="/impressum/">Impressum</a>
-      <a href="/datenschutz/">Datenschutz</a>
-    </nav>
+  <footer class="wrap">
+    <a class="brand" href="/" aria-label="Ambivalenton, zur Übersicht"><img src="/assets/brand-a.png" alt="" width="115" height="96">mbivalenton</a>
+    <nav aria-label="Weitere Seiten"><a href="minimal/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> Leseansicht</a><a href="/open-v/">Öpen‑V</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></nav>
   </footer>
 
-  <dialog class="viewer" aria-labelledby="bildtitel">
-    <div class="viewer-top">
-      <h3 id="bildtitel"></h3>
-      <form method="dialog"><button type="submit">Schließen <span aria-hidden="true">×</span></button></form>
+  <dialog id="bild" aria-labelledby="bildtitel">
+    <div class="viewer">
+      <button class="round close" type="button" aria-label="Schließen" data-close><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      <img class="full" alt="">
+      <div class="legend">
+        <div class="counter"></div>
+        <h2 id="bildtitel"></h2>
+        <p></p>
+        <div class="controls"><button class="round" type="button" aria-label="Zurück" data-step="-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button class="round" type="button" aria-label="Weiter" data-step="1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+      </div>
     </div>
-    <img alt="">
+  </dialog>
+  <dialog id="quiz" aria-labelledby="frage">
+    <div class="sample">
+      <button class="round close" type="button" aria-label="Schließen" data-close><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      <div class="eyebrow"></div>
+      <h2 id="frage" tabindex="-1"></h2>
+      <div class="answers"></div>
+      <p class="feedback" aria-live="polite"></p>
+      <button class="button next" type="button" hidden>Weiter <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
   </dialog>
 </body>
 </html>
